@@ -53,7 +53,8 @@ var CSS = `
   background:url("__REEL__") center top/100% auto repeat-y;}
 .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(0,0,0,.65);}
 .sl-col{display:flex;flex-direction:column;height:auto;will-change:transform;}
-.sl-sym{width:100%;height:var(--cellh,60px);display:block;object-fit:contain;padding:1.5%;box-sizing:border-box;flex:0 0 auto;}
+.sl-sym{width:100%;height:var(--cellh,60px);display:block;object-fit:contain;padding:1.5%;box-sizing:border-box;flex:0 0 auto;transition:filter .18s ease,transform .18s ease;}
+.sl-sym.sl-win{filter:drop-shadow(0 0 8px rgba(255,206,120,.95)) drop-shadow(0 0 2px rgba(255,235,190,.9)) brightness(1.12);transform:scale(1.05);}
 .sl-line{position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);pointer-events:none;
   background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,225,150,.55) 12%,rgba(255,225,150,.55) 88%,rgba(255,220,140,0));
   box-shadow:0 0 10px rgba(255,205,120,.55);}
@@ -386,9 +387,10 @@ function paint(board, litCells){
     col.style.transform = 'translateY(0)';
     for (var k=0;k<3;k++){
       var img = document.createElement('img');
-      img.className = 'sl-sym';
+      var won = !!(litCells && litCells[i] === k);
+      img.className = 'sl-sym' + (won ? ' sl-win' : '');
       img.style.height = 'var(--cellh,60px)';
-      img.src = symUrl(m, board[i][k], litCells && litCells[i] === k);
+      img.src = symUrl(m, board[i][k], won);
       col.appendChild(img);
     }
   }
@@ -480,7 +482,18 @@ function animate(finals, server){
         S.last = S.last.slice(0, 4);
       }
     }
-    for (var i=0;i<m.reels;i++) if (hits.reels[i] && n >= 2) lit[i] = 1;
+    /* the winning cells are read off the server's board and the server's n, so the
+       ring can never disagree with what was paid; on a loss nothing is marked */
+    if (n >= 2){
+      var base = null, paid = 0;
+      for (var q=0;q<m.reels && paid<n;q++){
+        var sname = finals[q][1];
+        if (base === null && sname !== m.wild) base = sname;
+        if (sname === base || sname === m.wild){ lit[q] = 1; paid++; }
+        else break;
+      }
+      if (!Object.keys(lit).length) for (var j=0;j<m.reels;j++) if (hits.reels[j]) lit[j] = 1;
+    }
     paint(finals, lit);
     S.msg.textContent = server
       /* a 2-match pays 1x, which is exactly the stake back, so the balance does not
