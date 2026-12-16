@@ -542,6 +542,14 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 /* while a notice is up the lobby's cards make room for it, so nothing is ever covered */
 body.cafe-toast-on .cafe-lobby .lb-row{margin-top:calc(var(--toast-h,44px) + 10px)}
 @media (orientation:landscape){ .cafe-lobby .lb-row{transition:margin-top .16s ease} }
+/* small landscape phones: keep every label on one line and inside its card */
+@media (orientation:landscape) and (max-width:780px){
+  .cafe-lobby .lb-name{font-size:13.5px;right:72px;bottom:12px}
+  .cafe-lobby .lb-play{padding:5px 14px;font-size:11.5px;bottom:10px}
+  .cafe-lobby .lb-tab{padding:7px 10px;font-size:11.5px}
+  .cafe-lobby .lb-fbtn{font-size:11.5px}
+  .cafe-lobby .lb-more{font-size:11px}
+}
 
 .pf-id{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;
   background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.32);margin-bottom:10px;}
@@ -1988,7 +1996,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '179';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '180';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
