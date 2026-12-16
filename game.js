@@ -502,8 +502,8 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .mc-wrap img{display:block;width:100%;height:auto;}
 .mc-name,.mc-coins{position:absolute;display:flex;align-items:center;justify-content:center;
   font-weight:900;color:#3B2415;transform:rotate(-2.6deg);letter-spacing:.2px;white-space:nowrap;overflow:hidden;}
-.mc-name{inset-inline-start:20%;width:42%;top:64.5%;height:13%;font-size:clamp(11px,3.6vw,17px);}
-.mc-coins{inset-inline-start:65.5%;width:19.5%;top:61.5%;height:12%;font-size:clamp(10px,3.2vw,15px);gap:4px;}
+.mc-name{left:15%;width:50%;top:67.5%;height:14.5%;font-size:clamp(12px,4.2vw,19px);}
+.mc-coins{left:70%;width:23%;top:64.5%;height:13.5%;font-size:clamp(10px,3vw,14px);gap:3px;}
 .art-hero{display:block;width:100%;border-radius:18px;margin:4px 0 12px;box-shadow:0 14px 34px rgba(0,0,0,.5);}
 .art-hero.trophy{max-width:260px;margin-inline:auto;box-shadow:none;filter:drop-shadow(0 18px 26px rgba(0,0,0,.45));}
 .st-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;}
@@ -1722,7 +1722,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '99';
+var APP_VERSION = '101';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
   { v:'98', date:'16 ديسمبر', items:['العضوية بقت كارت حقيقي: اسمك ورصيدك مكتوبين عليه.'], },
