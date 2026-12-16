@@ -270,6 +270,10 @@ function showMachine(key){
   function pct(p){ return (p * 100).toFixed(2) + '%'; }
 
   function renderCol(){
+    /* render into the element the screen owns right now, not the one this closure
+       captured, so a remount cannot leave a stale panel behind */
+    var col = S.col;
+    if (!col) return;
     /* the payout table comes from the server when it is reachable, so the plaque
        cannot describe a machine that no longer exists; the local copy is only the
        fallback for the first paint and for offline */
@@ -299,7 +303,7 @@ function showMachine(key){
       CafeBackend.rpc('slot_config', {}).then(function(cfg){
         if (!cfg || !cfg.fruit) return;
         S.cfg = cfg;
-        try { renderCol(); } catch(e){}
+        try { renderCol(); } catch(e){ try { console.warn('renderCol', e && e.message); } catch(_){} }
       }).catch(function(){});
     } catch(e){}
   })();
