@@ -488,6 +488,29 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .au-avas button{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.05);
   font-size:20px;cursor:pointer;color:var(--ink);}
 .au-avas button.au-on{border-color:#F3C56A;background:rgba(243,197,106,.2);box-shadow:0 0 0 2px rgba(243,197,106,.25) inset;}
+.au-ava,.ava-node{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--ava-tint,#F3C56A) 82%, #fff), color-mix(in srgb, var(--ava-tint,#F3C56A) 42%, #10161F) 72%);
+  box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 2px 6px rgba(255,255,255,.35);}
+.au-ava .ava-glyph,.ava-node .ava-glyph{display:flex;color:rgba(12,16,22,.72);}
+.au-ava .ava-img,.ava-node .ava-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;}
+.au-ava.has-img .ava-glyph,.ava-node.has-img .ava-glyph{display:none;}
+.au-ava.has-img .ava-img,.ava-node.has-img .ava-img{display:block;}
+.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 4px;}
+.av-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border-radius:16px;
+  border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:inherit;font:inherit;}
+.av-cell .au-ava{width:54px;height:54px;}
+.av-cell .au-ava .ava-glyph svg{width:28px;height:28px;}
+.av-cell.on{border-color:#F3C56A;box-shadow:0 0 0 2px rgba(243,197,106,.35) inset, 0 8px 20px rgba(243,197,106,.18);}
+.av-cell.lock{opacity:.92;}
+.av-cell-name{font-size:11px;font-weight:700;color:rgba(255,255,255,.62);min-height:13px;}
+.av-price{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#FFD98A;
+  background:rgba(0,0,0,.45);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:2px 8px;}
+.av-lock{position:absolute;top:6px;inset-inline-start:6px;font-size:12px;line-height:1;background:rgba(0,0,0,.55);
+  border-radius:999px;padding:3px 5px;border:1px solid rgba(255,255,255,.18);}
+.av-on-tag{position:absolute;top:6px;inset-inline-end:6px;font-size:10px;font-weight:800;color:#0B1017;background:#F3C56A;
+  border-radius:999px;padding:2px 7px;}
+.av-sec{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px;font-weight:800;color:#FFD98A;letter-spacing:.2px;}
+.av-sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(243,197,106,.4),transparent);}
 .au-note{font-size:11.5px;color:#6F8394;line-height:1.9;text-align:center;margin:0;}
 .au-tabs{display:flex;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(243,197,106,.18);border-radius:14px;padding:5px;margin:2px 0 12px;}
 .au-tab{flex:1;appearance:none;border:0;background:transparent;color:#9FB2C2;font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600;font-size:14px;padding:9px 0;border-radius:10px;cursor:pointer;transition:.18s;}
@@ -672,23 +695,57 @@ function migrateProfiles(){
     if (match) store(PROFILE_KEY, match);
   }
 }
+/* 16 characters: the first 8 free, the last 8 unlock with coins.
+   `file` is the drop-in slot: put a%02d.webp in avatars/ and it replaces the glyph.
+   Prices and ownership are server-side (shop items keyed avatar:<id>); nothing here grants one. */
 var AVATARS = [
-  { id:'cup',   svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 9h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M7 4.5c0-1 1-1.5 1-2.5M11 4.5c0-1 1-1.5 1-2.5"/></svg>' },
-  { id:'die',   svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>' },
-  { id:'domino',svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M6 12h12"/><circle cx="10" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="14" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="16.5" r="1.2" fill="currentColor" stroke="none"/></svg>' },
-  { id:'star',  svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>' },
-  { id:'moon',  svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 2.5a9.5 9.5 0 1 0 6 17.3A8 8 0 0 1 15.5 2.5z"/></svg>' },
-  { id:'crown', svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.4-9-4.6 3.4L12 5.5 9 12.4 4.4 9z"/></svg>' }
+  { id:'cup', n:1, file:'avatars/a01.webp', price:0, tint:'#F3C56A', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 9h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M7 4.5c0-1 1-1.5 1-2.5M11 4.5c0-1 1-1.5 1-2.5"/></svg>' },
+  { id:'die', n:2, file:'avatars/a02.webp', price:0, tint:'#2FE39A', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>' },
+  { id:'domino', n:3, file:'avatars/a03.webp', price:0, tint:'#FF8A3D', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M6 12h12"/><circle cx="10" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="14" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="16.5" r="1.2" fill="currentColor" stroke="none"/></svg>' },
+  { id:'star', n:4, file:'avatars/a04.webp', price:0, tint:'#FFC93C', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'moon', n:5, file:'avatars/a05.webp', price:0, tint:'#8FB8FF', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 2.5a9.5 9.5 0 1 0 6 17.3A8 8 0 0 1 15.5 2.5z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'crown', n:6, file:'avatars/a06.webp', price:0, tint:'#C86BFF', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.4-9-4.6 3.4L12 5.5 9 12.4 4.4 9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'ball', n:7, file:'avatars/a07.webp', price:0, tint:'#5AD2E8', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg>' },
+  { id:'heart', n:8, file:'avatars/a08.webp', price:0, tint:'#FF6F91', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-9.4A4.1 4.1 0 0 1 12 8.2a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg>' },
+  { id:'p1', n:9, file:'avatars/a09.webp', price:300, tint:'#FFB020', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.4-9-4.6 3.4L12 5.5 9 12.4 4.4 9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'p2', n:10, file:'avatars/a10.webp', price:300, tint:'#2FE39A', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'p3', n:11, file:'avatars/a11.webp', price:300, tint:'#4FC3F7', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.4-9-4.6 3.4L12 5.5 9 12.4 4.4 9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'p4', n:12, file:'avatars/a12.webp', price:600, tint:'#C86BFF', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'p5', n:13, file:'avatars/a13.webp', price:600, tint:'#FF7A59', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.4-9-4.6 3.4L12 5.5 9 12.4 4.4 9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'p6', n:14, file:'avatars/a14.webp', price:600, tint:'#F3C56A', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'p7', n:15, file:'avatars/a15.webp', price:1200, tint:'#FF4D6D', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.4-9-4.6 3.4L12 5.5 9 12.4 4.4 9z" fill="currentColor" stroke="none"/></svg>' },
+  { id:'p8', n:16, file:'avatars/a16.webp', price:1200, tint:'#9C6BFF', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor" stroke="none"/></svg>' }
 ];
-function avatarSvg(id){
-  var a = AVATARS.filter(function(x){ return x.id === id; })[0];
-  return a ? a.svg : AVATARS[0].svg;
+function avatarEntry(id){
+  return AVATARS.filter(function(x){ return x.id === id; })[0] || AVATARS[0];
 }
-function avatarBox(id, cls){
+function avatarSvg(id){
+  var a = avatarEntry(id);
+  return a.svg.replace('<svg ', '<svg width="24" height="24" ');
+}
+function avatarNode(id, cls, size){
+  var a = avatarEntry(id);
   var n = el('div', cls || 'au-ava');
-  n.innerHTML = avatarSvg(id);
+  n.style.setProperty('--ava-tint', a.tint);
+  if (size) n.setAttribute('data-size', size);
+  var g = el('span','ava-glyph'); g.innerHTML = avatarSvg(a.id);
+  n.appendChild(g);
+  if (a.file){
+    var img = document.createElement('img');
+    img.className = 'ava-img'; img.alt = ''; img.loading = 'lazy';
+    img.addEventListener('load', function(){ n.classList.add('has-img'); });
+    img.src = a.file;
+    n.appendChild(img);
+  }
   return n;
 }
+function avatarBox(id, cls){ return avatarNode(id, cls); }
+window.CafeAvatar = {
+  list: function(){ return AVATARS.slice(); },
+  get: avatarEntry,
+  node: avatarNode,
+  current: function(){ var p = Profile.current(); return avatarEntry(p ? p.avatar : 'cup'); }
+};
 var Profile = {
   adopt: function(row){
     if (!row) return null;
@@ -1097,6 +1154,66 @@ function inventorySection(host){
   return paint;
 }
 
+/* character picker: 8 free + 8 coin characters, one data-driven list (AVATARS).
+   Owning a paid one is a server fact (shop item avatar:<id>); the picker only reads it. */
+var AVATAR_OWNED = {};
+function avatarRefreshOwned(){
+  var B = window.CafeBackend;
+  if (!B || !B.signedIn()){ AVATAR_OWNED = {}; return Promise.resolve(); }
+  return B.myItems().then(function(r){
+    var set = {};
+    ((r && r.items) || []).forEach(function(it){
+      var k = String(it.key || it.item_key || '');
+      if (k.indexOf('avatar:') === 0) set[k.slice(7)] = true;
+    });
+    AVATAR_OWNED = set;
+  }).catch(function(){ AVATAR_OWNED = {}; });
+}
+function avatarOwned(a){ return !a.price || !!AVATAR_OWNED[a.id]; }
+
+function showAvatarPicker(){
+  var p = Profile.current();
+  var cur = p ? avatarEntry(p.avatar).id : AVATARS[0].id;
+  var s = sheet();
+  s.appendChild(el('div','cafe-grip'));
+  var head = el('div','sh-head');
+  head.appendChild(el('h2', null, t('ava.title')));
+  s.appendChild(head);
+  s.appendChild(el('p','cafe-note', t('ava.note')));
+
+  function grid(list){
+    var g = el('div','av-grid');
+    list.forEach(function(a){
+      var owned = avatarOwned(a);
+      var cell = el('button', 'av-cell' + (a.id === cur ? ' on' : '') + (owned ? '' : ' lock'));
+      cell.appendChild(avatarNode(a.id, 'au-ava'));
+      if (!owned) cell.appendChild(el('span','av-lock','🔒'));
+      if (a.id === cur) cell.appendChild(el('span','av-on-tag', t('ava.on')));
+      cell.appendChild(el('span','av-cell-name', a.price ? '' : t('ava.free')));
+      if (a.price) cell.appendChild(el('span','av-price','🪙 ' + fmtNum(a.price)));
+      cell.addEventListener('click', function(){
+        if (!avatarOwned(a)){ notice(t('ava.soon')); return; }
+        Profile.update({ avatar: a.id });
+        try { CafeAudio.sfx('win'); } catch(e){}
+        closeOverlay();
+        if (S.homeEl) renderHome();
+        setTimeout(showAvatarPicker, 60);
+      });
+      g.appendChild(cell);
+    });
+    return g;
+  }
+  s.appendChild(el('div','av-sec', t('ava.free')));
+  s.appendChild(grid(AVATARS.filter(function(a){ return !a.price; })));
+  s.appendChild(el('div','av-sec', t('ava.paid')));
+  s.appendChild(grid(AVATARS.filter(function(a){ return a.price; })));
+  var done = el('button','cafe-btn', t('ok'));
+  done.addEventListener('click', closeOverlay);
+  s.appendChild(done);
+  openOverlay(s);
+  avatarRefreshOwned().then(function(){ /* repaint on next open */ });
+}
+
 function showMyItems(){
   var s = sheet();
   s.appendChild(el('h2', null, t('store.my')));
@@ -1479,9 +1596,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '83';
+var APP_VERSION = '84';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'84', date:'16 ديسمبر', items:['شخصيات اللعيبة: ١٦ شخصية، ٨ مجاناً و٨ بالكوينز، بتظهر جنب اسمك.'], },
   { v:'83', date:'16 ديسمبر', items:['الألوان بقت زاهية: أخضر وأمبر واضحين في الخلفية، ولون كل لعبة بقى مشبع مش باهت.'], },
   { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },
   { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
@@ -1776,6 +1894,11 @@ var STRINGS = {
     'profile.nextBonus': 'مكافأة الصاحب الجاي', 'profile.inviteNote': 'ابعت الكود لصاحبك، وهو يكتبه وقت ما يعمل حساب. انت وهو الاتنين بتاخدوا كوينز.',
     'profile.sendCoins': 'ابعت كوينز لصاحبك', 'profile.inbox': 'صندوق الرسائل', 'profile.signOut': 'تسجيل الخروج',
     'profile.note': 'حسابك وكوينزك على السيرفر: افتح من أي تليفون بنفس البريد وكلمة السر وهتلاقي كل حاجة زي ما هي.',
+    'profile.avatar': 'شخصيتك',
+    'ava.title': 'اختار شخصيتك', 'ava.free': 'مجاناً', 'ava.paid': 'بالكوينز',
+    'ava.on': 'شغالة', 'ava.pick': 'اختارها', 'ava.locked': 'مقفولة',
+    'ava.note': 'شخصيتك بتظهر جنب اسمك في كل الألعاب وفي الترتيب. تغييرها في أي وقت ومجاني بعد ما تفتحها.',
+    'ava.soon': 'الشخصيات دي بتتفتح بالكوينز من المتجر. هتشتغل أول ما المتجر يفتح.',
     'inbox.title': 'صندوق الرسائل', 'inbox.markAll': 'علّم الكل مقروء', 'inbox.loading': 'بنجيب الرسائل...',
     'inbox.empty': 'مفيش رسائل لسه. أول ما حد يبعتلك كوينز أو تاخد مكافأة هتلاقيها هنا.',
     'inbox.coins': 'كوينز', 'inbox.message': 'رسالة',
@@ -1838,6 +1961,11 @@ var STRINGS = {
     'profile.nextBonus': 'Next friend bonus', 'profile.inviteNote': 'Send the code to a friend and they type it when they sign up. You both get coins.',
     'profile.sendCoins': 'Send coins to a friend', 'profile.inbox': 'Inbox', 'profile.signOut': 'Sign out',
     'profile.note': 'Your account and coins live on the server: open the app on any phone with the same email and password.',
+    'profile.avatar': 'Your character',
+    'ava.title': 'Pick your character', 'ava.free': 'Free', 'ava.paid': 'Coins',
+    'ava.on': 'In use', 'ava.pick': 'Use', 'ava.locked': 'Locked',
+    'ava.note': 'Your character shows next to your name in every game and on the leaderboard. Switching is free once you own it.',
+    'ava.soon': 'These unlock with coins in the store. They go live when the store opens.',
     'inbox.title': 'Inbox', 'inbox.markAll': 'Mark all read', 'inbox.loading': 'Loading messages...',
     'inbox.empty': 'No messages yet. When someone sends you coins or you earn a reward it shows up here.',
     'inbox.coins': 'coins', 'inbox.message': 'Message',
@@ -2310,7 +2438,7 @@ function renderAuthLocal(){
   var row = el('div','au-avas');
   AVATARS.forEach(function(a, i){
     var b = el('button', i === 0 ? 'au-on' : '');
-    b.innerHTML = a.svg;
+    b.innerHTML = avatarSvg(a.id);
     b.addEventListener('click', function(){
       picked = a.id;
       Array.prototype.forEach.call(row.children, function(c){ c.className = ''; });
@@ -2672,6 +2800,9 @@ function showProfile(){
     });
   }
 
+  var avaRow = el('button','cafe-btn cafe-ghost', t('profile.avatar'));
+  avaRow.addEventListener('click', function(){ showAvatarPicker(); });
+  s.appendChild(avaRow);
   var signOut = el('button','cafe-btn cafe-ghost', t('profile.signOut'));
   signOut.addEventListener('click', function(){
     Profile.signOut(); closeOverlay(); backHome();
