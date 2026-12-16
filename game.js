@@ -1998,7 +1998,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '231';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '232';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3975,11 +3975,12 @@ function mount(root){
   try { applyVividBackdrop(gopts('domino').table); } catch(e){}
   S.root = root;
   root.classList.add('cafe-root');
-  /* wide lobby art (2400x1080) is being made; until it lands, a flat graded tone
-     beats stretching the portrait 675x1200 file across a landscape frame */
-  var bgArt = null;
+  /* wide lobby plate: 2400x1080 with the centre 1920x1080 as the safe area, the
+     outer 240 each side crops away on taller phones. WebP at the same pixels. */
   root.classList.add('cafe-bg');
-  root.style.backgroundImage = 'radial-gradient(120% 78% at 50% -8%, rgba(0,120,84,.42) 0%, rgba(18,72,58,.62) 34%, rgba(58,32,12,.86) 72%, rgba(24,15,8,.94) 100%)';
+  root.style.backgroundImage = 'linear-gradient(180deg, rgba(10,7,4,.30) 0%, rgba(10,7,4,.12) 38%, rgba(10,7,4,.55) 100%), url("assets/lobby-plate.webp")';
+  root.style.backgroundSize = 'cover';
+  root.style.backgroundPosition = 'center center';
   root.setAttribute('dir','rtl');
   root.innerHTML = '';
   S.homeEl = el('div','cafe-home');

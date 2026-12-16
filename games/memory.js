@@ -53,12 +53,12 @@ var CSS = `
   transition:opacity .14s ease,transform .2s ease;}
 .mm-back{background:#152F22 url("assets/memory/back-512.png") center/100% 100% no-repeat;border:1.5px solid rgba(203,164,76,.85);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.4);}
-.mm-front{opacity:0;transform:scale(.84);background:linear-gradient(170deg,#FBF4E3,#E7D6B7);
+.mm-front{opacity:0;transform:scale(.84);background:linear-gradient(170deg,#F7EAD0,#E2C99C);
   border:1.5px solid rgba(196,164,108,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.35);}
-.mm-face-img{width:70%;height:70%;object-fit:contain;display:block;pointer-events:none;}
+.mm-face-img{width:84%;height:84%;object-fit:contain;display:block;pointer-events:none;}
 .mm-card.mm-up .mm-front{opacity:1;transform:scale(1);}
 .mm-card.mm-up .mm-back{opacity:0;transform:scale(.84);}
-.mm-card.mm-done .mm-front{background:linear-gradient(170deg,#EAF6EA,#CBE6CC);border-color:rgba(143,231,176,.95);}
+.mm-card.mm-done .mm-front{background:linear-gradient(170deg,#264733,#16301F);border-color:rgba(226,190,108,.95);}
 .mm-card.mm-done .mm-face-img{animation:mm-pop .3s ease;}
 @keyframes mm-pop{0%{transform:scale(1);}45%{transform:scale(1.16);}100%{transform:scale(1);}}
 .mm-foot{display:flex;gap:8px;margin-top:6px;}
@@ -110,16 +110,14 @@ var GRIDS = {
 
 /* coffee-house props, drawn once and reused on every card */
 var MOTIF = {
-  cup:    '<svg viewBox="0 0 100 100" fill="none"><path d="M24 34h44v26a22 22 0 0 1-22 22h0a22 22 0 0 1-22-22z" fill="#6B3F22"/><path d="M68 40h6a11 11 0 0 1 0 22h-6" stroke="#6B3F22" stroke-width="7"/><ellipse cx="46" cy="34" rx="22" ry="7" fill="#8A5530"/><ellipse cx="46" cy="34" rx="15" ry="4.4" fill="#3B2113"/><rect x="22" y="80" width="48" height="6" rx="3" fill="#C4A46C"/></svg>',
-  bean:   '<svg viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="50" rx="26" ry="34" transform="rotate(-22 50 50)" fill="#5C3520"/><path d="M34 26c14 12 18 34 10 52" stroke="#2E1A0E" stroke-width="6" stroke-linecap="round"/><ellipse cx="62" cy="44" rx="6" ry="12" transform="rotate(-22 62 44)" fill="#7A4A2B" opacity=".7"/></svg>',
-  sugar:  '<svg viewBox="0 0 100 100" fill="none"><path d="M28 40l24-14 24 14-24 14z" fill="#FFFDF7"/><path d="M28 40v22l24 14V54z" fill="#E8E0CE"/><path d="M76 40v22L52 76V54z" fill="#D6CBB4"/><path d="M36 46l12-7 12 7-12 7z" fill="#F6F1E4" opacity=".8"/></svg>',
-  saucer: '<svg viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="62" rx="34" ry="14" fill="#B98F52"/><ellipse cx="50" cy="58" rx="34" ry="14" fill="#D9B072"/><ellipse cx="50" cy="56" rx="24" ry="9" fill="#8A5A32"/><path d="M20 58c6 10 54 10 60 0" stroke="#F1DCB0" stroke-width="3" fill="none"/></svg>',
-  dice:   '<svg viewBox="0 0 100 100" fill="none"><rect x="20" y="20" width="60" height="60" rx="12" fill="#F6EEDC"/><rect x="20" y="20" width="60" height="60" rx="12" stroke="#B99C68" stroke-width="3"/><circle cx="36" cy="36" r="6" fill="#3B2A18"/><circle cx="64" cy="64" r="6" fill="#3B2A18"/><circle cx="50" cy="50" r="6" fill="#B03A2B"/></svg>',
-  domino: '<svg viewBox="0 0 100 100" fill="none"><rect x="24" y="16" width="52" height="68" rx="8" fill="#F3E8CE"/><rect x="24" y="16" width="52" height="68" rx="8" stroke="#C0A470" stroke-width="3"/><path d="M24 50h52" stroke="#C0A470" stroke-width="3"/><circle cx="40" cy="34" r="6" fill="#2F2116"/><circle cx="60" cy="34" r="6" fill="#2F2116"/><circle cx="40" cy="66" r="6" fill="#2F2116"/><circle cx="60" cy="66" r="6" fill="#2F2116"/><circle cx="50" cy="66" r="6" fill="#B03A2B"/></svg>',
-  star:   '<svg viewBox="0 0 100 100" fill="none"><path d="M50 14l10.4 22.6 24.6 3.2-18 17.2 4.6 24.6L50 69.6 28.4 81.6 33 57 15 39.8l24.6-3.2z" fill="#D9A648"/><path d="M50 26l7 15.2 16.6 2.2-12.2 11.6 3.2 16.6L50 63.4 35.4 71.6l3.2-16.6L26.4 43.4 43 41.2z" fill="#F6DDA6"/></svg>',
-  lantern:'<svg viewBox="0 0 100 100" fill="none"><path d="M50 12v10" stroke="#B08A46" stroke-width="5"/><path d="M34 22h32l-4 8H38z" fill="#C79B4E"/><path d="M36 30h28l6 40H30z" fill="#D9A648" opacity=".85"/><path d="M42 34h16l4 30H38z" fill="#FFE9B8"/><path d="M30 70h40l-5 10H35z" fill="#C79B4E"/><path d="M50 82v6" stroke="#B08A46" stroke-width="4"/></svg>',
-  spoon:  '<svg viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="30" rx="17" ry="21" fill="#CFD6DB"/><ellipse cx="50" cy="30" rx="11" ry="14" fill="#9AA5AC"/><path d="M50 50v34" stroke="#CFD6DB" stroke-width="9" stroke-linecap="round"/><path d="M50 52v28" stroke="#F2F6F8" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>',
-  rose:   '<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="40" r="20" fill="#A8372F"/><circle cx="50" cy="40" r="13" fill="#C94A3E"/><circle cx="50" cy="40" r="6" fill="#8E2A24"/><path d="M50 60v24" stroke="#3F6B3A" stroke-width="5"/><path d="M50 70c-10 0-16-6-18-12 10-1 16 4 18 12z" fill="#4A7C42"/><path d="M50 78c10 0 16-6 18-12-10-1-16 4-18 12z" fill="#4A7C42"/></svg>'
+  cherry:    'assets/memory/face-cherry.png',
+  lemon:     'assets/memory/face-lemon.png',
+  bell:      'assets/memory/face-bell.png',
+  seven:     'assets/memory/face-seven.png',
+  bar:       'assets/memory/face-bar.png',
+  bean:      'assets/memory/face-bean.png',
+  cup:       'assets/memory/face-cup.png',
+  croissant: 'assets/memory/face-croissant.png'
 };
 var KEYS = Object.keys(MOTIF);
 
@@ -304,7 +302,7 @@ function buildBoard(){
       var faceImg = document.createElement('img');
       faceImg.className = 'mm-face-img';
       faceImg.alt = '';
-      faceImg.src = 'assets/memory/face-' + (MOTIF[S.layout[idx]] ? S.layout[idx] : 'cup') + '.png';
+      faceImg.src = MOTIF[S.layout[idx]] || MOTIF.cup;
       front.appendChild(faceImg);
       c.appendChild(back); c.appendChild(front);
       c.addEventListener('click', function(){ onFlip(idx); });
