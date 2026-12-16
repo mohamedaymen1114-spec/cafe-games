@@ -235,7 +235,7 @@ function pawnSvg(col, id){
     '<ellipse cx="10.4" cy="6.6" rx="1.5" ry="1.1" fill="rgba(255,255,255,.55)"/>' +
   '</svg>';
 }
-var NAMES = ['أنت', 'أحمر', 'أزرق', 'أخضر'];
+var NAMES = ['أنت', 'عم صابر', 'سلمى', 'كريم'];
 
 function injectStyles(){
   if (document.getElementById('ld-styles')) return;
@@ -512,6 +512,7 @@ function startGame(free){
   S.homeEl.style.display = 'none';
   S.gameEl.style.display = '';
   Sound.unlock();
+  mountOpponent();
   renderPills();
   renderDice(1);
   placeTokens();
@@ -533,7 +534,7 @@ function turnStart(){
     S.busy = false;
     updateDiceEnabled(true);
     renderStatus('دورك — ارمي الزهر');
-    if (window.CafeGames && window.CafeGames.presenter) window.CafeGames.presenter.say('دورك، ارمي الزهر', 'turn');
+    /* the bubble is the opponent's voice; the status line already says it is your turn */
   } else {
     S.busy = true;
     updateDiceEnabled(false);
@@ -592,7 +593,9 @@ function afterRoll(){
     S.busy = false;
   } else {
     var mv = g.aiMove(g.turn, g.dice);
-    schedule(function(){ playMove(mv); }, 420);
+    /* a beat that changes with the choice in front of them, not a fixed tick */
+    var think = 380 + Math.min(moves.length, 4) * 110 + Math.random() * 320;
+    schedule(function(){ playMove(mv); }, think);
   }
 }
 
@@ -619,6 +622,19 @@ function onTokenTap(p, t){
   playMove(mv);
 }
 
+function pickLine(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* The opponent's face in the corner. Without this the presenter lines above had
+   nowhere to appear, which is why لودو felt silent. */
+function mountOpponent(){
+  try {
+    var P = window.CafeGames && window.CafeGames.presenter;
+    if (!P || !P.mount || !S.gameEl) return;
+    if (P.el && P.el.parentNode === S.gameEl) return;
+    P.mount(S.gameEl, { bottom: 150 });
+  } catch(e){}
+}
+
 function playMove(move){
   var g = S.g, p = g.turn, t = move.token, steps, i;
   clearHighlights();
@@ -643,8 +659,10 @@ function playMove(move){
       }
       if (hits.length) Sound.hit();
       if (window.CafeGames && window.CafeGames.presenter){
-        if (hits.length && p === 0) window.CafeGames.presenter.say('أكلت واحد!', 'win');
-        else if (hits.length) window.CafeGames.presenter.say('الخصم أكل حجر منك', 'lose');
+        var sayer = window.CafeGames.presenter.say;
+        if (hits.length && p === 0) sayer('أكلت واحد منك يا ' + NAMES[0] + '!', 'lose');
+        else if (hits.length) sayer(pickLine(['خد الحجر ده', 'واحد رجع البيت', 'معلش، الدور جاي']), 'react');
+        else if (move.to === global.LudoEngine.FINISH) sayer(pickLine(['حجر وصل', 'واحد في البيت', 'قربت أخلص']), 'react');
       }
       placeTokens();
       if (hits.length) renderStatus('أكلت حجر <b>' + NAMES[hits[0].player] + '</b>!');
