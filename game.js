@@ -2002,7 +2002,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '239';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '240';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3990,6 +3990,13 @@ function mount(root){
   root.style.backgroundPosition = 'center center';
   root.setAttribute('dir','rtl');
   root.innerHTML = '';
+  /* plate as its own layer: the lobby background gradient on .cafe-root sits behind
+     it, and the UI sits above it at z-index 1 */
+  var plate = document.createElement('img');
+  plate.className = 'cafe-plate';
+  plate.setAttribute('alt','');
+  plate.setAttribute('src','assets/lobby-plate-v2.webp');
+  root.appendChild(plate);
   S.homeEl = el('div','cafe-home');
   S.hostEl = el('div','cafe-host');
   S.hostEl.style.cssText = 'flex:1;display:none;flex-direction:column;min-height:0;';
