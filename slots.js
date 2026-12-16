@@ -57,9 +57,12 @@ var CSS = `
 .sl-cell{display:block;width:100%;height:var(--cellh,60px);position:relative;flex:0 0 auto;}
 /* the same idea as the selected chip: one brass ring around the thing that is live,
    plus the brighter art, so a paying cell reads as won at the size it is played */
-.sl-cell-win::before{content:"";position:absolute;inset:4% 6%;border-radius:50%;
-  box-shadow:0 0 0 2px rgba(243,197,106,.92), 0 0 16px 5px rgba(255,206,120,.5);}
+.sl-cell-win::before{content:"";position:absolute;inset:3% 4%;border-radius:50%;
+  box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
+/* a pale ring on a gold bar disappears, so the rest of the window steps back instead
+   and the paid row is the only thing at full brightness */
+.sl-sym.sl-dim{filter:brightness(.45) saturate(.8);opacity:.72;}
 .sl-line{position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);pointer-events:none;
   background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,225,150,.55) 12%,rgba(255,225,150,.55) 88%,rgba(255,220,140,0));
   box-shadow:0 0 10px rgba(255,205,120,.55);}
@@ -379,6 +382,19 @@ function paintBalance(el){
 }
 
 function randSym(m){ return m.syms[Math.floor(Math.random()*m.syms.length)]; }
+
+/* the window is a strip, not one symbol drawn three times: the result the server paid
+   on sits on the middle row, and the rows above and below are its neighbours in the
+   machine's own symbol table, so the three rows differ and the window means something */
+function strip3(m, sym, reel){
+  var list = m.syms, n = list.length, k = list.indexOf(sym);
+  if (k < 0) k = 0;
+  var above = list[(k - 1 + n) % n], below = list[(k + 1) % n];
+  /* the first reel scrolls the other way so the two sides of the window are not
+     mirror images of each other */
+  if (reel === 0){ var t = above; above = below; below = t; }
+  return [above, sym, below];
+}
 function rand3(m){ return [randSym(m), randSym(m), randSym(m)]; }
 
 function cellH(){ return (S.winEl.getBoundingClientRect().height || 180) / 3; }
@@ -392,10 +408,11 @@ function paint(board, litCells){
     col.style.transform = 'translateY(0)';
     for (var k=0;k<3;k++){
       var won = !!(litCells && litCells[i] === k);
+      var anyWin = !!(litCells && Object.keys(litCells).length);
       var cell = document.createElement('span');
       cell.className = 'sl-cell' + (won ? ' sl-cell-win' : '');
       var img = document.createElement('img');
-      img.className = 'sl-sym' + (won ? ' sl-win' : '');
+      img.className = 'sl-sym' + (won ? ' sl-win' : (anyWin ? ' sl-dim' : ''));
       img.style.height = 'var(--cellh,60px)';
       img.src = symUrl(m, board[i][k], won);
       cell.appendChild(img);
@@ -406,7 +423,7 @@ function paint(board, litCells){
 
 function paintStart(){
   var m = S.m, start = [];
-  for (var j=0;j<m.reels;j++) start.push(rand3(m));
+  for (var j=0;j<m.reels;j++) start.push(strip3(m, randSym(m), j));
   paint(start);
 }
 
@@ -432,18 +449,30 @@ function doSpin(){
     useServer = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false);
   } catch(e){ useServer = false; }
   if (useServer){
-    CafeBackend.rpc('play_slot', { p_machine: m.key, p_stake: S.stake, p_spin_id: uuid4() })
-      .then(function(res){
-        if (!res || !res.board || !res.board.length) throw new Error('bad result');
-        var board = res.board.map(function(sym){ return [sym, sym, sym]; });
-        animate(board, res);
-      })
-      .catch(function(){
-        /* the call did not land, so this machine is training again and the badge
-           has to say so rather than promise coins it cannot move */
-        try { S.badge.textContent = 'تدريب'; S.badge.className = 'sl-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('training badge', e); }
-        animate(finals, null);
-      });
+    var spinId = uuid4();
+    var attempt = function(tries){
+      return CafeBackend.rpc('play_slot', { p_machine: m.key, p_stake: S.stake, p_spin_id: spinId })
+        .then(function(res){
+          if (!res || !res.board || !res.board.length) throw new Error('bad result');
+          var board = res.board.map(function(sym, idx){ return strip3(m, sym, idx); });
+          animate(board, res);
+        })
+        .catch(function(err){
+          /* the same spin id goes back exactly once. if the first call reached the
+             server its stored result comes back (replay) instead of a second draw;
+             if it never landed this is simply the first real spin. either way the
+             player is charged once and never shown a board the server did not make */
+          if (tries < 1){
+            return new Promise(function(r){ setTimeout(r, 800); }).then(function(){ return attempt(tries + 1); });
+          }
+          if (window.CafeWarn) CafeWarn('slot call failed', err);
+          /* the call never landed, so this machine is training again and the badge
+             has to say so rather than promise coins it cannot move */
+          try { S.badge.textContent = 'تدريب'; S.badge.className = 'sl-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('training badge', e); }
+          animate(finals, null);
+        });
+    };
+    attempt(0);
     return;
   }
   animate(finals, null);
