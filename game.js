@@ -23,6 +23,7 @@ var CSS = `
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;direction:rtl;
   font-size:15px;line-height:1.5;}
 .cafe-root *{box-sizing:border-box;}
+.cafe-root.cafe-bg{background-size:cover,cover;background-position:center top,center top;background-repeat:no-repeat,no-repeat;}
 .cafe-home{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 16px 24px;overflow-y:auto;
   animation:cafe-in .32s cubic-bezier(.22,1,.36,1);}
 @keyframes cafe-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
@@ -1386,9 +1387,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '63';
+var APP_VERSION = '64';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'64', date:'16 ديسمبر', items:['خلفية القهوة: صورة أهوة حقيقية بنور دافي وشاي بيطلع بخار ورا الشاشة كلها، بدل اللون الغامق السادة.'] },
   { v:'63', date:'16 ديسمبر', items:['كل لعبة بقى ليها لونها: إطار الكارت واسم اللعبة بلون اللعبة، وكل صف في الرئيسية ليه لونه بدل ما كانوا كلهم نفس اللون.'] },
   { v:'62', date:'16 ديسمبر', items:['الشاشة بالعرض: طاولة الدومينو بقت واخدة كل المساحة، وإيدك وزرايرك في عمود على الجنب بدل ما كانوا تحت الطاولة. واللودو بقى أكبر وبيستغل العرض.'] },
   { v:'61', date:'16 ديسمبر', items:['غلاف إكس-أو بقى صورة أصلية لطقم X و O خشب على قاعدة خشب، مش صورة من برّه.'] },
@@ -2696,6 +2698,11 @@ function mount(root){
   injectStyles();
   S.root = root;
   root.classList.add('cafe-root');
+  var bgArt = artUrl('bg_cafe');
+  if (bgArt){
+    root.classList.add('cafe-bg');
+    root.style.backgroundImage = 'radial-gradient(120% 78% at 50% -8%, rgba(22,32,44,.80) 0%, rgba(14,20,28,.88) 42%, rgba(8,11,16,.94) 100%), url("' + bgArt + '")';
+  }
   root.setAttribute('dir','rtl');
   root.innerHTML = '';
   S.homeEl = el('div','cafe-home');
