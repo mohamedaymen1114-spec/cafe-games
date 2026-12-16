@@ -47,6 +47,9 @@ var CSS = `
 .cafe-plate::after{content:"";}
 .cafe-home,.cafe-host{position:relative;z-index:1;}
 .cafe-root.cafe-bg .cafe-home{background:transparent !important;}
+.lb-coin{width:18px;height:18px;object-fit:contain;flex:0 0 auto;display:block;}
+.lb-fbtn{display:flex;align-items:center;justify-content:center;gap:8px;}
+.lb-fico{width:20px;height:20px;object-fit:contain;flex:0 0 auto;display:block;}
 .cafe-root.cafe-bg .cafe-home::before{content:none !important;}
 .cafe-emo-bub.me{background:rgba(24,34,46,.95);border-color:color-mix(in srgb,var(--acc,#F3C56A) 46%,transparent);}
 
@@ -2029,7 +2032,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '242';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '243';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3778,6 +3781,11 @@ function renderLobbyHome(){
   top.appendChild(idBox);
 
   var coins = el('button','lb-coins');
+  var coinIco = document.createElement('img');
+  coinIco.className = 'lb-coin';
+  coinIco.setAttribute('alt','');
+  coinIco.setAttribute('src','assets/coin-brass.png');
+  coins.appendChild(coinIco);
   coins.appendChild(el('b', null, fmtNum(bal)));
   coins.appendChild(el('span', null, 'كوينز'));
   coins.addEventListener('click', function(){ CafeAudio.sfx('tap'); showCoins(); });
@@ -3807,16 +3815,22 @@ function renderLobbyHome(){
   more.appendChild(el('span', null, 'المزيد قريباً'));
   more.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('المزيد من الألعاب قريباً'); });
 
+  /* 768x1024 tiles in a ~196x195 card: the crop is set per card, not left to
+     object-fit. Each posY was computed from the art's own bright-object bounding
+     box so the object's centre lands at 45% of the card and the label strip at the
+     bottom stays clear of it. */
   var CARDS = [
-    { id:'domino', name:'دومينو', art:'assets/card-domino.jpg' },
-    { id:'ludo',   name:'لودو',   art:'assets/card-ludo.jpg' },
-    { id:'xo',     name:'إكس أو', art:'assets/card-xo.jpg' },
-    { id:'memory', name:'الذاكرة', art:'assets/card-memory.jpg' }
+    { id:'domino', name:'دومينو', art:'assets/lobby/tile-domino.png', posY:'35.5%' },
+    { id:'ludo',   name:'لودو',   art:'assets/lobby/tile-ludo.png',   posY:'44.1%' },
+    { id:'xo',     name:'إكس أو', art:'assets/lobby/tile-xo.png',     posY:'31.8%' },
+    { id:'memory', name:'الذاكرة', art:'assets/lobby/tile-memory.png', posY:'15.6%' }
   ];
   CARDS.forEach(function(c){
     var g = GAMES.filter(function(x){ return x.id === c.id; })[0] || null;
     var b = el('button','lb-card');
     b.style.backgroundImage = 'url("' + c.art + '")';
+    b.style.backgroundSize = 'cover';
+    b.style.backgroundPosition = 'center ' + c.posY;
     b.appendChild(el('span','lb-shade'));
     b.appendChild(el('span','lb-name', c.name));
     var play = el('span','lb-play','العب');
@@ -3830,12 +3844,19 @@ function renderLobbyHome(){
   row.appendChild(more);
   h.appendChild(row);
 
+  var FOOT_ICON = { 'الإعدادات':'settings', 'المتجر':'store', 'الشكوى':'complaint', 'إرسال كوينز':'sendcoins', 'دعوة صديق':'invite' };
   var foot = el('div','lb-foot');
   [['الإعدادات', function(){ showGameOptions({}); }], ['المتجر', function(){ showStore(); }],
    ['الشكوى', function(){ showComplaints(); }], ['إرسال كوينز', function(){ notice('إرسال الكوينز مقفول دلوقتي، قريباً'); }],
    ['دعوة صديق', function(){ showProfile(); }]]
   .forEach(function(pair){
-    var b = el('button','lb-fbtn', pair[0]);
+    var b = el('button','lb-fbtn');
+    var ico = document.createElement('img');
+    ico.className = 'lb-fico';
+    ico.setAttribute('alt','');
+    ico.setAttribute('src','assets/icons/' + FOOT_ICON[pair[0]] + '.png');
+    b.appendChild(ico);
+    b.appendChild(el('span', null, pair[0]));
     b.addEventListener('click', function(){ CafeAudio.sfx('tap'); pair[1](); });
     foot.appendChild(b);
   });
