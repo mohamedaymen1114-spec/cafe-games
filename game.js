@@ -3127,6 +3127,8 @@ function ensureHome2Css(){
    '.h2tile{border:1px solid rgba(255,240,200,.14);background:linear-gradient(180deg,rgba(24,34,28,.92),rgba(14,20,17,.92));border-radius:15px;padding:11px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;cursor:pointer}',
    '.h2tile b{font-size:12.5px;color:#F6EFDF;font-weight:900}',
    '.h2tile span{font-size:9.5px;color:#8FA69C;font-weight:700}',
+   '.h2cab{background:linear-gradient(180deg,#143223,#0A1710)}',
+   '.h2cabimg{position:absolute;inset:7% 9% 33% 9%;width:82%;height:60%;object-fit:contain;object-position:center bottom}',
    '.h2tic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(243,197,106,.12);border:1px solid rgba(243,197,106,.3);color:#F3C56A}'
   ].join('\n').replace(/(^|\n)\.h2/g, '$1#cafe .h2');
   document.head.appendChild(st);
@@ -3205,6 +3207,35 @@ function renderHomeGrid(h){
   tile('البطولات','ترتيب الشهر','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 12v5M9 20h6"/></svg>', showTournaments);
   tile('الشكاوي','كلّمنا','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M4 7l8 6 8-6"/></svg>', showComplaints);
   h.appendChild(row);
+
+  var CABS = [
+    {f:'cab-fruit.webp',  n:'فواكه كلاسيك', d:'تلات ماكينات بتنزل الأول'},
+    {f:'cab-five.webp',   n:'خمس بكرات',    d:'شاشة كبيرة وخمس بكرات'},
+    {f:'cab-vip.webp',    n:'VIP ذهبي',     d:'ماكينات VIP بذهبي'},
+    {f:'cab-pharaoh.webp',n:'كنوز الفراعنة',d:'كنوز الصحراء وكتاب الكنز'},
+    {f:'cab-mythic.webp', n:'بوابة الأولمب',d:'برق وسحاب وجايزة كبيرة'},
+    {f:'cab-wild.webp',   n:'الذئب الذهبي', d:'الذئب والجاموس'},
+    {f:'cab-sport.webp',  n:'رياضة',        d:'الكورة وعربيات السباق'},
+    {f:'cab-modern.webp', n:'ألعاب حديثة',  d:'تلفزيون وحلويات ونجوم وبحر'},
+    {f:'cab-wheel.webp',  n:'عجلة الحظ',    d:'العجلة الخاصة'}
+  ];
+  h.appendChild(el('div','h2-title','ماكينات القاعة'));
+  var cg = el('div','h2-grid');
+  CABS.forEach(function(c){
+    var b = el('div','h2card h2cab');
+    b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0;flex:0 0 auto';
+    var img = el('img','h2cabimg');
+    img.src = 'assets/' + c.f; img.alt = ''; img.loading = 'lazy';
+    b.appendChild(img);
+    var body = el('div','h2body');
+    body.appendChild(el('div','h2name', c.n));
+    body.appendChild(el('div','h2sub', c.d));
+    body.appendChild(el('div','h2go', 'قريب'));
+    b.appendChild(body);
+    b.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('قاعة الألعاب بتفتح قريب'); });
+    cg.appendChild(b);
+  });
+  h.appendChild(cg);
 }
 
 function renderHome(){
