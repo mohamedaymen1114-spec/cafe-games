@@ -1479,10 +1479,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '82';
+var APP_VERSION = '83';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
-  { v:'82', date:'16 ديسمبر', items:['لودو: الخصوم بقى لهم أسماء ووشوش — عم صابر وسلمى وكريم — وبيعلّقوا على اللي بيحصل في اللعب، وبيفكروا قبل ما يلعبوا بدل ما يلعبوا على طول.'], },
+  { v:'83', date:'16 ديسمبر', items:['الألوان بقت زاهية: أخضر وأمبر واضحين في الخلفية، ولون كل لعبة بقى مشبع مش باهت.'], },
   { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },
   { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
   { v:'67', date:'16 ديسمبر', items:['سجلّك في كل لعبة بقى ظاهر على غلافها قبل ما تلعب: عدد الماتشات، نسبة الفوز، وأحسن سلسلة انتصارات.','الشاشات بقت بتدخل بحركة ناعمة بدل ما تقلب مرة واحدة.'] },
@@ -2710,7 +2710,7 @@ function refreshPracticeBadge(){
   b.style.display = (practiceOn() && onHome) ? 'block' : 'none';
 }
 
-var GAME_ACCENT = { domino:'#7FE3B0', ludo:'#FF9E6B', xo:'#F3C56A', memory:'#E89BC0' };
+var GAME_ACCENT = { domino:'#2FE39A', ludo:'#FF8A3D', xo:'#FFC93C', memory:'#C86BFF' };
 function renderHome(){
   var h = S.homeEl;
   h.innerHTML = '';
@@ -2944,7 +2944,7 @@ function mount(root){
   var bgArt = artUrl('bg_cafe');
   if (bgArt){
     root.classList.add('cafe-bg');
-    root.style.backgroundImage = 'radial-gradient(120% 78% at 50% -8%, rgba(74,46,22,.58) 0%, rgba(42,26,13,.80) 42%, rgba(24,15,8,.92) 100%), url("' + bgArt + '")';
+    root.style.backgroundImage = 'radial-gradient(120% 78% at 50% -8%, rgba(0,120,84,.42) 0%, rgba(18,72,58,.62) 34%, rgba(58,32,12,.86) 72%, rgba(24,15,8,.94) 100%), url("' + bgArt + '")';
   }
   root.setAttribute('dir','rtl');
   root.innerHTML = '';
