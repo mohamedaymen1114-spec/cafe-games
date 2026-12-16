@@ -239,6 +239,52 @@
     }
   }
 
+  // ---------- settings + top-up ----------
+  async function getSettings() {
+    return req('/rest/v1/rpc/get_settings', { method: 'POST', body: {} });
+  }
+
+  async function submitTopup(planKey, amount, method, proofPath) {
+    return req('/rest/v1/rpc/submit_topup', {
+      method: 'POST',
+      body: { p_plan_key: planKey, p_amount: Number(amount), p_method: method, p_proof_path: proofPath }
+    });
+  }
+
+  // proof goes to the private topup-proofs bucket, under the player's own uid
+  async function uploadProof(file) {
+    if (!session || !session.access_token) throw err('not signed in');
+    var uid = session.user && session.user.id;
+    if (!uid) throw err('no user id');
+    var name = String(file.name || 'proof');
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    if (!/^(jpg|jpeg|png|webp|pdf)$/.test(ext)) {
+      ext = String(file.type || '').indexOf('pdf') >= 0 ? 'pdf' : 'png';
+    }
+    var rid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+    var path = uid + '/' + rid + '.' + ext;
+    var res;
+    try {
+      res = await fetch(CFG.url + '/storage/v1/object/topup-proofs/' + path, {
+        method: 'POST',
+        headers: {
+          'apikey': CFG.key,
+          'Authorization': 'Bearer ' + session.access_token,
+          'Content-Type': file.type || 'application/octet-stream',
+          'x-upsert': 'false'
+        },
+        body: file
+      });
+    } catch (e) { throw err('offline'); }
+    if (!res.ok) {
+      var t = ''; try { t = await res.text(); } catch (e) {}
+      var er = err('upload failed', t); er.status = res.status; throw er;
+    }
+    return path;
+  }
+
   async function isAdmin() {
     if (!session || !session.access_token) return false;
     try {
@@ -416,6 +462,7 @@
     onChange: onChange,
     signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh,
     googleSignIn: googleSignIn, consumeOAuthRedirect: consumeOAuthRedirect, oauthRedirectUrl: oauthRedirectUrl,
+    getSettings: getSettings, submitTopup: submitTopup, uploadProof: uploadProof,
     currentEmail: currentEmail, signedIn: function () { return !!(session && session.access_token); },
     me: me, displayId: displayId, updateProfile: updateProfile, heartbeat: heartbeat,
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,

@@ -75,6 +75,35 @@ var CSS = `
 .cafe-card.cafe-live .cafe-ico{color:#F3C56A;}
 .cafe-card.cafe-soon{opacity:.62;cursor:default;}
 .cafe-card.cafe-soon .cafe-ico{color:#7E93A6;}
+/* top-up / memberships */
+.tp-step{font-size:12px;font-weight:800;color:var(--gold);margin:14px 0 8px;letter-spacing:.2px;}
+.tp-plans{display:flex;flex-direction:column;gap:8px;}
+.tp-plan{display:flex;flex-direction:column;gap:3px;width:100%;text-align:right;font:inherit;color:var(--ink);
+  padding:12px 14px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;}
+.tp-plan.tp-on{border-color:rgba(243,197,106,.75);background:linear-gradient(160deg,rgba(243,197,106,.18),rgba(243,197,106,.06));}
+.tp-plan-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.tp-plan-top b{font-size:15px;font-weight:800;}
+.tp-plan-price{font-size:13.5px;font-weight:800;color:#FFE2A8;white-space:nowrap;}
+.tp-plan-per{font-size:11.5px;color:#93A6B6;font-weight:700;}
+.tp-plan-perks{font-size:11.5px;color:#B9C8D4;line-height:1.6;}
+.tp-methods{display:flex;flex-direction:column;gap:7px;}
+.tp-method{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:right;font:inherit;
+  color:var(--ink);padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;}
+.tp-method.tp-off{opacity:.55;cursor:default;}
+.tp-method.tp-on{border-color:rgba(243,197,106,.75);background:linear-gradient(160deg,rgba(243,197,106,.16),rgba(243,197,106,.05));}
+.tp-method.tp-on .tp-method-tag{background:linear-gradient(180deg,#8FE7B0,#4FBF82);color:#0B2A18;}
+.tp-method-l{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.tp-method-l b{font-size:13.5px;}
+.tp-method-num{font-size:14px;font-weight:800;color:#FFE2A8;letter-spacing:.6px;direction:ltr;text-align:right;}
+.tp-method.tp-off .tp-method-num{color:#8FA0AE;font-weight:700;letter-spacing:0;direction:rtl;}
+.tp-method-tag{font-size:11px;font-weight:800;color:#2A1B04;background:linear-gradient(180deg,#FFD98A,#E0AC42);
+  border-radius:999px;padding:4px 10px;flex:0 0 auto;}
+.tp-method.tp-off .tp-method-tag{background:rgba(255,255,255,.12);color:#9FB0BE;}
+.tp-file{display:flex;flex-direction:column;gap:8px;}
+.tp-prev{width:100%;max-height:180px;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#0B1016;}
+.cafe-btn.tp-dis{opacity:.5;}
+.tp-tick{width:64px;height:64px;margin:6px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:800;
+  color:#0B2A18;background:linear-gradient(180deg,#8FE7B0,#4FBF82);box-shadow:0 12px 26px rgba(79,191,130,.35);}
 .cafe-badge{position:absolute;top:8px;left:8px;font-size:9.5px;font-weight:800;color:#0B0F14;background:rgba(243,197,106,.85);
   border-radius:999px;padding:2px 7px;}
 /* photographic game art: the real table, not symbols */
@@ -641,17 +670,196 @@ function closeOverlay(){
 }
 function sheet(){ var s = el('div','cafe-sheet'); s.appendChild(el('div','cafe-grip')); return s; }
 
+
+/* ---------------- top-up / memberships ---------------- */
+function fmtPrice(n){ return fmtNum(Number(n) || 0) + ' جنيه'; }
+function periodLabel(p){ return p === 'monthly' ? 'شهري' : (p === 'seasonal' ? 'موسمي' : 'مدى الحياة'); }
+
+function showTopup(){
+  var s = sheet();
+  s.appendChild(el('h2', null, 'الباقات والاشتراكات'));
+  s.appendChild(el('p', null, 'الباقات بتفتح مزايا وشكل مميز في اللعبة. الكوينز مش بتتباع بفلوس: بتاخدها من الهدية اليومية ومكافآت اللعب والتحويلات بين اللاعبين.'));
+
+  var close = el('button','cafe-btn cafe-ghost','تمام');
+  close.addEventListener('click', closeOverlay);
+
+  if (!window.CafeBackend || !window.CafeBackend.signedIn()){
+    s.appendChild(el('p','cafe-note','محتاج تدخل بحساب الأول عشان تطلب باقة.'));
+    s.appendChild(close);
+    openOverlay(s);
+    return;
+  }
+
+  var loading = el('p','cafe-note','بجيب الباقات...');
+  s.appendChild(loading);
+  openOverlay(s);
+
+  var st = { plan: null, method: null, file: null, cfg: null };
+
+  function methodRow(m, refresh){
+    var row = el('button','tp-method');
+    var num = String(m.number || '').trim();
+    var off = !num;
+    if (off) row.classList.add('tp-off');
+    var left = el('div','tp-method-l');
+    left.appendChild(el('b', null, m.label || m.id));
+    left.appendChild(el('span','tp-method-num', off ? 'لسه مش متاح' : num));
+    row.appendChild(left);
+    var on = !!(st.method && st.method.id === m.id);
+    if (on) row.classList.add('tp-on');
+    var tag = el('span','tp-method-tag', off ? 'قريب' : (on ? 'مختار' : 'اختار'));
+    row.appendChild(tag);
+    if (!off){
+      row.addEventListener('click', function(){
+        st.method = m;
+        refresh();
+      });
+    } else row.disabled = true;
+    return row;
+  }
+
+  function render(cfg){
+    s.innerHTML = '';
+    s.appendChild(el('div','cafe-grip'));
+    s.appendChild(el('h2', null, 'الباقات والاشتراكات'));
+    s.appendChild(el('p', null, 'الباقات بتفتح مزايا وشكل مميز في اللعبة. الكوينز مش بتتباع بفلوس: بتاخدها من الهدية اليومية ومكافآت اللعب والتحويلات بين اللاعبين.'));
+
+    var plans = (cfg && cfg.plans && cfg.plans.plans) || [];
+    plans = plans.filter(function(p){ return p && p.enabled !== false; });
+    var methods = (cfg && cfg.payments && cfg.payments.methods) || [];
+    methods = methods.filter(function(m){ return m && m.enabled !== false; });
+
+    if (!plans.length){
+      s.appendChild(el('p','cafe-note','مفيش باقات متاحة دلوقتي. كلّم صاحب التطبيق على واتساب.'));
+    } else {
+      s.appendChild(el('div','tp-step','١ · اختار الباقة'));
+      var list = el('div','tp-plans');
+      plans.forEach(function(p){
+        var b = el('button','tp-plan' + (st.plan && st.plan.key === p.key ? ' tp-on' : ''));
+        var top = el('div','tp-plan-top');
+        top.appendChild(el('b', null, p.label || p.key));
+        top.appendChild(el('span','tp-plan-price', fmtPrice(p.price)));
+        b.appendChild(top);
+        b.appendChild(el('span','tp-plan-per', periodLabel(p.period)));
+        if (p.perks) b.appendChild(el('span','tp-plan-perks', p.perks));
+        b.addEventListener('click', function(){ st.plan = p; render(st.cfg); });
+        list.appendChild(b);
+      });
+      s.appendChild(list);
+    }
+
+    if (methods.length){
+      s.appendChild(el('div','tp-step','٢ · حوّل المبلغ على رقم من دول'));
+      var ml = el('div','tp-methods');
+      methods.forEach(function(m){ ml.appendChild(methodRow(m, function(){ render(st.cfg); })); });
+      s.appendChild(ml);
+    }
+
+    s.appendChild(el('div','tp-step','٣ · ارفع صورة التحويل'));
+    var fileWrap = el('div','tp-file' + (st.file ? ' tp-has' : ''));
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/png,image/jpeg,image/webp,application/pdf';
+    inp.style.display = 'none';
+    var pick = el('button','cafe-btn cafe-ghost', st.file ? ('غيّر الصورة · ' + st.file.name.slice(0, 22)) : 'اختار صورة من الموبايل');
+    pick.addEventListener('click', function(){ inp.click(); });
+    inp.addEventListener('change', function(){
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024){ notice('الصورة أكبر من 5 ميجا. صوّرها تاني أو صغّرها.'); return; }
+      st.file = f;
+      render(st.cfg);
+      setTimeout(function(){ s.scrollTop = s.scrollHeight; }, 60);
+    });
+    fileWrap.appendChild(inp);
+    fileWrap.appendChild(pick);
+    if (st.file && /^image\//.test(st.file.type || '')){
+      var prev = document.createElement('img');
+      prev.className = 'tp-prev';
+      prev.src = URL.createObjectURL(st.file);
+      fileWrap.appendChild(prev);
+    }
+    s.appendChild(fileWrap);
+
+    var ready = !!(st.plan && st.method && st.file);
+    var send = el('button','cafe-btn' + (ready ? '' : ' tp-dis'), ready ? 'أرسل الطلب' : 'كمّل الخطوات الأول');
+    if (!ready) send.disabled = true;
+    var err = el('p','cafe-note','');
+    send.addEventListener('click', async function(){
+      if (!ready) return;
+      send.disabled = true; send.textContent = 'بجاري الإرسال...'; err.textContent = '';
+      try {
+        var B = window.CafeBackend;
+        var path = await B.uploadProof(st.file);
+        var r = await B.submitTopup(st.plan.key, st.plan.price, st.method.id, path);
+        if (r && r.ok === false) throw new Error(String(r.error || 'failed'));
+        done(st.plan, st.method, cfg);
+      } catch (e) {
+        var m = String((e && e.message) || '');
+        if (/already have a pending/i.test(m)) err.textContent = 'عندك طلب مستني المراجعة. استنى لحد ما يتراجع الأول.';
+        else if (/offline/i.test(m)) err.textContent = 'مفيش نت. جرّب وانت متصل.';
+        else if (/upload failed/i.test(m)) err.textContent = 'مقدرتش أرفع الصورة. جرّب صورة أصغر أو أوضح.';
+        else if (/price|amount/i.test(m)) err.textContent = 'السعر اتغير. اقفل وافتح الصفحة تاني.';
+        else err.textContent = 'حصلت مشكلة، جرّب تاني.';
+        send.disabled = false; send.textContent = 'أرسل الطلب';
+      }
+    });
+    s.appendChild(send);
+    s.appendChild(err);
+
+    var wa = el('a','cafe-btn cafe-ghost','محتاج مساعدة؟ كلّمنا على واتساب');
+    wa.setAttribute('href', TOPUP_URL);
+    wa.setAttribute('target','_blank');
+    wa.setAttribute('rel','noopener noreferrer');
+    s.appendChild(wa);
+    s.appendChild(el('div','cafe-note','الباقة بتتأكد بعد ما صاحب التطبيق يراجع صورة التحويل، وهتوصلك رسالة في صندوق الرسائل.'));
+    var close2 = el('button','cafe-btn','تمام');
+    close2.addEventListener('click', closeOverlay);
+    s.appendChild(close2);
+  }
+
+  function done(plan, method, cfg){
+    s.innerHTML = '';
+    s.appendChild(el('div','cafe-grip'));
+    s.appendChild(el('h2', null, 'وصل طلبك'));
+    var tick = el('div','tp-tick','✓');
+    s.appendChild(tick);
+    s.appendChild(el('p', null, plan.label + ' · ' + fmtPrice(plan.price) + ' · ' + (method.label || method.id)));
+    s.appendChild(el('p', null, 'صاحب التطبيق هيراجع صورة التحويل ويأكد الباقة، وهتوصلك رسالة في صندوق الرسائل أول ما تتفعل.'));
+    var b = el('button','cafe-btn','تمام');
+    b.addEventListener('click', closeOverlay);
+    s.appendChild(b);
+    var again = el('button','cafe-btn cafe-ghost','اطلب باقة تانية');
+    again.addEventListener('click', function(){ st = { plan:null, method:null, file:null, cfg:cfg }; render(cfg); });
+    s.appendChild(again);
+    CafeAudio.sfx('win');
+  }
+
+  window.CafeBackend.getSettings().then(function(raw){
+    // the RPC returns the settings object; unwrap the shapes PostgREST can send
+    var cfg = raw;
+    if (Array.isArray(cfg)) cfg = cfg[0];
+    if (cfg && cfg.get_settings) cfg = cfg.get_settings;
+    if (typeof cfg === 'string') { try { cfg = JSON.parse(cfg); } catch (e) { cfg = {}; } }
+    st.cfg = cfg || {};
+    render(st.cfg);
+  }).catch(function(e){
+    var m = String((e && e.message) || '');
+    loading.textContent = /offline/i.test(m)
+      ? 'مفيش نت دلوقتي. الباقات بتيجي من السيرفر، جرّب وانت متصل.'
+      : 'مقدرتش أجيب الباقات دلوقتي. جرّب تاني بعد شوية.';
+  });
+}
+
 function showCoins(){
   var s = sheet();
   s.appendChild(el('h2', null, 'محفظة الكوينز'));
   s.appendChild(el('div','cafe-big', String(Coins.balance())));
   s.appendChild(el('p', null, 'كل يوم بتاخد ' + DAILY_AMOUNT + ' كوينز مجانًا أول ما تفتح التطبيق. الكوينز مجانية بالكامل: مفيش شراء ومفيش فلوس حقيقية جوه التطبيق، ومفيش تحويل كوينز لفلوس.'));
   s.appendChild(el('p', null, 'دخول أي لعبة بيكلف كوينز، والفوز بيدي مكافأة ثابتة. مفيش رهان ومفيش مضاعفة ومفيش أي لعبة احتمالات.'));
-  s.appendChild(el('p', null, 'لو الكوينز خلصت، اطلب شحن من محمد على واتساب وهو يشحنهالك.'));
-  var a = el('a','cafe-btn','اطلب شحن كوينز');
-  a.setAttribute('href', Coins.topupUrl());
-  a.setAttribute('target','_blank');
-  a.setAttribute('rel','noopener noreferrer');
+  s.appendChild(el('p', null, 'لو الكوينز خلصت: الهدية اليومية بترجع كل يوم، وتقدر تستقبل كوينز من أصحابك برقم اللاعب. الكوينز مش بتتباع بفلوس.'));
+  var a = el('button','cafe-btn','الباقات والاشتراكات');
+  a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
   s.appendChild(a);
   var b = el('button','cafe-btn cafe-ghost','تمام');
   b.addEventListener('click', closeOverlay);
@@ -844,10 +1052,8 @@ function showSettings(){
   adminRow.addEventListener('click', showAdmin);
   s.appendChild(adminRow);
   s.appendChild(el('p', null, t('settings.about')));
-  var a = el('a','cafe-btn cafe-ghost', t('settings.topup'));
-  a.setAttribute('href', Coins.topupUrl());
-  a.setAttribute('target','_blank');
-  a.setAttribute('rel','noopener noreferrer');
+  var a = el('button','cafe-btn cafe-ghost', t('settings.topup'));
+  a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
   s.appendChild(a);
   var pv = el('a','cafe-btn cafe-ghost', t('settings.privacy'));
   pv.setAttribute('href', './privacy.html');
@@ -956,7 +1162,7 @@ var STRINGS = {
   ar: {
     'app.title': 'كافيه جيمز', 'app.sub': 'دومينو · لودو · قواعد القهوة',
     'nav.coins': 'كوينز', 'nav.settings': 'الإعدادات', 'nav.mute': 'كتم الصوت', 'nav.mail': 'صندوق الرسائل',
-    'home.games': 'كافيه جيمز', 'home.play': 'العب دلوقتي', 'home.topup': 'اطلب شحن كوينز',
+    'home.games': 'كافيه جيمز', 'home.play': 'العب دلوقتي', 'home.topup': 'الباقات والاشتراكات',
     'home.footer': 'الكوينز مجانية — مفيش شراء ولا فلوس حقيقية جوه التطبيق.\nألعاب جديدة بتتضاف واحدة واحدة.',
     'soon': 'قريبًا', 'ok': 'تمام', 'back': 'رجوع',
     'profile.title': 'الملف الشخصي', 'profile.name': 'الاسم', 'profile.id': 'ID اللاعب',
@@ -990,8 +1196,8 @@ var STRINGS = {
     'round.one': 'جولة واحدة', 'round.bestOf': 'أحسن من {n}',
     'settings.title': 'الإعدادات', 'settings.sound': 'الصوت', 'settings.music': 'الموسيقى', 'settings.sfx': 'المؤثرات',
     'settings.language': 'اللغة', 'settings.arabic': 'العربي', 'settings.english': 'English',
-    'settings.admin': 'لوحة الأدمن (إضافة كوينز)', 'settings.topup': 'اطلب شحن كوينز',
-    'coins.title': 'محفظة الكوينز', 'coins.topup': 'اطلب شحن كوينز',
+    'settings.admin': 'لوحة الأدمن (إضافة كوينز)', 'settings.topup': 'الباقات والاشتراكات',
+    'coins.title': 'محفظة الكوينز', 'coins.topup': 'الباقات والاشتراكات',
     'settings.privacy': 'سياسة الخصوصية',
     'settings.about': 'كافيه جيمز: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
   },
@@ -1032,8 +1238,8 @@ var STRINGS = {
     'round.one': 'Single game', 'round.bestOf': 'Best of {n}',
     'settings.title': 'Settings', 'settings.sound': 'Sound', 'settings.music': 'Music', 'settings.sfx': 'Effects',
     'settings.language': 'Language', 'settings.arabic': 'العربي', 'settings.english': 'English',
-    'settings.admin': 'Admin panel (add coins)', 'settings.topup': 'Get coins',
-    'coins.title': 'Coin wallet', 'coins.topup': 'Get coins',
+    'settings.admin': 'Admin panel (add coins)', 'settings.topup': 'Plans and memberships',
+    'coins.title': 'Coin wallet', 'coins.topup': 'Plans and memberships',
     'settings.privacy': 'Privacy policy',
     'settings.about': 'Money Cafe Games: domino and ludo today, with backgammon, billiards, tarneeb, uno and more coming. All of it works offline.'
   }
@@ -1964,7 +2170,7 @@ if (typeof document !== 'undefined'){
 
 var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
-  refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins,
+  refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },
   flags: { presenter: false } };
 global.CafeGames = api;
