@@ -410,6 +410,39 @@
     catch (e) { return null; }
   }
 
+  // ---------- coin shop ----------
+  function unwrapRpc(b) {
+    if (Array.isArray(b)) b = b[0];
+    return b;
+  }
+  async function shopItems() {
+    var b = unwrapRpc(await req('/rest/v1/rpc/shop_items', { method: 'POST', body: {} }));
+    if (b && b.shop_items && !b.items) b = b.shop_items;
+    return b || { ok: true, items: [] };
+  }
+  async function myItems() {
+    var b = unwrapRpc(await req('/rest/v1/rpc/my_items', { method: 'POST', body: {} }));
+    if (b && b.my_items && !b.items) b = b.my_items;
+    return b || { ok: true, items: [] };
+  }
+  async function buyItem(key) {
+    var b = unwrapRpc(await req('/rest/v1/rpc/buy_item', { method: 'POST', body: { p_key: key } }));
+    if (b && typeof b.balance === 'number' && cache && cache.player) {
+      cache.player.coins = b.balance; write(CKEY, cache); emit('player');
+    }
+    return b;
+  }
+  async function equipItem(key) {
+    return unwrapRpc(await req('/rest/v1/rpc/equip_item', { method: 'POST', body: { p_key: key } }));
+  }
+  // previews live in the public bucket shop-previews
+  function previewUrl(p) {
+    var s = String(p || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    return CFG.url + '/storage/v1/object/public/shop-previews/' + s.replace(/^\/+/, '');
+  }
+
   // ---------- wiring ----------
   function onChange(fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; }
   window.addEventListener('online', function () { emit('online'); me(true).catch(function () {}); flushPending().catch(function () {}); });
@@ -469,6 +502,7 @@
     findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
     recordGame: recordGame, flushPending: flushPending, myResults: myResults,
     inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead,
-    transferCoins: transferCoins, inviteInfo: inviteInfo
+    transferCoins: transferCoins, inviteInfo: inviteInfo,
+    shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl
   };
 })(window);

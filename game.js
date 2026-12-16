@@ -106,6 +106,44 @@ var CSS = `
   color:#0B2A18;background:linear-gradient(180deg,#8FE7B0,#4FBF82);box-shadow:0 12px 26px rgba(79,191,130,.35);}
 .cafe-badge{position:absolute;top:8px;left:8px;font-size:9.5px;font-weight:800;color:#0B0F14;background:rgba(243,197,106,.85);
   border-radius:999px;padding:2px 7px;}
+/* ---------- coin shop ---------- */
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.sh-bal{display:flex;align-items:center;gap:6px;background:rgba(243,197,106,.14);border:1px solid rgba(243,197,106,.4);
+  border-radius:999px;padding:6px 12px;flex:0 0 auto;}
+.sh-bal-dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(180deg,#FFD98A,#E0AC42);
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);}
+.sh-bal b{font-family:var(--f-d);font-size:15px;color:#FFE2A8;}
+.sh-kinds{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px;}
+.sh-kind{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#B9C8D4;font-family:inherit;
+  font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer;}
+.sh-kind.sh-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;border-color:transparent;}
+.sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+.sh-item{display:flex;flex-direction:column;gap:7px;padding:8px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(160deg,#1B2531,#141C26);}
+.sh-item.sh-eq{border-color:rgba(143,231,176,.55);}
+.sh-thumb{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;background:#0B1016 center/cover no-repeat;display:grid;place-items:center;
+  color:#67808F;overflow:hidden;}
+.sh-thumb svg{width:34px;height:34px;}
+.sh-img{width:100%;height:100%;object-fit:cover;display:block;}
+.sh-name{font-size:12.6px;font-weight:800;line-height:1.5;min-height:38px;}
+.sh-kindtag{position:absolute;top:6px;inset-inline-start:6px;background:rgba(8,12,16,.74);color:#C4D3DF;
+  font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;}
+.sh-act{width:100%;border:0;border-radius:11px;padding:9px 6px;font-family:var(--f-d);font-size:13px;font-weight:800;cursor:pointer;
+  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.sh-act.sh-own{background:rgba(255,255,255,.1);color:#E6EEF4;border:1px solid rgba(255,255,255,.16);}
+.sh-act.sh-eq{background:rgba(143,231,176,.16);color:#8FE7B0;border:1px solid rgba(143,231,176,.4);}
+.sh-act:disabled{opacity:.75;cursor:default;}
+.sh-confirm{position:sticky;bottom:0;margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(12,18,24,.97);
+  border:1px solid rgba(243,197,106,.5);display:flex;flex-direction:column;gap:9px;}
+.sh-confirm p{margin:0;font-size:12.8px;font-weight:800;line-height:1.7;}
+.sh-crow{display:flex;gap:8px;}
+.sh-crow .cafe-btn{flex:1;margin:0;}
+.sh-inv{display:flex;flex-direction:column;}
+.sh-eqtag{font-size:11px;font-weight:800;color:#0B2A18;background:linear-gradient(180deg,#8FE7B0,#4FBF82);
+  border-radius:999px;padding:3px 9px;flex:0 0 auto;}
+.sh-mini{border:1px solid rgba(243,197,106,.55);background:rgba(243,197,106,.14);color:#FFE2A8;font-family:inherit;
+  font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 12px;cursor:pointer;flex:0 0 auto;}
+.sh-mini:disabled{opacity:.55;cursor:default;}
 /* photographic game art: the real table, not symbols */
 .cafe-hero.cafe-hero-photo{display:block;padding:0;min-height:172px;overflow:hidden;
   background-size:cover;background-position:center 58%;background-color:#1A2431;border-color:rgba(243,197,106,.42);}
@@ -857,6 +895,269 @@ function showTopup(){
   });
 }
 
+
+/* ---------------- coin shop ---------------- */
+var SHOP_KINDS = ['table','piece_set','dice','sticker_pack','emoji_pack','theme'];
+var SHOP_ICONS = {
+  table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.6" y="5.6" width="18.8" height="12.8" rx="2.6"/><path d="M2.6 10.4h18.8M9.2 10.4v8M14.8 5.6v4.8"/></svg>',
+  piece_set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="7.6" width="8" height="8.8" rx="2"/><rect x="13" y="7.6" width="8" height="8.8" rx="2"/><path d="M5.4 12h.01M8.6 12h.01M15.4 12h.01M18.6 12h.01"/></svg>',
+  dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="4"/><circle cx="8.6" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  sticker_pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.4l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z"/></svg>',
+  emoji_pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="9.2" cy="10.2" r="1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10.2" r="1" fill="currentColor" stroke="none"/><path d="M8.6 14.2c1 1.7 2.4 2.4 3.4 2.4s2.4-.7 3.4-2.4"/></svg>',
+  theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4z"/><path d="M17.4 4.6l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></svg>'
+};
+function shopGlyph(kind){ return SHOP_ICONS[kind] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4.6 8h14.8l-1.2 11.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9L4.6 8Z"/><path d="M8.6 8V6.7a3.4 3.4 0 0 1 6.8 0V8"/></svg>'; }
+function kindName(k){ return t('store.k.' + k); }
+function shopErrText(e){
+  var m = String((e && e.message) || '');
+  if (/offline/i.test(m)) return t('store.offline');
+  if (/not enough coins/i.test(m)) return t('store.notenough');
+  if (/already own/i.test(m)) return t('store.already');
+  if (/do not own|not available|disabled|unknown|not found/i.test(m)) return t('store.unavailable');
+  if (/sign in|jwt|401|permission|42501/i.test(m)) return t('store.signin');
+  return t('store.err');
+}
+function shopThumb(it){
+  var th = el('div','sh-thumb');
+  var url = '';
+  try { url = (it.preview_path && window.CafeBackend) ? window.CafeBackend.previewUrl(it.preview_path) : ''; } catch(e){ url = ''; }
+  if (url){
+    var img = document.createElement('img');
+    img.className = 'sh-img';
+    img.alt = '';
+    img.src = url;
+    img.addEventListener('error', function(){ if (img.parentNode) img.parentNode.removeChild(img); th.innerHTML = shopGlyph(it.kind); });
+    th.appendChild(img);
+  } else {
+    th.innerHTML = shopGlyph(it.kind);
+  }
+  return th;
+}
+
+/* inventory: owned items with equip, reused by the profile and the store */
+function inventorySection(host){
+  var B = window.CafeBackend;
+  if (!B || !B.signedIn()) return null;
+  var box = el('div','sh-inv');
+  host.appendChild(box);
+  function paint(){
+    box.innerHTML = '';
+    box.appendChild(el('p','cafe-note', t('store.loading')));
+    B.myItems().then(function(r){
+      var items = (r && r.items) || [];
+      box.innerHTML = '';
+      if (!items.length){ box.appendChild(el('p','cafe-note', t('store.myEmpty'))); return; }
+      box.appendChild(el('div','tp-step', t('store.my')));
+      items.forEach(function(it){
+        var row = el('div','ui-row');
+        var body = el('span','ui-row-body');
+        body.appendChild(el('span','ui-row-title', it.name || it.key));
+        body.appendChild(el('span','ui-row-text', kindName(it.kind)));
+        row.appendChild(body);
+        if (it.equipped){
+          row.appendChild(el('span','sh-eqtag', t('store.equipped')));
+        } else {
+          var b = el('button','sh-mini', t('store.equip'));
+          b.addEventListener('click', function(){
+            b.disabled = true; b.textContent = '...';
+            B.equipItem(it.key).then(function(r){
+              if (r && r.ok === false) throw new Error(String(r.error || 'failed'));
+              try { CafeAudio.sfx('win'); } catch(e){}
+              paint();
+            }).catch(function(e){ notice(shopErrText(e)); paint(); });
+          });
+          row.appendChild(b);
+        }
+        box.appendChild(row);
+      });
+      box.appendChild(el('p','cafe-note', t('store.myNote')));
+    }).catch(function(){ box.innerHTML = ''; });
+  }
+  paint();
+  return paint;
+}
+
+function showMyItems(){
+  var s = sheet();
+  s.appendChild(el('h2', null, t('store.my')));
+  var close = el('button','cafe-btn', t('ok'));
+  close.addEventListener('click', closeOverlay);
+  if (!window.CafeBackend || !window.CafeBackend.signedIn()){
+    s.appendChild(el('p','cafe-note', t('store.signin')));
+    s.appendChild(close);
+    openOverlay(s);
+    return;
+  }
+  inventorySection(s);
+  var toStore = el('button','cafe-btn', t('store.short'));
+  toStore.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
+  s.appendChild(toStore);
+  s.appendChild(close);
+  openOverlay(s);
+}
+
+function showStore(){
+  var s = sheet();
+  var st = { kind:'all', items:[], stale:false, loading:true, error:null, confirm:null, busy:null };
+  var opened = false;
+  function money(n){ return fmtNum(Number(n) || 0); }
+
+  function render(){
+    var sc = s.scrollTop;
+    s.innerHTML = '';
+    s.appendChild(el('div','cafe-grip'));
+    var head = el('div','sh-head');
+    head.appendChild(el('h2', null, t('store.title')));
+    var bal = el('div','sh-bal');
+    bal.appendChild(el('span','sh-bal-dot'));
+    bal.appendChild(el('b', null, money(Coins.balance())));
+    head.appendChild(bal);
+    s.appendChild(head);
+    s.appendChild(el('p','cafe-note', t('store.note')));
+
+    if (!window.CafeBackend || !window.CafeBackend.signedIn()){
+      s.appendChild(el('p','cafe-note', t('store.signin')));
+    } else if (st.loading){
+      s.appendChild(el('p','cafe-note', t('store.loading')));
+    } else if (st.error && !st.items.length){
+      s.appendChild(el('p','cafe-note', t('store.err')));
+      var retry = el('button','cafe-btn cafe-ghost', t('store.retry'));
+      retry.addEventListener('click', function(){ st.loading = true; st.error = null; render(); load(); });
+      s.appendChild(retry);
+    } else {
+      if (st.stale) s.appendChild(el('p','cafe-note', t('store.offline')));
+      var kinds = el('div','sh-kinds');
+      var opts = [{ id:'all', label: t('store.all') }];
+      SHOP_KINDS.forEach(function(k){ opts.push({ id:k, label: kindName(k) }); });
+      opts.forEach(function(o){
+        var b = el('button','sh-kind' + (st.kind === o.id ? ' sh-on' : ''), o.label);
+        b.addEventListener('click', function(){ st.kind = o.id; render(); });
+        kinds.appendChild(b);
+      });
+      s.appendChild(kinds);
+
+      var list = st.items.filter(function(it){ return st.kind === 'all' || it.kind === st.kind; });
+      if (!list.length){
+        s.appendChild(uiEmpty(st.items.length ? t('store.emptyKind') : t('store.empty')));
+      } else {
+        var grid = el('div','sh-grid');
+        list.forEach(function(it){
+          var card = el('div','sh-item' + (it.equipped ? ' sh-eq' : ''));
+          var th = shopThumb(it);
+          th.appendChild(el('span','sh-kindtag', kindName(it.kind)));
+          card.appendChild(th);
+          card.appendChild(el('div','sh-name', it.name || it.key));
+          var act;
+          if (it.equipped) act = el('button','sh-act sh-eq', t('store.equipped'));
+          else if (it.owned) act = el('button','sh-act sh-own', t('store.equip'));
+          else act = el('button','sh-act', t('store.buy') + ' · ' + money(it.price_coins));
+          if (st.busy === it.key){ act.textContent = '...'; act.disabled = true; }
+          if (it.equipped) act.disabled = true;
+          act.addEventListener('click', function(){
+            if (st.busy) return;
+            if (it.equipped) return;
+            if (!it.owned && st.stale){ notice(t('store.offline')); return; }
+            if (it.owned) equip(it);
+            else { st.confirm = it.key; render(); }
+          });
+          card.appendChild(act);
+          grid.appendChild(card);
+        });
+        s.appendChild(grid);
+      }
+
+      if (st.confirm){
+        var c = st.items.filter(function(x){ return x.key === st.confirm; })[0];
+        if (c){
+          var bar = el('div','sh-confirm');
+          var q = (LANG === 'en')
+            ? ('Buy ' + (c.name || c.key) + ' for ' + money(c.price_coins) + ' coins?')
+            : ('تشتري ' + (c.name || c.key) + ' بـ ' + money(c.price_coins) + ' كوينز؟');
+          bar.appendChild(el('p', null, q));
+          var crow = el('div','sh-crow');
+          var yes = el('button','cafe-btn', st.busy === c.key ? t('store.buying') : t('store.confirmYes'));
+          if (st.busy === c.key) yes.disabled = true;
+          yes.addEventListener('click', function(){ buy(c); });
+          var no = el('button','cafe-btn cafe-ghost', t('store.cancel'));
+          no.addEventListener('click', function(){ st.confirm = null; render(); });
+          crow.appendChild(yes); crow.appendChild(no);
+          bar.appendChild(crow);
+          s.appendChild(bar);
+        }
+      }
+    }
+
+    var mine = el('button','cafe-btn cafe-ghost', t('store.my'));
+    mine.addEventListener('click', function(){ closeOverlay(); setTimeout(showMyItems, 80); });
+    s.appendChild(mine);
+    var close = el('button','cafe-btn', t('ok'));
+    close.addEventListener('click', closeOverlay);
+    s.appendChild(close);
+    s.scrollTop = sc;
+    if (!opened){ opened = true; openOverlay(s); }
+  }
+
+  function equip(it){
+    if (!window.CafeBackend) return;
+    st.busy = it.key; render();
+    window.CafeBackend.equipItem(it.key).then(function(r){
+      if (r && r.ok === false) throw new Error(String(r.error || 'failed'));
+      st.items.forEach(function(x){ if (x.kind === it.kind) x.equipped = false; });
+      it.equipped = true;
+      st.busy = null; st.confirm = null; render();
+      try { CafeAudio.sfx('win'); } catch(e){}
+    }).catch(function(e){
+      st.busy = null; render();
+      notice(shopErrText(e));
+    });
+  }
+
+  function buy(it){
+    if (!window.CafeBackend) return;
+    st.busy = it.key; render();
+    window.CafeBackend.buyItem(it.key).then(function(r){
+      if (r && r.ok === false) throw new Error(String(r.error || 'failed'));
+      it.owned = true; it.equipped = false;
+      if (r && typeof r.balance === 'number' && window.CafeBackend.me) window.CafeBackend.me(true).catch(function(){});
+      refreshWallet();
+      st.busy = null; st.confirm = null; render();
+      notice(t('store.bought'));
+      try { CafeAudio.sfx('win'); } catch(e){}
+    }).catch(function(e){
+      st.busy = null; render();
+      notice(shopErrText(e));
+    });
+  }
+
+  function load(){
+    var B = window.CafeBackend;
+    if (!B || !B.signedIn()){ st.loading = false; render(); return; }
+    B.shopItems().then(function(r){
+      st.items = ((r && r.items) || []).map(function(it){
+        return { key: it.key, kind: it.kind, name: it.name, price_coins: it.price_coins,
+                 preview_path: it.preview_path, game: it.game, sort: it.sort,
+                 owned: !!it.owned, equipped: !!it.equipped };
+      });
+      st.loading = false; st.error = null; st.stale = false;
+      try { store('cg.shop.v1', { items: st.items, at: Date.now() }); } catch(e){}
+      render();
+    }).catch(function(e){
+      var cached = null;
+      try { cached = store('cg.shop.v1'); } catch(e2){ cached = null; }
+      st.loading = false;
+      if (cached && cached.items && cached.items.length){
+        st.items = cached.items; st.stale = true; st.error = null;
+      } else {
+        st.error = e;
+      }
+      render();
+    });
+  }
+
+  render();
+  load();
+}
+
 function showCoins(){
   var s = sheet();
   s.appendChild(el('h2', null, 'محفظة الكوينز'));
@@ -864,6 +1165,9 @@ function showCoins(){
   s.appendChild(el('p', null, 'كل يوم بتاخد ' + DAILY_AMOUNT + ' كوينز مجانًا أول ما تفتح التطبيق. الكوينز مجانية بالكامل: مفيش شراء ومفيش فلوس حقيقية جوه التطبيق، ومفيش تحويل كوينز لفلوس.'));
   s.appendChild(el('p', null, 'دخول أي لعبة بيكلف كوينز، والفوز بيدي مكافأة ثابتة. مفيش رهان ومفيش مضاعفة ومفيش أي لعبة احتمالات.'));
   s.appendChild(el('p', null, 'لو الكوينز خلصت: الهدية اليومية بترجع كل يوم، وتقدر تستقبل كوينز من أصحابك برقم اللاعب. الكوينز مش بتتباع بفلوس.'));
+  var shopBtn = el('button','cafe-btn cafe-ghost', t('store.short'));
+  shopBtn.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
+  s.appendChild(shopBtn);
   var a = el('button','cafe-btn','الباقات والاشتراكات');
   a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
   s.appendChild(a);
@@ -1058,6 +1362,9 @@ function showSettings(){
   adminRow.addEventListener('click', showAdmin);
   s.appendChild(adminRow);
   s.appendChild(el('p', null, t('settings.about')));
+  var storeRow = el('button','cafe-btn cafe-ghost', t('store.short'));
+  storeRow.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
+  s.appendChild(storeRow);
   var a = el('button','cafe-btn cafe-ghost', t('settings.topup'));
   a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
   s.appendChild(a);
@@ -1205,6 +1512,26 @@ var STRINGS = {
     'settings.admin': 'لوحة الأدمن (إضافة كوينز)', 'settings.topup': 'الباقات والاشتراكات',
     'coins.title': 'محفظة الكوينز', 'coins.topup': 'الباقات والاشتراكات',
     'settings.privacy': 'سياسة الخصوصية',
+    'store.short': 'متجر الكوينز', 'store.shortSub': 'طاولات وقطع وزهر وثيمات · بالكوينز',
+    'store.title': 'متجر الكوينز',
+    'store.note': 'كل حاجة في المتجر بالكوينز اللي بتكسبها من اللعب والهدية اليومية. مفيش فلوس حقيقية جوه المتجر، والكوينز مش بتتباع بفلوس.',
+    'store.signin': 'محتاج تدخل بحساب الأول عشان تشتري.',
+    'store.loading': 'بجيب المتجر...', 'store.retry': 'جرّب تاني',
+    'store.err': 'مقدرتش أجيب المتجر دلوقتي. جرّب تاني بعد شوية.',
+    'store.offline': 'مفيش نت. دي آخر لستة محفوظة عندك، والشراء محتاج اتصال.',
+    'store.empty': 'المتجر لسه بيتجهز. أول ما تتحط حاجات جديدة هتلاقيها هنا.',
+    'store.emptyKind': 'مفيش حاجات في القسم ده دلوقتي.',
+    'store.all': 'الكل',
+    'store.k.table': 'طاولات', 'store.k.piece_set': 'قطع', 'store.k.dice': 'زهر',
+    'store.k.sticker_pack': 'استيكرات', 'store.k.emoji_pack': 'ايموجي', 'store.k.theme': 'ثيمات',
+    'store.buy': 'اشتري', 'store.confirmYes': 'اشتري', 'store.cancel': 'إلغاء', 'store.buying': 'بشتري...',
+    'store.equip': 'استخدم', 'store.equipped': 'مستخدم ✓', 'store.owned': 'عندك',
+    'store.bought': 'اتشترى ✓ · تقدر تستخدمه من حاجاتي.',
+    'store.notenough': 'الكوينز مش كفاية للحاجة دي.',
+    'store.already': 'انت شاري الحاجة دي قبل كده.',
+    'store.unavailable': 'الحاجة دي مش متاحة دلوقتي.',
+    'store.my': 'حاجاتي', 'store.myEmpty': 'لسه مفيش حاجات عندك. اشتري من المتجر.',
+    'store.myNote': 'حاجاتك بتتسجل على حسابك وبتفضل معاك على أي موبايل.',
     'settings.about': 'كافيه جيمز: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
   },
   en: {
@@ -1247,6 +1574,26 @@ var STRINGS = {
     'settings.admin': 'Admin panel (add coins)', 'settings.topup': 'Plans and memberships',
     'coins.title': 'Coin wallet', 'coins.topup': 'Plans and memberships',
     'settings.privacy': 'Privacy policy',
+    'store.short': 'Coin shop', 'store.shortSub': 'Tables, pieces, dice and themes - all in coins',
+    'store.title': 'Coin shop',
+    'store.note': 'Everything here costs the coins you win by playing and the daily gift. No real money in the shop, and coins are never sold.',
+    'store.signin': 'Sign in first to buy.',
+    'store.loading': 'Loading the shop...', 'store.retry': 'Try again',
+    'store.err': 'Could not load the shop. Try again in a moment.',
+    'store.offline': 'Offline. This is your last saved list; buying needs a connection.',
+    'store.empty': 'The shop is still being stocked. New items show up here.',
+    'store.emptyKind': 'Nothing in this section yet.',
+    'store.all': 'All',
+    'store.k.table': 'Tables', 'store.k.piece_set': 'Pieces', 'store.k.dice': 'Dice',
+    'store.k.sticker_pack': 'Stickers', 'store.k.emoji_pack': 'Emoji', 'store.k.theme': 'Themes',
+    'store.buy': 'Buy', 'store.confirmYes': 'Buy', 'store.cancel': 'Cancel', 'store.buying': 'Buying...',
+    'store.equip': 'Use', 'store.equipped': 'In use ✓', 'store.owned': 'Owned',
+    'store.bought': 'Bought ✓ - use it from My items.',
+    'store.notenough': 'Not enough coins for this one.',
+    'store.already': 'You already own this item.',
+    'store.unavailable': 'This item is not available right now.',
+    'store.my': 'My items', 'store.myEmpty': 'Nothing yet. Buy something from the shop.',
+    'store.myNote': 'Your items are saved to your account and stay with you on any phone.',
     'settings.about': 'Money Cafe Games: domino and ludo today, with backgammon, billiards, tarneeb, uno and more coming. All of it works offline.'
   }
 };
@@ -1887,6 +2234,10 @@ function showProfile(){
   coinsRow.appendChild(el('b', null, fmtNum(Coins.balance())));
   s.appendChild(coinsRow);
 
+  var invBox = el('div');
+  s.appendChild(invBox);
+  inventorySection(invBox);
+
   var inviteBox = el('div');
   s.appendChild(inviteBox);
   if (window.CafeBackend && window.CafeBackend.inviteInfo){
@@ -1996,6 +2347,11 @@ function renderHome(){
   wallet.appendChild(el('span','cafe-wallet-cta', t('home.topup')));
   wallet.addEventListener('click', showCoins);
   h.appendChild(wallet);
+
+  var shopIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 8h14.8l-1.2 11.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9L4.6 8Z"/><path d="M8.6 8V6.7a3.4 3.4 0 0 1 6.8 0V8"/></svg>';
+  var shopCard = uiCard({ icon: shopIcon, title: t('store.short'), text: t('store.shortSub'), onClick: showStore });
+  shopCard.style.marginTop = '10px';
+  h.appendChild(shopCard);
 
   h.appendChild(el('div','cafe-label', t('home.games')));
   var hero = GAMES.length ? GAMES[0] : null;
@@ -2176,7 +2532,7 @@ if (typeof document !== 'undefined'){
 
 var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
-  refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins,
+  refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },
   flags: { presenter: false } };
 global.CafeGames = api;
