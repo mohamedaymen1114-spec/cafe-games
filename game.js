@@ -222,6 +222,9 @@ var CSS = `
 .cafe-input{width:100%;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);
   font-family:inherit;font-size:15px;font-weight:700;padding:13px 14px;outline:none;}
 .cafe-input:focus{border-color:rgba(243,197,106,.6);}
+.cafe-area{width:100%;min-height:110px;resize:vertical;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-family:inherit;font-size:14px;line-height:1.7;padding:11px 13px;}
+.cafe-area:focus{outline:none;border-color:rgba(243,197,106,.6);}
+.cafe-empty{border:1px dashed rgba(243,197,106,.35);border-radius:16px;padding:18px 16px;text-align:center;color:#A9BAC7;font-size:13px;line-height:1.9;background:rgba(243,197,106,.05);}
 
 /* ---------- shared game cover ---------- */
 .cv-chip{display:flex;align-items:center;gap:7px;padding:10px 15px;min-height:40px;border-radius:999px;cursor:pointer;font-family:inherit;
@@ -1368,9 +1371,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '57';
+var APP_VERSION = '58';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'58', date:'16 ديسمبر', items:['شاشتين جداد من الرئيسية: البطولات، والشكاوي اللي بتبعت لنا على واتساب باسمك ورقم لاعبك.'] },
   { v:'57', date:'16 ديسمبر', items:['وضع الستة في الوضع الطولي: الخمسة خصوم بقوا في سطر واحد، والطاولة بقت أوسع وأطول.'] },
   { v:'56', date:'16 ديسمبر', items:['وضع الستة: نقط الخصوم الخمسة بقت جوه شرايط الخصوم نفسها، فشريط النقط فوق اتنضف والطاولة كبرت.'] },
   { v:'55', date:'16 ديسمبر', items:['وضع الستة في الوضع الطولي: شرايط النقط بقت في سطر واحد فوق، والطاولة خدت مساحة أكبر.'] },
@@ -2183,6 +2187,54 @@ function refreshMailBadge(){
   });
 }
 
+function showTournaments(){
+  var s = sheet();
+  s.appendChild(el('h2', null, 'البطولات'));
+  s.appendChild(el('p','sc-note','أول ما بطولة تفتح هتلاقيها هنا: اللعبة، رسم الدخول، الجايزة، ومعاد البدء.'));
+  s.appendChild(el('div','cafe-empty','مفيش بطولة مفتوحة دلوقتي.\nلما تفتح بطولة هنزلها هنا وهتلاقيها في التطبيق.'));
+  var ask = el('button','cafe-btn','اسأل عن البطولات على واتساب');
+  ask.addEventListener('click', function(){
+    var txt = 'عايز أعرف عن البطولات في تطبيق كافيه جيمز';
+    window.open('https://wa.me/201112494998?text=' + encodeURIComponent(txt), '_blank');
+  });
+  s.appendChild(ask);
+  var done = el('button','cafe-btn cafe-ghost', t('ok'));
+  done.addEventListener('click', closeOverlay);
+  s.appendChild(done);
+  openOverlay(s);
+}
+
+function showComplaints(){
+  var s = sheet();
+  s.appendChild(el('h2', null, 'الشكاوي'));
+  s.appendChild(el('p','sc-note','اكتب المشكلة بالتفصيل، وهنبعت معاها اسمك ورقم لاعبك عشان نعرفك.'));
+  var area = el('textarea','cafe-area');
+  area.setAttribute('placeholder','اكتب الشكوى هنا');
+  area.setAttribute('maxlength','1200');
+  s.appendChild(area);
+  var msg = el('p','sc-err','');
+  s.appendChild(msg);
+  area.addEventListener('input', function(){ if (msg.textContent) msg.textContent = ''; });
+  var go = el('button','cafe-btn','ابعت الشكوى على واتساب');
+  s.appendChild(go);
+  var done = el('button','cafe-btn cafe-ghost', t('ok'));
+  done.addEventListener('click', closeOverlay);
+  s.appendChild(done);
+  go.addEventListener('click', function(){
+    var text = String(area.value || '').trim();
+    if (text.length < 10){ msg.className = 'sc-err'; msg.textContent = 'اكتب الشكوى الأول (10 حروف على الأقل)'; return; }
+    var prof = Profile.current() || {};
+    var body = 'شكوى في تطبيق كافيه جيمز'
+      + '\nالاسم: ' + (prof.name || 'لاعب')
+      + '\nرقم اللاعب: ' + (prof.id || '-')
+      + '\n\n' + text;
+    msg.className = 'sc-ok';
+    msg.textContent = 'اتفتح واتساب والشكوى جاهزة، ابعت الرسالة من هناك.';
+    window.open('https://wa.me/201112494998?text=' + encodeURIComponent(body), '_blank');
+  });
+  openOverlay(s);
+}
+
 function showInbox(){
   var s = sheet();
   var head = el('div','cv-row');
@@ -2519,6 +2571,16 @@ function renderHome(){
   var onlineCard = uiCard({ icon: onIcon, title: 'اللعب أونلاين', text: 'اعمل غرفة بكود وابعت لصاحبك · أو العب مع أي حد', onClick: function(){ if (window.CafeOnline) window.CafeOnline.open(); } });
   onlineCard.style.marginTop = '10px';
   h.appendChild(onlineCard);
+
+  var cupIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5.5h2.2a2.3 2.3 0 0 1 0 4.6H17"/><path d="M9.5 18.5h5"/><path d="M12 14v4.5"/><path d="M6 21h12"/></svg>';
+  var tourCard = uiCard({ icon: cupIcon, title: 'البطولات', text: 'البطولات المفتوحة والجايزة ومعاد كل بطولة', onClick: showTournaments });
+  tourCard.style.marginTop = '10px';
+  h.appendChild(tourCard);
+
+  var chatIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-4.2 2.2V12a8 8 0 0 1 8-8h1.2a8 8 0 0 1 8 8Z"/><path d="M12.5 8.6v4.8"/><path d="M12.5 16.2v.1"/></svg>';
+  var compCard = uiCard({ icon: chatIcon, title: 'الشكاوي', text: 'قول لنا المشكلة وهنرد عليك على واتساب', onClick: showComplaints });
+  compCard.style.marginTop = '10px';
+  h.appendChild(compCard);
 
   h.appendChild(el('div','cafe-label', t('home.games')));
   var hero = GAMES.length ? GAMES[0] : null;
