@@ -270,18 +270,24 @@ var CSS = `
   .dm-game{position:relative;background:url("assets/art/dm-table-wide.jpg") center/100% 100% no-repeat;background-size:100% 100%;}
   .dm-game > .dm-top{flex:0 0 auto;padding:6px 12px 2px;position:relative;z-index:6;}
   .dm-game > .dm-table{flex:1 1 auto;min-height:0;padding:0;background:none;position:static;}
-  .dm-game .dm-board{position:absolute;inset:0;background:none;box-shadow:none;border-radius:0;padding:0;}
+  .dm-game .dm-board{position:absolute;inset:0;background:none!important;box-shadow:none!important;border:0!important;
+                      border-radius:0;padding:0;max-height:none!important;min-height:0!important;margin:0;}
   .dm-game .dm-mid{position:absolute;inset:0;padding:0;}
   .dm-game .dm-chain{position:absolute;inset:0;padding:44px 56px 24%;box-sizing:border-box;display:flex;flex-wrap:wrap;
                      align-items:center;justify-content:center;align-content:center;gap:5px;}
   .dm-game .dm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 22% 14%;background:none;box-shadow:none;border:0;color:#EADFC4;text-shadow:0 2px 8px rgba(0,0,0,.85);}
-  .dm-game .dm-seat-top{position:absolute;top:6px;left:0;right:0;z-index:5;}
+  .dm-game .dm-seat-top{position:absolute;top:44px;left:0;right:0;z-index:5;}
   .dm-game .dm-seat-side{position:absolute;top:46%;transform:translateY(-50%);width:40px;z-index:5;}
   .dm-game > .dm-handwrap{position:absolute;left:0;right:0;bottom:0;height:18.8%;margin:0;padding:0;
                           background:none;border:0;box-shadow:none;display:block;}
-  .dm-game .dm-hand{position:absolute;bottom:100%;left:0;right:0;height:90px;display:flex;
-                    align-items:flex-end;justify-content:center;gap:0;overflow:visible;
-                    flex-wrap:nowrap;z-index:7;}
+  .dm-game .dm-hand{position:absolute;bottom:100%;left:0;right:0;height:90px;display:flex!important;
+                    align-items:flex-end;justify-content:center;gap:6px;overflow:visible!important;
+                    flex-wrap:nowrap;z-index:7;padding:0!important;transform:none!important;}
+  .dm-game .dm-hand .dm-tile.dm-hand{position:static!important;margin:0!important;flex:0 0 auto!important;
+                    width:44px!important;height:88px!important;transform:none!important;
+                    box-shadow:0 6px 12px rgba(0,0,0,.42),0 2px 4px rgba(0,0,0,.3)!important;}
+  .dm-game .dm-hand .dm-tile.dm-hand.dm-playable{transform:translateY(-10px)!important;}
+  .dm-game .dm-hand .dm-tile.dm-hand.dm-sel{transform:translateY(-14px)!important;}
   .dm-game .dm-status{position:absolute;left:12px;top:50%;transform:translateY(-50%);max-width:42%;
                       font-size:11.5px;text-align:start;color:#F0DDB6;text-shadow:0 1px 3px rgba(0,0,0,.9);
                       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;}
