@@ -264,7 +264,11 @@ function showMachine(key){
   function pct(p){ return (p * 100).toFixed(2) + '%'; }
 
   function renderCol(){
-    var o = odds(), pays = m.pays || {}, html = '';
+    /* the payout table comes from the server when it is reachable, so the plaque
+       cannot describe a machine that no longer exists; the local copy is only the
+       fallback for the first paint and for offline */
+    var srv = S.cfg && S.cfg[m.key];
+    var o = odds(), pays = (srv && srv.pays) ? srv.pays : (m.pays || {}), html = '';
     html += '<h3>' + m.name + '</h3>';
     html += '<table class="sl-pt"><tr><th>الناتج</th><th>يدفع</th><th>الاحتمال</th></tr>';
     [2,3,4,5].forEach(function(n){
@@ -283,6 +287,16 @@ function showMachine(key){
 
   layout();
   paintStart();
+  (function loadSlotConfig(){
+    try {
+      if (!window.CafeBackend || !CafeBackend.rpc) return;
+      CafeBackend.rpc('slot_config', {}).then(function(cfg){
+        if (!cfg || !cfg.fruit) return;
+        S.cfg = cfg;
+        try { renderCol(); } catch(e){}
+      }).catch(function(){});
+    } catch(e){}
+  })();
   paintBalance(balNum);
 
   function layout(){

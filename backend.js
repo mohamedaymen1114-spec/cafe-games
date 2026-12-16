@@ -56,6 +56,11 @@
     return h;
   }
 
+  /* one generic call for the database functions the app needs beyond the named ones */
+  function rpc(name, args) {
+    return req('/rest/v1/rpc/' + name, { method: 'POST', body: args || {} });
+  }
+
   function err(msg, extra) {
     var e = new Error(msg); if (extra) e.detail = extra; return e;
   }
@@ -640,6 +645,7 @@
   root.CafeBackend = {
     coins: CafeCoins,
     config: CFG,
+    rpc: rpc,
     state: state,
     onChange: onChange,
     signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh,
