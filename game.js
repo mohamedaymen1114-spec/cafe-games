@@ -1296,6 +1296,38 @@ function renderAuthServer(){
   var go = el('button','cafe-btn','دخول');
   wrap.appendChild(go);
 
+  // Google sign-in: same account system, one tap. Email stays the main path.
+  var orRow = el('div','au-or','أو');
+  orRow.style.cssText = 'display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#8FA0AE;font-size:12px;font-weight:800;';
+  orRow.innerHTML = '<span style="flex:1;height:1px;background:rgba(255,255,255,.10)"></span>أو<span style="flex:1;height:1px;background:rgba(255,255,255,.10)"></span>';
+  wrap.appendChild(orRow);
+  var gbtn = el('button','cafe-btn cafe-ghost au-google');
+  gbtn.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;';
+  gbtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">'
+    + '<path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.8-.4-4.1H24v7.8h12.1c-.2 2-1.6 5-4.5 7l-.1.3 6.5 5 .5.1c4.1-3.8 6.6-9.4 6.6-16.1z"/>'
+    + '<path fill="#34A853" d="M24 46c5.9 0 10.9-1.9 14.5-5.3l-6.9-5.4c-1.8 1.3-4.3 2.2-7.6 2.2-5.8 0-10.7-3.8-12.4-9.1l-.3 0-6.8 5.2-.1.3C7.9 41 15.4 46 24 46z"/>'
+    + '<path fill="#FBBC05" d="M11.6 28.4c-.5-1.4-.8-2.9-.8-4.4s.3-3 .7-4.4l0-.3-6.9-5.3-.2.1C2.9 17.3 2 20.5 2 24s.9 6.7 2.4 9.6l7.2-5.2z"/>'
+    + '<path fill="#EA4335" d="M24 10.9c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.6 29.9 2 24 2 15.4 2 7.9 7 4.4 14.4l7.1 5.2c1.8-5.3 6.7-8.7 12.5-8.7z"/>'
+    + '</svg><span>الدخول بحساب جوجل</span>';
+  gbtn.addEventListener('click', function(){
+    if (!window.CafeBackend || !window.CafeBackend.googleSignIn) return;
+    msg.textContent = '';
+    gbtn.disabled = true;
+    gbtn.querySelector('span').textContent = 'بنجهز جوجل...';
+    try { window.CafeBackend.googleSignIn(); }
+    catch (e) { gbtn.disabled = false; gbtn.querySelector('span').textContent = 'الدخول بحساب جوجل'; msg.textContent = 'مش قادر افتح جوجل. جرّب تاني.'; }
+  });
+  wrap.appendChild(gbtn);
+
+  // a Google round trip that failed lands back here with the reason stashed
+  try {
+    var oerr = sessionStorage.getItem('cg.oauth.err');
+    if (oerr){
+      sessionStorage.removeItem('cg.oauth.err');
+      msg.textContent = oerr;
+    }
+  } catch (e) {}
+
   bIn.addEventListener('click', function(){ mode='in'; bIn.className='au-tab au-on'; bUp.className='au-tab'; name.style.display='none'; inv.style.display='none'; go.textContent='دخول'; });
   bUp.addEventListener('click', function(){ mode='up'; bUp.className='au-tab au-on'; bIn.className='au-tab'; name.style.display=''; inv.style.display=''; go.textContent='اعمل حساب'; });
 
@@ -1889,11 +1921,38 @@ global.CafeGames = api;
 if (typeof window !== 'undefined'){
   var boot = function(){
     var node = document.querySelector('[data-cafe]');
-    if (node && !node.getAttribute('data-ready')){
-      node.setAttribute('data-ready','1');
-      if (node.clientHeight < 420) node.style.height = '640px';
+    if (!node || node.getAttribute('data-ready')) return;
+    node.setAttribute('data-ready','1');
+    if (node.clientHeight < 420) node.style.height = '640px';
+    var B = window.CafeBackend;
+    var back = (B && B.consumeOAuthRedirect) ? B.consumeOAuthRedirect() : null;
+    if (back && back.error){
+      var why = String(back.description || back.error || '');
+      var msg2 = 'الدخول بجوجل ما كملش. جرّب تاني.';
+      if (/access_denied|cancel/i.test(why + ' ' + back.error)) msg2 = 'انت لغيت الدخول بجوجل. تقدر تدخل بالبريد وكلمة السر.';
+      else if (/already|exists|identity/i.test(why + ' ' + back.code)) msg2 = 'فيه حساب بالبريد ده بالفعل. ادخل بالبريد وكلمة السر، وبعدها استخدم جوجل.';
+      try { sessionStorage.setItem('cg.oauth.err', msg2); } catch (e) {}
       mount(node);
+      return;
     }
+    // a stored session with no local profile: the Google round trip just
+    // landed, or the page reloaded between the tokens and the player row.
+    var needRow = !!(back && back.session) || !!(B && B.signedIn && B.signedIn() && !Profile.current());
+    if (needRow){
+      node.innerHTML = '<div class="au-wrap"><div class="au-logo">\u2615</div>'
+        + '<h1 class="au-title">' + t('app.title') + '</h1>'
+        + '<p class="au-sub">بندخل بحساب جوجل...</p></div>';
+      B.me(true).then(function (row){
+        if (row) { Profile.adopt(row); mount(node); return; }
+        mount(node);
+        setTimeout(function(){ notice('مفيش حساب لعب مرتبط بحساب جوجل ده. اعمل حساب جديد بالبريد.'); }, 700);
+      }).catch(function (){
+        mount(node);
+        setTimeout(function(){ notice('دخلت بجوجل بس مقدرتش أجيب بيانات الحساب. جرّب تاني وانت متصل.'); }, 700);
+      });
+      return;
+    }
+    mount(node);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

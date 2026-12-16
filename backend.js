@@ -129,6 +129,60 @@
     return session && session.user ? session.user.email : null;
   }
 
+  // ---------- google sign-in (no supabase-js) ----------
+  // Supabase redirects back to this page with the tokens in the hash.
+  function oauthRedirectUrl() {
+    var p = (typeof location !== 'undefined') ? location.pathname : '/';
+    return location.origin + p;
+  }
+
+  function googleSignIn() {
+    var u = CFG.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(oauthRedirectUrl());
+    location.href = u;
+  }
+
+  function jwtPayload(token) {
+    try {
+      var part = String(token).split('.')[1] || '';
+      var b = part.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      return JSON.parse(atob(b));
+    } catch (e) { return null; }
+  }
+
+  // Reads the tokens Supabase put in the hash after the Google round trip,
+  // stores the session, and clears the hash so a refresh cannot replay it.
+  function consumeOAuthRedirect() {
+    if (typeof location === 'undefined' || !location.hash || location.hash.length < 8) return null;
+    var raw = location.hash.replace(/^#/, '');
+    if (raw.indexOf('access_token=') < 0 && raw.indexOf('error') < 0) return null;
+    var q = {};
+    raw.split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) {
+        var k = decodeURIComponent(kv.slice(0, i));
+        q[k] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+      }
+    });
+    try { history.replaceState(null, '', location.pathname + location.search); }
+    catch (e) { location.hash = ''; }
+    if (q.error) return { error: q.error, description: q.error_description || '', code: q.error_code || '' };
+    if (!q.access_token) return null;
+    var ttl = Number(q.expires_in || 3600);
+    var s = {
+      access_token: q.access_token,
+      refresh_token: q.refresh_token || '',
+      token_type: q.token_type || 'bearer',
+      expires_in: ttl,
+      expires_at: Math.floor(Date.now() / 1000) + ttl,
+      user: null
+    };
+    var pl = jwtPayload(q.access_token);
+    if (pl) s.user = { id: pl.sub, email: pl.email, provider: (pl.app_metadata && pl.app_metadata.provider) || 'google' };
+    saveSession(s);
+    return { session: s };
+  }
+
   // ---------- player ----------
   var PLAYER_COLS = '*';
 
@@ -359,6 +413,7 @@
     state: state,
     onChange: onChange,
     signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh,
+    googleSignIn: googleSignIn, consumeOAuthRedirect: consumeOAuthRedirect, oauthRedirectUrl: oauthRedirectUrl,
     currentEmail: currentEmail, signedIn: function () { return !!(session && session.access_token); },
     me: me, displayId: displayId, updateProfile: updateProfile, heartbeat: heartbeat,
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,
