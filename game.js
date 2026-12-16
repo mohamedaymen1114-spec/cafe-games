@@ -2066,9 +2066,12 @@ var CafeAudio = (function(){
       if (master) master.gain.value = st.muted ? 0 : 1;
       var saved = save();
       /* a muted bed must be stopped, not just silenced: a playing source still
-         costs battery in a pocket */
-      if (st.muted) stopMusic();
-      else if (!st.musicOff) startMusic();
+         costs battery in a pocket. a browser that refuses to start audio must not
+         take the save result down with it, or the sheet cannot report the write */
+      try {
+        if (st.muted) stopMusic();
+        else if (!st.musicOff) startMusic();
+      } catch(e){ if (window.CafeWarn) CafeWarn('sound switch', e); }
       return saved;
     },
     setMusicOff: function(v){ st.musicOff = !!v; save(); if (st.musicOff) stopMusic(); else if (!st.muted) startMusic(); },
@@ -2147,7 +2150,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '283';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '284';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2265,8 +2268,10 @@ function showSettings(){
     sw.classList.toggle('cafe-on', soundOn);
     var saved = CafeAudio.setMuted(!soundOn);
     if (saved === false && s) { S.settings.saveFailed = true; markSaveFailed(s); }
-    if (soundOn) CafeAudio.sfx('tap');
-    if (window.DominoGame && window.DominoGame.setSound) window.DominoGame.setSound(soundOn);
+    try {
+      if (soundOn) CafeAudio.sfx('tap');
+      if (window.DominoGame && window.DominoGame.setSound) window.DominoGame.setSound(soundOn);
+    } catch(e){ if (window.CafeWarn) CafeWarn('sound switch follow-up', e); }
   });
   row.appendChild(sw);
   s.appendChild(row);
