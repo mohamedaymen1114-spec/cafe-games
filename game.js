@@ -1990,7 +1990,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '214';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '215';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3474,8 +3474,8 @@ function ensureHome2Css(){
    '.lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}',
    '.lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-size:cover;background-position:center;overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}',
    '.lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88) 100%)}',
-   '.lb-name{position:absolute;bottom:14px;left:16px;right:96px;font-weight:900;font-size:clamp(17px,2.3vw,25px);line-height:1.25;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9);z-index:2}',
-   '.lb-play{position:absolute;bottom:12px;right:12px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-radius:10px;padding:6px 20px;font-weight:900;font-size:13px}',
+   '.lb-name{position:absolute;bottom:14px;left:12px;right:74px;font-weight:900;font-size:clamp(13px,1.75vw,19px);line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9);z-index:2}',
+   '.lb-play{position:absolute;bottom:12px;right:10px;left:auto;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-radius:10px;padding:6px 16px;font-weight:900;font-size:12.5px;z-index:3}',
    '.lb-more{flex:0 0 16%;border:1.5px dashed rgba(246,231,200,.35);border-radius:16px;background:rgba(30,20,10,.4);color:#f6e7c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:12px;padding:8px}',
    '.lb-plus{width:40px;height:40px;border-radius:12px;background:rgba(246,214,138,.18);display:grid;place-items:center;font-size:22px;color:#f6d68a}',
    '.lb-foot{display:flex;gap:8px;flex:0 0 auto}',
@@ -3609,6 +3609,16 @@ function renderHomeGrid(h){
     body.appendChild(el('div','h2go', 'قريب'));
     b.appendChild(body);
     var MKEY = { 'cab-fruit.webp':'fruit', 'cab-five.webp':'five', 'cab-vip.webp':'vip' }[c.f];
+    var RKEY = (c.f === 'cab-wheel.webp') ? 'roulette' : null;
+    if (RKEY){
+      b.addEventListener('click', function(){
+        CafeAudio.sfx('tap');
+        var rd = null;
+        for (var ri=0; ri<GAMES.length; ri++) if (GAMES[ri].id === 'roulette') rd = GAMES[ri];
+        if (rd) openGame(rd); else notice('العجلة لسه بتتحمّل');
+      });
+      var rgo = b.querySelector('.h2go'); if (rgo) rgo.textContent = 'العب';
+    }
     if (MKEY){
       b.addEventListener('click', function(){
         CafeAudio.sfx('tap');
@@ -3753,9 +3763,9 @@ function renderLobbyHome(){
   more.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('المزيد من الألعاب قريباً'); });
 
   var CARDS = [
-    { id:'xo',     name:'إكس أو', art:'assets/card-xo.jpg' },
-    { id:'ludo',   name:'لودو',   art:'assets/card-ludo.jpg' },
     { id:'domino', name:'دومينو', art:'assets/card-domino.jpg' },
+    { id:'ludo',   name:'لودو',   art:'assets/card-ludo.jpg' },
+    { id:'xo',     name:'إكس أو', art:'assets/card-xo.jpg' },
     { id:'memory', name:'الذاكرة', art:'assets/card-memory.jpg' }
   ];
   CARDS.forEach(function(c){

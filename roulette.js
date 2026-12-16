@@ -1,0 +1,235 @@
+/* roulette.js - single-zero wheel on the gold stand. the wheel face is drawn
+   live so the number that lands is the number the draw returned.
+   practice only: no stake leaves a balance and nothing here credits a coin. */
+(function(){
+if (!window.CafeGames) return;
+
+var ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+var RED = {};
+[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].forEach(function(n){ RED[n]=1; });
+
+/* the painted wheel inside cab-wheel.webp, as fractions of the cabinet image */
+var CAB_AR = 1086/1448;
+var FACE = { cx:0.500, cy:0.368, r:0.360 };
+
+var CSS = `
+.rl-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#F3E7CE;font-family:inherit;
+  background:radial-gradient(120% 100% at 50% 30%,#241608 0%,#0a0704 70%);}
+.rl-root::before{content:"";position:absolute;inset:0;background:url("assets/hall.webp") center/cover no-repeat;filter:blur(7px) brightness(.5);}
+.rl-root::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 80% at 50% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%);pointer-events:none;}
+.rl-top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 16px 0;flex:0 0 auto;}
+.rl-name{font-size:14px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.9);}
+.rl-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
+  background:rgba(12,9,5,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:4px 10px;}
+.rl-bal b{color:#F3C56A;font-size:13px;}
+.rl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
+.rl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
+  padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
+.rl-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;}
+.rl-unit{position:absolute;left:50%;transform:translateX(-50%);}
+.rl-unit img{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
+.rl-face{position:absolute;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 22px rgba(0,0,0,.7);}
+.rl-face canvas{width:100%;height:100%;display:block;border-radius:50%;}
+.rl-bets{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 14px 4px;flex:0 0 auto;}
+.rl-bet{font:inherit;font-size:11.5px;font-weight:900;color:#F3E7CE;background:rgba(14,10,6,.8);
+  border:1px solid rgba(243,197,106,.32);border-radius:10px;padding:6px 12px;}
+.rl-bet.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
+.rl-bet:disabled{opacity:.45;}
+.rl-foot{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 14px 8px;flex:0 0 auto;}
+.rl-stake{display:flex;gap:5px;align-items:center;}
+.rl-chip{font:inherit;font-size:11px;font-weight:900;color:#F3E7CE;background:rgba(12,9,5,.72);
+  border:1px solid rgba(243,197,106,.35);border-radius:8px;padding:4px 8px;}
+.rl-chip.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
+.rl-spin{font:inherit;font-size:13px;font-weight:900;color:#1a1206;border:0;border-radius:12px;padding:7px 20px;
+  background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
+.rl-spin:active{transform:translateY(2px);box-shadow:0 3px 0 #8a5a13;}
+.rl-spin[disabled]{opacity:.55;}
+.rl-msg{position:absolute;z-index:5;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;text-align:center;
+  font-size:11.5px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.8);border:1px solid rgba(243,197,106,.3);
+  border-radius:999px;padding:3px 14px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
+`;
+
+var BETS = [
+  { id:'red',  label:'أحمر',  pay:1 },
+  { id:'black',label:'أسود',  pay:1 },
+  { id:'odd',  label:'فردي',  pay:1 },
+  { id:'even', label:'زوجي',  pay:1 },
+  { id:'d1',   label:'1-12',  pay:2 },
+  { id:'d2',   label:'13-24', pay:2 },
+  { id:'d3',   label:'25-36', pay:2 }
+];
+
+var S = { el:null, host:null, ctx:null, busy:false, stake:50, bet:null, rot:0 };
+
+function pick(){}
+
+function injectCSS(){
+  var st=document.getElementById('rl-css');
+  if(!st){ st=document.createElement('style'); st.id='rl-css'; document.head.appendChild(st); }
+  st.textContent = CSS;
+}
+
+function mount(host, ctx){
+  injectCSS();
+  S.host = host; S.ctx = ctx; S.busy = false; S.rot = 0; S.bet = S.bet || 'red';
+  var root = document.createElement('div'); root.className='rl-root';
+
+  var top = document.createElement('div'); top.className='rl-top';
+  var back = document.createElement('button'); back.className='rl-back'; back.textContent='رجوع';
+  back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
+  var nm = document.createElement('div'); nm.className='rl-name'; nm.textContent='عجلة الحظ';
+  var bal = document.createElement('div'); bal.className='rl-bal';
+  var bn = document.createElement('b'); bal.appendChild(document.createTextNode('الرصيد')); bal.appendChild(bn);
+  var badge = document.createElement('div'); badge.className='rl-badge'; badge.textContent='تدريب';
+  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(badge);
+
+  var stage = document.createElement('div'); stage.className='rl-stage';
+  var unit = document.createElement('div'); unit.className='rl-unit';
+  var cab = document.createElement('img'); cab.src='assets/cab-wheel.webp'; cab.alt='';
+  unit.appendChild(cab);
+  var face = document.createElement('div'); face.className='rl-face';
+  var cv = document.createElement('canvas'); face.appendChild(cv);
+  unit.appendChild(face);
+  stage.appendChild(unit);
+
+  var bets = document.createElement('div'); bets.className='rl-bets';
+  BETS.forEach(function(b){
+    var el2 = document.createElement('button'); el2.className='rl-bet' + (b.id===S.bet?' on':''); el2.textContent=b.label;
+    el2.dataset.id = b.id;
+    el2.addEventListener('click', function(){
+      if (S.busy) return;
+      S.bet = b.id;
+      [].slice.call(bets.children).forEach(function(c){ c.className='rl-bet' + (c.dataset.id===b.id?' on':''); });
+    });
+    bets.appendChild(el2);
+  });
+
+  var foot = document.createElement('div'); foot.className='rl-foot';
+  var stake = document.createElement('div'); stake.className='rl-stake';
+  [50,75,100].forEach(function(v){
+    var c = document.createElement('button'); c.className='rl-chip'+(v===S.stake?' on':''); c.textContent=String(v);
+    c.addEventListener('click', function(){
+      S.stake=v; [].slice.call(stake.children).forEach(function(x){ x.className='rl-chip'; }); c.className='rl-chip on';
+    });
+    stake.appendChild(c);
+  });
+  var spin = document.createElement('button'); spin.className='rl-spin'; spin.textContent='لف العجلة';
+  spin.addEventListener('click', function(){ doSpin(); });
+  foot.appendChild(stake); foot.appendChild(spin);
+
+  var msg = document.createElement('div'); msg.className='rl-msg'; msg.textContent='اختار رهانك وبعدين لف';
+  root.appendChild(top); root.appendChild(stage); root.appendChild(bets); root.appendChild(foot); root.appendChild(msg);
+  host.appendChild(root);
+  S.el=root; S.cv=cv; S.face=face; S.unit=unit; S.msg=msg; S.spinBtn=spin;
+
+  layout(); draw();
+  paintBalance(bn);
+  return { destroy: function(){ S.el=null; } };
+}
+
+function layout(){
+  var sr = S.el.getBoundingClientRect();
+  var stageH = Math.max(80, sr.height - 92);      /* top bar + bets + foot */
+  var stageW = sr.width;
+  var H = stageH * 1.28;
+  if (H * CAB_AR > stageW * 0.86) H = (stageW * 0.86) / CAB_AR;
+  var W = H * CAB_AR;
+  S.unit.style.width = W+'px'; S.unit.style.height = H+'px';
+  S.unit.style.top = '0px';
+  var d = FACE.r * 2 * W;
+  S.face.style.width = d+'px'; S.face.style.height = d+'px';
+  S.face.style.left = (FACE.cx*W - d/2)+'px';
+  S.face.style.top  = (FACE.cy*H - d/2)+'px';
+  S.size = d;
+  S.cv.width = Math.round(d*2); S.cv.height = Math.round(d*2);
+}
+
+function draw(rot){
+  var cv = S.cv; if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var size = cv.width, r = size/2;
+  ctx.clearRect(0,0,size,size);
+  ctx.save(); ctx.translate(r,r); ctx.rotate(rot||0);
+  var seg = 2*Math.PI/ORDER.length;
+  ORDER.forEach(function(n,i){
+    var a0 = i*seg - Math.PI/2 - seg/2, a1 = a0+seg;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r*0.985,a0,a1); ctx.closePath();
+    ctx.fillStyle = (n===0) ? '#1c7a4d' : (RED[n] ? '#b3242c' : '#15181d');
+    ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.45)'; ctx.lineWidth=Math.max(1,size*0.002); ctx.stroke();
+    ctx.save(); ctx.rotate(a0+seg/2);
+    ctx.fillStyle='#F7EAD0'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.font='900 '+Math.round(size*0.036)+'px system-ui,sans-serif';
+    ctx.fillText(String(n), r*0.90, 0);
+    ctx.restore();
+  });
+  /* hub */
+  ctx.beginPath(); ctx.arc(0,0,r*0.20,0,2*Math.PI);
+  var g=ctx.createRadialGradient(-r*0.06,-r*0.06,r*0.02,0,0,r*0.20);
+  g.addColorStop(0,'#FFE7AE'); g.addColorStop(.6,'#D8A63C'); g.addColorStop(1,'#8a5a13');
+  ctx.fillStyle=g; ctx.fill();
+  ctx.restore();
+  /* the pointer sits at the top, outside the rotating face */
+  ctx.beginPath(); ctx.moveTo(r, size*0.012); ctx.lineTo(r - size*0.030, size*0.012); ctx.lineTo(r, size*0.062);
+  ctx.closePath(); ctx.fillStyle='#F3C56A'; ctx.fill();
+}
+
+function paintBalance(el){
+  var v='—';
+  try { if (S.ctx && S.ctx.coins && typeof S.ctx.coins.balance==='function') v=String(S.ctx.coins.balance()); } catch(e){}
+  el.textContent = v;
+}
+
+/* the draw belongs on the server once coins are real. practice draws here and
+   pays nothing: no balance is touched either way. */
+function drawNumber(){
+  if (S.ctx && S.ctx.coins && S.ctx.coins.drawRoulette) return S.ctx.coins.drawRoulette();
+  return ORDER[Math.floor(Math.random()*ORDER.length)];
+}
+
+function doSpin(){
+  if (S.busy || !S.bet) return;
+  S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = 'العجلة بتلف...';
+  var n = drawNumber();
+  var idx = ORDER.indexOf(n);
+  var seg = 2*Math.PI/ORDER.length;
+  var start = S.rot % (2*Math.PI);
+  var target = -idx*seg - 2*Math.PI*5;
+  var t0 = performance.now(), dur = 3400;
+  function frame(now){
+    var p = Math.min(1, (now-t0)/dur);
+    var e = 1 - Math.pow(1-p, 3);
+    S.rot = start + (target-start)*e;
+    draw(S.rot);
+    if (p < 1) requestAnimationFrame(frame);
+    else finish(n);
+  }
+  requestAnimationFrame(frame);
+}
+
+function finish(n){
+  var bet = BETS.filter(function(b){ return b.id===S.bet; })[0];
+  var win = false;
+  if (bet){
+    if (S.bet==='red') win = !!RED[n];
+    else if (S.bet==='black') win = n!==0 && !RED[n];
+    else if (S.bet==='odd') win = n!==0 && n%2===1;
+    else if (S.bet==='even') win = n!==0 && n%2===0;
+    else if (S.bet==='d1') win = n>=1 && n<=12;
+    else if (S.bet==='d2') win = n>=13 && n<=24;
+    else if (S.bet==='d3') win = n>=25 && n<=36;
+  }
+  S.msg.textContent = 'الرقم ' + n + ' · ' + (win ? ('كسبت ' + (bet.pay+1) + '× الرهان') : 'خسرت الرهان') + ' (تدريب)';
+  S.busy = false; S.spinBtn.disabled = false;
+}
+
+window.CafeGames.register({
+  id: 'roulette',
+  name: 'عجلة الحظ',
+  art: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/></svg>',
+  tagline: 'عجلة صفر واحد · رهانات خارجية',
+  mount: mount
+});
+
+window.RouletteGame = { pick: pick, state: S, ORDER: ORDER };
+})(typeof window !== 'undefined' ? window : this);
