@@ -1940,9 +1940,31 @@ var CafeAudio = (function(){
     musicLoading = true;
     fetch(MUSIC_SRC).then(function(r){ return r.arrayBuffer(); })
       .then(function(b){ return new Promise(function(res, rej){ ctx.decodeAudioData(b, res, rej); }); })
-      .then(function(buf){ musicBuf = buf; musicLoading = false;
+      .then(function(buf){ musicBuf = trimLoop(buf); musicLoading = false;
         if (!st.musicOff && !st.muted && !musicNode) startMusic(); })
       .catch(function(){ musicLoading = false; });
+  }
+  /* the recorded bed starts with 2.57 s of silence and ends on a fade, so looping
+     the raw file would give a silent hole and a level jump every two minutes.
+     the audible part is cut out and its tail is crossfaded into its head, which
+     makes the seam inaudible instead of a click. */
+  function trimLoop(buf){
+    try {
+      var sr = buf.sampleRate;
+      var start = Math.floor(2.57 * sr), end = Math.floor(119.85 * sr);
+      var len = end - start, fade = Math.floor(1.2 * sr);
+      if (len < fade * 3) return buf;
+      var out = ctx.createBuffer(buf.numberOfChannels, len, sr);
+      for (var ch = 0; ch < buf.numberOfChannels; ch++){
+        var src = buf.getChannelData(ch), dst = out.getChannelData(ch), i, j, w;
+        for (i = 0; i < len; i++) dst[i] = src[start + i];
+        for (j = 0; j < fade; j++){
+          w = j / fade;
+          dst[j] = dst[j] * w + dst[len - fade + j] * (1 - w);
+        }
+      }
+      return out;
+    } catch(e){ return buf; }
   }
   function playLoop(){
     if (!musicBuf || !ctx || musicNode) return true;
@@ -2072,7 +2094,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '261';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '262';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
