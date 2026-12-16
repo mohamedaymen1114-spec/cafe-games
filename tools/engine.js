@@ -457,10 +457,45 @@ Game.prototype.opponentsOf = function(i){
 var AI_W = {
   easy:   {shed:0.45, flex:0.5, double:0.4, dead:0.8, voidEnd:0.8, risk:0.2},
   medium: {shed:0.95, flex:1.15, double:1.4, dead:2.7, voidEnd:2.2, risk:0.8},
-  hard:   {shed:1.15, flex:1.6, double:1.7, dead:4.4, voidEnd:3.4, risk:1.35}
+  hard:   {shed:1.28, flex:1.95, double:1.9, dead:5.4, voidEnd:4.3, risk:1.85, hardExtra:1}
 };
 /* how much each level fears the opponent's best reply: 0 = no search */
 var AI_SEARCH = { easy: 0, medium: 0.2, hard: 0.6 };
+
+/* tiles neither I nor the table can see: how many copies of each value are
+   still out there. Cached once per decision, which is close enough for the
+   three plies the hard search looks ahead. */
+var HARD_UNSEEN = null;
+function unseenSuitCounts(g, i){
+  var seen = {}, cnt = {}, k, t, all = makeSet();
+  for (k = 0; k < g.hands[i].length; k++) seen[g.hands[i][k].id] = 1;
+  for (k = 0; k < g.chain.length; k++) seen[g.chain[k].tile.id] = 1;
+  for (k = 0; k < all.length; k++){
+    t = all[k];
+    if (seen[t.id]) continue;
+    cnt[t.a] = (cnt[t.a] || 0) + 1;
+    if (t.b !== t.a) cnt[t.b] = (cnt[t.b] || 0) + 1;
+  }
+  return cnt;
+}
+function hardBonus(g, i, rest, nl, nr, W){
+  var un = HARD_UNSEEN || unseenSuitCounts(g, i), s = 0, k, v;
+  var ends = (nl === nr) ? [nl] : [nl, nr];
+  for (k = 0; k < ends.length; k++){
+    v = ends[k];
+    var left = un[v] || 0;
+    if (left === 0) s += 3.4 * W.risk;                 // nobody can answer there
+    else s += Math.min(2.2, 4.5 / left) * W.risk;      // few copies left = I control it
+  }
+  var opps = g.opponentsOf(i), minOpp = 99;
+  for (k = 0; k < opps.length; k++) minOpp = Math.min(minOpp, g.hands[opps[k]].length);
+  if (minOpp <= 2){
+    for (k = 0; k < ends.length; k++) if ((un[ends[k]] || 0) === 0) s += 4.5;   // shut them out
+  }
+  if (rest.length === 1) s += 6;
+  else if (rest.length === 2) s += 2;
+  return s * (hardCfg().extraScale || 1);
+}
 
 function evalMove(g, i, mv, W){
   var t = mv.tile, rest = [], k, x, nl = g.left, nr = g.right;
@@ -500,6 +535,7 @@ function evalMove(g, i, mv, W){
     s += (mine < expOpp ? 6 : -6) * W.risk;
   }
   if (rest.length === 0) s += 10000;
+  else if (W.hardExtra && hardCfg().extra !== false) s += hardBonus(g, i, rest, nl, nr, W);
   return s;
 }
 
@@ -550,11 +586,53 @@ function replyPenalty(g, i, W){
   return worst;
 }
 
+/* ---------------- hard: three-ply paranoid search ----------------
+   For every legal move, play it, then price the opponent's best answer, then
+   my best answer to that. Deterministic, no randomness, no dice or deal
+   changes: it only sees further ahead than medium does. */
+function hardCfg(){ return (typeof globalThis !== 'undefined' && globalThis.__hardCfg) || {}; }
+function hardFear(){ return hardCfg().fear != null ? hardCfg().fear : 0.85; }
+
+function evalBestFor(g, p, W, depth){
+  var moves = g.legalMoves(p);
+  if (!moves.length) return { sc: 0, mv: null };
+  var best = -1e9, bestMv = null, k, sc, snap;
+  for (k = 0; k < moves.length; k++){
+    sc = evalMove(g, p, moves[k], W);
+    if (sc >= 10000) return { sc: 10000, mv: moves[k] };   // this move ends the round
+    if (depth > 1){
+      snap = snapshot(g);
+      g.play(p, moves[k].tile.id, moves[k].end);
+      sc -= hardFear() * worstReply(g, p, W, depth - 1);
+      restore(g, snap);
+    }
+    if (sc > best){ best = sc; bestMv = moves[k]; }
+  }
+  return { sc: best, mv: bestMv };
+}
+
+function worstReply(g, i, W, depth){
+  var opps = g.opponentsOf(i), worst = 0, k, r, sc;
+  for (k = 0; k < opps.length; k++){
+    r = evalBestFor(g, opps[k], W, depth);
+    sc = (r.sc >= 10000) ? 6000 : r.sc;   // they go out: heavy but not infinite
+    if (sc > worst) worst = sc;
+  }
+  return worst;
+}
+
 function aiChoose(g, i){
   var moves = g.legalMoves(i);
   if (!moves.length) return null;
   var W = AI_W[g.difficulty] || AI_W.medium;
   if (g.difficulty === 'easy' && Math.random() < 0.45) return moves[rnd(moves.length)];
+  if (g.difficulty === 'hard'){
+    var cfg = hardCfg();
+    if (cfg.weights) W = cfg.weights;
+    HARD_UNSEEN = unseenSuitCounts(g, i);
+    var hr = evalBestFor(g, i, W, cfg.depth || 3);
+    if (hr.mv) return hr.mv;
+  }
 
   var fear = AI_SEARCH[g.difficulty] || 0;
   if (!fear){

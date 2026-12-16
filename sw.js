@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v12';
+var CACHE = 'domino-cafe-v13';
 var ASSETS = [
   './',
   './index.html',
@@ -29,6 +29,22 @@ self.addEventListener('activate', function(e){
 
 self.addEventListener('fetch', function(e){
   if (e.request.method !== 'GET') return;
+
+  /* navigations go to the network first so a new build is picked up as soon
+     as the phone is online; the cache is only the offline fallback */
+  if (e.request.mode === 'navigate'){
+    e.respondWith(
+      fetch(e.request).then(function(res){
+        if (res && res.status === 200){
+          var copy = res.clone();
+          caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+        }
+        return res;
+      }).catch(function(){ return caches.match(e.request).then(function(hit){ return hit || caches.match('./index.html'); }); })
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then(function(hit){
       if (hit) return hit;

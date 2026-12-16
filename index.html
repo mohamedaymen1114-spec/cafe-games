@@ -28,7 +28,27 @@
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
+        try { reg.update(); } catch (e) {}
+        // a new build finished installing while the app was open: reload once so
+        // the phone is on the current version without the player doing anything
+        reg.addEventListener('updatefound', function(){
+          var w = reg.installing;
+          if (!w) return;
+          w.addEventListener('statechange', function(){
+            if (w.state === 'installed' && navigator.serviceWorker.controller){
+              if (sessionStorage.getItem('cafe-sw-reloaded')) return;
+              sessionStorage.setItem('cafe-sw-reloaded', '1');
+              location.reload();
+            }
+          });
+        });
+      }).catch(function(){});
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (sessionStorage.getItem('cafe-sw-reloaded')) return;
+      sessionStorage.setItem('cafe-sw-reloaded', '1');
+      location.reload();
     });
   }
 </script>
