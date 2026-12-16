@@ -13,12 +13,12 @@ var BALL_AT_CUP300 = 115;    /* the 512 ball sprite drawn at 115 under a 300 cup
 var CSS = `
 .cp-root{position:absolute;inset:0;overflow:hidden;font-family:inherit;color:#F3E7CE;
   background:#0b0805 url("assets/cups-table.webp") center/100% 100% no-repeat;}
-.cp-top{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:8px 26px 0;}
+.cp-top{position:absolute;z-index:6;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;}
 .cp-name{font-size:14px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.9);}
 .cp-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
   background:rgba(12,9,5,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:4px 10px;}
 .cp-bal b{color:#F3C56A;font-size:13px;}
-.cp-ver{font-size:10px;font-weight:800;opacity:.62;color:#F3E7CE;}
+.cp-ver{font-size:10px;font-weight:800;opacity:.62;color:#F3E7CE;margin-inline-start:2px;}
 .cp-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .cp-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
@@ -64,10 +64,15 @@ function mount(host, ctx){
   var bn = document.createElement('b'); bal.appendChild(document.createTextNode('الرصيد')); bal.appendChild(bn);
   var badge = document.createElement('div'); badge.className='cp-badge'; badge.textContent='تدريب';
   var ver = document.createElement('span'); ver.className='cp-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
-  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(ver); top.appendChild(badge);
+  top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);
 
   var stage = document.createElement('div'); stage.className='cp-stage';
   var cups = [], ball = null;
+  /* the ball is painted first so a cup covers it until that cup lifts */
+  ball = document.createElement('div'); ball.className='cp-ball';
+  var bim = document.createElement('img'); bim.src='assets/cups-ball.webp'; bim.alt='';
+  ball.appendChild(bim); ball.style.display='none';
+  stage.appendChild(ball);
   for (var i=0;i<3;i++){
     var c = document.createElement('div'); c.className='cp-cup'; c.dataset.idx = i;
     var im = document.createElement('img'); im.src='assets/cups-cup.webp'; im.alt='';
@@ -75,11 +80,6 @@ function mount(host, ctx){
     c.addEventListener('click', function(){ onPick(Number(this.dataset.idx)); });
     stage.appendChild(c); cups.push(c);
   }
-  ball = document.createElement('div'); ball.className='cp-ball';
-  var bim = document.createElement('img'); bim.src='assets/cups-ball.webp'; bim.alt='';
-  ball.appendChild(bim); ball.style.display='none';
-  stage.appendChild(ball);
-
   var foot = document.createElement('div'); foot.className='cp-foot';
   var stake = document.createElement('div'); stake.className='cp-stake';
   [50,75,100].forEach(function(v){
@@ -118,7 +118,7 @@ function layout(){
   var bs = BALL_AT_CUP300 * S.scale;
   S.ball.style.width = bs+'px'; S.ball.style.height = bs+'px';
   S.ballSize = bs;
-  S.ballY = baseY - bs + 2;
+  S.ballY = baseY - bs*0.92;
   S.W = W; S.H = H;
   S.go.style.bottom = ''; 
   S.go.parentNode.style.top = (TABLE.apron*H + 22) + 'px';
@@ -176,11 +176,15 @@ function onPick(idx){
   var win = (idx === S.ballAt);
   /* every cup lifts so the player sees where the ball was */
   S.cups.forEach(function(c, i){
+    var picked = (i === idx);
     setTimeout(function(){
-      c.style.transition = 'transform .42s cubic-bezier(.4,.1,.3,1)';
-      c.style.transform = 'translateY(-46%) rotate(-7deg)';
-    }, i*90);
+      c.style.transition = 'transform .44s cubic-bezier(.4,.1,.3,1)';
+      c.style.transform = picked ? 'translateY(-58%) rotate(-8deg)' : 'translateY(-9%)';
+      c.style.zIndex = picked ? 4 : 3;
+    }, picked ? 0 : 170);
   });
+  /* the ball never moves: it is already at the base of the cup that held it,
+     and it appears when that cup clears it */
   var bs = S.ballSize;
   S.ball.style.left = (SLOTS[S.ballAt]*S.W - bs/2) + 'px';
   S.ball.style.top = S.ballY + 'px';

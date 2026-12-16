@@ -17,16 +17,16 @@ var CSS = `
   background:radial-gradient(120% 100% at 50% 30%,#241608 0%,#0a0704 70%);}
 .rl-root::before{content:"";position:absolute;inset:0;background:url("assets/hall.webp") center/cover no-repeat;filter:blur(7px) brightness(.5);}
 .rl-root::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 80% at 50% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%);pointer-events:none;}
-.rl-top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 16px 0;flex:0 0 auto;}
+.rl-top{position:absolute;z-index:6;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;}
 .rl-name{font-size:14px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.9);}
 .rl-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
   background:rgba(12,9,5,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:4px 10px;}
 .rl-bal b{color:#F3C56A;font-size:13px;}
-.rl-ver{font-size:10px;font-weight:800;opacity:.62;color:#F3E7CE;}
+.rl-ver{font-size:10px;font-weight:800;opacity:.62;color:#F3E7CE;margin-inline-start:2px;}
 .rl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .rl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
-.rl-stage{position:absolute;z-index:2;left:0;right:0;top:76px;bottom:92px;}
+.rl-stage{position:absolute;z-index:2;left:0;right:0;top:76px;bottom:104px;}
 .rl-unit{position:absolute;left:50%;transform:translateX(-50%);}
 .rl-unit img{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
 .rl-face{position:absolute;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 22px rgba(0,0,0,.7);}
@@ -84,7 +84,7 @@ function mount(host, ctx){
   var bn = document.createElement('b'); bal.appendChild(document.createTextNode('الرصيد')); bal.appendChild(bn);
   var badge = document.createElement('div'); badge.className='rl-badge'; badge.textContent='تدريب';
   var ver = document.createElement('span'); ver.className='rl-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
-  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(ver); top.appendChild(badge);
+  top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);
 
   var stage = document.createElement('div'); stage.className='rl-stage';
   var unit = document.createElement('div'); unit.className='rl-unit';

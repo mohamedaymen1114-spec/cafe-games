@@ -13,17 +13,17 @@ var APPLE_AT_1600 = 120;          /* a 512 apple drawn at 120 in the 154 cell */
 var KINDS = ['red','green','gold'];
 /* the pot after 1, 2, 3 and 4 plain apples, as a multiple of the stake.
    the lit apple takes the whole pot. see the EV table in the report. */
-var POTS = [0.9, 1.6, 2.4, 4.8];
+var POTS = [1.2, 1.6, 2.4, 4.8];
 
 var CSS = `
 .ap-root{position:absolute;inset:0;overflow:hidden;font-family:inherit;color:#F3E7CE;
   background:#0b0805 url("assets/apples-table.webp") center/100% 100% no-repeat;}
-.ap-top{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:8px 26px 0;}
+.ap-top{position:absolute;z-index:6;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;}
 .ap-name{font-size:14px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.9);}
 .ap-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
   background:rgba(12,9,5,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:4px 10px;}
 .ap-bal b{color:#F3C56A;font-size:13px;}
-.ap-ver{font-size:10px;font-weight:800;opacity:.62;color:#F3E7CE;}
+.ap-ver{font-size:10px;font-weight:800;opacity:.62;color:#F3E7CE;margin-inline-start:2px;}
 .ap-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .ap-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
@@ -68,7 +68,7 @@ function mount(host, ctx){
   var bn = document.createElement('b'); bal.appendChild(document.createTextNode('الرصيد')); bal.appendChild(bn);
   var badge = document.createElement('div'); badge.className='ap-badge'; badge.textContent='تدريب';
   var ver = document.createElement('span'); ver.className='ap-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
-  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(ver); top.appendChild(badge);
+  top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);
 
   var stage = document.createElement('div'); stage.className='ap-stage';
   var apples = [];
