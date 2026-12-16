@@ -47,7 +47,19 @@ var CSS = `
 .xo-mark{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1;}
 .xo-mark.x{color:#F0715E;} .xo-mark.o{color:#F6E7C8;}
 .xo-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;}
-.xo-board{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+.xo-stack{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;max-width:100%;}
+.xo-chat{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;}
+.xo-emo{width:40px;height:34px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(12,17,24,.72);
+  font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;
+  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Noto Emoji",sans-serif;}
+.xo-emo:active{transform:scale(.93);}
+.xo-bub{position:absolute;top:-46px;inset-inline-end:0;z-index:5;pointer-events:none;opacity:0;transform:translateY(4px) scale(.9);
+  transition:opacity .18s ease,transform .18s ease;font-size:26px;line-height:1;padding:6px 10px;border-radius:14px;
+  background:rgba(10,15,21,.92);border:1px solid rgba(243,197,106,.55);box-shadow:0 6px 16px rgba(0,0,0,.45);
+  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Noto Emoji",sans-serif;}
+.xo-bub.on{opacity:1;transform:translateY(0) scale(1);}
+.xo-bub.me{border-color:rgba(143,231,176,.6);}
+.xo-board{position:relative;overflow:visible;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
   width:min(96vw,58vh,404px);aspect-ratio:1;padding:9px;border-radius:22px;
   background:linear-gradient(160deg,rgba(20,27,36,.9),rgba(12,17,24,.92));
   border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);}
@@ -84,6 +96,9 @@ var CSS = `
   .xo-status{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);max-width:130px;min-height:0;}
   .xo-cell{border-radius:11px;}
   .xo-status{font-size:12px;}
+  .xo-chat{gap:5px;}
+  .xo-emo{width:34px;height:28px;font-size:15px;border-radius:9px;}
+  .xo-bub{font-size:22px;padding:4px 8px;top:6px;inset-inline-end:auto;left:-74px;}
   .xo-foot{margin-top:0;align-self:center;min-width:170px;}
 }
 `;
@@ -302,6 +317,26 @@ function showNoCoins(fee){
 }
 
 /* ---------------- game ---------------- */
+/* ---------------- reactions ---------------- */
+var EMO = ['\u{1F600}','\u{1F602}','\u{1F621}','\u{1F62E}','\u{1F44D}','\u2764\uFE0F'];
+var AI_CASUAL = ['\u{1F600}','\u{1F44D}','\u{1F602}','\u{1F62E}'];
+
+function bubble(txt, mine){
+  if (!S.els.bub) return;
+  S.els.bub.textContent = txt;
+  S.els.bub.className = 'xo-bub on' + (mine ? ' me' : '');
+  clearTimeout(S.bubTimer);
+  S.bubTimer = setTimeout(function(){ if (S.els.bub) S.els.bub.className = 'xo-bub'; }, 2200);
+}
+function aiSay(txt, delay){
+  setTimeout(function(){ if (!S.over || S.aiLine) bubble(txt, false); }, delay || 700);
+}
+function playerEmoji(e){
+  bubble(e, true);
+  var reply = AI_CASUAL[Math.floor(Math.random() * AI_CASUAL.length)];
+  setTimeout(function(){ bubble(reply, false); }, 900);
+}
+
 function setStatus(t){ if (S.els.status) S.els.status.textContent = t; }
 
 function paint(){
@@ -384,7 +419,12 @@ function aiTurn(){
     S.busy = false;
     if (S.over || !S.board) return;
     var i = aiMove(S.board.slice(), S.difficulty);
-    if (i >= 0) place(i, 'O'); else setStatus('دورك');
+    if (i >= 0){
+      place(i, 'O');
+      if (S.mode === 'ai' && !S.over && Math.random() < 0.3){
+        setTimeout(function(){ if (!S.over) bubble(AI_CASUAL[Math.floor(Math.random() * AI_CASUAL.length)], false); }, 500);
+      }
+    } else setStatus('دورك');
   }, 340);
 }
 
@@ -396,6 +436,11 @@ function roundEnd(who, line){
   paint();
   setStatus(who === 'X' ? 'كمّلت الصف! كسبت الجولة' : (who === 'O' ? 'الكمبيوتر كسب الجولة' : 'تعادل — اللوحة اتملت'));
   if (who === 'X') Sound.win(); else if (who === 'O') Sound.lose(); else Sound.draw();
+  if (S.mode === 'ai'){
+    if (who === 'O') aiSay('\u{1F602}', 260);
+    else if (who === 'X') aiSay('\u{1F62E}', 260);
+    else aiSay('\u{1F44D}', 260);
+  }
 
   var played = S.series[0] + S.series[1];
   var decided = S.series[0] >= need || S.series[1] >= need || played >= (S.rounds || 3);
@@ -526,9 +571,21 @@ function mountModule(host, ctx){
   }
   S.els.line = el('div','xo-line');
   board.appendChild(S.els.line);
+  S.els.bub = el('div','xo-bub','');
+  board.appendChild(S.els.bub);
   S.els.status = el('div','xo-status','');
+  var stack = el('div','xo-stack');
+  stack.appendChild(board);
+  var chat = el('div','xo-chat');
+  EMO.forEach(function(e){
+    var b = el('button','xo-emo',e);
+    b.setAttribute('type','button');
+    b.addEventListener('click', function(){ playerEmoji(e); });
+    chat.appendChild(b);
+  });
+  stack.appendChild(chat);
   mid.appendChild(S.els.status);
-  mid.appendChild(board);
+  mid.appendChild(stack);
   S.gameEl.appendChild(mid);
 
   var foot = el('div','xo-foot');
