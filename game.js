@@ -77,6 +77,27 @@ var CSS = `
 .cafe-card.cafe-soon .cafe-ico{color:#7E93A6;}
 .cafe-badge{position:absolute;top:8px;left:8px;font-size:9.5px;font-weight:800;color:#0B0F14;background:rgba(243,197,106,.85);
   border-radius:999px;padding:2px 7px;}
+/* photographic game art: the real table, not symbols */
+.cafe-hero.cafe-hero-photo{display:block;padding:0;min-height:172px;overflow:hidden;
+  background-size:cover;background-position:center 58%;background-color:#1A2431;border-color:rgba(243,197,106,.42);}
+.cafe-hero.cafe-hero-photo::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(270deg,rgba(6,9,13,.93) 0%,rgba(6,9,13,.74) 38%,rgba(6,9,13,.12) 72%,rgba(6,9,13,.32) 100%);}
+.cafe-hero.cafe-hero-photo::after{content:"";position:absolute;inset:0;border-radius:var(--r-lg);
+  background:radial-gradient(70% 70% at 96% 0%,rgba(243,197,106,.20),transparent 62%);}
+.cafe-hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:flex-end;gap:3px;min-height:172px;padding:16px 18px;}
+.cafe-hero-inner h2{margin:0;font-size:27px;font-weight:800;letter-spacing:.2px;text-shadow:0 2px 14px rgba(0,0,0,.75);}
+.cafe-hero-inner p{margin:0 0 10px;font-size:12.5px;color:#D6E1EA;line-height:1.6;text-shadow:0 1px 10px rgba(0,0,0,.8);}
+.cafe-card.cafe-art{min-height:122px;padding:0;justify-content:flex-end;overflow:hidden;
+  background-size:cover;background-position:center;}
+.cafe-card.cafe-art::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(6,9,13,0) 30%,rgba(6,9,13,.55) 62%,rgba(6,9,13,.92) 100%);}
+.cafe-card.cafe-art .cafe-card-name{position:relative;z-index:2;width:100%;padding:7px 4px 11px;font-size:13px;
+  font-weight:800;color:#F4F8FB;text-shadow:0 2px 10px rgba(0,0,0,.9);}
+.cafe-card.cafe-soon.cafe-art{opacity:.92;}
+.cafe-card.cafe-soon.cafe-art::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(8,11,16,.30),rgba(8,11,16,.10) 45%,rgba(8,11,16,.30));}
+
 
 .cafe-foot{font-size:11.5px;color:#728596;text-align:center;line-height:1.8;margin-top:auto;padding-top:10px;}
 
@@ -1709,6 +1730,11 @@ function showProfile(){
   openOverlay(s);
 }
 
+function artUrl(key){
+  var a = global.CAFE_ART;
+  return (a && key && a[key]) ? a[key] : null;
+}
+
 function renderHome(){
   var h = S.homeEl;
   h.innerHTML = '';
@@ -1763,25 +1789,43 @@ function renderHome(){
   var hero = GAMES.length ? GAMES[0] : null;
   if (hero){
     var hb = el('button','cafe-hero');
-    var art = el('div','cafe-hero-art');
-    art.innerHTML = hero.art || hero.icon || ICO.domino;
-    hb.appendChild(art);
-    var body = el('div','cafe-hero-body');
-    body.appendChild(el('h2', null, hero.name));
-    body.appendChild(el('p', null, hero.tagline || ''));
-    body.appendChild(el('span','cafe-pill', t('home.play')));
-    hb.appendChild(body);
+    var heroArt = artUrl('hero_' + hero.id) || artUrl(hero.photo);
+    if (heroArt){
+      hb.classList.add('cafe-hero-photo');
+      hb.style.backgroundImage = 'url("' + heroArt + '")';
+      var inner = el('div','cafe-hero-inner');
+      inner.appendChild(el('h2', null, hero.name));
+      inner.appendChild(el('p', null, hero.tagline || ''));
+      inner.appendChild(el('span','cafe-pill', t('home.play')));
+      hb.appendChild(inner);
+    } else {
+      var art = el('div','cafe-hero-art');
+      art.innerHTML = hero.art || hero.icon || ICO.domino;
+      hb.appendChild(art);
+      var body = el('div','cafe-hero-body');
+      body.appendChild(el('h2', null, hero.name));
+      body.appendChild(el('p', null, hero.tagline || ''));
+      body.appendChild(el('span','cafe-pill', t('home.play')));
+      hb.appendChild(body);
+    }
     hb.addEventListener('click', function(){ openGame(hero); });
     h.appendChild(hb);
   }
   var grid = el('div','cafe-grid');
   GAMES.slice(1).forEach(function(def){
     var c = el('button','cafe-card cafe-live');
-    var ic = el('div','cafe-ico');
-    if (typeof def.icon === 'string' && def.icon.indexOf('<') === 0) ic.innerHTML = def.icon;
-    else ic.textContent = def.icon || '🎮';
-    c.appendChild(ic);
-    c.appendChild(el('div', null, def.name));
+    var cardArt = artUrl('card_' + def.id) || artUrl(def.photo);
+    if (cardArt){
+      c.classList.add('cafe-art');
+      c.style.backgroundImage = 'url("' + cardArt + '")';
+      c.appendChild(el('span','cafe-card-name', def.name));
+    } else {
+      var ic = el('div','cafe-ico');
+      if (typeof def.icon === 'string' && def.icon.indexOf('<') === 0) ic.innerHTML = def.icon;
+      else ic.textContent = def.icon || '🎮';
+      c.appendChild(ic);
+      c.appendChild(el('div', null, def.name));
+    }
     c.addEventListener('click', function(){ openGame(def); });
     grid.appendChild(c);
   });
@@ -1790,8 +1834,15 @@ function renderHome(){
     if (live) return;
     var c = el('div','cafe-card cafe-soon');
     c.appendChild(el('span','cafe-badge', t('soon')));
-    var ic = el('div','cafe-ico'); ic.innerHTML = item.icon; c.appendChild(ic);
-    c.appendChild(el('div', null, item.name));
+    var tex = artUrl('tex_cafe');
+    if (tex){
+      c.classList.add('cafe-art');
+      c.style.backgroundImage = 'url("' + tex + '")';
+      c.appendChild(el('span','cafe-card-name', item.name));
+    } else {
+      var ic = el('div','cafe-ico'); ic.innerHTML = item.icon; c.appendChild(ic);
+      c.appendChild(el('div', null, item.name));
+    }
     grid.appendChild(c);
   });
   h.appendChild(grid);
