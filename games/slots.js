@@ -59,6 +59,7 @@ var CSS = `
 .sl-foot{position:absolute;z-index:4;left:0;right:0;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
   background:linear-gradient(180deg,rgba(10,7,4,.42),rgba(6,4,2,.90));border-top:1px solid rgba(243,197,106,.22);
   box-shadow:0 -10px 24px rgba(0,0,0,.55);}
+.sl-msg:empty{display:none;}
 .sl-msg{position:absolute;z-index:5;left:50%;bottom:5px;transform:translateX(-50%);text-align:center;white-space:nowrap;
   background:rgba(10,7,4,.78);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;
   text-shadow:0 1px 5px rgba(0,0,0,.95);text-align:center;white-space:nowrap;}
