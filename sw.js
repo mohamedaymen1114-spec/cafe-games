@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v85';
+var CACHE = 'domino-cafe-v86';
 var ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,23 @@ var ASSETS = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/maskable-512.png'
+  './icons/maskable-512.png',
+  './avatars/a01.jpg',
+  './avatars/a02.jpg',
+  './avatars/a03.jpg',
+  './avatars/a04.jpg',
+  './avatars/a05.jpg',
+  './avatars/a06.jpg',
+  './avatars/a07.jpg',
+  './avatars/a08.jpg',
+  './avatars/a09.jpg',
+  './avatars/a10.jpg',
+  './avatars/a11.jpg',
+  './avatars/a12.jpg',
+  './avatars/a13.jpg',
+  './avatars/a14.jpg',
+  './avatars/a15.jpg',
+  './avatars/a16.jpg'
 ];
 
 self.addEventListener('install', function(e){
