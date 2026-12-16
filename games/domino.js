@@ -263,7 +263,7 @@ var CSS = `
 @media (orientation:landscape) and (max-height:560px){
   /* 844x390 and similar: the board owns the top 60%, the hand lies on the
      bottom band, the buttons sit at the bottom right, and nothing is clipped */
-  .dm-game{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+  .dm-game{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;height:100vh;height:100dvh;}
   .dm-top{flex:0 0 auto;padding:4px 10px 2px;}
   .dm-table{flex:1 1 auto;min-height:0;position:relative;padding:0 8px;}
   .dm-mid{position:absolute;inset:0;display:block;padding:0;}
@@ -284,14 +284,18 @@ var CSS = `
   .dm-handwrap{flex:0 0 auto;height:108px;min-height:0;margin:0;padding:4px 10px 4px;
                display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"status status" "actions hand";
                align-items:end;gap:2px 10px;
-               border-top:1px solid rgba(255,255,255,.10);
-               background:linear-gradient(180deg,rgba(0,0,0,.14),rgba(0,0,0,.52));}
+               border-top:1px solid rgba(255,214,150,.22);
+               background:
+                 linear-gradient(180deg,rgba(255,196,120,.10),rgba(0,0,0,.35) 40%,rgba(0,0,0,.55)),
+                 linear-gradient(180deg,#4a2a13,#2c1809 60%,#1b0f06);
+               box-shadow:inset 0 1px 0 rgba(255,214,150,.16), 0 -10px 22px rgba(0,0,0,.45);}
   .dm-hand{grid-area:hand;height:96px;min-height:0;overflow-x:auto;overflow-y:hidden;
            flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:0;}
   .dm-status{grid-area:status;min-height:12px;font-size:11.5px;padding:0;position:relative;z-index:3;
              white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .dm-actions{grid-area:actions;margin:0;display:flex;flex-direction:row;align-items:center;gap:8px;align-self:end;padding-bottom:4px;}
-  .dm-actions .dm-btn{height:40px;min-width:74px;padding:0 14px;font-size:12.5px;}
+  .dm-actions .dm-btn{height:40px;min-width:66px;padding:0 10px;font-size:12px;white-space:nowrap;}
+  .dm-actions{overflow:visible;}
   .dm-handwrap .dm-tile.dm-hand{width:48px!important;height:96px!important;flex:0 0 auto;}
   .dm-handwrap .dm-six .dm-tile.dm-hand{width:40px!important;height:80px!important;flex:0 0 auto;}
   .dm-six .dm-hand{gap:0;}
