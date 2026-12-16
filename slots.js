@@ -313,7 +313,14 @@ function showMachine(key){
     winEl.style.setProperty('--cellh', ch + 'px');
     /* the control bar owns the bottom of the stage, and the hint/result strip sits
        just above it so it never lands on the bar or on the machine */
-    if (S.footEl){ S.footEl.style.top = (stageH - barH) + 'px'; S.footEl.style.height = barH + 'px'; }
+    if (S.footEl){
+      S.footEl.style.top = (stageH - barH) + 'px';
+      S.footEl.style.height = barH + 'px';
+      /* the bar spans the screen, but the controls belong to the machine, so the row
+         is centred on the cabinet's centre line rather than the screen's */
+      var dx = Math.round((colW + (availW - W) / 2 + W / 2) - stageW / 2);
+      S.footEl.style.transform = 'translateX(' + dx + 'px)';
+    }
     if (S.col){ S.col.style.top = gap + 'px'; S.col.style.height = (stageH - barH - gap) + 'px'; }
     /* the hint and the result line sit in the control bar beside the cap, so they
        point at the button instead of covering the machine */
