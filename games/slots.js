@@ -179,7 +179,8 @@ function showMachine(key){
   function layout(){
     var stageH = stage.getBoundingClientRect().height || 300;
     var stageW = stage.getBoundingClientRect().width || 844;
-    var w = m.win;
+    var w = m.win, ix = 0.018, iy = 0.012;
+    w = { x0: w.x0 + ix, x1: w.x1 - ix, y0: w.y0 + iy, y1: w.y1 - iy };
     var targetWin = Math.min(stageH * 0.62, 210);
     var H = targetWin / (w.y1 - w.y0);
     var maxW = stageW * 0.94;
@@ -220,6 +221,7 @@ function paint(board, litCells){
     for (var k=0;k<3;k++){
       var img = document.createElement('img');
       img.className = 'sl-sym';
+      img.style.height = cellH() + 'px';
       img.src = symUrl(m, board[i][k], litCells && litCells[i] === k);
       col.appendChild(img);
     }
@@ -248,7 +250,7 @@ function doSpin(){
     col.style.transform = 'translateY(0)';
     seq.forEach(function(sname){
       var img = document.createElement('img');
-      img.className = 'sl-sym'; img.src = symUrl(m, sname, false);
+      img.className = 'sl-sym'; img.style.height = ch + 'px'; img.src = symUrl(m, sname, false);
       col.appendChild(img);
     });
     var dur = 1.1 + i * 0.17;
