@@ -3188,8 +3188,10 @@ function renderHomeGrid(h){
     w.style.setProperty('height','74px','important');
     var wart = el('div','h2art'); wart.style.backgroundImage = 'url("assets/bg-b.jpg")'; w.appendChild(wart);
     w.appendChild(el('div','h2scrim'));
-    w.appendChild(el('div','h2name','لعبة الذاكرة'));
-    w.appendChild(el('div','h2sub','اقلَب الكروت ووصّل الأزواج'));
+    var wb = el('div','h2body');
+    wb.appendChild(el('div','h2name','لعبة الذاكرة'));
+    wb.appendChild(el('div','h2sub','اقلَب الكروت ووصّل الأزواج'));
+    w.appendChild(wb);
     w.addEventListener('click', function(){ CafeAudio.sfx('tap'); openGame(mem); });
     h.appendChild(w);
   }
