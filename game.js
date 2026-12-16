@@ -1956,7 +1956,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '168';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '169';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3552,8 +3552,59 @@ function renderHomeGrid(h){
   h.appendChild(cg);
 }
 
+var LOBBY_CSS = `
+.cafe-lobby{padding:10px 12px 12px;gap:10px;display:flex;flex-direction:column;height:100%;overflow:hidden;
+  background:radial-gradient(120% 90% at 70% 0%,rgba(255,196,110,.12),rgba(0,0,0,0) 60%),linear-gradient(180deg,#1b1207 0%,#0d0a06 100%);}
+.cafe-lobby .lb-top{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:0}
+.cafe-lobby .lb-id{display:flex;align-items:center;gap:8px;background:rgba(30,20,10,.72);border:1px solid rgba(246,231,200,.22);
+  border-radius:14px;padding:4px 12px 4px 4px;color:#fff;flex:0 0 auto}
+.cafe-lobby .lb-ava{width:40px;height:40px;border-radius:12px;overflow:hidden;background:#20160a;display:grid;place-items:center;flex:0 0 auto}
+.cafe-lobby .lb-ava img{width:100%;height:100%;object-fit:cover}
+.cafe-lobby .lb-ava .au-ava{width:32px;height:32px}
+.cafe-lobby .lb-who{display:flex;flex-direction:column;line-height:1.15;text-align:start}
+.cafe-lobby .lb-who b{font-size:14px;color:#fff;font-weight:900}
+.cafe-lobby .lb-who span{font-size:10px;color:rgba(255,255,255,.55);font-weight:700}
+.cafe-lobby .lb-coins{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;
+  border:0;border-radius:12px;padding:8px 14px;font-weight:900;flex:0 0 auto}
+.cafe-lobby .lb-coins b{font-size:15px}
+.cafe-lobby .lb-coins span{font-size:11px;font-weight:800;opacity:.75}
+.cafe-lobby .lb-nav{display:flex;gap:8px;margin-inline-start:auto;overflow-x:auto;min-width:0}
+.cafe-lobby .lb-tab{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;
+  border-radius:12px;padding:9px 18px;font-weight:800;font-size:13px;white-space:nowrap}
+.cafe-lobby .lb-tab.on{background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-color:transparent}
+.cafe-lobby .lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}
+.cafe-lobby .lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-size:cover;background-position:center;
+  overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}
+.cafe-lobby .lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.74) 100%)}
+.cafe-lobby .lb-name{position:absolute;bottom:12px;right:14px;font-weight:900;font-size:clamp(15px,2vw,22px);color:#fff;
+  text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.cafe-lobby .lb-play{position:absolute;bottom:12px;left:12px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;
+  border-radius:10px;padding:6px 20px;font-weight:900;font-size:13px}
+.cafe-lobby .lb-more{flex:0 0 16%;border:1.5px dashed rgba(246,231,200,.35);border-radius:16px;background:rgba(30,20,10,.4);
+  color:#f6e7c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:12px;padding:8px}
+.cafe-lobby .lb-plus{width:40px;height:40px;border-radius:12px;background:rgba(246,214,138,.18);display:grid;place-items:center;font-size:22px;color:#f6d68a}
+.cafe-lobby .lb-foot{display:flex;gap:8px;flex:0 0 auto}
+.cafe-lobby .lb-fbtn{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;
+  border-radius:12px;padding:10px 8px;font-weight:800;font-size:12px}
+@media (orientation:portrait){
+  .cafe-lobby .lb-row{flex-direction:column}
+  .cafe-lobby .lb-more{flex:0 0 auto;min-height:56px;flex-direction:row}
+  .cafe-lobby .lb-card{min-height:16vh}
+  .cafe-lobby .lb-nav{flex:1 1 auto;margin-inline-start:8px}
+  .cafe-lobby .lb-tab{padding:8px 12px;font-size:12px}
+  .cafe-lobby .lb-coins b{font-size:14px}
+}
+`;
+
+function lobbyCss(){
+  if (document.getElementById('lb-css')) return;
+  var st = document.createElement('style'); st.id = 'lb-css'; st.textContent = LOBBY_CSS;
+  document.head.appendChild(st);
+}
+
 /* ---- the lobby home: landscape first, portrait keeps the same order ---- */
 function renderLobbyHome(){
+  lobbyCss();
   var h = S.homeEl;
   h.innerHTML = '';
   h.className = 'cafe-home cafe-lobby';
