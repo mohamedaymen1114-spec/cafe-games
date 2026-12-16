@@ -91,6 +91,15 @@ var CSS = `
 .dm-mid{display:flex;flex:1;min-height:0;gap:6px;width:100%;align-items:center;}
 .dm-seat{display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
 .dm-seat-side{width:44px;flex-direction:column;gap:4px;}
+.dm-sixstrip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 2px 6px;}
+.dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:800;color:#CFE0EA;}
+.dm-sixchip.dm-active{background:linear-gradient(160deg,rgba(255,217,138,.28),rgba(224,172,66,.16));border-color:rgba(243,197,106,.5);color:#FFE2A8;}
+.dm-sixcount{color:#FFE2A8;}
+/* nine tiles in a hand need to fit a phone width */
+.dm-six .dm-hand{gap:4px;}
+.dm-six .dm-tile.dm-hand{width:34px;height:68px;}
+.dm-six .dm-tile.dm-hand .dm-pip{width:3px;height:3px;}
+@media (min-width:520px){ .dm-six .dm-tile.dm-hand{width:46px;height:92px;} }
 .dm-seat-top{padding:2px 0 4px;}
 .dm-seat-head{display:flex;align-items:center;gap:6px;justify-content:center;}
 .dm-ava{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;
@@ -295,7 +304,13 @@ function store(key, val){
    Rules engine — double-six, Egyptian café rules
    ------------------------------------------------------------ */
 var SUIT_MAX = 6;
-function makeSet(){
+function makeSet(suitMax){
+  var top = (typeof suitMax === 'number') ? suitMax : SUIT_MAX;
+  var t = [];
+  for (var a=0;a<=top;a++) for (var b=a;b<=top;b++) t.push({a:a,b:b,id:a+'-'+b});
+  return t;
+}
+function makeSetLegacy(){
   var t = [];
   for (var a=0;a<=SUIT_MAX;a++) for (var b=a;b<=SUIT_MAX;b++) t.push({a:a,b:b,id:a+'-'+b});
   return t;
@@ -307,13 +322,14 @@ function tileName(t){ return t.a+'|'+t.b; }
 
 function Game(opts){
   opts = opts || {};
-  this.mode = opts.mode === 'teams' ? 'teams' : ((opts.mode === 'trio' || opts.mode === 'four') ? opts.mode : 'duo');
+  this.mode = opts.mode === 'teams' ? 'teams' : ((opts.mode === 'trio' || opts.mode === 'four' || opts.mode === 'six') ? opts.mode : 'duo');
   this.difficulty = opts.difficulty || 'medium';
-  this.players = this.mode === 'teams' ? 4 : (this.mode === 'four' ? 4 : (this.mode === 'trio' ? 3 : 2));
+  this.players = this.mode === 'teams' ? 4 : (this.mode === 'four' ? 4 : (this.mode === 'trio' ? 3 : (this.mode === 'six' ? 6 : 2)));
+  this.suitMax = this.mode === 'six' ? 9 : 6;
   this.target = Number(opts.target) || (this.mode === 'teams' ? 151 : 101);
-  this.scores = (this.mode === 'trio' || this.mode === 'four') ? new Array(this.players).fill(0) : [0,0];
+  this.scores = (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six') ? new Array(this.players).fill(0) : [0,0];
   this.roundNo = 0;
-  this.hands = [[],[],[],[]];
+  this.hands = [[],[],[],[],[],[]];
   this.boneyard = [];
   this.chain = [];                // {tile, l, r}
   this.left = null; this.right = null;
@@ -324,7 +340,7 @@ function Game(opts){
   this.roundOver = false;
   this.matchOver = false;
   this.roundResult = null;
-  this.voids = [{},{},{},{}];     // inferred: player -> {suit:true} they cannot hold
+  this.voids = [{},{},{},{},{},{}];     // inferred: player -> {suit:true} they cannot hold
   this.playLog = [];              // {player, tile, end}
 }
 Game.prototype.teamOf = function(i){ return this.mode === 'teams' ? (i % 2) : i; };
@@ -333,14 +349,15 @@ Game.prototype.oppScore = function(){ return this.scores[1]; };
 
 Game.prototype.startRound = function(){
   this.roundNo++;
-  var set = shuffle(makeSet());
-  this.hands = [[],[],[],[]];
-  for (var i=0;i<this.players;i++) this.hands[i] = set.splice(0,7);
+  var set = shuffle(makeSet(this.suitMax));
+  this.hands = [[],[],[],[],[],[]];
+  var perHand = this.mode === 'six' ? 9 : 7;
+  for (var i=0;i<this.players;i++) this.hands[i] = set.splice(0,perHand);
   this.boneyard = this.mode === 'teams' ? set : [];
   this.chain = []; this.left = null; this.right = null;
   this.roundOver = false; this.roundResult = null;
   this.passCount = 0;
-  this.voids = [{},{},{},{}];
+  this.voids = [{},{},{},{},{},{}];
   this.playLog = [];
   this.forcedOpen = null;
 
@@ -455,7 +472,7 @@ Game.prototype.finishRound = function(kind, winner){
     if (this.mode === 'duo'){
       res.points = handPips(this.hands[1-winner]);
       res.winnerTeam = winner;
-    } else if (this.mode === 'trio' || this.mode === 'four'){
+    } else if (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six'){
       var tsum = 0;
       for (i=0;i<n;i++) if (i !== winner) tsum += handPips(this.hands[i]);
       res.points = tsum;
@@ -473,7 +490,7 @@ Game.prototype.finishRound = function(kind, winner){
       var w = p0 < p1 ? 0 : 1;
       res.winner = w; res.winnerTeam = w; res.points = handPips(this.hands[1-w]);
     }
-  } else if (this.mode === 'trio' || this.mode === 'four'){
+  } else if (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six'){
     var low = -1, lowPips = 1e9, tieT = false, total = 0, pi;
     for (i=0;i<n;i++){ pi = handPips(this.hands[i]); total += pi;
       if (pi < lowPips){ lowPips = pi; low = i; tieT = false; } else if (pi === lowPips){ tieT = true; } }
@@ -506,7 +523,7 @@ Game.prototype.unseenOf = function(suit, viewer){
   var seen = 0, i, t;
   for (i=0;i<this.chain.length;i++){ t = this.chain[i].tile; if (t.a===suit || t.b===suit) seen++; }
   for (i=0;i<this.hands[viewer].length;i++){ t = this.hands[viewer][i]; if (t.a===suit || t.b===suit) seen++; }
-  return (SUIT_MAX + 1) - seen;
+  return (this.suitMax + 1) - seen;
 };
 Game.prototype.isDeadEnd = function(suit, viewer){ return this.unseenOf(suit, viewer) <= 0; };
 Game.prototype.opponentsOf = function(i){
@@ -789,7 +806,10 @@ var PIP_POS = {
   3: [[29,29],[50,50],[71,71]],
   4: [[29,29],[71,29],[29,71],[71,71]],
   5: [[29,29],[71,29],[50,50],[29,71],[71,71]],
-  6: [[29,26],[71,26],[29,50],[71,50],[29,74],[71,74]]
+  6: [[29,26],[71,26],[29,50],[71,50],[29,74],[71,74]],
+  7: [[25,22],[50,22],[75,22],[25,50],[75,50],[50,50],[50,78]],
+  8: [[25,22],[50,22],[75,22],[25,50],[75,50],[25,78],[50,78],[75,78]],
+  9: [[25,22],[50,22],[75,22],[25,50],[50,50],[75,50],[25,78],[50,78],[75,78]]
 };
 
 var S = {
@@ -798,7 +818,7 @@ var S = {
   target: 101,
   overlay: null, timers: [], mode: 'duo', stake: 0, awarded: false
 };
-var ENTRY = { duo: 50, teams: 50, trio: 50, four: 50 };
+var ENTRY = { duo: 50, teams: 50, trio: 50, four: 50, six: 50 };
 function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
 
 var ENTRY_FEE = 50;
@@ -908,6 +928,9 @@ function renderLobby(){
       { label: 'العب أربعة (كل واحد لوحده)', icon: ICON_TWO,
         sub: 'أنت وتلاتة كمبيوتر · لحد ' + S.target + ' · دخول ' + ENTRY.four + ' كوينز · مكافأة ' + bonus,
         onClick: function(){ startMatch('four'); } },
+      { label: 'العب ستة (دبل تسعة)', icon: ICON_TWO,
+        sub: 'أنت وخمسة كمبيوتر · دبل تسعة · 9 حجار لكل واحد · دخول ' + ENTRY.six + ' كوينز · مكافأة ' + bonus,
+        onClick: function(){ startMatch('six'); } },
       { label: 'العب أربعة (فرق)', icon: ICON_TWO,
         sub: 'فريقين والشريك قصادك · لحد ' + (S.target + 50) + ' · دخول ' + ENTRY.teams + ' كوينز · مكافأة ' + bonus,
         onClick: function(){ startMatch('teams'); } }
@@ -1018,20 +1041,20 @@ function pname(i){
   var g = S.g;
   if (!g) return '';
   if (g.mode === 'duo') return i === 0 ? 'أنت' : 'الخصم';
-  if (g.mode === 'trio' || g.mode === 'four') return ['أنت','خصم ١','خصم ٢','خصم ٣'][i];
+  if (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six') return ['أنت','خصم ١','خصم ٢','خصم ٣','خصم ٤','خصم ٥'][i];
   return ['أنت','خصم ١','شريكك','خصم ٢'][i];
 }
 
 function renderGame(){
   var g = S.g;
   if (!g) return;
-  var soloMode = (g.mode === 'trio' || g.mode === 'four');
+  var soloMode = (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six');
   S.els.chipMe.children[0].textContent = g.mode === 'teams' ? 'إحنا' : 'أنت';
   S.els.chipMe.children[1].textContent = g.scores[0];
   S.els.chipOpp.children[0].textContent = g.mode === 'teams' ? 'هم' : (soloMode ? 'خصم ١' : 'الخصم');
   S.els.chipOpp.children[1].textContent = g.scores[1];
   S.els.oppChips = S.els.oppChips || [];
-  var NUMW = ['', '', '٢', '٣'];
+  var NUMW = ['', '', '٢', '٣', '٤', '٥'];
   for (var ci=2; ci<(soloMode ? g.players : 2); ci++){
     var ch = S.els.oppChips[ci-2];
     if (!ch){
@@ -1048,6 +1071,7 @@ function renderGame(){
     if (S.els.oppChips[cj]) S.els.oppChips[cj].style.display = 'none';
   }
   S.els.round.textContent = 'جولة ' + g.roundNo + ' · ' + g.target;
+  if (S.root) S.root.classList.toggle('dm-six', g.mode === 'six');
   if (S.els.coinChip) S.els.coinChip.children[1].textContent = String(coins().balance());
   renderSeats(); renderBoard(); renderHand(); renderStatus(); renderActions();
   saveMatch();
@@ -1069,7 +1093,7 @@ function resumeMatch(){
   var d = store(SAVE_KEY);
   if (!d){ if (window.CafeGames) window.CafeGames.notice('مفيش ماتش محفوظ'); return; }
   try {
-    S.mode = d.mode === 'teams' ? 'teams' : ((d.mode === 'trio' || d.mode === 'four') ? d.mode : 'duo');
+    S.mode = d.mode === 'teams' ? 'teams' : ((d.mode === 'trio' || d.mode === 'four' || d.mode === 'six') ? d.mode : 'duo');
     S.stake = d.stake || 0;
     S.awarded = false;
     WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
@@ -1109,6 +1133,29 @@ function seatFill(seat, idx, label, side){
 
 function renderSeats(){
   var g = S.g;
+  if (g.mode === 'six'){
+    S.els.seatLeft.style.display = 'none';
+    S.els.seatRight.style.display = 'none';
+    S.els.seatTop.style.display = 'none';
+    var strip = S.els.sixStrip;
+    if (!strip){
+      strip = el('div','dm-sixstrip');
+      S.els.sixStrip = strip;
+      S.els.seatTop.parentNode.insertBefore(strip, S.els.seatTop);
+    }
+    strip.style.display = '';
+    strip.innerHTML = '';
+    for (var si=1; si<g.players; si++){
+      var sc = el('div','dm-sixchip' + (g.turn === si && !g.roundOver ? ' dm-active' : ''));
+      sc.appendChild(el('span','dm-ava', ['','١','٢','٣','٤','٥'][si]));
+      sc.appendChild(el('span','dm-sixname', 'خصم ' + ['','١','٢','٣','٤','٥'][si]));
+      sc.appendChild(el('b','dm-sixcount', String(g.hands[si].length)));
+      strip.appendChild(sc);
+    }
+    return;
+  }
+  if (S.els.sixStrip) S.els.sixStrip.style.display = 'none';
+  S.els.seatTop.style.display = '';
   if (g.mode === 'duo'){
     seatFill(S.els.seatTop, 1, 'الخصم', 'top');
     S.els.seatLeft.style.display = 'none';
@@ -1425,7 +1472,7 @@ function showRoundOverlay(){
       line.appendChild(rest);
       rows.appendChild(line);
     }
-  } else if (g.mode === 'trio' || g.mode === 'four'){
+  } else if (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six'){
     for (i=0;i<g.players;i++){
       line = el('div','dm-rowline' + ((!r.tie && r.winner === i) ? ' dm-win' : ''));
       line.appendChild(el('span', null, pname(i)));
