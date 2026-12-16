@@ -144,13 +144,17 @@ var CSS = `
 .ld-yard.ld-yard-0{right:0;top:0;} .ld-yard.ld-yard-1{left:0;top:0;}
 /* ---- rendered board surface (1536 render: frame 93 px, grid 1350 at 93,93) ---- */
 .ld-board.ld-render{
-  background:url(assets/ludo-board.webp) center / 113.7778% 113.7778% no-repeat, #F3EAD3;
+  background-color:#F3EAD3;
+  background-image:url(assets/ludo-board.webp);
+  background-repeat:no-repeat;
+  background-position:center center;
+  background-size:113.7778% 113.7778%;
   border-color:#B99A63;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
 .ld-board.ld-render .ld-cell{background:none;border:0;box-shadow:none;}
 .ld-board.ld-render .ld-cell.ld-track.ld-safe{background:rgba(255,231,160,.45);border-radius:7px;
   box-shadow:inset 0 0 0 1px rgba(190,145,60,.45);}
-.ld-board.ld-render .ld-yard{background:none;border:0;box-shadow:none;overflow:visible;}
+.ld-board.ld-render .ld-yard{background-color:transparent !important;border:0;box-shadow:none;overflow:visible;opacity:.92;}
 .ld-board.ld-render .ld-yard::before,
 .ld-board.ld-render .ld-yard::after{content:none;}
 .ld-board.ld-render .ld-centre{background:none;box-shadow:none;}
