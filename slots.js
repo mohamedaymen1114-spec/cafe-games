@@ -242,7 +242,7 @@ function showMachine(key){
 
   var col = document.createElement('div'); col.className = 'sl-side';
   stage.appendChild(col);
-  S.col = col; S.last = S.last || [];
+  S.col = col; S.last = S.last || []; S.renderCol = renderCol;
   renderCol();
 
   function odds(){
