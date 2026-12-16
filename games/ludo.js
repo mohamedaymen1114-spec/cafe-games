@@ -71,7 +71,16 @@ var CSS = `
 .ld-pill.ld-active{border-color:rgba(243,197,106,.6);background:rgba(243,197,106,.14);color:#FFE9BE;}
 .ld-dot{width:9px;height:9px;border-radius:50%;}
 
-.ld-boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 6px;}
+.ld-boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 8px;position:relative;}
+.ld-boardwrap::before{content:none;}
+.ld-board::before{content:"";position:absolute;inset:-16px -14px -18px;border-radius:26px;z-index:-1;
+  background:
+    radial-gradient(70% 55% at 50% 34%,rgba(255,255,255,.07),rgba(0,0,0,.28) 78%),
+    repeating-linear-gradient(45deg,rgba(0,0,0,.03) 0 7px,rgba(255,255,255,.018) 7px 14px),
+    linear-gradient(160deg,#0F4A38,#07281E);
+  box-shadow:inset 0 0 0 7px rgba(255,255,255,.05),inset 0 0 0 8px rgba(243,197,106,.25),
+    inset 0 2px 26px rgba(0,0,0,.5),0 16px 30px rgba(0,0,0,.55);}
+.ld-board{z-index:1;}
 .ld-board{position:relative;width:100%;max-width:min(97vw,520px);aspect-ratio:1/1;border-radius:16px;
   background:
     repeating-linear-gradient(45deg, rgba(120,96,60,.035) 0 2px, rgba(120,96,60,0) 2px 5px),
@@ -101,19 +110,17 @@ var CSS = `
   background:radial-gradient(circle at 38% 32%,#FFF3CE,#D9A63F);box-shadow:0 2px 5px rgba(90,60,20,.5);}
 .ld-center span{display:none;}
 
-.ld-tok{position:absolute;width:5.6%;height:5.6%;border-radius:50%;transition:left .09s linear,top .09s linear,transform .12s ease;
-  box-shadow:
-    0 4px 7px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.45),
-    inset 0 -2px 3px rgba(0,0,0,.4), inset 0 2px 3px rgba(255,255,255,.7),
-    inset 0 0 0 1.5px rgba(255,255,255,.35);
-  border:1px solid rgba(60,40,15,.45);z-index:3;}
-.ld-tok::after{content:"";position:absolute;left:20%;top:14%;width:32%;height:26%;border-radius:50%;
-  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none;}
+.ld-tok{position:absolute;width:7.2%;height:10.6%;border-radius:0;background:none;border:0;
+  transform:translate(-0.8%,-42%);transition:left .09s linear,top .09s linear,transform .12s ease;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));z-index:3;}
+.ld-tok svg{display:block;width:100%;height:100%;overflow:visible;}
 .ld-tok.ld-playable{
-  box-shadow:0 0 0 3px #F7D98C,0 0 0 5px rgba(243,197,106,.35),0 0 18px 6px rgba(255,205,110,.65),0 4px 9px rgba(0,0,0,.5),
-    inset 0 -2px 3px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.6);
+  filter:drop-shadow(0 0 6px rgba(255,208,120,.95)) drop-shadow(0 3px 3px rgba(0,0,0,.45));
   animation:ld-pulse 1.15s infinite;z-index:5;}
-@keyframes ld-pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
+.ld-tok.ld-playable::before{content:"";position:absolute;left:50%;bottom:-9%;width:120%;height:46%;
+  transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(255,214,130,.75) 0%,rgba(255,214,130,.25) 45%,rgba(255,214,130,0) 72%);}
+@keyframes ld-pulse{0%,100%{transform:translate(-0.8%,-42%) scale(1);}50%{transform:translate(-0.8%,-52%) scale(1.1);}}
 .ld-tok.ld-captured{animation:ld-hit .4s ease;}
 @keyframes ld-hit{0%{transform:scale(1.3);}60%{transform:scale(.8);}100%{transform:scale(1);}}
 .ld-tok.ld-homein{animation:ld-home .5s ease;}
@@ -122,17 +129,31 @@ var CSS = `
 .ld-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));}
 .ld-status{font-size:13.5px;font-weight:800;color:#CFE0EA;line-height:1.6;}
 .ld-status b{color:#FFE2A8;}
-.ld-dice{position:relative;width:72px;height:72px;flex:0 0 auto;cursor:pointer;border:0;padding:0;background:none;
+.ld-dice{position:relative;width:84px;height:84px;flex:0 0 auto;cursor:pointer;border:0;padding:0;background:none;
   -webkit-tap-highlight-color:transparent;}
-.ld-dice .ld-face{position:absolute;inset:0;border-radius:16px;
-  background:linear-gradient(150deg,#FFFEFA 0%,#F6F0E1 46%,#E6DCC6 100%);
-  box-shadow:0 10px 20px rgba(0,0,0,.5),0 2px 3px rgba(0,0,0,.4),
-    inset 0 3px 6px rgba(255,255,255,.95),inset 0 -7px 12px rgba(126,104,70,.28),inset 0 0 0 1px rgba(126,104,70,.25);
-  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;gap:2px;
-  transform-origin:50% 60%;transition:transform .18s ease;}
-.ld-dice .ld-face i{width:100%;height:100%;border-radius:50%;opacity:0;
-  background:radial-gradient(circle at 34% 26%,#525C6B 0%,#1A222D 58%,#0C1118 100%);
-  box-shadow:inset 0 -1px 1px rgba(255,255,255,.3),0 1px 1px rgba(255,255,255,.45);}
+
+.ld-dice::before{content:"";position:absolute;top:5px;bottom:2px;right:-11px;width:13px;z-index:0;
+  background:linear-gradient(90deg,#DCCFAE 0%,#BCA97F 55%,#9C8961 100%);
+  transform:skewY(-42deg);border-radius:2px 4px 4px 2px;
+  box-shadow:inset -1px 0 0 rgba(90,72,42,.5);}
+.ld-dice::after{content:"";position:absolute;left:5px;right:2px;bottom:-11px;height:13px;z-index:0;
+  background:linear-gradient(180deg,#CDBE9C 0%,#A8946C 60%,#8A7750 100%);
+  transform:skewX(-42deg);border-radius:2px 2px 4px 4px;
+  box-shadow:inset 0 -1px 0 rgba(90,72,42,.5);}
+.ld-dice .ld-face{position:absolute;inset:0;z-index:2;border-radius:12px;
+  background:
+    linear-gradient(155deg,#FFFDF7 0%,#FAF4E6 48%,#EFE5CC 76%,#E2D6B8 100%);
+  box-shadow:
+    0 12px 18px rgba(0,0,0,.55),
+    inset 0 2px 0 rgba(255,255,255,.95), inset 0 -3px 0 rgba(150,125,80,.18),
+    inset 0 0 0 1.5px rgba(112,88,52,.5);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;gap:3px;
+  transform:rotate(-4deg);transform-origin:50% 60%;transition:transform .18s ease;}
+.ld-dice .ld-face i{width:78%;height:78%;margin:auto;border-radius:50%;opacity:0;
+  background:radial-gradient(circle at 36% 28%,#5A6574 0%,#1E2733 52%,#0A0E14 100%);
+  box-shadow:
+    inset 0 3px 4px rgba(0,0,0,.85), inset 0 -2px 2px rgba(255,255,255,.22),
+    0 1px 0 rgba(255,255,255,.75), 0 -1px 2px rgba(120,96,60,.4);}
 .ld-dice .ld-face i.on{opacity:1;}
 .ld-dice:active .ld-face{transform:scale(.96);}
 .ld-dice.ld-rolling .ld-face{animation:ld-tumble .6s cubic-bezier(.3,.8,.4,1);}
@@ -171,6 +192,28 @@ var CSS = `
 `;
 
 var COLORS = ['#F3C56A', '#E2685C', '#5AA9E6', '#63C08A'];
+
+function pawnSvg(col, id){
+  var light = shade(col, .42), dark = shade(col, -.38), mid = col;
+  return '<svg viewBox="0 0 24 34" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">' +
+    '<defs>' +
+      '<radialGradient id="ph' + id + '" cx="38%" cy="30%" r="70%">' +
+        '<stop offset="0%" stop-color="' + light + '"/><stop offset="55%" stop-color="' + mid + '"/><stop offset="100%" stop-color="' + dark + '"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="pb' + id + '" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0%" stop-color="' + dark + '"/><stop offset="35%" stop-color="' + mid + '"/>' +
+        '<stop offset="70%" stop-color="' + light + '"/><stop offset="100%" stop-color="' + dark + '"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    '<ellipse cx="12" cy="31.4" rx="7.2" ry="2.2" fill="rgba(40,24,8,.35)"/>' +
+    '<ellipse cx="12" cy="29.6" rx="7.6" ry="3.1" fill="url(#pb' + id + ')"/>' +
+    '<path d="M8.4 26.6 C8.9 20.5 9.6 16.8 10.6 14.2 L13.4 14.2 C14.4 16.8 15.1 20.5 15.6 26.6 Z" fill="url(#pb' + id + ')"/>' +
+    '<ellipse cx="12" cy="14.6" rx="4.6" ry="1.9" fill="' + light + '"/>' +
+    '<ellipse cx="12" cy="14.2" rx="4.2" ry="1.5" fill="' + mid + '"/>' +
+    '<circle cx="12" cy="8.4" r="4.5" fill="url(#ph' + id + ')"/>' +
+    '<ellipse cx="10.4" cy="6.6" rx="1.5" ry="1.1" fill="rgba(255,255,255,.55)"/>' +
+  '</svg>';
+}
 var NAMES = ['أنت', 'أحمر', 'أزرق', 'أخضر'];
 
 function injectStyles(){
@@ -275,7 +318,7 @@ function buildBoard(){
   for (p=0;p<4;p++){
     for (i=0;i<4;i++){
       var t = el('div','ld-tok');
-      t.style.background = 'radial-gradient(circle at 34% 26%,' + shade(COLORS[p], .45) + ' 0%,' + hexA(COLORS[p], 1) + ' 42%,' + shade(COLORS[p], -.34) + ' 100%)';
+      t.innerHTML = pawnSvg(COLORS[p], p + '' + (i || 0));
       t.setAttribute('data-p', p);
       t.setAttribute('data-t', i);
       (function(pp, tt){ t.addEventListener('click', function(){ onTokenTap(pp, tt); }); })(p, i);

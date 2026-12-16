@@ -102,9 +102,15 @@ var CSS = `
 .dm-seat.dm-active .dm-count{color:#FFE2A8;}
 .dm-backstack{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;}
 .dm-seat-side .dm-backstack{flex-direction:column;max-height:100%;}
-.dm-back{width:15px;height:26px;border-radius:4px;border:1px solid rgba(255,255,255,.22);
-  background:linear-gradient(150deg,#3C6C9E,#1E3A57);box-shadow:0 2px 4px rgba(0,0,0,.45);}
-.dm-seat-top .dm-back{width:17px;height:25px;}
+.dm-back{width:17px;height:29px;border-radius:5px;border:1px solid #C9BFA6;
+  background:
+    radial-gradient(120% 90% at 30% 16%,rgba(255,255,255,.9),rgba(255,255,255,0) 58%),
+    linear-gradient(160deg,#FBF7EC 0%,#EFE6D2 55%,#DED2B6 100%);
+  box-shadow:0 2px 0 #C6B896,0 4px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(160,140,100,.35);
+  position:relative;}
+.dm-back::after{content:"";position:absolute;inset:5px 4px;border-radius:3px;border:1px solid rgba(170,148,108,.5);
+  background:repeating-linear-gradient(45deg,rgba(170,148,108,.16) 0 3px,rgba(170,148,108,0) 3px 6px);}
+.dm-seat-top .dm-back{width:19px;height:27px;}
 
 .dm-board{flex:1 1 auto;width:100%;min-height:180px;max-height:48vh;margin:auto 0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;
   border-radius:22px;box-shadow:0 2px 0 rgba(255,235,200,.06) inset,0 26px 44px -12px rgba(0,0,0,.75),0 10px 18px rgba(0,0,0,.5);
@@ -156,8 +162,8 @@ var CSS = `
 .dm-tile.dm-hand.dm-playable:active{transform:translateY(-8px);}
 .dm-tile.dm-hand.dm-sel{transform:translateY(-12px) scale(1.05);
   box-shadow:0 3px 0 #DCD4C0, 0 14px 26px rgba(0,0,0,.5), 0 0 0 3px rgba(243,197,106,1);}
-.dm-tile.dm-hand.dm-dead{opacity:.86;filter:none;box-shadow:0 2px 0 #E2DAC6,0 6px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.9);}
-.dm-tile.dm-hand.dm-dead .dm-pip{opacity:.75;}
+.dm-tile.dm-hand.dm-dead{opacity:1;filter:none;box-shadow:0 3px 0 #DCD4C0,0 7px 14px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.95);}
+.dm-tile.dm-hand.dm-dead .dm-pip{opacity:1;}
 .dm-tile.dm-hand.dm-out{animation:dm-play .2s ease forwards;}
 @keyframes dm-play{to{transform:translateY(-30px) scale(.9);opacity:0;}}
 

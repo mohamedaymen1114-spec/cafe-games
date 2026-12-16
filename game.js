@@ -575,6 +575,90 @@ function showAdmin(){
   openOverlay(s);
 }
 
+
+/* ---------------- shared audio: procedural, no files ---------------- */
+var CafeAudio = (function(){
+  var ctx = null, master = null, musicGain = null, sfxGain = null, timer = null, step = 0;
+  var st = { music: 0.35, sfx: 0.6, muted: false };
+  function load(){
+    try { var v = JSON.parse(localStorage.getItem('cafe-audio') || 'null'); if (v) st = Object.assign(st, v); } catch(e){}
+  }
+  function save(){ try { localStorage.setItem('cafe-audio', JSON.stringify(st)); } catch(e){} }
+  load();
+
+  function ensure(){
+    if (!ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = st.muted ? 0 : 1; master.connect(ctx.destination);
+      musicGain = ctx.createGain(); musicGain.gain.value = st.music * 0.22; musicGain.connect(master);
+      sfxGain = ctx.createGain(); sfxGain.gain.value = st.sfx * 0.5; sfxGain.connect(master);
+    }
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    return ctx;
+  }
+
+  function tone(freq, dur, gain, type, slideTo, dest){
+    var c = ensure(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, c.currentTime);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), c.currentTime + dur);
+    g.gain.setValueAtTime(0.0001, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(gain, c.currentTime + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+    o.connect(g); g.connect(dest || sfxGain);
+    o.start(); o.stop(c.currentTime + dur + 0.03);
+  }
+  function noise(dur, freq, gain, q){
+    var c = ensure(); if (!c) return;
+    var len = Math.max(1, Math.floor(c.sampleRate * dur));
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.6);
+    var src = c.createBufferSource(); src.buffer = buf;
+    var bp = c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = freq || 1800; bp.Q.value = q || 1.1;
+    var g = c.createGain(); g.gain.value = gain;
+    src.connect(bp); bp.connect(g); g.connect(sfxGain);
+    src.start();
+  }
+
+  var SFX = {
+    tap:    function(){ tone(520, 0.06, 0.06, 'sine', 380); },
+    pick:   function(){ noise(0.05, 2600, 0.16, 1.4); tone(660, 0.05, 0.05, 'triangle', 520); },
+    place:  function(){ noise(0.08, 1500, 0.3, 1.2); tone(180, 0.1, 0.1, 'sine', 110); },
+    dice:   function(){ for (var i=0;i<4;i++) setTimeout(function(){ noise(0.045, 2200 + Math.random()*900, 0.14, 1.6); }, i*55); },
+    win:    function(){ [523,659,784,1047].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.18, 0.1, 'triangle'); }, k*100); }); },
+    lose:   function(){ [392,330,262].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.2, 0.09, 'triangle'); }, k*130); }); }
+  };
+
+  /* quiet café loop: soft chords, sparse notes */
+  var CHORDS = [[220,277,330],[196,247,294],[175,220,262],[196,247,311]];
+  function startMusic(){
+    if (timer) return;
+    ensure();
+    timer = setInterval(function(){
+      if (st.muted || st.music <= 0.001 || !ctx) return;
+      var ch = CHORDS[step % CHORDS.length];
+      ch.forEach(function(f, i){ tone(f, 2.6, 0.05, 'sine', null, musicGain); });
+      if (step % 2 === 0) tone(ch[2] * 2, 1.1, 0.035, 'triangle', null, musicGain);
+      step++;
+    }, 2600);
+  }
+  function stopMusic(){ if (timer){ clearInterval(timer); timer = null; } }
+
+  return {
+    sfx: function(name){ if (st.muted) return; var f = SFX[name]; if (f) f(); },
+    startMusic: startMusic, stopMusic: stopMusic,
+    state: function(){ return { music: st.music, sfx: st.sfx, muted: st.muted }; },
+    setMusic: function(v){ st.music = Math.max(0, Math.min(1, v)); if (musicGain) musicGain.gain.value = st.music * 0.22; save(); },
+    setSfx: function(v){ st.sfx = Math.max(0, Math.min(1, v)); if (sfxGain) sfxGain.gain.value = st.sfx * 0.5; save(); },
+    setMuted: function(m){ st.muted = !!m; if (master) master.gain.value = st.muted ? 0 : 1; save(); },
+    unlock: function(){ ensure(); }
+  };
+})();
+
 function showSettings(){
   var s = sheet();
   s.appendChild(el('h2', null, 'الإعدادات'));
@@ -588,6 +672,21 @@ function showSettings(){
   });
   row.appendChild(sw);
   s.appendChild(row);
+  [['music','الموسيقى'],['sfx','المؤثرات']].forEach(function(pair){
+    var r = el('div','cafe-toggle');
+    r.appendChild(el('span', null, pair[1]));
+    var inp = document.createElement('input');
+    inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.step = '5';
+    inp.value = String(Math.round(CafeAudio.state()[pair[0]] * 100));
+    inp.style.cssText = 'width:120px;accent-color:#E3AE44;';
+    inp.addEventListener('input', function(){
+      var v = Number(inp.value) / 100;
+      if (pair[0] === 'music') CafeAudio.setMusic(v); else CafeAudio.setSfx(v);
+    });
+    inp.addEventListener('change', function(){ CafeAudio.sfx('tap'); });
+    r.appendChild(inp);
+    s.appendChild(r);
+  });
   var adminRow = el('button','cafe-btn cafe-ghost','لوحة الأدمن (إضافة كوينز)');
   adminRow.addEventListener('click', showAdmin);
   s.appendChild(adminRow);
@@ -892,6 +991,17 @@ function renderHome(){
   user.appendChild(who);
   user.addEventListener('click', showProfile);
   head.appendChild(user);
+  var mute = el('button','cafe-icon' + (CafeAudio.state().muted ? ' cafe-muted' : ''));
+  mute.innerHTML = CafeAudio.state().muted ? '🔇' : '🔊';
+  mute.setAttribute('aria-label','كتم الصوت');
+  mute.addEventListener('click', function(){
+    var m = !CafeAudio.state().muted;
+    CafeAudio.setMuted(m);
+    mute.innerHTML = m ? '🔇' : '🔊';
+    mute.classList.toggle('cafe-muted', m);
+    if (!m) { CafeAudio.unlock(); CafeAudio.startMusic(); CafeAudio.sfx('tap'); }
+  });
+  head.appendChild(mute);
   var gear = el('button','cafe-icon');
   gear.innerHTML = ICO.gear;
   gear.setAttribute('aria-label','الإعدادات');
@@ -983,6 +1093,7 @@ function mount(root){
   root.appendChild(S.homeEl);
   root.appendChild(S.hostEl);
   migrateProfiles();
+  try { CafeAudio.unlock(); CafeAudio.startMusic(); } catch(e){}
   if (!Profile.current()){
     renderAuth();
   } else {
@@ -1058,7 +1169,7 @@ if (typeof document !== 'undefined'){
   if (!st){ st = document.createElement('style'); st.id = 'cafe-presenter-styles'; st.textContent = PRESENTER_CSS; document.head.appendChild(st); }
 }
 
-var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, notice: notice, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   flags: { presenter: false } };
 global.CafeGames = api;
 
