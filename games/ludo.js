@@ -165,7 +165,7 @@ var CSS = `
 /* the seat colour is painted as four clipped background layers, each exactly the
    size of its well, so the wash can never spill onto the wooden frame */
 .ld-wells{display:none;}
-.ld-board.ld-render .ld-wells{display:block;position:absolute;inset:6.055%;z-index:1;pointer-events:none;
+.ld-board.ld-render .ld-wells{display:none;position:absolute;inset:6.055%;z-index:1;pointer-events:none;
   mix-blend-mode:color;opacity:.92;border-radius:10px;overflow:hidden;}
 .ld-board.ld-render .ld-yard::before,
 .ld-board.ld-render .ld-yard::after{content:none;}
