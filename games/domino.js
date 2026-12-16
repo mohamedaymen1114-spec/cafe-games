@@ -236,6 +236,13 @@ var CSS = `
 /* landscape phone: everything has to fit inside 390px of height, so the hand
    strip and the buttons get a tight budget and the board takes what is left */
 @media (orientation:landscape) and (max-height:560px){
+  /* the two side seats stack 7 tiles each; in landscape they squeezed the board to a sliver,
+     so they leave the column flow and sit in the side gutters */
+  .dm-mid{position:relative;padding-inline:46px;}
+  .dm-seat-side{position:absolute;top:50%;transform:translateY(-50%);width:44px;z-index:5;}
+  .dm-seat-side .dm-backstack{display:none;}
+  .dm-mid > .dm-seat-side:first-of-type{inset-inline-start:2px;}
+  .dm-mid > .dm-seat-side:last-of-type{inset-inline-end:2px;}
   .dm-top{padding:6px 12px 4px;}
   .dm-table{padding:0 10px;min-height:0;}
   .dm-mid{flex-direction:column;align-items:stretch;justify-content:center;min-height:0;}
