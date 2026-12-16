@@ -486,7 +486,11 @@ function animate(finals, server){
       ? (server.payout > 0 ? ('كسبت ' + arName(name) + ' · ' + server.payout) : 'جرّب تاني')
       : (hits.n >= 2 ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني');
     S.busy = false; S.spinBtn.disabled = false;
-    try { renderCol(); } catch(e){}
+    /* the results list is redrawn on its own tick: the spin's own paint runs first,
+       and a redraw inside that frame was being dropped */
+    setTimeout(function(){
+      try { renderCol(); } catch(e){ try { console.warn('renderCol', e && e.message); } catch(_){} }
+    }, 60);
   }, (longest + 0.15) * 1000);
 }
 
