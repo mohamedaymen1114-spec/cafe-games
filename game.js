@@ -3126,7 +3126,11 @@ function ensureHome2Css(){
    '.h2tile b{font-size:12.5px;color:#F6EFDF;font-weight:900}',
    '.h2tile span{font-size:9.5px;color:#8FA69C;font-weight:700}',
    '.h2cab{background:linear-gradient(180deg,#143223,#0A1710)}',
-   '.h2cabimg{position:absolute;inset:7% 9% 33% 9%;width:82%;height:60%;object-fit:contain;object-position:center bottom}',
+   '.h2cabbox{position:relative;width:100%;flex:0 0 58%;overflow:hidden;display:grid;place-items:center;padding:10px 10px 2px}',
+   '.h2cabimg{width:100%;height:100%;object-fit:contain;object-position:center bottom}',
+   '.h2cablast{grid-column:1 / -1;height:126px;flex-direction:row;align-items:stretch}',
+   '.h2cablast .h2cabbox{width:42%;flex:0 0 42%;height:100%;padding:8px 6px 8px 10px}',
+   '.h2cablast .h2body{flex:1 1 auto;justify-content:center;margin:10px 4px 10px 12px}',
    '.h2tic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(243,197,106,.12);border:1px solid rgba(243,197,106,.3);color:#F3C56A}'
   ].join('\n').replace(/(^|\n)\.h2/g, '$1#cafe .h2');
   document.head.appendChild(st);
@@ -3221,12 +3225,15 @@ function renderHomeGrid(h){
   ];
   h.appendChild(el('div','h2-title','ماكينات القاعة'));
   var cg = el('div','h2-grid');
-  CABS.forEach(function(c){
-    var b = el('div','h2card h2cab');
-    b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0;flex:0 0 auto';
+  CABS.forEach(function(c, ci){
+    var last = (ci === CABS.length - 1);
+    var b = el('div','h2card h2cab' + (last ? ' h2cablast' : ''));
+    b.style.cssText = 'width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:0;flex:0 0 auto' + (last ? '' : ';aspect-ratio:1/1.02');
+    var box = el('div','h2cabbox');
     var img = el('img','h2cabimg');
     img.src = 'assets/' + c.f; img.alt = ''; img.loading = 'lazy';
-    b.appendChild(img);
+    box.appendChild(img);
+    b.appendChild(box);
     var body = el('div','h2body');
     body.appendChild(el('div','h2name', c.n));
     body.appendChild(el('div','h2sub', c.d));
