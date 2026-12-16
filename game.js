@@ -1990,7 +1990,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '200';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '201';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3608,7 +3608,20 @@ function renderHomeGrid(h){
     body.appendChild(el('div','h2sub', c.d));
     body.appendChild(el('div','h2go', 'قريب'));
     b.appendChild(body);
-    b.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('قاعة الألعاب بتفتح قريب'); });
+    var MKEY = { 'cab-fruit.webp':'fruit', 'cab-five.webp':'five', 'cab-vip.webp':'vip' }[c.f];
+    if (MKEY){
+      b.addEventListener('click', function(){
+        CafeAudio.sfx('tap');
+        if (!window.SlotsGame){ notice('الماكينات لسه بتتحمّل'); return; }
+        window.SlotsGame.pick(MKEY);
+        var def = null;
+        for (var gi=0; gi<GAMES.length; gi++) if (GAMES[gi].id === 'slots') def = GAMES[gi];
+        if (def) openGame(def);
+      });
+      var go = b.querySelector('.h2go'); if (go) go.textContent = 'العب';
+    } else {
+      b.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('قاعة الألعاب بتفتح قريب'); });
+    }
     cg.appendChild(b);
   });
   h.appendChild(cg);

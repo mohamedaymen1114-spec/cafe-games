@@ -279,7 +279,9 @@ var CSS = `
   .dm-game .dm-seat-top{position:absolute;top:42px;left:50%;right:auto;transform:translateX(-50%);z-index:5;
                         display:flex;flex-direction:column;align-items:center;gap:2px;}
   .dm-game .dm-seat-top .dm-seat-name{font-size:10px;color:#E7D9B8;text-shadow:0 1px 3px rgba(0,0,0,.9);max-width:none;}
-  .dm-game .dm-seat-side{display:none;}   /* no bubble yet: nothing to say, so nothing on the glass */
+  .dm-game .dm-seat-side{display:none;}
+  /* the mascot sprite lives outside the board and had no bubble of its own: keep it off the felt */
+  .dm-root .pp-wrap, .cafe-host.dm-root .pp-wrap{display:none!important;}
   .dm-game .dm-seat-pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:999px;
                         background:rgba(14,32,24,.72);border:1px solid rgba(240,225,190,.22);
                         box-shadow:0 2px 8px rgba(0,0,0,.45);}
