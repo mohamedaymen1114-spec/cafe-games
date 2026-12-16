@@ -303,11 +303,32 @@ var PROFILE_KEY = 'cafe-profile', PROFILES_KEY = 'cafe-profiles';
 function profileList(){ var v = store(PROFILES_KEY); return Array.isArray(v) ? v : []; }
 function saveProfileList(list){ store(PROFILES_KEY, list); }
 function newPlayerId(){
-  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
-  for (var i = 0; i < 4; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
-  var b = '';
-  for (var j = 0; j < 4; j++) b += chars.charAt(Math.floor(Math.random() * chars.length));
-  return 'CAFE-' + out + '-' + b;
+  var taken = profileList().map(function(p){ return String(p.id); });
+  for (var attempt = 0; attempt < 40; attempt++){
+    var n = String(Math.floor(100000000 + Math.random() * 900000000));
+    if (taken.indexOf(n) < 0) return n;
+  }
+  return String(Date.now()).slice(-9);
+}
+function isNumericId(id){ return /^[0-9]{8,9}$/.test(String(id || '')); }
+function migrateProfiles(){
+  var list = profileList(), changed = false;
+  list = list.map(function(p){
+    if (isNumericId(p.id)) return p;
+    var oldId = p.id, newId = newPlayerId();
+    var bal = store('cafe-coins:' + oldId);
+    if (typeof bal === 'number' && !isNaN(bal)) store('cafe-coins:' + newId, bal);
+    var day = store(DAILY_KEY + ':' + oldId);
+    if (day) store(DAILY_KEY + ':' + newId, day);
+    p.id = newId; changed = true;
+    return p;
+  });
+  if (changed) saveProfileList(list);
+  var cur = store(PROFILE_KEY);
+  if (cur && !isNumericId(cur.id)){
+    var match = list.filter(function(x){ return x.name === cur.name; })[0];
+    if (match) store(PROFILE_KEY, match);
+  }
 }
 var AVATARS = [
   { id:'cup',   svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 9h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M7 4.5c0-1 1-1.5 1-2.5M11 4.5c0-1 1-1.5 1-2.5"/></svg>' },
@@ -468,10 +489,10 @@ function showAdmin(){
     var n = parseInt(inpAmt.value, 10);
     if (!n || n <= 0){ msg.textContent = 'اكتب عدد صحيح أكبر من صفر.'; return; }
     if (n > 100000){ msg.textContent = 'الحد الأقصى 100000 في المرة.'; return; }
-    var target = (inpId.value || '').trim().toUpperCase();
+    var target = (inpId.value || '').trim().replace(/\s+/g, '');
     if (!target){ msg.textContent = 'اكتب ID اللاعب الأول.'; return; }
     var mine = Profile.id();
-    if (mine && target === mine.toUpperCase()){
+    if (mine && target === String(mine)){
       Coins.add(n);
       msg.textContent = 'تمت الإضافة: ' + n + ' كوينز لحسابك · رصيدك دلوقتي ' + Coins.balance();
       return;
@@ -806,6 +827,7 @@ function mount(root){
   S.hostEl.style.cssText = 'flex:1;display:none;flex-direction:column;min-height:0;';
   root.appendChild(S.homeEl);
   root.appendChild(S.hostEl);
+  migrateProfiles();
   if (!Profile.current()){
     renderAuth();
   } else {
