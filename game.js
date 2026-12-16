@@ -854,6 +854,12 @@ var S = { root:null, homeEl:null, hostEl:null, current:null, overlay:null, setti
 
 function register(def){ GAMES.push(def); if (S.root) renderHome(); }
 
+/* modules can send the player to another game by id (hall -> a cabinet) */
+window.CafeGames.openGameById = function(id){
+  for (var i=0;i<GAMES.length;i++) if (GAMES[i].id === id){ openGame(GAMES[i]); return true; }
+  return false;
+};
+
 function recordResult(game, outcome){
   try { Profile.record(game, outcome); } catch(e){}
 }
@@ -1990,7 +1996,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '215';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '217';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3661,7 +3667,8 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-size:cover;background-position:center;
   overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}
 .cafe-lobby .lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88) 100%)}
-.cafe-lobby .lb-name{position:absolute;bottom:14px;left:16px;right:96px;font-weight:900;font-size:clamp(17px,2.3vw,25px);line-height:1.25;color:#fff;z-index:2;
+.cafe-lobby .lb-name{position:absolute;bottom:14px;left:12px;right:74px;font-weight:900;font-size:clamp(13px,1.75vw,19px);
+  line-height:1.2;color:#fff;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
 .cafe-lobby .lb-play{position:absolute;bottom:12px;right:12px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;
   border-radius:10px;padding:6px 20px;font-weight:900;font-size:13px}
@@ -3694,7 +3701,7 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-nav{gap:5px;overflow:visible;flex-wrap:nowrap}
   .cafe-lobby .lb-tab{padding:6px 9px;font-size:10.5px;border-radius:10px}
   .cafe-lobby .cafe-ver{font-size:9.5px;padding:2px 6px}
-  .cafe-lobby .lb-name{font-size:13px;right:66px;bottom:11px;line-height:1.2}
+  .cafe-lobby .lb-name{font-size:12.5px;right:64px;left:10px;bottom:11px;line-height:1.2;white-space:nowrap}
   .cafe-lobby .lb-play{padding:5px 12px;font-size:11px;bottom:9px;right:9px}
   .cafe-lobby .lb-more{flex:0 0 14%;font-size:10.5px;padding:6px}
   .cafe-lobby .lb-plus{width:30px;height:30px;font-size:17px}
@@ -3935,6 +3942,8 @@ function playAgain(){
     if (b) b.click();
   }, 80);
 }
+
+window.CafeGames = window.CafeGames || {};
 
 function openGame(def){
   S.homeEl.style.display = 'none';

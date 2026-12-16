@@ -105,21 +105,30 @@ function showRoom(){
   var top = document.createElement('div'); top.className = 'sl-roomtop';
   var back = document.createElement('button'); back.className = 'sl-back'; back.textContent = 'رجوع';
   back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
-  var t = document.createElement('div'); t.className = 'sl-roomtitle'; t.textContent = 'قاعة الماكينات';
+  var t = document.createElement('div'); t.className = 'sl-roomtitle'; t.textContent = 'قاعة الألعاب';
   var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = 'تدريب';
   top.appendChild(back); top.appendChild(t); top.appendChild(badge);
   var cabs = document.createElement('div'); cabs.className = 'sl-cabs';
-  ['fruit','five','vip'].forEach(function(key){
-    var mm = MACHINES[key];
+  var HALL = [
+    { key:'fruit', art:'assets/cab-fruit.webp', name:'فواكه كلاسيك', go:function(){ showMachine('fruit'); } },
+    { key:'five',  art:'assets/cab-five.webp',  name:'خمس بكرات',   go:function(){ showMachine('five'); } },
+    { key:'vip',   art:'assets/cab-vip.webp',   name:'VIP ذهبي',     go:function(){ showMachine('vip'); } },
+    { key:'wheel', art:'assets/cab-wheel.webp', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
+    { key:'cups',  art:'assets/cups-table.webp', name:'الكوبايات',   go:function(){ openById('cups'); } }
+  ];
+  function openById(id){
+    if (window.CafeGames && window.CafeGames.openGameById) window.CafeGames.openGameById(id);
+  }
+  HALL.forEach(function(item){
     var card = document.createElement('button'); card.className = 'sl-cabcard';
     var art = document.createElement('div'); art.className = 'sl-cabart';
-    var im = document.createElement('img'); im.src = 'assets/cab-' + key + '.webp'; im.alt = '';
+    var im = document.createElement('img'); im.src = item.art; im.alt = '';
     art.appendChild(im);
     var go = document.createElement('span'); go.className = 'sl-cabgo'; go.textContent = 'العب';
     art.appendChild(go);
-    var nm = document.createElement('div'); nm.className = 'sl-cabname'; nm.textContent = mm.name;
+    var nm = document.createElement('div'); nm.className = 'sl-cabname'; nm.textContent = item.name;
     card.appendChild(art); card.appendChild(nm);
-    card.addEventListener('click', function(){ showMachine(key); });
+    card.addEventListener('click', item.go);
     cabs.appendChild(card);
   });
   root.appendChild(top); root.appendChild(cabs);
