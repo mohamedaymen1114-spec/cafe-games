@@ -136,16 +136,14 @@ var CSS = `
   /* the same lit café table as the lobby: felt with a real grain, a warm lamp
      from above, a soft vignette and a wooden rail around the edge */
   background:
-    radial-gradient(120% 95% at 50% -14%, rgba(255,206,140,.26), rgba(255,196,110,0) 58%),
-    radial-gradient(78% 62% at 50% 44%, rgba(255,255,255,.07), rgba(0,0,0,.34) 80%),
-    url("assets/art/felt-green.jpg") center/300px 300px repeat,
+    url("assets/art/table-felt.jpg") center/cover no-repeat,
     linear-gradient(160deg,var(--felt1),var(--felt2));
   box-shadow:
-    inset 0 0 64px rgba(0,0,0,.5),
-    inset 0 2px 26px rgba(0,0,0,.4),
-    inset 0 0 0 9px #6E4525,
-    inset 0 0 0 10px rgba(243,197,106,.42),
-    inset 0 0 0 11px rgba(0,0,0,.35),
+    inset 0 0 80px rgba(0,0,0,.55),
+    inset 0 3px 30px rgba(0,0,0,.45),
+    inset 0 0 0 7px #5E3A1E,
+    inset 0 0 0 8px rgba(255,214,150,.30),
+    inset 0 0 0 9px rgba(0,0,0,.45),
     0 26px 44px -12px rgba(0,0,0,.75),
     0 10px 18px rgba(0,0,0,.5),
     0 4px 0 #1A1007;}
@@ -279,14 +277,16 @@ var CSS = `
 @media (orientation:landscape) and (max-height:560px){
   /* wide layout: the board gets the whole left/right area and the hand moves to a
      side column with its own scroll, so nothing is pushed off-screen */
-  .dm-game{display:grid;grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr);
-           grid-template-areas:"top top" "table hand";}
-  .dm-top{grid-area:top;padding:6px 12px 4px;}
-  .dm-table{grid-area:table;min-height:0;display:flex;flex-direction:column;padding:0 8px 0 6px;}
-  .dm-handwrap{grid-area:hand;min-height:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
-               display:flex;flex-direction:column;gap:6px;border-inline-start:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22);}
-  .dm-hand{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:5px;}
-  .dm-actions{flex:0 0 auto;margin-top:0;flex-wrap:wrap;}
+  .dm-game{display:flex;flex-direction:column;}
+  .dm-top{flex:0 0 auto;padding:6px 12px 4px;}
+  .dm-table{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 8px;}
+  /* the hand lies along the bottom edge, like tiles on the table in front of you */
+  .dm-handwrap{flex:0 0 auto;min-height:0;margin:0;padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+               display:flex;flex-direction:row;align-items:center;gap:10px;
+               border-top:1px solid rgba(255,255,255,.09);
+               background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.42));}
+  .dm-hand{flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:visible;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:0;}
+  .dm-actions{flex:0 0 auto;margin:0;display:flex;flex-direction:column;gap:6px;}
   .dm-status{flex:0 0 auto;min-height:16px;font-size:12px;padding:0 0 2px;position:relative;z-index:3;}
   .dm-mid{position:relative;padding-inline:46px;flex-direction:column;align-items:stretch;justify-content:center;min-height:0;}
   .dm-seat-side{position:absolute;top:50%;transform:translateY(-50%);width:44px;z-index:5;}
@@ -295,7 +295,7 @@ var CSS = `
   .dm-mid > .dm-seat-side:last-of-type{inset-inline-end:2px;}
   .dm-board{flex:1 1 auto;min-height:0;max-height:none;margin:0;padding:4px 6px;}
   .dm-tile.dm-b{--w:62px;--h:31px;}
-  .dm-handwrap .dm-tile.dm-hand{width:44px!important;height:88px!important;flex:0 0 auto;}
+  .dm-handwrap .dm-tile.dm-hand{width:50px!important;height:100px!important;flex:0 0 auto;}
   .dm-handwrap .dm-six .dm-tile.dm-hand{width:40px!important;height:80px!important;flex:0 0 auto;}
   .dm-six .dm-hand{gap:4px;}
   .dm-title{font-size:22px;}
