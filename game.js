@@ -176,6 +176,32 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cv-link{background:none;border:0;color:#F3C56A;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;padding:6px;}
 .cafe-note{font-size:11.5px;color:#728596;text-align:center;line-height:1.8;margin-top:12px;}
 
+.cafe-icon.cafe-mail{position:relative;}
+.cafe-mail-badge{position:absolute;top:-5px;left:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:linear-gradient(180deg,#FF8A78,#D8412F);color:#fff;font-size:10.5px;font-weight:800;
+  display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.45);}
+.ib-row{display:flex;gap:11px;align-items:flex-start;padding:12px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(160deg,#1B2531,#141C26);margin-bottom:9px;cursor:pointer;text-align:right;width:100%;
+  font-family:inherit;color:var(--ink);}
+.ib-row.ib-new{border-color:rgba(243,197,106,.42);background:linear-gradient(160deg,rgba(243,197,106,.14),rgba(20,28,38,.96));}
+.ib-ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:0 0 auto;background:rgba(255,255,255,.06);}
+.ib-body{flex:1;min-width:0;display:block;}
+.ib-title{display:block;font-size:13.5px;font-weight:800;margin-bottom:3px;}
+.ib-text{display:block;font-size:11.8px;color:#9FB0BE;line-height:1.75;font-weight:600;}
+.ib-meta{display:block;font-size:10.5px;color:#6F8394;margin-top:5px;font-weight:700;}
+.ib-coin{color:#FFE2A8;}
+.sc-grid{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px;}
+.sc-chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-family:inherit;
+  font-size:13px;font-weight:800;padding:9px 15px;border-radius:12px;cursor:pointer;}
+.sc-chip.sc-on{border-color:#F3C56A;background:rgba(243,197,106,.2);color:#FFE2A8;}
+.sc-note{font-size:11px;color:#6F8394;line-height:1.85;margin:2px 0 10px;}
+.sc-err{min-height:16px;font-size:12px;color:#F08A7E;text-align:center;margin:4px 0;}
+.sc-ok{min-height:16px;font-size:12px;color:#6FE3B4;text-align:center;margin:4px 0;}
+.pf-invite{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;
+  background:rgba(111,227,180,.1);border:1px solid rgba(111,227,180,.32);margin:8px 0;}
+.pf-row-label{display:block;font-size:10.5px;color:#8FA0AE;font-weight:800;letter-spacing:.3px;margin-bottom:2px;}
+.pf-invite b{font-family:var(--f-d);font-size:18px;letter-spacing:2px;direction:ltr;color:#9DF3CE;}
+
 /* ---------- typography ---------- */
 .cafe-root{--f-d:'Tajawal','IBM Plex Sans Arabic',system-ui,sans-serif;
   --f-b:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
@@ -995,7 +1021,10 @@ function renderAuthServer(){
   var pass = el('input','cafe-input'); pass.type='password'; pass.setAttribute('placeholder','كلمة السر'); pass.setAttribute('dir','ltr');
   var name = el('input','cafe-input'); name.setAttribute('placeholder','اسمك في اللعبة'); name.setAttribute('maxlength','18');
   name.style.display = 'none';
-  wrap.appendChild(name); wrap.appendChild(email); wrap.appendChild(pass);
+  var inv = el('input','cafe-input'); inv.setAttribute('placeholder','كود دعوة صاحبك (اختياري)');
+  inv.setAttribute('maxlength','6'); inv.setAttribute('dir','ltr');
+  inv.style.display = 'none';
+  wrap.appendChild(name); wrap.appendChild(inv); wrap.appendChild(email); wrap.appendChild(pass);
 
   var msg = el('p','au-err','');
   wrap.appendChild(msg);
@@ -1003,8 +1032,8 @@ function renderAuthServer(){
   var go = el('button','cafe-btn','دخول');
   wrap.appendChild(go);
 
-  bIn.addEventListener('click', function(){ mode='in'; bIn.className='au-tab au-on'; bUp.className='au-tab'; name.style.display='none'; go.textContent='دخول'; });
-  bUp.addEventListener('click', function(){ mode='up'; bUp.className='au-tab au-on'; bIn.className='au-tab'; name.style.display=''; go.textContent='اعمل حساب'; });
+  bIn.addEventListener('click', function(){ mode='in'; bIn.className='au-tab au-on'; bUp.className='au-tab'; name.style.display='none'; inv.style.display='none'; go.textContent='دخول'; });
+  bUp.addEventListener('click', function(){ mode='up'; bUp.className='au-tab au-on'; bIn.className='au-tab'; name.style.display=''; inv.style.display=''; go.textContent='اعمل حساب'; });
 
   function busy(on){ go.disabled = on; go.textContent = on ? '...' : (mode === 'in' ? 'دخول' : 'اعمل حساب'); }
 
@@ -1015,7 +1044,7 @@ function renderAuthServer(){
     busy(true);
     try {
       if (mode === 'up'){
-        await window.CafeBackend.signUp(e, p, (name.value || '').trim() || e.split('@')[0]);
+        await window.CafeBackend.signUp(e, p, (name.value || '').trim() || e.split('@')[0], (inv.value || '').trim());
         if (!window.CafeBackend.signedIn()) await window.CafeBackend.signIn(e, p);
       } else {
         await window.CafeBackend.signIn(e, p);
@@ -1119,6 +1148,181 @@ function enterApp(){
   }
 }
 
+/* ---------------- inbox ---------------- */
+function fmtWhen(ts){
+  try {
+    var d = new Date(ts), diff = Math.max(0, Date.now() - d.getTime());
+    var m = Math.floor(diff / 60000);
+    if (m < 1) return 'دلوقتي';
+    if (m < 60) return 'منذ ' + m + ' دقيقة';
+    var h = Math.floor(m / 60);
+    if (h < 24) return 'منذ ' + h + ' ساعة';
+    var dd = Math.floor(h / 24);
+    if (dd < 7) return 'منذ ' + dd + ' يوم';
+    return d.getDate() + '/' + (d.getMonth() + 1);
+  } catch(e){ return ''; }
+}
+var KIND_SVG = {
+  gift: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7"><rect x="3" y="9" width="18" height="12" rx="2.4"/><path d="M3 13h18M12 9v12"/><path d="M12 9S9.6 4 7.4 5.2C5.6 6.2 7 9 12 9zM12 9s2.4-5 4.6-3.8C18.4 6.2 17 9 12 9z"/></svg>',
+  app_update: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8FD3FF" stroke-width="1.7"><path d="M4 9.5v8A2.5 2.5 0 0 0 6.5 20h11A2.5 2.5 0 0 0 20 17.5v-8"/><path d="M3 9.5 12 4l9 5.5-9 5z"/><path d="M12 9v9"/></svg>',
+  message: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9FE7C4" stroke-width="1.7"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.15-2.9-.42L4 20.5l1.4-3.6C4.2 15.7 3.5 14 3.5 12.2c0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/></svg>'
+};
+function kindIcon(k){
+  return KIND_SVG[k] || '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#C8D3DD" stroke-width="1.7"><rect x="2.6" y="5" width="18.8" height="14" rx="3.2"/><path d="M3.4 7.2 12 13l8.6-5.8"/></svg>';
+}
+
+/* the server writes its notifications in English; show them in Arabic */
+function arabicNotice(n){
+  var t = String(n.title || ''), b = String(n.body || ''), m;
+  var title = t, body = b;
+  if ((m = t.match(/^(.+) sent you coins$/i))){
+    title = m[1] + ' بعتلك كوينز';
+    body = b.replace(/^(.+) \(#(\d+)\) sent you (\d+) coins$/i, '$1 (#$2) بعتلك $3 كوينز');
+  } else if ((m = t.match(/^(\d+) coins from the cafe$/i))){
+    title = m[1] + ' كوينز من القهوة';
+    body = b.replace(/^The owner added (\d+) coins: (.*)$/i, 'صاحب التطبيق ضاف لك $1 كوينز: $2');
+  } else if (/^Welcome bonus$/i.test(t)){
+    title = 'مكافأة ترحيب';
+    body = b.replace(/^You joined with an invite code, so here are (\d+) coins\.$/i, 'انت جيت بكود دعوة، ودي $1 كوينز ترحيب.');
+  } else if (/joined with your code$/i.test(t)){
+    title = t.replace(/joined with your code$/i, 'انضم بكودك');
+    body = b.replace(/\.\s*You earned (\d+) coins\.?$/i, '. خدت $1 كوينز.');
+  }
+  return { title: title, body: body };
+}
+
+function refreshMailBadge(){
+  var b = S.mailBadge;
+  if (!b || !window.CafeBackend || !window.CafeBackend.signedIn()) return;
+  window.CafeBackend.unreadCount().then(function(n){
+    if (!S.mailBadge) return;
+    S.mailBadge.textContent = n > 99 ? '99+' : String(n);
+    S.mailBadge.style.display = n > 0 ? 'grid' : 'none';
+  });
+}
+
+function showInbox(){
+  var s = sheet();
+  var head = el('div','cv-row');
+  head.appendChild(el('h2', null, 'صندوق الرسائل'));
+  var all = el('button','gm-resume','علّم الكل مقروء');
+  head.appendChild(all);
+  s.appendChild(head);
+  var list = el('div');
+  list.appendChild(el('p','cafe-note','بنجيب الرسائل...'));
+  s.appendChild(list);
+  var close = el('button','cafe-btn','تمام');
+  close.addEventListener('click', closeOverlay);
+  s.appendChild(close);
+  openOverlay(s);
+
+  all.addEventListener('click', function(){
+    all.disabled = true;
+    window.CafeBackend.markAllRead().then(function(){
+      refreshMailBadge(); closeOverlay(); showInbox();
+    }).catch(function(){ all.disabled = false; });
+  });
+
+  window.CafeBackend.inbox(50).then(function(rows){
+    list.innerHTML = '';
+    if (!rows || !rows.length){
+      list.appendChild(el('p','cafe-note','مفيش رسائل لسه. أول ما حد يبعتلك كوينز أو تاخد مكافأة هتلاقيها هنا.'));
+      return;
+    }
+    rows.forEach(function(n){
+      var row = el('button','ib-row' + (n.read_at ? '' : ' ib-new'));
+      var ico = el('span','ib-ico'); ico.innerHTML = kindIcon(n.kind);
+      row.appendChild(ico);
+      var ar = arabicNotice(n);
+      var b = el('span','ib-body');
+      b.appendChild(el('span','ib-title', ar.title || 'رسالة'));
+      if (ar.body) b.appendChild(el('span','ib-text', ar.body));
+      var meta = el('span','ib-meta', fmtWhen(n.created_at));
+      if (n.coins) meta.appendChild(el('span','ib-coin',' · ' + n.coins + ' كوينز'));
+      b.appendChild(meta);
+      row.appendChild(b);
+      row.addEventListener('click', function(){
+        if (n.read_at) return;
+        window.CafeBackend.markRead(n.id).then(function(){
+          n.read_at = new Date().toISOString();
+          row.classList.remove('ib-new');
+          refreshMailBadge();
+        }).catch(function(){});
+      });
+      list.appendChild(row);
+    });
+  });
+}
+
+/* ---------------- send coins to another player ---------------- */
+var SEND_ERRORS = [
+  [/amount must be positive/i, 'المبلغ لازم يكون أكبر من صفر'],
+  [/cannot send coins to yourself/i, 'مش ممكن تبعت كوينز لنفسك'],
+  [/no player with number/i, 'مفيش لاعب بالرقم ده. راجع الرقم تاني.'],
+  [/not enough coins/i, 'الكوينز مش كفاية'],
+  [/daily send limit/i, 'وصلت لحد الإرسال اليومي: ١٠٠٠ كوينز'],
+  [/cannot receive more today/i, 'اللاعب ده وصل لحد الاستلام النهاردة: ٢٠٠٠ كوينز']
+];
+function arabicSendError(msg){
+  for (var i = 0; i < SEND_ERRORS.length; i++) if (SEND_ERRORS[i][0].test(msg)) return SEND_ERRORS[i][1];
+  return 'مش عارف أبعت دلوقتي، جرّب تاني';
+}
+
+function showSendCoins(){
+  var s = sheet();
+  s.appendChild(el('h2', null, 'ابعت كوينز لصاحبك'));
+  s.appendChild(el('p','sc-note','اكتب رقم اللاعب اللي في ملفه الشخصي، واختار المبلغ.'));
+  var num = el('input','cafe-input');
+  num.type = 'tel'; num.setAttribute('inputmode','numeric'); num.setAttribute('dir','ltr');
+  num.setAttribute('placeholder','رقم اللاعب');
+  s.appendChild(num);
+  var amount = el('input','cafe-input');
+  amount.type = 'tel'; amount.setAttribute('inputmode','numeric'); amount.setAttribute('dir','ltr');
+  amount.setAttribute('placeholder','المبلغ بالكوينز');
+  s.appendChild(amount);
+  var chips = el('div','sc-grid');
+  [50, 100, 250, 500].forEach(function(v){
+    var c = el('button','sc-chip', String(v));
+    c.addEventListener('click', function(){
+      amount.value = String(v);
+      Array.prototype.forEach.call(chips.children, function(x){ x.classList.remove('sc-on'); });
+      c.classList.add('sc-on');
+    });
+    chips.appendChild(c);
+  });
+  s.appendChild(chips);
+  s.appendChild(el('p','sc-note','الحد اليومي ١٠٠٠ كوينز إرسال و ٢٠٠٠ استلام لكل لاعب. الكوينز جوه اللعبة بس، ملهاش فلوس ولا سحب.'));
+  var msg = el('p','sc-err','');
+  s.appendChild(msg);
+  var go = el('button','cafe-btn','ابعت');
+  s.appendChild(go);
+  var done = el('button','cafe-btn cafe-ghost','تمام');
+  done.addEventListener('click', closeOverlay);
+  s.appendChild(done);
+
+  go.addEventListener('click', function(){
+    var to = String(num.value || '').replace(/\D/g, '');
+    var amt = Number(String(amount.value || '').replace(/\D/g, ''));
+    if (to.length < 6){ msg.className = 'sc-err'; msg.textContent = 'اكتب رقم اللاعب صح'; return; }
+    if (!amt || amt < 1){ msg.className = 'sc-err'; msg.textContent = 'اختار مبلغ أكبر من صفر'; return; }
+    msg.textContent = '';
+    go.disabled = true; go.textContent = 'بيبعت...';
+    window.CafeBackend.transferCoins(to, amt).then(function(r){
+      var who = (r && r.to_name) ? r.to_name : 'اللاعب';
+      var bal = (r && typeof r.balance === 'number') ? r.balance : Coins.balance();
+      msg.className = 'sc-ok';
+      msg.textContent = 'اتبعت ' + amt + ' كوينز لـ ' + who + ' · رصيدك ' + bal;
+      go.textContent = 'اتبعت ✓';
+      refreshWallet(); refreshMailBadge();
+    }).catch(function(e){
+      msg.className = 'sc-err';
+      msg.textContent = arabicSendError(String(e && e.message || ''));
+      go.disabled = false; go.textContent = 'ابعت';
+    });
+  });
+  openOverlay(s);
+}
+
 function showProfile(){
   var p = Profile.current(); if (!p) return;
   var s = sheet();
@@ -1147,6 +1351,43 @@ function showProfile(){
   coinsRow.appendChild(el('b', null, String(Coins.balance())));
   s.appendChild(coinsRow);
 
+  var inviteBox = el('div');
+  s.appendChild(inviteBox);
+  if (window.CafeBackend && window.CafeBackend.inviteInfo){
+    window.CafeBackend.inviteInfo().then(function(info){
+      if (!info || !info.invite_code) return;
+      inviteBox.innerHTML = '';
+      var box = el('div','pf-invite');
+      var left = el('div');
+      left.appendChild(el('span','pf-row-label','كود الدعوة'));
+      left.appendChild(el('b', null, String(info.invite_code)));
+      box.appendChild(left);
+      var cp = el('button','gm-resume','انسخ');
+      cp.addEventListener('click', function(){
+        try { navigator.clipboard.writeText(String(info.invite_code)); cp.textContent = 'اتنسخ ✓'; }
+        catch(e){ cp.textContent = String(info.invite_code); }
+      });
+      box.appendChild(cp);
+      inviteBox.appendChild(box);
+      var refRow = el('div','pf-row');
+      refRow.appendChild(el('span', null, 'أصحابك اللي جو بكودك'));
+      refRow.appendChild(el('b', null, String(info.referrals || 0)));
+      inviteBox.appendChild(refRow);
+      var nextRow = el('div','pf-row');
+      nextRow.appendChild(el('span', null, 'مكافأة الصاحب الجاي'));
+      nextRow.appendChild(el('b', null, (info.next_bonus || 50) + ' كوينز'));
+      inviteBox.appendChild(nextRow);
+      inviteBox.appendChild(el('p','cafe-note','ابعت الكود لصاحبك، وهو يكتبه وقت ما يعمل حساب. انت وهو الاتنين بتاخدوا كوينز.'));
+    }).catch(function(){});
+  }
+
+  var sendRow = el('button','cafe-btn cafe-ghost','ابعت كوينز لصاحبك');
+  sendRow.addEventListener('click', function(){ closeOverlay(); showSendCoins(); });
+  s.appendChild(sendRow);
+  var inboxRow = el('button','cafe-btn cafe-ghost','صندوق الرسائل');
+  inboxRow.addEventListener('click', function(){ closeOverlay(); showInbox(); });
+  s.appendChild(inboxRow);
+
   var games = p.games || {};
   Object.keys(games).forEach(function(k){
     var gname = (GAMES.filter(function(x){ return x.id === k; })[0] || {}).name || k;
@@ -1161,7 +1402,7 @@ function showProfile(){
     Profile.signOut(); closeOverlay(); backHome();
   });
   s.appendChild(signOut);
-  s.appendChild(el('p','cafe-note','الـ ID ده على الجهاز ده بس. لو مسحت التطبيق أو غيّرت التليفون، الحساب والكوينز بيروحوا.'));
+  s.appendChild(el('p','cafe-note','حسابك وكوينزك على السيرفر: افتح من أي تليفون بنفس البريد وكلمة السر وهتلاقي كل حاجة زي ما هي.'));
   openOverlay(s);
 }
 
@@ -1188,6 +1429,15 @@ function renderHome(){
     mute.classList.toggle('cafe-muted', m);
     if (!m) { CafeAudio.unlock(); CafeAudio.startMusic(); CafeAudio.sfx('tap'); }
   });
+  var mail = el('button','cafe-icon cafe-mail');
+  mail.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.6" y="5" width="18.8" height="14" rx="3.2"/><path d="M3.4 7.2 12 13l8.6-5.8"/></svg>';
+  mail.setAttribute('aria-label','صندوق الرسائل');
+  S.mailBadge = el('span','cafe-mail-badge','0');
+  S.mailBadge.style.display = 'none';
+  mail.appendChild(S.mailBadge);
+  mail.addEventListener('click', function(){ CafeAudio.sfx('tap'); showInbox(); });
+  head.appendChild(mail);
+  refreshMailBadge();
   head.appendChild(mute);
   var gear = el('button','cafe-icon');
   gear.innerHTML = ICO.gear;
@@ -1358,6 +1608,7 @@ if (typeof document !== 'undefined'){
 
 var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
+  refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins,
   flags: { presenter: false } };
 global.CafeGames = api;
 

@@ -82,10 +82,13 @@
   }
 
   // ---------- auth ----------
-  async function signUp(email, password, displayName) {
+  async function signUp(email, password, displayName, inviteCode) {
+    var meta = { display_name: displayName || email.split('@')[0] };
+    var code = String(inviteCode || '').trim().toUpperCase();
+    if (code) meta.invite_code = code;
     var data = await req('/auth/v1/signup', {
       method: 'POST',
-      body: { email: email, password: password, data: { display_name: displayName || email.split('@')[0] } }
+      body: { email: email, password: password, data: meta }
     });
     if (data && data.access_token) saveSession(normalize(data));
     return data;
@@ -263,6 +266,48 @@
       .catch(function () { return []; });
   }
 
+  // ---------- inbox (own rows only) ----------
+  async function inbox(limit) {
+    if (!session || !session.access_token) return [];
+    try {
+      var rows = await req('/rest/v1/notifications?select=id,kind,title,body,coins,read_at,created_at' +
+        '&order=created_at.desc&limit=' + (limit || 50));
+      return rows || [];
+    } catch (e) { return []; }
+  }
+  async function unreadCount() {
+    if (!session || !session.access_token) return 0;
+    try {
+      var n = await req('/rest/v1/rpc/inbox_unread_count', { method: 'POST', body: {} });
+      return Number(n) || 0;
+    } catch (e) { return 0; }
+  }
+  function markRead(id) {
+    return req('/rest/v1/rpc/mark_notification_read', { method: 'POST', body: { p_id: id } });
+  }
+  function markAllRead() {
+    return req('/rest/v1/rpc/mark_all_notifications_read', { method: 'POST', body: {} });
+  }
+
+  // ---------- sending coins to another player ----------
+  async function transferCoins(toPlayerNo, amount) {
+    var body = await req('/rest/v1/rpc/transfer_coins', {
+      method: 'POST',
+      body: { p_to_player_no: Number(toPlayerNo), p_amount: Number(amount) }
+    });
+    if (body && typeof body.balance === 'number' && cache && cache.player) {
+      cache.player.coins = body.balance; write(CKEY, cache); emit('player');
+    }
+    return body;
+  }
+
+  // ---------- invite code ----------
+  async function inviteInfo() {
+    if (!session || !session.access_token) return null;
+    try { return await req('/rest/v1/rpc/my_invite_code', { method: 'POST', body: {} }); }
+    catch (e) { return null; }
+  }
+
   // ---------- wiring ----------
   function onChange(fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; }
   window.addEventListener('online', function () { emit('online'); me(true).catch(function () {}); flushPending().catch(function () {}); });
@@ -318,6 +363,8 @@
     me: me, displayId: displayId, updateProfile: updateProfile, heartbeat: heartbeat,
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,
     findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
-    recordGame: recordGame, flushPending: flushPending, myResults: myResults
+    recordGame: recordGame, flushPending: flushPending, myResults: myResults,
+    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead,
+    transferCoins: transferCoins, inviteInfo: inviteInfo
   };
 })(window);
