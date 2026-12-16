@@ -35,8 +35,10 @@ var CSS = `
   background:rgba(12,9,5,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:4px 10px;}
 .sl-bal b{color:#F3C56A;font-size:13px;}
 .sl-bal-coin{width:16px;height:16px;display:block;}
-.sl-stake{display:flex;gap:5px;align-items:center;}
-.sl-chipstake{width:36px;height:36px;border:0;padding:0;background:transparent;background-size:100% 100%;background-repeat:no-repeat;font-size:0;line-height:0;cursor:pointer;}
+.sl-stake{display:flex;gap:3px;align-items:center;}
+.sl-chipstake{width:44px;height:44px;border:0;padding:2px;box-sizing:content-box;background:transparent;
+  background-origin:content-box;background-clip:content-box;background-size:100% 100%;background-repeat:no-repeat;
+  font-size:0;line-height:0;cursor:pointer;}
 .sl-chipstake.on{background-image:inherit;}
 .sl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .sl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
@@ -54,12 +56,12 @@ var CSS = `
 .sl-line{position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);pointer-events:none;
   background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,225,150,.55) 12%,rgba(255,225,150,.55) 88%,rgba(255,220,140,0));
   box-shadow:0 0 10px rgba(255,205,120,.55);}
-.sl-foot{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:10px;left:50%;transform:translateX(-50%);}
+.sl-foot{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;left:50%;transform:translateX(-50%);}
 .sl-msg{position:absolute;z-index:5;left:50%;bottom:5px;transform:translateX(-50%);text-align:center;white-space:nowrap;
   background:rgba(10,7,4,.78);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;
   text-shadow:0 1px 5px rgba(0,0,0,.95);text-align:center;white-space:nowrap;}
-.sl-spin{font:inherit;font-size:18px;font-weight:900;color:#20140A;border:0;background:transparent;padding:0;
-  width:96px;height:96px;display:grid;place-items:center;cursor:pointer;
+.sl-spin{font:inherit;font-size:16px;font-weight:900;color:#20140A;border:0;background:transparent;padding:0;
+  width:80px;height:80px;display:grid;place-items:center;cursor:pointer;
   background-image:url("assets/spin-btn-rest.png");background-size:100% 100%;background-repeat:no-repeat;
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));}
 /* the two files share one footprint, so the press swaps the image and nothing else:
@@ -186,8 +188,7 @@ function showMachine(key){
     var b = document.createElement('button');
     b.className = 'sl-chipstake' + (v === S.stake ? ' on' : '');
     b.setAttribute('aria-label', String(v));
-    b.style.backgroundImage = 'url("assets/chips/chip-' + v + (v === 100 && v === S.stake ? '-on' : '') + '.png")';
-    if (v !== 100 && v === S.stake) b.classList.add('sl-chip-lift');
+    b.style.backgroundImage = 'url("assets/chips/chip-' + v + (v === S.stake ? '-on' : '') + '.png")';
     b.addEventListener('click', function(){
       S.stake = v;
       [].slice.call(stake.children).forEach(function(c){
@@ -196,8 +197,7 @@ function showMachine(key){
         c.style.backgroundImage = 'url("assets/chips/chip-' + val + '.png")';
       });
       b.className = 'sl-chipstake on';
-      b.style.backgroundImage = 'url("assets/chips/chip-' + v + (v === 100 ? '-on' : '') + '.png")';
-      if (v !== 100) b.classList.add('sl-chip-lift');
+      b.style.backgroundImage = 'url("assets/chips/chip-' + v + '-on.png")';
     });
     stake.appendChild(b);
   });
@@ -205,6 +205,16 @@ function showMachine(key){
   spin.addEventListener('click', function(){ doSpin(); });
   foot.appendChild(stake); foot.appendChild(spin);
   stage.appendChild(foot);
+  /* the panel the player touches is the cabinet, and every cabinet sits at its own
+     offset in the stage, so the row is centred on the cabinet's own centre line */
+  (function(){
+    function place(){
+      var w = unit.offsetWidth;
+      if (!w) return;
+      foot.style.left = (unit.offsetLeft + w / 2) + 'px';
+    }
+    requestAnimationFrame(function(){ place(); setTimeout(place, 120); });
+  })();
   var msg = document.createElement('div'); msg.className = 'sl-msg';
   /* the brass cap is the button; this strip only carries results, plus a one-time
      hint the first time a machine is opened on this phone */
