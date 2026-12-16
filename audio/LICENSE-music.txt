@@ -1,0 +1,6 @@
+Music: "Cat caffe" by TAD, from the "lofi Compilation" on OpenGameArt.
+Source page: https://opengameart.org/content/lofi-compilation
+File used: Cat caffe (https://opengameart.org/sites/default/files/Cat%20caffe_0.mp3)
+Licence: CC0 1.0 Universal (public domain dedication), as stated on the source page.
+Changes made here: re-encoded to 76 kbps stereo MP3 with a 0.4 s fade in and fade out, for a smaller file.
+No attribution is required under CC0; it is recorded here anyway.

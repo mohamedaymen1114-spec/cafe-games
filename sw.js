@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v173';
+var CACHE = 'domino-cafe-v174';
 var META = 'domino-cafe-meta-v172';
 
 /* what a cold open truly needs: the shell, the fonts, the lobby pictures.
@@ -34,7 +34,8 @@ var WARM = [
   './audio/tap.wav','./audio/pick.wav','./audio/place.wav','./audio/deal.wav',
   './audio/flip.wav','./audio/coin.wav','./audio/win.wav','./audio/lose.wav',
   './audio/invalid.wav','./audio/back.wav','./audio/close.wav',
-  './audio/dice.wav','./audio/dice2.wav','./audio/dice3.wav'
+  './audio/dice.wav','./audio/dice2.wav','./audio/dice3.wav',
+  './audio/music-cafe.mp3'
 ];
 
 self.addEventListener('install', function(e){

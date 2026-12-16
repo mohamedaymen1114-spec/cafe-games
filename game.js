@@ -1879,20 +1879,48 @@ var CafeAudio = (function(){
     pass:   function(){ if (!playFile('back', 0.7)) tone(210, 0.13, 0.1, 'triangle', 150); }
   };
 
-  /* quiet café loop: soft chords, sparse notes */
+  /* real recorded café loop (CC0, see audio/LICENSE-music.txt).
+     the synth below only covers the seconds before the file is decoded. */
   var CHORDS = [[220,277,330],[196,247,294],[175,220,262],[196,247,311]];
+  var MUSIC_SRC = 'audio/music-cafe.mp3';
+  var musicBuf = null, musicNode = null, musicLoading = false;
+
+  function loadMusic(){
+    if (musicBuf || musicLoading || !ctx) return;
+    musicLoading = true;
+    fetch(MUSIC_SRC).then(function(r){ return r.arrayBuffer(); })
+      .then(function(b){ return new Promise(function(res, rej){ ctx.decodeAudioData(b, res, rej); }); })
+      .then(function(buf){ musicBuf = buf; musicLoading = false;
+        if (!st.musicOff && !st.muted && !musicNode) startMusic(); })
+      .catch(function(){ musicLoading = false; });
+  }
+  function playLoop(){
+    if (!musicBuf || !ctx || musicNode) return true;
+    try {
+      musicNode = ctx.createBufferSource();
+      musicNode.buffer = musicBuf;
+      musicNode.loop = true;
+      musicNode.connect(musicGain);
+      musicNode.start(0);
+      return true;
+    } catch(e){ musicNode = null; return false; }
+  }
+  function stopLoop(){ if (musicNode){ try { musicNode.stop(); } catch(e){} try { musicNode.disconnect(); } catch(e){} musicNode = null; } }
   function startMusic(){
-    if (timer) return;
     ensure();
+    loadMusic();
+    if (playLoop()) return;              /* real track playing */
+    if (timer) return;                    /* synth fallback already running */
     timer = setInterval(function(){
       if (st.muted || st.musicOff || st.music <= 0.001 || !ctx) return;
+      if (playLoop()){ clearInterval(timer); timer = null; return; }
       var ch = CHORDS[step % CHORDS.length];
       ch.forEach(function(f, i){ tone(f, 2.6, 0.05, 'sine', null, musicGain); });
       if (step % 2 === 0) tone(ch[2] * 2, 1.1, 0.035, 'triangle', null, musicGain);
       step++;
     }, 2600);
   }
-  function stopMusic(){ if (timer){ clearInterval(timer); timer = null; } }
+  function stopMusic(){ stopLoop(); if (timer){ clearInterval(timer); timer = null; } }
 
   return {
     sfx: function(name){ if (st.muted || st.sfxOff) return; var f = SFX[name]; if (f) { last = Date.now(); f(); } },
@@ -1956,7 +1984,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '173';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '174';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3411,8 +3439,8 @@ function ensureHome2Css(){
    '.lb-tab.on{background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-color:transparent}',
    '.lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}',
    '.lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-size:cover;background-position:center;overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}',
-   '.lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.74) 100%)}',
-   '.lb-name{position:absolute;bottom:12px;left:14px;font-weight:900;font-size:clamp(15px,2vw,22px);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85)}',
+   '.lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88) 100%)}',
+   '.lb-name{position:absolute;bottom:14px;left:16px;right:96px;font-weight:900;font-size:clamp(17px,2.3vw,25px);line-height:1.25;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9);z-index:2}',
    '.lb-play{position:absolute;bottom:12px;right:12px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-radius:10px;padding:6px 20px;font-weight:900;font-size:13px}',
    '.lb-more{flex:0 0 16%;border:1.5px dashed rgba(246,231,200,.35);border-radius:16px;background:rgba(30,20,10,.4);color:#f6e7c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:12px;padding:8px}',
    '.lb-plus{width:40px;height:40px;border-radius:12px;background:rgba(246,214,138,.18);display:grid;place-items:center;font-size:22px;color:#f6d68a}',
@@ -3575,9 +3603,9 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}
 .cafe-lobby .lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-size:cover;background-position:center;
   overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}
-.cafe-lobby .lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.74) 100%)}
-.cafe-lobby .lb-name{position:absolute;bottom:12px;left:14px;font-weight:900;font-size:clamp(15px,2vw,22px);color:#fff;
-  text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.cafe-lobby .lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88) 100%)}
+.cafe-lobby .lb-name{position:absolute;bottom:14px;left:16px;right:96px;font-weight:900;font-size:clamp(17px,2.3vw,25px);line-height:1.25;color:#fff;z-index:2;
+  text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
 .cafe-lobby .lb-play{position:absolute;bottom:12px;right:12px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;
   border-radius:10px;padding:6px 20px;font-weight:900;font-size:13px}
 .cafe-lobby .lb-more{flex:0 0 16%;border:1.5px dashed rgba(246,231,200,.35);border-radius:16px;background:rgba(30,20,10,.4);
