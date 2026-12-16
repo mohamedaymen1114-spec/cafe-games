@@ -1998,7 +1998,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '236';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '237';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3983,7 +3983,7 @@ function mount(root){
      focal objects that land behind cards and pills, so the crop pushes in on the
      blank wall between them at 200% and both fall outside the frame. */
   root.style.backgroundSize = '200% auto';
-  root.style.backgroundPosition = '50% center';
+  root.style.backgroundPosition = '50% 78%';
   root.setAttribute('dir','rtl');
   root.innerHTML = '';
   S.homeEl = el('div','cafe-home');
