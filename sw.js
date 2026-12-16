@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v268';
+var CACHE = 'domino-cafe-v269';
 var META = 'domino-cafe-meta-v172';
 
 /* what a cold open truly needs: the shell, the fonts, the lobby pictures.
@@ -40,9 +40,23 @@ var WARM = [
 
 self.addEventListener('install', function(e){
   e.waitUntil(
-    caches.open(CACHE)
-      .then(function(c){ return c.addAll(CORE.map(function(u){ return new Request(u, { cache: 'reload' }); })); })
-      .then(function(){ return self.skipWaiting(); })
+    caches.open(CACHE).then(async function(c){
+      /* the manifest is built from the whole tree, so every machine, every symbol and
+         every chip is on the phone even if this player never opened that screen */
+      var list = CORE;
+      try {
+        var res = await fetch(new Request('./asset-manifest.json?cb=' + CACHE, { cache: 'reload' }));
+        if (res && res.ok) {
+          var all = await res.json();
+          if (Array.isArray(all) && all.length > 10) list = all;
+        }
+      } catch(err){}
+      var jobs = list.map(function(u){
+        return c.match(u).then(function(hit){ if (hit) return null;
+          return c.add(new Request(u, { cache: 'reload' })); });
+      });
+      await Promise.allSettled(jobs);
+    }).then(function(){ return self.skipWaiting(); })
   );
 });
 

@@ -22,3 +22,24 @@ html = html.replace(/\s*<link rel="manifest"[^>]*>/, '');
 
 fs.writeFileSync('/downloads/domino-cafe-standalone.html', html);
 console.log('standalone bytes', html.length);
+
+// ---- offline precache manifest -------------------------------------------
+// every file the app can show, taken from the tree rather than from one
+// session's traffic, so a machine the player never opened is still there offline
+(function(){
+  const skip = /(^|\/)(\.git|node_modules|tools)(\/|$)|\.mjs$|\.zip$|\.apk$|asset-manifest\.json$/;
+  const keep = /\.(html|js|css|json|webmanifest|woff2?|png|jpe?g|webp|svg|mp3|wav|ico)$/;
+  const out = [];
+  (function walk(dir, prefix){
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })){
+      const rel = prefix ? prefix + '/' + e.name : e.name;
+      if (skip.test(rel)) continue;
+      const full = dir + '/' + e.name;
+      if (e.isDirectory()) walk(full, rel);
+      else if (keep.test(e.name)) out.push('./' + rel);
+    }
+  })(process.cwd(), '');
+  out.push('./');
+  fs.writeFileSync('asset-manifest.json', JSON.stringify(out.sort(), null, 0));
+  console.log('precache manifest', out.length, 'files');
+})();

@@ -338,6 +338,9 @@ function showMachine(key){
 }
 
 function paintBalance(el){
+  /* offline the balance is unknown, not zero: a zero he cannot check reads as coins
+     taken away */
+  if (navigator.onLine === false){ el.textContent = '—'; return; }
   var v = '—';
   try {
     if (S.ctx && S.ctx.coins && typeof S.ctx.coins.balance === 'function') v = String(S.ctx.coins.balance());
