@@ -141,7 +141,7 @@ var CSS = `
     radial-gradient(circle at 68% 22%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%),
     radial-gradient(circle at 20% 66%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%),
     radial-gradient(circle at 68% 66%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%);}
-.ld-board.ld-render .ld-yard{width:39.3%;height:39.3%;}
+.ld-board.ld-render .ld-yard{width:38.2%;height:38.2%;}
 .ld-yard.ld-yard-0{right:0;top:0;} .ld-yard.ld-yard-1{left:0;top:0;}
 /* ---- rendered board surface (1536 render: frame 93 px, grid 1350 at 93,93) ---- */
 .ld-board.ld-render{
@@ -173,10 +173,10 @@ var CSS = `
   background:conic-gradient(from 45deg,rgba(243,197,106,.55) 0 25%,rgba(99,192,138,.55) 0 50%,rgba(90,169,230,.55) 0 75%,rgba(226,104,92,.55) 0 100%);
   box-shadow:inset 0 2px 9px rgba(0,0,0,.16);}
 .ld-board.ld-render .ld-center::after{content:none;}
-.ld-board.ld-render .ld-yard.ld-yard-0{right:.35%;top:.35%;}
-.ld-board.ld-render .ld-yard.ld-yard-1{left:.35%;top:.35%;}
-.ld-board.ld-render .ld-yard.ld-yard-2{left:.35%;bottom:.35%;}
-.ld-board.ld-render .ld-yard.ld-yard-3{right:.35%;bottom:.35%;}
+.ld-board.ld-render .ld-yard.ld-yard-0{right:.7%;top:.7%;}
+.ld-board.ld-render .ld-yard.ld-yard-1{left:.7%;top:.7%;}
+.ld-board.ld-render .ld-yard.ld-yard-2{left:.7%;bottom:.7%;}
+.ld-board.ld-render .ld-yard.ld-yard-3{right:.7%;bottom:.7%;}
 .ld-yard.ld-yard-2{left:0;bottom:0;} .ld-yard.ld-yard-3{right:0;bottom:0;}
 .ld-center{position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:6px;
   background:conic-gradient(from 45deg,#F3C56A 0 25%,#63C08A 0 50%,#5AA9E6 0 75%,#E2685C 0 100%);
