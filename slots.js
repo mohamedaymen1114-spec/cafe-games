@@ -488,8 +488,10 @@ function animate(finals, server){
     S.busy = false; S.spinBtn.disabled = false;
     /* the results list is redrawn on its own tick: the spin's own paint runs first,
        and a redraw inside that frame was being dropped */
+    /* animate() sits outside mount's closure, so the panel is reached through the
+       state object: a bare renderCol() here was a ReferenceError swallowed by the catch */
     setTimeout(function(){
-      try { renderCol(); } catch(e){ try { console.warn('renderCol', e && e.message); } catch(_){} }
+      try { if (S.renderCol) S.renderCol(); } catch(e){}
     }, 60);
   }, (longest + 0.15) * 1000);
 }
