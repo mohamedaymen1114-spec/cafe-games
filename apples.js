@@ -43,6 +43,10 @@ var CSS = `
   background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
 .ap-go.ghost{background:rgba(14,10,6,.85);color:#F3E7CE;box-shadow:0 4px 0 rgba(0,0,0,.6);border:1px solid rgba(243,197,106,.35);}
 .ap-go[disabled]{opacity:.45;}
+.ap-pot{position:absolute;z-index:5;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;opacity:0;transition:opacity .18s ease;}
+.ap-pot.on{opacity:1;}
+.ap-pot-lbl{font-size:11px;font-weight:800;letter-spacing:.3px;color:rgba(243,197,106,.82);text-shadow:0 1px 4px rgba(0,0,0,.9);}
+.ap-pot-num{font-family:'Tajawal','Cairo',sans-serif;font-size:40px;font-weight:900;line-height:1;color:#FFE9BE;text-shadow:0 2px 0 #8a5a13,0 6px 18px rgba(0,0,0,.85);}
 .ap-msg{position:absolute;z-index:7;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
   font-size:12px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.86);border:1px solid rgba(243,197,106,.3);
   border-radius:999px;padding:4px 16px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
@@ -80,6 +84,11 @@ function mount(host, ctx){
     stage.appendChild(a); apples.push(a);
   }
 
+  var pot = document.createElement('div'); pot.className='ap-pot';
+  var potLbl = document.createElement('div'); potLbl.className='ap-pot-lbl'; potLbl.textContent='الجولة فيها';
+  var potNum = document.createElement('div'); potNum.className='ap-pot-num'; potNum.textContent='0';
+  pot.appendChild(potLbl); pot.appendChild(potNum);
+
   var foot = document.createElement('div'); foot.className='ap-foot';
   var stake = document.createElement('div'); stake.className='ap-stake';
   [50,75,100].forEach(function(v){
@@ -94,9 +103,9 @@ function mount(host, ctx){
   foot.appendChild(stake); foot.appendChild(stop); foot.appendChild(go);
 
   var msg = document.createElement('div'); msg.className='ap-msg'; msg.textContent='دوس ابدأ · واحدة فيهم منوّرة';
-  root.appendChild(top); root.appendChild(stage); root.appendChild(foot); root.appendChild(msg);
+  root.appendChild(top); root.appendChild(stage); root.appendChild(pot); root.appendChild(foot); root.appendChild(msg);
   host.appendChild(root);
-  S.el=root; S.apples=apples; S.msg=msg; S.go=go; S.stop=stop;
+  S.el=root; S.apples=apples; S.msg=msg; S.go=go; S.stop=stop; S.pot=pot; S.potNum=potNum;
 
   layout(); paintBalance(bn);
   return { destroy: function(){ S.el=null; } };
@@ -113,6 +122,7 @@ function layout(){
     a.style.left = (CX[i]*W - size/2)+'px';
     a.style.top = (baseY - size)+'px';
   });
+  if (S.pot){ S.pot.style.top = Math.max(70, baseY - size - 58) + 'px'; }
   S.footTop = (T.woodTop*H + 26);
   S.go.parentNode.style.top = S.footTop+'px';
   S.msg.style.top = '42px';
@@ -141,6 +151,7 @@ function newRound(){
     var v = a.querySelector('.ap-val'); if (v) v.remove();
     a.style.opacity = '1'; a.style.transform = 'none';
   });
+  if (S.pot){ S.pot.classList.remove('on'); S.potNum.textContent = '0'; }
   S.msg.textContent = 'اختار تفاحة · واحدة بس منوّرة';
   S.go.textContent = 'من الأول'; S.go.disabled = true;
   S.stop.disabled = true;
@@ -154,6 +165,7 @@ function onPick(idx){
   a.querySelector('img').src = 'assets/apples-' + S.kinds[idx] + (lit ? '-lit' : '') + '.webp';
   if (lit){
     S.phase = 'done';
+    if (S.pot) S.pot.classList.remove('on');
     S.msg.textContent = 'طلعت المنوّرة · ضاع اللي في الجولة (تدريب)';
     S.collected = 0;
     S.stop.disabled = true; S.go.disabled = false;
@@ -162,9 +174,11 @@ function onPick(idx){
   S.picked++;
   S.collected = Math.round(S.stake * POTS[Math.min(S.picked, POTS.length)-1]);
   setTimeout(function(){ a.classList.add('gone'); a.style.opacity='0'; a.style.transform='translateY(-8px) scale(.86)'; }, 420);
-  S.msg.textContent = 'الجولة فيها ' + S.collected + ' · تفاحة تانية تكمّل • أو اقبض (تدريب)';
+  if (S.pot){ S.potNum.textContent = String(S.collected); S.pot.classList.add('on'); }
+  S.msg.textContent = 'تفاحة تانية تكمّل • أو اقبض (تدريب)';
   if (S.picked >= 4){
     S.phase='done'; S.stop.disabled = true; S.go.disabled = false;
+    if (S.pot){ S.potNum.textContent = String(S.collected); S.pot.classList.add('on'); }
     S.msg.textContent = 'خلصت التفاحات · قبضت ' + S.collected + ' (تدريب)';
   }
 }
@@ -172,6 +186,7 @@ function onPick(idx){
 function collect(){
   if (S.phase !== 'pick' || !S.collected) return;
   S.phase='done';
+  if (S.pot){ S.potNum.textContent = String(S.collected); S.pot.classList.add('on'); }
   S.msg.textContent = 'قبضت ' + S.collected + ' (تدريب)';
   S.stop.disabled = true; S.go.disabled = false;
 }
