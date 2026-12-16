@@ -1306,6 +1306,24 @@ function showMenu(){
   tRow.appendChild(tseg);
   card.appendChild(tRow);
 
+  [['music','موسيقى'],['sfx','مؤثرات']].forEach(function(pair){
+    var r = el('div','dm-toggle');
+    r.appendChild(el('span', null, pair[1]));
+    var inp = document.createElement('input');
+    inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.step = '5';
+    var cur = (window.CafeAudio ? window.CafeAudio.state()[pair[0]] : 0.5) * 100;
+    inp.value = String(Math.round(cur));
+    inp.style.cssText = 'width:110px;accent-color:#E3AE44;';
+    inp.addEventListener('input', function(){
+      var v = Number(inp.value) / 100;
+      if (!window.CafeAudio) return;
+      if (pair[0] === 'music') window.CafeAudio.setMusic(v); else window.CafeAudio.setSfx(v);
+    });
+    inp.addEventListener('change', function(){ if (window.CafeAudio) window.CafeAudio.sfx('tap'); });
+    r.appendChild(inp);
+    card.appendChild(r);
+  });
+
   acts = el('div','dm-card-actions');
   var rules = el('button','dm-btn dm-ghost','القواعد');
   rules.addEventListener('click', showRules);
