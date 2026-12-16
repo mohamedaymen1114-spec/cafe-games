@@ -8,12 +8,20 @@ if (!window.CafeGames) return;
 var CAB_AR = 1086/1448;   /* every cabinet is 1086x1448 with transparent corners */
 
 var MACHINES = {
-  fruit: { key:'fruit', name:'فواكه كلاسيك', reels:3, win:{x0:.193,x1:.773,y0:.262,y1:.518},
+  fruit: { key:'fruit', name:'فواكه كلاسيك', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['cherry','lemon','bell','bar','seven','grapes','watermelon','scatter'], wild:'seven' },
-  five:  { key:'five',  name:'خمس بكرات', reels:5, win:{x0:.185,x1:.765,y0:.185,y1:.465},
+  five:  { key:'five',  name:'خمس بكرات', reels:5, win:{x0:.210,x1:.830,y0:.175,y1:.450},
            syms:['amethyst','diamond','emerald','heart','ruby','sapphire','star','topaz'], wild:'star' },
-  vip:   { key:'vip',   name:'VIP ذهبي', reels:3, win:{x0:.310,x1:.800,y0:.170,y1:.550},
+  vip:   { key:'vip',   name:'VIP ذهبي', reels:3, win:{x0:.315,x1:.760,y0:.135,y1:.535},
            syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star'], wild:'crown' }
+};
+
+var AR = {
+  cherry:'كرزة', lemon:'ليمون', bell:'جرس', bar:'قضيب ذهب', seven:'سبعة', grapes:'عنب',
+  watermelon:'بطيخ', scatter:'نجمة',
+  amethyst:'أميثيست', diamond:'ألماس', emerald:'زمرد', heart:'قلب', ruby:'ياقوت',
+  sapphire:'سفير', star:'نجمة', topaz:'توباز',
+  bankroll:'رزمة', chips:'شيبس', crown:'تاج', goldbar:'سبيكة', spade:'ورقة'
 };
 
 var CSS = `
@@ -206,7 +214,7 @@ function showMachine(key){
     winEl.style.setProperty('--cellh', ch + 'px');
     /* the controls sit on the cabinet's lower panel, not on the room behind it */
     var panelTop = sr.top + (stageH - H) + H * 0.700;
-    if (S.msg) S.msg.style.top = (panelTop - sr.top - 30) + 'px';
+    if (S.msg) S.msg.style.top = Math.max(2, (w.y0 * H) + ((stageH - H)) - 20) + 'px';
     if (S.footEl) S.footEl.style.top = (panelTop - sr.top) + 'px';
   }
 }
@@ -277,17 +285,19 @@ function doSpin(){
     var lit = {}, hits = winRows(finals, m);
     for (var i=0;i<m.reels;i++) if (hits.reels[i]) lit[i] = 1;
     paint(finals, lit);
-    S.msg.textContent = (hits.n >= 3) ? ('كسبت ' + hits.n + ' × ' + hits.name) : 'جرّب تاني';
+    S.msg.textContent = (hits.n >= 3) ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني';
     S.busy = false; S.spinBtn.disabled = false;
   }, (longest + 0.15) * 1000);
 }
+
+function arName(k){ return AR[k] || 'رمز'; }
 
 function winRows(finals, m){
   var mid = finals.map(function(f){ return f[1]; });
   var base = mid[0] === m.wild ? null : mid[0], n = 0, i;
   if (base === null){
     for (i=0;i<mid.length;i++){ if (mid[i] !== m.wild) { base = mid[i]; break; } }
-    if (base === null) return { n: mid.length, reels: mid.map(function(){ return true; }), name: 'wild' };
+    if (base === null) return { n: mid.length, reels: mid.map(function(){ return true; }), name: m.wild };
   }
   for (i=0;i<mid.length;i++){ if (mid[i] === base || mid[i] === m.wild) n++; else break; }
   return { n: n, reels: mid.map(function(_, idx){ return idx < n; }), name: base };
