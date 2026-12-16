@@ -258,13 +258,16 @@ function renderLobby(){
     title: 'إكس أو',
     tagline: 'ثلاثة على التوالي · X و O · أول واحد يكمّل صف',
     modes: [
+      canResumeBoard() ? { label:'كمّل الجولة اللي فاتت', sub:'نفس اللوحة ونفس الدور زي ما سيبتها',
+        icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 1 2.4 5.7"/><path d="M4 19v-5h5"/></svg>',
+        onClick:function(){ resumeBoard(); } } : null,
       { label:'العب مع الكمبيوتر', primary:true, icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l6 6M11 5l-6 6"/><circle cx="17" cy="17" r="3.4"/><path d="M4.5 19.5h6"/></svg>',
         sub:'دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + (ENTRY_FEE + bonus) + ' · أحسن من ' + S.rounds,
         onClick:function(){ S.mode = 'ai'; startGame(); } },
       { label:'اتنين على نفس الموبايل', icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3.5 19c0-2.8 2-4.6 4.5-4.6S12.5 16.2 12.5 19M11.5 19c0-2.8 2-4.6 4.5-4.6S20.5 16.2 20.5 19"/></svg>',
         sub:'بدون كوينز · للتمرين مع صاحبك',
         onClick:function(){ S.mode = 'local'; startGame(true); } }
-    ],
+    ].filter(Boolean),
     difficulty: {
       value: S.difficulty,
       options: [{value:'easy',label:'سهل'},{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
@@ -354,6 +357,7 @@ function playerEmoji(e){
 function setStatus(t){ if (practiceMode() && t) t = 'تدريب · ' + t; if (S.els.status) S.els.status.textContent = t; }
 
 function paint(){
+  saveBoard();
   var b = S.board || [];
   for (var i=0;i<9;i++){
     var c = S.els.cells[i]; if (!c) continue;
@@ -512,8 +516,38 @@ function nextRound(){
 }
 
 var SAVE_KEY = 'xo-saved';
+var BOARD_KEY = 'xo-board';
+
+/* The round itself, so a closed app or a dropped connection does not lose it. */
+function saveBoard(){
+  try {
+    if (!S.board || S.over){ store(BOARD_KEY, null); return; }
+    store(BOARD_KEY, {
+      board: S.board.slice(), turn: S.turn, moves: S.moves, mode: S.mode,
+      difficulty: S.difficulty, rounds: S.rounds, series: (S.series || [0,0]).slice()
+    });
+  } catch(e){}
+}
+function savedBoard(){ try { return store(BOARD_KEY); } catch(e){ return null; } }
+function canResumeBoard(){ var d = savedBoard(); return !!(d && d.board); }
+function resumeBoard(){
+  var d = savedBoard();
+  if (!d){ if (window.CafeGames) window.CafeGames.notice('مفيش جولة محفوظة'); return; }
+  S.mode = d.mode === 'local' ? 'local' : 'ai';
+  S.difficulty = d.difficulty || S.difficulty;
+  S.rounds = Number(d.rounds) || 3;
+  S.series = [Number(d.series && d.series[0]) || 0, Number(d.series && d.series[1]) || 0];
+  startGame(true);
+  S.board = d.board.slice();
+  S.turn = Number(d.turn) || 0;
+  S.moves = Number(d.moves) || 0;
+  S.over = false;
+  paint();
+  setStatus(S.mode === 'local' ? (S.turn === 0 ? 'X يلعب' : 'O يلعب') : (S.turn === 0 ? 'دورك' : 'دور الكمبيوتر'));
+  if (S.mode === 'ai' && S.turn === 1) setTimeout(aiTurn, 600);
+}
 function saveSeries(){ try { store(SAVE_KEY, { rounds:S.rounds, difficulty:S.difficulty, series:S.series.slice(), mode:S.mode }); } catch(e){} }
-function clearSaved(){ try { store(SAVE_KEY, null); } catch(e){} }
+function clearSaved(){ try { store(SAVE_KEY, null); store(BOARD_KEY, null); } catch(e){} }
 function canResume(){
   try { var d = store(SAVE_KEY); return !!(d && d.series && (d.series[0] + d.series[1]) > 0); } catch(e){ return false; }
 }
