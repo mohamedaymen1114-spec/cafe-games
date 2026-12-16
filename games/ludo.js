@@ -193,6 +193,8 @@ var CSS = `
 .ld-list{margin:8px 0;padding-inline-start:20px;font-size:13px;line-height:2;color:#C6D5E0;font-weight:600;}
 .ld-list li::marker{color:#F3C56A;}
 
+
+
 `;
 
 var COLORS = ['#F3C56A', '#E2685C', '#5AA9E6', '#63C08A'];
@@ -486,7 +488,7 @@ function startGame(free){
   S.g = new global.LudoEngine.Ludo({ players:4, difficulty:S.difficulty });
   S.busy = false; S.sel = null; S.moves = [];
   S.homeEl.style.display = 'none';
-  S.gameEl.style.display = 'flex';
+  S.gameEl.style.display = '';
   Sound.unlock();
   renderPills();
   renderDice(1);

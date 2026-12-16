@@ -234,6 +234,8 @@ var CSS = `
   .dm-hand{min-height:106px;}
 }
 
+
+
 `;
 
 function injectStyles(){
@@ -1009,7 +1011,7 @@ function resumeMatch(){
     g.roundNo = d.roundNo || 1;
     S.g = g; S.sel = null; S.lastPlayId = null; S.busy = false;
     S.homeEl.style.display = 'none';
-    S.gameEl.style.display = 'flex';
+    S.gameEl.style.display = '';
     Sound.unlock();
     renderGame();
     banner('كملنا الماتش');
@@ -1187,7 +1189,7 @@ function startMatch(mode){
   S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty, target: (S.mode === 'duo' ? S.target : S.target + 50)});
   S.sel = null; S.lastPlayId = null; S.busy = false;
   S.homeEl.style.display = 'none';
-  S.gameEl.style.display = 'flex';
+  S.gameEl.style.display = '';
   Sound.unlock();
   S.g.startRound();
   S.dealAnim = true;

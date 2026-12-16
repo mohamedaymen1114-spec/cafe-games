@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v22';
+var CACHE = 'domino-cafe-v23';
 var ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ var ASSETS = [
   './games/domino.js',
   './games/ludo-engine.js',
   './games/ludo.js',
+  './privacy.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

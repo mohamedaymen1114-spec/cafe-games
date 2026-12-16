@@ -828,6 +828,11 @@ function showSettings(){
   a.setAttribute('target','_blank');
   a.setAttribute('rel','noopener noreferrer');
   s.appendChild(a);
+  var pv = el('a','cafe-btn cafe-ghost', t('settings.privacy'));
+  pv.setAttribute('href', './privacy.html');
+  pv.setAttribute('target','_blank');
+  pv.setAttribute('rel','noopener noreferrer');
+  s.appendChild(pv);
   var b = el('button','cafe-btn', t('ok'));
   b.addEventListener('click', closeOverlay);
   s.appendChild(b);
@@ -966,6 +971,7 @@ var STRINGS = {
     'settings.language': 'اللغة', 'settings.arabic': 'العربي', 'settings.english': 'English',
     'settings.admin': 'لوحة الأدمن (إضافة كوينز)', 'settings.topup': 'اطلب شحن كوينز',
     'coins.title': 'محفظة الكوينز', 'coins.topup': 'اطلب شحن كوينز',
+    'settings.privacy': 'سياسة الخصوصية',
     'settings.about': 'كافيه جيمز: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
   },
   en: {
@@ -1007,6 +1013,7 @@ var STRINGS = {
     'settings.language': 'Language', 'settings.arabic': 'العربي', 'settings.english': 'English',
     'settings.admin': 'Admin panel (add coins)', 'settings.topup': 'Get coins',
     'coins.title': 'Coin wallet', 'coins.topup': 'Get coins',
+    'settings.privacy': 'Privacy policy',
     'settings.about': 'Money Cafe Games: domino and ludo today, with backgammon, billiards, tarneeb, uno and more coming. All of it works offline.'
   }
 };
