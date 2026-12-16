@@ -3646,6 +3646,7 @@ var api = { mount: mount, register: register, games: GAMES, coins: Coins, settle
   emoji: { picker: emojiPicker, bubble: emojiBubble },
   flags: { presenter: false } };
 global.CafeGames = api;
+if (typeof window !== 'undefined') window.CafeAudio = CafeAudio;
 
 if (typeof window !== 'undefined'){
   var boot = function(){
