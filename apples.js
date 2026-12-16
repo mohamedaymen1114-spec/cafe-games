@@ -143,7 +143,7 @@ function newRound(){
   });
   S.msg.textContent = 'اختار تفاحة · واحدة بس منوّرة';
   S.go.textContent = 'من الأول'; S.go.disabled = true;
-  S.stop.disabled = false;
+  S.stop.disabled = true;
 }
 
 function onPick(idx){
@@ -161,8 +161,8 @@ function onPick(idx){
   }
   S.picked++;
   S.collected = Math.round(S.stake * POTS[Math.min(S.picked, POTS.length)-1]);
-  setTimeout(function(){ a.classList.add('gone'); }, 420);
-  S.msg.textContent = 'الجولة فيها ' + S.collected + ' · كمّل أو اقبض (تدريب)';
+  setTimeout(function(){ a.classList.add('gone'); a.style.opacity='0'; a.style.transform='translateY(-8px) scale(.86)'; }, 420);
+  S.msg.textContent = 'الجولة فيها ' + S.collected + ' · تفاحة تانية تكمّل • أو اقبض (تدريب)';
   if (S.picked >= 4){
     S.phase='done'; S.stop.disabled = true; S.go.disabled = false;
     S.msg.textContent = 'خلصت التفاحات · قبضت ' + S.collected + ' (تدريب)';
