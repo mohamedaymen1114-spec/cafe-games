@@ -93,7 +93,7 @@ var CSS = `
   .xo-mid{flex-direction:row;gap:16px;}
   .xo-board{width:min(74vh,46vw);padding:8px;gap:7px;border-radius:18px;}
   .xo-mid{position:relative;justify-content:center;}
-  .xo-status{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);max-width:130px;min-height:0;}
+  .xo-status{position:static;inset-inline-end:auto;top:auto;transform:none;max-width:none;min-height:0;}
   .xo-cell{border-radius:11px;}
   .xo-status{font-size:12px;}
   .xo-chat{gap:5px;}
@@ -575,6 +575,7 @@ function mountModule(host, ctx){
   board.appendChild(S.els.bub);
   S.els.status = el('div','xo-status','');
   var stack = el('div','xo-stack');
+  stack.appendChild(S.els.status);
   stack.appendChild(board);
   var chat = el('div','xo-chat');
   EMO.forEach(function(e){
@@ -584,7 +585,6 @@ function mountModule(host, ctx){
     chat.appendChild(b);
   });
   stack.appendChild(chat);
-  mid.appendChild(S.els.status);
   mid.appendChild(stack);
   S.gameEl.appendChild(mid);
 
