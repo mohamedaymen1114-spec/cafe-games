@@ -42,6 +42,10 @@ var CSS = `
   border:1px solid rgba(255,255,255,.18);font-size:22px;line-height:1.2;text-align:center;
   box-shadow:0 10px 22px rgba(0,0,0,.5);transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.4,.4,1);}
 .cafe-emo-bub.on{opacity:1;transform:translateX(-50%) scale(1);}
+.cafe-plate{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none;
+  filter:brightness(.96);}
+.cafe-plate::after{content:"";}
+.cafe-home,.cafe-host{position:relative;z-index:1;}
 .cafe-emo-bub.me{background:rgba(24,34,46,.95);border-color:color-mix(in srgb,var(--acc,#F3C56A) 46%,transparent);}
 
 .cafe-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
@@ -1998,7 +2002,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '238';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '239';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
