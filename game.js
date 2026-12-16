@@ -41,8 +41,8 @@ var CSS = `
   border:1px solid rgba(243,197,106,.28);background:linear-gradient(120deg,rgba(243,197,106,.16),rgba(243,197,106,.04));
   color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s ease;}
 .cafe-wallet:active{transform:scale(.985);}
-.cafe-wallet-left{display:flex;align-items:center;gap:9px;}
-.cafe-wallet-num{font-size:19px;font-weight:800;color:#FFE2A8;letter-spacing:.3px;}
+.cafe-wallet-left{display:flex;align-items:center;gap:9px;flex:0 0 auto;min-width:0;}
+.cafe-wallet-num{font-size:19px;font-weight:800;color:#FFE2A8;letter-spacing:.3px;white-space:nowrap;flex:0 0 auto;}
 .cafe-wallet-cta{font-size:12px;font-weight:700;color:var(--gold);}
 
 .cafe-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.2px;margin:2px 2px -6px;}
@@ -203,6 +203,30 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .pf-row-label{display:block;font-size:10.5px;color:#8FA0AE;font-weight:800;letter-spacing:.3px;margin-bottom:2px;}
 .pf-invite b{font-family:var(--f-d);font-size:18px;letter-spacing:2px;direction:ltr;color:#9DF3CE;}
 
+/* ---------- landscape / wide screens ---------- */
+@media (orientation: landscape) and (max-height: 620px){
+  .cafe-home{padding:10px 18px 14px;gap:10px;}
+  .cafe-head{padding-top:0;justify-content:flex-start;}
+  .cafe-head .cafe-user{order:-1;margin-inline-end:auto;}
+  .cafe-hero{padding:12px 14px;}
+  .cafe-hero-art{width:96px;height:96px;}
+  .cafe-grid{grid-template-columns:repeat(4,1fr);}
+  .cafe-wallet{padding:10px 14px;}
+  .cafe-foot{font-size:10.5px;}
+  .cv-cover{max-width:760px;margin:0 auto;width:100%;padding:10px 16px 12px;gap:8px;}
+  .cv-title{font-size:24px;}
+  .cv-tag{font-size:12px;}
+  .cv-art{max-height:22vh;overflow:hidden;}
+  .cv-modes{flex-direction:row;flex-wrap:wrap;margin-top:2px;}
+  .cv-mode{flex:1 1 240px;padding:11px 13px;}
+  .cv-mode .cv-mode-sub{font-size:11.5px;}
+  .cv-row{gap:8px;}
+  .cv-rowbtn{padding:9px 12px;}
+  .cv-foot{margin-top:6px;padding-top:4px;font-size:10.5px;}
+  .cafe-sheet{max-height:88vh;overflow-y:auto;}
+  .au-wrap{max-width:720px;margin:0 auto;width:100%;}
+  .pf-row{padding:8px 4px;}
+}
 /* ---------- shared components ---------- */
 .ui-head{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;}
 .ui-head-title{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;}
@@ -993,9 +1017,11 @@ function t(key, vars){
   return s;
 }
 function fmtNum(n){
+  /* Latin digits in both languages on purpose: the rest of the app (scores,
+     trays, the coin chip) uses them, and they stay readable at small sizes */
   var v = Number(n);
   if (isNaN(v)) return String(n);
-  try { return v.toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-US'); } catch(e){ return String(v); }
+  try { return v.toLocaleString('en-US'); } catch(e){ return String(v); }
 }
 function applyLang(){
   var dir = (LANG === 'ar') ? 'rtl' : 'ltr';
