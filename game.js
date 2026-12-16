@@ -208,8 +208,11 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   .cafe-home{padding:10px 18px 14px;gap:10px;}
   .cafe-head{padding-top:0;justify-content:flex-start;}
   .cafe-head .cafe-user{order:-1;margin-inline-end:auto;}
-  .cafe-hero{padding:12px 14px;}
+  .cafe-hero{padding:12px 14px;justify-content:space-between;}
   .cafe-hero-art{width:96px;height:96px;}
+  .cafe-hero-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;}
+  .cafe-hero-body h2{font-size:22px;}
+  .cafe-hero-body p{max-width:520px;}
   .cafe-grid{grid-template-columns:repeat(4,1fr);}
   .cafe-wallet{padding:10px 14px;}
   .cafe-foot{font-size:10.5px;}
