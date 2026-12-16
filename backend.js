@@ -516,7 +516,18 @@
     },
     /* 100 coins once per calendar day. Resolves {granted, balance}.
        Rejects with error 'already_claimed_today' if taken today. */
-    dailyGift: function () { return CafeCoins._call('daily_gift', {}); },
+    dailyGift: async function () {
+      var body = await req('/rest/v1/rpc/claim_daily', { method: 'POST', body: {} });
+      if (body && body.ok === false) {
+        var e = err(String(body.error || 'failed'), body);
+        e.body = body;
+        throw e;
+      }
+      if (body && typeof body.balance === 'number' && cache && cache.player) {
+        cache.player.coins = body.balance; write(CKEY, cache); emit('player');
+      }
+      return body;
+    },
     /* One finished game. The server charges the 50 entry and pays the bonus.
        payload: {game, difficulty:'medium'|'hard', outcome:'win'|'loss'|'draw'} */
     /* the live path: one Postgres RPC charges the stake and pays the win bonus

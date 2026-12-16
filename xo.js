@@ -590,6 +590,7 @@ function mountModule(host, ctx){
   back.setAttribute('aria-label','رجوع');
   back.addEventListener('click', function(){ if (S.ctx && S.ctx.onExit) S.ctx.onExit(); });
   hud.appendChild(back);
+  if (window.CafeGames && CafeGames.avatarNode){ try { hud.appendChild(CafeGames.avatarNode(null,'ava-node')); } catch(e){} }
 
   var score = el('div','xo-score');
   var px = el('div','xo-pill');
