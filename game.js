@@ -3114,7 +3114,7 @@ function ensureHome2Css(){
    '.h2go{position:absolute;inset:auto 10px 10px 10px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD982,#E0A93E);box-shadow:0 3px 0 #7A5312,0 6px 12px rgba(0,0,0,.45)}',
    '.h2hall{position:relative;overflow:hidden;margin-top:11px;width:100%;height:112px;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.18);box-shadow:0 14px 26px -8px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.12);text-align:right;font-family:inherit;cursor:pointer}',
    '.h2hallart{position:absolute;inset:0;background:url("assets/hall.webp") center/cover no-repeat}',
-   '.h2hallneon{position:absolute;top:12px;inset-inline-start:14px;font-size:11px;font-weight:900;color:#FF9BD2;text-shadow:0 0 10px rgba(255,60,160,.85),0 0 22px rgba(255,60,160,.45)}',
+   '.h2hallneon{position:absolute;top:11px;left:14px;right:auto;font-size:11px;font-weight:900;color:#FF9BD2;text-shadow:0 0 10px rgba(255,60,160,.85),0 0 22px rgba(255,60,160,.45)}',
    '.h2hallname{position:absolute;inset:auto auto 44px 14px;font-size:18px;font-weight:900;color:#FFF3DC;text-shadow:0 2px 10px rgba(0,0,0,.9)}',
    '.h2hallsub{position:absolute;inset:auto auto 26px 14px;font-size:11px;font-weight:700;color:#E4D6C4;text-shadow:0 1px 6px rgba(0,0,0,.9)}',
    '.h2hallgo{position:absolute;inset:auto 14px 14px auto;width:104px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD982,#E0A93E);box-shadow:0 3px 0 #7A5312,0 6px 12px rgba(0,0,0,.45)}',
