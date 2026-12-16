@@ -95,7 +95,11 @@ var CSS = `
 .xo-btn{flex:1;border:0;border-radius:14px;padding:13px;font-family:'Tajawal','Cairo',sans-serif;font-size:15.5px;font-weight:800;
   background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;cursor:pointer;}
 .xo-btn.xo-ghost{background:rgba(255,255,255,.07);color:#DCE7F0;border:1px solid rgba(255,255,255,.12);}
-.xo-ov{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(4,7,10,.72);}
+.xo-ov{position:absolute;inset:0;z-index:20;display:grid;place-items:end center;padding:18px;background:rgba(4,7,10,.34);}
+/* the result sits low so the board and the winning line stay in view */
+.xo-card{animation:xoCardIn .26s cubic-bezier(.22,1,.36,1);}
+@keyframes xoCardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.xo-line svg{filter:drop-shadow(0 0 6px rgba(143,231,176,.55));}
 .xo-card{width:100%;max-width:400px;border-radius:22px;padding:20px;background:linear-gradient(160deg,#1A2430,#121A24);
   border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;text-align:center;}
 .xo-card h2{margin:0;font-family:'Tajawal','Cairo',sans-serif;font-size:22px;}
