@@ -86,10 +86,11 @@ var CSS = `
   .on-sheet.on-live .on-turn{font-size:12px;min-height:14px;}
   .on-sheet.on-live .on-row{gap:6px;}
 }
-.on-msgs{display:flex;flex-direction:column;gap:6px;max-height:84px;overflow-y:auto;padding:2px;}
+.on-msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;max-height:84px;overflow:hidden;padding:2px;}
 .on-msgs:empty{display:none;}
 .on-msg{align-self:flex-start;max-width:82%;font-size:13px;font-weight:700;padding:7px 11px;border-radius:12px;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#E6EEF5;}
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#E6EEF5;
+  font-family:"Cairo","Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;word-break:break-word;}
 .on-msg.me{align-self:flex-end;background:rgba(255,217,138,.16);border-color:rgba(255,217,138,.4);color:#FFE9C2;}
 .on-msg.big{font-size:24px;padding:3px 11px;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Noto Emoji",sans-serif;}
 .on-chat{display:none;flex-direction:column;gap:6px;}
@@ -131,7 +132,8 @@ var CSS = `
   .on-sheet.on-live .on-bwrap{flex:0 0 auto;}
   .on-sheet.on-live .on-board{width:min(42vh,190px);height:min(42vh,190px);flex:0 0 auto;gap:6px;padding:7px;}
   .on-sheet.on-live .on-cell{font-size:26px;border-radius:10px;}
-  .on-sheet.on-live .on-msgs{max-height:86px;}
+  .on-sheet.on-live .on-side{align-self:center;justify-content:center;}
+  .on-sheet.on-live .on-msgs{max-height:none;flex:0 0 auto;overflow:visible;}
   .on-sheet.on-live .on-emojis button{font-size:17px;padding:4px 0;}
   .on-sheet.on-live .on-sendrow input{padding:7px 10px;font-size:12.5px;}
   .on-sheet.on-live .on-sendrow button{padding:7px 12px;font-size:13px;}
@@ -480,7 +482,7 @@ function showRoom(){
   function bubble(txt, mine, big){
     var b = el('div','on-msg' + (mine ? ' me' : '') + (big ? ' big' : ''), txt);
     msgs.appendChild(b);
-    while (msgs.children.length > 30) msgs.removeChild(msgs.firstChild);
+    while (msgs.children.length > 3) msgs.removeChild(msgs.firstChild);
     msgs.scrollTop = msgs.scrollHeight;
   }
 
