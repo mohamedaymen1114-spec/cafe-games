@@ -403,6 +403,7 @@ function renderDice(n){
   for (var i=0;i<9;i++) node._face.children[i].className = on.indexOf(i) >= 0 ? 'on' : '';
 }
 function renderPills(){
+  saveBoard();
   var bar = S.els.seatbar, p, i, home, pill, dot;
   bar.innerHTML = '';
   for (p=0;p<4;p++){
@@ -453,10 +454,12 @@ function renderLobby(){
     title: 'لودو',
     tagline: '4 لاعبين (أقصى عدد للودو) · 4 حجارة · أول واحد يوصّل كل حجارته',
     modes: [
+      canResumeBoard() ? { label: 'كمّل الجولة اللي فاتت', icon: ICO_LUDO, sub: 'نفس الحجارة ونفس الدور زي ما سيبتها',
+        onClick: function(){ resumeBoard(); } } : null,
       { label: 'العب لودو', primary: true, icon: ICO_LUDO,
         sub: 'أنت و3 كمبيوتر · دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + bonus + (S.rounds > 1 ? (' · أحسن من ' + S.rounds) : ''),
         onClick: function(){ startGame(); } }
-    ],
+    ].filter(Boolean),
     difficulty: {
       value: S.difficulty,
       options: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
@@ -724,10 +727,40 @@ function showNoCoins(fee){
 }
 
 var SAVE_KEY = 'ld-saved';
+var BOARD_KEY = 'ld-board';
+
+/* The round itself, not just the series: a dropped connection or a closed app
+   must not throw away a game in progress. Written on every board render. */
+function saveBoard(){
+  try {
+    if (!S.g) return;
+    if (S.g.winner >= 0){ store(BOARD_KEY, null); return; }
+    store(BOARD_KEY, {
+      tokens: S.g.tokens, turn: S.g.turn, six: S.g.sixStreak, players: S.g.players,
+      difficulty: S.difficulty, rounds: S.rounds, series: (S.series || [0,0]).slice()
+    });
+  } catch(e){}
+}
+function savedBoard(){ try { return store(BOARD_KEY); } catch(e){ return null; } }
+function canResumeBoard(){ var d = savedBoard(); return !!(d && d.tokens); }
+function resumeBoard(){
+  var d = savedBoard();
+  if (!d){ if (window.CafeGames) window.CafeGames.notice('مفيش جولة محفوظة'); return; }
+  S.rounds = Number(d.rounds) || 1;
+  S.difficulty = d.difficulty || S.difficulty;
+  S.series = [Number(d.series && d.series[0]) || 0, Number(d.series && d.series[1]) || 0];
+  startGame(true);
+  if (!S.g) return;
+  S.g.tokens = d.tokens;
+  S.g.turn = Number(d.turn) || 0;
+  S.g.sixStreak = Number(d.six) || 0;
+  placeTokens(); renderPills(); renderDice(1);
+  turnStart();
+}
 function saveSeries(){
   try { store(SAVE_KEY, { rounds:S.rounds, difficulty:S.difficulty, series:S.series.slice() }); } catch(e){}
 }
-function clearSaved(){ try { store(SAVE_KEY, null); } catch(e){} }
+function clearSaved(){ try { store(SAVE_KEY, null); store(BOARD_KEY, null); } catch(e){} }
 function canResume(){
   try { var d = store(SAVE_KEY); return !!(d && d.series && (d.series[0] + d.series[1]) > 0); } catch(e){ return false; }
 }

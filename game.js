@@ -1479,10 +1479,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '77';
+var APP_VERSION = '78';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
-  { v:'77', date:'16 ديسمبر', items:['زرار «العب تاني» في الرئيسية: بيفتح آخر لعبة لعبتها بنفس الوضع على طول، من غير ما تعدي على شاشة الغلاف.'], },
+  { v:'78', date:'16 ديسمبر', items:['لودو: لو النت قطع أو قفلت التطبيق في نص الجولة، الغلاف بقى فيه «كمّل الجولة اللي فاتت» وبيرجعك بنفس الحجارة ونفس الدور.'], },
   { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },
   { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
   { v:'67', date:'16 ديسمبر', items:['سجلّك في كل لعبة بقى ظاهر على غلافها قبل ما تلعب: عدد الماتشات، نسبة الفوز، وأحسن سلسلة انتصارات.','الشاشات بقت بتدخل بحركة ناعمة بدل ما تقلب مرة واحدة.'] },
@@ -1702,6 +1702,7 @@ function cover(cfg){
   if (cfg.modes && cfg.modes.length){
     var modes = el('div','cv-modes');
     cfg.modes.forEach(function(m){
+      if (!m) return;                       // a game may offer a conditional row (resume) or nothing
       var b = el('button','cv-mode' + (m.primary ? ' cv-primary' : ''));
       var ico = el('span','cv-mode-ico');
       if (m.icon) ico.innerHTML = m.icon;
