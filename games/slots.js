@@ -58,10 +58,14 @@ var CSS = `
 .sl-msg{position:absolute;z-index:5;left:50%;bottom:5px;transform:translateX(-50%);text-align:center;white-space:nowrap;
   background:rgba(10,7,4,.78);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;
   text-shadow:0 1px 5px rgba(0,0,0,.95);text-align:center;white-space:nowrap;}
-.sl-spin{font:inherit;font-size:13px;font-weight:900;color:#1a1206;border:0;border-radius:12px;padding:7px 20px;
-  background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
-.sl-spin:active{transform:translateY(2px);box-shadow:0 3px 0 #8a5a13;}
-.sl-spin[disabled]{opacity:.55;}
+.sl-spin{font:inherit;font-size:15px;font-weight:900;color:#20140A;border:0;background:transparent;padding:0;
+  width:74px;height:74px;display:grid;place-items:center;cursor:pointer;
+  background-image:url("assets/spin-btn-rest.png");background-size:100% 100%;background-repeat:no-repeat;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));}
+/* the two files share one footprint, so the press swaps the image and nothing else:
+   no transform, no layout shift */
+.sl-spin:active{background-image:url("assets/spin-btn-press.png");}
+.sl-spin[disabled]{opacity:.55;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));}
 .sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
 .sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
 .sl-roomtop{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px 4px;}
