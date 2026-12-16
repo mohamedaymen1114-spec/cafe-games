@@ -1371,7 +1371,7 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '59';
+var APP_VERSION = '60';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
   { v:'59', date:'16 ديسمبر', items:['غلاف إكس-أو بقى قطع خشب X و O حقيقية على ترابيزة، وغلاف لعبة الذاكرة بقى كروت مقلوبة على الطاولة بدل ما كانوا الاتنين على صورة دومينو.'] },
