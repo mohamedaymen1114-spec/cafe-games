@@ -188,6 +188,10 @@ function showMachine(key){
        in frame, the marquee takes the crop. a portrait cabinet on a landscape
        phone cannot show both at full size, so the tray wins. */
     var H = stageH * 1.30;
+    /* never let the reel window touch the top edge: each cabinet has its window
+       at a different height, so the scale is capped per machine */
+    var capH = (stageH - 8) / (1 - w.y0);
+    if (H > capH) H = capH;
     if (H * CAB_AR > stageW * 0.92) H = (stageW * 0.92) / CAB_AR;
     var W = H * CAB_AR;
     unit.style.width = W + 'px';
