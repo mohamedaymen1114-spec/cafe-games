@@ -3143,6 +3143,7 @@ function renderHomeGrid(h){
   ];
   cards.forEach(function(c){
     var b = el('button','h2card');
+    b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:block;padding:0';
     var art = el('div','h2art'); art.style.backgroundImage = 'url("' + c.art + '")'; b.appendChild(art);
     if (c.tiles){ var tl = el('img','h2tiles'); tl.src = 'assets/domino-tiles.svg'; tl.alt = ''; b.appendChild(tl); }
     b.appendChild(el('div','h2scrim'));
@@ -3161,6 +3162,7 @@ function renderHomeGrid(h){
   h.appendChild(grid);
 
   var hall = el('button','h2hall');
+  hall.style.cssText = 'height:112px;width:100%;position:relative;overflow:hidden;display:block;margin-top:11px';
   hall.appendChild(el('div','h2hallart'));
   hall.appendChild(el('div','h2hallneon','21 ماكينة'));
   hall.appendChild(el('div','h2hallname','قاعة الألعاب'));
@@ -3172,6 +3174,7 @@ function renderHomeGrid(h){
   var mem = byId.memory;
   if (mem){
     var w = el('button','h2wide');
+    w.style.cssText = 'height:74px;width:100%;position:relative;overflow:hidden;display:block;margin-top:11px';
     var wart = el('div','h2art'); wart.style.backgroundImage = 'url("assets/bg-b.jpg")'; w.appendChild(wart);
     w.appendChild(el('div','h2scrim'));
     w.appendChild(el('div','h2name','لعبة الذاكرة'));
