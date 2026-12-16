@@ -326,10 +326,13 @@ function showMachine(key){
        point at the button instead of covering the machine */
     if (S.msg){
       S.msg.style.top = 'auto';
-      S.msg.style.bottom = (barH + 6) + 'px';
-      /* directly above the cap, which is the left end of the row in RTL */
-      S.msg.style.left = Math.round(colW + (availW - W) / 2 + W / 2 - 226 / 2 + 36) + 'px';
-      S.msg.style.transform = 'translateX(-50%)';
+      /* beside the cap, inside the bar: the cap is the left end of the row in RTL,
+         so the strip sits immediately to its left with the same vertical centre */
+      var rowLeft = (colW + (availW - W) / 2 + W / 2) - 113;
+      S.msg.style.bottom = Math.round(barH / 2 - 15) + 'px';
+      S.msg.style.left = 'auto';
+      S.msg.style.right = Math.round(stageW - rowLeft + 12) + 'px';
+      S.msg.style.transform = 'none';
     }
   }
 }
