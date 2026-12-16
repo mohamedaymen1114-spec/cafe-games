@@ -10,6 +10,25 @@ var CSS = `
   background:radial-gradient(120% 80% at 50% -10%,#16202C 0%,#0E141C 45%,#080B10 100%);
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;direction:rtl;}
 .ld-root *{box-sizing:border-box;}
+/* ---- cafe table: wood surface, warm lamp, contact shadows ---- */
+.dm-root,.ld-root{
+  background-color:#3A2415;
+  background-image:
+    radial-gradient(120% 62% at 50% -18%, rgba(255,214,150,.30) 0%, rgba(255,205,140,.10) 38%, rgba(255,200,130,0) 66%),
+    radial-gradient(80% 50% at 50% 118%, rgba(0,0,0,.62) 0%, rgba(0,0,0,0) 62%),
+    repeating-linear-gradient(91deg, rgba(0,0,0,.13) 0px, rgba(0,0,0,.13) 2px, rgba(255,255,255,.045) 2px, rgba(255,255,255,.045) 4px, rgba(0,0,0,.06) 4px, rgba(0,0,0,.06) 9px, rgba(255,255,255,.02) 9px, rgba(255,255,255,.02) 13px),
+    repeating-linear-gradient(89deg, rgba(0,0,0,.16) 0px, rgba(0,0,0,0) 26px, rgba(0,0,0,.16) 54px),
+    linear-gradient(168deg,#6B4526 0%,#4A2E19 38%,#33200F 72%,#22150A 100%);
+  background-blend-mode:normal,normal,overlay,multiply,normal;
+}
+.dm-root::before,.ld-root::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(38% 22% at 50% 0%, rgba(255,226,170,.20), rgba(255,226,170,0) 70%),
+    radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%);
+}
+.dm-root>*,.ld-root>*{position:relative;z-index:1;}
+
 .ld-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;overflow-y:auto;
   animation:ld-in .3s cubic-bezier(.22,1,.36,1);}
 @keyframes ld-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
@@ -55,7 +74,7 @@ var CSS = `
 .ld-boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 6px;}
 .ld-board{position:relative;width:100%;max-width:min(97vw,520px);aspect-ratio:1/1;border-radius:22px;
   background:linear-gradient(160deg,#1A2432,#0F1620);border:1px solid rgba(255,255,255,.07);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4), inset 0 2px 30px rgba(0,0,0,.5), 0 14px 34px rgba(0,0,0,.45);}
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4), inset 0 2px 30px rgba(0,0,0,.5), 0 30px 52px -10px rgba(0,0,0,.8), 0 12px 22px rgba(0,0,0,.55), 0 4px 0 #1A1108;}
 .ld-cell{position:absolute;width:6.6667%;height:6.6667%;border-radius:4px;}
 .ld-cell.ld-track{background:#2B3949;border:1px solid rgba(255,255,255,.09);}
 .ld-cell.ld-safe{background:#35465A;border:1px solid rgba(243,197,106,.6);}
@@ -149,8 +168,9 @@ function el(tag, cls, text){
 }
 
 var ENTRY = 50, SPEED = 1;
-var BONUS = { easy: 10, medium: 25, hard: 50 };
-var WIN_BONUS = 25;
+var ENTRY_FEE = 50;
+var BONUS = { medium: 25, hard: 50 };   // on top of the entry fee coming back
+var WIN_BONUS = 75;   // entry fee back + medium bonus
 try { if (typeof location !== 'undefined' && /[?&]fast=1/.test(location.search)) SPEED = 0.05; } catch (e) {}
 
 var S = {
@@ -339,7 +359,7 @@ var ART_LUDO = '<svg width="300" height="170" viewBox="0 0 300 170">'
 function renderLobby(){
   var h = S.homeEl;
   h.innerHTML = '';
-  var bonus = BONUS[S.difficulty] || 25;
+  var bonus = BONUS[S.difficulty] || 15;
   var cv = window.CafeGames.cover({
     photo: 'ludo',
     title: 'لودو',
@@ -351,7 +371,7 @@ function renderLobby(){
     ],
     difficulty: {
       value: S.difficulty,
-      options: [{value:'easy',label:'سهل'},{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
+      options: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
       onChange: function(v){ S.difficulty = v; renderLobby(); }
     },
     foot: '6 تطلّع الحجر من البيت · الرقم بالظبط لدخول البيت · الأكل يرجّع حجر الخصم',
@@ -370,7 +390,7 @@ function startGame(){
   if (!c.can(fee)){ showNoCoins(fee); return; }
   c.add(-fee);
   S.awarded = false;
-  WIN_BONUS = BONUS[S.difficulty] || 25;
+  WIN_BONUS = ENTRY_FEE + (BONUS[S.difficulty] || 25);
   S.g = new global.LudoEngine.Ludo({ players:4, difficulty:S.difficulty });
   S.busy = false; S.sel = null; S.moves = [];
   S.homeEl.style.display = 'none';
@@ -592,7 +612,9 @@ function showNoCoins(fee){
 
 function showWin(){
   var g = S.g, won = g.winner === 0, card;
-  if (!S.awarded){ S.awarded = true; if (won) coins().add(WIN_BONUS); }
+  if (!S.awarded){ S.awarded = true;
+    if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('ludo', S.difficulty, won ? 'win' : 'loss');
+    else if (won) coins().add(WIN_BONUS); }
   card = el('div','ld-card');
   card.appendChild(el('h2', null, won ? 'كسبت اللودو' : 'خسرت اللودو'));
   card.appendChild(el('p', null, won ? 'وصلت كل حجارتك للبيت الأول.' : 'الفايز: ' + NAMES[g.winner] + '. جرب تاني.'));

@@ -180,6 +180,15 @@ var CSS = `
   font-size:20px;cursor:pointer;color:var(--ink);}
 .au-avas button.au-on{border-color:#F3C56A;background:rgba(243,197,106,.2);box-shadow:0 0 0 2px rgba(243,197,106,.25) inset;}
 .au-note{font-size:11.5px;color:#6F8394;line-height:1.9;text-align:center;margin:0;}
+.au-tabs{display:flex;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(243,197,106,.18);border-radius:14px;padding:5px;margin:2px 0 12px;}
+.au-tab{flex:1;appearance:none;border:0;background:transparent;color:#9FB2C2;font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600;font-size:14px;padding:9px 0;border-radius:10px;cursor:pointer;transition:.18s;}
+.au-tab.au-on{background:linear-gradient(180deg,#FFE08F,#E3AE44);color:#2A1B04;box-shadow:0 4px 12px rgba(0,0,0,.35);}
+.au-err{min-height:18px;font-size:12px;color:#F08A7E;text-align:center;margin:6px 0 0;}
+.cafe-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:86vw;z-index:9999;
+  background:rgba(18,26,34,.96);color:#F3E7CF;border:1px solid rgba(243,197,106,.35);border-radius:14px;
+  padding:11px 16px;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12.5px;line-height:1.7;text-align:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);transition:opacity .4s, transform .4s;}
+.cafe-toast-out{opacity:0;transform:translateX(-50%) translateY(10px);}
 .pf-id{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;
   background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.32);margin-bottom:10px;}
 .pf-id b{font-family:var(--f-d);font-size:17px;letter-spacing:1.5px;direction:ltr;color:#FFE2A8;}
@@ -268,6 +277,17 @@ function deviceId(){
 }
 var Coins = {
   claimDaily: function(){
+    if (window.CafeCoins && window.CafeCoins.ready() && window.CafeBackend && window.CafeBackend.signedIn()){
+      window.CafeCoins.dailyGift().then(function(r){
+        if (r && r.granted) showDaily(r.granted);
+        refreshWallet();
+      }).catch(function(e){
+        var m = String((e && e.message) || '');
+        if (/already_claimed_today/.test(m)) notice('خدت هدية النهاردة، تعالا بكرة');
+        else notice(m || 'مش قادر أخد الهدية دلوقتي');
+      });
+      return 0;
+    }
     if (!Profile.id()) return 0;
     var dkey = DAILY_KEY + ':' + Profile.id();
     var last = store(dkey), today = todayKey();
@@ -277,7 +297,12 @@ var Coins = {
     return DAILY_AMOUNT;
   },
   deviceId: deviceId,
+  serverReady: function(){ return !!(window.CafeBackend && window.CafeBackend.signedIn()); },
   balance: function(){
+    if (this.serverReady()){
+      var st = window.CafeBackend.state();
+      if (st && st.player && typeof st.player.coins === 'number') return st.player.coins;
+    }
     var key = coinsKey(), v = store(key);
     if (typeof v !== 'number' || isNaN(v)){
       var legacy = store(COINS_KEY);
@@ -292,7 +317,14 @@ var Coins = {
     if (Profile.id()) Profile.update({ coins: n });
     refreshWallet();
   },
-  add: function(n){ this.set(this.balance() + n); },
+  add: function(n){
+    if (this.serverReady()){
+      if (window.CafeCoins && window.CafeCoins.ready()) return;   // the coin function owns the change
+      notice('الكوينز بقت على السيرفر. الجوايز هتشتغل أول ما الخدمة تتفعّل.');
+      return;
+    }
+    this.set(this.balance() + n);
+  },
   can: function(n){ return this.balance() >= n; },
   topupUrl: function(){ return TOPUP_URL; }
 };
@@ -348,6 +380,18 @@ function avatarBox(id, cls){
   return n;
 }
 var Profile = {
+  adopt: function(row){
+    if (!row) return null;
+    var p = { id: String(row.player_no || row.player_code || ''), uuid: row.id,
+      name: row.display_name || 'لاعب القهوة', avatar: row.avatar || 'cup',
+      coins: (typeof row.coins === 'number' ? row.coins : 0), server: true, games: {} };
+    var prev = this.current();
+    if (prev && prev.games) p.games = prev.games;
+    store(PROFILE_KEY, p);
+    var list = profileList().filter(function(x){ return x.uuid !== p.uuid; });
+    list.push(p); saveProfileList(list);
+    return p;
+  },
   current: function(){ var p = store(PROFILE_KEY); return (p && p.id) ? p : null; },
   id: function(){ var p = this.current(); return p ? p.id : null; },
   all: profileList,
@@ -414,6 +458,23 @@ var ROADMAP = [
 var S = { root:null, homeEl:null, hostEl:null, current:null, overlay:null, settings:{sound:true} };
 
 function register(def){ GAMES.push(def); if (S.root) renderHome(); }
+
+function settleGame(game, difficulty, outcome){
+  var CC = window.CafeCoins;
+  if (!CC || !CC.ready() || !window.CafeBackend || !window.CafeBackend.signedIn()){
+    return Promise.resolve(null);
+  }
+  return CC.postGame(game, difficulty === 'hard' ? 'hard' : 'medium', outcome)
+    .then(function (r) {
+      if (r && typeof r.balance === 'number' && window.CafeBackend) window.CafeBackend.me(true).catch(function(){});
+      refreshWallet();
+      return r;
+    })
+    .catch(function (e) {
+      notice(String((e && e.message) || 'مشكلة في الكوينز'));
+      return null;
+    });
+}
 
 function refreshWallet(){
   if (!S.walletNum) return;
@@ -615,7 +676,86 @@ function cover(cfg){
 }
 
 
-function renderAuth(){
+function notice(msg){
+  var n = el('div','cafe-toast', msg);
+  document.body.appendChild(n);
+  setTimeout(function(){ n.classList.add('cafe-toast-out'); }, 2600);
+  setTimeout(function(){ try{ n.remove(); }catch(e){} }, 3200);
+}
+
+var USE_SERVER_AUTH = true;
+function renderAuthServer(){
+  var h = S.homeEl;
+  h.innerHTML = '';
+  var wrap = el('div','au-wrap');
+  wrap.appendChild(el('div','au-logo','☕'));
+  wrap.appendChild(el('h1','au-title','ألعاب القهوة'));
+  wrap.appendChild(el('p','au-sub','دومينو · لودو · قواعد القهوة'));
+
+  if (!window.CafeBackend){
+    wrap.appendChild(el('p','au-note','محتاج نت مرة واحدة عشان تعمل حساب. افتح التطبيق وانت متصل بالنت.'));
+    h.appendChild(wrap);
+    return;
+  }
+
+  var mode = 'in';
+  var tabs = el('div','au-tabs');
+  var bIn = el('button','au-tab au-on','دخول');
+  var bUp = el('button','au-tab','حساب جديد');
+  tabs.appendChild(bIn); tabs.appendChild(bUp);
+  wrap.appendChild(tabs);
+
+  var email = el('input','cafe-input'); email.type='email'; email.setAttribute('placeholder','البريد الإلكتروني'); email.setAttribute('dir','ltr');
+  var pass = el('input','cafe-input'); pass.type='password'; pass.setAttribute('placeholder','كلمة السر'); pass.setAttribute('dir','ltr');
+  var name = el('input','cafe-input'); name.setAttribute('placeholder','اسمك في اللعبة'); name.setAttribute('maxlength','18');
+  name.style.display = 'none';
+  wrap.appendChild(name); wrap.appendChild(email); wrap.appendChild(pass);
+
+  var msg = el('p','au-err','');
+  wrap.appendChild(msg);
+
+  var go = el('button','cafe-btn','دخول');
+  wrap.appendChild(go);
+
+  bIn.addEventListener('click', function(){ mode='in'; bIn.className='au-tab au-on'; bUp.className='au-tab'; name.style.display='none'; go.textContent='دخول'; });
+  bUp.addEventListener('click', function(){ mode='up'; bUp.className='au-tab au-on'; bIn.className='au-tab'; name.style.display=''; go.textContent='اعمل حساب'; });
+
+  function busy(on){ go.disabled = on; go.textContent = on ? '...' : (mode === 'in' ? 'دخول' : 'اعمل حساب'); }
+
+  async function submit(){
+    var e = (email.value || '').trim(), p = pass.value || '';
+    if (!e || p.length < 6){ msg.textContent = 'اكتب بريد صحيح وكلمة سر ٦ حروف على الأقل'; return; }
+    msg.textContent = '';
+    busy(true);
+    try {
+      if (mode === 'up'){
+        await window.CafeBackend.signUp(e, p, (name.value || '').trim() || e.split('@')[0]);
+        if (!window.CafeBackend.signedIn()) await window.CafeBackend.signIn(e, p);
+      } else {
+        await window.CafeBackend.signIn(e, p);
+      }
+      var row = await window.CafeBackend.me(true);
+      Profile.adopt(row);
+      enterApp();
+    } catch (err) {
+      var m = String(err && err.message || '');
+      if (m === 'offline') msg.textContent = 'مفيش نت. جرّب تاني وانت متصل.';
+      else if (/Invalid login/i.test(m)) msg.textContent = 'البريد أو كلمة السر غلط';
+      else if (/already registered|User already/i.test(m)) msg.textContent = 'البريد ده معمول بيه حساب قبل كده. اعمل دخول.';
+      else msg.textContent = m || 'حصلت مشكلة، جرّب تاني';
+    }
+    busy(false);
+  }
+
+  go.addEventListener('click', submit);
+  pass.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') submit(); });
+
+  wrap.appendChild(el('p','au-note','حسابك وكوينزك على السيرفر، بتفتح من أي تليفون بنفس البريد وكلمة السر.'));
+  h.appendChild(wrap);
+}
+
+
+function renderAuthLocal(){
   var h = S.homeEl;
   h.innerHTML = '';
   var wrap = el('div','au-wrap');
@@ -676,6 +816,21 @@ function renderAuth(){
   wrap.appendChild(form);
   wrap.appendChild(el('p','au-note','الحساب على الجهاز ده بس. الكوينز والسجل محفوظين على تليفونك، مش على سيرفر، ومش بيتنقلوا بين الأجهزة. كل لاعب ليه ID خاص بيه تقدر تشحنه بكود.'));
   h.appendChild(wrap);
+}
+
+function renderAuth(){
+  if (USE_SERVER_AUTH && window.CafeBackend) return renderAuthServer();
+  return renderAuthLocal();
+}
+
+function enterApp(){
+  S.homeEl.style.display = 'flex';
+  renderHome();
+  if (window.CafeBackend){
+    window.CafeBackend.heartbeat();
+    window.CafeBackend.ledger().catch(function(){});
+    setTimeout(function(){ Coins.claimDaily(); }, 600);   // 100 free coins once a day
+  }
 }
 
 function showProfile(){
@@ -903,7 +1058,7 @@ if (typeof document !== 'undefined'){
   if (!st){ st = document.createElement('style'); st.id = 'cafe-presenter-styles'; st.textContent = PRESENTER_CSS; document.head.appendChild(st); }
 }
 
-var api = { mount: mount, register: register, games: GAMES, coins: Coins, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, notice: notice, state: S, cover: cover, icons: ICO, presenter: Presenter,
   flags: { presenter: false } };
 global.CafeGames = api;
 

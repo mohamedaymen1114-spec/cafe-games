@@ -1,0 +1,323 @@
+/* Cafe Games - Supabase client (no dependencies, works offline-first).
+   Uses the plain REST/Auth endpoints so the app keeps working from the
+   service-worker cache without pulling a module from a CDN. */
+(function (root) {
+  'use strict';
+
+  var CFG = {
+    url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
+    // Edge Function that owns every coin movement (daily gift, entry charge,
+    // win bonus). Empty until the backend agent publishes it; while it is empty
+    // the app shows the server balance and keeps entry/bonus disabled.
+    coinsFn: 'https://ivdjligasmsuyjzkrvsz.supabase.co/functions/v1',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
+  };
+
+  var SKEY = 'cg.session.v1';
+  var CKEY = 'cg.cache.v1';   // last known player row + ledger, for offline display
+
+  function read(key, fallback) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function write(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function del(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  var session = read(SKEY, null);
+  var cache = read(CKEY, null);
+  var listeners = [];
+
+  function emit(evt) { listeners.forEach(function (fn) { try { fn(evt, state()); } catch (e) {} }); }
+
+  function online() { return navigator.onLine !== false; }
+
+  function state() {
+    return {
+      online: online(),
+      signedIn: !!(session && session.access_token),
+      player: cache ? cache.player : null,
+      ledger: cache ? (cache.ledger || []) : [],
+      stale: cache ? !!cache.stale : false
+    };
+  }
+
+  function saveSession(s) {
+    session = s;
+    if (s) write(SKEY, s); else del(SKEY);
+    emit('session');
+  }
+
+  function authHeaders() {
+    var h = { 'apikey': CFG.key, 'Content-Type': 'application/json' };
+    if (session && session.access_token) h['Authorization'] = 'Bearer ' + session.access_token;
+    else h['Authorization'] = 'Bearer ' + CFG.key;
+    return h;
+  }
+
+  function err(msg, extra) {
+    var e = new Error(msg); if (extra) e.detail = extra; return e;
+  }
+
+  async function req(path, opts) {
+    opts = opts || {};
+    var res, body = null;
+    try {
+      res = await fetch(CFG.url + path, {
+        method: opts.method || 'GET',
+        headers: Object.assign(authHeaders(), opts.headers || {}),
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+    } catch (e) {
+      throw err('offline');
+    }
+    var text = await res.text();
+    try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+    if (!res.ok) {
+      var m = (body && (body.msg || body.message || body.error_description || body.error)) || ('http ' + res.status);
+      var er = err(m, body); er.status = res.status; throw er;
+    }
+    return body;
+  }
+
+  // ---------- auth ----------
+  async function signUp(email, password, displayName) {
+    var data = await req('/auth/v1/signup', {
+      method: 'POST',
+      body: { email: email, password: password, data: { display_name: displayName || email.split('@')[0] } }
+    });
+    if (data && data.access_token) saveSession(normalize(data));
+    return data;
+  }
+
+  function normalize(d) {
+    if (!d) return null;
+    if (d.session) return d.session;           // signup response shape
+    return d;                                  // token response shape
+  }
+
+  async function signIn(email, password) {
+    var data = await req('/auth/v1/token?grant_type=password', {
+      method: 'POST', body: { email: email, password: password }
+    });
+    saveSession(data);
+    await me(true);
+    return data;
+  }
+
+  async function signOut() {
+    try { await req('/auth/v1/logout', { method: 'POST' }); } catch (e) {}
+    saveSession(null);
+    cache = null; del(CKEY);
+    emit('signout');
+  }
+
+  async function refresh() {
+    if (!session || !session.refresh_token) return null;
+    var data = await req('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', body: { refresh_token: session.refresh_token }
+    });
+    saveSession(data);
+    return data;
+  }
+
+  function currentEmail() {
+    return session && session.user ? session.user.email : null;
+  }
+
+  // ---------- player ----------
+  var PLAYER_COLS = '*';
+
+  async function me(force) {
+    if (!session || !session.access_token) return null;
+    if (!online() && cache) return cache.player;
+    try {
+      var rows = await req('/rest/v1/players?select=' + PLAYER_COLS + '&limit=1');
+      var p = Array.isArray(rows) ? rows[0] : rows;
+      if (!p) return null;
+      cache = cache || {}; cache.player = p; cache.stale = false;
+      write(CKEY, cache);
+      emit('player');
+      return p;
+    } catch (e) {
+      if (cache) { cache.stale = true; write(CKEY, cache); emit('stale'); return cache.player; }
+      throw e;
+    }
+  }
+
+  function displayId(p) {
+    if (!p) return '';
+    return String(p.player_no || p.player_number || p.numeric_id || p.player_code || '');
+  }
+
+  async function updateProfile(patch) {
+    var p = await me();
+    if (!p) throw err('not signed in');
+    var rows = await req('/rest/v1/players?id=eq.' + encodeURIComponent(p.id), {
+      method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: patch
+    });
+    var np = Array.isArray(rows) ? rows[0] : rows;
+    if (np && cache) { cache.player = np; write(CKEY, cache); emit('player'); }
+    return np;
+  }
+
+  async function heartbeat() {
+    try { await req('/rest/v1/rpc/touch_last_seen', { method: 'POST', body: {} }); } catch (e) {}
+  }
+
+  // ---------- coins ----------
+  async function ledger(limit) {
+    if (!session || !session.access_token) return [];
+    if (!online() && cache) return cache.ledger || [];
+    try {
+      var rows = await req('/rest/v1/coin_ledger?select=delta,reason,balance_after,created_at&order=created_at.desc&limit=' + (limit || 50));
+      cache = cache || {}; cache.ledger = rows || []; write(CKEY, cache); emit('ledger');
+      return rows || [];
+    } catch (e) {
+      if (cache) return cache.ledger || [];
+      throw e;
+    }
+  }
+
+  async function isAdmin() {
+    if (!session || !session.access_token) return false;
+    try {
+      var rows = await req('/rest/v1/admins?select=user_id&limit=1');
+      return !!(rows && rows.length);
+    } catch (e) { return false; }
+  }
+
+  // admin only: grant by the plain 8-digit player_no
+  async function grantByNumber(playerNo, amount, reason) {
+    return req('/rest/v1/rpc/grant_coins_by_number', {
+      method: 'POST',
+      body: { p_player_no: Number(playerNo), p_amount: Number(amount), p_reason: reason || 'admin grant' }
+    });
+  }
+  async function findPlayerByNumber(playerNo) {
+    var rows = await req('/rest/v1/players?select=id,player_no,player_code,display_name,coins&player_no=eq.' + Number(playerNo) + '&limit=1');
+    return (rows && rows[0]) || null;
+  }
+
+  // fallback for older rows: grant by player_code
+  async function grantByCode(code, amount, reason) {
+    return req('/rest/v1/rpc/grant_coins_by_code', {
+      method: 'POST',
+      body: { p_player_code: String(code).trim().toUpperCase(), p_amount: Number(amount), p_reason: reason || 'admin grant' }
+    });
+  }
+  async function grantById(playerUuid, amount, reason) {
+    return req('/rest/v1/rpc/grant_coins', {
+      method: 'POST',
+      body: { p_player_id: playerUuid, p_amount: Number(amount), p_reason: reason || 'admin grant' }
+    });
+  }
+
+  // resolve a numeric id or code to a player row (admin can read all rows)
+  async function findPlayer(idOrCode) {
+    var q = String(idOrCode).trim();
+    var rows = await req('/rest/v1/players?select=id,player_code,display_name,coins' +
+      '&or=(player_code.eq.' + encodeURIComponent(q.toUpperCase()) + ',display_name.eq.' + encodeURIComponent(q) + ')&limit=1');
+    return (rows && rows[0]) || null;
+  }
+
+  // ---------- games ----------
+  async function recordGame(game, outcome, playerIds, coinsAwarded) {
+    var p = await me();
+    if (!p) return null;
+    var ids = (playerIds && playerIds.length) ? playerIds : [p.id];
+    try {
+      var rows = await req('/rest/v1/game_results', {
+        method: 'POST', headers: { 'Prefer': 'return=representation' },
+        body: { game: game, player_ids: ids, outcome: outcome, coins_awarded: coinsAwarded || 0 }
+      });
+      var pending = read('cg.pending_results', []);
+      write('cg.pending_results', pending);
+      return rows;
+    } catch (e) {
+      var pending = read('cg.pending_results', []);
+      pending.push({ game: game, outcome: outcome, player_ids: ids, coins_awarded: 0, at: Date.now() });
+      write('cg.pending_results', pending.slice(-50));
+      throw e;
+    }
+  }
+
+  async function flushPending() {
+    var pending = read('cg.pending_results', []);
+    if (!pending.length || !online()) return 0;
+    var ok = 0, left = [];
+    for (var i = 0; i < pending.length; i++) {
+      try {
+        await req('/rest/v1/game_results', { method: 'POST', body: pending[i] });
+        ok++;
+      } catch (e) { left.push(pending[i]); }
+    }
+    write('cg.pending_results', left);
+    return ok;
+  }
+
+  function myResults(limit) {
+    if (!session || !session.access_token) return Promise.resolve([]);
+    return req('/rest/v1/game_results?select=game,outcome,coins_awarded,created_at&order=created_at.desc&limit=' + (limit || 20))
+      .catch(function () { return []; });
+  }
+
+  // ---------- wiring ----------
+  function onChange(fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; }
+  window.addEventListener('online', function () { emit('online'); me(true).catch(function () {}); flushPending().catch(function () {}); });
+  window.addEventListener('offline', function () { emit('offline'); });
+
+  // ---------- coins (server-owned economy) ----------
+  // Every call goes through the Edge Function, never straight at the tables.
+  // The function returns { balance, delta, reason } on success.
+  var CafeCoins = {
+    ready: function () { return !!CFG.coinsFn; },
+    setFunctionUrl: function (u) { CFG.coinsFn = u || ''; emit('coins-ready'); },
+    async _call(action, payload) {
+      if (!CFG.coinsFn) throw err('coins-offline');
+      if (!session || !session.access_token) throw err('not signed in');
+      var res = await fetch(CFG.coinsFn.replace(/\/$/, '') + '/' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': CFG.key, 'Authorization': 'Bearer ' + session.access_token },
+        body: JSON.stringify(payload || {})
+      });
+      var body = null; var text = await res.text();
+      try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+      if (!res.ok || (body && body.ok === false)) {
+        var msg = (body && (body.error || body.message)) || ('http ' + res.status);
+        var e2 = err(msg, body); e2.status = res.status; e2.body = body; throw e2;
+      }
+      if (body && typeof body.balance === 'number' && cache && cache.player) {
+        cache.player.coins = body.balance; write(CKEY, cache); emit('player');
+      }
+      return body;
+    },
+    /* 100 coins once per calendar day. Resolves {granted, balance}.
+       Rejects with error 'already_claimed_today' if taken today. */
+    dailyGift: function () { return CafeCoins._call('daily_gift', {}); },
+    /* One finished game. The server charges the 50 entry and pays the bonus.
+       payload: {game, difficulty:'medium'|'hard', outcome:'win'|'loss'|'draw'} */
+    postGame: function (game, difficulty, outcome) {
+      var id = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID()
+        : 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      return CafeCoins._call('post_game', {
+        game: game, difficulty: difficulty, outcome: outcome, game_id: id
+      });
+    }
+  };
+
+  root.CafeCoins = CafeCoins;
+  root.CafeBackend = {
+    coins: CafeCoins,
+    config: CFG,
+    state: state,
+    onChange: onChange,
+    signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh,
+    currentEmail: currentEmail, signedIn: function () { return !!(session && session.access_token); },
+    me: me, displayId: displayId, updateProfile: updateProfile, heartbeat: heartbeat,
+    ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,
+    findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
+    recordGame: recordGame, flushPending: flushPending, myResults: myResults
+  };
+})(window);

@@ -17,6 +17,25 @@ var CSS = `
   background:radial-gradient(120% 80% at 50% -10%,#16202C 0%,#0E141C 45%,#080B10 100%);
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;direction:rtl;}
 .dm-root *{box-sizing:border-box;}
+/* ---- cafe table: wood surface, warm lamp, contact shadows ---- */
+.dm-root,.ld-root{
+  background-color:#3A2415;
+  background-image:
+    radial-gradient(120% 62% at 50% -18%, rgba(255,214,150,.30) 0%, rgba(255,205,140,.10) 38%, rgba(255,200,130,0) 66%),
+    radial-gradient(80% 50% at 50% 118%, rgba(0,0,0,.62) 0%, rgba(0,0,0,0) 62%),
+    repeating-linear-gradient(91deg, rgba(0,0,0,.13) 0px, rgba(0,0,0,.13) 2px, rgba(255,255,255,.045) 2px, rgba(255,255,255,.045) 4px, rgba(0,0,0,.06) 4px, rgba(0,0,0,.06) 9px, rgba(255,255,255,.02) 9px, rgba(255,255,255,.02) 13px),
+    repeating-linear-gradient(89deg, rgba(0,0,0,.16) 0px, rgba(0,0,0,0) 26px, rgba(0,0,0,.16) 54px),
+    linear-gradient(168deg,#6B4526 0%,#4A2E19 38%,#33200F 72%,#22150A 100%);
+  background-blend-mode:normal,normal,overlay,multiply,normal;
+}
+.dm-root::before,.ld-root::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(38% 22% at 50% 0%, rgba(255,226,170,.20), rgba(255,226,170,0) 70%),
+    radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%);
+}
+.dm-root>*,.ld-root>*{position:relative;z-index:1;}
+
 .dm-root.dm-theme-wood{background:radial-gradient(120% 80% at 50% -10%,#3A2A1C,#1E1610 60%,#120D09 100%);}
 .dm-root.dm-theme-night{background:radial-gradient(120% 80% at 50% -10%,#1B2740,#101827 55%,#080B10 100%);}
 
@@ -88,7 +107,7 @@ var CSS = `
 .dm-seat-top .dm-back{width:17px;height:25px;}
 
 .dm-board{flex:0 1 auto;width:100%;min-height:120px;max-height:52vh;margin:auto 0;position:relative;display:flex;align-items:center;justify-content:center;padding:8px;
-  border-radius:22px;
+  border-radius:22px;box-shadow:0 2px 0 rgba(255,235,200,.06) inset,0 26px 44px -12px rgba(0,0,0,.75),0 10px 18px rgba(0,0,0,.5);
   background:
     radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.09),rgba(0,0,0,.24) 75%),
     repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.014) 8px 16px),
@@ -455,10 +474,11 @@ Game.prototype.opponentsOf = function(i){
    Computer opponent
    ------------------------------------------------------------ */
 var AI_W = {
-  easy:   {shed:0.45, flex:0.5, double:0.4, dead:0.8, voidEnd:0.8, risk:0.2},
-  medium: {shed:0.9,  flex:1.1, double:1.4, dead:2.4, voidEnd:2.0, risk:0.7},
-  hard:   {shed:1.05, flex:1.5, double:1.6, dead:4.2, voidEnd:3.2, risk:1.2}
+  medium: {shed:0.95, flex:1.15, double:1.4, dead:2.7, voidEnd:2.2, risk:0.8},
+  hard:   {shed:1.15, flex:1.6, double:1.7, dead:4.4, voidEnd:3.4, risk:1.35}
 };
+/* how much each level fears the opponent's best reply: 0 = no search */
+var AI_SEARCH = { medium: 0.2, hard: 0.6 };
 
 function evalMove(g, i, mv, W){
   var t = mv.tile, rest = [], k, x, nl = g.left, nr = g.right;
@@ -501,14 +521,79 @@ function evalMove(g, i, mv, W){
   return s;
 }
 
+function snapshot(g){
+  return {
+    hands: g.hands.map(function(h){ return h.slice(); }),
+    chain: g.chain.slice(), left: g.left, right: g.right, turn: g.turn,
+    passCount: g.passCount, voids: g.voids.map(function(v){ var o={},k; for(k in v) o[k]=v[k]; return o; }),
+    roundOver: g.roundOver, playLogLen: g.playLog.length, scores: g.scores.slice(),
+    roundResult: g.roundResult, matchOver: g.matchOver, lastWinner: g.lastWinner,
+    forcedOpen: g.forcedOpen, boneyard: g.boneyard.slice()
+  };
+}
+function restore(g, s){
+  g.hands = s.hands.map(function(h){ return h.slice(); });
+  g.chain = s.chain.slice(); g.left = s.left; g.right = s.right; g.turn = s.turn;
+  g.passCount = s.passCount; g.voids = s.voids.map(function(v){ var o={},k; for(k in v) o[k]=v[k]; return o; });
+  g.roundOver = s.roundOver; g.playLog.length = s.playLogLen; g.scores = s.scores.slice();
+  g.roundResult = s.roundResult; g.matchOver = s.matchOver; g.lastWinner = s.lastWinner;
+  g.forcedOpen = s.forcedOpen; g.boneyard = s.boneyard.slice();
+}
+
+/* deterministic best move for a given weight table, no lookahead, no blunder */
+function bestMoveRaw(g, i, W){
+  var moves = g.legalMoves(i);
+  if (!moves.length) return null;
+  var best = null, bestScore = -1e9, k, sc;
+  for (k=0;k<moves.length;k++){
+    sc = evalMove(g, i, moves[k], W);
+    if (sc > bestScore){ bestScore = sc; best = moves[k]; }
+  }
+  return best;
+}
+
+/* how much the opponents can gain right after my move (two-ply, one reply deep) */
+function replyPenalty(g, i, W){
+  var opps = g.opponentsOf(i), worst = 0, k;
+  for (k=0;k<opps.length;k++){
+    if (g.roundOver) break;
+    var o = opps[k];
+    var mv = bestMoveRaw(g, o, W);
+    if (mv){
+      var sc = evalMove(g, o, mv, W);
+      if (sc > 10000) sc = 400;          // they can go out: heavy, but not infinite
+      if (sc > worst) worst = sc;
+    }
+  }
+  return worst;
+}
+
 function aiChoose(g, i){
   var moves = g.legalMoves(i);
   if (!moves.length) return null;
   var W = AI_W[g.difficulty] || AI_W.medium;
-  if (g.difficulty === 'easy' && Math.random() < 0.45) return moves[rnd(moves.length)];
-  var best = null, bestScore = -1e9, k, sc;
+
+  var fear = AI_SEARCH[g.difficulty] || 0;
+  if (!fear){
+    var best0 = null, bestS0 = -1e9, k0, sc0;
+    for (k0=0;k0<moves.length;k0++){
+      sc0 = evalMove(g, i, moves[k0], W) + Math.random() * 0.35;
+      if (sc0 > bestS0){ bestS0 = sc0; best0 = moves[k0]; }
+    }
+    return best0;
+  }
+
+  // medium and hard: for every legal move, play it on a snapshot, then price the
+  // opponent's best answer and pick the move with the best worst case.
+  var best = null, bestScore = -1e9, k, sc, base, pen, snap;
   for (k=0;k<moves.length;k++){
-    sc = evalMove(g, i, moves[k], W) + Math.random() * 0.35;
+    base = evalMove(g, i, moves[k], W);
+    if (base >= 10000){ return moves[k]; }        // this move wins the round
+    snap = snapshot(g);
+    g.play(i, moves[k].tile.id, moves[k].end);
+    pen = replyPenalty(g, i, W);
+    restore(g, snap);
+    sc = base - fear * pen;
     if (sc > bestScore){ bestScore = sc; best = moves[k]; }
   }
   return best;
@@ -592,8 +677,9 @@ var S = {
   overlay: null, timers: [], mode: 'duo', stake: 0, awarded: false
 };
 var ENTRY = { duo: 50, teams: 50 };
-var BONUS = { easy: 10, medium: 25, hard: 50 };
-var WIN_BONUS = 25;
+var ENTRY_FEE = 50;
+var BONUS = { medium: 25, hard: 50 };   // on top of the entry fee coming back
+var WIN_BONUS = 75;   // entry fee back + medium bonus
 var COIN_SVG = '<svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f0c96a" stroke="#a87c25"/><circle cx="8" cy="8" r="3.6" fill="none" stroke="#a87c25" stroke-width="1.4"/></svg>';
 var ICON_ONE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
 var ICON_TWO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="9" r="3.2"/><circle cx="17" cy="9" r="3.2"/><path d="M1.5 21c0-3.7 2.9-6 6.5-6s6.5 2.3 6.5 6z"/><path d="M15 15.2c3.6 0 6.5 2.3 6.5 5.8h-5.2c0-2.2-.6-4.1-1.6-5.5z"/></svg>';
@@ -668,7 +754,7 @@ function mountModule(host, ctx){
 function renderLobby(){
   var h = S.homeEl;
   h.innerHTML = '';
-  var bonus = BONUS[S.settings.difficulty] || 25;
+  var bonus = BONUS[S.settings.difficulty] || 15;
   var art = el('div','dm-cover-art');
   var t1 = makeTile(5,5,'v','hand');
   t1.style.cssText = 'width:62px;height:124px;transform:rotate(-11deg) translate(6px,10px)';
@@ -692,7 +778,7 @@ function renderLobby(){
     ],
     difficulty: {
       value: S.settings.difficulty,
-      options: [{value:'easy',label:'سهل'},{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
+      options: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
       onChange: function(v){ S.settings.difficulty = v; store('dm-settings', S.settings); renderLobby(); }
     },
     foot: 'الكسبان ياخد مجموع نقط إيد الخصوم · القفلة للأقل نقط · مفيش رهان ومفيش مضاعفة',
@@ -947,7 +1033,7 @@ function startMatch(mode){
   c.add(-fee);
   S.stake = fee;
   S.awarded = false;
-  WIN_BONUS = BONUS[S.settings.difficulty] || 25;
+  WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
   S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty});
   S.sel = null; S.lastPlayId = null; S.busy = false;
   S.homeEl.style.display = 'none';
@@ -1138,7 +1224,8 @@ function showMatchOverlay(){
   closeOverlay();
   if (!S.awarded){
     S.awarded = true;
-    if (won) coins().add(WIN_BONUS);
+    if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss');
+    else if (won) coins().add(WIN_BONUS);
   }
   card = el('div','dm-card');
   var art = el('div');
@@ -1169,7 +1256,7 @@ function showMenu(){
   var dRow = el('div','dm-toggle');
   dRow.appendChild(el('span', null, 'مستوى الكمبيوتر'));
   var seg = el('div','dm-seg');
-  [['easy','سهل'],['medium','متوسط'],['hard','صعب']].forEach(function(pair){
+  [['medium','متوسط'],['hard','صعب']].forEach(function(pair){
     var b = el('button', S.settings.difficulty === pair[0] ? 'dm-on' : '', pair[1]);
     b.addEventListener('click', function(){
       S.settings.difficulty = pair[0];
