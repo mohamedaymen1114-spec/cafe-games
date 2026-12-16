@@ -1998,7 +1998,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '233';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '234';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3426,7 +3426,7 @@ function refreshPracticeBadge(){
 
 var GAME_ACCENT = { domino:'#2FE39A', ludo:'#FF8A3D', xo:'#FFC93C', memory:'#F3C56A' };
 /* Build chips (v###) are a test aid. Flip to false for the delivery build. */
-var SHOW_BUILD_CHIP = true;
+var SHOW_BUILD_CHIP = /[?&]debug=1/.test(location.search);
 (function(){ if (SHOW_BUILD_CHIP) return;
   try { document.documentElement.classList.add('cafe-nobuild'); } catch(e){}
 })();

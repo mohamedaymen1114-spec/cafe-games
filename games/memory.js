@@ -78,7 +78,10 @@ var CSS = `
   .mm-game{padding:6px 10px;position:relative;}
   .mm-mid{position:relative;flex-direction:row;gap:16px;justify-content:center;align-items:center;}
   .mm-board{width:min(88vh,58vw,540px);gap:7px;padding:8px;border-radius:18px;}
-  .mm-side{display:flex;flex-direction:column;gap:10px;align-items:stretch;justify-content:center;width:132px;}
+  .mm-side{display:flex;flex-direction:column;gap:9px;align-items:stretch;justify-content:center;width:132px;}
+  .mm-stats{display:flex;flex-direction:column;gap:6px;align-items:stretch;}
+  .mm-pill{justify-content:space-between;}
+  .mm-mid::before{content:"";width:132px;flex:0 0 auto;}
   .mm-status{position:static;transform:none;max-width:132px;font-size:12.5px;min-height:16px;text-align:center;}
   .mm-foot{position:static;width:auto;margin:0;display:flex;flex-direction:column;gap:8px;}
   .mm-btn{flex:0 0 auto;padding:11px 14px;font-size:14px;border-radius:12px;}
@@ -522,13 +525,13 @@ function mountModule(host, ctx){
   S.els.pairs = el('b', null, '0/0');
   pPill.appendChild(S.els.pairs);
   stats.appendChild(tPill); stats.appendChild(mPill); stats.appendChild(pPill);
-  hud.appendChild(stats);
   S.gameEl.appendChild(hud);
 
   var mid = el('div','mm-mid');
   S.els.status = el('div','mm-status','');
   S.els.board = el('div','mm-board');
   S.els.side = el('div','mm-side');
+  S.els.side.appendChild(stats);
   S.els.side.appendChild(S.els.status);
   mid.appendChild(S.els.board);
   mid.appendChild(S.els.side);
