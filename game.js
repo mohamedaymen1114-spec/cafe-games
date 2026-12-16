@@ -40,6 +40,14 @@ var CSS = `
 .cafe-practice-toggle{width:100%;margin-top:8px;border-radius:14px;padding:11px 14px;font-family:'Tajawal','Cairo',sans-serif;
   font-size:13.5px;font-weight:800;cursor:pointer;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#D7E2EC;}
 .cafe-practice-toggle.on{border-style:solid;border-color:rgba(143,231,176,.7);background:linear-gradient(180deg,rgba(143,231,176,.18),rgba(143,231,176,.06));color:#DFF7E7;}
+.cafe-gear-dot{position:absolute;top:6px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:#F3C56A;box-shadow:0 0 0 2px #151D27;}
+.cafe-icon{position:relative;}
+.cl-row{padding:10px 0 4px;border-bottom:1px solid rgba(255,255,255,.07);}
+.cl-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.cl-v{font-family:'Tajawal','Cairo',sans-serif;font-size:12px;font-weight:800;color:#0E2418;background:#F3C56A;border-radius:99px;padding:2px 8px;}
+.cl-date{font-size:11.5px;color:#9FB0BE;font-weight:700;}
+.cl-list{margin:2px 0 8px;padding-inline-start:18px;}
+.cl-list li{font-size:13px;line-height:1.7;color:#DCE6EE;font-weight:600;}
 .pf-h3{font-family:'Tajawal','Cairo',sans-serif;font-size:15px;margin:14px 0 6px;color:#FFE2A8;}
 .pf-stat{padding:9px 0 11px;border-bottom:1px solid rgba(255,255,255,.07);}
 .pf-stat-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
@@ -1360,6 +1368,49 @@ var CafeAudio = (function(){
   };
 })();
 
+var APP_VERSION = '45';
+var SEEN_KEY = 'cafe-seen-version';
+var CHANGELOG = [
+  { v:'45', date:'16 ديسمبر', items:['سجلّك بقى في الملف الشخصي: نسبة الفوز وأحسن سلسلة لكل لعبة.'] },
+  { v:'43', date:'16 ديسمبر', items:['وضع التدريب: العب أي لعبة من غير كوينز ومن غير ما تكسب أو تخسر.'] },
+  { v:'42', date:'16 ديسمبر', items:['مؤقت 30 ثانية للدور في غرف الأونلاين، والدور بيعدي لوحده.'] },
+  { v:'39', date:'16 ديسمبر', items:['الكمبيوتر في إكس أو بقى بيرد عليك بإيموجي.'] },
+  { v:'38', date:'16 ديسمبر', items:['دردشة الغرفة اتظبطت: آخر 3 رسايل ومساحة أوسع للوحة.'] },
+  { v:'37', date:'16 ديسمبر', items:['دردشة وإيموجي جوه غرف الأونلاين.'] },
+  { v:'36', date:'16 ديسمبر', items:['لو إكس أو تعادل، الدخول بيرجع لك.'] },
+  { v:'35', date:'16 ديسمبر', items:['اللعب أونلاين: غرفة بكود، وابعت الكود لصاحبك.'] }
+];
+
+function changelogUnseen(){
+  try { return store(SEEN_KEY) !== APP_VERSION; } catch(e){ return false; }
+}
+function markChangelogSeen(){
+  try { store(SEEN_KEY, APP_VERSION); } catch(e){}
+  if (S.gearDot) S.gearDot.style.display = 'none';
+}
+
+function showChangelog(){
+  var s = sheet();
+  s.appendChild(el('h2', null, 'تطورات اللعبة'));
+  s.appendChild(el('p', null, 'كل اللي اتغير في كافيه جيمز، الأحدث الأول.'));
+  CHANGELOG.forEach(function(e){
+    var row = el('div','cl-row');
+    var head = el('div','cl-head');
+    head.appendChild(el('span','cl-v', 'v' + e.v));
+    head.appendChild(el('span','cl-date', e.date));
+    row.appendChild(head);
+    var ul = el('ul','cl-list');
+    e.items.forEach(function(txt){ ul.appendChild(el('li', null, txt)); });
+    row.appendChild(ul);
+    s.appendChild(row);
+  });
+  var b = el('button','cafe-btn', t('ok'));
+  b.addEventListener('click', function(){ markChangelogSeen(); closeOverlay(); });
+  s.appendChild(b);
+  openOverlay(s);
+  markChangelogSeen();
+}
+
 function showSettings(){
   var s = sheet();
   s.appendChild(el('h2', null, t('settings.title')));
@@ -1407,6 +1458,9 @@ function showSettings(){
     a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
     s.appendChild(a);
   }
+  var clRow = el('button','cafe-btn cafe-ghost','تطورات اللعبة' + (changelogUnseen() ? ' · جديد' : ''));
+  clRow.addEventListener('click', function(){ closeOverlay(); setTimeout(showChangelog, 80); });
+  s.appendChild(clRow);
   var pv = el('a','cafe-btn cafe-ghost', t('settings.privacy'));
   pv.setAttribute('href', './privacy.html');
   pv.setAttribute('target','_blank');
@@ -2414,6 +2468,9 @@ function renderHome(){
   var gear = el('button','cafe-icon');
   gear.innerHTML = ICO.gear;
   gear.setAttribute('aria-label','الإعدادات');
+  S.gearDot = el('span','cafe-gear-dot','');
+  S.gearDot.style.display = changelogUnseen() ? 'block' : 'none';
+  gear.appendChild(S.gearDot);
   gear.addEventListener('click', showSettings);
   head.appendChild(gear);
   h.appendChild(head);
@@ -2630,7 +2687,7 @@ if (typeof document !== 'undefined'){
   if (!st){ st = document.createElement('style'); st.id = 'cafe-presenter-styles'; st.textContent = PRESENTER_CSS; document.head.appendChild(st); }
 }
 
-var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },
