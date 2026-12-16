@@ -114,7 +114,8 @@ function showRoom(){
     { key:'five',  art:'assets/cab-five.webp',  name:'خمس بكرات',   go:function(){ showMachine('five'); } },
     { key:'vip',   art:'assets/cab-vip.webp',   name:'VIP ذهبي',     go:function(){ showMachine('vip'); } },
     { key:'wheel', art:'assets/cab-wheel.webp', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
-    { key:'cups',  art:'assets/cups-table.webp', name:'الكوبايات',   go:function(){ openById('cups'); } }
+    { key:'cups',  art:'assets/cups-table.webp', name:'الكوبايات',   go:function(){ openById('cups'); } },
+    { key:'apples', art:'assets/apples-table.webp', name:'التفاح',    go:function(){ openById('apples'); } }
   ];
   function openById(id){
     if (window.CafeGames && window.CafeGames.openGameById) window.CafeGames.openGameById(id);
