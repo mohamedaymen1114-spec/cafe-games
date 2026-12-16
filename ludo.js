@@ -502,7 +502,7 @@ function startGame(free){
   closeOverlay();
   if (practiceMode()) free = true;
   if (!free && !S.paidIn && window.CafeGames && CafeGames.pickStake){
-    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startMatch(); });
+    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
   }
   if (!free){
     var fee = S.stake || 0;

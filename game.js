@@ -1700,9 +1700,10 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '91';
+var APP_VERSION = '92';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'92', date:'16 ديسمبر', items:['إصلاح: زر بدء لودو كان بيفشل بعد اختيار كوينز الدخول.'], },
   { v:'91', date:'16 ديسمبر', items:['هدية اليوم بقت تتحسب على السيرفر تاني (كانت واقفة).','صورتك ظاهرة جنب اسمك جوه إكس أو والذاكرة ولودو.'], },
   { v:'90', date:'16 ديسمبر', items:['نصوص كروت الألعاب بقت تقول إن كوينز الدخول تختارها قبل الماتش.'], },
   { v:'89', date:'16 ديسمبر', items:['كوينز الدخول: تختار ٥٠ أو ٧٥ أو ١٠٠ قبل الماتش، وتشوف هتاخد كام لو كسبت. الدخول بيتخصم على السيرفر.','الخسارة بتاكل كوينز الدخول، والفوز بيرجّعها ومعاها ٥٠٪ مكافأة.'], },
