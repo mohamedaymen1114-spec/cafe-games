@@ -534,7 +534,7 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .au-tab{flex:1;appearance:none;border:0;background:transparent;color:#9FB2C2;font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600;font-size:14px;padding:9px 0;border-radius:10px;cursor:pointer;transition:.18s;}
 .au-tab.au-on{background:linear-gradient(180deg,#FFE08F,#E3AE44);color:#2A1B04;box-shadow:0 4px 12px rgba(0,0,0,.35);}
 .au-err{min-height:18px;font-size:12px;color:#F08A7E;text-align:center;margin:6px 0 0;}
-.cafe-toast{position:fixed;left:50%;top:66px;transform:translateX(-50%);max-width:min(86vw,560px);z-index:9999;
+.cafe-toast{position:fixed;left:50%;top:66px;transform:translateX(-50%);width:max-content;max-width:min(86vw,560px);z-index:9999;
   background:rgba(18,26,34,.96);color:#F3E7CF;border:1px solid rgba(243,197,106,.35);border-radius:14px;
   padding:11px 16px;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12.5px;line-height:1.7;text-align:center;
   box-shadow:0 12px 30px rgba(0,0,0,.55);transition:opacity .4s, transform .4s;}
@@ -1988,7 +1988,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '176';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '177';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2689,7 +2689,7 @@ function notice(msg){
   var n = el('div','cafe-toast', msg);
   document.body.appendChild(n);
   /* reserve the notice's own height so it never sits on a card or a button */
-  var h = Math.ceil(n.getBoundingClientRect().height) || 44;
+  var h = Math.min(Math.ceil(n.getBoundingClientRect().height) || 44, 84);
   document.documentElement.style.setProperty('--toast-h', h + 'px');
   document.body.classList.add('cafe-toast-on');
   setTimeout(function(){ n.classList.add('cafe-toast-out'); }, 2600);
