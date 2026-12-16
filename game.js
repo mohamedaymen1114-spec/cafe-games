@@ -458,20 +458,40 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cafe-again-go{margin-inline-start:auto;font-size:20px;color:#F3C56A;}
 
 /* ---------- cold-start intro ---------- */
-.cafe-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  background:radial-gradient(120% 80% at 50% 30%,#5A3A1E 0%,#33200F 45%,#1A1007 100%);
-  opacity:1;transition:opacity .34s ease;}
-.cafe-splash.cafe-splash-out{opacity:0;pointer-events:none;}
-.cafe-splash-mark{width:128px;height:128px;border-radius:34px;overflow:hidden;display:grid;place-items:center;
-  animation:cafe-mark-in .7s cubic-bezier(.2,1.1,.35,1) both;
-  filter:drop-shadow(0 22px 34px rgba(0,0,0,.6));}
-.cafe-splash-mark svg,.cafe-splash-mark img{display:block;width:100%;height:100%;object-fit:cover;}
-@keyframes cafe-mark-in{0%{transform:scale(.72) translateY(14px);opacity:0;}60%{transform:scale(1.04) translateY(0);opacity:1;}100%{transform:none;opacity:1;}}
-.cafe-splash-name{font-family:var(--f-d);font-size:32px;font-weight:800;letter-spacing:0;
-  background:linear-gradient(180deg,#FFFFFF,#F3C56A 85%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:cafe-name-in .6s cubic-bezier(.22,1,.36,1) .22s both;}
-@keyframes cafe-name-in{0%{transform:translateY(12px);opacity:0;}100%{transform:none;opacity:1;}}
-.cafe-splash-skip{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));font-size:12.5px;color:rgba(255,255,255,.42);font-weight:700;}
+/* Fade up from black on the untouched plate, a slow push toward the door, the brass
+   wordmark resolving over the push, then a cut to the lobby. 2.6 s, any tap skips,
+   once per page load. The lobby is already mounted underneath, so nothing waits. */
+.cafe-intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#000;
+  transition:opacity .30s ease;}
+.cafe-intro.cafe-intro-out{opacity:0;pointer-events:none;}
+.cafe-intro-stage{position:absolute;inset:0;overflow:hidden;background:#050403;}
+.cafe-intro-plate{position:absolute;left:-1.35%;top:0;width:102.7%;height:100%;object-fit:cover;
+  transform-origin:155px 208px;
+  animation:cafe-push 2.15s cubic-bezier(.32,.02,.26,1) both;}
+@keyframes cafe-push{
+  0%{transform:translate(120px,-4px) scale(1.85);}
+  100%{transform:translate(278px,-13px) scale(3.05);}
+}
+.cafe-intro-veil{position:absolute;inset:0;background:#000;pointer-events:none;
+  animation:cafe-veil 1.05s ease-out both;}
+@keyframes cafe-veil{0%{opacity:1;}100%{opacity:0;}}
+.cafe-intro-warm{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(70% 58% at 50% 52%, rgba(255,196,110,.16) 0%, rgba(255,180,90,.05) 45%, transparent 72%);
+  animation:cafe-warm 2.6s ease-out both;}
+@keyframes cafe-warm{0%{opacity:0;}55%{opacity:1;}100%{opacity:.75;}}
+.cafe-intro-mark{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  pointer-events:none;}
+.cafe-intro-name{font-family:var(--f-d);font-size:clamp(30px,6.2vw,52px);font-weight:800;letter-spacing:.5px;
+  background:linear-gradient(180deg,#FFF6DF 0%,#F3C56A 62%,#C9973A 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 10px 30px rgba(0,0,0,.55);
+  animation:cafe-name-rise 1.0s cubic-bezier(.22,1,.36,1) .55s both;}
+@keyframes cafe-name-rise{0%{opacity:0;transform:translateY(14px) scale(.985);}100%{opacity:1;transform:none;}}
+.cafe-intro-rule{width:min(38vw,260px);height:1px;background:linear-gradient(90deg,transparent,rgba(243,197,106,.85),transparent);
+  animation:cafe-rule 1.1s ease-out .85s both;}
+@keyframes cafe-rule{0%{opacity:0;transform:scaleX(.4);}100%{opacity:1;transform:none;}}
+.cafe-intro-sub{font-family:'Tajawal','Cairo',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.6px;
+  color:rgba(243,214,160,.72);animation:cafe-name-rise .9s ease-out 1.0s both;}
 
 /* ---------- accounts ---------- */
 .au-wrap{flex:1;display:flex;flex-direction:column;gap:14px;padding:26px 18px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;}
@@ -1708,31 +1728,36 @@ function showCoins(){
 function showIntro(root){
   if (S.introShown) return;
   S.introShown = true;
-  var sp = el('div','cafe-splash');
-  var mark = el('div','cafe-splash-mark');
-  var src = (global.CAFE_ART && global.CAFE_ART.logo) || '';
-  if (src){
-    var img = document.createElement('img');
-    img.setAttribute('src', src);
-    img.setAttribute('alt', '');
-    mark.appendChild(img);
-  } else {
-    mark.innerHTML = LOGO_SVG;
-  }
-  sp.appendChild(mark);
-  sp.appendChild(el('div','cafe-splash-name', t('app.title')));
-  sp.appendChild(el('div','cafe-splash-skip','دوس في أي مكان للتخطي'));
-  root.appendChild(sp);
+  var layer = el('div','cafe-intro');
+  var stage = el('div','cafe-intro-stage');
+  var plate = document.createElement('img');
+  plate.className = 'cafe-intro-plate';
+  plate.setAttribute('alt','');
+  plate.setAttribute('src','assets/lobby-plate.webp');
+  stage.appendChild(plate);
+  layer.appendChild(stage);
+  layer.appendChild(el('div','cafe-intro-warm'));
+  var mark = el('div','cafe-intro-mark');
+  mark.appendChild(el('div','cafe-intro-name', t('app.title')));
+  mark.appendChild(el('div','cafe-intro-rule'));
+  mark.appendChild(el('div','cafe-intro-sub', t('app.sub')));
+  layer.appendChild(mark);
+  layer.appendChild(el('div','cafe-intro-veil'));
+  root.appendChild(layer);
+
+  function introSound(){ try { if (window.CafeAudio && window.CafeAudio.sting) window.CafeAudio.sting(); } catch(e){} }
+  introSound();
+
   var done = false;
   function close(){
     if (done) return;
     done = true;
-    sp.classList.add('cafe-splash-out');
-    setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 380);
+    layer.classList.add('cafe-intro-out');
+    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 340);
   }
-  sp.addEventListener('click', close);
-  sp.addEventListener('touchstart', close, {passive:true});
-  setTimeout(close, 1900);
+  layer.addEventListener('click', function(){ introSound(); close(); });
+  layer.addEventListener('touchstart', function(){ introSound(); close(); }, {passive:true});
+  setTimeout(close, 2600);
 }
 
 function showDaily(n){
@@ -2004,7 +2029,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '241';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '242';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
