@@ -9,11 +9,11 @@ var CAB_AR = 1086/1448;   /* every cabinet is 1086x1448 with transparent corners
 
 var MACHINES = {
   fruit: { key:'fruit', name:'فواكه كلاسيك', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
-           syms:['cherry','lemon','bell','bar','seven','grapes','watermelon','scatter'], wild:'seven' },
+           syms:['cherry','lemon','bell','bar','seven','grapes','watermelon','scatter'], wild:'seven', pays:{3:5} },
   five:  { key:'five',  name:'خمس بكرات', reels:5, win:{x0:.212,x1:.828,y0:.178,y1:.442},
-           syms:['amethyst','diamond','emerald','heart','ruby','sapphire','star','topaz'], wild:'star' },
+           syms:['amethyst','diamond','emerald','heart','ruby','sapphire','star','topaz'], wild:'star', pays:{3:2,4:10,5:60} },
   vip:   { key:'vip',   name:'VIP ذهبي', reels:3, win:{x0:.318,x1:.792,y0:.128,y1:.545},
-           syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star'], wild:'crown' }
+           syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star'], wild:'crown', pays:{3:5} }
 };
 
 var AR = {
@@ -59,12 +59,23 @@ var CSS = `
 .sl-foot{position:absolute;z-index:4;left:0;right:0;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
   background:linear-gradient(180deg,rgba(10,7,4,.42),rgba(6,4,2,.90));border-top:1px solid rgba(243,197,106,.22);
   box-shadow:0 -10px 24px rgba(0,0,0,.55);}
+.sl-col{position:absolute;left:0;top:0;width:206px;z-index:4;display:flex;flex-direction:column;gap:8px;
+  padding:10px 12px;box-sizing:border-box;color:#F3E7CE;background:linear-gradient(90deg,rgba(8,5,3,.92),rgba(8,5,3,.55));
+  border-right:1px solid rgba(243,197,106,.20);overflow:hidden;}
+.sl-col h3{margin:0;font-size:12.5px;font-weight:900;color:#F3C56A;}
+.sl-col .sl-pt{width:100%;border-collapse:collapse;font-size:11px;}
+.sl-col .sl-pt td{padding:2px 0;border-bottom:1px solid rgba(243,197,106,.10);}
+.sl-col .sl-pt td:last-child{text-align:left;color:#F3C56A;font-weight:900;}
+.sl-col .sl-pt th{font-size:10px;font-weight:800;color:rgba(243,231,206,.62);text-align:right;padding-bottom:3px;}
+.sl-col .sl-wild{font-size:10.5px;color:rgba(243,231,206,.75);line-height:1.5;}
+.sl-col .sl-last{margin-top:auto;font-size:10.5px;color:rgba(243,231,206,.8);line-height:1.6;}
+.sl-col .sl-last b{color:#F3C56A;}
 .sl-msg:empty{display:none;}
 .sl-msg{position:absolute;z-index:5;left:50%;bottom:5px;transform:translateX(-50%);text-align:center;white-space:nowrap;
   background:rgba(10,7,4,.78);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;
   text-shadow:0 1px 5px rgba(0,0,0,.95);text-align:center;white-space:nowrap;}
-.sl-spin{font:inherit;font-size:16px;font-weight:900;color:#20140A;border:0;background:transparent;padding:0;
-  width:80px;height:80px;display:grid;place-items:center;cursor:pointer;
+.sl-spin{font:inherit;font-size:15px;font-weight:900;color:#20140A;border:0;background:transparent;padding:0;
+  width:72px;height:72px;display:grid;place-items:center;cursor:pointer;
   background-image:url("assets/spin-btn-rest.png");background-size:100% 100%;background-repeat:no-repeat;
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));}
 /* the two files share one footprint, so the press swaps the image and nothing else:
@@ -223,6 +234,49 @@ function showMachine(key){
   } catch(e){}
   stage.appendChild(msg);
 
+  var col = document.createElement('div'); col.className = 'sl-col';
+  stage.appendChild(col);
+  S.col = col; S.last = S.last || [];
+  renderCol();
+
+  function odds(){
+    /* every combination the machine can draw, run through the same win check the
+       spin uses, so the odds on screen cannot drift from the odds on the reels */
+    var k = m.syms.length, tot = Math.pow(k, m.reels), c = {}, t, i;
+    for (t=0;t<tot;t++){
+      var x = t, mid = [];
+      for (i=0;i<m.reels;i++){ mid.push(x % k); x = Math.floor(x / k); }
+      var n = 0;
+      var base = mid[0] === m.syms.indexOf(m.wild) ? null : mid[0];
+      if (base === null){
+        for (i=0;i<m.reels;i++){ if (mid[i] !== m.syms.indexOf(m.wild)) { base = mid[i]; break; } }
+        n = base === null ? m.reels : 0;
+      }
+      if (!n && base !== null){
+        for (i=0;i<m.reels;i++){ if (mid[i] === base || mid[i] === m.syms.indexOf(m.wild)) n++; else break; }
+      }
+      c[n] = (c[n] || 0) + 1;
+    }
+    var out = {};
+    for (var key in c) out[key] = c[key] / tot;
+    return out;
+  }
+  function pct(p){ return (p * 100).toFixed(2) + '%'; }
+
+  function renderCol(){
+    var o = odds(), pays = m.pays || {}, html = '';
+    html += '<h3>' + m.name + '</h3>';
+    html += '<table class="sl-pt"><tr><th>الناتج</th><th>يدفع</th><th>الاحتمال</th></tr>';
+    [3,4,5].forEach(function(n){
+      if (!pays[n]) return;
+      html += '<tr><td>' + n + ' متشابهين</td><td>× ' + pays[n] + '</td><td>' + pct(o[n] || 0) + '</td></tr>';
+    });
+    html += '</table>';
+    html += '<div class="sl-wild">الرمز الجامع: ' + arName(m.wild) + ' · ' + m.syms.length + ' رموز · ' + m.reels + ' بكرات</div>';
+    html += '<div class="sl-last"><b>آخر النتائج</b><br>' + (S.last.length ? S.last.slice(0,4).join('<br>') : 'لسه مفيش') + '</div>';
+    col.innerHTML = html;
+  }
+
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
   S.el = root; S.unit = unit; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
@@ -239,14 +293,18 @@ function showMachine(key){
     /* the whole cabinet fits inside the stage, nothing cropped: the controls are
        no longer painted on the machine's front, they get their own bar below it,
        so the stage loses the bar's height before the cabinet is sized */
-    var barH = 96, gap = 6;
-    var H = stageH - barH - gap * 2;
-    if (H * CAB_AR > stageW * 0.92) H = (stageW * 0.92) / CAB_AR;
+    var barH = 80, gap = 6, colW = 206, bleed = 20;
+    var availW = stageW - colW;
+    /* the plinth is the one part of a cabinet that can pass behind the control bar,
+       so the machine gains 20 px of height without cropping its arch or its tray */
+    var H = stageH - barH - gap + bleed;
+    if (H * CAB_AR > availW * 0.92) H = (availW * 0.92) / CAB_AR;
     var W = H * CAB_AR;
     unit.style.width = W + 'px';
     unit.style.height = H + 'px';
     unit.style.top = gap + 'px';
-    unit.style.left = '50%';
+    unit.style.left = (colW + (availW - W) / 2) + 'px';
+    unit.style.transform = 'none';
     winEl.style.left = (w.x0 * W) + 'px';
     winEl.style.top = (w.y0 * H) + 'px';
     winEl.style.width = ((w.x1 - w.x0) * W) + 'px';
@@ -256,13 +314,15 @@ function showMachine(key){
     /* the control bar owns the bottom of the stage, and the hint/result strip sits
        just above it so it never lands on the bar or on the machine */
     if (S.footEl){ S.footEl.style.top = (stageH - barH) + 'px'; S.footEl.style.height = barH + 'px'; }
+    if (S.col){ S.col.style.top = gap + 'px'; S.col.style.height = (stageH - barH - gap) + 'px'; }
     /* the hint and the result line sit in the control bar beside the cap, so they
        point at the button instead of covering the machine */
     if (S.msg){
       S.msg.style.top = 'auto';
-      S.msg.style.bottom = Math.round(barH / 2 - 15) + 'px';
-      S.msg.style.left = 'calc(50% + 134px)';
-      S.msg.style.transform = 'none';
+      S.msg.style.bottom = (barH + 6) + 'px';
+      /* directly above the cap, which is the left end of the row in RTL */
+      S.msg.style.left = Math.round(colW + (availW - W) / 2 + W / 2 - 226 / 2 + 36) + 'px';
+      S.msg.style.transform = 'translateX(-50%)';
     }
   }
 }
@@ -334,6 +394,8 @@ function doSpin(){
     for (var i=0;i<m.reels;i++) if (hits.reels[i]) lit[i] = 1;
     paint(finals, lit);
     S.msg.textContent = (hits.n >= 3) ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني';
+    if (S.last){ S.last.unshift((hits.n >= 3 ? arName(hits.name) + ' × ' + hits.n : 'مفيش')); S.last = S.last.slice(0,4); }
+    try { renderCol(); } catch(e){}
     S.busy = false; S.spinBtn.disabled = false;
   }, (longest + 0.15) * 1000);
 }
