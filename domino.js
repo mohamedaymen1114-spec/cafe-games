@@ -281,13 +281,13 @@ var CSS = `
   .dm-top{flex:0 0 auto;padding:6px 12px 4px;}
   .dm-table{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 8px;}
   /* the hand lies along the bottom edge, like tiles on the table in front of you */
-  .dm-handwrap{flex:0 0 auto;min-height:0;margin:0;padding:4px 10px calc(4px + env(safe-area-inset-bottom));
+  .dm-handwrap{flex:0 0 auto;min-height:0;margin:0;padding:2px 10px calc(2px + env(safe-area-inset-bottom));
                display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"status status" "hand actions";
                align-items:end;gap:4px 10px;
                border-top:1px solid rgba(255,255,255,.09);
                background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.46));}
   .dm-hand{grid-area:hand;min-height:0;overflow-x:auto;overflow-y:visible;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:0;}
-  .dm-actions{grid-area:actions;margin:0;display:flex;flex-direction:column;gap:6px;}
+  .dm-actions{grid-area:actions;margin:0;display:flex;flex-direction:row;gap:6px;align-self:end;}
   .dm-status{grid-area:status;min-height:14px;font-size:11.5px;padding:0;position:relative;z-index:3;}
   .dm-mid{position:relative;padding-inline:46px;flex-direction:column;align-items:stretch;justify-content:center;min-height:0;}
   .dm-seat-side{position:absolute;top:50%;transform:translateY(-50%);width:44px;z-index:5;}
