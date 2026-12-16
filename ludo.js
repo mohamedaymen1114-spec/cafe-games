@@ -170,13 +170,13 @@ var CSS = `
 .ld-tok.ld-homein{animation:ld-home .5s ease;}
 @keyframes ld-home{0%{transform:scale(1);}50%{transform:scale(1.5);}100%{transform:scale(1);}}
 
-.ld-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));}
+.ld-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(3,6,9,0) 0%,rgba(3,6,9,.42) 34%,rgba(3,6,9,.72) 100%);}
 .ld-status{font-size:13.5px;font-weight:800;color:#CFE0EA;line-height:1.6;}
 .ld-status b{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
-.ld-dice{position:relative;width:84px;height:84px;flex:0 0 auto;cursor:pointer;border:0;padding:0;background:none;
+.ld-dice{--d:clamp(66px,19.5vw,84px);position:relative;width:var(--d);height:var(--d);flex:0 0 auto;cursor:pointer;border:0;padding:0;background:none;
   -webkit-tap-highlight-color:transparent;}
 
-.ld-dice::before{content:"";position:absolute;left:50%;bottom:-12px;width:92px;height:20px;transform:translateX(-50%);
+.ld-dice::before{content:"";position:absolute;left:50%;bottom:-12px;width:calc(var(--d) + 8px);height:20px;transform:translateX(-50%);
   border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 72%);z-index:0;}
 .ld-dice{perspective:560px;}
 .ld-cube-tilt{position:absolute;inset:0;transform-style:preserve-3d;z-index:2;transform:rotateX(-11deg) rotateY(15deg);}
@@ -420,12 +420,12 @@ function placeTokens(){
 var DIE_PIPS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
 /* a real die: six faces on a cube, thrown and settled on the value the game rolled */
 var FACE_TF = {
-  1:'translateZ(42px)',
-  6:'rotateY(180deg) translateZ(42px)',
-  3:'rotateY(90deg) translateZ(42px)',
-  4:'rotateY(-90deg) translateZ(42px)',
-  2:'rotateX(90deg) translateZ(42px)',
-  5:'rotateX(-90deg) translateZ(42px)'
+  1:'translateZ(calc(var(--d) / 2))',
+  6:'rotateY(180deg) translateZ(calc(var(--d) / 2))',
+  3:'rotateY(90deg) translateZ(calc(var(--d) / 2))',
+  4:'rotateY(-90deg) translateZ(calc(var(--d) / 2))',
+  2:'rotateX(90deg) translateZ(calc(var(--d) / 2))',
+  5:'rotateX(-90deg) translateZ(calc(var(--d) / 2))'
 };
 var FACE_SHOW = { 1:[0,0], 2:[-90,0], 3:[0,-90], 4:[0,90], 5:[90,0], 6:[0,-180] };
 function buildDie(node){
