@@ -243,7 +243,7 @@ var CSS = `
   .dm-tile.dm-b{--w:62px;--h:31px;}
   .dm-tile.dm-hand{width:40px;height:80px;}
   .dm-hand{min-height:80px;gap:5px;}
-  .dm-handwrap{padding:2px 10px calc(6px + env(safe-area-inset-bottom));}
+  .dm-handwrap{padding:8px 10px calc(6px + env(safe-area-inset-bottom));}
   .dm-status{min-height:16px;font-size:12px;padding:0 0 3px;position:relative;z-index:3;}
   .dm-actions{margin-top:5px;min-height:34px;}
   .dm-title{font-size:22px;}
