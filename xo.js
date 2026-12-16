@@ -101,7 +101,10 @@ var CSS = `
   .xo-emo{width:34px;height:28px;font-size:15px;border-radius:9px;}
   .xo-bub{font-size:22px;padding:4px 8px;top:6px;inset-inline-end:auto;left:-74px;}
   .xo-stack{gap:8px;max-height:100%;}
-  .xo-board{width:min(56vh,220px);height:min(56vh,220px);}
+  .xo-stack{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:center;justify-items:center;gap:8px 16px;height:100%;max-height:100%;}
+  .xo-status{grid-column:1;grid-row:1;align-self:end;}
+  .xo-chat{grid-column:1;grid-row:2;align-self:start;}
+  .xo-board{grid-column:2;grid-row:1 / span 2;width:auto;height:100%;max-height:100%;aspect-ratio:1/1;max-width:46vw;}
   .xo-status{font-size:12.5px;padding:2px 0 4px;}
   .xo-foot{margin-top:0;align-self:center;min-width:170px;}
 }
