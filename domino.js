@@ -132,23 +132,31 @@ var CSS = `
 .dm-seat-top .dm-back{width:19px;height:27px;}
 
 .dm-board{flex:1 1 auto;width:100%;min-height:180px;max-height:48vh;margin:auto 0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;
-  border-radius:22px;box-shadow:0 2px 0 rgba(255,235,200,.06) inset,0 26px 44px -12px rgba(0,0,0,.75),0 10px 18px rgba(0,0,0,.5);
+  border-radius:22px;border:0;
+  /* the same lit café table as the lobby: felt with a real grain, a warm lamp
+     from above, a soft vignette and a wooden rail around the edge */
   background:
-    radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.09),rgba(0,0,0,.24) 75%),
-    repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.014) 8px 16px),
+    radial-gradient(120% 95% at 50% -14%, rgba(255,206,140,.26), rgba(255,196,110,0) 58%),
+    radial-gradient(78% 62% at 50% 44%, rgba(255,255,255,.07), rgba(0,0,0,.34) 80%),
+    url("assets/art/felt-green.jpg") center/300px 300px repeat,
     linear-gradient(160deg,var(--felt1),var(--felt2));
-  border:1px solid rgba(255,255,255,.12);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.3), inset 0 2px 30px rgba(0,0,0,.32),
-    inset 0 0 0 9px #6E4525, inset 0 0 0 10px rgba(243,197,106,.45), inset 0 0 0 11px rgba(0,0,0,.35),
-    0 26px 44px -12px rgba(0,0,0,.75), 0 10px 18px rgba(0,0,0,.5), 0 4px 0 #1A1007;}
+  box-shadow:
+    inset 0 0 64px rgba(0,0,0,.5),
+    inset 0 2px 26px rgba(0,0,0,.4),
+    inset 0 0 0 9px #6E4525,
+    inset 0 0 0 10px rgba(243,197,106,.42),
+    inset 0 0 0 11px rgba(0,0,0,.35),
+    0 26px 44px -12px rgba(0,0,0,.75),
+    0 10px 18px rgba(0,0,0,.5),
+    0 4px 0 #1A1007;}
 .dm-chain{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;align-content:center;max-height:100%;overflow:hidden;}
 .dm-empty{font-size:12.5px;color:#9FB3A9;text-align:center;line-height:1.8;padding:0 14px;font-weight:600;}
 
 /* ---------- tiles ---------- */
 .dm-tile{position:relative;display:flex;border-radius:9px;flex:0 0 auto;
-  background:linear-gradient(170deg,#FFFFFF,var(--ivory) 55%,#F2EDE0);
+  background:linear-gradient(168deg,#FFFFFF 0%,#FFFDF6 34%,var(--ivory) 62%,#EDE5D2 100%);
   border:1px solid var(--edge);
-  box-shadow:0 3px 0 #DCD4C0, 0 8px 16px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.9);
+  box-shadow:0 3px 0 #D8CFB8, 0 9px 18px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.98), inset 0 -2px 3px rgba(150,130,95,.26), inset 1px 0 0 rgba(255,255,255,.55);
   transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s ease, opacity .18s ease;}
 .dm-tile.dm-v{flex-direction:column;}
 .dm-tile.dm-h{flex-direction:row;}
@@ -173,7 +181,12 @@ var CSS = `
 .dm-handwrap{flex:0 0 auto;margin-top:auto;padding:8px 10px calc(12px + env(safe-area-inset-bottom));}
 .dm-status{text-align:center;font-size:13px;font-weight:800;min-height:22px;padding:0 0 8px;color:#CFE0EA;}
 .dm-status.dm-warn{color:#FFD98A;}
-.dm-hand{display:flex;gap:6px;justify-content:center;align-items:flex-end;min-height:96px;flex-wrap:nowrap;}
+.dm-hand{display:flex;gap:0;justify-content:center;align-items:flex-end;min-height:96px;flex-wrap:nowrap;padding:0 6px;}
+.dm-hand .dm-tile.dm-hand{margin-inline-start:-9px;box-shadow:0 4px 0 #DCD4C0, 0 12px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 3px rgba(150,130,95,.22);}
+.dm-hand .dm-tile.dm-hand:first-child{margin-inline-start:0;}
+.dm-hand .dm-tile.dm-hand:nth-child(odd){transform:rotate(-1.1deg);}
+.dm-hand .dm-tile.dm-hand:nth-child(even){transform:rotate(.9deg);}
+.dm-hand .dm-tile.dm-hand.dm-playable, .dm-hand .dm-tile.dm-hand.dm-sel{transform:translateY(-10px);}
 .dm-tile.dm-hand{width:50px;height:100px;cursor:pointer;}
 .dm-tile.dm-hand.dm-deal{animation:dm-deal .42s cubic-bezier(.2,1.2,.4,1) backwards;}
 @keyframes dm-deal{from{transform:translateY(46px) rotate(9deg) scale(.8);opacity:0;}to{transform:none;opacity:1;}}
