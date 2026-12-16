@@ -195,7 +195,15 @@ var CSS = `
 
 
 
-`;
+
+@media (orientation:landscape) and (max-height:560px){
+  .ld-hud{padding:6px 12px 4px;}
+  .ld-boardwrap{padding:2px 8px;}
+  .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;}
+  .ld-foot{padding:6px 16px calc(8px + env(safe-area-inset-bottom));}
+  .ld-dice{width:60px;height:60px;}
+  .ld-status{font-size:12px;line-height:1.5;}
+}`;
 
 var COLORS = ['#F3C56A', '#E2685C', '#5AA9E6', '#63C08A'];
 

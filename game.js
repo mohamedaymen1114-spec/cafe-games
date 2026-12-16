@@ -1923,7 +1923,9 @@ if (typeof window !== 'undefined'){
     var node = document.querySelector('[data-cafe]');
     if (!node || node.getAttribute('data-ready')) return;
     node.setAttribute('data-ready','1');
-    if (node.clientHeight < 420) node.style.height = '640px';
+    // a short host is fine on a short phone (landscape): only stretch it when
+    // the viewport itself has the room, so nothing lands off-screen
+    if (node.clientHeight < 420 && (window.innerHeight || 0) >= 560) node.style.height = '640px';
     var B = window.CafeBackend;
     var back = (B && B.consumeOAuthRedirect) ? B.consumeOAuthRedirect() : null;
     if (back && back.error){

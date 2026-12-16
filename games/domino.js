@@ -233,6 +233,21 @@ var CSS = `
   .dm-tile.dm-b{--w:66px;--h:33px;}
   .dm-hand{min-height:106px;}
 }
+/* landscape phone: everything has to fit inside 390px of height, so the hand
+   strip and the buttons get a tight budget and the board takes what is left */
+@media (orientation:landscape) and (max-height:560px){
+  .dm-top{padding:6px 12px 4px;}
+  .dm-table{padding:0 10px;min-height:0;}
+  .dm-mid{flex-direction:column;align-items:stretch;justify-content:center;min-height:0;}
+  .dm-board{flex:1 1 auto;min-height:0;max-height:none;margin:0;padding:4px 6px;}
+  .dm-tile.dm-b{--w:62px;--h:31px;}
+  .dm-tile.dm-hand{width:40px;height:80px;}
+  .dm-hand{min-height:80px;gap:5px;}
+  .dm-handwrap{padding:2px 10px calc(6px + env(safe-area-inset-bottom));}
+  .dm-status{min-height:16px;font-size:12px;padding:0 0 3px;position:relative;z-index:3;}
+  .dm-actions{margin-top:5px;min-height:34px;}
+  .dm-title{font-size:22px;}
+}
 
 
 
