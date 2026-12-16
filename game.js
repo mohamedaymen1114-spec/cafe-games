@@ -1956,7 +1956,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '167';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '168';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3394,6 +3394,31 @@ function ensureHome2Css(){
    '.cafe-ava.has-img .ava-glyph{display:none}',
    '.av-photo-row{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}',
    '@media (orientation:landscape) and (min-width:700px){ .h2-grid{grid-template-columns:repeat(3,1fr) !important} .h2card{height:172px !important} .h2card .h2cabbox{height:96px !important;flex-basis:96px !important} .cafe-head{padding-bottom:4px} .cafe-wallet{padding:8px 12px} .cafe-practice{padding:8px 12px} }',
+   '.cafe-lobby{padding:10px 12px 12px;gap:10px;display:flex;flex-direction:column;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 70% 0%,rgba(255,196,110,.12),rgba(0,0,0,0) 60%),linear-gradient(180deg,#1b1207 0%,#0d0a06 100%)}',
+   '.lb-top{display:flex;align-items:center;gap:10px;flex:0 0 auto}',
+   '.lb-id{display:flex;align-items:center;gap:8px;background:rgba(30,20,10,.72);border:1px solid rgba(246,231,200,.22);border-radius:14px;padding:4px 12px 4px 4px;color:#fff}',
+   '.lb-ava{width:42px;height:42px;border-radius:12px;overflow:hidden;background:#20160a;display:grid;place-items:center;flex:0 0 auto}',
+   '.lb-ava img{width:100%;height:100%;object-fit:cover}',
+   '.lb-ava .au-ava{width:34px;height:34px}',
+   '.lb-who{display:flex;flex-direction:column;line-height:1.15;text-align:start}',
+   '.lb-who b{font-size:14px;color:#fff;font-weight:900}',
+   '.lb-who span{font-size:10px;color:rgba(255,255,255,.55);font-weight:700}',
+   '.lb-coins{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border:0;border-radius:12px;padding:8px 14px;font-weight:900;flex:0 0 auto}',
+   '.lb-coins b{font-size:15px}',
+   '.lb-coins span{font-size:11px;font-weight:800;opacity:.75}',
+   '.lb-nav{display:flex;gap:8px;margin-inline-start:auto;overflow-x:auto}',
+   '.lb-tab{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;border-radius:12px;padding:9px 18px;font-weight:800;font-size:13px;white-space:nowrap}',
+   '.lb-tab.on{background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-color:transparent}',
+   '.lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}',
+   '.lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-size:cover;background-position:center;overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}',
+   '.lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.74) 100%)}',
+   '.lb-name{position:absolute;bottom:12px;right:14px;font-weight:900;font-size:clamp(15px,2vw,22px);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85)}',
+   '.lb-play{position:absolute;bottom:12px;left:12px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-radius:10px;padding:6px 20px;font-weight:900;font-size:13px}',
+   '.lb-more{flex:0 0 16%;border:1.5px dashed rgba(246,231,200,.35);border-radius:16px;background:rgba(30,20,10,.4);color:#f6e7c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:12px;padding:8px}',
+   '.lb-plus{width:40px;height:40px;border-radius:12px;background:rgba(246,214,138,.18);display:grid;place-items:center;font-size:22px;color:#f6d68a}',
+   '.lb-foot{display:flex;gap:8px;flex:0 0 auto}',
+   '.lb-fbtn{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;border-radius:12px;padding:10px 8px;font-weight:800;font-size:12px}',
+   '@media (orientation:portrait){ .lb-row{flex-direction:column} .lb-more{flex:0 0 auto;min-height:58px;flex-direction:row} .lb-card{min-height:17vh} .lb-nav{flex:1 1 auto;margin-inline-start:8px} .lb-tab{padding:8px 12px;font-size:12px} .lb-coins b{font-size:14px} }',
    '.cafe-ver{font-size:10px;font-weight:800;letter-spacing:.03em;color:rgba(246,231,200,.62);padding:3px 7px;border-radius:9px;border:1px solid rgba(246,231,200,.18);background:rgba(10,16,20,.45);align-self:center}',
    '.cafe-build{text-align:center;font-size:11px;color:rgba(246,231,200,.45);margin:10px 0 18px;letter-spacing:.04em}',
    '.cafe-build-row{font-size:12px;color:rgba(246,231,200,.6);text-align:center;margin:0 0 10px}',
@@ -3527,7 +3552,90 @@ function renderHomeGrid(h){
   h.appendChild(cg);
 }
 
+/* ---- the lobby home: landscape first, portrait keeps the same order ---- */
+function renderLobbyHome(){
+  var h = S.homeEl;
+  h.innerHTML = '';
+  h.className = 'cafe-home cafe-lobby';
+  var prof = Profile.current() || { name: 'لاعب القهوة', avatar: 'cup', id: '' };
+  var bal = Coins.balance();
+
+  var top = el('div','lb-top');
+  var idBox = el('button','lb-id');
+  var photo = null;
+  try { photo = (window.CafeBackend && window.CafeBackend.playerPhoto && window.CafeBackend.playerPhoto()) || null; } catch(e){}
+  var ava = el('div','lb-ava');
+  if (photo){ var im = document.createElement('img'); im.src = photo; im.alt=''; ava.appendChild(im); }
+  else { ava.appendChild(avatarNode(prof.avatar, 'au-ava')); }
+  idBox.appendChild(ava);
+  var who = el('div','lb-who');
+  who.appendChild(el('b', null, prof.name));
+  who.appendChild(el('span', null, String(prof.id)));
+  idBox.appendChild(who);
+  idBox.addEventListener('click', function(){ CafeAudio.sfx('tap'); showProfile(); });
+  top.appendChild(idBox);
+
+  var coins = el('button','lb-coins');
+  coins.appendChild(el('b', null, fmtNum(bal)));
+  coins.appendChild(el('span', null, 'كوينز'));
+  coins.addEventListener('click', function(){ CafeAudio.sfx('tap'); showCoins(); });
+  S.walletNum = coins.querySelector('b');
+  top.appendChild(coins);
+
+  var nav = el('nav','lb-nav');
+  [['الألعاب', function(){ CafeAudio.sfx('tap'); }], ['الباقات', function(){ CafeAudio.sfx('tap'); showTopup(); }],
+   ['العضوية', function(){ CafeAudio.sfx('tap'); showMyItems(); }], ['البطولات', function(){ CafeAudio.sfx('tap'); showTournaments(); }]]
+  .forEach(function(pair, i){
+    var b = el('button','lb-tab' + (i === 0 ? ' on' : ''), pair[0]);
+    b.addEventListener('click', pair[1]);
+    nav.appendChild(b);
+  });
+  top.appendChild(nav);
+  top.appendChild(el('span','cafe-ver','v' + BUILD_VERSION));
+  h.appendChild(top);
+
+  var row = el('div','lb-row');
+  var more = el('button','lb-more');
+  more.appendChild(el('span','lb-plus','+'));
+  more.appendChild(el('span', null, 'المزيد قريباً'));
+  more.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('المزيد من الألعاب قريباً'); });
+  row.appendChild(more);
+
+  var CARDS = [
+    { id:'xo',     name:'إكس أو', art:'assets/card-xo.jpg' },
+    { id:'ludo',   name:'لودو',   art:'assets/card-ludo.jpg' },
+    { id:'domino', name:'دومينو', art:'assets/card-domino.jpg' }
+  ];
+  CARDS.forEach(function(c){
+    var g = byId[c.id];
+    var b = el('button','lb-card');
+    b.style.backgroundImage = 'url("' + c.art + '")';
+    b.appendChild(el('span','lb-shade'));
+    b.appendChild(el('span','lb-name', c.name));
+    var play = el('span','lb-play','العب');
+    b.appendChild(play);
+    b.addEventListener('click', function(){
+      CafeAudio.sfx('tap');
+      if (g) openGame(g); else notice('اللعبة دي لسه مش جاهزة');
+    });
+    row.appendChild(b);
+  });
+  h.appendChild(row);
+
+  var foot = el('div','lb-foot');
+  [['الإعدادات', function(){ showGameOptions({}); }], ['المتجر', function(){ showStore(); }],
+   ['الشكوى', function(){ showComplaints(); }], ['إرسال كوينز', function(){ notice('إرسال الكوينز مقفول دلوقتي، قريباً'); }],
+   ['دعوة صديق', function(){ showProfile(); }]]
+  .forEach(function(pair){
+    var b = el('button','lb-fbtn', pair[0]);
+    b.addEventListener('click', function(){ CafeAudio.sfx('tap'); pair[1](); });
+    foot.appendChild(b);
+  });
+  h.appendChild(foot);
+}
+
 function renderHome(){
+  if (typeof renderLobbyHome === 'function'){ renderLobbyHome(); return; }
   var h = S.homeEl;
   h.innerHTML = '';
   var head = el('div','cafe-head');

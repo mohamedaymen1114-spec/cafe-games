@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v167';
+var CACHE = 'domino-cafe-v168';
 var ASSETS = [
   './',
   './index.html',
@@ -37,6 +37,9 @@ var ASSETS = [
   './assets/bg-a.jpg',
   './assets/bg-b.jpg',
   './assets/bg-c.jpg',
+  './assets/card-xo.jpg',
+  './assets/card-ludo.jpg',
+  './assets/card-domino.jpg',
   './audio/tap.wav',
   './audio/pick.wav',
   './audio/place.wav',
