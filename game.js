@@ -893,6 +893,14 @@ function openMatchTicket(game, difficulty, stake){
     });
 }
 
+/* server minimums, mirrored so the client does not settle too early */
+var MIN_SETTLE_SECONDS = { xo: 30, memory: 45, ludo: 75 };
+function settleWaitMs(game, startedAt){
+  var min = ((MIN_SETTLE_SECONDS[game] || 90) * 1000) + 700;
+  var spent = Math.max(0, Date.now() - (Number(startedAt) || 0));
+  return Math.max(0, min - spent);
+}
+
 /* the one place a match is paid for: the server charges the stake and pays the
    win bonus in a single call. Nothing here writes a balance. */
 function settleGame(game, difficulty, outcome, stake){
@@ -906,7 +914,11 @@ function settleGame(game, difficulty, outcome, stake){
   /* the ticket from this match: settle it once and drop it */
   var t = readTicket();
   if (t && t.id && t.game === game && CC && CC.settleTicket){
-    return CC.settleTicket(t.id, outcome)
+    /* the server refuses a settle that arrives before the game's minimum and
+       leaves the ticket open. Wait out the rest of the minimum first so a fast
+       win is paid instead of bouncing, then settle once. */
+    return new Promise(function(res){ setTimeout(res, settleWaitMs(game, t.at)); })
+      .then(function(){ return CC.settleTicket(t.id, outcome); })
       .then(function (r) {
         var code = r && r.error;
         if ((r && r.ok) || code === 'already_settled' || code === 'expired' || code === 'ticket_not_found') writeTicket(null);
