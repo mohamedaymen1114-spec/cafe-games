@@ -256,7 +256,14 @@ function showMachine(key){
     /* the control bar owns the bottom of the stage, and the hint/result strip sits
        just above it so it never lands on the bar or on the machine */
     if (S.footEl){ S.footEl.style.top = (stageH - barH) + 'px'; S.footEl.style.height = barH + 'px'; }
-    if (S.msg){ S.msg.style.top = 'auto'; S.msg.style.bottom = (barH + 8) + 'px'; }
+    /* the hint and the result line sit in the control bar beside the cap, so they
+       point at the button instead of covering the machine */
+    if (S.msg){
+      S.msg.style.top = 'auto';
+      S.msg.style.bottom = Math.round(barH / 2 - 15) + 'px';
+      S.msg.style.left = 'calc(50% + 134px)';
+      S.msg.style.transform = 'none';
+    }
   }
 }
 
