@@ -263,7 +263,7 @@ var CSS = `
 @media (orientation:landscape) and (max-height:560px){
   /* 844x390 and similar: the board owns the top 60%, the hand lies on the
      bottom band, the buttons sit at the bottom right, and nothing is clipped */
-  .dm-game{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;height:100vh;height:100dvh;}
+  .dm-game{display:flex;flex-direction:column;height:100%;max-height:100%;overflow:hidden;}
   .dm-top{flex:0 0 auto;padding:4px 10px 2px;}
   .dm-table{flex:1 1 auto;min-height:0;position:relative;padding:0 8px;}
   .dm-mid{position:absolute;inset:0;display:block;padding:0;}
