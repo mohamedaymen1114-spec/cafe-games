@@ -3106,10 +3106,11 @@ function ensureHome2Css(){
    '.h2card:active{transform:translateY(1px)}',
    '.h2off{filter:saturate(.65) brightness(.85)}',
    '.h2art{position:absolute;inset:0;background-size:cover;background-position:center}',
+   '.h2tiles{position:absolute;inset:15% 4% 36% 4%;width:92%;height:49%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55));z-index:1}',
    '.h2scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 34%,rgba(4,8,6,.55) 62%,rgba(4,8,6,.92) 100%)}',
    '.h2pill{position:absolute;top:9px;inset-inline-start:9px;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(6,12,9,.72);border:1px solid rgba(243,197,106,.45);color:#FFE2A0}',
-   '.h2name{position:absolute;inset:auto 10px 40px 10px;font-size:16px;font-weight:900;color:#FFF6E4;text-shadow:0 2px 8px rgba(0,0,0,.9)}',
-   '.h2sub{position:absolute;inset:auto 10px 24px 10px;font-size:10.5px;color:#CBD9D2;font-weight:700}',
+   '.h2name{position:absolute;inset:auto 10px 58px 10px;font-size:16px;font-weight:900;color:#FFF6E4;text-shadow:0 2px 8px rgba(0,0,0,.9)}',
+   '.h2sub{position:absolute;inset:auto 10px 42px 10px;font-size:10.5px;color:#CBD9D2;font-weight:700}',
    '.h2go{position:absolute;inset:auto 10px 10px 10px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD982,#E0A93E);box-shadow:0 3px 0 #7A5312,0 6px 12px rgba(0,0,0,.45)}',
    '.h2hall{position:relative;overflow:hidden;margin-top:11px;width:100%;height:112px;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.18);box-shadow:0 14px 26px -8px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.12);text-align:right;font-family:inherit;cursor:pointer}',
    '.h2hallart{position:absolute;inset:0;background:url("assets/hall.webp") center/cover no-repeat}',
@@ -3126,7 +3127,7 @@ function ensureHome2Css(){
    '.h2tile b{font-size:12.5px;color:#F6EFDF;font-weight:900}',
    '.h2tile span{font-size:9.5px;color:#8FA69C;font-weight:700}',
    '.h2tic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(243,197,106,.12);border:1px solid rgba(243,197,106,.3);color:#F3C56A}'
-  ].join('\n');
+  ].join('\n').replace(/(^|\n)\.h2/g, '$1#cafe .h2');
   document.head.appendChild(st);
 }
 function renderHomeGrid(h){
@@ -3136,13 +3137,14 @@ function renderHomeGrid(h){
   var grid = el('div','h2-grid');
   var cards = [
     {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين'},
-    {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين'},
+    {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين', tiles:true},
     {id:'xo',     art:'assets/xo-board.webp',       name:'إكس أو',  sub:'ثلاثة على التوالي',      pill:'3×3'},
     {id:null,     art:'assets/koutshina.webp',      name:'كوتشينة', sub:'طرنيب · بليوت · رامي',   pill:'قريب'}
   ];
   cards.forEach(function(c){
     var b = el('button','h2card');
     var art = el('div','h2art'); art.style.backgroundImage = 'url("' + c.art + '")'; b.appendChild(art);
+    if (c.tiles){ var tl = el('img','h2tiles'); tl.src = 'assets/domino-tiles.svg'; tl.alt = ''; b.appendChild(tl); }
     b.appendChild(el('div','h2scrim'));
     b.appendChild(el('div','h2pill', c.pill));
     b.appendChild(el('div','h2name', c.name));
