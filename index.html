@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ألعاب القهوة — دومينو</title>
+<meta name="description" content="لعبة دومينو مصري (دبل ستة): اتنين أو أربعة فرق، ذكاء اصطناعي بثلاث مستويات، وقواعد القهوة — تعمل بدون إنترنت.">
+<meta name="theme-color" content="#0E141C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#080B10;overflow:hidden;}
+  #cafe{height:100vh;height:100dvh;}
+</style>
+</head>
+<body>
+<div id="cafe" data-cafe></div>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script src="games/domino.js"></script>
+<script src="games/ludo-engine.js"></script>
+<script src="games/ludo.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+</script>
+</body>
+</html>
