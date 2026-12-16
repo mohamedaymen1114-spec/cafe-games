@@ -2096,7 +2096,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '265';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '266';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2686,7 +2686,12 @@ function showGameOptions(cfg){
   var s = sheet();
   s.appendChild(el('h2', null, cfg.title || t('opts.title')));
   s.appendChild(el('div','cafe-build-row', 'نسخة التطبيق v' + BUILD_VERSION));
-  var o = gopts(cfg.game);
+  var o = gopts(cfg.game || 'domino');
+  /* the sheet also opens from the lobby with no game attached, so a table colour
+     has to exist to be marked as the chosen one */
+  var tableOk = false;
+  for (var ti = 0; ti < TABLES.length; ti++) if (TABLES[ti].id === o.table) tableOk = true;
+  if (!tableOk) o.table = TABLES[0].id;
   function again(){ closeOverlay(); showGameOptions(cfg); }
 
   if (cfg.difficulties){
@@ -2712,7 +2717,7 @@ function showGameOptions(cfg){
     var b = el('button','gm-sw-btn gm-sw-' + tb.id + (o.table === tb.id ? ' gm-on' : ''));
     b.setAttribute('aria-label', t('table.' + tb.id));
     b.addEventListener('click', function(){
-      setGopts(cfg.game, { table: tb.id });
+      setGopts(cfg.game || 'domino', { table: tb.id });
       if (cfg.onTable) cfg.onTable(t.id);
       CafeAudio.sfx('tap'); again();
     });
