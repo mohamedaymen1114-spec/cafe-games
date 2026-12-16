@@ -20,15 +20,34 @@
 <body>
 <div id="cafe" data-cafe></div>
 <script>
-  /* an explicit "art.js"></script>
-<script src="backend.js?v=159"></script>
-<script src="game.js?v=159"></script>
-<script src="games/domino.js?v=159"></script>
-<script src="games/ludo-engine.js?v=159"></script>
-<script src="games/ludo.js?v=159"></script>
-<script src="online.js?v=159"></script>
-<script src="games/xo.js?v=159"></script>
-<script src="games/memory.js?v=159"></script>
+  /* a version query in the address asks for the current build: drop any stored
+     worker and cache once, then load clean. Guarded so it cannot loop. */
+  (function(){
+    var m = /[?&]v=([^&]+)/.exec(location.search);
+    if (!m) return;
+    var key = 'cafe-forced-' + m[1];
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch(e){}
+    var done = function(){ location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + '&fresh=1'); };
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations){
+      navigator.serviceWorker.getRegistrations().then(function(rs){
+        return Promise.all(rs.map(function(r){ return r.unregister(); }));
+      }).then(function(){
+        if (window.caches && caches.keys) return caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); });
+      }).then(done, done);
+    } else if (window.caches && caches.keys){
+      caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(done, done);
+    } else { done(); }
+  })();
+</script>
+<script src="art.js?v=160"></script>
+<script src="backend.js?v=160"></script>
+<script src="game.js?v=160"></script>
+<script src="games/domino.js?v=160"></script>
+<script src="games/ludo-engine.js?v=160"></script>
+<script src="games/ludo.js?v=160"></script>
+<script src="online.js?v=160"></script>
+<script src="games/xo.js?v=160"></script>
+<script src="games/memory.js?v=160"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
