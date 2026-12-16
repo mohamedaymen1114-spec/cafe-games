@@ -380,6 +380,16 @@ var Sound = (function(){
   };
 })();
 
+/* the recorded sounds, through the one audio engine (respects the mute switch) */
+if (window.CafeAudio){
+  Sound.roll = function(){ window.CafeAudio.sfx('dice'); };
+  Sound.step = function(){ window.CafeAudio.sfx('step'); };
+  Sound.hit = function(){ window.CafeAudio.sfx('hit'); };
+  Sound.home = function(){ window.CafeAudio.sfx('home'); };
+  Sound.win = function(){ window.CafeAudio.sfx('win'); };
+  Sound.lose = function(){ window.CafeAudio.sfx('lose'); };
+}
+
 /* ---------------- board ---------------- */
 var CELL = 100 / 15;
 

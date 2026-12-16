@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v166';
+var CACHE = 'domino-cafe-v167';
 var ASSETS = [
   './',
   './index.html',
@@ -36,7 +36,21 @@ var ASSETS = [
   './assets/member-card.webp',
   './assets/bg-a.jpg',
   './assets/bg-b.jpg',
-  './assets/bg-c.jpg'
+  './assets/bg-c.jpg',
+  './audio/tap.wav',
+  './audio/pick.wav',
+  './audio/place.wav',
+  './audio/deal.wav',
+  './audio/flip.wav',
+  './audio/coin.wav',
+  './audio/win.wav',
+  './audio/lose.wav',
+  './audio/invalid.wav',
+  './audio/back.wav',
+  './audio/close.wav',
+  './audio/dice.wav',
+  './audio/dice2.wav',
+  './audio/dice3.wav'
 ];
 
 self.addEventListener('install', function(e){

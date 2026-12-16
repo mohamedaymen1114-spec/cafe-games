@@ -1826,17 +1826,57 @@ var CafeAudio = (function(){
     src.start();
   }
 
+  /* real recorded sounds: Kenney's CC0 interface pack, served from audio/ so
+     they work offline. The synth below is only a fallback until a file decodes. */
+  var FILES = {
+    tap:'audio/tap.wav', pick:'audio/pick.wav', place:'audio/place.wav', deal:'audio/deal.wav',
+    flip:'audio/flip.wav', coin:'audio/coin.wav', win:'audio/win.wav', lose:'audio/lose.wav',
+    invalid:'audio/invalid.wav', back:'audio/back.wav', close:'audio/close.wav'
+  };
+  var bufs = {}, loading = false;
+  function loadAll(){
+    var c = ensure(); if (!c || loading) return; loading = true;
+    Object.keys(FILES).forEach(function(k){
+      fetch(FILES[k]).then(function(r){ return r.arrayBuffer(); })
+        .then(function(b){ return c.decodeAudioData(b); })
+        .then(function(buf){ bufs[k] = buf; })
+        .catch(function(){});
+    });
+  }
+  function playFile(k, gain, rate){
+    var c = ensure(); if (!c || !bufs[k]) return false;
+    try {
+      var src = c.createBufferSource(); src.buffer = bufs[k];
+      if (rate) src.playbackRate.value = rate;
+      var g = c.createGain(); g.gain.value = (gain == null ? 1 : gain);
+      src.connect(g); g.connect(sfxGain); src.start();
+      return true;
+    } catch (e) { return false; }
+  }
+  function seq(list, gap){ list.forEach(function(n, i){ setTimeout(function(){ playFile(n); }, i * (gap || 60)); }); }
+
   var SFX = {
-    tap:    function(){ tone(520, 0.06, 0.06, 'sine', 380); },
-    pick:   function(){ noise(0.05, 2600, 0.16, 1.4); tone(660, 0.05, 0.05, 'triangle', 520); },
-    place:  function(){ noise(0.08, 1500, 0.3, 1.2); tone(180, 0.1, 0.1, 'sine', 110); },
-    dice:   function(){ for (var i=0;i<4;i++) setTimeout(function(){ noise(0.045, 2200 + Math.random()*900, 0.14, 1.6); }, i*55); },
-    win:    function(){ [523,659,784,1047].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.18, 0.1, 'triangle'); }, k*100); }); },
-    lose:   function(){ [392,330,262].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.2, 0.09, 'triangle'); }, k*130); }); },
-    deal:   function(){ noise(0.05, 1500, 0.22, 1.0); tone(700, 0.05, 0.04, 'triangle', 620); },
-    shuffle:function(){ for (var i=0;i<3;i++) setTimeout(function(){ noise(0.05, 1900 + Math.random()*700, 0.13, 1.5); }, i*70); },
-    invalid:function(){ tone(140, 0.14, 0.1, 'square', 110); },
-    coin:   function(){ tone(988, 0.07, 0.08, 'triangle'); setTimeout(function(){ tone(1319, 0.12, 0.07, 'triangle'); }, 70); }
+    tap:    function(){ if (!playFile('tap', 0.9)) tone(520, 0.06, 0.06, 'sine', 380); },
+    pick:   function(){ if (!playFile('pick', 0.85)) { noise(0.05, 2600, 0.16, 1.4); tone(660, 0.05, 0.05, 'triangle', 520); } },
+    place:  function(){ if (!playFile('place', 1)) { noise(0.08, 1500, 0.3, 1.2); tone(180, 0.1, 0.1, 'sine', 110); } },
+    deal:   function(){ if (!playFile('deal', 0.9)) noise(0.05, 1500, 0.22, 1.0); },
+    flip:   function(){ if (!playFile('flip', 0.9)) tone(660, 0.06, 0.07, 'sine', 880); },
+    dice:   function(){ seq(['place', 'flip', 'place'], 70); },
+    shuffle:function(){ seq(['deal', 'deal', 'flip'], 80); },
+    coin:   function(){ if (!playFile('coin', 0.85)) { tone(988, 0.07, 0.08, 'triangle'); setTimeout(function(){ tone(1319, 0.12, 0.07, 'triangle'); }, 70); } },
+    win:    function(){ if (!playFile('win', 1)) { [523,659,784,1047].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.18, 0.1, 'triangle'); }, k*100); }); } },
+    lose:   function(){ if (!playFile('lose', 1)) { [392,330,262].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.2, 0.09, 'triangle'); }, k*130); }); } },
+    invalid:function(){ if (!playFile('invalid', 0.9)) tone(140, 0.14, 0.1, 'square', 110); },
+    back:   function(){ if (!playFile('back', 0.8)) tone(300, 0.08, 0.08, 'sine', 220); },
+    close:  function(){ if (!playFile('close', 0.8)) tone(260, 0.08, 0.08, 'sine', 200); },
+    step:   function(){ if (!playFile('flip', 0.55)) tone(660, 0.04, 0.05, 'triangle'); },
+    hit:    function(){ if (!playFile('invalid', 0.7)) tone(150, 0.18, 0.16, 'sawtooth', 70); },
+    home:   function(){ if (!playFile('coin', 0.7)) { tone(660, 0.14, 0.12, 'triangle'); } },
+    match:  function(){ if (!playFile('coin', 0.8)) tone(784, 0.12, 0.1, 'triangle'); },
+    miss:   function(){ if (!playFile('invalid', 0.55)) tone(300, 0.12, 0.08, 'sine', 220); },
+    draw:   function(){ if (!playFile('deal', 0.8)) tone(440, 0.16, 0.1, 'sine'); },
+    error:  function(){ if (!playFile('invalid', 0.9)) tone(110, 0.16, 0.14, 'square'); },
+    pass:   function(){ if (!playFile('back', 0.7)) tone(210, 0.13, 0.1, 'triangle', 150); }
   };
 
   /* quiet café loop: soft chords, sparse notes */
@@ -1867,7 +1907,7 @@ var CafeAudio = (function(){
     setSfxOff: function(v){ st.sfxOff = !!v; save(); },
     running: function(){ return !!(ctx && ctx.state === 'running'); },
     lastAt: function(){ return last; },
-    unlock: function(){ var c = ensure(); if (c && c.state === 'suspended' && c.resume) { try { c.resume(); } catch(e){} } return c; }
+    unlock: function(){ var c = ensure(); if (c && c.state === 'suspended' && c.resume) { try { c.resume(); } catch(e){} } loadAll(); return c; }
   };
 })();
 
@@ -1916,7 +1956,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '166';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '167';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

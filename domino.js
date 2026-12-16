@@ -820,6 +820,15 @@ var Sound = (function(){
   };
 })();
 
+/* the recorded sounds, through the one audio engine (respects the mute switch) */
+if (window.CafeAudio){
+  Sound.place = function(){ window.CafeAudio.sfx('place'); };
+  Sound.draw = function(){ window.CafeAudio.sfx('draw'); };
+  Sound.deal = function(){ window.CafeAudio.sfx('deal'); };
+  Sound.pass = function(){ window.CafeAudio.sfx('pass'); };
+  Sound.error = function(){ window.CafeAudio.sfx('error'); };
+}
+
 /* ------------------------------------------------------------
    UI
    ------------------------------------------------------------ */

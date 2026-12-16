@@ -167,6 +167,15 @@ var Sound = (function(){
   };
 })();
 
+/* the recorded sounds, through the one audio engine (respects the mute switch) */
+if (window.CafeAudio){
+  Sound.flip = function(){ window.CafeAudio.sfx('flip'); };
+  Sound.match = function(){ window.CafeAudio.sfx('match'); };
+  Sound.miss = function(){ window.CafeAudio.sfx('miss'); };
+  Sound.win = function(){ window.CafeAudio.sfx('win'); };
+  Sound.lose = function(){ window.CafeAudio.sfx('lose'); };
+}
+
 function coins(){ return (S.ctx && S.ctx.coins) ? S.ctx.coins : { balance:function(){return 999;}, add:function(){}, can:function(){return true;}, topupUrl:function(){return 'https://wa.me/201112494998';} }; }
 function openOverlay(card){
   closeOverlay();
