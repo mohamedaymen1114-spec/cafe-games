@@ -1706,9 +1706,10 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '93';
+var APP_VERSION = '94';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'94', date:'16 ديسمبر', items:['خلفية جديدة زاهية ورا كل الألعاب الأربعة، والألواح لسه واضحة فوقها.'], },
   { v:'93', date:'16 ديسمبر', items:['كأس حقيقي في البطولات، وصورة الكافيه في أول المتجر.'], },
   { v:'92', date:'16 ديسمبر', items:['إصلاح: زر بدء لودو كان بيفشل بعد اختيار كوينز الدخول.'], },
   { v:'91', date:'16 ديسمبر', items:['هدية اليوم بقت تتحسب على السيرفر تاني (كانت واقفة).','صورتك ظاهرة جنب اسمك جوه إكس أو والذاكرة ولودو.'], },
@@ -2266,8 +2267,28 @@ function setGopts(game, patch){
   if (cur.table) applyTable(cur.table);
   return cur;
 }
+/* the vivid backdrop behind every game surface. Injected as its own stylesheet
+   after the game modules so it wins over each game's built-in texture, with a
+   scrim that keeps the boards readable. */
+var VIVID_MAP = { green:'bg-a.jpg', blue:'bg-b.jpg', red:'bg-c.jpg', night:'bg-a.jpg' };
+function applyVividBackdrop(tableId){
+  var id = 'cafe-vivid-bg';
+  var file = VIVID_MAP[tableId || 'green'] || 'bg-a.jpg';
+  var scrim = tableId === 'night'
+    ? 'linear-gradient(180deg, rgba(2,4,8,.62) 0%, rgba(2,4,8,.80) 100%)'
+    : 'linear-gradient(180deg, rgba(4,8,10,.30) 0%, rgba(4,8,10,.58) 100%)';
+  var st = document.getElementById(id);
+  if (!st){ st = document.createElement('style'); st.id = id; document.head.appendChild(st); }
+  st.textContent = '.dm-root,.ld-root,.xo-root,.mm-root{'
+    + 'background-color:#0A0E12 !important;'
+    + 'background-image:' + scrim + ', url(assets/' + file + ') !important;'
+    + 'background-size:cover !important;background-position:center 42% !important;'
+    + 'background-repeat:no-repeat !important;background-blend-mode:normal !important;}';
+}
+
 function applyTable(id){
   try { document.body.setAttribute('data-table', id || 'green'); } catch(e){}
+  try { applyVividBackdrop(id); } catch(e){}
 }
 
 function showGameOptions(cfg){
@@ -3193,6 +3214,7 @@ function openGame(def){
 
 function mount(root){
   injectStyles();
+  try { applyVividBackdrop(gopts('domino').table); } catch(e){}
   S.root = root;
   root.classList.add('cafe-root');
   var bgArt = artUrl('bg_cafe');
