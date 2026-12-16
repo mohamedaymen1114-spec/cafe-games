@@ -59,17 +59,17 @@ var CSS = `
 .sl-foot{position:absolute;z-index:4;left:0;right:0;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
   background:linear-gradient(180deg,rgba(10,7,4,.42),rgba(6,4,2,.90));border-top:1px solid rgba(243,197,106,.22);
   box-shadow:0 -10px 24px rgba(0,0,0,.55);}
-.sl-col{position:absolute;left:0;top:0;width:206px;z-index:4;display:flex;flex-direction:column;gap:8px;
+.sl-side{position:absolute;left:0;top:0;width:206px;z-index:4;display:flex;flex-direction:column;gap:8px;
   padding:10px 12px;box-sizing:border-box;color:#F3E7CE;background:linear-gradient(90deg,rgba(8,5,3,.92),rgba(8,5,3,.55));
   border-right:1px solid rgba(243,197,106,.20);overflow:hidden;}
-.sl-col h3{margin:0;font-size:12.5px;font-weight:900;color:#F3C56A;}
-.sl-col .sl-pt{width:100%;border-collapse:collapse;font-size:11px;}
-.sl-col .sl-pt td{padding:2px 0;border-bottom:1px solid rgba(243,197,106,.10);}
-.sl-col .sl-pt td:last-child{text-align:left;color:#F3C56A;font-weight:900;}
-.sl-col .sl-pt th{font-size:10px;font-weight:800;color:rgba(243,231,206,.62);text-align:right;padding-bottom:3px;}
-.sl-col .sl-wild{font-size:10.5px;color:rgba(243,231,206,.75);line-height:1.5;}
-.sl-col .sl-last{margin-top:auto;font-size:10.5px;color:rgba(243,231,206,.8);line-height:1.6;}
-.sl-col .sl-last b{color:#F3C56A;}
+.sl-side h3{margin:0;font-size:12.5px;font-weight:900;color:#F3C56A;}
+.sl-side .sl-pt{width:100%;border-collapse:collapse;font-size:11px;}
+.sl-side .sl-pt td{padding:2px 0;border-bottom:1px solid rgba(243,197,106,.10);}
+.sl-side .sl-pt td:last-child{text-align:left;color:#F3C56A;font-weight:900;}
+.sl-side .sl-pt th{font-size:10px;font-weight:800;color:rgba(243,231,206,.62);text-align:right;padding-bottom:3px;}
+.sl-side .sl-wild{font-size:10.5px;color:rgba(243,231,206,.75);line-height:1.5;}
+.sl-side .sl-last{margin-top:auto;font-size:10.5px;color:rgba(243,231,206,.8);line-height:1.6;}
+.sl-side .sl-last b{color:#F3C56A;}
 .sl-msg:empty{display:none;}
 .sl-msg{position:absolute;z-index:5;left:50%;bottom:5px;transform:translateX(-50%);text-align:center;white-space:nowrap;
   background:rgba(10,7,4,.78);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;
@@ -186,7 +186,7 @@ function showMachine(key){
   var cols = [];
   for (var i=0;i<m.reels;i++){
     var r = document.createElement('div'); r.className = 'sl-reel';
-    var col = document.createElement('div'); col.className = 'sl-col';
+    var col = document.createElement('div'); col.className = 'sl-side';
     r.appendChild(col); winEl.appendChild(r); cols.push(col);
   }
   var line = document.createElement('div'); line.className = 'sl-line';
