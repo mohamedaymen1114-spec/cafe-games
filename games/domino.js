@@ -121,14 +121,11 @@ var CSS = `
 .dm-seat.dm-active .dm-count{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-backstack{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;}
 .dm-seat-side .dm-backstack{flex-direction:column;max-height:100%;}
-.dm-back{width:17px;height:29px;border-radius:5px;border:1px solid #C9BFA6;
-  background:
-    radial-gradient(120% 90% at 30% 16%,rgba(255,255,255,.9),rgba(255,255,255,0) 58%),
-    linear-gradient(160deg,#FBF7EC 0%,#EFE6D2 55%,#DED2B6 100%);
-  box-shadow:0 2px 0 #C6B896,0 4px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(160,140,100,.35);
+.dm-back{width:17px;height:29px;border-radius:5px;border:0;
+  background:url("assets/art/dm-back.webp") center/100% 100% no-repeat;
+  box-shadow:0 3px 6px rgba(0,0,0,.4);
   position:relative;}
-.dm-back::after{content:"";position:absolute;inset:5px 4px;border-radius:3px;border:1px solid rgba(170,148,108,.5);
-  background:repeating-linear-gradient(45deg,rgba(170,148,108,.16) 0 3px,rgba(170,148,108,0) 3px 6px);}
+.dm-back::after{content:none;}
 .dm-seat-top .dm-back{width:19px;height:27px;}
 
 .dm-board{flex:1 1 auto;width:100%;min-height:180px;max-height:48vh;margin:auto 0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;
@@ -136,37 +133,28 @@ var CSS = `
   /* the same lit café table as the lobby: felt with a real grain, a warm lamp
      from above, a soft vignette and a wooden rail around the edge */
   background:
-    url("assets/art/table-felt.jpg") center/cover no-repeat,
+    url("assets/art/dm-table.jpg") center/cover no-repeat,
     linear-gradient(160deg,var(--felt1),var(--felt2));
-  box-shadow:
-    inset 0 0 80px rgba(0,0,0,.55),
-    inset 0 3px 30px rgba(0,0,0,.45),
-    inset 0 0 0 7px #5E3A1E,
-    inset 0 0 0 8px rgba(255,214,150,.30),
-    inset 0 0 0 9px rgba(0,0,0,.45),
-    0 26px 44px -12px rgba(0,0,0,.75),
-    0 10px 18px rgba(0,0,0,.5),
-    0 4px 0 #1A1007;}
+  box-shadow:0 22px 38px -14px rgba(0,0,0,.8), 0 8px 16px rgba(0,0,0,.45);}
 .dm-chain{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;align-content:center;max-height:100%;overflow:hidden;}
 .dm-empty{font-size:12.5px;color:#9FB3A9;text-align:center;line-height:1.8;padding:0 14px;font-weight:600;}
 
 /* ---------- tiles ---------- */
-.dm-tile{position:relative;display:flex;border-radius:9px;flex:0 0 auto;
-  background:linear-gradient(168deg,#FFFFFF 0%,#FFFDF6 34%,var(--ivory) 62%,#EDE5D2 100%);
-  border:1px solid var(--edge);
-  box-shadow:0 3px 0 #D8CFB8, 0 9px 18px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.98), inset 0 -2px 3px rgba(150,130,95,.26), inset 1px 0 0 rgba(255,255,255,.55);
+.dm-tile{position:relative;display:flex;border-radius:10px;flex:0 0 auto;
+  background:url("assets/art/dm-face.webp") center/100% 100% no-repeat;
+  border:0;
+  box-shadow:0 6px 12px rgba(0,0,0,.38), 0 2px 4px rgba(0,0,0,.28);
   transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s ease, opacity .18s ease;}
 .dm-tile.dm-v{flex-direction:column;}
 .dm-tile.dm-h{flex-direction:row;}
 .dm-tile.dm-v > .dm-half{width:100%;}
 .dm-tile.dm-h > .dm-half{height:100%;}
 .dm-half{position:relative;flex:1;min-width:0;min-height:0;}
-.dm-div{position:absolute;background:linear-gradient(90deg,rgba(0,0,0,.02),#D9D1BD,rgba(0,0,0,.02));}
+.dm-div{display:none;}
 .dm-tile.dm-v .dm-div{left:14%;right:14%;height:1.5px;top:calc(50% - .75px);}
 .dm-tile.dm-h .dm-div{top:14%;bottom:14%;width:1.5px;left:calc(50% - .75px);background:linear-gradient(180deg,rgba(0,0,0,.02),#D9D1BD,rgba(0,0,0,.02));}
-.dm-pip{position:absolute;width:20%;height:20%;border-radius:50%;transform:translate(-50%,-50%);
-  background:radial-gradient(circle at 34% 28%,#3B4557,#141B27 70%);
-  box-shadow:inset 0 -1px 1px rgba(255,255,255,.28), 0 1px 1px rgba(0,0,0,.12);}
+.dm-pip{position:absolute;width:20.5%;height:20.5%;transform:translate(-50%,-50%);
+  background:url("assets/art/dm-pip.webp") center/contain no-repeat;}
 
 .dm-tile.dm-b{--w:60px;--h:30px;border-radius:8px;}
 .dm-tile.dm-b.dm-h{width:var(--w);height:var(--h);}
@@ -275,7 +263,7 @@ var CSS = `
 @media (orientation:landscape) and (max-height:560px){
   /* 844x390 and similar: the board owns the top 60%, the hand lies on the
      bottom band, the buttons sit at the bottom right, and nothing is clipped */
-  .dm-game{display:flex;flex-direction:column;height:100%;}
+  .dm-game{display:flex;flex-direction:column;height:100vh;height:100dvh;}
   .dm-top{flex:0 0 auto;padding:4px 10px 2px;}
   .dm-table{flex:1 1 auto;min-height:0;position:relative;padding:0 8px;}
   .dm-mid{position:absolute;inset:0;display:block;padding:0;}
@@ -294,7 +282,7 @@ var CSS = `
   .dm-tile.dm-b{--w:56px;--h:28px;}
   /* the hand strip is exactly one tile tall plus a little padding: no dead band */
   .dm-handwrap{flex:0 0 auto;height:108px;min-height:0;margin:0;padding:4px 10px 4px;
-               display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"status status" "hand actions";
+               display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"status status" "actions hand";
                align-items:end;gap:2px 10px;
                border-top:1px solid rgba(255,255,255,.10);
                background:linear-gradient(180deg,rgba(0,0,0,.14),rgba(0,0,0,.52));}
@@ -854,14 +842,16 @@ if (window.CafeAudio){
 /* ------------------------------------------------------------
    UI
    ------------------------------------------------------------ */
+/* pip anchors measured off the rendered tile art: 0.25/0.5/0.75 across,
+   0.23/0.5/0.77 down each half, pip drawn at 0.205 of the half width */
 var PIP_POS = {
   0: [],
   1: [[50,50]],
-  2: [[29,29],[71,71]],
-  3: [[29,29],[50,50],[71,71]],
-  4: [[29,29],[71,29],[29,71],[71,71]],
-  5: [[29,29],[71,29],[50,50],[29,71],[71,71]],
-  6: [[29,26],[71,26],[29,50],[71,50],[29,74],[71,74]],
+  2: [[25,23],[75,77]],
+  3: [[25,23],[50,50],[75,77]],
+  4: [[25,23],[75,23],[25,77],[75,77]],
+  5: [[25,23],[75,23],[50,50],[25,77],[75,77]],
+  6: [[25,23],[75,23],[25,50],[75,50],[25,77],[75,77]],
   7: [[25,22],[50,22],[75,22],[25,50],[75,50],[50,50],[50,78]],
   8: [[25,22],[50,22],[75,22],[25,50],[75,50],[25,78],[50,78],[75,78]],
   9: [[25,22],[50,22],[75,22],[25,50],[50,50],[75,50],[25,78],[50,78],[75,78]]
