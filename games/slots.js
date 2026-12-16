@@ -440,7 +440,7 @@ function doSpin(){
   var m = S.m;
   S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = '...';
   var finals = [], i;
-  for (i=0;i<m.reels;i++) finals.push(rand3(m));
+  for (i=0;i<m.reels;i++) finals.push(strip3(m, randSym(m), i));
   /* a signed-in player on a live connection spins on the server: the reels come back
      decided and the spin id makes a retry the same spin rather than a second one.
      a guest, an offline phone or a failed call stays in training and pays nothing. */
@@ -509,7 +509,13 @@ function animate(finals, server){
       n = server.n;
       name = server.symbol || hits.name;
       if (S.last){
-        S.last.unshift(server.payout > 0 ? (arName(name) + ' × ' + n + ' · ' + server.payout) : 'مفيش');
+        var usedWild = false;
+        if (server.payout > 0){
+          for (var w=0;w<m.reels;w++){ if (finals[w][1] === m.wild && finals[w][1] !== name) { usedWild = true; break; } }
+        }
+        S.last.unshift(server.payout > 0
+          ? ((usedWild ? arName(name) + ' + جامع' : arName(name)) + ' × ' + n + ' · ' + server.payout)
+          : 'مفيش');
         S.last = S.last.slice(0, 4);
       }
       if (server.balance != null){ S.balance = server.balance; if (S.balEl) S.balEl.textContent = String(server.balance); }
