@@ -1,0 +1,554 @@
+/* ============================================================
+   إكس أو — XO (three in a row) UI module
+   Same shell contract as the other games: cover, options row,
+   50-coin entry, fixed win bonus through the server.
+   ============================================================ */
+(function (global) {
+'use strict';
+
+function store(key, val){
+  try{
+    if (val === undefined){ var v = window.localStorage.getItem(key); return v === null ? null : JSON.parse(v); }
+    if (val === null){ window.localStorage.removeItem(key); return null; }
+    window.localStorage.setItem(key, JSON.stringify(val));
+  }catch(e){ return null; }
+  return null;
+}
+
+var CSS = `
+.xo-root{position:relative;box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
+  font-family:'Cairo',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#EEF3F7;font-size:15px;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;direction:rtl;
+  background-color:#3A2415;
+  background-image:
+    radial-gradient(120% 62% at 50% -18%, rgba(255,214,150,.30) 0%, rgba(255,205,140,.10) 38%, rgba(255,200,130,0) 66%),
+    radial-gradient(80% 50% at 50% 118%, rgba(0,0,0,.62) 0%, rgba(0,0,0,0) 62%),
+    repeating-linear-gradient(91deg, rgba(0,0,0,.13) 0px, rgba(0,0,0,.13) 2px, rgba(255,255,255,.045) 2px, rgba(255,255,255,.045) 4px, rgba(0,0,0,.06) 4px, rgba(0,0,0,.06) 9px, rgba(255,255,255,.02) 9px, rgba(255,255,255,.02) 13px),
+    repeating-linear-gradient(89deg, rgba(0,0,0,.16) 0px, rgba(0,0,0,0) 26px, rgba(0,0,0,.16) 54px),
+    linear-gradient(168deg,#6B4526 0%,#4A2E19 38%,#33200F 72%,#22150A 100%);
+  background-blend-mode:normal,normal,overlay,multiply,normal;}
+.xo-root *{box-sizing:border-box;}
+.xo-root::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%);}
+.xo-root>*{position:relative;z-index:1;}
+/* ---- lobby ---- */
+.xo-home{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;}
+/* ---- game ---- */
+.xo-game{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));}
+.xo-hud{display:flex;align-items:center;gap:8px;}
+.xo-icon-btn{width:40px;height:40px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(18,25,34,.85);
+  color:#EEF3F7;font-size:19px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto;}
+.xo-icon-btn:active{transform:scale(.94);}
+.xo-score{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;}
+.xo-pill{display:flex;align-items:center;gap:6px;background:rgba(10,15,21,.72);border:1px solid rgba(255,255,255,.1);
+  border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;}
+.xo-pill b{font-family:'Tajawal','Cairo',sans-serif;font-size:16px;}
+.xo-pill.xo-turn{border-color:rgba(243,197,106,.75);background:linear-gradient(180deg,rgba(243,197,106,.22),rgba(243,197,106,.06));}
+.xo-mark{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1;}
+.xo-mark.x{color:#F0715E;} .xo-mark.o{color:#F6E7C8;}
+.xo-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;}
+.xo-board{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  width:min(92vw,56vh,392px);aspect-ratio:1;padding:11px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(20,27,36,.9),rgba(12,17,24,.92));
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);}
+.xo-cell{position:relative;border-radius:15px;border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  display:grid;place-items:center;cursor:pointer;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
+.xo-cell:active{transform:scale(.98);}
+.xo-cell.xo-win{border-color:rgba(143,231,176,.7);background:linear-gradient(160deg,rgba(143,231,176,.2),rgba(143,231,176,.05));}
+.xo-cell.xo-dead{cursor:default;}
+.xo-cell svg{width:64%;height:64%;}
+.xo-cell.xo-pop svg{animation:xo-pop .22s cubic-bezier(.2,1.5,.4,1);}
+@keyframes xo-pop{from{transform:scale(.55);opacity:0;}to{transform:scale(1);opacity:1;}}
+.xo-line{position:absolute;inset:0;pointer-events:none;}
+.xo-status{font-size:13px;font-weight:800;color:#D6E2EC;text-align:center;min-height:20px;}
+.xo-foot{display:flex;gap:8px;margin-top:6px;}
+.xo-btn{flex:1;border:0;border-radius:14px;padding:13px;font-family:'Tajawal','Cairo',sans-serif;font-size:15.5px;font-weight:800;
+  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;cursor:pointer;}
+.xo-btn.xo-ghost{background:rgba(255,255,255,.07);color:#DCE7F0;border:1px solid rgba(255,255,255,.12);}
+.xo-ov{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(4,7,10,.72);}
+.xo-card{width:100%;max-width:400px;border-radius:22px;padding:20px;background:linear-gradient(160deg,#1A2430,#121A24);
+  border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;text-align:center;}
+.xo-card h2{margin:0;font-family:'Tajawal','Cairo',sans-serif;font-size:22px;}
+.xo-card p{margin:0;font-size:13.5px;line-height:1.9;color:#B9C8D4;}
+.xo-card .xo-pts{font-size:13px;font-weight:800;color:#FFE2A8;}
+.xo-card .xo-list{text-align:right;margin:0;padding:0 18px 0 0;font-size:13px;line-height:2;color:#C7D4DF;}
+.xo-card .xo-list li{margin-bottom:2px;}
+@media (orientation:landscape) and (max-height:560px){
+  .xo-game{padding:6px 10px;position:relative;}
+  .xo-foot{position:absolute;inset-inline-start:12px;bottom:10px;width:160px;margin:0;}
+  .xo-mid{flex-direction:row;gap:16px;}
+  .xo-board{width:min(46vh,52vw);padding:7px;gap:6px;border-radius:18px;}
+  .xo-cell{border-radius:11px;}
+  .xo-status{font-size:12px;}
+  .xo-foot{margin-top:0;align-self:center;min-width:170px;}
+}
+`;
+
+function injectStyles(){
+  if (document.getElementById('xo-styles')) return;
+  var s = document.createElement('style');
+  s.id = 'xo-styles';
+  s.textContent = CSS;
+  document.head.appendChild(s);
+}
+function el(tag, cls, text){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+var ENTRY = 50, ENTRY_FEE = 50;
+var BONUS = { medium: 25, hard: 50 };
+var WIN_BONUS = 75;
+
+var S = {
+  root:null, ctx:null, homeEl:null, gameEl:null, els:{}, overlay:null,
+  board:null, turn:0, over:false, busy:false, winLine:null,
+  difficulty:'medium', rounds:3, series:[0,0], mode:'ai', awarded:false, moves:0
+};
+
+/* ---------------- sound (its own palette) ---------------- */
+var Sound = (function(){
+  var ctx = null, on = true;
+  function ensure(){
+    if (!on) return null;
+    try{
+      if (!ctx){ var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); }
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      return ctx;
+    }catch(e){ return null; }
+  }
+  function tone(f, dur, gain, type, to){
+    var c = ensure(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, c.currentTime);
+    if (to) o.frequency.exponentialRampToValueAtTime(Math.max(40, to), c.currentTime + dur);
+    g.gain.setValueAtTime(gain, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + dur);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur + .02);
+  }
+  return {
+    setOn: function(v){ on = !!v; },
+    unlock: function(){ ensure(); },
+    place: function(){ tone(520, .07, .09, 'triangle', 660); },
+    ai:    function(){ tone(400, .07, .07, 'sine', 330); },
+    win:   function(){ [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ tone(f,.18,.13,'triangle'); }, i*105); }); },
+    lose:  function(){ [392,330,262].forEach(function(f,i){ setTimeout(function(){ tone(f,.2,.12,'sine'); }, i*130); }); },
+    draw:  function(){ [440,440].forEach(function(f,i){ setTimeout(function(){ tone(f,.16,.1,'sine'); }, i*150); }); }
+  };
+})();
+
+function coins(){ return (S.ctx && S.ctx.coins) ? S.ctx.coins : { balance:function(){return 999;}, add:function(){}, can:function(){return true;}, topupUrl:function(){return 'https://wa.me/201112494998';} }; }
+function openOverlay(card){
+  closeOverlay();
+  var ov = el('div','xo-ov');
+  ov.appendChild(card);
+  S.root.appendChild(ov);
+  S.overlay = ov;
+}
+function closeOverlay(){
+  if (S.overlay && S.overlay.parentNode) S.overlay.parentNode.removeChild(S.overlay);
+  S.overlay = null;
+}
+
+/* ---------------- marks + rules ---------------- */
+var X_SVG = '<svg viewBox="0 0 100 100" fill="none" stroke="#F0715E" stroke-width="13" stroke-linecap="round"><path d="M25 25 L75 75"/><path d="M75 25 L25 75"/></svg>';
+var O_SVG = '<svg viewBox="0 0 100 100" fill="none" stroke="#F6E7C8" stroke-width="12"><circle cx="50" cy="50" r="26"/></svg>';
+var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function winnerOf(b){
+  for (var i=0;i<LINES.length;i++){
+    var L = LINES[i];
+    if (b[L[0]] && b[L[0]] === b[L[1]] && b[L[1]] === b[L[2]]) return { who:b[L[0]], line:L };
+  }
+  return null;
+}
+function emptyCells(b){ var a=[]; for (var i=0;i<9;i++) if (!b[i]) a.push(i); return a; }
+
+/* ---------------- computer ---------------- */
+function pickWin(b, me){
+  var e = emptyCells(b);
+  for (var i=0;i<e.length;i++){ b[e[i]] = me; var w = winnerOf(b); b[e[i]] = ''; if (w) return e[i]; }
+  return -1;
+}
+function minimax(b, me, turn){
+  var w = winnerOf(b);
+  if (w) return (w.who === me) ? 10 : -10;
+  var e = emptyCells(b);
+  if (!e.length) return 0;
+  var best = (turn === me) ? -99 : 99;
+  for (var i=0;i<e.length;i++){
+    b[e[i]] = turn;
+    var v = minimax(b, me, turn === 'X' ? 'O' : 'X');
+    b[e[i]] = '';
+    if (turn === me) { if (v > best) best = v; } else { if (v < best) best = v; }
+  }
+  return best;
+}
+function bestMove(b, me){
+  var e = emptyCells(b), bestV = -99, moves = [];
+  for (var i=0;i<e.length;i++){
+    b[e[i]] = me;
+    var v = minimax(b, me, me === 'X' ? 'O' : 'X');
+    b[e[i]] = '';
+    if (v > bestV){ bestV = v; moves = [e[i]]; } else if (v === bestV) moves.push(e[i]);
+  }
+  return moves[Math.floor(Math.random() * moves.length)];
+}
+function aiMove(b, level){
+  var e = emptyCells(b);
+  if (!e.length) return -1;
+  if (level === 'easy'){
+    if (Math.random() < 0.65){ var w = pickWin(b,'O'); if (w >= 0) return w; }
+    return e[Math.floor(Math.random() * e.length)];
+  }
+  if (level === 'medium'){
+    var win = pickWin(b,'O'); if (win >= 0) return win;
+    var block = pickWin(b,'X'); if (block >= 0) return block;
+    if (!b[4]) return 4;
+    var corners = [0,2,6,8].filter(function(i){ return !b[i]; });
+    if (corners.length) return corners[Math.floor(Math.random()*corners.length)];
+    return e[Math.floor(Math.random() * e.length)];
+  }
+  if (Math.random() < 0.12) return e[Math.floor(Math.random() * e.length)];
+  return bestMove(b, 'O');
+}
+
+/* ---------------- lobby ---------------- */
+function renderLobby(){
+  var h = S.homeEl;
+  h.innerHTML = '';
+  var bonus = BONUS[S.difficulty] || 25;
+  var cv = window.CafeGames.cover({
+    photo: 'xo',
+    title: 'إكس أو',
+    tagline: 'ثلاثة على التوالي · X و O · أول واحد يكمّل صف',
+    modes: [
+      { label:'العب مع الكمبيوتر', primary:true, icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l6 6M11 5l-6 6"/><circle cx="17" cy="17" r="3.4"/><path d="M4.5 19.5h6"/></svg>',
+        sub:'دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + (ENTRY_FEE + bonus) + ' · أحسن من ' + S.rounds,
+        onClick:function(){ S.mode = 'ai'; startGame(); } },
+      { label:'اتنين على نفس الموبايل', icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3.5 19c0-2.8 2-4.6 4.5-4.6S12.5 16.2 12.5 19M11.5 19c0-2.8 2-4.6 4.5-4.6S20.5 16.2 20.5 19"/></svg>',
+        sub:'بدون كوينز · للتمرين مع صاحبك',
+        onClick:function(){ S.mode = 'local'; startGame(true); } }
+    ],
+    difficulty: {
+      value: S.difficulty,
+      options: [{value:'easy',label:'سهل'},{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
+      onChange: function(v){ S.difficulty = v; renderLobby(); }
+    },
+    optionsRow: {
+      label: window.CafeGames.t('opts.rowLabel'),
+      summary: function(){
+        var o = window.CafeGames.gopts('xo');
+        var tb = {green:'أخضر',blue:'أزرق',red:'أحمر',night:'ليلي'}[o.table] || 'أخضر';
+        var lv = {easy:'سهل',medium:'متوسط',hard:'صعب'}[o.difficulty || S.difficulty] || 'متوسط';
+        return lv + ' · أحسن من ' + (Number(o.rounds) || 3) + ' · طاولة ' + tb;
+      },
+      onClick: function(){
+        window.CafeGames.showGameOptions({
+          game:'xo', title:'إعدادات إكس أو',
+          difficulties: [{value:'easy',label:'سهل'},{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
+          onDifficulty: function(v){ S.difficulty = v; },
+          choices: { field:'rounds', label:'عدد الجولات',
+            options:[{value:1,label:window.CafeGames.fmtNum(1)},{value:3,label:window.CafeGames.fmtNum(3)},{value:5,label:window.CafeGames.fmtNum(5)}],
+            onChange: function(v){ S.rounds = Number(v) || 3; } },
+          canResume: canResume, onResume: resumeMatch,
+          onClose: renderLobby
+        });
+      }
+    },
+    foot: '٣ في صف واحد أفقي أو رأسي أو مايل · لو اللوحة اتملت تعادل',
+    onRules: showRules
+  });
+  h.appendChild(cv);
+}
+
+function showRules(){
+  var card = el('div','xo-card'), ul = el('ul','xo-list');
+  card.appendChild(el('h2', null, 'قواعد إكس أو'));
+  [
+    'اللوحة ٣×٣، انت X والكمبيوتر O.',
+    'اللي يكمّل ٣ في صف أفقي أو رأسي أو مايل يكسب الجولة.',
+    'لو اللوحة اتملت ومحدش كمّل صف، الجولة تعادل.',
+    'الماتش أحسن من ٣ جولات، واللي يكسب جولتين ياخد الماتش.',
+    'دخول الماتش ٥٠ كوينز، والفوز بيرجّعهم ويزود مكافأة.',
+    'وضع الاتنين على نفس الموبايل من غير كوينز، للتمرين.'
+  ].forEach(function(t){ ul.appendChild(el('li', null, t)); });
+  card.appendChild(ul);
+  var ok = el('button','xo-btn','تمام');
+  ok.addEventListener('click', closeOverlay);
+  card.appendChild(ok);
+  openOverlay(card);
+}
+
+function showNoCoins(fee){
+  var card = el('div','xo-card');
+  card.appendChild(el('h2', null, 'الكوينز خلصت'));
+  card.appendChild(el('p', null, 'محتاج ' + fee + ' كوينز تدخل بيها، ومعاك ' + coins().balance() + '. الكوينز مجانية — الهدية اليومية بترجع كل يوم.'));
+  var a = el('a','xo-btn','اطلب شحن كوينز');
+  a.setAttribute('href', coins().topupUrl());
+  a.setAttribute('target','_blank');
+  a.setAttribute('rel','noopener noreferrer');
+  card.appendChild(a);
+  var b = el('button','xo-btn xo-ghost','رجوع');
+  b.addEventListener('click', closeOverlay);
+  card.appendChild(b);
+  openOverlay(card);
+}
+
+/* ---------------- game ---------------- */
+function setStatus(t){ if (S.els.status) S.els.status.textContent = t; }
+
+function paint(){
+  var b = S.board || [];
+  for (var i=0;i<9;i++){
+    var c = S.els.cells[i]; if (!c) continue;
+    var v = b[i];
+    c.innerHTML = v === 'X' ? X_SVG : (v === 'O' ? O_SVG : '');
+    c.classList.toggle('xo-dead', !!v || S.over);
+  }
+  if (S.els.pillX) S.els.pillX.classList.toggle('xo-turn', !S.over && S.turn === 0);
+  if (S.els.pillO) S.els.pillO.classList.toggle('xo-turn', !S.over && S.turn === 1 && S.mode === 'ai');
+  if (S.els.scoreX) S.els.scoreX.textContent = String(S.series[0]);
+  if (S.els.scoreO) S.els.scoreO.textContent = String(S.series[1]);
+  if (S.els.line) S.els.line.innerHTML = S.winLine ? winLineSvg(S.winLine) : '';
+}
+
+function center(i){
+  var col = i % 3, row = Math.floor(i / 3);
+  return { x: 16.667 + col * 33.333, y: 16.667 + row * 33.333 };
+}
+function winLineSvg(line){
+  var a = center(line[0]), b = center(line[2]);
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%">'
+    + '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="rgba(143,231,176,.85)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+
+function markCells(line){
+  line.forEach(function(i){ if (S.els.cells[i]) S.els.cells[i].classList.add('xo-win'); });
+}
+
+function startGame(free){
+  closeOverlay();
+  if (!free && S.mode === 'ai'){
+    var c = coins();
+    if (!c.can(ENTRY)){ showNoCoins(ENTRY); return; }
+    c.add(-ENTRY);
+    S.series = [0,0];
+    clearSaved();
+  }
+  if (S.mode === 'local') S.series = [0,0];
+  S.awarded = false;
+  WIN_BONUS = ENTRY_FEE + (BONUS[S.difficulty] || 25);
+  S.board = ['','','','','','','','',''];
+  S.turn = 0; S.over = false; S.busy = false; S.winLine = null; S.moves = 0;
+  for (var i=0;i<9;i++){ S.els.cells[i].classList.remove('xo-win','xo-pop','xo-dead'); }
+  S.homeEl.style.display = 'none';
+  S.gameEl.style.display = '';
+  Sound.unlock();
+  paint();
+  setStatus(S.mode === 'local' ? 'X يبدأ' : 'دورك');
+}
+
+function onCell(i){
+  if (S.over || S.busy) return;
+  if (S.mode === 'ai' && S.turn !== 0) return;
+  if (S.board[i]) return;
+  place(i, S.turn === 0 ? 'X' : 'O');
+}
+
+function place(i, who){
+  if (S.over || S.board[i]) return;
+  S.board[i] = who; S.moves++;
+  paint();
+  S.els.cells[i].classList.add('xo-pop');
+  if (who === 'X') Sound.place(); else Sound.ai();
+  var w = winnerOf(S.board);
+  if (w){ S.winLine = w.line; markCells(w.line); paint(); return roundEnd(w.who, w.line); }
+  if (!emptyCells(S.board).length){ paint(); return roundEnd('', null); }
+  S.turn = who === 'X' ? 1 : 0;
+  paint();
+  if (S.mode === 'ai' && S.turn === 1) aiTurn();
+  else setStatus(S.mode === 'local' ? (S.turn === 0 ? 'دور X' : 'دور O') : 'دورك');
+}
+
+function aiTurn(){
+  S.busy = true;
+  setStatus('الكمبيوتر بيلعب...');
+  setTimeout(function(){
+    S.busy = false;
+    if (S.over || !S.board) return;
+    var i = aiMove(S.board.slice(), S.difficulty);
+    if (i >= 0) place(i, 'O'); else setStatus('دورك');
+  }, 340);
+}
+
+function roundEnd(who, line){
+  S.over = true;
+  var need = Math.ceil((S.rounds || 3) / 2);
+  if (who === 'X') S.series[0]++;
+  else if (who === 'O') S.series[1]++;
+  paint();
+  setStatus(who === 'X' ? 'كمّلت الصف! كسبت الجولة' : (who === 'O' ? 'الكمبيوتر كسب الجولة' : 'تعادل — اللوحة اتملت'));
+  if (who === 'X') Sound.win(); else if (who === 'O') Sound.lose(); else Sound.draw();
+
+  var played = S.series[0] + S.series[1];
+  var decided = S.series[0] >= need || S.series[1] >= need || played >= (S.rounds || 3);
+  if (!decided) saveSeries();
+  setTimeout(function(){ showRound(who, decided, need); }, 900);
+}
+
+function showRound(who, decided, need){
+  var card = el('div','xo-card');
+  var won = S.series[0] > S.series[1];
+  if (!decided){
+    card.appendChild(el('h2', null, who === 'X' ? 'كسبت الجولة' : (who === 'O' ? 'خسرت الجولة' : 'تعادل')));
+    card.appendChild(el('p', null, 'النتيجة ' + S.series[0] + ' — ' + S.series[1] + ' · الجولة ' + (S.series[0] + S.series[1] + 1) + ' من ' + S.rounds));
+    var next = el('button','xo-btn','الجولة الجاية');
+    next.addEventListener('click', function(){ nextRound(); });
+    card.appendChild(next);
+  } else {
+    if (S.mode === 'ai' && !S.awarded){
+      S.awarded = true;
+      clearSaved();
+      var outcome = S.series[0] > S.series[1] ? 'win' : (S.series[0] === S.series[1] ? 'draw' : 'loss');
+      if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('xo', S.difficulty, outcome);
+      else if (outcome === 'win') coins().add(WIN_BONUS);
+    }
+    card.appendChild(el('h2', null, S.mode === 'local' ? (won ? 'X كسب' : 'O كسب') : (won ? 'كسبت الماتش' : (S.series[0] === S.series[1] ? 'تعادل' : 'خسرت الماتش'))));
+    if (S.mode === 'ai'){
+      card.appendChild(el('div','xo-pts', (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : (S.series[0] === S.series[1] ? 'تعادل — الدخول بيرجع' : 'خسارة ' + ENTRY + ' كوينز دخول')) + ' · رصيدك ' + coins().balance()));
+    } else {
+      card.appendChild(el('div','xo-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1]));
+    }
+    var again = el('button','xo-btn','لعبة جديدة');
+    again.addEventListener('click', function(){ startGame(S.mode !== 'ai'); });
+    card.appendChild(again);
+    if (window.CafeGames && window.CafeGames.presenter){
+      try { window.CafeGames.presenter.say(won ? 'مبروك! كمّلت الصف' : 'قربت! جرب تاني', won ? 'win' : 'lose'); } catch(e){}
+    }
+  }
+  var home = el('button','xo-btn xo-ghost','الألعاب');
+  home.addEventListener('click', function(){ closeOverlay(); if (S.ctx && S.ctx.onExit) S.ctx.onExit(); });
+  card.appendChild(home);
+  openOverlay(card);
+}
+
+function nextRound(){
+  closeOverlay();
+  S.board = ['','','','','','','','',''];
+  S.turn = 0; S.over = false; S.busy = false; S.winLine = null;
+  for (var i=0;i<9;i++) S.els.cells[i].classList.remove('xo-win','xo-pop','xo-dead');
+  paint();
+  setStatus(S.mode === 'local' ? 'X يبدأ' : 'دورك');
+}
+
+var SAVE_KEY = 'xo-saved';
+function saveSeries(){ try { store(SAVE_KEY, { rounds:S.rounds, difficulty:S.difficulty, series:S.series.slice(), mode:S.mode }); } catch(e){} }
+function clearSaved(){ try { store(SAVE_KEY, null); } catch(e){} }
+function canResume(){
+  try { var d = store(SAVE_KEY); return !!(d && d.series && (d.series[0] + d.series[1]) > 0); } catch(e){ return false; }
+}
+function resumeMatch(){
+  var d = store(SAVE_KEY);
+  if (!d){ if (window.CafeGames) window.CafeGames.notice('مفيش ماتش محفوظ'); return; }
+  S.rounds = Number(d.rounds) || 3;
+  S.difficulty = d.difficulty || S.difficulty;
+  S.mode = d.mode === 'local' ? 'local' : 'ai';
+  S.series = [Number(d.series[0]) || 0, Number(d.series[1]) || 0];
+  startGame(true);
+  paint();
+}
+
+/* ---------------- mount ---------------- */
+function mountModule(host, ctx){
+  injectStyles();
+  S.root = host;
+  S.ctx = ctx || {};
+  Sound.setOn((ctx && ctx.settings && ctx.settings.sound) !== false);
+  if (window.CafeGames && window.CafeGames.gopts){
+    var go = window.CafeGames.gopts('xo');
+    if (go.difficulty) S.difficulty = go.difficulty;
+    S.rounds = Number(go.rounds) || 3;
+    window.CafeGames.applyTable(go.table);
+  }
+  host.classList.add('xo-root');
+  try {
+    var tex = window.CAFE_ART && window.CAFE_ART.tex_wood;
+    if (tex){
+      host.style.backgroundImage = 'linear-gradient(rgba(26,14,6,.28), rgba(10,5,2,.62)), url("' + tex + '")';
+      host.style.backgroundSize = 'cover';
+      host.style.backgroundPosition = 'center';
+    }
+  } catch(e){}
+  host.setAttribute('dir','rtl');
+  host.innerHTML = '';
+
+  S.homeEl = el('div','xo-home');
+  S.gameEl = el('div','xo-game');
+  S.gameEl.style.display = 'none';
+
+  var hud = el('div','xo-hud');
+  var back = el('button','xo-icon-btn','‹');
+  back.setAttribute('aria-label','رجوع');
+  back.addEventListener('click', function(){ if (S.ctx && S.ctx.onExit) S.ctx.onExit(); });
+  hud.appendChild(back);
+
+  var score = el('div','xo-score');
+  var px = el('div','xo-pill');
+  px.appendChild(el('span','xo-mark x','X'));
+  px.appendChild(el('b','xo-mark x','0'));
+  var py = el('div','xo-pill');
+  py.appendChild(el('span','xo-mark o','O'));
+  py.appendChild(el('b','xo-mark o','0'));
+  S.els.scoreX = px.querySelector('b');
+  S.els.scoreO = py.querySelector('b');
+  S.els.pillX = px; S.els.pillO = py;
+  score.appendChild(px); score.appendChild(py);
+  hud.appendChild(score);
+  S.gameEl.appendChild(hud);
+
+  var mid = el('div','xo-mid');
+  var board = el('div','xo-board');
+  S.els.cells = [];
+  for (var i=0;i<9;i++){
+    (function(idx){
+      var c = el('div','xo-cell');
+      c.addEventListener('click', function(){ onCell(idx); });
+      board.appendChild(c);
+      S.els.cells.push(c);
+    })(i);
+  }
+  S.els.line = el('div','xo-line');
+  board.appendChild(S.els.line);
+  mid.appendChild(board);
+  S.els.status = el('div','xo-status','');
+  mid.appendChild(S.els.status);
+  S.gameEl.appendChild(mid);
+
+  var foot = el('div','xo-foot');
+  var restart = el('button','xo-btn xo-ghost','جولة جديدة');
+  restart.addEventListener('click', function(){ startGame(true); });
+  foot.appendChild(restart);
+  S.gameEl.appendChild(foot);
+
+  host.appendChild(S.homeEl);
+  host.appendChild(S.gameEl);
+  renderLobby();
+  return { destroy: function(){ closeOverlay(); S.board = null; } };
+}
+
+if (typeof window !== 'undefined' && window.CafeGames){
+  window.CafeGames.register({
+    id: 'xo',
+    name: 'إكس أو',
+    art: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l6 6M10 4L4 10"/><circle cx="17" cy="16.5" r="4"/><path d="M4 19.5h6"/></svg>',
+    tagline: 'ثلاثة على التوالي · X و O',
+    mount: mountModule
+  });
+}
+if (typeof window !== 'undefined') window.XOGame = { state: S };
+})(typeof window !== 'undefined' ? window : this);

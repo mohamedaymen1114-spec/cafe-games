@@ -20,7 +20,7 @@ var CSS = `
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;direction:rtl;}
 .ld-root *{box-sizing:border-box;}
 /* ---- cafe table: wood surface, warm lamp, contact shadows ---- */
-.dm-root,.ld-root{
+.dm-root,.ld-root,.xo-root{
   background-color:#3A2415;
   background-image:
     radial-gradient(120% 62% at 50% -18%, rgba(255,214,150,.30) 0%, rgba(255,205,140,.10) 38%, rgba(255,200,130,0) 66%),
@@ -30,13 +30,13 @@ var CSS = `
     linear-gradient(168deg,#6B4526 0%,#4A2E19 38%,#33200F 72%,#22150A 100%);
   background-blend-mode:normal,normal,overlay,multiply,normal;
 }
-.dm-root::before,.ld-root::before{
+.dm-root::before,.ld-root::before,.xo-root::before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
   background:
     radial-gradient(38% 22% at 50% 0%, rgba(255,226,170,.20), rgba(255,226,170,0) 70%),
     radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%);
 }
-.dm-root>*,.ld-root>*{position:relative;z-index:1;}
+.dm-root>*,.ld-root>*,.xo-root>*{position:relative;z-index:1;}
 
 .ld-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;overflow-y:auto;
   animation:ld-in .3s cubic-bezier(.22,1,.36,1);}
