@@ -29,7 +29,7 @@ var CSS = `
   background-blend-mode:normal,normal,overlay,multiply,normal;}
 .xo-root *{box-sizing:border-box;}
 .xo-root::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
-  background:radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%);}
+  background:radial-gradient(125% 95% at 50% 50%, rgba(0,0,0,0) 60%, rgba(0,0,0,.32) 100%);}
 .xo-root>*{position:relative;z-index:1;}
 /* ---- lobby ---- */
 .xo-home{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;}
@@ -48,7 +48,7 @@ var CSS = `
 .xo-mark.x{color:#F0715E;} .xo-mark.o{color:#F6E7C8;}
 .xo-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;}
 .xo-board{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
-  width:min(92vw,56vh,392px);aspect-ratio:1;padding:11px;border-radius:22px;
+  width:min(96vw,58vh,404px);aspect-ratio:1;padding:9px;border-radius:22px;
   background:linear-gradient(160deg,rgba(20,27,36,.9),rgba(12,17,24,.92));
   border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);}
 .xo-cell{position:relative;border-radius:15px;border:1px solid rgba(255,255,255,.07);
@@ -79,7 +79,9 @@ var CSS = `
   .xo-game{padding:6px 10px;position:relative;}
   .xo-foot{position:absolute;inset-inline-start:12px;bottom:10px;width:160px;margin:0;}
   .xo-mid{flex-direction:row;gap:16px;}
-  .xo-board{width:min(46vh,52vw);padding:7px;gap:6px;border-radius:18px;}
+  .xo-board{width:min(74vh,46vw);padding:8px;gap:7px;border-radius:18px;}
+  .xo-mid{position:relative;justify-content:center;}
+  .xo-status{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);max-width:130px;min-height:0;}
   .xo-cell{border-radius:11px;}
   .xo-status{font-size:12px;}
   .xo-foot{margin-top:0;align-self:center;min-width:170px;}
@@ -479,9 +481,9 @@ function mountModule(host, ctx){
   try {
     var tex = window.CAFE_ART && window.CAFE_ART.tex_wood;
     if (tex){
-      host.style.backgroundImage = 'linear-gradient(rgba(26,14,6,.28), rgba(10,5,2,.62)), url("' + tex + '")';
+      host.style.backgroundImage = 'linear-gradient(rgba(26,13,5,.16), rgba(20,10,4,.16)), url("' + tex + '")';
       host.style.backgroundSize = 'cover';
-      host.style.backgroundPosition = 'center';
+      host.style.backgroundPosition = 'center 32%';
     }
   } catch(e){}
   host.setAttribute('dir','rtl');
@@ -524,9 +526,9 @@ function mountModule(host, ctx){
   }
   S.els.line = el('div','xo-line');
   board.appendChild(S.els.line);
-  mid.appendChild(board);
   S.els.status = el('div','xo-status','');
   mid.appendChild(S.els.status);
+  mid.appendChild(board);
   S.gameEl.appendChild(mid);
 
   var foot = el('div','xo-foot');
