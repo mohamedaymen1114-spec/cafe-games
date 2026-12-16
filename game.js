@@ -2034,7 +2034,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '246';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '247';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2808,7 +2808,7 @@ function renderAuthServer(){
   var wrap = el('div','au-wrap');
   wrap.appendChild(logoBadge());
   wrap.appendChild(el('h1','au-title', t('app.title')));
-  wrap.appendChild(el('p','au-sub','دومينو · لودو · قواعد القهوة'));
+  wrap.appendChild(el('p','au-sub','دومينو · لودو · إكس أو · الذاكرة'));
 
   if (!window.CafeBackend){
     wrap.appendChild(el('p','au-note','محتاج نت مرة واحدة عشان تعمل حساب. افتح التطبيق وانت متصل بالنت.'));
@@ -2919,7 +2919,7 @@ function renderAuthLocal(){
   var wrap = el('div','au-wrap');
   wrap.appendChild(logoBadge());
   wrap.appendChild(el('h1','au-title', t('app.title')));
-  wrap.appendChild(el('p','au-sub','دومينو · لودو · قواعد القهوة · بدون إنترنت'));
+  wrap.appendChild(el('p','au-sub','دومينو · لودو · إكس أو · الذاكرة · بدون إنترنت'));
 
   var list = profileList();
   if (list.length){

@@ -981,7 +981,7 @@ function renderLobby(){
   var cv = window.CafeGames.cover({
     photo: 'domino',
     title: 'دومينو',
-    tagline: 'دبل ستة · قواعد القهوة · من اتنين لأربعة',
+    tagline: 'دبل ستة · من اتنين لأربعة',
     modes: [
       { label: 'العب اتنين', primary: true, icon: ICON_ONE,
         sub: 'أنت والكمبيوتر · لحد ' + S.target + ' · كوينز الدخول تختارها قبل الماتش',
@@ -1749,7 +1749,7 @@ function showMenu(){
 function showRules(){
   var card = el('div','dm-card'), ul = el('ul','dm-list'), acts;
   card.appendChild(el('h2', null, 'قواعد الدومينو المصري'));
-  card.appendChild(el('div','dm-card-sub','نفس قواعد القهوة — دبل ستة'));
+  card.appendChild(el('div','dm-card-sub','نفس طاولة القهوة — دبل ستة'));
   [
     '28 حجر من 0|0 لحد 6|6، و7 حجار لكل لاعب.',
     'اتنين: 14 حجر في الأرض. أربعة (فرق): كل الحجارة بتتوزع ومفيش أرض.',

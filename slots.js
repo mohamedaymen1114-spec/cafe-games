@@ -36,7 +36,7 @@ var CSS = `
 .sl-bal b{color:#F3C56A;font-size:13px;}
 .sl-bal-coin{width:16px;height:16px;display:block;}
 .sl-stake{display:flex;gap:5px;align-items:center;}
-.sl-chipstake{width:46px;height:46px;border:0;padding:0;background:transparent;background-size:100% 100%;background-repeat:no-repeat;font-size:0;line-height:0;cursor:pointer;}
+.sl-chipstake{width:36px;height:36px;border:0;padding:0;background:transparent;background-size:100% 100%;background-repeat:no-repeat;font-size:0;line-height:0;cursor:pointer;}
 .sl-chipstake.on{background-image:inherit;}
 .sl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .sl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
@@ -58,8 +58,8 @@ var CSS = `
 .sl-msg{position:absolute;z-index:5;left:50%;bottom:5px;transform:translateX(-50%);text-align:center;white-space:nowrap;
   background:rgba(10,7,4,.78);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;
   text-shadow:0 1px 5px rgba(0,0,0,.95);text-align:center;white-space:nowrap;}
-.sl-spin{font:inherit;font-size:15px;font-weight:900;color:#20140A;border:0;background:transparent;padding:0;
-  width:74px;height:74px;display:grid;place-items:center;cursor:pointer;
+.sl-spin{font:inherit;font-size:18px;font-weight:900;color:#20140A;border:0;background:transparent;padding:0;
+  width:96px;height:96px;display:grid;place-items:center;cursor:pointer;
   background-image:url("assets/spin-btn-rest.png");background-size:100% 100%;background-repeat:no-repeat;
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));}
 /* the two files share one footprint, so the press swaps the image and nothing else:
