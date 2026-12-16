@@ -265,7 +265,8 @@ var CSS = `
      bottom band, the buttons sit at the bottom right, and nothing is clipped */
   .dm-game{display:flex;flex-direction:column;height:100%;max-height:100%;overflow:hidden;}
   .dm-top{flex:0 0 auto;padding:4px 10px 2px;}
-  .dm-table{flex:1 1 auto;min-height:0;position:relative;padding:0 8px;}
+  .dm-game > .dm-table{flex:1 1 auto;min-height:0;height:0;position:relative;padding:0 8px;}
+  .dm-game > .dm-handwrap{flex:0 0 auto;}
   .dm-mid{position:absolute;inset:0;display:block;padding:0;}
   .dm-board{position:absolute;inset:0;border-radius:16px;padding:0;min-height:0;max-height:none;margin:0;}
   .dm-chain{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-wrap:wrap;
