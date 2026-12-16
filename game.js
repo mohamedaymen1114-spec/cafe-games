@@ -2094,7 +2094,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '262';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '263';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2185,31 +2185,24 @@ function showSettings(){
     { value: 'en', label: t('settings.english') }
   ], LANG, function(v){ closeOverlay(); setLang(v); setTimeout(showSettings, 60); }));
   s.appendChild(langRow);
+  /* one switch for the whole app: music and effects go off together, the bed's
+     source is stopped rather than muted to zero, and the choice is remembered */
   var row = el('div','cafe-toggle');
   row.appendChild(el('span', null, t('settings.sound')));
-  var sw = el('button','cafe-switch' + (S.settings.sound ? ' cafe-on' : ''));
+  var soundOn = !CafeAudio.state().muted;
+  S.settings.sound = soundOn;
+  var sw = el('button','cafe-switch' + (soundOn ? ' cafe-on' : ''));
+  sw.setAttribute('aria-label', t('settings.sound'));
   sw.addEventListener('click', function(){
-    S.settings.sound = !S.settings.sound;
-    sw.classList.toggle('cafe-on', S.settings.sound);
-    if (window.DominoGame && window.DominoGame.setSound) window.DominoGame.setSound(S.settings.sound);
+    soundOn = !soundOn;
+    S.settings.sound = soundOn;
+    sw.classList.toggle('cafe-on', soundOn);
+    CafeAudio.setMuted(!soundOn);
+    if (soundOn) CafeAudio.sfx('tap');
+    if (window.DominoGame && window.DominoGame.setSound) window.DominoGame.setSound(soundOn);
   });
   row.appendChild(sw);
   s.appendChild(row);
-  [['music', t('settings.music')],['sfx', t('settings.sfx')]].forEach(function(pair){
-    var r = el('div','cafe-toggle');
-    r.appendChild(el('span', null, pair[1]));
-    var inp = document.createElement('input');
-    inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.step = '5';
-    inp.value = String(Math.round(CafeAudio.state()[pair[0]] * 100));
-    inp.style.cssText = 'width:120px;accent-color:#E3AE44;';
-    inp.addEventListener('input', function(){
-      var v = Number(inp.value) / 100;
-      if (pair[0] === 'music') CafeAudio.setMusic(v); else CafeAudio.setSfx(v);
-    });
-    inp.addEventListener('change', function(){ CafeAudio.sfx('tap'); });
-    r.appendChild(inp);
-    s.appendChild(r);
-  });
   var adminRow = el('button','cafe-btn cafe-ghost', t('settings.admin'));
   adminRow.addEventListener('click', showAdmin);
   s.appendChild(adminRow);
