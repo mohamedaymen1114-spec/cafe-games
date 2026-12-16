@@ -276,7 +276,9 @@ var CSS = `
   .dm-game .dm-chain{position:absolute;inset:0;padding:44px 56px 24%;box-sizing:border-box;display:flex;flex-wrap:wrap;
                      align-items:center;justify-content:center;align-content:center;gap:5px;}
   .dm-game .dm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 22% 14%;background:none;box-shadow:none;border:0;color:#EADFC4;text-shadow:0 2px 8px rgba(0,0,0,.85);}
-  .dm-game .dm-seat-top{position:absolute;top:44px;left:0;right:0;z-index:5;}
+  .dm-game .dm-seat-top{position:absolute;top:42px;left:50%;right:auto;transform:translateX(-50%);z-index:5;
+                        display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .dm-game .dm-seat-top .dm-seat-name{font-size:10px;color:#E7D9B8;text-shadow:0 1px 3px rgba(0,0,0,.9);max-width:none;}
   .dm-game .dm-seat-side{position:absolute;top:46%;transform:translateY(-50%);width:40px;z-index:5;}
   .dm-game > .dm-handwrap{position:absolute;left:0;right:0;bottom:0;height:18.8%;margin:0;padding:0;
                           background:none;border:0;box-shadow:none;display:block;}
