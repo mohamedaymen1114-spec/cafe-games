@@ -4,6 +4,15 @@
 (function (global) {
 'use strict';
 
+function store(key, val){
+  try{
+    if (val === undefined){ var v = window.localStorage.getItem(key); return v === null ? null : JSON.parse(v); }
+    if (val === null){ window.localStorage.removeItem(key); return null; }
+    window.localStorage.setItem(key, JSON.stringify(val));
+  }catch(e){ return null; }
+  return null;
+}
+
 var CSS = `
 .ld-root{position:relative;box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
   font-family:'Cairo',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#EEF3F7;font-size:15px;
@@ -232,7 +241,8 @@ try { if (typeof location !== 'undefined' && /[?&]fast=1/.test(location.search))
 
 var S = {
   root: null, ctx: null, g: null, homeEl: null, gameEl: null, els: {},
-  busy: false, sel: null, moves: [], timers: [], difficulty: 'medium', overlay: null, awarded: false
+  busy: false, sel: null, moves: [], timers: [], difficulty: 'medium', overlay: null, awarded: false,
+  rounds: 1, series: [0, 0]
 };
 
 function schedule(fn, ms){
@@ -423,13 +433,33 @@ function renderLobby(){
     tagline: '4 لاعبين · 4 حجارة · أول واحد يوصّل كل حجارته',
     modes: [
       { label: 'العب لودو', primary: true, icon: ICO_LUDO,
-        sub: 'أنت و3 كمبيوتر · دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + bonus,
+        sub: 'أنت و3 كمبيوتر · دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + bonus + (S.rounds > 1 ? (' · أحسن من ' + S.rounds) : ''),
         onClick: function(){ startGame(); } }
     ],
     difficulty: {
       value: S.difficulty,
       options: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
       onChange: function(v){ S.difficulty = v; renderLobby(); }
+    },
+    optionsRow: {
+      label: 'إعدادات اللعبة',
+      summary: function(){
+        var o = window.CafeGames.gopts('ludo');
+        var tb = {green:'أخضر',blue:'أزرق',red:'أحمر',night:'ليلي'}[o.table] || 'أخضر';
+        return (o.difficulty === 'hard' ? 'صعب' : 'متوسط') + ' · ' + (Number(o.rounds) > 1 ? ('أحسن من ' + o.rounds) : 'جولة واحدة') + ' · طاولة ' + tb;
+      },
+      onClick: function(){
+        window.CafeGames.showGameOptions({
+          game: 'ludo', title: 'إعدادات اللودو',
+          difficulties: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
+          onDifficulty: function(v){ S.difficulty = v; },
+          choices: { field:'rounds', label:'عدد الجولات',
+            options: [{value:1,label:'١'},{value:3,label:'٣'},{value:5,label:'٥'}],
+            onChange: function(v){ S.rounds = Number(v) || 1; } },
+          canResume: canResume, onResume: resumeMatch,
+          onClose: renderLobby
+        });
+      }
     },
     foot: '6 تطلّع الحجر من البيت · الرقم بالظبط لدخول البيت · الأكل يرجّع حجر الخصم',
     onRules: showRules
@@ -440,12 +470,16 @@ function renderLobby(){
 var ICO_LUDO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h6M15 3v6M9 21v-6M21 15h-6"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16.5" r="1.4" fill="currentColor" stroke="none"/></svg>';
 
 /* ---------------- game ---------------- */
-function startGame(){
+function startGame(free){
   clearTimers();
   closeOverlay();
-  var c = coins(), fee = ENTRY;
-  if (!c.can(fee)){ showNoCoins(fee); return; }
-  c.add(-fee);
+  if (!free){
+    var c = coins(), fee = ENTRY;
+    if (!c.can(fee)){ showNoCoins(fee); return; }
+    c.add(-fee);
+    S.series = [0, 0];
+    clearSaved();
+  }
   S.awarded = false;
   WIN_BONUS = ENTRY_FEE + (BONUS[S.difficulty] || 25);
   S.g = new global.LudoEngine.Ludo({ players:4, difficulty:S.difficulty });
@@ -667,17 +701,44 @@ function showNoCoins(fee){
   openOverlay(card);
 }
 
+var SAVE_KEY = 'ld-saved';
+function saveSeries(){
+  try { store(SAVE_KEY, { rounds:S.rounds, difficulty:S.difficulty, series:S.series.slice() }); } catch(e){}
+}
+function clearSaved(){ try { store(SAVE_KEY, null); } catch(e){} }
+function canResume(){
+  try { var d = store(SAVE_KEY); return !!(d && d.series && (d.series[0] + d.series[1]) > 0); } catch(e){ return false; }
+}
+function resumeMatch(){
+  var d = store(SAVE_KEY);
+  if (!d){ if (window.CafeGames) window.CafeGames.notice('مفيش ماتش محفوظ'); return; }
+  S.rounds = Number(d.rounds) || 1;
+  S.difficulty = d.difficulty || S.difficulty;
+  S.series = [Number(d.series[0]) || 0, Number(d.series[1]) || 0];
+  startGame(true);
+}
+
 function showWin(){
   var g = S.g, won = g.winner === 0, card;
-  if (!S.awarded){ S.awarded = true;
-    if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('ludo', S.difficulty, won ? 'win' : 'loss');
-    else if (won) coins().add(WIN_BONUS); }
+  S.series[won ? 0 : 1]++;
+  var need = Math.ceil((S.rounds || 1) / 2);
+  var seriesOver = (S.rounds || 1) <= 1 || S.series[0] >= need || S.series[1] >= need;
+  var matchWon = S.series[0] > S.series[1];
+  if (seriesOver && !S.awarded){ S.awarded = true;
+    clearSaved();
+    if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('ludo', S.difficulty, matchWon ? 'win' : 'loss');
+    else if (matchWon) coins().add(WIN_BONUS); }
+  if (!seriesOver) saveSeries();
   card = el('div','ld-card');
-  card.appendChild(el('h2', null, won ? 'كسبت اللودو' : 'خسرت اللودو'));
+  card.appendChild(el('h2', null, won ? 'كسبت الجولة' : 'خسرت الجولة'));
   card.appendChild(el('p', null, won ? 'وصلت كل حجارتك للبيت الأول.' : 'الفايز: ' + NAMES[g.winner] + '. جرب تاني.'));
-  card.appendChild(el('div','ld-pts', (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + ENTRY + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
-  var again = el('button','ld-btn','لعبة جديدة');
-  again.addEventListener('click', function(){ startGame(); });
+  if (seriesOver){
+    card.appendChild(el('div','ld-pts', (matchWon ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + ENTRY + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
+  } else {
+    card.appendChild(el('div','ld-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1] + ' · الجولة ' + (S.series[0] + S.series[1] + 1) + ' من ' + S.rounds));
+  }
+  var again = el('button','ld-btn', seriesOver ? 'لعبة جديدة' : 'الجولة الجاية');
+  again.addEventListener('click', function(){ startGame(!seriesOver); });
   var home = el('button','ld-btn ld-ghost','الألعاب');
   home.addEventListener('click', function(){ if (S.ctx && S.ctx.onExit) S.ctx.onExit(); });
   card.appendChild(again); card.appendChild(home);
@@ -712,6 +773,12 @@ function mountModule(host, ctx){
   S.root = host;
   S.ctx = ctx || {};
   Sound.setOn((ctx && ctx.settings && ctx.settings.sound) !== false);
+  if (window.CafeGames && window.CafeGames.gopts){
+    var go = window.CafeGames.gopts('ludo');
+    if (go.difficulty) S.difficulty = go.difficulty;
+    S.rounds = Number(go.rounds) || 1;
+    window.CafeGames.applyTable(go.table);
+  }
   host.classList.add('ld-root');
   host.setAttribute('dir','rtl');
   host.innerHTML = '';

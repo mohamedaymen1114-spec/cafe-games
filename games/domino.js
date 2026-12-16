@@ -285,7 +285,7 @@ function Game(opts){
   this.mode = opts.mode === 'teams' ? 'teams' : 'duo';
   this.difficulty = opts.difficulty || 'medium';
   this.players = this.mode === 'duo' ? 2 : 4;
-  this.target = this.mode === 'duo' ? 101 : 151;
+  this.target = Number(opts.target) || (this.mode === 'duo' ? 101 : 151);
   this.scores = [0,0];            // team index: duo -> [me, opp]; teams -> [A,B]
   this.roundNo = 0;
   this.hands = [[],[],[],[]];
@@ -683,6 +683,7 @@ var PIP_POS = {
 var S = {
   g: null, sel: null, busy: false, root: null, els: {}, ctx: null,
   settings: {difficulty:'medium', sound:true, theme:'green'},
+  target: 101,
   overlay: null, timers: [], mode: 'duo', stake: 0, awarded: false
 };
 var ENTRY = { duo: 50, teams: 50 };
@@ -740,6 +741,12 @@ function mountModule(host, ctx){
     if (saved.difficulty) S.settings.difficulty = saved.difficulty;
     if (saved.theme) S.settings.theme = saved.theme;
   }
+  if (window.CafeGames && window.CafeGames.gopts){
+    var go = window.CafeGames.gopts('domino');
+    if (go.difficulty) S.settings.difficulty = go.difficulty;
+    if (go.target) S.target = Number(go.target) || 101;
+    window.CafeGames.applyTable(go.table);
+  }
   Sound.setOn(S.settings.sound !== false);
   host.classList.add('dm-root');
   host.setAttribute('dir','rtl');
@@ -779,16 +786,36 @@ function renderLobby(){
     tagline: 'دبل ستة · قواعد القهوة · اتنين أو أربعة فرق',
     modes: [
       { label: 'العب اتنين', primary: true, icon: ICON_ONE,
-        sub: 'أنت والكمبيوتر · لحد 101 · دخول ' + ENTRY.duo + ' كوينز · مكافأة الفوز ' + bonus,
+        sub: 'أنت والكمبيوتر · لحد ' + S.target + ' · دخول ' + ENTRY.duo + ' كوينز · مكافأة الفوز ' + bonus,
         onClick: function(){ startMatch('duo'); } },
       { label: 'العب أربعة (فرق)', icon: ICON_TWO,
-        sub: 'فريقين والشريك قصادك · لحد 151 · دخول ' + ENTRY.teams + ' كوينز · مكافأة ' + bonus,
+        sub: 'فريقين والشريك قصادك · لحد ' + (S.target + 50) + ' · دخول ' + ENTRY.teams + ' كوينز · مكافأة ' + bonus,
         onClick: function(){ startMatch('teams'); } }
     ],
     difficulty: {
       value: S.settings.difficulty,
       options: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
       onChange: function(v){ S.settings.difficulty = v; store('dm-settings', S.settings); renderLobby(); }
+    },
+    optionsRow: {
+      label: 'إعدادات اللعبة',
+      summary: function(){
+        var o = window.CafeGames.gopts('domino');
+        var tb = {green:'أخضر',blue:'أزرق',red:'أحمر',night:'ليلي'}[o.table] || 'أخضر';
+        return (o.difficulty === 'hard' ? 'صعب' : 'متوسط') + ' · لحد ' + o.target + ' · طاولة ' + tb;
+      },
+      onClick: function(){
+        window.CafeGames.showGameOptions({
+          game: 'domino', title: 'إعدادات الدومينو',
+          difficulties: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
+          onDifficulty: function(v){ S.settings.difficulty = v; store('dm-settings', S.settings); },
+          choices: { field:'target', label:'طول الماتش',
+            options: [{value:51,label:'٥١'},{value:101,label:'١٠١'},{value:151,label:'١٥١'}],
+            onChange: function(v){ S.target = Number(v) || 101; } },
+          canResume: canResume, onResume: resumeMatch,
+          onClose: renderLobby
+        });
+      }
     },
     foot: 'الكسبان ياخد مجموع نقط إيد الخصوم · القفلة للأقل نقط · مفيش رهان ومفيش مضاعفة',
     onRules: showRules
@@ -877,6 +904,43 @@ function renderGame(){
   S.els.round.textContent = 'جولة ' + g.roundNo + ' · ' + g.target;
   if (S.els.coinChip) S.els.coinChip.children[1].textContent = String(coins().balance());
   renderSeats(); renderBoard(); renderHand(); renderStatus(); renderActions();
+  saveMatch();
+}
+
+/* ---- keep the match so he can pick it up later ---- */
+var SAVE_KEY = 'dm-saved';
+function saveMatch(){
+  try {
+    var g = S.g;
+    if (!g || g.matchOver || g.roundOver || g.turn !== 0 || !g.chain.length) return;
+    store(SAVE_KEY, { mode:g.mode, difficulty:g.difficulty, target:g.target,
+      roundNo:g.roundNo, stake:S.stake, snap:snapshot(g) });
+  } catch(e){}
+}
+function clearSaved(){ try { store(SAVE_KEY, null); } catch(e){} }
+function canResume(){ try { var d = store(SAVE_KEY); return !!(d && d.snap && d.snap.chain && d.snap.chain.length); } catch(e){ return false; } }
+function resumeMatch(){
+  var d = store(SAVE_KEY);
+  if (!d){ if (window.CafeGames) window.CafeGames.notice('مفيش ماتش محفوظ'); return; }
+  try {
+    S.mode = d.mode === 'teams' ? 'teams' : 'duo';
+    S.stake = d.stake || 0;
+    S.awarded = false;
+    WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
+    var g = new Game({ mode:S.mode, difficulty:d.difficulty || S.settings.difficulty, target:d.target });
+    restore(g, d.snap);
+    g.roundNo = d.roundNo || 1;
+    S.g = g; S.sel = null; S.lastPlayId = null; S.busy = false;
+    S.homeEl.style.display = 'none';
+    S.gameEl.style.display = 'flex';
+    Sound.unlock();
+    renderGame();
+    banner('كملنا الماتش');
+    nextTurn();
+  } catch(e){
+    clearSaved();
+    if (window.CafeGames) window.CafeGames.notice('الماتش المحفوظ مش سليم، ابدأ واحد جديد');
+  }
 }
 
 function seatFill(seat, idx, label, side){
@@ -1043,7 +1107,7 @@ function startMatch(mode){
   S.stake = fee;
   S.awarded = false;
   WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
-  S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty});
+  S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty, target: (S.mode === 'duo' ? S.target : S.target + 50)});
   S.sel = null; S.lastPlayId = null; S.busy = false;
   S.homeEl.style.display = 'none';
   S.gameEl.style.display = 'flex';
@@ -1231,6 +1295,7 @@ function showRoundOverlay(){
 function showMatchOverlay(){
   var g = S.g, won = g.scores[0] >= g.target, card, acts, stake = S.stake || 0;
   closeOverlay();
+  clearSaved();
   if (!S.awarded){
     S.awarded = true;
     if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss');

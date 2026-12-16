@@ -141,6 +141,37 @@ var CSS = `
 .cv-seg button{border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:700;
   padding:8px 14px;border-radius:10px;cursor:pointer;}
 .cv-seg button.cv-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.cv-rowbtn{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(28,38,50,.94),rgba(17,25,34,.96));color:var(--ink);font-family:inherit;
+  font-size:14px;font-weight:800;cursor:pointer;text-align:right;box-shadow:0 8px 18px rgba(0,0,0,.3);width:100%;}
+.cv-rowbtn:active{transform:scale(.99);}
+.cv-rowbtn-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(243,197,106,.14);color:#F3C56A;border:1px solid rgba(243,197,106,.3);}
+.cv-rowbtn-ico svg{width:17px;height:17px;}
+.cv-rowbtn-body{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
+.cv-rowbtn-sub{font-size:11.5px;font-weight:700;color:#93A6B6;font-family:var(--f-b);}
+.cv-rowbtn-arrow{color:#6F8394;font-size:18px;line-height:1;}
+.gm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06);}
+.gm-lbl{font-size:13px;font-weight:800;color:#C6D2DC;}
+.gm-seg{display:flex;gap:4px;background:rgba(0,0,0,.32);padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.08);}
+.gm-seg button{border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:9px;cursor:pointer;}
+.gm-seg button.gm-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.gm-sw{display:flex;gap:8px;}
+.gm-sw-btn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer;padding:0;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.4);}
+.gm-sw-btn.gm-on{border-color:#F3C56A;box-shadow:0 0 0 3px rgba(243,197,106,.25),inset 0 2px 6px rgba(0,0,0,.4);}
+.gm-sw-green{background:linear-gradient(160deg,#12624A,#07281E);}
+.gm-sw-blue{background:linear-gradient(160deg,#1B4E7A,#08203A);}
+.gm-sw-red{background:linear-gradient(160deg,#7A2229,#310B10);}
+.gm-sw-night{background:linear-gradient(160deg,#222E42,#0A0F18);}
+.gm-slider{width:132px;accent-color:#E3AE44;}
+.gm-resume{border:1px solid rgba(243,197,106,.45);background:rgba(243,197,106,.16);color:#FFE2A8;font-family:inherit;
+  font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:11px;cursor:pointer;}
+.gm-hint-inline{font-size:11.5px;color:#6F8394;font-weight:700;}
+body[data-table="green"] .dm-board,body[data-table="green"] .ld-board::before{background-image:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.09),rgba(0,0,0,.24) 75%),repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.014) 8px 16px),linear-gradient(160deg,#0F4A38,#07281E);}
+body[data-table="blue"] .dm-board,body[data-table="blue"] .ld-board::before{background-image:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.11),rgba(0,0,0,.26) 75%),repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.016) 8px 16px),linear-gradient(160deg,#1B4E7A,#08203A);}
+body[data-table="red"] .dm-board,body[data-table="red"] .ld-board::before{background-image:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.1),rgba(0,0,0,.26) 75%),repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.016) 8px 16px),linear-gradient(160deg,#7A2229,#310B10);}
+body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{background-image:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.12),rgba(0,0,0,.3) 75%),repeating-linear-gradient(45deg,rgba(0,0,0,.03) 0 8px,rgba(255,255,255,.02) 8px 16px),linear-gradient(160deg,#232F45,#0A0F18);}
 .cv-foot{margin-top:auto;padding-top:10px;font-size:11.5px;color:#6F8394;text-align:center;line-height:1.9;}
 .cv-link{background:none;border:0;color:#F3C56A;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;padding:6px;}
 .cafe-note{font-size:11.5px;color:#728596;text-align:center;line-height:1.8;margin-top:12px;}
@@ -761,6 +792,22 @@ function cover(cfg){
     root.appendChild(row);
   }
 
+  if (cfg.optionsRow){
+    var orow = el('button','cv-rowbtn');
+    var oico = el('span','cv-rowbtn-ico');
+    oico.innerHTML = ICO.gear;
+    orow.appendChild(oico);
+    var obody = el('span','cv-rowbtn-body');
+    obody.appendChild(el('span', null, cfg.optionsRow.label || 'إعدادات اللعبة'));
+    var osub = el('span','cv-rowbtn-sub');
+    osub.textContent = cfg.optionsRow.summary ? cfg.optionsRow.summary() : '';
+    obody.appendChild(osub);
+    orow.appendChild(obody);
+    orow.appendChild(el('span','cv-rowbtn-arrow','‹'));
+    orow.addEventListener('click', function(){ CafeAudio.sfx('tap'); if (cfg.optionsRow.onClick) cfg.optionsRow.onClick(); });
+    root.appendChild(orow);
+  }
+
   if (cfg.foot || cfg.onRules){
     var foot = el('div','cv-foot');
     if (cfg.foot) foot.appendChild(el('div', null, cfg.foot));
@@ -774,6 +821,146 @@ function cover(cfg){
   return root;
 }
 
+
+/* ---------------- per-player game options ---------------- */
+var GOPTS_KEY = 'cafe-gopts';
+var TABLES = [
+  { id:'green', label:'أخضر' },
+  { id:'blue',  label:'أزرق' },
+  { id:'red',   label:'أحمر' },
+  { id:'night', label:'ليلي' }
+];
+var GOPTS_DEFAULTS = {
+  domino: { difficulty:'medium', table:'green', target:101 },
+  ludo:   { difficulty:'medium', table:'green', rounds:1 }
+};
+function playerKey(){
+  var p = null;
+  try { p = Profile.current(); } catch(e){}
+  return (p && p.id) ? String(p.id) : 'guest';
+}
+function gopts(game){
+  var all = store(GOPTS_KEY + ':' + playerKey()) || {};
+  var d = GOPTS_DEFAULTS[game] || {}, got = all[game] || {}, out = {}, k;
+  for (k in d) out[k] = (k in got) ? got[k] : d[k];
+  return out;
+}
+function setGopts(game, patch){
+  var key = GOPTS_KEY + ':' + playerKey();
+  var all = store(key) || {};
+  var cur = gopts(game), k;
+  for (k in patch) cur[k] = patch[k];
+  all[game] = cur;
+  store(key, all);
+  if (cur.table) applyTable(cur.table);
+  return cur;
+}
+function applyTable(id){
+  try { document.body.setAttribute('data-table', id || 'green'); } catch(e){}
+}
+
+function showGameOptions(cfg){
+  cfg = cfg || {};
+  var s = sheet();
+  s.appendChild(el('h2', null, cfg.title || 'إعدادات اللعبة'));
+  var o = gopts(cfg.game);
+  function again(){ closeOverlay(); showGameOptions(cfg); }
+
+  if (cfg.difficulties){
+    var r1 = el('div','gm-row');
+    r1.appendChild(el('span','gm-lbl','مستوى الكمبيوتر'));
+    var seg = el('div','gm-seg');
+    cfg.difficulties.forEach(function(d){
+      var b = el('button', o.difficulty === d.value ? 'gm-on' : '', d.label);
+      b.addEventListener('click', function(){
+        setGopts(cfg.game, { difficulty: d.value });
+        if (cfg.onDifficulty) cfg.onDifficulty(d.value);
+        CafeAudio.sfx('tap'); again();
+      });
+      seg.appendChild(b);
+    });
+    r1.appendChild(seg); s.appendChild(r1);
+  }
+
+  var r2 = el('div','gm-row');
+  r2.appendChild(el('span','gm-lbl','لون الطاولة'));
+  var sw = el('div','gm-sw');
+  TABLES.forEach(function(t){
+    var b = el('button','gm-sw-btn gm-sw-' + t.id + (o.table === t.id ? ' gm-on' : ''));
+    b.setAttribute('aria-label', t.label);
+    b.addEventListener('click', function(){
+      setGopts(cfg.game, { table: t.id });
+      if (cfg.onTable) cfg.onTable(t.id);
+      CafeAudio.sfx('tap'); again();
+    });
+    sw.appendChild(b);
+  });
+  r2.appendChild(sw); s.appendChild(r2);
+
+  if (cfg.choices){
+    var r3 = el('div','gm-row');
+    r3.appendChild(el('span','gm-lbl', cfg.choices.label));
+    var seg3 = el('div','gm-seg');
+    cfg.choices.options.forEach(function(c){
+      var b = el('button', String(o[cfg.choices.field]) === String(c.value) ? 'gm-on' : '', c.label);
+      b.addEventListener('click', function(){
+        var patch = {}; patch[cfg.choices.field] = c.value;
+        setGopts(cfg.game, patch);
+        if (cfg.choices.onChange) cfg.choices.onChange(c.value);
+        CafeAudio.sfx('tap'); again();
+      });
+      seg3.appendChild(b);
+    });
+    r3.appendChild(seg3); s.appendChild(r3);
+  }
+
+  var au = CafeAudio.state();
+  var r4 = el('div','gm-row');
+  r4.appendChild(el('span','gm-lbl','الصوت'));
+  var swBtn = el('button','cafe-switch' + (au.muted ? '' : ' cafe-on'));
+  swBtn.addEventListener('click', function(){
+    CafeAudio.setMuted(!CafeAudio.state().muted);
+    swBtn.classList.toggle('cafe-on', !CafeAudio.state().muted);
+    CafeAudio.sfx('tap');
+  });
+  r4.appendChild(swBtn); s.appendChild(r4);
+
+  [['music','الموسيقى'],['sfx','المؤثرات']].forEach(function(pair){
+    var r = el('div','gm-row');
+    r.appendChild(el('span','gm-lbl', pair[1]));
+    var inp = document.createElement('input');
+    inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.step = '5';
+    inp.className = 'gm-slider';
+    inp.value = String(Math.round(CafeAudio.state()[pair[0]] * 100));
+    inp.addEventListener('input', function(){
+      var v = Number(inp.value) / 100;
+      if (pair[0] === 'music') CafeAudio.setMusic(v); else CafeAudio.setSfx(v);
+    });
+    inp.addEventListener('change', function(){ CafeAudio.sfx('tap'); });
+    r.appendChild(inp); s.appendChild(r);
+  });
+
+  if (cfg.onResume){
+    var r5 = el('div','gm-row');
+    r5.appendChild(el('span','gm-lbl','استكمال آخر ماتش'));
+    var has = false;
+    try { has = !!(cfg.canResume && cfg.canResume()); } catch(e){ has = false; }
+    if (has){
+      var rb = el('button','gm-resume','استكمل');
+      rb.addEventListener('click', function(){ closeOverlay(); cfg.onResume(); });
+      r5.appendChild(rb);
+    } else {
+      r5.appendChild(el('span','gm-hint-inline','مفيش ماتش محفوظ'));
+    }
+    s.appendChild(r5);
+  }
+
+  var done = el('button','cafe-btn','تمام');
+  done.addEventListener('click', function(){ closeOverlay(); if (cfg.onClose) cfg.onClose(); });
+  s.appendChild(done);
+  s.appendChild(el('div','cafe-note','إعداداتك بتتحفظ على حسابك وبتفضل زي ما هي في كل ماتش.'));
+  openOverlay(s);
+}
 
 function notice(msg){
   var n = el('div','cafe-toast', msg);
@@ -1170,6 +1357,7 @@ if (typeof document !== 'undefined'){
 }
 
 var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+  gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   flags: { presenter: false } };
 global.CafeGames = api;
 
