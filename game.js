@@ -27,6 +27,7 @@ var CSS = `
 .cafe-home{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 16px 24px;overflow-y:auto;
   animation:cafe-in .32s cubic-bezier(.22,1,.36,1);}
 @keyframes cafe-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.cafe-screen-in{animation:cafe-in .26s cubic-bezier(.22,1,.36,1);}
 
 .cafe-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .cafe-user{display:flex;align-items:center;gap:11px;}
@@ -297,6 +298,12 @@ body[data-table="blue"] .dm-board,body[data-table="blue"] .ld-board::before{back
 body[data-table="red"] .dm-board,body[data-table="red"] .ld-board::before{background-image:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.1),rgba(0,0,0,.26) 75%),repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.016) 8px 16px),linear-gradient(160deg,#7A2229,#310B10);}
 body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{background-image:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.12),rgba(0,0,0,.3) 75%),repeating-linear-gradient(45deg,rgba(0,0,0,.03) 0 8px,rgba(255,255,255,.02) 8px 16px),linear-gradient(160deg,#232F45,#0A0F18);}
 .cv-foot{margin-top:auto;padding-top:10px;font-size:11.5px;color:#6F8394;text-align:center;line-height:1.9;}
+.cv-record{align-self:center;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;margin:8px 0 0;padding:7px 12px;white-space:nowrap;max-width:100%;
+  border-radius:999px;background:rgba(9,13,19,.58);border:1px solid color-mix(in srgb,var(--acc,#F3C56A) 34%,transparent);
+  font-size:12px;font-weight:700;color:#D6E0E8;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+.cv-record b{font-family:var(--f-d);font-size:12px;font-weight:800;color:color-mix(in srgb,var(--acc,#F3C56A) 55%,#fff);}
+.cv-record .cv-record-label{font-size:11px;font-weight:700;color:#93A4B2;}
+.cv-record .cv-record-sep{color:#5A6B79;}
 .cv-link{background:none;border:0;color:#F3C56A;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;padding:10px 8px;}
 .cafe-note{font-size:12px;color:#728596;text-align:center;line-height:1.8;margin-top:12px;}
 
@@ -1390,9 +1397,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '66';
+var APP_VERSION = '67';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'67', date:'16 ديسمبر', items:['سجلّك في كل لعبة بقى ظاهر على غلافها قبل ما تلعب: عدد الماتشات، نسبة الفوز، وأحسن سلسلة انتصارات.','الشاشات بقت بتدخل بحركة ناعمة بدل ما تقلب مرة واحدة.'] },
   { v:'66', date:'16 ديسمبر', items:['كل لعبة بقى ليها لونها جوه اللعبة نفسها: عنوان الغلاف وكارت «العب» وزراير اللعب ودور مين بيلعب، كله بلون اللعبة بدل الدهبي الموحّد.'] },
   { v:'65', date:'16 ديسمبر', items:['ترتيب الألعاب في الرئيسية ثابت: الألعاب اللي بتتلاعب الأول، وبعدها اللي جاي في صف لوحده، في الطولي والعرض.'] },
   { v:'64', date:'16 ديسمبر', items:['خلفية القهوة: صورة أهوة حقيقية بنور دافي وشاي بيطلع بخار ورا الشاشة كلها، بدل اللون الغامق السادة.'] },
@@ -1516,6 +1524,25 @@ function showSettings(){
 
 
 /* ---------------- shared game cover ---------------- */
+function recordLine(){
+  var gid = S.gameId; if (!gid) return null;
+  var p = Profile.current(); if (!p) return null;
+  var st = (p.games || {})[gid];
+  var box = el('div','cv-record');
+  box.appendChild(el('span','cv-record-label','سجلّك'));
+  if (!st || !st.played){
+    box.appendChild(el('b', null, 'أول ماتش ليك'));
+    return box;
+  }
+  var played = st.played || 0, won = st.won || 0;
+  var pct = played ? Math.round(won * 100 / played) : 0;
+  box.appendChild(el('b', null, fmtNum(played) + ' ماتش'));
+  box.appendChild(el('span','cv-record-sep','·'));
+  box.appendChild(el('b', null, fmtNum(pct) + '% فوز'));
+  if (st.best) { box.appendChild(el('span','cv-record-sep','·')); box.appendChild(el('b', null, 'أحسن سلسلة ' + fmtNum(st.best))); }
+  return box;
+}
+
 function cover(cfg){
   var root = el('div','cv-cover');
   var top = el('div','cv-top');
@@ -1541,6 +1568,9 @@ function cover(cfg){
   }
   if (cfg.title) root.appendChild(el('h1','cv-title', cfg.title));
   if (cfg.tagline) root.appendChild(el('p','cv-tag', cfg.tagline));
+
+  var rec = recordLine();
+  if (rec) root.appendChild(rec);
 
   if (cfg.modes && cfg.modes.length){
     var modes = el('div','cv-modes');
@@ -2677,6 +2707,13 @@ function renderHome(){
   h.appendChild(el('div','cafe-foot', t('home.footer')));
 }
 
+function screenIn(node){
+  if (!node) return;
+  node.classList.remove('cafe-screen-in');
+  void node.offsetWidth;
+  node.classList.add('cafe-screen-in');
+}
+
 function backHome(){
   if (S.current && S.current.destroy) { try { S.current.destroy(); } catch(e){} }
   S.current = null;
@@ -2684,7 +2721,9 @@ function backHome(){
   S.hostEl.innerHTML = '';
   S.hostEl.style.display = 'none';
   S.homeEl.style.display = 'flex';
+  S.gameId = null;
   if (Profile.current()) renderHome(); else renderAuth();
+  screenIn(S.homeEl);
 }
 
 function openGame(def){
@@ -2692,6 +2731,7 @@ function openGame(def){
   S.hostEl.style.display = 'flex';
   S.hostEl.innerHTML = '';
   S.hostEl.style.setProperty('--acc', GAME_ACCENT[def.id] || '#F3C56A');
+  S.gameId = def.id;
   var ctx = {
     coins: Coins,
     settings: S.settings,
@@ -2699,6 +2739,7 @@ function openGame(def){
     openCoins: showCoins
   };
   S.current = def.mount(S.hostEl, ctx) || {};
+  screenIn(S.hostEl);
   refreshPracticeBadge();
 }
 
