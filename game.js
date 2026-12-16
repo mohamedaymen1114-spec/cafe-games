@@ -98,6 +98,13 @@ var CSS = `
 .cafe-card.cafe-live .cafe-ico{color:#F3C56A;}
 .cafe-card.cafe-soon{opacity:.62;cursor:default;}
 .cafe-card.cafe-soon .cafe-ico{color:#7E93A6;}
+.cafe-card.cafe-acc{border-color:color-mix(in srgb,var(--acc) 52%,transparent);}
+.cafe-card.cafe-acc.cafe-art{box-shadow:0 10px 26px rgba(0,0,0,.34),inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent);}
+.cafe-card.cafe-acc.cafe-art::after{background:linear-gradient(180deg,rgba(6,9,13,0) 30%,rgba(6,9,13,.55) 62%,rgba(6,9,13,.92) 100%),
+  linear-gradient(0deg,color-mix(in srgb,var(--acc) 26%,transparent) 0%,transparent 58%);}
+.cafe-card.cafe-acc.cafe-art .cafe-card-name{color:var(--acc);}
+.cafe-hero.cafe-acc{border-color:color-mix(in srgb,var(--acc) 55%,transparent);
+  box-shadow:0 16px 36px rgba(0,0,0,.42),inset 0 0 0 1px color-mix(in srgb,var(--acc) 22%,transparent);}
 /* top-up / memberships */
 .tp-step{font-size:12px;font-weight:800;color:var(--gold);margin:14px 0 8px;letter-spacing:.2px;}
 .tp-plans{display:flex;flex-direction:column;gap:8px;}
@@ -361,6 +368,14 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .ui-card-text{font-size:12px;color:#9FB0BE;font-weight:600;line-height:1.75;}
 .ui-card-gold{border-color:rgba(243,197,106,.45);background:linear-gradient(160deg,rgba(243,197,106,.18),rgba(243,197,106,.04) 60%,#151D27);}
 .ui-card-green{border-color:rgba(111,227,180,.4);background:linear-gradient(160deg,rgba(111,227,180,.14),rgba(20,28,38,.96));}
+.ui-card-amber{border-color:rgba(255,176,102,.42);background:linear-gradient(160deg,rgba(255,176,102,.15),rgba(20,28,38,.96));}
+.ui-card-rose{border-color:rgba(255,138,168,.4);background:linear-gradient(160deg,rgba(255,138,168,.14),rgba(20,28,38,.96));}
+.ui-card-blue{border-color:rgba(122,190,255,.4);background:linear-gradient(160deg,rgba(122,190,255,.14),rgba(20,28,38,.96));}
+.ui-card-gold .ui-card-ico{background:rgba(243,197,106,.18);color:#F3C56A;}
+.ui-card-green .ui-card-ico{background:rgba(111,227,180,.16);color:#6FE3B4;}
+.ui-card-amber .ui-card-ico{background:rgba(255,176,102,.16);color:#FFB066;}
+.ui-card-rose .ui-card-ico{background:rgba(255,138,168,.16);color:#FF8AA8;}
+.ui-card-blue .ui-card-ico{background:rgba(122,190,255,.16);color:#7ABEFF;}
 .ui-row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);
   width:100%;background:none;border-left:0;border-right:0;border-top:0;font-family:inherit;color:var(--ink);text-align:right;cursor:pointer;}
 .ui-row:last-child{border-bottom:0;}
@@ -1371,9 +1386,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '62';
+var APP_VERSION = '63';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'63', date:'16 ديسمبر', items:['كل لعبة بقى ليها لونها: إطار الكارت واسم اللعبة بلون اللعبة، وكل صف في الرئيسية ليه لونه بدل ما كانوا كلهم نفس اللون.'] },
   { v:'62', date:'16 ديسمبر', items:['الشاشة بالعرض: طاولة الدومينو بقت واخدة كل المساحة، وإيدك وزرايرك في عمود على الجنب بدل ما كانوا تحت الطاولة. واللودو بقى أكبر وبيستغل العرض.'] },
   { v:'61', date:'16 ديسمبر', items:['غلاف إكس-أو بقى صورة أصلية لطقم X و O خشب على قاعدة خشب، مش صورة من برّه.'] },
   { v:'59', date:'16 ديسمبر', items:['غلاف إكس-أو بقى قطع خشب X و O حقيقية على ترابيزة، وغلاف لعبة الذاكرة بقى كروت مقلوبة على الطاولة بدل ما كانوا الاتنين على صورة دومينو.'] },
@@ -2498,6 +2514,7 @@ function refreshPracticeBadge(){
   b.style.display = (practiceOn() && onHome) ? 'block' : 'none';
 }
 
+var GAME_ACCENT = { domino:'#7FE3B0', ludo:'#FF9E6B', xo:'#F3C56A', memory:'#E89BC0' };
 function renderHome(){
   var h = S.homeEl;
   h.innerHTML = '';
@@ -2566,22 +2583,22 @@ function renderHome(){
   refreshPracticeBadge();
 
   var shopIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 8h14.8l-1.2 11.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9L4.6 8Z"/><path d="M8.6 8V6.7a3.4 3.4 0 0 1 6.8 0V8"/></svg>';
-  var shopCard = uiCard({ icon: shopIcon, title: t('store.short'), text: t('store.shortSub'), onClick: showStore });
+  var shopCard = uiCard({ icon: shopIcon, title: t('store.short'), text: t('store.shortSub'), accent:'gold', onClick: showStore });
   shopCard.style.marginTop = '10px';
   h.appendChild(shopCard);
 
   var onIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="8" r="2.4"/><path d="M3.6 19c0-3 2.4-5 5.4-5s5.4 2 5.4 5"/><path d="M16 14.4c2.4.2 4.2 2 4.2 4.6"/></svg>';
-  var onlineCard = uiCard({ icon: onIcon, title: 'اللعب أونلاين', text: 'اعمل غرفة بكود وابعت لصاحبك · أو العب مع أي حد', onClick: function(){ if (window.CafeOnline) window.CafeOnline.open(); } });
+  var onlineCard = uiCard({ icon: onIcon, title: 'اللعب أونلاين', text: 'اعمل غرفة بكود وابعت لصاحبك · أو العب مع أي حد', accent:'blue', onClick: function(){ if (window.CafeOnline) window.CafeOnline.open(); } });
   onlineCard.style.marginTop = '10px';
   h.appendChild(onlineCard);
 
   var cupIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5.5h2.2a2.3 2.3 0 0 1 0 4.6H17"/><path d="M9.5 18.5h5"/><path d="M12 14v4.5"/><path d="M6 21h12"/></svg>';
-  var tourCard = uiCard({ icon: cupIcon, title: 'البطولات', text: 'البطولات المفتوحة والجايزة ومعاد كل بطولة', onClick: showTournaments });
+  var tourCard = uiCard({ icon: cupIcon, title: 'البطولات', text: 'البطولات المفتوحة والجايزة ومعاد كل بطولة', accent:'amber', onClick: showTournaments });
   tourCard.style.marginTop = '10px';
   h.appendChild(tourCard);
 
   var chatIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-4.2 2.2V12a8 8 0 0 1 8-8h1.2a8 8 0 0 1 8 8Z"/><path d="M12.5 8.6v4.8"/><path d="M12.5 16.2v.1"/></svg>';
-  var compCard = uiCard({ icon: chatIcon, title: 'الشكاوي', text: 'قول لنا المشكلة وهنرد عليك على واتساب', onClick: showComplaints });
+  var compCard = uiCard({ icon: chatIcon, title: 'الشكاوي', text: 'قول لنا المشكلة وهنرد عليك على واتساب', accent:'rose', onClick: showComplaints });
   compCard.style.marginTop = '10px';
   h.appendChild(compCard);
 
@@ -2589,6 +2606,7 @@ function renderHome(){
   var hero = GAMES.length ? GAMES[0] : null;
   if (hero){
     var hb = el('button','cafe-hero');
+    hb.classList.add('cafe-acc'); hb.style.setProperty('--acc', GAME_ACCENT[hero.id] || '#F3C56A');
     var heroArt = artUrl('hero_' + hero.id) || artUrl(hero.photo);
     if (heroArt){
       hb.classList.add('cafe-hero-photo');
@@ -2614,6 +2632,7 @@ function renderHome(){
   var grid = el('div','cafe-grid');
   GAMES.slice(1).forEach(function(def){
     var c = el('button','cafe-card cafe-live');
+    c.classList.add('cafe-acc'); c.style.setProperty('--acc', GAME_ACCENT[def.id] || '#F3C56A');
     var cardArt = artUrl('card_' + def.id) || artUrl(def.photo);
     if (cardArt){
       c.classList.add('cafe-art');
