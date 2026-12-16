@@ -2355,6 +2355,11 @@ function renderHome(){
   shopCard.style.marginTop = '10px';
   h.appendChild(shopCard);
 
+  var onIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="8" r="2.4"/><path d="M3.6 19c0-3 2.4-5 5.4-5s5.4 2 5.4 5"/><path d="M16 14.4c2.4.2 4.2 2 4.2 4.6"/></svg>';
+  var onlineCard = uiCard({ icon: onIcon, title: 'اللعب أونلاين', text: 'اعمل غرفة بكود وابعت لصاحبك · أو العب مع أي حد', onClick: function(){ if (window.CafeOnline) window.CafeOnline.open(); } });
+  onlineCard.style.marginTop = '10px';
+  h.appendChild(onlineCard);
+
   h.appendChild(el('div','cafe-label', t('home.games')));
   var hero = GAMES.length ? GAMES[0] : null;
   if (hero){

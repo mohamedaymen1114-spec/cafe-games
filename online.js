@@ -1,0 +1,512 @@
+/* ============================================================
+   اللعب أونلاين — rooms, join codes, matchmaking
+   Talks only to the room RPCs on the server; the coins move there.
+   ============================================================ */
+(function (global) {
+'use strict';
+
+function el(tag, cls, text){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function fmt(n){ return window.CafeGames && CafeGames.fmtNum ? CafeGames.fmtNum(n) : String(n); }
+function notice(t){ if (window.CafeGames && CafeGames.notice) CafeGames.notice(t); }
+function signedIn(){ return !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn()); }
+function myId(){
+  try { var p = window.CafeBackend && CafeBackend.state && CafeBackend.state(); return p && p.player && p.player.id; } catch(e){}
+  return null;
+}
+function myName(){
+  try { var p = window.CafeBackend.state(); return (p && p.player && (p.player.display_name || p.player.player_no)) || 'لاعب'; } catch(e){ return 'لاعب'; }
+}
+function appUrl(){
+  try { return location.origin + location.pathname.replace(/index\.html$/, ''); } catch(e){ return ''; }
+}
+
+var CSS = `
+.on-ov{position:fixed;inset:0;z-index:900;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,7,10,.72);
+  direction:rtl;font-family:'Cairo',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;}
+.on-sheet{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+  background:linear-gradient(170deg,#161E28,#0D131A);border:1px solid rgba(255,255,255,.1);box-shadow:0 -20px 60px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;gap:12px;color:#EEF3F7;}
+.on-sheet h2{margin:0;font-family:'Tajawal','Cairo',sans-serif;font-size:20px;color:#FFE2A8;}
+.on-sheet p{margin:0;font-size:13px;line-height:1.9;color:#B9C8D4;}
+.on-lbl{font-size:12.5px;font-weight:800;color:#C8D3DD;}
+.on-seg{display:flex;gap:6px;background:rgba(6,9,13,.7);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:4px;}
+.on-seg button{flex:1;border:0;background:transparent;color:#C8D3DD;font-family:'Tajawal','Cairo',sans-serif;font-size:14px;font-weight:800;
+  padding:10px 6px;border-radius:10px;cursor:pointer;}
+.on-seg button.on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.on-btn{width:100%;border:0;border-radius:14px;padding:14px;font-family:'Tajawal','Cairo',sans-serif;font-size:15.5px;font-weight:800;
+  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;cursor:pointer;}
+.on-btn.on-ghost{background:rgba(255,255,255,.07);color:#DCE7F0;border:1px solid rgba(255,255,255,.14);}
+.on-btn:disabled{opacity:.5;}
+.on-code{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:16px;
+  background:rgba(255,217,138,.1);border:1px dashed rgba(255,217,138,.55);}
+.on-code b{font-family:'Tajawal','Cairo',sans-serif;font-size:30px;letter-spacing:6px;color:#FFE2A8;}
+.on-seats{display:flex;flex-direction:column;gap:8px;}
+.on-seat{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);font-size:14px;font-weight:700;}
+.on-seat span.on-dot{width:9px;height:9px;border-radius:50%;background:#5A6B79;flex:0 0 auto;}
+.on-seat.on-full span.on-dot{background:#8FE7B0;box-shadow:0 0 8px rgba(143,231,176,.8);}
+.on-seat em{margin-inline-start:auto;font-style:normal;font-size:12px;color:#9FB0BE;font-weight:700;}
+.on-row{display:flex;gap:8px;}
+.on-row .on-btn{flex:1;}
+.on-in{width:100%;flex:0 0 auto;min-width:0;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(6,9,13,.7);color:#EEF3F7;
+  font-family:'Tajawal','Cairo',sans-serif;font-size:20px;font-weight:800;letter-spacing:5px;text-align:center;padding:12px;text-transform:uppercase;}
+.on-wait{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px;border-radius:18px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center;}
+.on-wait b{font-family:'Tajawal','Cairo',sans-serif;font-size:18px;color:#FFE2A8;}
+.on-wait small{font-size:12.5px;color:#9FB0BE;}
+.on-pulse{width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,217,138,.35);border-top-color:#FFD98A;animation:on-spin 1.1s linear infinite;}
+@keyframes on-spin{to{transform:rotate(360deg);}}
+@media (orientation:landscape) and (max-height:560px){
+  .on-ov{align-items:center;padding:8px;}
+  .on-sheet{max-width:640px;max-height:96vh;border-radius:20px;padding:12px 14px;gap:8px;}
+  .on-sheet h2{font-size:17px;}
+  .on-sheet p{font-size:12px;line-height:1.7;}
+  .on-code{padding:8px;}
+  .on-code b{font-size:24px;}
+  .on-btn{padding:10px;font-size:14px;}
+  .on-board{width:min(52vh,300px);gap:6px;padding:7px;}
+  .on-cell{font-size:28px;border-radius:10px;}
+  .on-seat{padding:8px 10px;font-size:12.5px;}
+  .on-sheet.on-live .on-code{display:none;}
+  .on-sheet.on-live > p{display:none;}
+  .on-sheet.on-live .on-seats{flex-direction:row;}
+  .on-sheet.on-live .on-seat{flex:1;}
+  .on-sheet.on-live .on-board{width:min(44vh,230px);}
+  .on-sheet.on-live .on-row{display:none;}
+  .on-sheet.on-live .on-sheet h2{font-size:15px;}
+  .on-sheet.on-live .on-turn{font-size:12px;min-height:14px;}
+  .on-sheet.on-live .on-row{gap:6px;}
+}
+.on-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(88vw,340px);aspect-ratio:1;padding:9px;border-radius:20px;
+  margin:0 auto;background:linear-gradient(160deg,rgba(20,27,36,.92),rgba(12,17,24,.94));border:1px solid rgba(255,255,255,.1);}
+.on-cell{font-size:40px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  display:grid;place-items:center;cursor:pointer;font-family:'Tajawal','Cairo',sans-serif;font-weight:800;color:#F6E7C8;}
+.on-cell.x{color:#F0715E;}
+.on-cell.on-win{background:linear-gradient(160deg,rgba(143,231,176,.2),rgba(143,231,176,.05));border-color:rgba(143,231,176,.7);}
+.on-turn{font-size:13px;font-weight:800;text-align:center;color:#D6E2EC;min-height:18px;}
+.on-pts{font-size:13px;font-weight:800;color:#FFE2A8;text-align:center;}
+`;
+
+function inject(){
+  if (document.getElementById('on-styles')) return;
+  var s = document.createElement('style'); s.id = 'on-styles'; s.textContent = CSS;
+  document.head.appendChild(s);
+}
+
+var St = { game:'xo', stake:50, room:null, me:null, seat:'host', board:null, seq:0, poll:null, wait:null, started:0, settled:false, overlay:null, result:null };
+
+function overlay(node){
+  closeOverlay();
+  var ov = el('div','on-ov');
+  ov.appendChild(node);
+  ov.addEventListener('click', function(e){ if (e.target === ov) closeOverlay(); });
+  document.body.appendChild(ov);
+  St.overlay = ov;
+  return ov;
+}
+function closeOverlay(){
+  stopPoll();
+  if (St.overlay && St.overlay.parentNode) St.overlay.parentNode.removeChild(St.overlay);
+  St.overlay = null;
+}
+function stopPoll(){ if (St.poll){ clearInterval(St.poll); St.poll = null; } if (St.wait){ clearInterval(St.wait); St.wait = null; } }
+
+/* ---------------- lobby ---------------- */
+function showOnline(){
+  inject();
+  var sheet = el('div','on-sheet');
+  sheet.appendChild(el('h2', null, 'اللعب أونلاين'));
+  sheet.appendChild(el('p', null, 'اعمل غرفة وابعت الكود لصاحبك، أو العب مع أي حد مستني. الكوينز بتتحرك على السيرفر: نصيب كل واحد من الرهان بيتخصم لما التاني يدخل.'));
+
+  if (!signedIn()){
+    sheet.appendChild(el('p', null, 'محتاج تدخل بحساب الأول عشان تلعب أونلاين.'));
+    var b = el('button','on-btn','تمام');
+    b.addEventListener('click', closeOverlay);
+    sheet.appendChild(b);
+    overlay(sheet);
+    return;
+  }
+
+  var gRow = el('div','on-seg');
+  [ {id:'xo', label:'إكس أو'} ].forEach(function(g){
+    var b = el('button', g.id === St.game ? 'on' : '', g.label);
+    b.addEventListener('click', function(){ St.game = g.id; showOnline(); });
+    gRow.appendChild(b);
+  });
+  sheet.appendChild(el('div','on-lbl','اللعبة'));
+  sheet.appendChild(gRow);
+
+  var sRow = el('div','on-seg');
+  [50, 100, 250].forEach(function(v){
+    var b = el('button', v === St.stake ? 'on' : '', fmt(v) + ' كوينز');
+    b.addEventListener('click', function(){ St.stake = v; showOnline(); });
+    sRow.appendChild(b);
+  });
+  sheet.appendChild(el('div','on-lbl','الرهان لكل واحد'));
+  sheet.appendChild(sRow);
+  sheet.appendChild(el('p', null, 'الكسبان ياخد البوت كله: ' + fmt(St.stake * 2) + ' كوينز.'));
+
+  var create = el('button','on-btn','اعمل غرفة وابعت الكود');
+  create.addEventListener('click', function(){ doCreate(); });
+  sheet.appendChild(create);
+
+  var joinRow = el('div');
+  joinRow.style.display = 'flex';
+  joinRow.style.flexDirection = 'column';
+  joinRow.style.gap = '8px';
+  var inp = el('input','on-in');
+  inp.setAttribute('maxlength','5');
+  inp.setAttribute('inputmode','text');
+  inp.setAttribute('placeholder','الكود');
+  inp.setAttribute('aria-label','كود الغرفة');
+  joinRow.appendChild(inp);
+  var join = el('button','on-btn on-ghost','ادخل بالكود');
+  join.style.width = '100%';
+  join.addEventListener('click', function(){
+    var code = (inp.value || '').trim().toUpperCase();
+    if (code.length < 4){ notice('اكتب كود الغرفة'); return; }
+    doJoin(code);
+  });
+  joinRow.appendChild(join);
+  sheet.appendChild(joinRow);
+
+  var any = el('button','on-btn on-ghost','العب مع أي حد');
+  any.addEventListener('click', function(){ doFind(); });
+  sheet.appendChild(any);
+
+  var close = el('button','on-btn on-ghost','رجوع');
+  close.addEventListener('click', closeOverlay);
+  sheet.appendChild(close);
+  overlay(sheet);
+}
+
+function errText(e){
+  var m = String((e && (e.message || e.error)) || e || 'حصلت مشكلة');
+  if (/not enough coins/i.test(m)) return 'الكوينز مش كفاية للرهان ده';
+  if (/already/i.test(m) && /room/i.test(m)) return 'انت في غرفة مفتوحة بالفعل';
+  if (/not found|no room/i.test(m)) return 'مفيش غرفة بالكود ده';
+  if (/own room|yourself/i.test(m)) return 'مش تقدر تدخل غرفتك';
+  if (/offline|Failed to fetch/i.test(m)) return 'مفيش نت دلوقتي';
+  return m;
+}
+
+/* ---------------- create / join / matchmaking ---------------- */
+async function doCreate(){
+  try{
+    var r = await window.CafeRooms.create(St.game, St.stake);
+    if (!r || r.ok === false) throw r || new Error('failed');
+    St.room = { id: r.room_id, code: r.code, game: r.game, stake: r.stake, status: r.status || 'waiting', pot: r.pot, host_id: myId() };
+    St.seat = 'host';
+    showRoom();
+  }catch(e){ notice(errText(e)); }
+}
+
+async function doJoin(code){
+  try{
+    var r = await window.CafeRooms.join(code);
+    if (!r || r.ok === false) throw r || new Error('failed');
+    St.room = { id: r.room_id, code: r.code, game: St.game, stake: r.stake, status: r.status || 'playing', pot: r.pot, guest_id: myId() };
+    St.seat = 'guest';
+    if (typeof r.guest_balance === 'number') refreshWallet();
+    showRoom();
+  }catch(e){ notice(errText(e)); }
+}
+
+async function doFind(){
+  try{
+    var r = await window.CafeRooms.find(St.game, St.stake);
+    if (!r) throw new Error('failed');
+    if (r.ok === false) throw r;
+    if (r.status === 'matched' && r.room_id){
+      St.room = { id: r.room_id, code: r.code, game: St.game, stake: St.stake, status: 'playing', pot: r.pot, guest_id: myId() };
+      St.seat = 'guest';
+      showRoom();
+      return;
+    }
+    St.seat = 'guest';
+    showWaiting(r);
+  }catch(e){ notice(errText(e)); }
+}
+
+function refreshWallet(){
+  try { if (window.CafeBackend && CafeBackend.me) CafeBackend.me(true).catch(function(){}); } catch(e){}
+}
+
+/* ---------------- waiting for a match ---------------- */
+function showWaiting(r){
+  inject();
+  stopPoll();
+  var sheet = el('div','on-sheet');
+  sheet.appendChild(el('h2', null, 'بندور على حد يلعب معاك'));
+  var box = el('div','on-wait');
+  box.appendChild(el('div','on-pulse'));
+  box.appendChild(el('b', null, 'لسه مستني حد'));
+  var info = el('small', null, 'اللعبة إكس أو · الرهان ' + fmt(St.stake) + ' كوينز');
+  box.appendChild(info);
+  var clock = el('small', null, '0:00');
+  box.appendChild(clock);
+  sheet.appendChild(box);
+
+  var after = el('p', null, 'لو حد دخل هيفتح الجدول على طول. لو استنيت كتير تقدر تلعب مع الكمبيوتر أو تبعت كود لغرفة لصاحبك.');
+  sheet.appendChild(after);
+
+  var fallbacks = el('div');
+  fallbacks.style.display = 'none';
+  var aiBtn = el('button','on-btn','العب مع الكمبيوتر دلوقتي');
+  aiBtn.addEventListener('click', function(){ stopPoll(); closeOverlay(); playComputer(); });
+  var invBtn = el('button','on-btn on-ghost','ابعت دعوة لصاحبك');
+  invBtn.style.marginTop = '8px';
+  invBtn.addEventListener('click', function(){ cancelThen(function(){ doCreate(); }); });
+  fallbacks.appendChild(aiBtn); fallbacks.appendChild(invBtn);
+  sheet.appendChild(fallbacks);
+
+  var cancel = el('button','on-btn on-ghost','إلغاء البحث');
+  cancel.addEventListener('click', function(){
+    window.CafeRooms.cancelMatch().catch(function(){}).then(function(){ stopPoll(); closeOverlay(); });
+  });
+  sheet.appendChild(cancel);
+  overlay(sheet);
+
+  St.started = Date.now();
+  var deadline = 5 * 60 * 1000;
+  St.wait = setInterval(function(){
+    var s = Math.floor((Date.now() - St.started) / 1000);
+    clock.textContent = Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+    if (s >= 300) fallbacks.style.display = '';
+  }, 500);
+  St.poll = setInterval(async function(){
+    try{
+      var n = await window.CafeRooms.find(St.game, St.stake);
+      if (!n) return;
+      if (n.ok === false){
+        stopPoll(); closeOverlay(); notice(errText(n)); return;
+      }
+      if (n.status === 'matched' && n.room_id){
+        stopPoll();
+        St.room = { id: n.room_id, code: n.code, game: St.game, stake: St.stake, status: 'playing', pot: n.pot, guest_id: myId() };
+        showRoom();
+        return;
+      }
+      if (n.position) info.textContent = 'اللعبة إكس أو · الرهان ' + fmt(St.stake) + ' كوينز · ترتيبك ' + fmt(n.position);
+      if (n.status === 'cancelled'){ stopPoll(); closeOverlay(); notice('البحث اتلغى، جرّب تاني'); }
+    }catch(e){}
+  }, 3000);
+}
+
+function cancelThen(fn){
+  stopPoll();
+  window.CafeRooms.cancelMatch().catch(function(){}).then(function(){ closeOverlay(); fn(); });
+}
+
+function playComputer(){
+  var games = (window.CafeGames && CafeGames.games) || [];
+  var xo = null;
+  for (var i=0;i<games.length;i++) if (games[i].id === 'xo') xo = games[i];
+  if (xo && window.CafeGames.mount) window.CafeGames.mount(xo);
+}
+
+/* ---------------- the room ---------------- */
+var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function winnerOf(c){
+  for (var i=0;i<LINES.length;i++){ var L = LINES[i];
+    if (c[L[0]] && c[L[0]] === c[L[1]] && c[L[1]] === c[L[2]]) return { mark:c[L[0]], line:L }; }
+  return null;
+}
+
+function showRoom(){
+  inject();
+  stopPoll();
+  var R = St.room;
+  if (!R) return;
+  var sheet = el('div','on-sheet');
+  var title = el('h2', null, (R.game === 'xo' ? 'إكس أو أونلاين' : R.game) + ' · رهان ' + fmt(R.stake));
+  sheet.appendChild(title);
+
+  var codeBox = el('div','on-code');
+  codeBox.appendChild(el('b', null, R.code || '----'));
+  sheet.appendChild(codeBox);
+  sheet.appendChild(el('p', null, 'ابعت الكود ده لصاحبك. البوت ' + fmt(R.pot || R.stake * 2) + ' كوينز للكسبان.'));
+
+  var shareRow = el('div','on-row');
+  var copy = el('button','on-btn on-ghost','انسخ الكود');
+  copy.addEventListener('click', function(){
+    try{
+      navigator.clipboard.writeText(R.code).then(function(){ notice('الكود اتنسخ'); }, function(){ notice('الكود: ' + R.code); });
+    }catch(e){ notice('الكود: ' + R.code); }
+  });
+  shareRow.appendChild(copy);
+  var wa = el('a','on-btn','ابعته واتساب');
+  wa.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent('تعالى نلعب ' + (R.game === 'xo' ? 'إكس أو' : R.game) +
+    ' على كافيه جيمز. كود الغرفة: ' + R.code + ' — ' + appUrl()));
+  wa.setAttribute('target','_blank');
+  wa.setAttribute('rel','noopener noreferrer');
+  wa.style.textAlign = 'center';
+  wa.style.textDecoration = 'none';
+  shareRow.appendChild(wa);
+  sheet.appendChild(shareRow);
+
+  var seats = el('div','on-seats');
+  var hostSeat = el('div','on-seat');
+  hostSeat.appendChild(el('span','on-dot'));
+  hostSeat.appendChild(el('span', null, 'المضيف'));
+  var hostTag = el('em', null, St.seat === 'host' ? 'انت' : '');
+  hostSeat.appendChild(hostTag);
+  var guestSeat = el('div','on-seat');
+  guestSeat.appendChild(el('span','on-dot'));
+  guestSeat.appendChild(el('span', null, 'الضيف'));
+  var guestTag = el('em', null, St.seat === 'guest' ? 'انت' : 'مستني');
+  guestSeat.appendChild(guestTag);
+  seats.appendChild(hostSeat); seats.appendChild(guestSeat);
+  sheet.appendChild(seats);
+
+  var status = el('div','on-turn','');
+  sheet.appendChild(status);
+  var pts = el('div','on-pts','');
+  sheet.appendChild(pts);
+
+  var boardWrap = el('div');
+  boardWrap.style.display = 'none';
+  sheet.appendChild(boardWrap);
+
+  var foot = el('div');
+  var leave = el('button','on-btn on-ghost','اقفل الغرفة');
+  leave.addEventListener('click', function(){
+    if (!R.id){ closeOverlay(); return; }
+    window.CafeRooms.leave(R.id).catch(function(){}).then(function(){ closeOverlay(); notice('الغرفة اتقفلت'); });
+  });
+  foot.appendChild(leave);
+  sheet.appendChild(foot);
+  overlay(sheet);
+
+  var cells = null, winLine = null, done = false;
+
+  function buildBoard(){
+    sheet.classList.add('on-live');
+    boardWrap.innerHTML = '';
+    boardWrap.style.display = '';
+    var b = el('div','on-board');
+    cells = [];
+    for (var i=0;i<9;i++){
+      (function(idx){
+        var c = el('div','on-cell');
+        c.addEventListener('click', function(){ onCell(idx); });
+        b.appendChild(c); cells.push(c);
+      })(i);
+    }
+    boardWrap.appendChild(b);
+  }
+
+  function paint(state){
+    if (!cells) return;
+    var arr = (state && state.cells) || [];
+    for (var i=0;i<9;i++){
+      var v = arr[i] || '';
+      cells[i].textContent = v === 'X' ? '×' : (v === 'O' ? '○' : '');
+      cells[i].className = 'on-cell' + (v === 'X' ? ' x' : '') + (winLine && winLine.indexOf(i) >= 0 ? ' on-win' : '');
+    }
+    var turn = state && state.turn;
+    if (!done){
+      if (turn && turn !== myId()) status.textContent = 'دور الخصم...';
+      else status.textContent = 'دورك';
+    }
+  }
+
+  async function onCell(i){
+    if (done || !St.board) return;
+    var arr = St.board.cells || [];
+    if (arr[i]) return;
+    var turn = St.board.turn;
+    if (turn && turn !== myId()){ notice('دور الخصم'); return; }
+    var mine = St.seat === 'host' ? 'X' : 'O';
+    arr[i] = mine;
+    var next = St.seat === 'host' ? St.room.guest_id : St.room.host_id;
+    St.board = { cells: arr, turn: next };
+    paint(St.board);
+    var w = winnerOf(arr);
+    if (w){ winLine = w.line; paint(St.board); return finish(w.mark === mine); }
+    if (arr.filter(Boolean).length === 9){ winLine = null; paint(St.board); return finish(null); }
+    try { await window.CafeRooms.move(R.id, { cells: arr, next_turn: next }); }
+    catch(e){ notice(errText(e)); }
+  }
+
+  async function finish(iWon){
+    if (done) return;
+    done = true;
+    status.textContent = iWon === true ? 'كسبت!' : (iWon === false ? 'خسرت' : 'تعادل');
+    try {
+      if (iWon === true) await window.CafeRooms.finish(R.id, myId());
+      else if (iWon === null) await window.CafeRooms.finish(R.id, null);
+    } catch(e){}
+    setTimeout(function(){
+      settleRoom().then(function(res){
+        if (res && res.winner_id === myId()) pts.textContent = 'كسبت البوت ' + fmt(res.pot || R.pot) + ' · رصيدك ' + fmt(res.winner_balance || 0);
+        else if (res && res.pot) pts.textContent = 'البوت ' + fmt(res.pot) + ' راح للخصم';
+        else pts.textContent = iWon === true ? 'الغرفة اتقفلت' : '';
+        refreshWallet();
+      });
+    }, 400);
+  }
+
+  async function settleRoom(){
+    try { return await window.CafeRooms.settle(R.id); }
+    catch(e){ return null; }
+  }
+
+  function applyRoom(room){
+    if (!room) return;
+    St.room = Object.assign(St.room, room);
+    var hostFull = !!room.host_id, guestFull = !!room.guest_id;
+    hostSeat.classList.toggle('on-full', hostFull);
+    guestSeat.classList.toggle('on-full', guestFull);
+    hostTag.textContent = St.seat === 'host' ? 'انت' : (hostFull ? 'خصمك' : '');
+    guestTag.textContent = St.seat === 'guest' ? 'انت' : (guestFull ? 'خصمك' : 'مستني');
+    if (room.status === 'waiting'){
+      status.textContent = 'مستني صاحبك يدخل بالكود';
+    } else if (room.status === 'playing'){
+      if (!cells) buildBoard();
+      if (room.state && room.state.cells){
+        var st = { cells: room.state.cells, turn: room.state.next_turn || room.turn_player_id };
+        St.board = st;
+        paint(st);
+        if (winnerOf(room.state.cells) && !done){
+          var w = winnerOf(room.state.cells);
+          winLine = w.line;
+          var mine = St.seat === 'host' ? 'X' : 'O';
+          if (w.mark !== mine && !done) finish(false);
+        }
+      } else {
+        paint({ cells: St.board ? St.board.cells : [], turn: room.turn_player_id });
+      }
+    } else if (room.status === 'finished' || room.status === 'cancelled'){
+      stopPoll();
+      done = true;
+      var won = room.winner_id === myId();
+      status.textContent = room.status === 'cancelled' ? 'الغرفة اتلغت' : (won ? 'كسبت!' : (room.winner_id ? 'خسرت' : 'تعادل'));
+      if (room.status === 'finished') settleRoom().then(function(res){
+        if (res && res.pot) pts.textContent = (res.winner_id === myId() ? 'كسبت البوت ' : 'البوت راح للخصم ') + fmt(res.pot);
+        refreshWallet();
+      });
+    }
+  }
+
+  applyRoom({ status:'waiting' });
+  St.poll = setInterval(async function(){
+    try{
+      var room = await window.CafeRooms.get(R.id);
+      if (room) applyRoom(room);
+    }catch(e){}
+  }, 1500);
+}
+
+global.CafeOnline = {
+  open: showOnline,
+  state: St,
+  joinCode: function(code){ if (signedIn()) doJoin(code); else showOnline(); },
+  create: function(game, stake){ St.game = game || 'xo'; St.stake = Number(stake) || 50; if (signedIn()) doCreate(); else showOnline(); }
+};
+})(typeof window !== 'undefined' ? window : this);

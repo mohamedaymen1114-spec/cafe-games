@@ -1,8 +1,9 @@
-var CACHE = 'domino-cafe-v34';
+var CACHE = 'domino-cafe-v35';
 var ASSETS = [
   './',
   './index.html',
   './art.js',
+  './online.js',
   './game.js',
   './games/domino.js',
   './games/ludo-engine.js',

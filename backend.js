@@ -432,6 +432,45 @@
     }
     return b;
   }
+  // ---------- online rooms (PvP) ----------
+  function rpc(name, body) {
+    return req('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} }).then(unwrapRpc);
+  }
+  var Rooms = {
+    create: function (game, stake) { return rpc('create_room', { p_game: game, p_stake: Number(stake) || 50 }); },
+    join:   function (code) { return rpc('join_room', { p_code: String(code || '').trim().toUpperCase() }); },
+    move:   function (roomId, move) { return rpc('play_move', { p_room_id: roomId, p_move: move || {} }); },
+    finish: function (roomId, winnerId) { return rpc('finish_room', { p_room_id: roomId, p_winner_id: winnerId }); },
+    leave:  function (roomId) { return rpc('leave_room', { p_room_id: roomId }); },
+    rejoin: function (roomId) { return rpc('rejoin_room', { p_room_id: roomId }); },
+    find:   function (game, stake) { return rpc('find_match', { p_game: game, p_stake: Number(stake) || 50 }); },
+    cancelMatch: function () { return rpc('cancel_match', {}); },
+    get: function (roomId) {
+      return req('/rest/v1/rooms?select=*&id=eq.' + encodeURIComponent(roomId) + '&limit=1')
+        .then(function (r) { return Array.isArray(r) ? r[0] : r; });
+    },
+    byCode: function (code) {
+      return req('/rest/v1/rooms?select=*&code=eq.' + encodeURIComponent(String(code || '').toUpperCase()) + '&limit=1')
+        .then(function (r) { return Array.isArray(r) ? r[0] : r; });
+    },
+    moves: function (roomId, afterSeq) {
+      return req('/rest/v1/room_moves?select=seq,player_id,move,created_at&room_id=eq.' + encodeURIComponent(roomId) +
+        '&seq=gt.' + Number(afterSeq || 0) + '&order=seq.asc&limit=200');
+    },
+    settle: function (roomId) {
+      return fetch(CFG.url + '/functions/v1/settle_pvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': CFG.key, 'Authorization': 'Bearer ' + (session && session.access_token) },
+        body: JSON.stringify({ room_id: roomId })
+      }).then(function (r) { return r.text().then(function (t) {
+        var b = null; try { b = t ? JSON.parse(t) : null; } catch (e) { b = t; }
+        if (!r.ok || (b && b.ok === false)) { var e2 = err((b && b.error) || ('http ' + r.status), b); e2.status = r.status; throw e2; }
+        return b;
+      }); });
+    }
+  };
+  root.CafeRooms = Rooms;
+
   async function equipItem(key) {
     return unwrapRpc(await req('/rest/v1/rpc/equip_item', { method: 'POST', body: { p_key: key } }));
   }
@@ -497,7 +536,7 @@
     googleSignIn: googleSignIn, consumeOAuthRedirect: consumeOAuthRedirect, oauthRedirectUrl: oauthRedirectUrl,
     getSettings: getSettings, submitTopup: submitTopup, uploadProof: uploadProof,
     currentEmail: currentEmail, signedIn: function () { return !!(session && session.access_token); },
-    me: me, displayId: displayId, updateProfile: updateProfile, heartbeat: heartbeat,
+    me: me, displayId: displayId, updateProfile: updateProfile, heartbeat: heartbeat, rooms: Rooms,
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,
     findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
     recordGame: recordGame, flushPending: flushPending, myResults: myResults,
