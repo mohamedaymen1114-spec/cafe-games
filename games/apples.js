@@ -155,6 +155,7 @@ function newRound(){
   S.msg.textContent = 'اختار تفاحة · واحدة بس منوّرة';
   S.go.textContent = 'من الأول'; S.go.disabled = true;
   S.stop.disabled = true;
+  S.stop.className = 'ap-go ghost'; S.go.className = 'ap-go';
 }
 
 function onPick(idx){
@@ -176,6 +177,7 @@ function onPick(idx){
   setTimeout(function(){ a.classList.add('gone'); a.style.opacity='0'; a.style.transform='translateY(-8px) scale(.86)'; }, 420);
   if (S.pot){ S.potNum.textContent = String(S.collected); S.pot.classList.add('on'); }
   S.stop.disabled = false; S.go.disabled = false;
+  S.stop.className = 'ap-go'; S.go.className = 'ap-go ghost';
   S.msg.textContent = 'تفاحة تانية تكمّل • أو اقبض (تدريب)';
   if (S.picked >= 4){
     S.phase='done'; S.stop.disabled = true; S.go.disabled = false;

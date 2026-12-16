@@ -275,6 +275,7 @@ var CSS = `
 .cv-mode .cv-mode-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
   background:rgba(255,255,255,.07);}
 .cv-mode .cv-mode-sub{display:block;font-size:12.6px;font-weight:600;color:#A6B6C4;margin-top:4px;line-height:1.75;letter-spacing:.1px;}
+html.cafe-nobuild .ap-ver,html.cafe-nobuild .rl-ver,html.cafe-nobuild .cp-ver,html.cafe-nobuild .cafe-ver,html.cafe-nobuild .cafe-build-row{display:none!important;}
 .cv-mode.cv-primary{border-color:rgba(243,197,106,.5);
   background:linear-gradient(160deg,rgba(243,197,106,.2),rgba(243,197,106,.05) 60%,#151D27);}
 .cv-mode.cv-primary .cv-mode-ico{background:linear-gradient(160deg,#FFD98A,#E0AC42);color:#2A1B04;}
@@ -1997,7 +1998,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '228';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '229';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3424,6 +3425,11 @@ function refreshPracticeBadge(){
 }
 
 var GAME_ACCENT = { domino:'#2FE39A', ludo:'#FF8A3D', xo:'#FFC93C', memory:'#F3C56A' };
+/* Build chips (v###) are a test aid. Flip to false for the delivery build. */
+var SHOW_BUILD_CHIP = true;
+(function(){ if (SHOW_BUILD_CHIP) return;
+  try { document.documentElement.classList.add('cafe-nobuild'); } catch(e){}
+})();
 var HOME2_CSS = 'h2-title' ;
 function ensureHome2Css(){
   if (document.getElementById('cg-home2-css')) return;
@@ -3969,11 +3975,11 @@ function mount(root){
   try { applyVividBackdrop(gopts('domino').table); } catch(e){}
   S.root = root;
   root.classList.add('cafe-root');
-  var bgArt = artUrl('bg_cafe');
-  if (bgArt){
-    root.classList.add('cafe-bg');
-    root.style.backgroundImage = 'radial-gradient(120% 78% at 50% -8%, rgba(0,120,84,.42) 0%, rgba(18,72,58,.62) 34%, rgba(58,32,12,.86) 72%, rgba(24,15,8,.94) 100%), url("' + bgArt + '")';
-  }
+  /* wide lobby art (2400x1080) is being made; until it lands, a flat graded tone
+     beats stretching the portrait 675x1200 file across a landscape frame */
+  var bgArt = null;
+  root.classList.add('cafe-bg');
+  root.style.backgroundImage = 'radial-gradient(120% 78% at 50% -8%, rgba(0,120,84,.42) 0%, rgba(18,72,58,.62) 34%, rgba(58,32,12,.86) 72%, rgba(24,15,8,.94) 100%)';
   root.setAttribute('dir','rtl');
   root.innerHTML = '';
   S.homeEl = el('div','cafe-home');
