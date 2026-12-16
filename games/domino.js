@@ -92,7 +92,7 @@ var CSS = `
 .dm-seat{display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
 .dm-seat-side{width:44px;flex-direction:column;gap:4px;}
 .dm-sixstrip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 2px 6px;}
-.dm-sixchip{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;font-weight:800;color:#CFE0EA;}
+.dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:800;color:#CFE0EA;}
 .dm-sixchip.dm-active{background:linear-gradient(160deg,rgba(255,217,138,.28),rgba(224,172,66,.16));border-color:rgba(243,197,106,.5);color:#FFE2A8;}
 .dm-sixcount{color:#FFE2A8;}
 /* nine tiles in a hand need to fit a phone width */
