@@ -191,7 +191,7 @@ var CSS = `
   background:radial-gradient(circle at 38% 32%,#FFF3CE,#D9A63F);box-shadow:0 2px 5px rgba(90,60,20,.5);}
 .ld-center span{display:none;}
 
-.ld-tok{position:absolute;width:6.2%;height:8.8%;border-radius:0;background:none;border:0;
+.ld-tok{position:absolute;width:5.0%;height:7.2%;border-radius:0;background:none;border:0;
   transform:translate(-0.8%,-42%);transition:left .09s linear,top .09s linear,transform .12s ease;
   filter:drop-shadow(0 2px 1px rgba(0,0,0,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.45));z-index:3;}
 .ld-tok::after{content:"";position:absolute;left:50%;bottom:-6%;width:88%;height:26%;transform:translateX(-50%);
