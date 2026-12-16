@@ -499,7 +499,7 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .ld-ava,.cafe-chip .ava-node{width:20px;height:20px;flex:0 0 20px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5);}
 .ld-ava .ava-glyph svg,.cafe-chip .ava-node .ava-glyph svg{width:12px;height:12px;}
 .art-hero{display:block;width:100%;border-radius:18px;margin:4px 0 12px;box-shadow:0 14px 34px rgba(0,0,0,.5);}
-.art-hero.trophy{max-width:260px;margin-inline:auto;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55));}
+.art-hero.trophy{max-width:260px;margin-inline:auto;box-shadow:none;filter:drop-shadow(0 18px 26px rgba(0,0,0,.45));}
 .st-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;}
 .st-opt{display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 8px;border-radius:16px;border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:inherit;font:inherit;}
@@ -1706,9 +1706,11 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '94';
+var APP_VERSION = '96';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'96', date:'16 ديسمبر', items:['ظل الكأس بقى ناعم حوالين الكاس نفسه مش مستطيل.'], }
+  { v:'95', date:'16 ديسمبر', items:['كأس البطولات بقى حقيقي بخلفية شفافة وظل تحته، وشريط لودو العلوي بقى أغمق شوية.'], },
   { v:'94', date:'16 ديسمبر', items:['خلفية جديدة زاهية ورا كل الألعاب الأربعة، والألواح لسه واضحة فوقها.'], },
   { v:'93', date:'16 ديسمبر', items:['كأس حقيقي في البطولات، وصورة الكافيه في أول المتجر.'], },
   { v:'92', date:'16 ديسمبر', items:['إصلاح: زر بدء لودو كان بيفشل بعد اختيار كوينز الدخول.'], },
@@ -2283,7 +2285,10 @@ function applyVividBackdrop(tableId){
     + 'background-color:#0A0E12 !important;'
     + 'background-image:' + scrim + ', url(assets/' + file + ') !important;'
     + 'background-size:cover !important;background-position:center 42% !important;'
-    + 'background-repeat:no-repeat !important;background-blend-mode:normal !important;}';
+    + 'background-repeat:no-repeat !important;background-blend-mode:normal !important;}'
+    + '.ld-root{background-image:linear-gradient(180deg, rgba(3,6,9,.55) 0px, rgba(3,6,9,.28) 92px, rgba(3,6,9,0) 190px),' + scrim + ', url(assets/' + file + ') !important;}'
+    + '.xo-hud .ava-node,.mm-hud .ava-node{width:26px;height:26px;flex:0 0 26px;margin-inline-start:6px;margin-inline-end:2px;}'
+    + '.xo-hud,.mm-hud{flex-wrap:nowrap;gap:8px;}';
 }
 
 function applyTable(id){
