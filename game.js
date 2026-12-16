@@ -1998,7 +1998,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '232';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '233';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3978,7 +3978,7 @@ function mount(root){
   /* wide lobby plate: 2400x1080 with the centre 1920x1080 as the safe area, the
      outer 240 each side crops away on taller phones. WebP at the same pixels. */
   root.classList.add('cafe-bg');
-  root.style.backgroundImage = 'linear-gradient(180deg, rgba(10,7,4,.30) 0%, rgba(10,7,4,.12) 38%, rgba(10,7,4,.55) 100%), url("assets/lobby-plate.webp")';
+  root.style.backgroundImage = 'linear-gradient(180deg, rgba(10,7,4,.10) 0%, rgba(10,7,4,0) 38%, rgba(10,7,4,.30) 100%), url("assets/lobby-plate.webp")';
   root.style.backgroundSize = 'cover';
   root.style.backgroundPosition = 'center center';
   root.setAttribute('dir','rtl');

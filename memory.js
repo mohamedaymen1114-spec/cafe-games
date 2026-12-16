@@ -55,10 +55,11 @@ var CSS = `
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.4);}
 .mm-front{opacity:0;transform:scale(.84);background:linear-gradient(170deg,#F7EAD0,#E2C99C);
   border:1.5px solid rgba(196,164,108,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.35);}
-.mm-face-img{width:84%;height:84%;object-fit:contain;display:block;pointer-events:none;}
+.mm-face-img{position:relative;z-index:1;width:80%;height:80%;object-fit:contain;display:block;pointer-events:none;}
+.mm-front::after{content:"";position:absolute;inset:9%;border-radius:10px;background:linear-gradient(165deg,#24422F 0%,#14281B 100%);box-shadow:inset 0 0 0 1px rgba(226,190,108,.55),0 1px 2px rgba(0,0,0,.35);}
 .mm-card.mm-up .mm-front{opacity:1;transform:scale(1);}
 .mm-card.mm-up .mm-back{opacity:0;transform:scale(.84);}
-.mm-card.mm-done .mm-front{background:linear-gradient(170deg,#264733,#16301F);border-color:rgba(226,190,108,.95);}
+.mm-card.mm-done .mm-front{background:linear-gradient(170deg,#FBF1DC,#EBD8B0);border-color:rgba(226,190,108,.95);box-shadow:0 0 0 2px rgba(226,190,108,.45),0 6px 14px rgba(0,0,0,.35);}
 .mm-card.mm-done .mm-face-img{animation:mm-pop .3s ease;}
 @keyframes mm-pop{0%{transform:scale(1);}45%{transform:scale(1.16);}100%{transform:scale(1);}}
 .mm-foot{display:flex;gap:8px;margin-top:6px;}
@@ -75,11 +76,12 @@ var CSS = `
 .mm-sheet .mm-list li{margin-bottom:2px;}
 @media (orientation:landscape) and (max-height:560px){
   .mm-game{padding:6px 10px;position:relative;}
-  .mm-mid{position:relative;flex-direction:column;gap:8px;justify-content:center;align-items:center;}
-  .mm-board{width:min(68vh,52vw,430px);gap:6px;padding:7px;border-radius:16px;}
-  .mm-status{position:static;transform:none;max-width:62vw;font-size:12px;min-height:16px;}
-  .mm-foot{position:static;width:auto;margin:0;display:flex;gap:8px;justify-content:center;}
-  .mm-btn{flex:0 0 auto;padding:9px 20px;font-size:13.5px;border-radius:11px;}
+  .mm-mid{position:relative;flex-direction:row;gap:16px;justify-content:center;align-items:center;}
+  .mm-board{width:min(88vh,58vw,540px);gap:7px;padding:8px;border-radius:18px;}
+  .mm-side{display:flex;flex-direction:column;gap:10px;align-items:stretch;justify-content:center;width:132px;}
+  .mm-status{position:static;transform:none;max-width:132px;font-size:12.5px;min-height:16px;text-align:center;}
+  .mm-foot{position:static;width:auto;margin:0;display:flex;flex-direction:column;gap:8px;}
+  .mm-btn{flex:0 0 auto;padding:11px 14px;font-size:14px;border-radius:12px;}
   .mm-card,.mm-face{border-radius:9px;}
 }
 `;
@@ -526,15 +528,17 @@ function mountModule(host, ctx){
   var mid = el('div','mm-mid');
   S.els.status = el('div','mm-status','');
   S.els.board = el('div','mm-board');
-  mid.appendChild(S.els.status);
+  S.els.side = el('div','mm-side');
+  S.els.side.appendChild(S.els.status);
   mid.appendChild(S.els.board);
+  mid.appendChild(S.els.side);
   S.gameEl.appendChild(mid);
 
   var foot = el('div','mm-foot');
   var restart = el('button','mm-btn mm-ghost','لعبة جديدة');
   restart.addEventListener('click', function(){ startGame(); });
   foot.appendChild(restart);
-  mid.appendChild(foot);
+  S.els.side.appendChild(foot);
 
   host.appendChild(S.homeEl);
   host.appendChild(S.gameEl);
