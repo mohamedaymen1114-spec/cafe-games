@@ -968,6 +968,14 @@ function pickStake(game, difficulty, cb){
   var row = el('div','st-row'), cells = [];
   var note = el('p','cafe-note');
   var go = el('button','cafe-btn','ابدأ');
+  /* a blocked start must never look like a hung screen: say why, and give the
+     player the one button that can actually help */
+  var shop = el('button','cafe-btn cafe-ghost', COIN_STORE_ENABLED ? 'افتح المتجر' : 'المتجر مقفول دلوقتي');
+  shop.style.display = 'none';
+  shop.addEventListener('click', function(){
+    if (COIN_STORE_ENABLED){ closeOverlay(); showCoinStore(); return; }
+    notice('الكوينز مش للبيع دلوقتي: بتجيلك من الهدية اليومية ومكافآت اللعب');
+  });
   function paint(){
     var enough = bal >= chosen;
     cells.forEach(function(c){ c.className = 'st-opt' + (Number(c.getAttribute('data-v')) === chosen ? ' on' : ''); });
@@ -976,6 +984,14 @@ function pickStake(game, difficulty, cb){
     note.textContent = enough
       ? ('تدفع ' + fmtNum(chosen) + ' وتاخد ' + fmtNum(stakePayout(chosen)) + ' لو كسبت · رصيدك ' + fmtNum(bal))
       : ('محتاج ' + fmtNum(chosen) + ' كوينز ورصيدك ' + fmtNum(bal) + '.');
+    shop.style.display = enough ? 'none' : '';
+  }
+  /* the wallet is server-owned: ask the server for the real number when the
+     sheet opens, so a stored value can never block a start */
+  if (window.CafeBackend && window.CafeBackend.signedIn()){
+    window.CafeBackend.me(true).then(function(p2){
+      if (p2 && typeof p2.coins === 'number'){ bal = p2.coins; Coins.sync && Coins.sync(p2.coins); paint(); }
+    }).catch(function(){});
   }
   STAKE_OPTIONS.forEach(function(v){
     var b = el('button','st-opt');
@@ -987,6 +1003,7 @@ function pickStake(game, difficulty, cb){
   });
   s.appendChild(row);
   s.appendChild(note);
+  s.appendChild(shop);
   go.addEventListener('click', function(){
     if (bal < chosen || go.disabled) return;
     store(STAKE_KEY, chosen);
@@ -994,7 +1011,7 @@ function pickStake(game, difficulty, cb){
     go.disabled = true;
     go.textContent = 'بنجهز التذكرة...';
     openMatchTicket(game, difficulty, chosen).then(function (ok) {
-      if (!ok){ go.disabled = false; go.textContent = label; paint(); return; }
+      if (!ok){ go.disabled = false; go.textContent = label; paint(); shop.style.display = ''; return; }
       closeOverlay();
       cb(chosen);
     });
@@ -1899,7 +1916,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '162';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '163';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3536,6 +3553,11 @@ function renderHome(){
   }
   h.appendChild(el('div','cafe-foot', t('home.footer')));
   h.appendChild(el('div','cafe-build','v' + BUILD_VERSION));
+  /* the wallet is the server's number: refresh it on every home open so a stale
+     stored value can never sit in front of a player */
+  if (window.CafeBackend && window.CafeBackend.signedIn()){
+    window.CafeBackend.me(true).then(function(){ refreshWallet(); }).catch(function(){});
+  }
 }
 
 function screenIn(node){
