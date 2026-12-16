@@ -265,39 +265,30 @@ var CSS = `
      bottom band, the buttons sit at the bottom right, and nothing is clipped */
   .dm-game{display:flex;flex-direction:column;height:100%;max-height:100%;overflow:hidden;}
   .dm-top{flex:0 0 auto;padding:4px 10px 2px;}
-  .dm-game{position:relative;}
-  .dm-game > .dm-table{flex:1 1 auto;min-height:0;position:relative;padding:0 8px;margin-bottom:108px;}
-  .dm-mid{position:absolute;inset:0;display:block;padding:0;}
-  .dm-board{position:absolute;inset:0;border-radius:16px;padding:0;min-height:0;max-height:none;margin:0;}
-  .dm-chain{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-wrap:wrap;
-            align-items:center;justify-content:center;align-content:center;gap:5px;
-            padding:40px 54px 12px;box-sizing:border-box;}
-  .dm-empty{position:relative;z-index:2;padding:40px 60px 12px;}
-  .dm-seat-top{position:absolute;top:3px;left:0;right:0;z-index:5;padding:0;}
-  .dm-seat-top .dm-backstack{flex-wrap:nowrap;gap:2px;}
-  .dm-seat-top .dm-back{width:15px;height:21px;}
-  .dm-seat-side{position:absolute;top:50%;transform:translateY(-50%);width:40px;z-index:5;}
-  .dm-seat-side .dm-backstack{display:none;}
-  .dm-mid > .dm-seat-side:first-of-type{inset-inline-start:2px;}
-  .dm-mid > .dm-seat-side:last-of-type{inset-inline-end:2px;}
-  .dm-tile.dm-b{--w:56px;--h:28px;}
-  /* the hand strip is exactly one tile tall plus a little padding: no dead band */
-  .dm-game > .dm-handwrap{position:absolute;left:0;right:0;bottom:0;height:108px;min-height:0;margin:0;padding:4px 10px 4px;
-               display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"status status" "actions hand";
-               align-items:end;gap:2px 10px;
-               border-top:1px solid rgba(255,214,150,.22);
-               background:
-                 linear-gradient(180deg,rgba(255,196,120,.10),rgba(0,0,0,.35) 40%,rgba(0,0,0,.55)),
-                 linear-gradient(180deg,#4a2a13,#2c1809 60%,#1b0f06);
-               box-shadow:inset 0 1px 0 rgba(255,214,150,.16), 0 -10px 22px rgba(0,0,0,.45);}
-  .dm-hand{grid-area:hand;height:96px;min-height:0;overflow-x:auto;overflow-y:hidden;
-           flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:0;}
-  .dm-status{grid-area:status;min-height:12px;font-size:11.5px;padding:0;position:relative;z-index:3;
-             white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dm-actions{grid-area:actions;margin:0;display:flex;flex-direction:row;align-items:center;gap:8px;align-self:end;padding-bottom:4px;}
-  .dm-actions .dm-btn{height:40px;min-width:66px;padding:0 10px;font-size:12px;white-space:nowrap;}
-  .dm-actions{overflow:visible;}
-  .dm-handwrap .dm-tile.dm-hand{width:48px!important;height:96px!important;flex:0 0 auto;}
+  /* the whole play area is the 16:9 table photograph: frame, felt and the
+     walnut apron along the bottom. everything else is a transparent layer. */
+  .dm-game{position:relative;background:url("assets/art/dm-table-wide.jpg") center/100% 100% no-repeat;background-size:100% 100%;}
+  .dm-game > .dm-top{flex:0 0 auto;padding:6px 12px 2px;position:relative;z-index:6;}
+  .dm-game > .dm-table{flex:1 1 auto;min-height:0;padding:0;background:none;position:static;}
+  .dm-game .dm-board{position:absolute;inset:0;background:none;box-shadow:none;border-radius:0;padding:0;}
+  .dm-game .dm-mid{position:absolute;inset:0;padding:0;}
+  .dm-game .dm-chain{position:absolute;inset:0;padding:44px 56px 24%;box-sizing:border-box;display:flex;flex-wrap:wrap;
+                     align-items:center;justify-content:center;align-content:center;gap:5px;}
+  .dm-game .dm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 22% 14%;}
+  .dm-game .dm-seat-top{position:absolute;top:6px;left:0;right:0;z-index:5;}
+  .dm-game .dm-seat-side{position:absolute;top:46%;transform:translateY(-50%);width:40px;z-index:5;}
+  .dm-game > .dm-handwrap{position:absolute;left:0;right:0;bottom:0;height:18.8%;margin:0;padding:0;
+                          background:none;border:0;box-shadow:none;display:block;}
+  .dm-game .dm-hand{position:absolute;bottom:100%;left:0;right:0;height:90px;display:flex;
+                    align-items:flex-end;justify-content:center;gap:0;overflow:visible;}
+  .dm-game .dm-status{position:absolute;left:12px;top:50%;transform:translateY(-50%);max-width:42%;
+                      font-size:11.5px;text-align:start;color:#F0DDB6;text-shadow:0 1px 3px rgba(0,0,0,.9);
+                      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;}
+  .dm-game .dm-actions{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0;
+                       display:flex;flex-direction:row;align-items:center;gap:8px;}
+  .dm-game .dm-actions .dm-btn{height:38px;min-width:64px;padding:0 12px;font-size:12px;white-space:nowrap;}
+  .dm-game .dm-tile.dm-b{--w:56px;--h:28px;}
+  .dm-handwrap .dm-tile.dm-hand{width:44px!important;height:88px!important;flex:0 0 auto;}
   .dm-handwrap .dm-six .dm-tile.dm-hand{width:40px!important;height:80px!important;flex:0 0 auto;}
   .dm-six .dm-hand{gap:0;}
   .dm-title{font-size:22px;}
