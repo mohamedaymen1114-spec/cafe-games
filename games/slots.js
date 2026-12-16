@@ -34,9 +34,9 @@ var CSS = `
 .sl-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
   background:rgba(12,9,5,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:4px 10px;}
 .sl-bal b{color:#F3C56A;font-size:13px;}
+.sl-bal-coin{width:16px;height:16px;display:block;}
 .sl-stake{display:flex;gap:5px;align-items:center;}
-.sl-chipstake{font:inherit;font-size:11px;font-weight:900;color:#F3E7CE;background:rgba(12,9,5,.72);
-  border:1px solid rgba(243,197,106,.35);border-radius:8px;padding:4px 8px;}
+.sl-chipstake{width:46px;height:46px;border:0;padding:0;background:transparent;background-size:100% 100%;background-repeat:no-repeat;font-size:0;line-height:0;cursor:pointer;}
 .sl-chipstake.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
 .sl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .sl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
@@ -155,8 +155,10 @@ function showMachine(key){
   var nm = document.createElement('div'); nm.className = 'sl-name'; nm.textContent = m.name;
   var bal = document.createElement('div'); bal.className = 'sl-bal';
   var balNum = document.createElement('b');
+  var balCoin = document.createElement('img'); balCoin.className = 'sl-bal-coin'; balCoin.alt = '';
+  balCoin.src = 'assets/coin-brass.png';
   var balTxt = document.createTextNode('الرصيد');
-  bal.appendChild(balTxt); bal.appendChild(balNum);
+  bal.appendChild(balCoin); bal.appendChild(balTxt); bal.appendChild(balNum);
   var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = 'تدريب';
   top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(badge);
 
@@ -178,12 +180,24 @@ function showMachine(key){
 
   var foot = document.createElement('div'); foot.className = 'sl-foot';
   var stake = document.createElement('div'); stake.className = 'sl-stake';
+  /* the three stakes are engraved into the art, so this row is fixed at 50/75/100:
+     a fourth stake would be a new piece of art, not a new label */
   [50,75,100].forEach(function(v){
-    var b = document.createElement('button'); b.className = 'sl-chipstake' + (v === S.stake ? ' on' : ''); b.textContent = String(v);
+    var b = document.createElement('button');
+    b.className = 'sl-chipstake' + (v === S.stake ? ' on' : '');
+    b.setAttribute('aria-label', String(v));
+    b.style.backgroundImage = 'url("assets/chips/chip-' + v + (v === S.stake ? '-on' : '') + '.png")';
+    if (v !== 100 && v === S.stake) b.classList.add('sl-chip-lift');
     b.addEventListener('click', function(){
       S.stake = v;
-      [].slice.call(stake.children).forEach(function(c){ c.className = 'sl-chipstake'; });
+      [].slice.call(stake.children).forEach(function(c){
+        c.className = 'sl-chipstake';
+        var val = Number(c.getAttribute('aria-label'));
+        c.style.backgroundImage = 'url("assets/chips/chip-' + val + '.png")';
+      });
       b.className = 'sl-chipstake on';
+      b.style.backgroundImage = 'url("assets/chips/chip-' + v + (v === 100 ? '-on' : '') + '.png")';
+      if (v !== 100) b.classList.add('sl-chip-lift');
     });
     stake.appendChild(b);
   });
@@ -191,7 +205,16 @@ function showMachine(key){
   spin.addEventListener('click', function(){ doSpin(); });
   foot.appendChild(stake); foot.appendChild(spin);
   stage.appendChild(foot);
-  var msg = document.createElement('div'); msg.className = 'sl-msg'; msg.textContent = 'دوس لف';
+  var msg = document.createElement('div'); msg.className = 'sl-msg';
+  /* the brass cap is the button; this strip only carries results, plus a one-time
+     hint the first time a machine is opened on this phone */
+  try {
+    if (!localStorage.getItem('cafe-slot-hint')){
+      msg.textContent = 'دوس على لف';
+      setTimeout(function(){ if (msg.textContent === 'دوس على لف') msg.textContent = ''; }, 3500);
+      localStorage.setItem('cafe-slot-hint','1');
+    }
+  } catch(e){}
   stage.appendChild(msg);
 
   root.appendChild(top); root.appendChild(stage);

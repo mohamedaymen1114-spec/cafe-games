@@ -166,8 +166,9 @@ var CSS = `
   border-radius:999px;padding:2px 7px;}
 /* ---------- coin shop ---------- */
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.sh-bal{display:flex;align-items:center;gap:6px;background:rgba(243,197,106,.14);border:1px solid rgba(243,197,106,.4);
+.sh-bal{display:flex;align-items:center;gap:6px;background:rgba(12,9,5,.78);border:1px solid rgba(243,197,106,.45);
   border-radius:999px;padding:6px 12px;flex:0 0 auto;}
+.sh-bal-coin{width:16px;height:16px;display:block;}
 .sh-bal-dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(180deg,#FFD98A,#E0AC42);
   box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);}
 .sh-bal b{font-family:var(--f-d);font-size:15px;color:#FFE2A8;}
@@ -1549,7 +1550,8 @@ function showStore(){
     var head = el('div','sh-head');
     head.appendChild(el('h2', null, t('store.title')));
     var bal = el('div','sh-bal');
-    bal.appendChild(el('span','sh-bal-dot'));
+    var sbc = document.createElement('img'); sbc.className = 'sh-bal-coin'; sbc.alt = '';
+    sbc.src = 'assets/coin-brass.png'; bal.appendChild(sbc);
     bal.appendChild(el('b', null, money(Coins.balance())));
     head.appendChild(bal);
     s.appendChild(head);
@@ -2032,7 +2034,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '244';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '245';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2333,7 +2335,7 @@ function cover(cfg){
    ============================================================ */
 var STRINGS = {
   ar: {
-    'app.title': 'كافيه جيمز', 'app.sub': 'دومينو · لودو · قواعد القهوة',
+    'app.title': 'كافيه جيمز', 'app.sub': 'دومينو · لودو · إكس أو · الذاكرة',
     'nav.coins': 'كوينز', 'nav.settings': 'الإعدادات', 'nav.mute': 'كتم الصوت', 'nav.mail': 'صندوق الرسائل',
     'home.games': 'كافيه جيمز', 'home.play': 'العب دلوقتي', 'home.topup': 'رصيد الكوينز',
     'home.footer': 'الكوينز مجانية — مفيش شراء ولا فلوس حقيقية جوه التطبيق.\nألعاب جديدة بتتضاف واحدة واحدة.',
@@ -2400,7 +2402,7 @@ var STRINGS = {
     'settings.about': 'كافيه جيمز: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
   },
   en: {
-    'app.title': 'Money Cafe Games', 'app.sub': 'Domino · Ludo · Cafe rules',
+    'app.title': 'Money Cafe Games', 'app.sub': 'Domino · Ludo · XO · Memory',
     'nav.coins': 'Coins', 'nav.settings': 'Settings', 'nav.mute': 'Mute', 'nav.mail': 'Inbox',
     'home.games': 'Money Cafe Games', 'home.play': 'Play now', 'home.topup': 'Get coins',
     'home.footer': 'Coins are free — nothing is bought with money inside the app.\nNew games arrive one at a time.',
@@ -3781,11 +3783,6 @@ function renderLobbyHome(){
   top.appendChild(idBox);
 
   var coins = el('button','lb-coins');
-  var coinIco = document.createElement('img');
-  coinIco.className = 'lb-coin';
-  coinIco.setAttribute('alt','');
-  coinIco.setAttribute('src','assets/coin-brass.png');
-  coins.appendChild(coinIco);
   coins.appendChild(el('b', null, fmtNum(bal)));
   coins.appendChild(el('span', null, 'كوينز'));
   coins.addEventListener('click', function(){ CafeAudio.sfx('tap'); showCoins(); });
