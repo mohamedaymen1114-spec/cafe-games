@@ -631,12 +631,15 @@ function el(tag, cls, text){
   if (text != null) n.textContent = text;
   return n;
 }
+/* a write that throws means the setting the player just changed is gone the next
+   time he opens the app, so it is reported rather than swallowed: true on a write
+   that landed, false on one that did not */
 function store(key, val){
   try{
     if (val === undefined){ var v = window.localStorage.getItem(key); return v === null ? null : JSON.parse(v); }
     window.localStorage.setItem(key, JSON.stringify(val));
-  }catch(e){ return null; }
-  return null;
+    return true;
+  }catch(e){ if (window.CafeWarn) CafeWarn('save ' + key, e); return false; }
 }
 
 var ICO = {
@@ -1858,7 +1861,10 @@ var CafeAudio = (function(){
   function load(){
     try { var v = JSON.parse(localStorage.getItem('cafe-audio') || 'null'); if (v) st = Object.assign(st, v); } catch(e){}
   }
-  function save(){ try { localStorage.setItem('cafe-audio', JSON.stringify(st)); } catch(e){} }
+  function save(){
+    try { localStorage.setItem('cafe-audio', JSON.stringify(st)); return true; }
+    catch(e){ if (window.CafeWarn) CafeWarn('save sound', e); return false; }
+  }
   load();
 
   function ensure(){
@@ -2058,11 +2064,12 @@ var CafeAudio = (function(){
     setMuted: function(m){
       st.muted = !!m;
       if (master) master.gain.value = st.muted ? 0 : 1;
-      save();
+      var saved = save();
       /* a muted bed must be stopped, not just silenced: a playing source still
          costs battery in a pocket */
       if (st.muted) stopMusic();
       else if (!st.musicOff) startMusic();
+      return saved;
     },
     setMusicOff: function(v){ st.musicOff = !!v; save(); if (st.musicOff) stopMusic(); else if (!st.muted) startMusic(); },
     setSfxOff: function(v){ st.sfxOff = !!v; save(); },
@@ -2140,7 +2147,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '281';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '282';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2221,6 +2228,19 @@ function showChangelog(){
   markChangelogSeen();
 }
 
+/* the sheet says what actually happened: if the device refused the write, the
+   change is live for this session and gone on the next open, and it says so */
+function markSaveFailed(sheetEl){
+  if (!sheetEl) return;
+  var n = sheetEl.querySelector('.cafe-savefail');
+  if (!n){
+    n = el('p','cafe-note cafe-savefail','التغيير شغال دلوقتي، بس الجهاز رفض يحفظه. هيرجع زي ما كان لما تقفل التطبيق وتفتحه تاني.');
+    var first = sheetEl.querySelector('.cafe-toggle');
+    if (first && first.parentNode) first.parentNode.insertBefore(n, first.nextSibling);
+    else sheetEl.appendChild(n);
+  }
+}
+
 function showSettings(){
   var s = sheet();
   s.appendChild(el('h2', null, t('settings.title')));
@@ -2243,7 +2263,8 @@ function showSettings(){
     soundOn = !soundOn;
     S.settings.sound = soundOn;
     sw.classList.toggle('cafe-on', soundOn);
-    CafeAudio.setMuted(!soundOn);
+    var saved = CafeAudio.setMuted(!soundOn);
+    if (saved === false && s) { S.settings.saveFailed = true; markSaveFailed(s); }
     if (soundOn) CafeAudio.sfx('tap');
     if (window.DominoGame && window.DominoGame.setSound) window.DominoGame.setSound(soundOn);
   });
@@ -2272,6 +2293,7 @@ function showSettings(){
   var b = el('button','cafe-btn', t('ok'));
   b.addEventListener('click', closeOverlay);
   s.appendChild(b);
+  if (S.settings.saveFailed) markSaveFailed(s);
   s.appendChild(el('div','cafe-note', t('home.footer')));
   openOverlay(s);
 }
@@ -2597,7 +2619,7 @@ function applyLang(){
 }
 function setLang(l){
   LANG = (l === 'en') ? 'en' : 'ar';
-  try { store(langKey(), LANG); } catch(e){}
+  if (store(langKey(), LANG) === false && S.settings) S.settings.saveFailed = true;
   applyLang();
   if (S.current && S.current.remount) { /* games keep their own text for now */ }
   if (Profile.current()) renderHome();
