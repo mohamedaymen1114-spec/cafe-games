@@ -95,6 +95,7 @@ var CSS = `
 .dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:800;color:#CFE0EA;}
 .dm-sixchip.dm-active{background:linear-gradient(160deg,rgba(255,217,138,.28),rgba(224,172,66,.16));border-color:rgba(243,197,106,.5);color:#FFE2A8;}
 .dm-sixcount{color:#FFE2A8;}
+.dm-sixpts{color:#BFD3E0;font-weight:800;font-size:11px;}
 /* nine tiles in a hand need to fit a phone width */
 .dm-six .dm-hand{gap:4px;}
 .dm-six .dm-tile.dm-hand{width:34px;height:68px;}
@@ -1053,6 +1054,7 @@ function renderGame(){
   S.els.chipMe.children[1].textContent = g.scores[0];
   S.els.chipOpp.children[0].textContent = g.mode === 'teams' ? 'هم' : (soloMode ? 'خصم ١' : 'الخصم');
   S.els.chipOpp.children[1].textContent = g.scores[1];
+  S.els.chipOpp.style.display = (g.mode === 'six') ? 'none' : '';
   S.els.oppChips = S.els.oppChips || [];
   var NUMW = ['', '', '٢', '٣', '٤', '٥'];
   for (var ci=2; ci<(soloMode ? g.players : 2); ci++){
@@ -1063,7 +1065,7 @@ function renderGame(){
       S.els.chipOpp.parentNode.appendChild(ch);
       S.els.oppChips[ci-2] = ch;
     }
-    ch.style.display = '';
+    ch.style.display = (g.mode === 'six') ? 'none' : '';
     ch.children[0].textContent = 'خصم ' + NUMW[ci];
     ch.children[1].textContent = g.scores[ci];
   }
@@ -1150,6 +1152,7 @@ function renderSeats(){
       sc.appendChild(el('span','dm-ava', ['','١','٢','٣','٤','٥'][si]));
       sc.appendChild(el('span','dm-sixname', 'خصم ' + ['','١','٢','٣','٤','٥'][si]));
       sc.appendChild(el('b','dm-sixcount', String(g.hands[si].length)));
+      sc.appendChild(el('span','dm-sixpts', '· ' + g.scores[si]));
       strip.appendChild(sc);
     }
     return;
