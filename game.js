@@ -542,14 +542,6 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 /* while a notice is up the lobby's cards make room for it, so nothing is ever covered */
 body.cafe-toast-on .cafe-lobby .lb-row{margin-top:calc(var(--toast-h,44px) + 10px)}
 @media (orientation:landscape){ .cafe-lobby .lb-row{transition:margin-top .16s ease} }
-/* small landscape phones: keep every label on one line and inside its card */
-@media (orientation:landscape) and (max-width:780px){
-  .cafe-lobby .lb-name{font-size:13.5px;right:72px;bottom:12px}
-  .cafe-lobby .lb-play{padding:5px 14px;font-size:11.5px;bottom:10px}
-  .cafe-lobby .lb-tab{padding:7px 10px;font-size:11.5px}
-  .cafe-lobby .lb-fbtn{font-size:11.5px}
-  .cafe-lobby .lb-more{font-size:11px}
-}
 
 .pf-id{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;
   background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.32);margin-bottom:10px;}
@@ -1996,7 +1988,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '180';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '181';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3637,6 +3629,27 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-nav{flex:1 1 auto;margin-inline-start:8px}
   .cafe-lobby .lb-tab{padding:8px 12px;font-size:12px}
   .cafe-lobby .lb-coins b{font-size:14px}
+}
+/* narrow landscape (640x360 and similar): every tab stays on screen and every
+   card label stays on one line */
+@media (orientation:landscape) and (max-width:780px){
+  .cafe-lobby{padding:8px 8px 8px;gap:8px}
+  .cafe-lobby .lb-top{gap:6px}
+  .cafe-lobby .lb-id{padding:3px 8px 3px 3px;gap:6px;border-radius:11px}
+  .cafe-lobby .lb-ava{width:30px;height:30px;border-radius:9px}
+  .cafe-lobby .lb-who b{font-size:11px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cafe-lobby .lb-who span{font-size:9px}
+  .cafe-lobby .lb-coins{padding:5px 9px;border-radius:10px}
+  .cafe-lobby .lb-coins b{font-size:12px}
+  .cafe-lobby .lb-coins span{font-size:9px}
+  .cafe-lobby .lb-nav{gap:5px;overflow:visible;flex-wrap:nowrap}
+  .cafe-lobby .lb-tab{padding:6px 9px;font-size:10.5px;border-radius:10px}
+  .cafe-lobby .cafe-ver{font-size:9.5px;padding:2px 6px}
+  .cafe-lobby .lb-name{font-size:13px;right:66px;bottom:11px;line-height:1.2}
+  .cafe-lobby .lb-play{padding:5px 12px;font-size:11px;bottom:9px;right:9px}
+  .cafe-lobby .lb-more{flex:0 0 14%;font-size:10.5px;padding:6px}
+  .cafe-lobby .lb-plus{width:30px;height:30px;font-size:17px}
+  .cafe-lobby .lb-fbtn{padding:7px 6px;font-size:10.5px}
 }
 `;
 
