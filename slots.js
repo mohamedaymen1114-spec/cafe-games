@@ -26,7 +26,7 @@ var CSS = `
 .sl-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
   background:rgba(12,9,5,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:4px 10px;}
 .sl-bal b{color:#F3C56A;font-size:13px;}
-.sl-stake{display:flex;gap:5px;align-items:center;}
+.sl-stake{display:flex;gap:5px;align-items:center;position:absolute;z-index:4;left:50%;transform:translateX(-50%);}
 .sl-chipstake{font:inherit;font-size:11px;font-weight:900;color:#F3E7CE;background:rgba(12,9,5,.72);
   border:1px solid rgba(243,197,106,.35);border-radius:8px;padding:4px 8px;}
 .sl-chipstake.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
@@ -41,14 +41,15 @@ var CSS = `
 .sl-reel{position:relative;flex:1 1 0;height:100%;overflow:hidden;
   background:url("__REEL__") center top/100% auto repeat-y;}
 .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(0,0,0,.65);}
-.sl-col{display:flex;flex-direction:column;will-change:transform;}
-.sl-sym{width:100%;display:block;object-fit:contain;padding:1.5%;box-sizing:border-box;}
+.sl-col{display:flex;flex-direction:column;height:auto;will-change:transform;}
+.sl-sym{width:100%;height:var(--cellh,60px);display:block;object-fit:contain;padding:1.5%;box-sizing:border-box;flex:0 0 auto;}
 .sl-line{position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);pointer-events:none;
   background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,225,150,.55) 12%,rgba(255,225,150,.55) 88%,rgba(255,220,140,0));
   box-shadow:0 0 10px rgba(255,205,120,.55);}
-.sl-foot{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;flex:0 0 auto;padding:0 16px 8px;}
-.sl-msg{font-size:12px;font-weight:800;color:#EFDDB4;text-shadow:0 1px 4px rgba(0,0,0,.9);min-width:130px;text-align:center;}
-.sl-spin{font:inherit;font-size:14px;font-weight:900;color:#1a1206;border:0;border-radius:13px;padding:9px 24px;
+.sl-foot{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:10px;left:50%;transform:translateX(-50%);}
+.sl-msg{position:absolute;z-index:4;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:#FFE9BE;
+  text-shadow:0 1px 5px rgba(0,0,0,.95);text-align:center;white-space:nowrap;}
+.sl-spin{font:inherit;font-size:13px;font-weight:900;color:#1a1206;border:0;border-radius:12px;padding:7px 20px;
   background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
 .sl-spin:active{transform:translateY(2px);box-shadow:0 3px 0 #8a5a13;}
 .sl-spin[disabled]{opacity:.55;}
@@ -133,18 +134,8 @@ function showMachine(key){
   var balNum = document.createElement('b');
   var balTxt = document.createTextNode('الرصيد');
   bal.appendChild(balTxt); bal.appendChild(balNum);
-  var stake = document.createElement('div'); stake.className = 'sl-stake';
-  [50,75,100].forEach(function(v){
-    var b = document.createElement('button'); b.className = 'sl-chipstake' + (v === S.stake ? ' on' : ''); b.textContent = String(v);
-    b.addEventListener('click', function(){
-      S.stake = v;
-      [].slice.call(stake.children).forEach(function(c){ c.className = 'sl-chipstake'; });
-      b.className = 'sl-chipstake on';
-    });
-    stake.appendChild(b);
-  });
   var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = 'تدريب';
-  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(stake); top.appendChild(badge);
+  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(badge);
 
   var stage = document.createElement('div'); stage.className = 'sl-stage';
   var unit = document.createElement('div'); unit.className = 'sl-unit';
@@ -163,38 +154,54 @@ function showMachine(key){
   stage.appendChild(unit);
 
   var foot = document.createElement('div'); foot.className = 'sl-foot';
-  var msg = document.createElement('div'); msg.className = 'sl-msg'; msg.textContent = 'دوس لف';
+  var stake = document.createElement('div'); stake.className = 'sl-stake';
+  [50,75,100].forEach(function(v){
+    var b = document.createElement('button'); b.className = 'sl-chipstake' + (v === S.stake ? ' on' : ''); b.textContent = String(v);
+    b.addEventListener('click', function(){
+      S.stake = v;
+      [].slice.call(stake.children).forEach(function(c){ c.className = 'sl-chipstake'; });
+      b.className = 'sl-chipstake on';
+    });
+    stake.appendChild(b);
+  });
   var spin = document.createElement('button'); spin.className = 'sl-spin'; spin.textContent = 'لف';
   spin.addEventListener('click', function(){ doSpin(); });
-  foot.appendChild(msg); foot.appendChild(spin);
+  foot.appendChild(stake); foot.appendChild(spin);
+  stage.appendChild(foot);
+  var msg = document.createElement('div'); msg.className = 'sl-msg'; msg.textContent = 'دوس لف';
+  stage.appendChild(msg);
 
-  root.appendChild(top); root.appendChild(stage); root.appendChild(foot);
+  root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
-  S.el = root; S.unit = unit; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin;
+  S.el = root; S.unit = unit; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
 
   layout();
   paintStart();
   paintBalance(balNum);
 
   function layout(){
-    var stageH = stage.getBoundingClientRect().height || 300;
-    var stageW = stage.getBoundingClientRect().width || 844;
+    var sr = stage.getBoundingClientRect();
+    var stageH = sr.height || 300, stageW = sr.width || 844;
     var w = m.win, ix = 0.018, iy = 0.012;
     w = { x0: w.x0 + ix, x1: w.x1 - ix, y0: w.y0 + iy, y1: w.y1 - iy };
-    var targetWin = Math.min(stageH * 0.62, 210);
-    var H = targetWin / (w.y1 - w.y0);
-    var maxW = stageW * 0.94;
-    if (H * CAB_AR > maxW) H = maxW / CAB_AR;
+    /* the whole cabinet, nothing cropped: height first, then width */
+    var H = stageH * 0.99;
+    if (H * CAB_AR > stageW * 0.86) H = (stageW * 0.86) / CAB_AR;
     var W = H * CAB_AR;
     unit.style.width = W + 'px';
     unit.style.height = H + 'px';
-    var winCenterY = ((w.y0 + w.y1) / 2) * H;
-    var topOffset = (stageH / 2) - winCenterY;
-    unit.style.top = topOffset + 'px';
+    unit.style.top = ((stageH - H) / 2) + 'px';
+    unit.style.left = '50%';
     winEl.style.left = (w.x0 * W) + 'px';
     winEl.style.top = (w.y0 * H) + 'px';
     winEl.style.width = ((w.x1 - w.x0) * W) + 'px';
     winEl.style.height = ((w.y1 - w.y0) * H) + 'px';
+    var ch = ((w.y1 - w.y0) * H) / 3;
+    winEl.style.setProperty('--cellh', ch + 'px');
+    /* the controls sit on the cabinet's lower panel, not on the room behind it */
+    var panelTop = sr.top + ((stageH - H) / 2) + H * 0.665;
+    if (S.msg) S.msg.style.top = (panelTop - sr.top - 20) + 'px';
+    if (S.footEl) S.footEl.style.top = (panelTop - sr.top) + 'px';
   }
 }
 
@@ -221,7 +228,7 @@ function paint(board, litCells){
     for (var k=0;k<3;k++){
       var img = document.createElement('img');
       img.className = 'sl-sym';
-      img.style.height = cellH() + 'px';
+      img.style.height = 'var(--cellh,60px)';
       img.src = symUrl(m, board[i][k], litCells && litCells[i] === k);
       col.appendChild(img);
     }
@@ -250,7 +257,7 @@ function doSpin(){
     col.style.transform = 'translateY(0)';
     seq.forEach(function(sname){
       var img = document.createElement('img');
-      img.className = 'sl-sym'; img.style.height = ch + 'px'; img.src = symUrl(m, sname, false);
+      img.className = 'sl-sym'; img.style.height = 'var(--cellh,60px)'; img.src = symUrl(m, sname, false);
       col.appendChild(img);
     });
     var dur = 1.1 + i * 0.17;
