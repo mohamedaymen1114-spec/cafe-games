@@ -81,11 +81,11 @@ var CSS = `
 .mm-sheet .mm-list li{margin-bottom:2px;}
 @media (orientation:landscape) and (max-height:560px){
   .mm-game{padding:6px 10px;position:relative;}
-  .mm-mid{flex-direction:row;gap:14px;}
-  .mm-board{width:min(78vh,60vw,430px);gap:6px;padding:7px;border-radius:16px;}
-  .mm-status{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);max-width:130px;font-size:12px;}
-  .mm-mid{position:relative;justify-content:center;}
-  .mm-foot{position:absolute;inset-inline-start:12px;bottom:10px;width:160px;margin:0;}
+  .mm-mid{position:relative;flex-direction:column;gap:8px;justify-content:center;align-items:center;}
+  .mm-board{width:min(68vh,52vw,430px);gap:6px;padding:7px;border-radius:16px;}
+  .mm-status{position:static;transform:none;max-width:62vw;font-size:12px;min-height:16px;}
+  .mm-foot{position:static;width:auto;margin:0;display:flex;gap:8px;justify-content:center;}
+  .mm-btn{flex:0 0 auto;padding:9px 20px;font-size:13.5px;border-radius:11px;}
   .mm-card,.mm-face{border-radius:9px;}
 }
 `;
@@ -538,7 +538,7 @@ function mountModule(host, ctx){
   var restart = el('button','mm-btn mm-ghost','لعبة جديدة');
   restart.addEventListener('click', function(){ startGame(); });
   foot.appendChild(restart);
-  S.gameEl.appendChild(foot);
+  mid.appendChild(foot);
 
   host.appendChild(S.homeEl);
   host.appendChild(S.gameEl);
