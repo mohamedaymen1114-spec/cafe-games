@@ -189,11 +189,14 @@ function renderLobby(){
     title: 'لعبة الذاكرة',
     tagline: 'اقلب كرتين · لاقي كل زوج · اخلّص قبل الوقت',
     modes: [
+      canResume() ? { label:'كمّل اللعبة اللي فاتت', sub:'نفس الكروت ونفس الوقت اللي فاضل',
+        icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 1 2.4 5.7"/><path d="M4 19v-5h5"/></svg>',
+        onClick:function(){ resumeMatch(); } } : null,
       { label:'ابدأ اللعب', primary:true,
         icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="9" height="14" rx="2"/><rect x="12" y="5" width="9" height="14" rx="2"/></svg>',
         sub:'دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + (ENTRY_FEE + (g.bonus || 25)) + ' · ' + g.pairs + ' أزواج · ' + g.time + ' ثانية',
         onClick:function(){ startGame(); } }
-    ],
+    ].filter(Boolean),
     difficulty: {
       value: S.difficulty,
       options: [{value:'easy',label:'سهل'},{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
