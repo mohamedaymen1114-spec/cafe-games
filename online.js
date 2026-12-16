@@ -118,6 +118,13 @@ var CSS = `
   display:grid;place-items:center;cursor:pointer;font-family:'Tajawal','Cairo',sans-serif;font-weight:800;color:#F6E7C8;}
 .on-cell.x{color:#F0715E;}
 .on-cell.on-win{background:linear-gradient(160deg,rgba(143,231,176,.2),rgba(143,231,176,.05));border-color:rgba(143,231,176,.7);}
+.on-trow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;}
+.on-ring{width:34px;height:34px;flex:0 0 auto;display:none;}
+.on-ring.on{display:block;}
+.on-ring circle.bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:3;}
+.on-ring circle.fg{fill:none;stroke:#FFD98A;stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;}
+.on-ring.low circle.fg{stroke:#F0715E;}
+.on-ring text{fill:#FFE2A8;font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:central;font-family:'Tajawal','Cairo',sans-serif;}
 .on-turn{font-size:13px;font-weight:800;text-align:center;color:#D6E2EC;min-height:18px;}
 .on-pts{font-size:13px;font-weight:800;color:#FFE2A8;text-align:center;}
 .on-mid{display:flex;flex-direction:column;gap:10px;}
@@ -167,7 +174,7 @@ function closeOverlay(){
   if (St.overlay && St.overlay.parentNode) St.overlay.parentNode.removeChild(St.overlay);
   St.overlay = null;
 }
-function stopPoll(){ if (St.poll){ clearInterval(St.poll); St.poll = null; } if (St.wait){ clearInterval(St.wait); St.wait = null; } }
+function stopPoll(){ if (St.poll){ clearInterval(St.poll); St.poll = null; } if (St.wait){ clearInterval(St.wait); St.wait = null; } if (St.ring){ clearInterval(St.ring); St.ring = null; } }
 
 /* ---------------- lobby ---------------- */
 function showOnline(){
@@ -417,8 +424,43 @@ function showRoom(){
   seats.appendChild(hostSeat); seats.appendChild(guestSeat);
   sheet.appendChild(seats);
 
+  var trow = el('div','on-trow');
+  var ring = document.createElement('div');
+  ring.className = 'on-ring';
+  ring.innerHTML = '<svg viewBox="0 0 36 36" width="34" height="34">'
+    + '<circle class="bg" cx="18" cy="18" r="15"></circle>'
+    + '<circle class="fg" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="0"></circle>'
+    + '<text x="18" y="18">30</text></svg>';
   var status = el('div','on-turn','');
-  sheet.appendChild(status);
+  trow.appendChild(ring); trow.appendChild(status);
+  sheet.appendChild(trow);
+  var ringFg = ring.querySelector('circle.fg');
+  var ringTxt = ring.querySelector('text');
+  var lastExpireFor = null;
+  function tickRing(){
+    if (!St.ring) St.ring = setInterval(tickRing, 250);
+    var rm = St.room;
+    if (!rm || !rm.turn_deadline || rm.status !== 'playing' || done){
+      ring.classList.remove('on'); return;
+    }
+    var left = (new Date(rm.turn_deadline).getTime() - Date.now()) / 1000;
+    if (!isFinite(left)){ ring.classList.remove('on'); return; }
+    ring.classList.add('on');
+    var secs = Math.max(0, Math.ceil(left));
+    ringTxt.textContent = String(secs);
+    var frac = Math.max(0, Math.min(1, left / 30));
+    ringFg.setAttribute('stroke-dashoffset', String(94.2 * (1 - frac)));
+    ring.classList.toggle('low', secs <= 8);
+    if (left <= 0 && lastExpireFor !== rm.turn_player_id){
+      lastExpireFor = rm.turn_player_id;
+      window.CafeRooms.expire(R.id).then(function(res){
+        if (!res || !res.expired) return;
+        if (res.finished){ notice('الوقت خلص · الخصم كسب'); }
+        else { St.room.turn_player_id = res.turn_player_id; St.room.turn_deadline = res.turn_deadline; }
+      }).catch(function(){});
+    }
+  }
+  St.ring = setInterval(tickRing, 250);
   var pts = el('div','on-pts','');
   sheet.appendChild(pts);
 
@@ -605,6 +647,7 @@ function showRoom(){
 
   function applyRoom(room){
     if (!room) return;
+    tickRing();
     St.room = Object.assign(St.room, room);
     var hostFull = !!room.host_id, guestFull = !!room.guest_id;
     hostSeat.classList.toggle('on-full', hostFull);

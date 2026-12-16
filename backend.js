@@ -442,6 +442,7 @@
     move:   function (roomId, move) { return rpc('play_move', { p_room_id: roomId, p_move: move || {} }); },
     finish: function (roomId, winnerId) { return rpc('finish_room', { p_room_id: roomId, p_winner_id: winnerId }); },
     draw:   function (roomId) { return rpc('finish_room_draw', { p_room_id: roomId }); },
+    expire: function (roomId) { return rpc('expire_turn', { p_room_id: roomId }); },
     leave:  function (roomId) { return rpc('leave_room', { p_room_id: roomId }); },
     rejoin: function (roomId) { return rpc('rejoin_room', { p_room_id: roomId }); },
     find:   function (game, stake) { return rpc('find_match', { p_game: game, p_stake: Number(stake) || 50 }); },
