@@ -263,6 +263,10 @@ var CSS = `
 .cv-title{margin:2px 0 0;font-size:30px;font-weight:800;text-align:center;letter-spacing:.3px;
   background:linear-gradient(180deg,#FFFFFF,color-mix(in srgb,var(--acc,#F3C56A) 86%,#fff) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .cv-tag{margin:0;font-size:13.2px;color:#8FA0AE;text-align:center;font-weight:600;line-height:1.7;}
+.cv-cover{position:relative;overflow:hidden;}
+.cv-cover::before{content:"";position:absolute;left:0;right:0;top:0;height:42%;pointer-events:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 34%,transparent) 0%,color-mix(in srgb,var(--acc,#F3C56A) 8%,transparent) 55%,transparent 100%);}
+.cv-cover > *{position:relative;z-index:1;}
 .cv-modes{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
 .cv-mode{display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:20px;border:1px solid var(--line);
   background:linear-gradient(160deg,#1C2632,#151D27);color:var(--ink);font-family:inherit;font-size:16.5px;font-weight:800;
@@ -432,6 +436,22 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cv-tag{font-family:var(--f-b);font-weight:600;font-size:13.4px;line-height:1.9;}
 .cafe-btn{font-family:var(--f-d);font-weight:800;font-size:16.5px;letter-spacing:0;}
 .cafe-body,.cafe-note{font-family:var(--f-b);font-weight:600;line-height:1.9;}
+
+/* ---------- cold-start intro ---------- */
+.cafe-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(120% 80% at 50% 30%,#5A3A1E 0%,#33200F 45%,#1A1007 100%);
+  opacity:1;transition:opacity .34s ease;}
+.cafe-splash.cafe-splash-out{opacity:0;pointer-events:none;}
+.cafe-splash-mark{width:128px;height:128px;border-radius:34px;overflow:hidden;display:grid;place-items:center;
+  animation:cafe-mark-in .7s cubic-bezier(.2,1.1,.35,1) both;
+  filter:drop-shadow(0 22px 34px rgba(0,0,0,.6));}
+.cafe-splash-mark svg,.cafe-splash-mark img{display:block;width:100%;height:100%;object-fit:cover;}
+@keyframes cafe-mark-in{0%{transform:scale(.72) translateY(14px);opacity:0;}60%{transform:scale(1.04) translateY(0);opacity:1;}100%{transform:none;opacity:1;}}
+.cafe-splash-name{font-family:var(--f-d);font-size:32px;font-weight:800;letter-spacing:0;
+  background:linear-gradient(180deg,#FFFFFF,#F3C56A 85%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:cafe-name-in .6s cubic-bezier(.22,1,.36,1) .22s both;}
+@keyframes cafe-name-in{0%{transform:translateY(12px);opacity:0;}100%{transform:none;opacity:1;}}
+.cafe-splash-skip{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));font-size:12.5px;color:rgba(255,255,255,.42);font-weight:700;}
 
 /* ---------- accounts ---------- */
 .au-wrap{flex:1;display:flex;flex-direction:column;gap:14px;padding:26px 18px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;}
@@ -1266,6 +1286,40 @@ function showCoins(){
   openOverlay(s);
 }
 
+/* Cold-start intro: the mark animates in, the café name lands, then it gets out of
+   the way. About two seconds, any tap skips it. It only exists on a real page load,
+   so coming back to the app from the background never shows it again. The mark is a
+   single image slot: drop a picture in CAFE_ART.logo and it replaces the drawn mark. */
+function showIntro(root){
+  if (S.introShown) return;
+  S.introShown = true;
+  var sp = el('div','cafe-splash');
+  var mark = el('div','cafe-splash-mark');
+  var src = (global.CAFE_ART && global.CAFE_ART.logo) || '';
+  if (src){
+    var img = document.createElement('img');
+    img.setAttribute('src', src);
+    img.setAttribute('alt', '');
+    mark.appendChild(img);
+  } else {
+    mark.innerHTML = LOGO_SVG;
+  }
+  sp.appendChild(mark);
+  sp.appendChild(el('div','cafe-splash-name', t('app.title')));
+  sp.appendChild(el('div','cafe-splash-skip','دوس في أي مكان للتخطي'));
+  root.appendChild(sp);
+  var done = false;
+  function close(){
+    if (done) return;
+    done = true;
+    sp.classList.add('cafe-splash-out');
+    setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 380);
+  }
+  sp.addEventListener('click', close);
+  sp.addEventListener('touchstart', close, {passive:true});
+  setTimeout(close, 1900);
+}
+
 function showDaily(n){
   var s = sheet();
   s.appendChild(el('h2', null, 'هدية اليوم'));
@@ -1412,10 +1466,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '75';
+var APP_VERSION = '76';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
-  { v:'75', date:'16 ديسمبر', items:['الخلفية بقت واحدة في كل التطبيق: نفس الخشب الدافي ورا الدومينو واللودو وإكس أو والذاكرة، مش صورة غامقة في شاشة وخشب في شاشة تانية.'], },
+  { v:'76', date:'16 ديسمبر', items:['افتتاحية عند فتح التطبيق: الشعار بيدخل بحركة واسم الكافيه بيظهر، حوالي ثانيتين، ودوس في أي مكان تتخطاها. بتظهر لما تفتح التطبيق من الأول بس.'], },
   { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },
   { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
   { v:'67', date:'16 ديسمبر', items:['سجلّك في كل لعبة بقى ظاهر على غلافها قبل ما تلعب: عدد الماتشات، نسبة الفوز، وأحسن سلسلة انتصارات.','الشاشات بقت بتدخل بحركة ناعمة بدل ما تقلب مرة واحدة.'] },
@@ -2854,6 +2908,7 @@ function mount(root){
   try { LANG = store(langKey()) === 'en' ? 'en' : 'ar'; } catch(e){}
   applyLang();
   try { CafeAudio.unlock(); CafeAudio.startMusic(); } catch(e){}
+  showIntro(root);
   if (!Profile.current()){
     renderAuth();
   } else {

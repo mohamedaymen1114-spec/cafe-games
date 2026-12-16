@@ -81,7 +81,10 @@ var CSS = `
 .dm-hint{font-size:11.5px;color:#6F8394;text-align:center;max-width:340px;line-height:1.9;}
 
 /* ---------- game screen ---------- */
-.dm-game{flex:1;display:flex;flex-direction:column;min-height:0;animation:dm-in .3s cubic-bezier(.22,1,.36,1);}
+.dm-game{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;animation:dm-in .3s cubic-bezier(.22,1,.36,1);}
+.dm-game::before{content:"";position:absolute;left:0;right:0;top:0;height:96px;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent) 0%,transparent 100%);}
+.dm-game > *{position:relative;z-index:1;}
 .dm-top{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;position:relative;z-index:2;}
 .dm-scores{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap;}
 .dm-chip.dm-me{border-color:rgba(243,197,106,.45);background:rgba(243,197,106,.14);color:#FFE9BE;}

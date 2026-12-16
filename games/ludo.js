@@ -69,7 +69,10 @@ var CSS = `
 .ld-hint{font-size:11.5px;color:#6F8394;text-align:center;max-width:340px;line-height:1.9;}
 
 /* ---------- board ---------- */
-.ld-game{flex:1;display:flex;flex-direction:column;min-height:0;animation:ld-in .3s cubic-bezier(.22,1,.36,1);}
+.ld-game{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;animation:ld-in .3s cubic-bezier(.22,1,.36,1);}
+.ld-game::before{content:"";position:absolute;left:0;right:0;top:0;height:96px;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent) 0%,transparent 100%);}
+.ld-game > *{position:relative;z-index:1;}
 .ld-hud{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;}
 .ld-chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.08);font-size:12.5px;font-weight:700;}

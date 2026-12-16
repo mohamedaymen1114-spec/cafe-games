@@ -25,7 +25,10 @@ var CSS = `
   background:radial-gradient(125% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.34) 100%);}
 .mm-root>*{position:relative;z-index:1;}
 .mm-home{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;}
-.mm-game{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));}
+.mm-game{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));}
+.mm-game::before{content:"";position:absolute;left:0;right:0;top:0;height:96px;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent) 0%,transparent 100%);}
+.mm-game > *{position:relative;z-index:1;}
 .mm-hud{display:flex;align-items:center;gap:8px;}
 .mm-icon-btn{width:40px;height:40px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(26,17,10,.82);
   color:#F2EFE6;font-size:19px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto;}

@@ -34,7 +34,10 @@ var CSS = `
 /* ---- lobby ---- */
 .xo-home{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;}
 /* ---- game ---- */
-.xo-game{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));}
+.xo-game{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));}
+.xo-game::before{content:"";position:absolute;left:0;right:0;top:0;height:96px;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent) 0%,transparent 100%);}
+.xo-game > *{position:relative;z-index:1;}
 .xo-hud{display:flex;align-items:center;gap:8px;}
 .xo-icon-btn{width:40px;height:40px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(18,25,34,.85);
   color:#EEF3F7;font-size:19px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto;}
