@@ -186,7 +186,7 @@ function showMachine(key){
   var cols = [];
   for (var i=0;i<m.reels;i++){
     var r = document.createElement('div'); r.className = 'sl-reel';
-    var col = document.createElement('div'); col.className = 'sl-side';
+    var col = document.createElement('div'); col.className = 'sl-col';
     r.appendChild(col); winEl.appendChild(r); cols.push(col);
   }
   var line = document.createElement('div'); line.className = 'sl-line';
@@ -234,7 +234,7 @@ function showMachine(key){
   } catch(e){}
   stage.appendChild(msg);
 
-  var col = document.createElement('div'); col.className = 'sl-col';
+  var col = document.createElement('div'); col.className = 'sl-side';
   stage.appendChild(col);
   S.col = col; S.last = S.last || [];
   renderCol();
