@@ -2096,7 +2096,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '266';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '267';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2425,6 +2425,7 @@ var STRINGS = {
     'opts.rounds': 'عدد الجولات', 'opts.sound': 'الصوت', 'opts.music': 'الموسيقى', 'opts.sfx': 'المؤثرات',
     'opts.resume': 'استكمال آخر ماتش', 'opts.resumeBtn': 'استكمل', 'opts.noSave': 'مفيش ماتش محفوظ',
     'opts.done': 'تمام', 'opts.note': 'لون الطاولة بيتحفظ على حسابك، والصوت على الجهاز ده.',
+    'opts.noteGuest': 'من غير حساب: لون الطاولة والصوت بيتحفظوا على الجهاز ده بس.',
     'opts.rowLabel': 'إعدادات اللعبة',
     'table.green': 'أخضر', 'table.blue': 'أزرق', 'table.red': 'أحمر', 'table.night': 'ليلي',
     'diff.medium': 'متوسط', 'diff.hard': 'صعب',
@@ -2492,6 +2493,7 @@ var STRINGS = {
     'opts.rounds': 'Rounds', 'opts.sound': 'Sound', 'opts.music': 'Music', 'opts.sfx': 'Effects',
     'opts.resume': 'Resume last match', 'opts.resumeBtn': 'Resume', 'opts.noSave': 'No saved match',
     'opts.done': 'Done', 'opts.note': 'Your options are saved to your account and stay the same in every match.',
+    'opts.noteGuest': 'No account: the table colour and the sound are saved on this device only.',
     'opts.rowLabel': 'Game options',
     'table.green': 'Green', 'table.blue': 'Blue', 'table.red': 'Red', 'table.night': 'Night',
     'diff.medium': 'Medium', 'diff.hard': 'Hard',
@@ -2774,7 +2776,10 @@ function showGameOptions(cfg){
   var done = el('button','cafe-btn', t('opts.done'));
   done.addEventListener('click', function(){ closeOverlay(); if (cfg.onClose) cfg.onClose(); });
   s.appendChild(done);
-  s.appendChild(el('div','cafe-note', t('opts.note')));
+  /* a guest has no account, so the line must not promise the colour is on one */
+  var noteKey = 'opts.note';
+  try { if (typeof guestMode === 'function' && guestMode()) noteKey = 'opts.noteGuest'; } catch(e){}
+  s.appendChild(el('div','cafe-note', t(noteKey)));
   openOverlay(s);
 }
 
