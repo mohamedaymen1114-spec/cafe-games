@@ -382,7 +382,7 @@ var ICO = {
 
 var COINS_KEY = 'cafe-coins';
 var DAILY_AMOUNT = 100;
-var TOPUP_URL = 'https://wa.me/201112494998?text=' + encodeURIComponent('عايز أشحن كوينز في تطبيق ألعاب الطاولة');
+var TOPUP_URL = 'https://wa.me/201112494998?text=' + encodeURIComponent('عايز أشحن كوينز في تطبيق كافيه جيمز');
 var DAILY_KEY = 'cafe-coins-day';
 var DEVICE_KEY = 'cafe-device-id';
 function todayKey(){
@@ -928,9 +928,9 @@ function cover(cfg){
    ============================================================ */
 var STRINGS = {
   ar: {
-    'app.title': 'ألعاب الطاولة', 'app.sub': 'دومينو · لودو · قواعد القهوة',
+    'app.title': 'كافيه جيمز', 'app.sub': 'دومينو · لودو · قواعد القهوة',
     'nav.coins': 'كوينز', 'nav.settings': 'الإعدادات', 'nav.mute': 'كتم الصوت', 'nav.mail': 'صندوق الرسائل',
-    'home.games': 'ألعاب الطاولة', 'home.play': 'العب دلوقتي', 'home.topup': 'اطلب شحن كوينز',
+    'home.games': 'كافيه جيمز', 'home.play': 'العب دلوقتي', 'home.topup': 'اطلب شحن كوينز',
     'home.footer': 'الكوينز مجانية — مفيش شراء ولا فلوس حقيقية جوه التطبيق.\nألعاب جديدة بتتضاف واحدة واحدة.',
     'soon': 'قريبًا', 'ok': 'تمام', 'back': 'رجوع',
     'profile.title': 'الملف الشخصي', 'profile.name': 'الاسم', 'profile.id': 'ID اللاعب',
@@ -966,12 +966,12 @@ var STRINGS = {
     'settings.language': 'اللغة', 'settings.arabic': 'العربي', 'settings.english': 'English',
     'settings.admin': 'لوحة الأدمن (إضافة كوينز)', 'settings.topup': 'اطلب شحن كوينز',
     'coins.title': 'محفظة الكوينز', 'coins.topup': 'اطلب شحن كوينز',
-    'settings.about': 'ألعاب الطاولة: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
+    'settings.about': 'كافيه جيمز: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
   },
   en: {
-    'app.title': 'Table Games', 'app.sub': 'Domino · Ludo · Cafe rules',
+    'app.title': 'Cafe Games', 'app.sub': 'Domino · Ludo · Cafe rules',
     'nav.coins': 'Coins', 'nav.settings': 'Settings', 'nav.mute': 'Mute', 'nav.mail': 'Inbox',
-    'home.games': 'Table games', 'home.play': 'Play now', 'home.topup': 'Get coins',
+    'home.games': 'Cafe games', 'home.play': 'Play now', 'home.topup': 'Get coins',
     'home.footer': 'Coins are free — nothing is bought with money inside the app.\nNew games arrive one at a time.',
     'soon': 'Soon', 'ok': 'Done', 'back': 'Back',
     'profile.title': 'Profile', 'profile.name': 'Name', 'profile.id': 'Player ID',
@@ -1007,7 +1007,7 @@ var STRINGS = {
     'settings.language': 'Language', 'settings.arabic': 'العربي', 'settings.english': 'English',
     'settings.admin': 'Admin panel (add coins)', 'settings.topup': 'Get coins',
     'coins.title': 'Coin wallet', 'coins.topup': 'Get coins',
-    'settings.about': 'Table Games: domino and ludo today, with backgammon, billiards, tarneeb, uno and more coming. All of it works offline.'
+    'settings.about': 'Cafe Games: domino and ludo today, with backgammon, billiards, tarneeb, uno and more coming. All of it works offline.'
   }
 };
 var LANG = 'ar';
