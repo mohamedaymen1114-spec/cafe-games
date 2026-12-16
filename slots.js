@@ -10,9 +10,9 @@ var CAB_AR = 1086/1448;   /* every cabinet is 1086x1448 with transparent corners
 var MACHINES = {
   fruit: { key:'fruit', name:'فواكه كلاسيك', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['cherry','lemon','bell','bar','seven','grapes','watermelon','scatter'], wild:'seven' },
-  five:  { key:'five',  name:'خمس بكرات', reels:5, win:{x0:.210,x1:.830,y0:.175,y1:.450},
+  five:  { key:'five',  name:'خمس بكرات', reels:5, win:{x0:.212,x1:.828,y0:.178,y1:.442},
            syms:['amethyst','diamond','emerald','heart','ruby','sapphire','star','topaz'], wild:'star' },
-  vip:   { key:'vip',   name:'VIP ذهبي', reels:3, win:{x0:.315,x1:.760,y0:.135,y1:.535},
+  vip:   { key:'vip',   name:'VIP ذهبي', reels:3, win:{x0:.318,x1:.792,y0:.128,y1:.545},
            syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star'], wild:'crown' }
 };
 
