@@ -210,6 +210,35 @@
     return String(p.player_no || p.player_number || p.numeric_id || p.player_code || '');
   }
 
+  // ---------- avatar (cartoon id, google photo, or an uploaded picture) ----------
+  async function setAvatarUrl(url) {
+    var body = await req('/rest/v1/rpc/set_avatar_url', { method: 'POST', body: { p_url: url || null } });
+    if (cache && cache.player && body && body.ok) { cache.player.avatar_url = body.avatar_url || null; write(CKEY, cache); emit('player'); }
+    return body;
+  }
+  function playerPhoto(){ try { return (cache && cache.player && cache.player.avatar_url) || null; } catch(e){ return null; } }
+  function googlePhoto() {
+    try {
+      var u = session && session.user;
+      var m = u && (u.user_metadata || u.raw_user_meta_data);
+      return (m && (m.picture || m.avatar_url)) || null;
+    } catch (e) { return null; }
+  }
+  async function uploadAvatar(file) {
+    if (!session || !session.access_token) throw err('not signed in');
+    var uid = (session.user && session.user.id) || 'anon';
+    var ext = (String(file.type || '').split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    var name = uid + '/' + Date.now() + '.' + ext;
+    var res = await fetch(CFG.url + '/storage/v1/object/avatars/' + name, {
+      method: 'POST',
+      headers: { 'apikey': CFG.key, 'Authorization': 'Bearer ' + session.access_token,
+                 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'true' },
+      body: file
+    });
+    if (!res.ok) throw err('upload failed');
+    return CFG.url + '/storage/v1/object/public/avatars/' + name;
+  }
+
   async function updateProfile(patch) {
     var p = await me();
     if (!p) throw err('not signed in');
@@ -612,6 +641,7 @@
     recordGame: recordGame, flushPending: flushPending, myResults: myResults,
     inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead,
     transferCoins: transferCoins, inviteInfo: inviteInfo,
+    setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl
   };
 })(window);

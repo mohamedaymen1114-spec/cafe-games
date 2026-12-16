@@ -1396,6 +1396,35 @@ function showAvatarPicker(){
   s.appendChild(head);
   s.appendChild(el('p','cafe-note', t('ava.note')));
 
+  /* a real photo: the Google account picture, or any picture from the phone */
+  var B = window.CafeBackend;
+  var photoRow = el('div','av-photo-row');
+  var gp = null;
+  try { gp = B && B.googlePhoto && B.googlePhoto(); } catch(e){ gp = null; }
+  if (gp){
+    var gbtn = el('button','cafe-btn cafe-ghost','استخدم صورة حساب جوجل');
+    gbtn.addEventListener('click', function(){
+      B.setAvatarUrl(gp).then(function(){ CafeAudio.sfx('win'); closeOverlay(); renderHome(); }).catch(function(){ notice('مش قادر أحفظ الصورة دلوقتي'); });
+    });
+    photoRow.appendChild(gbtn);
+  }
+  var fbtn = el('button','cafe-btn cafe-ghost','صورة من الموبايل');
+  var finp = document.createElement('input');
+  finp.type = 'file'; finp.accept = 'image/*'; finp.style.display = 'none';
+  fbtn.addEventListener('click', function(){ finp.click(); });
+  finp.addEventListener('change', function(){
+    var f = finp.files && finp.files[0];
+    if (!f) return;
+    if (f.size > 4 * 1024 * 1024){ notice('الصورة كبيرة، اختار واحدة أصغر'); return; }
+    fbtn.textContent = 'بيرفع الصورة...';
+    B.uploadAvatar(f).then(function(url){ return B.setAvatarUrl(url); })
+      .then(function(){ CafeAudio.sfx('win'); closeOverlay(); renderHome(); })
+      .catch(function(){ fbtn.textContent = 'صورة من الموبايل'; notice('الرفع مش ناجح، جرّب تاني'); });
+  });
+  photoRow.appendChild(fbtn);
+  photoRow.appendChild(finp);
+  s.appendChild(photoRow);
+
   function grid(list){
     var g = el('div','av-grid');
     list.forEach(function(a){
@@ -1870,7 +1899,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '160';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '161';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3276,6 +3305,12 @@ function ensureHome2Css(){
    '.h2tile b{font-size:12.5px;color:#F6EFDF;font-weight:900}',
    '.h2tile span{font-size:9.5px;color:#8FA69C;font-weight:700}',
    '.h2cab{background:linear-gradient(180deg,#143223,#0A1710)}',
+   '.cafe-ava{position:relative;overflow:hidden}',
+   '.cafe-ava .ava-glyph{display:flex}',
+   '.cafe-ava .ava-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;transition:opacity .15s}',
+   '.cafe-ava.has-img .ava-img{opacity:1}',
+   '.cafe-ava.has-img .ava-glyph{display:none}',
+   '.av-photo-row{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}',
    '.cafe-build{text-align:center;font-size:11px;color:rgba(246,231,200,.45);margin:10px 0 18px;letter-spacing:.04em}',
    '.cafe-build-row{font-size:12px;color:rgba(246,231,200,.6);text-align:center;margin:0 0 10px}',
    '.cs-packs{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}',
@@ -3414,7 +3449,17 @@ function renderHome(){
   var head = el('div','cafe-head');
   var prof = Profile.current() || { name: 'لاعب القهوة', avatar: '☕', id: '' };
   var user = el('button','cafe-user');
-  var avn = el('div','cafe-ava'); avn.innerHTML = avatarSvg(prof.avatar); user.appendChild(avn);
+  var photo = null;
+  try { photo = (window.CafeBackend && window.CafeBackend.playerPhoto && window.CafeBackend.playerPhoto()) || prof.avatarUrl || null; } catch(e){ photo = null; }
+  var avn;
+  if (photo){
+    avn = el('div','cafe-ava has-img');
+    var pim = document.createElement('img'); pim.className = 'ava-img'; pim.alt = ''; pim.src = photo;
+    avn.appendChild(pim);
+  } else {
+    avn = avatarNode(prof.avatar, 'cafe-ava', 'chip');
+  }
+  user.appendChild(avn);
   var who = el('div');
   who.appendChild(el('b', null, prof.name));
   who.appendChild(el('span', null, String(prof.id)));
