@@ -1990,7 +1990,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '183';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '184';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2948,6 +2948,7 @@ function enterGuest(){
     try { store(PROFILE_KEY, p); } catch(e){}
   }
   try { localStorage.setItem(PRACTICE_KEY, '1'); } catch(e){}
+  try { store('cafe-coins:guest', 0); } catch(e){}
   enterApp();
   notice('وضع التدريب: كل الألعاب من غير كوينز. سجّل دخول عشان كوينزك ومكافآتك تتحفظ.');
 }
