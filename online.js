@@ -440,8 +440,13 @@ function showRoom(){
     status.textContent = iWon === true ? 'كسبت!' : (iWon === false ? 'خسرت' : 'تعادل');
     try {
       if (iWon === true) await window.CafeRooms.finish(R.id, myId());
-      else if (iWon === null) await window.CafeRooms.finish(R.id, null);
+      else if (iWon === null) await window.CafeRooms.draw(R.id);
     } catch(e){}
+    if (iWon === null){
+      pts.textContent = 'تعادل · رجع لك الرهان ' + fmt(R.stake || 0) + ' كوينز';
+      refreshWallet();
+      return;
+    }
     setTimeout(function(){
       settleRoom().then(function(res){
         if (res && res.winner_id === myId()) pts.textContent = 'كسبت البوت ' + fmt(res.pot || R.pot) + ' · رصيدك ' + fmt(res.winner_balance || 0);
@@ -478,6 +483,8 @@ function showRoom(){
           winLine = w.line;
           var mine = St.seat === 'host' ? 'X' : 'O';
           if (w.mark !== mine && !done) finish(false);
+        } else if (room.state.cells.filter(Boolean).length === 9 && !done){
+          finish(null);
         }
       } else {
         paint({ cells: St.board ? St.board.cells : [], turn: room.turn_player_id });
@@ -487,7 +494,10 @@ function showRoom(){
       done = true;
       var won = room.winner_id === myId();
       status.textContent = room.status === 'cancelled' ? 'الغرفة اتلغت' : (won ? 'كسبت!' : (room.winner_id ? 'خسرت' : 'تعادل'));
-      if (room.status === 'finished') settleRoom().then(function(res){
+      if (room.status === 'finished' && !room.winner_id){
+        pts.textContent = 'تعادل · رجع لك الرهان ' + fmt(room.stake || 0) + ' كوينز';
+        refreshWallet();
+      } else if (room.status === 'finished') settleRoom().then(function(res){
         if (res && res.pot) pts.textContent = (res.winner_id === myId() ? 'كسبت البوت ' : 'البوت راح للخصم ') + fmt(res.pot);
         refreshWallet();
       });
