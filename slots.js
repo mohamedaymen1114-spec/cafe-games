@@ -37,7 +37,7 @@ var CSS = `
 .sl-bal-coin{width:16px;height:16px;display:block;}
 .sl-stake{display:flex;gap:5px;align-items:center;}
 .sl-chipstake{width:46px;height:46px;border:0;padding:0;background:transparent;background-size:100% 100%;background-repeat:no-repeat;font-size:0;line-height:0;cursor:pointer;}
-.sl-chipstake.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
+.sl-chipstake.on{background-image:inherit;}
 .sl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .sl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
@@ -186,7 +186,7 @@ function showMachine(key){
     var b = document.createElement('button');
     b.className = 'sl-chipstake' + (v === S.stake ? ' on' : '');
     b.setAttribute('aria-label', String(v));
-    b.style.backgroundImage = 'url("assets/chips/chip-' + v + (v === S.stake ? '-on' : '') + '.png")';
+    b.style.backgroundImage = 'url("assets/chips/chip-' + v + (v === 100 && v === S.stake ? '-on' : '') + '.png")';
     if (v !== 100 && v === S.stake) b.classList.add('sl-chip-lift');
     b.addEventListener('click', function(){
       S.stake = v;
