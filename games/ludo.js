@@ -442,7 +442,7 @@ function renderLobby(){
       onChange: function(v){ S.difficulty = v; renderLobby(); }
     },
     optionsRow: {
-      label: 'إعدادات اللعبة',
+      label: window.CafeGames.t('opts.rowLabel'),
       summary: function(){
         var o = window.CafeGames.gopts('ludo');
         var tb = {green:'أخضر',blue:'أزرق',red:'أحمر',night:'ليلي'}[o.table] || 'أخضر';
@@ -450,7 +450,7 @@ function renderLobby(){
       },
       onClick: function(){
         window.CafeGames.showGameOptions({
-          game: 'ludo', title: 'إعدادات اللودو',
+          game: 'ludo', title: window.CafeGames.t('opts.titleLudo'),
           difficulties: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
           onDifficulty: function(v){ S.difficulty = v; },
           choices: { field:'rounds', label:'عدد الجولات',

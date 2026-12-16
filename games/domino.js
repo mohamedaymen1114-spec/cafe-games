@@ -874,7 +874,7 @@ function renderLobby(){
       onChange: function(v){ S.settings.difficulty = v; store('dm-settings', S.settings); renderLobby(); }
     },
     optionsRow: {
-      label: 'إعدادات اللعبة',
+      label: window.CafeGames.t('opts.rowLabel'),
       summary: function(){
         var o = window.CafeGames.gopts('domino');
         var tb = {green:'أخضر',blue:'أزرق',red:'أحمر',night:'ليلي'}[o.table] || 'أخضر';
@@ -882,7 +882,7 @@ function renderLobby(){
       },
       onClick: function(){
         window.CafeGames.showGameOptions({
-          game: 'domino', title: 'إعدادات الدومينو',
+          game: 'domino', title: window.CafeGames.t('opts.titleDomino'),
           difficulties: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
           onDifficulty: function(v){ S.settings.difficulty = v; store('dm-settings', S.settings); },
           choices: { field:'target', label:'طول الماتش',
