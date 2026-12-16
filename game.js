@@ -1988,7 +1988,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '181';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '182';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2688,9 +2688,12 @@ function notice(msg){
   try { CafeAudio.sfx('invalid'); } catch(e){}
   var n = el('div','cafe-toast', msg);
   document.body.appendChild(n);
-  /* reserve the notice's own height so it never sits on a card or a button */
-  var h = Math.min(Math.ceil(n.getBoundingClientRect().height) || 44, 84);
-  document.documentElement.style.setProperty('--toast-h', h + 'px');
+  /* reserve exactly the space between the card row and the notice's bottom edge,
+     so the notice can never sit on a card or a button at any screen size */
+  var rowEl = document.querySelector('.cafe-lobby .lb-row');
+  var tRect = n.getBoundingClientRect();
+  var reserve = rowEl ? Math.max(0, Math.round(tRect.bottom + 8 - rowEl.getBoundingClientRect().top)) : 0;
+  document.documentElement.style.setProperty('--toast-h', Math.min(reserve, 130) + 'px');
   document.body.classList.add('cafe-toast-on');
   setTimeout(function(){ n.classList.add('cafe-toast-out'); }, 2600);
   setTimeout(function(){ try{ n.remove(); }catch(e){} document.body.classList.remove('cafe-toast-on'); }, 3200);
