@@ -43,7 +43,7 @@ var CSS = `
 .xo-pill{display:flex;align-items:center;gap:6px;background:rgba(10,15,21,.72);border:1px solid rgba(255,255,255,.1);
   border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;}
 .xo-pill b{font-family:'Tajawal','Cairo',sans-serif;font-size:16px;}
-.xo-pill.xo-turn{border-color:rgba(243,197,106,.75);background:linear-gradient(180deg,rgba(243,197,106,.22),rgba(243,197,106,.06));}
+.xo-pill.xo-turn{border-color:color-mix(in srgb,var(--acc,#F3C56A) 72%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 22%,transparent),color-mix(in srgb,var(--acc,#F3C56A) 6%,transparent));}
 .xo-mark{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1;}
 .xo-mark.x{color:#F0715E;} .xo-mark.o{color:#F6E7C8;}
 .xo-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;}
@@ -75,9 +75,10 @@ var CSS = `
 @keyframes xo-pop{from{transform:scale(.55);opacity:0;}to{transform:scale(1);opacity:1;}}
 .xo-line{position:absolute;inset:0;pointer-events:none;}
 .xo-status{font-size:13px;font-weight:800;color:#D6E2EC;text-align:center;min-height:20px;}
+.xo-status b{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .xo-foot{display:flex;gap:8px;margin-top:6px;}
 .xo-btn{flex:1;border:0;border-radius:14px;padding:13px;font-family:'Tajawal','Cairo',sans-serif;font-size:15.5px;font-weight:800;
-  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;cursor:pointer;}
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;cursor:pointer;}
 .xo-btn.xo-ghost{background:rgba(255,255,255,.07);color:#DCE7F0;border:1px solid rgba(255,255,255,.12);}
 .xo-ov{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(4,7,10,.72);}
 .xo-card{width:100%;max-width:400px;border-radius:22px;padding:20px;background:linear-gradient(160deg,#1A2430,#121A24);

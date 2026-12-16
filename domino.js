@@ -52,7 +52,7 @@ var CSS = `
 .dm-chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.05);
   border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink);}
 .dm-chip .dm-chip-v{font-size:14px;font-weight:800;color:#FFE2A8;}
-.dm-chip-btn{cursor:pointer;font-family:inherit;background:rgba(243,197,106,.12);border-color:rgba(243,197,106,.32);color:#FFE9BE;}
+.dm-chip-btn{cursor:pointer;min-height:40px;font-family:inherit;background:rgba(243,197,106,.12);border-color:rgba(243,197,106,.32);color:#FFE9BE;}
 .dm-logo{display:flex;gap:10px;margin-bottom:2px;}
 .dm-cover-art{display:flex;align-items:center;justify-content:center;gap:-10px;height:150px;}
 .dm-cover-art .dm-tile{margin:0 -6px;}
@@ -85,21 +85,37 @@ var CSS = `
 .dm-top{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;position:relative;z-index:2;}
 .dm-scores{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap;}
 .dm-chip.dm-me{border-color:rgba(243,197,106,.45);background:rgba(243,197,106,.14);color:#FFE9BE;}
-.dm-round{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:700;}
+.dm-round{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:700;}
 
 .dm-table{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:2px 10px 0;}
 .dm-mid{display:flex;flex:1;min-height:0;gap:6px;width:100%;align-items:center;}
 .dm-seat{display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
 .dm-seat-side{width:44px;flex-direction:column;gap:4px;}
+.dm-sixstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;padding:4px 2px 6px;}
+.dm-sixstrip .dm-ava{display:none;}
+.dm-sixstrip .dm-sixchip{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;border-radius:12px;line-height:1.15;}
+.dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:800;color:#CFE0EA;}
+.dm-sixchip.dm-active{background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#F3C56A) 28%,transparent),color-mix(in srgb,var(--acc,#F3C56A) 14%,transparent));border-color:color-mix(in srgb,var(--acc,#F3C56A) 50%,transparent);color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
+.dm-sixcount{color:#FFE2A8;}
+.dm-sixpts{color:#BFD3E0;font-weight:800;font-size:11px;}
+.dm-sixnums{display:flex;align-items:baseline;justify-content:center;gap:2px;white-space:nowrap;}
+/* nine tiles in a hand need to fit a phone width */
+.dm-six .dm-board{max-height:none;}
+.dm-six .dm-mid{align-items:stretch;}
+.dm-six .dm-board{margin:0;}
+.dm-six .dm-hand{gap:4px;}
+.dm-six .dm-tile.dm-hand{width:34px;height:68px;}
+.dm-six .dm-tile.dm-hand .dm-pip{width:3px;height:3px;}
+@media (min-width:520px){ .dm-six .dm-tile.dm-hand{width:46px;height:92px;} }
 .dm-seat-top{padding:2px 0 4px;}
 .dm-seat-head{display:flex;align-items:center;gap:6px;justify-content:center;}
 .dm-ava{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;
   background:rgba(255,255,255,.1);color:#CFE0EA;flex:0 0 auto;}
-.dm-seat.dm-active .dm-ava{background:linear-gradient(160deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.dm-seat.dm-active .dm-ava{background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;}
 .dm-seat-name{font-size:10.5px;color:var(--muted);white-space:nowrap;font-weight:700;max-width:70px;overflow:hidden;text-overflow:ellipsis;}
-.dm-seat.dm-active .dm-seat-name{color:#FFE2A8;}
+.dm-seat.dm-active .dm-seat-name{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-count{font-size:10px;color:#6F8394;font-weight:800;}
-.dm-seat.dm-active .dm-count{color:#FFE2A8;}
+.dm-seat.dm-active .dm-count{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-backstack{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;}
 .dm-seat-side .dm-backstack{flex-direction:column;max-height:100%;}
 .dm-back{width:17px;height:29px;border-radius:5px;border:1px solid #C9BFA6;
@@ -169,14 +185,14 @@ var CSS = `
 
 .dm-actions{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;min-height:40px;}
 .dm-btn{border:0;border-radius:15px;padding:12px 22px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;
-  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;box-shadow:0 6px 16px rgba(224,172,66,.32);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;box-shadow:0 6px 16px color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent);
   transition:transform .12s ease,box-shadow .18s ease;}
 .dm-btn:active{transform:translateY(1px) scale(.99);box-shadow:none;}
 .dm-btn.dm-ghost{background:var(--card2);color:var(--ink);box-shadow:none;border:1px solid var(--line);}
 .dm-btn[disabled]{opacity:.4;pointer-events:none;}
 
 .dm-endbtn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;
-  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;z-index:5;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;z-index:5;
   display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 1px rgba(120,80,20,.35);animation:dm-pulse 1.3s infinite;}
 .dm-endbtn.dm-left{left:8px;} .dm-endbtn.dm-right{right:8px;}
 @keyframes dm-pulse{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 0 rgba(243,197,106,.55);}50%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 14px rgba(243,197,106,0);}}
@@ -236,19 +252,29 @@ var CSS = `
 /* landscape phone: everything has to fit inside 390px of height, so the hand
    strip and the buttons get a tight budget and the board takes what is left */
 @media (orientation:landscape) and (max-height:560px){
-  .dm-top{padding:6px 12px 4px;}
-  .dm-table{padding:0 10px;min-height:0;}
-  .dm-mid{flex-direction:column;align-items:stretch;justify-content:center;min-height:0;}
+  /* wide layout: the board gets the whole left/right area and the hand moves to a
+     side column with its own scroll, so nothing is pushed off-screen */
+  .dm-game{display:grid;grid-template-columns:minmax(0,1fr) 244px;grid-template-rows:auto minmax(0,1fr);
+           grid-template-areas:"top top" "table hand";}
+  .dm-top{grid-area:top;padding:6px 12px 4px;}
+  .dm-table{grid-area:table;min-height:0;display:flex;flex-direction:column;padding:0 8px 0 6px;}
+  .dm-handwrap{grid-area:hand;min-height:0;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+               display:flex;flex-direction:column;gap:6px;border-inline-start:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22);}
+  .dm-hand{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:6px;}
+  .dm-actions{flex:0 0 auto;margin-top:0;flex-wrap:wrap;}
+  .dm-status{flex:0 0 auto;min-height:16px;font-size:12px;padding:0 0 2px;position:relative;z-index:3;}
+  .dm-mid{position:relative;padding-inline:46px;flex-direction:column;align-items:stretch;justify-content:center;min-height:0;}
+  .dm-seat-side{position:absolute;top:50%;transform:translateY(-50%);width:44px;z-index:5;}
+  .dm-seat-side .dm-backstack{display:none;}
+  .dm-mid > .dm-seat-side:first-of-type{inset-inline-start:2px;}
+  .dm-mid > .dm-seat-side:last-of-type{inset-inline-end:2px;}
   .dm-board{flex:1 1 auto;min-height:0;max-height:none;margin:0;padding:4px 6px;}
   .dm-tile.dm-b{--w:62px;--h:31px;}
-  .dm-tile.dm-hand{width:40px;height:80px;}
-  .dm-hand{min-height:80px;gap:5px;}
-  .dm-handwrap{padding:8px 10px calc(6px + env(safe-area-inset-bottom));}
-  .dm-status{min-height:16px;font-size:12px;padding:0 0 3px;position:relative;z-index:3;}
-  .dm-actions{margin-top:5px;min-height:34px;}
+  .dm-tile.dm-hand{width:44px;height:88px;flex:0 0 auto;}
+  .dm-six .dm-tile.dm-hand{width:34px;height:68px;flex:0 0 auto;}
+  .dm-six .dm-hand{gap:4px;}
   .dm-title{font-size:22px;}
 }
-
 
 
 `;
@@ -288,7 +314,13 @@ function store(key, val){
    Rules engine — double-six, Egyptian café rules
    ------------------------------------------------------------ */
 var SUIT_MAX = 6;
-function makeSet(){
+function makeSet(suitMax){
+  var top = (typeof suitMax === 'number') ? suitMax : SUIT_MAX;
+  var t = [];
+  for (var a=0;a<=top;a++) for (var b=a;b<=top;b++) t.push({a:a,b:b,id:a+'-'+b});
+  return t;
+}
+function makeSetLegacy(){
   var t = [];
   for (var a=0;a<=SUIT_MAX;a++) for (var b=a;b<=SUIT_MAX;b++) t.push({a:a,b:b,id:a+'-'+b});
   return t;
@@ -300,13 +332,14 @@ function tileName(t){ return t.a+'|'+t.b; }
 
 function Game(opts){
   opts = opts || {};
-  this.mode = opts.mode === 'teams' ? 'teams' : 'duo';
+  this.mode = opts.mode === 'teams' ? 'teams' : ((opts.mode === 'trio' || opts.mode === 'four' || opts.mode === 'six') ? opts.mode : 'duo');
   this.difficulty = opts.difficulty || 'medium';
-  this.players = this.mode === 'duo' ? 2 : 4;
-  this.target = Number(opts.target) || (this.mode === 'duo' ? 101 : 151);
-  this.scores = [0,0];            // team index: duo -> [me, opp]; teams -> [A,B]
+  this.players = this.mode === 'teams' ? 4 : (this.mode === 'four' ? 4 : (this.mode === 'trio' ? 3 : (this.mode === 'six' ? 6 : 2)));
+  this.suitMax = this.mode === 'six' ? 9 : 6;
+  this.target = Number(opts.target) || (this.mode === 'teams' ? 151 : 101);
+  this.scores = (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six') ? new Array(this.players).fill(0) : [0,0];
   this.roundNo = 0;
-  this.hands = [[],[],[],[]];
+  this.hands = [[],[],[],[],[],[]];
   this.boneyard = [];
   this.chain = [];                // {tile, l, r}
   this.left = null; this.right = null;
@@ -317,23 +350,24 @@ function Game(opts){
   this.roundOver = false;
   this.matchOver = false;
   this.roundResult = null;
-  this.voids = [{},{},{},{}];     // inferred: player -> {suit:true} they cannot hold
+  this.voids = [{},{},{},{},{},{}];     // inferred: player -> {suit:true} they cannot hold
   this.playLog = [];              // {player, tile, end}
 }
-Game.prototype.teamOf = function(i){ return this.mode === 'duo' ? i : (i % 2); };
+Game.prototype.teamOf = function(i){ return this.mode === 'teams' ? (i % 2) : i; };
 Game.prototype.myScore = function(){ return this.scores[0]; };
 Game.prototype.oppScore = function(){ return this.scores[1]; };
 
 Game.prototype.startRound = function(){
   this.roundNo++;
-  var set = shuffle(makeSet());
-  this.hands = [[],[],[],[]];
-  for (var i=0;i<this.players;i++) this.hands[i] = set.splice(0,7);
-  this.boneyard = this.mode === 'duo' ? set : [];
+  var set = shuffle(makeSet(this.suitMax));
+  this.hands = [[],[],[],[],[],[]];
+  var perHand = this.mode === 'six' ? 9 : 7;
+  for (var i=0;i<this.players;i++) this.hands[i] = set.splice(0,perHand);
+  this.boneyard = this.mode === 'teams' ? set : [];
   this.chain = []; this.left = null; this.right = null;
   this.roundOver = false; this.roundResult = null;
   this.passCount = 0;
-  this.voids = [{},{},{},{}];
+  this.voids = [{},{},{},{},{},{}];
   this.playLog = [];
   this.forcedOpen = null;
 
@@ -448,6 +482,11 @@ Game.prototype.finishRound = function(kind, winner){
     if (this.mode === 'duo'){
       res.points = handPips(this.hands[1-winner]);
       res.winnerTeam = winner;
+    } else if (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six'){
+      var tsum = 0;
+      for (i=0;i<n;i++) if (i !== winner) tsum += handPips(this.hands[i]);
+      res.points = tsum;
+      res.winnerTeam = winner;
     } else {
       var opp = 0;
       for (i=0;i<n;i++) if (this.teamOf(i) !== this.teamOf(winner)) opp += handPips(this.hands[i]);
@@ -461,6 +500,12 @@ Game.prototype.finishRound = function(kind, winner){
       var w = p0 < p1 ? 0 : 1;
       res.winner = w; res.winnerTeam = w; res.points = handPips(this.hands[1-w]);
     }
+  } else if (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six'){
+    var low = -1, lowPips = 1e9, tieT = false, total = 0, pi;
+    for (i=0;i<n;i++){ pi = handPips(this.hands[i]); total += pi;
+      if (pi < lowPips){ lowPips = pi; low = i; tieT = false; } else if (pi === lowPips){ tieT = true; } }
+    if (tieT){ res.tie = true; res.winner = 'tie'; }
+    else { res.winner = low; res.winnerTeam = low; res.points = total - lowPips; }
   } else {
     var tA = handPips(this.hands[0]) + handPips(this.hands[2]);
     var tB = handPips(this.hands[1]) + handPips(this.hands[3]);
@@ -488,7 +533,7 @@ Game.prototype.unseenOf = function(suit, viewer){
   var seen = 0, i, t;
   for (i=0;i<this.chain.length;i++){ t = this.chain[i].tile; if (t.a===suit || t.b===suit) seen++; }
   for (i=0;i<this.hands[viewer].length;i++){ t = this.hands[viewer][i]; if (t.a===suit || t.b===suit) seen++; }
-  return (SUIT_MAX + 1) - seen;
+  return (this.suitMax + 1) - seen;
 };
 Game.prototype.isDeadEnd = function(suit, viewer){ return this.unseenOf(suit, viewer) <= 0; };
 Game.prototype.opponentsOf = function(i){
@@ -771,7 +816,10 @@ var PIP_POS = {
   3: [[29,29],[50,50],[71,71]],
   4: [[29,29],[71,29],[29,71],[71,71]],
   5: [[29,29],[71,29],[50,50],[29,71],[71,71]],
-  6: [[29,26],[71,26],[29,50],[71,50],[29,74],[71,74]]
+  6: [[29,26],[71,26],[29,50],[71,50],[29,74],[71,74]],
+  7: [[25,22],[50,22],[75,22],[25,50],[75,50],[50,50],[50,78]],
+  8: [[25,22],[50,22],[75,22],[25,50],[75,50],[25,78],[50,78],[75,78]],
+  9: [[25,22],[50,22],[75,22],[25,50],[50,50],[75,50],[25,78],[50,78],[75,78]]
 };
 
 var S = {
@@ -780,7 +828,9 @@ var S = {
   target: 101,
   overlay: null, timers: [], mode: 'duo', stake: 0, awarded: false
 };
-var ENTRY = { duo: 50, teams: 50 };
+var ENTRY = { duo: 50, teams: 50, trio: 50, four: 50, six: 50 };
+function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
+
 var ENTRY_FEE = 50;
 var BONUS = { medium: 25, hard: 50 };   // on top of the entry fee coming back
 var WIN_BONUS = 75;   // entry fee back + medium bonus
@@ -822,14 +872,14 @@ function makeTile(v1, v2, orient, variant){
 function applyTheme(){
   if (!S.root) return;
   S.root.classList.remove('dm-theme-wood','dm-theme-night','dm-theme-green');
-  S.root.classList.add('dm-theme-' + S.settings.theme);
+  S.root.classList.add('dm-theme-' + (S.settings.theme || 'green'));
 }
 
 function mountModule(host, ctx){
   injectStyles();
   S.root = host;
   S.ctx = ctx || {};
-  if (ctx && ctx.settings) S.settings = ctx.settings;
+  if (ctx && ctx.settings){ var keepTheme = S.settings.theme; S.settings = ctx.settings; if (!S.settings.theme) S.settings.theme = keepTheme || 'green'; }
   var saved = store('dm-settings');
   if (saved && typeof saved === 'object'){
     if (saved.difficulty) S.settings.difficulty = saved.difficulty;
@@ -877,11 +927,20 @@ function renderLobby(){
   var cv = window.CafeGames.cover({
     photo: 'domino',
     title: 'دومينو',
-    tagline: 'دبل ستة · قواعد القهوة · اتنين أو أربعة فرق',
+    tagline: 'دبل ستة · قواعد القهوة · من اتنين لأربعة',
     modes: [
       { label: 'العب اتنين', primary: true, icon: ICON_ONE,
         sub: 'أنت والكمبيوتر · لحد ' + S.target + ' · دخول ' + ENTRY.duo + ' كوينز · مكافأة الفوز ' + bonus,
         onClick: function(){ startMatch('duo'); } },
+      { label: 'العب تلاتة', icon: ICON_ONE,
+        sub: 'أنت واتنين كمبيوتر · لحد ' + S.target + ' · دخول ' + ENTRY.trio + ' كوينز · مكافأة ' + bonus,
+        onClick: function(){ startMatch('trio'); } },
+      { label: 'العب أربعة (كل واحد لوحده)', icon: ICON_TWO,
+        sub: 'أنت وتلاتة كمبيوتر · لحد ' + S.target + ' · دخول ' + ENTRY.four + ' كوينز · مكافأة ' + bonus,
+        onClick: function(){ startMatch('four'); } },
+      { label: 'العب ستة (دبل تسعة)', icon: ICON_TWO,
+        sub: 'أنت وخمسة كمبيوتر · دبل تسعة · 9 حجار لكل واحد · دخول ' + ENTRY.six + ' كوينز · مكافأة ' + bonus,
+        onClick: function(){ startMatch('six'); } },
       { label: 'العب أربعة (فرق)', icon: ICON_TWO,
         sub: 'فريقين والشريك قصادك · لحد ' + (S.target + 50) + ' · دخول ' + ENTRY.teams + ' كوينز · مكافأة ' + bonus,
         onClick: function(){ startMatch('teams'); } }
@@ -981,21 +1040,49 @@ function buildGame(){
   g.appendChild(S.els.banner);
 }
 
+function scoreLine(g, scores){
+  if (g.mode === 'teams') return 'إحنا ' + scores[0] + ' — هم ' + scores[1];
+  var parts = [];
+  for (var i=0;i<g.players;i++) parts.push(pname(i) + ' ' + scores[i]);
+  return parts.join(' · ');
+}
+
 function pname(i){
   var g = S.g;
   if (!g) return '';
   if (g.mode === 'duo') return i === 0 ? 'أنت' : 'الخصم';
+  if (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six') return ['أنت','خصم ١','خصم ٢','خصم ٣','خصم ٤','خصم ٥'][i];
   return ['أنت','خصم ١','شريكك','خصم ٢'][i];
 }
 
 function renderGame(){
   var g = S.g;
   if (!g) return;
-  S.els.chipMe.children[0].textContent = g.mode === 'duo' ? 'أنت' : 'إحنا';
+  var soloMode = (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six');
+  S.els.chipMe.children[0].textContent = g.mode === 'teams' ? 'إحنا' : 'أنت';
   S.els.chipMe.children[1].textContent = g.scores[0];
-  S.els.chipOpp.children[0].textContent = g.mode === 'duo' ? 'الخصم' : 'هم';
+  S.els.chipOpp.children[0].textContent = g.mode === 'teams' ? 'هم' : (soloMode ? 'خصم ١' : 'الخصم');
   S.els.chipOpp.children[1].textContent = g.scores[1];
+  S.els.chipOpp.style.display = (g.mode === 'six') ? 'none' : '';
+  S.els.oppChips = S.els.oppChips || [];
+  var NUMW = ['', '', '٢', '٣', '٤', '٥'];
+  for (var ci=2; ci<(soloMode ? g.players : 2); ci++){
+    var ch = S.els.oppChips[ci-2];
+    if (!ch){
+      ch = el('div','dm-chip');
+      ch.innerHTML = '<span></span><span class="dm-chip-v">0</span>';
+      S.els.chipOpp.parentNode.appendChild(ch);
+      S.els.oppChips[ci-2] = ch;
+    }
+    ch.style.display = (g.mode === 'six') ? 'none' : '';
+    ch.children[0].textContent = 'خصم ' + NUMW[ci];
+    ch.children[1].textContent = g.scores[ci];
+  }
+  for (var cj=(soloMode ? g.players-2 : 0); cj<S.els.oppChips.length; cj++){
+    if (S.els.oppChips[cj]) S.els.oppChips[cj].style.display = 'none';
+  }
   S.els.round.textContent = 'جولة ' + g.roundNo + ' · ' + g.target;
+  if (S.root) S.root.classList.toggle('dm-six', g.mode === 'six');
   if (S.els.coinChip) S.els.coinChip.children[1].textContent = String(coins().balance());
   renderSeats(); renderBoard(); renderHand(); renderStatus(); renderActions();
   saveMatch();
@@ -1017,7 +1104,7 @@ function resumeMatch(){
   var d = store(SAVE_KEY);
   if (!d){ if (window.CafeGames) window.CafeGames.notice('مفيش ماتش محفوظ'); return; }
   try {
-    S.mode = d.mode === 'teams' ? 'teams' : 'duo';
+    S.mode = d.mode === 'teams' ? 'teams' : ((d.mode === 'trio' || d.mode === 'four' || d.mode === 'six') ? d.mode : 'duo');
     S.stake = d.stake || 0;
     S.awarded = false;
     WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
@@ -1057,10 +1144,46 @@ function seatFill(seat, idx, label, side){
 
 function renderSeats(){
   var g = S.g;
+  if (g.mode === 'six'){
+    S.els.seatLeft.style.display = 'none';
+    S.els.seatRight.style.display = 'none';
+    S.els.seatTop.style.display = 'none';
+    var strip = S.els.sixStrip;
+    if (!strip){
+      strip = el('div','dm-sixstrip');
+      S.els.sixStrip = strip;
+      S.els.seatTop.parentNode.insertBefore(strip, S.els.seatTop);
+    }
+    strip.style.display = '';
+    strip.innerHTML = '';
+    for (var si=1; si<g.players; si++){
+      var sc = el('div','dm-sixchip' + (g.turn === si && !g.roundOver ? ' dm-active' : ''));
+      sc.appendChild(el('span','dm-ava', ['','١','٢','٣','٤','٥'][si]));
+      sc.appendChild(el('span','dm-sixname', 'خصم ' + ['','١','٢','٣','٤','٥'][si]));
+      var nums = el('span','dm-sixnums');
+      nums.appendChild(el('b','dm-sixcount', String(g.hands[si].length)));
+      nums.appendChild(el('span','dm-sixpts', ' · ' + g.scores[si]));
+      sc.appendChild(nums);
+      strip.appendChild(sc);
+    }
+    return;
+  }
+  if (S.els.sixStrip) S.els.sixStrip.style.display = 'none';
+  S.els.seatTop.style.display = '';
   if (g.mode === 'duo'){
     seatFill(S.els.seatTop, 1, 'الخصم', 'top');
     S.els.seatLeft.style.display = 'none';
     S.els.seatRight.style.display = 'none';
+  } else if (g.mode === 'trio' || g.mode === 'four'){
+    S.els.seatLeft.style.display = '';
+    seatFill(S.els.seatLeft, 1, 'خصم ١', 'side');
+    seatFill(S.els.seatTop, 2, 'خصم ٢', 'top');
+    if (g.mode === 'four'){
+      S.els.seatRight.style.display = '';
+      seatFill(S.els.seatRight, 3, 'خصم ٣', 'side');
+    } else {
+      S.els.seatRight.style.display = 'none';
+    }
   } else {
     S.els.seatLeft.style.display = '';
     S.els.seatRight.style.display = '';
@@ -1145,11 +1268,12 @@ function renderStatus(){
   else if (g.turn === 0){
     moves = g.legalMoves(0);
     if (moves.length) txt = (S.sel !== null) ? 'اختار الطرف اللي هتنزل عليه' : 'دورك — نزّل حجر';
-    else if (g.mode === 'duo' && g.boneyard.length){ txt = 'مفيش حجر ينفع — اسحب من الأرض'; warn = true; }
+    else if (g.mode !== 'teams' && g.boneyard.length){ txt = 'مفيش حجر ينفع — اسحب من الأرض'; warn = true; }
     else { txt = 'مفيش حجر ينفع — عدّي الدور'; warn = true; }
   } else {
     txt = 'دور ' + pname(g.turn) + '...';
   }
+  if (practiceMode() && txt) txt = 'تدريب · ' + txt;
   S.els.status.textContent = txt;
   S.els.status.className = 'dm-status' + (warn ? ' dm-warn' : '');
 }
@@ -1160,8 +1284,8 @@ function renderActions(){
   myTurn = g.turn === 0 && !S.busy && !g.roundOver;
   moves = myTurn ? g.legalMoves(0) : [];
   stuck = myTurn && moves.length === 0;
-  S.els.drawBtn.style.display = (stuck && g.mode === 'duo' && g.boneyard.length) ? '' : 'none';
-  S.els.passBtn.style.display = (stuck && (g.mode !== 'duo' || !g.boneyard.length)) ? '' : 'none';
+  S.els.drawBtn.style.display = (stuck && g.mode !== 'teams' && g.boneyard.length) ? '' : 'none';
+  S.els.passBtn.style.display = (stuck && (g.mode === 'teams' || !g.boneyard.length)) ? '' : 'none';
   S.els.drawBtn.textContent = 'اسحب (' + g.boneyard.length + ')';
   S.els.sortBtn.style.display = myTurn ? '' : 'none';
 }
@@ -1195,13 +1319,17 @@ function startMatch(mode){
   clearTimers();
   closeOverlay();
   var m = mode || S.mode, fee = ENTRY[m] || 50, c = coins();
-  if (!c.can(fee)){ showNoCoins(fee); return; }
+  var prac = practiceMode();
+  if (!prac){
+    if (!c.can(fee)){ showNoCoins(fee); return; }
+    c.add(-fee);
+  }
   S.mode = m;
-  c.add(-fee);
-  S.stake = fee;
+  S.practice = prac;
+  S.stake = prac ? 0 : fee;
   S.awarded = false;
   WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
-  S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty, target: (S.mode === 'duo' ? S.target : S.target + 50)});
+  S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty, target: (S.mode === 'teams' ? S.target + 50 : S.target)});
   S.sel = null; S.lastPlayId = null; S.busy = false;
   S.homeEl.style.display = 'none';
   S.gameEl.style.display = '';
@@ -1358,6 +1486,13 @@ function showRoundOverlay(){
       line.appendChild(rest);
       rows.appendChild(line);
     }
+  } else if (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six'){
+    for (i=0;i<g.players;i++){
+      line = el('div','dm-rowline' + ((!r.tie && r.winner === i) ? ' dm-win' : ''));
+      line.appendChild(el('span', null, pname(i)));
+      line.appendChild(el('span','dm-pips', r.rows[i].tiles + ' حجر · ' + r.rows[i].pips + ' نقط'));
+      rows.appendChild(line);
+    }
   } else {
     var teamRow = function(label, idxs, team){
       var tp = 0, tt = 0, k;
@@ -1372,9 +1507,9 @@ function showRoundOverlay(){
   }
   card.appendChild(rows);
 
-  pts = r.tie ? 'مفيش نقط في الجولة دي' : ('+' + r.points + (r.winnerTeam === 0 ? (g.mode === 'duo' ? ' نقطة ليك' : ' لفريقك') : (g.mode === 'duo' ? ' نقطة للخصم' : ' للفريق التاني')));
+  pts = r.tie ? 'مفيش نقط في الجولة دي' : ('+' + r.points + (r.winnerTeam === 0 ? (g.mode === 'teams' ? ' لفريقك' : ' نقطة ليك') : (g.mode === 'teams' ? ' للفريق التاني' : (' لـ' + pname(r.winnerTeam)))));
   card.appendChild(el('div','dm-pts', pts));
-  card.appendChild(el('div','dm-card-sub', (g.mode === 'duo' ? ('أنت ' + r.scores[0] + ' — الخصم ' + r.scores[1]) : ('إحنا ' + r.scores[0] + ' — هم ' + r.scores[1])) + ' · لحد ' + r.target));
+  card.appendChild(el('div','dm-card-sub', scoreLine(g, r.scores) + ' · لحد ' + r.target));
 
   var acts = el('div','dm-card-actions');
   btn = el('button','dm-btn', g.matchOver ? 'شوف النتيجة' : 'الجولة الجاية');
@@ -1392,7 +1527,9 @@ function showMatchOverlay(){
   clearSaved();
   if (!S.awarded){
     S.awarded = true;
-    if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss');
+    if (practiceMode()) { /* training: nothing charged, nothing paid */ }
+    else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('domino', won ? 'win' : 'loss');
+      window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss'); }
     else if (won) coins().add(WIN_BONUS);
   }
   card = el('div','dm-card');
@@ -1402,8 +1539,9 @@ function showMatchOverlay(){
     : '<svg class="dm-winart" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)" stroke-width="2"/><path d="M27 27l18 18M45 27L27 45" stroke="#8FA0AE" stroke-width="4" stroke-linecap="round"/></svg>';
   card.appendChild(art);
   card.appendChild(el('h2', null, won ? 'كسبت الماتش' : 'خسرت الماتش'));
-  card.appendChild(el('div','dm-card-sub', (g.mode === 'duo' ? ('أنت ' + g.scores[0] + ' — الخصم ' + g.scores[1]) : ('إحنا ' + g.scores[0] + ' — هم ' + g.scores[1]))));
-  card.appendChild(el('div','dm-pts', (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + stake + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
+  card.appendChild(el('div','dm-card-sub', scoreLine(g, g.scores)));
+  card.appendChild(el('div','dm-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
+    : (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + stake + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
   acts = el('div','dm-card-actions');
   var again = el('button','dm-btn','لعبة جديدة');
   again.addEventListener('click', function(){ startMatch(S.mode); });
@@ -1550,7 +1688,7 @@ if (typeof window !== 'undefined'){
       name: 'دومينو',
       art: '<svg width="52" height="66" viewBox="0 0 54 68"><rect x="1.5" y="1.5" width="51" height="65" rx="11" fill="#FCFBF6" stroke="#E3DCC9" stroke-width="2"/><line x1="8" y1="34" x2="46" y2="34" stroke="#DED6C1" stroke-width="2"/><g fill="#1B2230"><circle cx="17" cy="13" r="4"/><circle cx="27" cy="13" r="4"/><circle cx="37" cy="13" r="4"/><circle cx="17" cy="23" r="4"/><circle cx="27" cy="23" r="4"/><circle cx="37" cy="23" r="4"/><circle cx="17" cy="45" r="4"/><circle cx="37" cy="45" r="4"/><circle cx="17" cy="55" r="4"/><circle cx="37" cy="55" r="4"/></g></svg>',
       icon: '<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><rect x="1" y="1" width="24" height="32" rx="5" fill="#fbf8ef" stroke="#e8b95c" stroke-width="2"/><line x1="4" y1="17" x2="22" y2="17" stroke="#c7bda3" stroke-width="1.5"/><circle cx="8" cy="8" r="2.3" fill="#1b2230"/><circle cx="13" cy="8" r="2.3" fill="#1b2230"/><circle cx="18" cy="8" r="2.3" fill="#1b2230"/><circle cx="8" cy="26" r="2.3" fill="#1b2230"/><circle cx="18" cy="26" r="2.3" fill="#1b2230"/></svg>',
-      tagline: 'دبل ستة — اتنين أو أربعة فرق',
+      tagline: 'دبل ستة — اتنين، تلاتة، أو أربعة',
       mount: mountModule
     });
   }

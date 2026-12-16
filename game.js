@@ -245,7 +245,7 @@ var CSS = `
 .cv-top{display:flex;align-items:center;gap:10px;}
 .cv-art{flex:0 0 auto;display:grid;place-items:center;padding:4px 0 0;filter:drop-shadow(0 20px 34px rgba(0,0,0,.5));}
 .cv-title{margin:2px 0 0;font-size:30px;font-weight:800;text-align:center;letter-spacing:.3px;
-  background:linear-gradient(180deg,#FFFFFF,#F3C56A 80%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  background:linear-gradient(180deg,#FFFFFF,color-mix(in srgb,var(--acc,#F3C56A) 86%,#fff) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .cv-tag{margin:0;font-size:13.2px;color:#8FA0AE;text-align:center;font-weight:600;line-height:1.7;}
 .cv-modes{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
 .cv-mode{display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:20px;border:1px solid var(--line);
@@ -264,7 +264,7 @@ var CSS = `
 .cv-seg{display:flex;gap:4px;background:rgba(0,0,0,.32);padding:4px;border-radius:14px;border:1px solid var(--line);}
 .cv-seg button{border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:700;
   padding:10px 14px;border-radius:10px;cursor:pointer;}
-.cv-seg button.cv-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.cv-seg button.cv-on{background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;}
 .cv-rowbtn{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);
   background:linear-gradient(160deg,rgba(28,38,50,.94),rgba(17,25,34,.96));color:var(--ink);font-family:inherit;
   font-size:14px;font-weight:800;cursor:pointer;text-align:right;box-shadow:0 8px 18px rgba(0,0,0,.3);width:100%;}
@@ -454,16 +454,17 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 /* ---------- photoreal cover backgrounds ---------- */
 .cv-cover.cv-photo{position:relative;background-size:cover;background-position:center center;background-repeat:no-repeat;background-color:#0A0F16;}
 .cv-cover.cv-photo::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(6,9,13,.74) 0%,rgba(6,9,13,.30) 12%,rgba(6,9,13,.06) 25%,rgba(6,9,13,.42) 33%,rgba(6,9,13,.80) 40%,rgba(6,9,13,.92) 46%,rgba(6,9,13,.94) 54%,rgba(6,9,13,.96) 70%,rgba(6,9,13,.98) 100%);}
+  background:radial-gradient(120% 46% at 50% 104%,color-mix(in srgb,var(--acc,#F3C56A) 22%,transparent) 0%,transparent 64%),
+  linear-gradient(180deg,rgba(6,9,13,.74) 0%,rgba(6,9,13,.30) 12%,rgba(6,9,13,.06) 25%,rgba(6,9,13,.42) 33%,rgba(6,9,13,.80) 40%,rgba(6,9,13,.92) 46%,rgba(6,9,13,.94) 54%,rgba(6,9,13,.96) 70%,rgba(6,9,13,.98) 100%);}
 .cv-cover.cv-photo > *{position:relative;z-index:1;}
 .cv-cover.cv-photo .cv-art{display:none;}
-.cv-cover.cv-photo .cv-title{margin-top:auto;background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#FFEFD2;color:#FFEFD2;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.95),0 6px 18px rgba(0,0,0,.9),0 14px 44px rgba(0,0,0,.8);}
+.cv-cover.cv-photo .cv-title{margin-top:auto;background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:color-mix(in srgb,var(--acc,#F3C56A) 34%,#FFF6E4);color:color-mix(in srgb,var(--acc,#F3C56A) 34%,#FFF6E4);letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.95),0 6px 18px rgba(0,0,0,.9),0 14px 44px rgba(0,0,0,.8);}
 .cv-cover.cv-photo .cv-tag{color:#D9E2EA;text-shadow:0 2px 12px rgba(0,0,0,.85);}
 .cv-cover.cv-photo .cv-mode{background:linear-gradient(160deg,rgba(24,32,43,.88),rgba(11,16,23,.92));
   backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border-color:rgba(255,255,255,.14);
   box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);}
-.cv-cover.cv-photo .cv-mode.cv-primary{background:linear-gradient(160deg,#FFD98A,#E3AE44);color:#20140A;
-  border-color:rgba(255,238,196,.8);box-shadow:0 16px 34px rgba(214,160,60,.32),inset 0 1px 0 rgba(255,255,255,.55);}
+.cv-cover.cv-photo .cv-mode.cv-primary{background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#20140A;
+  border-color:color-mix(in srgb,var(--acc,#F3C56A) 62%,#fff);box-shadow:0 16px 34px color-mix(in srgb,var(--acc,#F3C56A) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.5);}
 .cv-cover.cv-photo .cv-mode.cv-primary .cv-mode-ico{background:rgba(42,27,4,.14);color:#2A1B04;}
 .cv-cover.cv-photo .cv-mode.cv-primary .cv-mode-sub{color:#43300F;font-weight:700;}
 .cv-cover.cv-photo .cv-foot{margin-top:12px;color:#AEbcc9;text-shadow:0 2px 10px rgba(0,0,0,.85);}
@@ -1389,9 +1390,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '65';
+var APP_VERSION = '66';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'66', date:'16 ديسمبر', items:['كل لعبة بقى ليها لونها جوه اللعبة نفسها: عنوان الغلاف وكارت «العب» وزراير اللعب ودور مين بيلعب، كله بلون اللعبة بدل الدهبي الموحّد.'] },
   { v:'65', date:'16 ديسمبر', items:['ترتيب الألعاب في الرئيسية ثابت: الألعاب اللي بتتلاعب الأول، وبعدها اللي جاي في صف لوحده، في الطولي والعرض.'] },
   { v:'64', date:'16 ديسمبر', items:['خلفية القهوة: صورة أهوة حقيقية بنور دافي وشاي بيطلع بخار ورا الشاشة كلها، بدل اللون الغامق السادة.'] },
   { v:'63', date:'16 ديسمبر', items:['كل لعبة بقى ليها لونها: إطار الكارت واسم اللعبة بلون اللعبة، وكل صف في الرئيسية ليه لونه بدل ما كانوا كلهم نفس اللون.'] },
@@ -2689,6 +2691,7 @@ function openGame(def){
   S.homeEl.style.display = 'none';
   S.hostEl.style.display = 'flex';
   S.hostEl.innerHTML = '';
+  S.hostEl.style.setProperty('--acc', GAME_ACCENT[def.id] || '#F3C56A');
   var ctx = {
     coins: Coins,
     settings: S.settings,

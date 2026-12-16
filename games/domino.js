@@ -95,7 +95,7 @@ var CSS = `
 .dm-sixstrip .dm-ava{display:none;}
 .dm-sixstrip .dm-sixchip{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;border-radius:12px;line-height:1.15;}
 .dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:800;color:#CFE0EA;}
-.dm-sixchip.dm-active{background:linear-gradient(160deg,rgba(255,217,138,.28),rgba(224,172,66,.16));border-color:rgba(243,197,106,.5);color:#FFE2A8;}
+.dm-sixchip.dm-active{background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#F3C56A) 28%,transparent),color-mix(in srgb,var(--acc,#F3C56A) 14%,transparent));border-color:color-mix(in srgb,var(--acc,#F3C56A) 50%,transparent);color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-sixcount{color:#FFE2A8;}
 .dm-sixpts{color:#BFD3E0;font-weight:800;font-size:11px;}
 .dm-sixnums{display:flex;align-items:baseline;justify-content:center;gap:2px;white-space:nowrap;}
@@ -111,11 +111,11 @@ var CSS = `
 .dm-seat-head{display:flex;align-items:center;gap:6px;justify-content:center;}
 .dm-ava{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;
   background:rgba(255,255,255,.1);color:#CFE0EA;flex:0 0 auto;}
-.dm-seat.dm-active .dm-ava{background:linear-gradient(160deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.dm-seat.dm-active .dm-ava{background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;}
 .dm-seat-name{font-size:10.5px;color:var(--muted);white-space:nowrap;font-weight:700;max-width:70px;overflow:hidden;text-overflow:ellipsis;}
-.dm-seat.dm-active .dm-seat-name{color:#FFE2A8;}
+.dm-seat.dm-active .dm-seat-name{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-count{font-size:10px;color:#6F8394;font-weight:800;}
-.dm-seat.dm-active .dm-count{color:#FFE2A8;}
+.dm-seat.dm-active .dm-count{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-backstack{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;}
 .dm-seat-side .dm-backstack{flex-direction:column;max-height:100%;}
 .dm-back{width:17px;height:29px;border-radius:5px;border:1px solid #C9BFA6;
@@ -185,14 +185,14 @@ var CSS = `
 
 .dm-actions{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;min-height:40px;}
 .dm-btn{border:0;border-radius:15px;padding:12px 22px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;
-  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;box-shadow:0 6px 16px rgba(224,172,66,.32);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;box-shadow:0 6px 16px color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent);
   transition:transform .12s ease,box-shadow .18s ease;}
 .dm-btn:active{transform:translateY(1px) scale(.99);box-shadow:none;}
 .dm-btn.dm-ghost{background:var(--card2);color:var(--ink);box-shadow:none;border:1px solid var(--line);}
 .dm-btn[disabled]{opacity:.4;pointer-events:none;}
 
 .dm-endbtn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;
-  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;z-index:5;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;z-index:5;
   display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 1px rgba(120,80,20,.35);animation:dm-pulse 1.3s infinite;}
 .dm-endbtn.dm-left{left:8px;} .dm-endbtn.dm-right{right:8px;}
 @keyframes dm-pulse{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 0 rgba(243,197,106,.55);}50%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 14px rgba(243,197,106,0);}}
