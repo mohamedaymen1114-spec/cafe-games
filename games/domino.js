@@ -106,14 +106,16 @@ var CSS = `
   background:linear-gradient(150deg,#3C6C9E,#1E3A57);box-shadow:0 2px 4px rgba(0,0,0,.45);}
 .dm-seat-top .dm-back{width:17px;height:25px;}
 
-.dm-board{flex:0 1 auto;width:100%;min-height:120px;max-height:52vh;margin:auto 0;position:relative;display:flex;align-items:center;justify-content:center;padding:8px;
+.dm-board{flex:1 1 auto;width:100%;min-height:180px;max-height:48vh;margin:auto 0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;
   border-radius:22px;box-shadow:0 2px 0 rgba(255,235,200,.06) inset,0 26px 44px -12px rgba(0,0,0,.75),0 10px 18px rgba(0,0,0,.5);
   background:
     radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.09),rgba(0,0,0,.24) 75%),
     repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.014) 8px 16px),
     linear-gradient(160deg,var(--felt1),var(--felt2));
   border:1px solid rgba(255,255,255,.07);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), inset 0 2px 30px rgba(0,0,0,.45), 0 14px 34px rgba(0,0,0,.45);}
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), inset 0 2px 30px rgba(0,0,0,.45),
+    inset 0 0 0 7px rgba(255,255,255,.045), inset 0 0 0 8px rgba(243,197,106,.28),
+    0 26px 44px -12px rgba(0,0,0,.75), 0 10px 18px rgba(0,0,0,.5), 0 4px 0 #1A1007;}
 .dm-chain{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;align-content:center;max-height:100%;overflow:hidden;}
 .dm-empty{font-size:12.5px;color:#9FB3A9;text-align:center;line-height:1.8;padding:0 14px;font-weight:600;}
 
@@ -147,14 +149,15 @@ var CSS = `
 .dm-status{text-align:center;font-size:13px;font-weight:800;min-height:22px;padding:0 0 8px;color:#CFE0EA;}
 .dm-status.dm-warn{color:#FFD98A;}
 .dm-hand{display:flex;gap:6px;justify-content:center;align-items:flex-end;min-height:96px;flex-wrap:nowrap;}
-.dm-tile.dm-hand{width:46px;height:92px;cursor:pointer;}
+.dm-tile.dm-hand{width:50px;height:100px;cursor:pointer;}
 .dm-tile.dm-hand.dm-deal{animation:dm-deal .42s cubic-bezier(.2,1.2,.4,1) backwards;}
 @keyframes dm-deal{from{transform:translateY(46px) rotate(9deg) scale(.8);opacity:0;}to{transform:none;opacity:1;}}
 .dm-tile.dm-hand.dm-playable{box-shadow:0 3px 0 #DCD4C0, 0 10px 20px rgba(0,0,0,.4), 0 0 0 2px rgba(243,197,106,.95);}
 .dm-tile.dm-hand.dm-playable:active{transform:translateY(-8px);}
 .dm-tile.dm-hand.dm-sel{transform:translateY(-12px) scale(1.05);
   box-shadow:0 3px 0 #DCD4C0, 0 14px 26px rgba(0,0,0,.5), 0 0 0 3px rgba(243,197,106,1);}
-.dm-tile.dm-hand.dm-dead{opacity:.42;filter:saturate(.35);}
+.dm-tile.dm-hand.dm-dead{opacity:.86;filter:none;box-shadow:0 2px 0 #E2DAC6,0 6px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.9);}
+.dm-tile.dm-hand.dm-dead .dm-pip{opacity:.75;}
 .dm-tile.dm-hand.dm-out{animation:dm-play .2s ease forwards;}
 @keyframes dm-play{to{transform:translateY(-30px) scale(.9);opacity:0;}}
 
@@ -166,9 +169,9 @@ var CSS = `
 .dm-btn.dm-ghost{background:var(--card2);color:var(--ink);box-shadow:none;border:1px solid var(--line);}
 .dm-btn[disabled]{opacity:.4;pointer-events:none;}
 
-.dm-endbtn{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:0;
-  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;font-family:inherit;font-size:19px;font-weight:800;cursor:pointer;z-index:5;
-  display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.5);animation:dm-pulse 1.3s infinite;}
+.dm-endbtn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;
+  background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;z-index:5;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 1px rgba(120,80,20,.35);animation:dm-pulse 1.3s infinite;}
 .dm-endbtn.dm-left{left:8px;} .dm-endbtn.dm-right{right:8px;}
 @keyframes dm-pulse{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 0 rgba(243,197,106,.55);}50%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 14px rgba(243,197,106,0);}}
 

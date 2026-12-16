@@ -72,27 +72,47 @@ var CSS = `
 .ld-dot{width:9px;height:9px;border-radius:50%;}
 
 .ld-boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 6px;}
-.ld-board{position:relative;width:100%;max-width:min(97vw,520px);aspect-ratio:1/1;border-radius:22px;
-  background:linear-gradient(160deg,#1A2432,#0F1620);border:1px solid rgba(255,255,255,.07);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4), inset 0 2px 30px rgba(0,0,0,.5), 0 30px 52px -10px rgba(0,0,0,.8), 0 12px 22px rgba(0,0,0,.55), 0 4px 0 #1A1108;}
+.ld-board{position:relative;width:100%;max-width:min(97vw,520px);aspect-ratio:1/1;border-radius:16px;
+  background:
+    repeating-linear-gradient(45deg, rgba(120,96,60,.035) 0 2px, rgba(120,96,60,0) 2px 5px),
+    linear-gradient(168deg,#FCF7EA 0%,#F5EDD8 55%,#EADFC4 100%);
+  border:1px solid #CBB68C;
+  box-shadow:
+    inset 0 0 0 4px #FFFDF6, inset 0 0 0 5px rgba(150,124,80,.35),
+    inset 0 3px 10px rgba(120,90,50,.18),
+    0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
 .ld-cell{position:absolute;width:6.6667%;height:6.6667%;border-radius:4px;}
-.ld-cell.ld-track{background:#2B3949;border:1px solid rgba(255,255,255,.09);}
-.ld-cell.ld-safe{background:#35465A;border:1px solid rgba(243,197,106,.6);}
-.ld-cell.ld-safe::after{content:"";position:absolute;inset:26%;border-radius:50%;
-  background:radial-gradient(circle,rgba(243,197,106,.9),rgba(243,197,106,.35));}
-.ld-cell.ld-hp{opacity:.92;}
-.ld-yard{position:absolute;width:40%;height:40%;border-radius:14px;border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);}
+.ld-cell{box-shadow:inset 0 1px 0 rgba(255,255,255,.9);}
+.ld-cell.ld-track{background:#FFFCF3;border:1px solid rgba(120,96,60,.28);}
+.ld-cell.ld-safe{background:#FFF6E0;border:1px solid rgba(200,150,60,.75);}
+.ld-cell.ld-safe::after{content:"";position:absolute;inset:22%;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#FFE9B0,#D9A63F);
+  box-shadow:inset 0 -1px 2px rgba(120,80,20,.5),0 1px 2px rgba(120,90,40,.35);}
+.ld-cell.ld-hp{box-shadow:inset 0 -2px 4px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.45);}
+.ld-yard{position:absolute;width:40%;height:40%;border-radius:16px;border:1px solid rgba(120,96,60,.35);
+  box-shadow:inset 0 0 0 9px rgba(255,255,255,.9),inset 0 0 0 10px rgba(120,96,60,.18),inset 0 3px 12px rgba(90,70,40,.18),0 2px 4px rgba(0,0,0,.25);}
 .ld-yard.ld-yard-0{right:0;top:0;} .ld-yard.ld-yard-1{left:0;top:0;}
 .ld-yard.ld-yard-2{left:0;bottom:0;} .ld-yard.ld-yard-3{right:0;bottom:0;}
-.ld-center{position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:8px;
-  background:conic-gradient(from 45deg,#3B2A12 0 25%,#12352A 0 50%,#1B2A44 0 75%,#3A1B1B 0 100%);
-  border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;}
+.ld-center{position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:6px;
+  background:conic-gradient(from 45deg,#F3C56A 0 25%,#63C08A 0 50%,#5AA9E6 0 75%,#E2685C 0 100%);
+  border:1px solid rgba(120,96,60,.4);display:grid;place-items:center;
+  box-shadow:inset 0 0 0 3px #FFFDF6,inset 0 0 0 4px rgba(120,96,60,.25),inset 0 2px 10px rgba(0,0,0,.18);}
+.ld-center::after{content:"";position:absolute;width:34%;height:34%;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#FFF3CE,#D9A63F);box-shadow:0 2px 5px rgba(90,60,20,.5);}
 .ld-center span{display:none;}
 
-.ld-tok{position:absolute;width:5.4%;height:5.4%;border-radius:50%;transition:left .09s linear,top .09s linear,transform .12s ease;
-  box-shadow:0 3px 6px rgba(0,0,0,.55), inset 0 -1px 2px rgba(0,0,0,.35), inset 0 2px 2px rgba(255,255,255,.45);
-  border:1.5px solid rgba(0,0,0,.35);z-index:3;}
-.ld-tok.ld-playable{box-shadow:0 0 0 3px rgba(243,197,106,.95),0 3px 8px rgba(0,0,0,.5);animation:ld-pulse 1.1s infinite;z-index:5;}
+.ld-tok{position:absolute;width:5.6%;height:5.6%;border-radius:50%;transition:left .09s linear,top .09s linear,transform .12s ease;
+  box-shadow:
+    0 4px 7px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.45),
+    inset 0 -2px 3px rgba(0,0,0,.4), inset 0 2px 3px rgba(255,255,255,.7),
+    inset 0 0 0 1.5px rgba(255,255,255,.35);
+  border:1px solid rgba(60,40,15,.45);z-index:3;}
+.ld-tok::after{content:"";position:absolute;left:20%;top:14%;width:32%;height:26%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none;}
+.ld-tok.ld-playable{
+  box-shadow:0 0 0 3px #F7D98C,0 0 0 5px rgba(243,197,106,.35),0 0 18px 6px rgba(255,205,110,.65),0 4px 9px rgba(0,0,0,.5),
+    inset 0 -2px 3px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.6);
+  animation:ld-pulse 1.15s infinite;z-index:5;}
 @keyframes ld-pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
 .ld-tok.ld-captured{animation:ld-hit .4s ease;}
 @keyframes ld-hit{0%{transform:scale(1.3);}60%{transform:scale(.8);}100%{transform:scale(1);}}
@@ -230,7 +250,7 @@ function buildBoard(){
   S.els.board = b;
   for (p=0;p<4;p++){
     y = el('div','ld-yard ld-yard-' + p);
-    y.style.background = 'linear-gradient(160deg,' + hexA(COLORS[p], .16) + ',' + hexA(COLORS[p], .05) + ')';
+    y.style.background = 'linear-gradient(165deg,' + hexA(COLORS[p], .95) + ',' + shade(COLORS[p], -.18) + ')';
     b.appendChild(y);
   }
   var track = global.LudoEngine.TRACK, HOME_COL = global.LudoEngine.HOME_COL, SAFE = global.LudoEngine.SAFE;
@@ -242,8 +262,8 @@ function buildBoard(){
   for (p=0;p<4;p++){
     for (i=0;i<HOME_COL[p].length;i++){
       c = el('div','ld-cell ld-track ld-hp');
-      c.style.background = hexA(COLORS[p], .38);
-      c.style.borderColor = hexA(COLORS[p], .55);
+      c.style.background = 'linear-gradient(180deg,' + hexA(COLORS[p], .92) + ',' + shade(COLORS[p], -.12) + ')';
+      c.style.borderColor = shade(COLORS[p], -.3);
       cellStyle(c, HOME_COL[p][i][0], HOME_COL[p][i][1]);
       b.appendChild(c);
     }
@@ -255,7 +275,7 @@ function buildBoard(){
   for (p=0;p<4;p++){
     for (i=0;i<4;i++){
       var t = el('div','ld-tok');
-      t.style.background = 'radial-gradient(circle at 35% 30%,' + hexA(COLORS[p], 1) + ',' + shade(COLORS[p], -.28) + ')';
+      t.style.background = 'radial-gradient(circle at 34% 26%,' + shade(COLORS[p], .45) + ' 0%,' + hexA(COLORS[p], 1) + ' 42%,' + shade(COLORS[p], -.34) + ' 100%)';
       t.setAttribute('data-p', p);
       t.setAttribute('data-t', i);
       (function(pp, tt){ t.addEventListener('click', function(){ onTokenTap(pp, tt); }); })(p, i);
