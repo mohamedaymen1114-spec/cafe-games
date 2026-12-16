@@ -539,6 +539,7 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   padding:11px 16px;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12.5px;line-height:1.7;text-align:center;
   box-shadow:0 12px 30px rgba(0,0,0,.55);transition:opacity .4s, transform .4s;}
 .cafe-toast-out{opacity:0;transform:translateX(-50%) translateY(10px);}
+@media (orientation:landscape){ .cafe-lobby ~ .cafe-toast, body .cafe-toast{ bottom:74px } }
 .pf-id{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;
   background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.32);margin-bottom:10px;}
 .pf-id b{font-family:var(--f-d);font-size:17px;letter-spacing:1.5px;direction:ltr;color:#FFE2A8;}
@@ -1984,7 +1985,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '174';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '175';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
