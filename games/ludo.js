@@ -169,7 +169,7 @@ var CSS = `
   mix-blend-mode:color;opacity:.92;border-radius:10px;overflow:hidden;}
 .ld-board.ld-render .ld-yard::before,
 .ld-board.ld-render .ld-yard::after{content:none;}
-.ld-board.ld-render .ld-cell.ld-hp{opacity:.9;mix-blend-mode:color;border:0;border-radius:2px;box-shadow:none;}
+.ld-board.ld-render .ld-cell.ld-hp{opacity:.94;mix-blend-mode:multiply;border:0;border-radius:2px;box-shadow:none;filter:saturate(1.35)}
 .ld-board.ld-render .ld-cell.ld-track.ld-safe{background:none;box-shadow:none;}
 .ld-board.ld-render .ld-cell.ld-safe::after{content:"";position:absolute;inset:27%;border-radius:50%;
   background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.10),rgba(0,0,0,.12));

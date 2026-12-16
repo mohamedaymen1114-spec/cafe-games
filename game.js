@@ -3094,6 +3094,105 @@ function refreshPracticeBadge(){
 }
 
 var GAME_ACCENT = { domino:'#2FE39A', ludo:'#FF8A3D', xo:'#FFC93C', memory:'#C86BFF' };
+var HOME2_CSS = 'h2-title' ;
+function ensureHome2Css(){
+  if (document.getElementById('cg-home2-css')) return;
+  var st = document.createElement('style');
+  st.id = 'cg-home2-css';
+  st.textContent = [
+   '.h2-title{font-size:19px;font-weight:900;letter-spacing:.2px;margin:14px 2px 10px;color:#F6EFDF}',
+   '.h2-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}',
+   '.h2card{position:relative;overflow:hidden;aspect-ratio:1/1.02;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.20);background:#121A16;box-shadow:0 14px 26px -8px rgba(0,0,0,.85),0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);text-align:right;font-family:inherit;cursor:pointer}',
+   '.h2card:active{transform:translateY(1px)}',
+   '.h2off{filter:saturate(.65) brightness(.85)}',
+   '.h2art{position:absolute;inset:0;background-size:cover;background-position:center}',
+   '.h2scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 34%,rgba(4,8,6,.55) 62%,rgba(4,8,6,.92) 100%)}',
+   '.h2pill{position:absolute;top:9px;inset-inline-start:9px;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(6,12,9,.72);border:1px solid rgba(243,197,106,.45);color:#FFE2A0}',
+   '.h2name{position:absolute;inset:auto 10px 40px 10px;font-size:16px;font-weight:900;color:#FFF6E4;text-shadow:0 2px 8px rgba(0,0,0,.9)}',
+   '.h2sub{position:absolute;inset:auto 10px 24px 10px;font-size:10.5px;color:#CBD9D2;font-weight:700}',
+   '.h2go{position:absolute;inset:auto 10px 10px 10px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD982,#E0A93E);box-shadow:0 3px 0 #7A5312,0 6px 12px rgba(0,0,0,.45)}',
+   '.h2hall{position:relative;overflow:hidden;margin-top:11px;width:100%;height:112px;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.18);box-shadow:0 14px 26px -8px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.12);text-align:right;font-family:inherit;cursor:pointer}',
+   '.h2hallart{position:absolute;inset:0;background:url("assets/hall.webp") center/cover no-repeat}',
+   '.h2hallneon{position:absolute;top:12px;inset-inline-start:14px;font-size:11px;font-weight:900;color:#FF9BD2;text-shadow:0 0 10px rgba(255,60,160,.85),0 0 22px rgba(255,60,160,.45)}',
+   '.h2hallname{position:absolute;inset:auto auto 44px 14px;font-size:18px;font-weight:900;color:#FFF3DC;text-shadow:0 2px 10px rgba(0,0,0,.9)}',
+   '.h2hallsub{position:absolute;inset:auto auto 26px 14px;font-size:11px;font-weight:700;color:#E4D6C4;text-shadow:0 1px 6px rgba(0,0,0,.9)}',
+   '.h2hallgo{position:absolute;inset:auto 14px 14px auto;width:104px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD982,#E0A93E);box-shadow:0 3px 0 #7A5312,0 6px 12px rgba(0,0,0,.45)}',
+   '.h2wide{position:relative;overflow:hidden;margin-top:11px;width:100%;height:74px;border-radius:16px;padding:0;border:1px solid rgba(255,240,200,.16);text-align:right;font-family:inherit;cursor:pointer;background:#121A16}',
+   '.h2wide .h2art{background-size:cover;background-position:center 45%}',
+   '.h2wide .h2name{inset:auto 14px auto auto;top:50%;transform:translateY(-50%);font-size:15px}',
+   '.h2wide .h2sub{inset:auto 14px auto auto;top:calc(50% + 18px);font-size:10.5px}',
+   '.h2row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:11px}',
+   '.h2tile{border:1px solid rgba(255,240,200,.14);background:linear-gradient(180deg,rgba(24,34,28,.92),rgba(14,20,17,.92));border-radius:15px;padding:11px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;cursor:pointer}',
+   '.h2tile b{font-size:12.5px;color:#F6EFDF;font-weight:900}',
+   '.h2tile span{font-size:9.5px;color:#8FA69C;font-weight:700}',
+   '.h2tic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(243,197,106,.12);border:1px solid rgba(243,197,106,.3);color:#F3C56A}'
+  ].join('\n');
+  document.head.appendChild(st);
+}
+function renderHomeGrid(h){
+  ensureHome2Css();
+  var byId = {}; GAMES.forEach(function(g){ byId[g.id] = g; });
+  h.appendChild(el('div','h2-title','ألعاب الطاولة'));
+  var grid = el('div','h2-grid');
+  var cards = [
+    {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين'},
+    {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين'},
+    {id:'xo',     art:'assets/xo-board.webp',       name:'إكس أو',  sub:'ثلاثة على التوالي',      pill:'3×3'},
+    {id:null,     art:'assets/koutshina.webp',      name:'كوتشينة', sub:'طرنيب · بليوت · رامي',   pill:'قريب'}
+  ];
+  cards.forEach(function(c){
+    var b = el('button','h2card');
+    var art = el('div','h2art'); art.style.backgroundImage = 'url("' + c.art + '")'; b.appendChild(art);
+    b.appendChild(el('div','h2scrim'));
+    b.appendChild(el('div','h2pill', c.pill));
+    b.appendChild(el('div','h2name', c.name));
+    b.appendChild(el('div','h2sub', c.sub));
+    b.appendChild(el('div','h2go', c.id ? 'العب' : 'قريب'));
+    var def = c.id ? byId[c.id] : null;
+    if (def){
+      b.addEventListener('click', function(){ CafeAudio.sfx('tap'); openGame(def); });
+    } else {
+      b.disabled = true; b.classList.add('h2off');
+    }
+    grid.appendChild(b);
+  });
+  h.appendChild(grid);
+
+  var hall = el('button','h2hall');
+  hall.appendChild(el('div','h2hallart'));
+  hall.appendChild(el('div','h2hallneon','21 ماكينة'));
+  hall.appendChild(el('div','h2hallname','قاعة الألعاب'));
+  hall.appendChild(el('div','h2hallsub','سلوتس · روليت · بلاك جاك · فيديو بوكر'));
+  hall.appendChild(el('div','h2hallgo','ادخل القاعة'));
+  hall.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('قاعة الألعاب بتفتح قريب'); });
+  h.appendChild(hall);
+
+  var mem = byId.memory;
+  if (mem){
+    var w = el('button','h2wide');
+    var wart = el('div','h2art'); wart.style.backgroundImage = 'url("assets/bg-b.jpg")'; w.appendChild(wart);
+    w.appendChild(el('div','h2scrim'));
+    w.appendChild(el('div','h2name','لعبة الذاكرة'));
+    w.appendChild(el('div','h2sub','اقلَب الكروت ووصّل الأزواج'));
+    w.addEventListener('click', function(){ CafeAudio.sfx('tap'); openGame(mem); });
+    h.appendChild(w);
+  }
+
+  var row = el('div','h2row');
+  function tile(label, sub, svg, fn){
+    var t = el('button','h2tile');
+    var ic = el('div','h2tic'); ic.innerHTML = svg; t.appendChild(ic);
+    t.appendChild(el('b', null, label));
+    t.appendChild(el('span', null, sub));
+    t.addEventListener('click', function(){ CafeAudio.sfx('tap'); fn(); });
+    row.appendChild(t);
+  }
+  tile('المتجر','كوينز وأفاتار','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h2l2.2 9.5h9.6L19 8H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>', showStore);
+  tile('البطولات','ترتيب الشهر','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 12v5M9 20h6"/></svg>', showTournaments);
+  tile('الشكاوي','كلّمنا','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M4 7l8 6 8-6"/></svg>', showComplaints);
+  h.appendChild(row);
+}
+
 function renderHome(){
   var h = S.homeEl;
   h.innerHTML = '';
@@ -3161,25 +3260,7 @@ function renderHome(){
   h.appendChild(pracBtn);
   refreshPracticeBadge();
 
-  var shopIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 8h14.8l-1.2 11.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9L4.6 8Z"/><path d="M8.6 8V6.7a3.4 3.4 0 0 1 6.8 0V8"/></svg>';
-  var shopCard = uiCard({ icon: shopIcon, title: t('store.short'), text: t('store.shortSub'), accent:'gold', onClick: showStore });
-  shopCard.style.marginTop = '10px';
-  h.appendChild(shopCard);
-
-  var onIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="8" r="2.4"/><path d="M3.6 19c0-3 2.4-5 5.4-5s5.4 2 5.4 5"/><path d="M16 14.4c2.4.2 4.2 2 4.2 4.6"/></svg>';
-  var onlineCard = uiCard({ icon: onIcon, title: 'اللعب أونلاين', text: 'قافل مؤقتاً · راجع قريب', accent:'blue', onClick: function(){ if (window.CafeOnline) window.CafeOnline.open(); } });
-  onlineCard.style.marginTop = '10px';
-  h.appendChild(onlineCard);
-
-  var cupIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5.5h2.2a2.3 2.3 0 0 1 0 4.6H17"/><path d="M9.5 18.5h5"/><path d="M12 14v4.5"/><path d="M6 21h12"/></svg>';
-  var tourCard = uiCard({ icon: cupIcon, title: 'البطولات', text: 'البطولات المفتوحة والجايزة ومعاد كل بطولة', accent:'amber', onClick: showTournaments });
-  tourCard.style.marginTop = '10px';
-  h.appendChild(tourCard);
-
-  var chatIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-4.2 2.2V12a8 8 0 0 1 8-8h1.2a8 8 0 0 1 8 8Z"/><path d="M12.5 8.6v4.8"/><path d="M12.5 16.2v.1"/></svg>';
-  var compCard = uiCard({ icon: chatIcon, title: 'الشكاوي', text: 'قول لنا المشكلة وهنرد عليك على واتساب', accent:'rose', onClick: showComplaints });
-  compCard.style.marginTop = '10px';
-  h.appendChild(compCard);
+  renderHomeGrid(h);
 
   var lastId = lastGameId(), lastDef = null, li;
   for (li=0; li<GAMES.length; li++) if (GAMES[li].id === lastId) lastDef = GAMES[li];
@@ -3198,52 +3279,6 @@ function renderHome(){
     again.addEventListener('click', function(){ CafeAudio.sfx('tap'); playAgain(); });
     h.appendChild(again);
   }
-  h.appendChild(el('div','cafe-label', t('home.games')));
-  var hero = GAMES.length ? GAMES[0] : null;
-  if (hero){
-    var hb = el('button','cafe-hero');
-    hb.classList.add('cafe-acc'); hb.style.setProperty('--acc', GAME_ACCENT[hero.id] || '#F3C56A');
-    var heroArt = artUrl('hero_' + hero.id) || artUrl(hero.photo);
-    if (heroArt){
-      hb.classList.add('cafe-hero-photo');
-      hb.style.backgroundImage = 'url("' + heroArt + '")';
-      var inner = el('div','cafe-hero-inner');
-      inner.appendChild(el('h2', null, hero.name));
-      inner.appendChild(el('p', null, hero.tagline || ''));
-      inner.appendChild(el('span','cafe-pill', t('home.play')));
-      hb.appendChild(inner);
-    } else {
-      var art = el('div','cafe-hero-art');
-      art.innerHTML = hero.art || hero.icon || ICO.domino;
-      hb.appendChild(art);
-      var body = el('div','cafe-hero-body');
-      body.appendChild(el('h2', null, hero.name));
-      body.appendChild(el('p', null, hero.tagline || ''));
-      body.appendChild(el('span','cafe-pill', t('home.play')));
-      hb.appendChild(body);
-    }
-    hb.addEventListener('click', function(){ openGame(hero); });
-    h.appendChild(hb);
-  }
-  var grid = el('div','cafe-grid cafe-grid-live');
-  GAMES.slice(1).forEach(function(def){
-    var c = el('button','cafe-card cafe-live');
-    c.classList.add('cafe-acc'); c.style.setProperty('--acc', GAME_ACCENT[def.id] || '#F3C56A');
-    var cardArt = artUrl('card_' + def.id) || artUrl(def.photo);
-    if (cardArt){
-      c.classList.add('cafe-art');
-      c.style.backgroundImage = 'url("' + cardArt + '")';
-      c.appendChild(el('span','cafe-card-name', def.name));
-    } else {
-      var ic = el('div','cafe-ico');
-      if (typeof def.icon === 'string' && def.icon.indexOf('<') === 0) ic.innerHTML = def.icon;
-      else ic.textContent = def.icon || '🎮';
-      c.appendChild(ic);
-      c.appendChild(el('div', null, def.name));
-    }
-    c.addEventListener('click', function(){ openGame(def); });
-    grid.appendChild(c);
-  });
   var soonGrid = el('div','cafe-grid cafe-grid-soon');
   ROADMAP.forEach(function(item){
     var live = GAMES.some(function(g){ return g.id === item.id; });
