@@ -1916,7 +1916,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '165';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '166';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3353,6 +3353,7 @@ function ensureHome2Css(){
    '.cafe-ava.has-img .ava-img{opacity:1}',
    '.cafe-ava.has-img .ava-glyph{display:none}',
    '.av-photo-row{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}',
+   '@media (orientation:landscape) and (min-width:700px){ .h2-grid{grid-template-columns:repeat(3,1fr) !important} .h2card{height:172px !important} .h2card .h2cabbox{height:96px !important;flex-basis:96px !important} .cafe-head{padding-bottom:4px} .cafe-wallet{padding:8px 12px} .cafe-practice{padding:8px 12px} }',
    '.cafe-ver{font-size:10px;font-weight:800;letter-spacing:.03em;color:rgba(246,231,200,.62);padding:3px 7px;border-radius:9px;border:1px solid rgba(246,231,200,.18);background:rgba(10,16,20,.45);align-self:center}',
    '.cafe-build{text-align:center;font-size:11px;color:rgba(246,231,200,.45);margin:10px 0 18px;letter-spacing:.04em}',
    '.cafe-build-row{font-size:12px;color:rgba(246,231,200,.6);text-align:center;margin:0 0 10px}',
