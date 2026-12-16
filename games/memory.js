@@ -400,7 +400,8 @@ function endGame(won){
     S.awarded = true;
     var outcome = won ? 'win' : 'loss';
     if (practiceMode()) { /* training: nothing charged, nothing paid */ }
-    else if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('memory', S.difficulty, outcome);
+    else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('memory', outcome);
+      window.CafeGames.settleGame('memory', S.difficulty, outcome); }
   }
   setTimeout(function(){ showResult(won); }, 520);
 }

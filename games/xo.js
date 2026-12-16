@@ -469,7 +469,8 @@ function showRound(who, decided, need){
       clearSaved();
       var outcome = S.series[0] > S.series[1] ? 'win' : (S.series[0] === S.series[1] ? 'draw' : 'loss');
       if (practiceMode()) { /* training: nothing is charged and nothing is paid */ }
-      else if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('xo', S.difficulty, outcome);
+      else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('xo', outcome);
+        window.CafeGames.settleGame('xo', S.difficulty, outcome); }
       else if (outcome === 'win') coins().add(WIN_BONUS);
     }
     card.appendChild(el('h2', null, S.mode === 'local' ? (won ? 'X كسب' : 'O كسب') : (won ? 'كسبت الماتش' : (S.series[0] === S.series[1] ? 'تعادل' : 'خسرت الماتش'))));

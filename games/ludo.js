@@ -742,7 +742,8 @@ function showWin(){
   if (seriesOver && !S.awarded){ S.awarded = true;
     clearSaved();
     if (practiceMode()) { /* training: nothing charged, nothing paid */ }
-    else if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('ludo', S.difficulty, matchWon ? 'win' : 'loss');
+    else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('ludo', matchWon ? 'win' : 'loss');
+      window.CafeGames.settleGame('ludo', S.difficulty, matchWon ? 'win' : 'loss'); }
     else if (matchWon) coins().add(WIN_BONUS); }
   if (!seriesOver) saveSeries();
   card = el('div','ld-card');

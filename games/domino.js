@@ -1400,7 +1400,8 @@ function showMatchOverlay(){
   if (!S.awarded){
     S.awarded = true;
     if (practiceMode()) { /* training: nothing charged, nothing paid */ }
-    else if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss');
+    else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('domino', won ? 'win' : 'loss');
+      window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss'); }
     else if (won) coins().add(WIN_BONUS);
   }
   card = el('div','dm-card');

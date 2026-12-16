@@ -40,6 +40,14 @@ var CSS = `
 .cafe-practice-toggle{width:100%;margin-top:8px;border-radius:14px;padding:11px 14px;font-family:'Tajawal','Cairo',sans-serif;
   font-size:13.5px;font-weight:800;cursor:pointer;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#D7E2EC;}
 .cafe-practice-toggle.on{border-style:solid;border-color:rgba(143,231,176,.7);background:linear-gradient(180deg,rgba(143,231,176,.18),rgba(143,231,176,.06));color:#DFF7E7;}
+.pf-h3{font-family:'Tajawal','Cairo',sans-serif;font-size:15px;margin:14px 0 6px;color:#FFE2A8;}
+.pf-stat{padding:9px 0 11px;border-bottom:1px solid rgba(255,255,255,.07);}
+.pf-stat-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.pf-stat-name{font-weight:800;font-size:14px;}
+.pf-stat-pct{font-family:'Tajawal','Cairo',sans-serif;font-size:16px;color:#F3C56A;}
+.pf-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.09);margin:7px 0 5px;overflow:hidden;}
+.pf-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#5FCE93,#9BEFC0);}
+.pf-stat-sub{font-size:12px;color:#9FB0BE;font-weight:700;}
 .cafe-practice-badge{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);z-index:950;display:none;
   padding:5px 12px;border-radius:999px;font-family:'Tajawal','Cairo',sans-serif;font-size:11.5px;font-weight:800;
   color:#0E2418;background:linear-gradient(180deg,#9BEFC0,#5FCE93);box-shadow:0 8px 20px rgba(0,0,0,.45);pointer-events:none;}
@@ -645,11 +653,17 @@ var Profile = {
     else { p.coins = next; saveProfileList(profileList().map(function(x){ return x.id === id ? p : x; })); }
     return next;
   },
-  record: function(gameId, won){
+  record: function(gameId, outcome){
     var p = this.current(); if (!p) return;
     var games = p.games || {};
-    var s = games[gameId] || { played: 0, won: 0 };
-    s.played++; if (won) s.won++;
+    var s = games[gameId] || { played: 0, won: 0, drawn: 0, streak: 0, best: 0 };
+    var win = (outcome === true || outcome === 'win');
+    var draw = (outcome === 'draw');
+    s.played = (s.played || 0) + 1;
+    if (win) s.won = (s.won || 0) + 1;
+    if (draw) s.drawn = (s.drawn || 0) + 1;
+    s.streak = win ? ((s.streak || 0) + 1) : 0;
+    s.best = Math.max(s.best || 0, s.streak);
     games[gameId] = s;
     this.update({ games: games });
   }
@@ -675,6 +689,10 @@ var ROADMAP = [
 var S = { root:null, homeEl:null, hostEl:null, current:null, overlay:null, settings:{sound:true} };
 
 function register(def){ GAMES.push(def); if (S.root) renderHome(); }
+
+function recordResult(game, outcome){
+  try { Profile.record(game, outcome); } catch(e){}
+}
 
 function settleGame(game, difficulty, outcome){
   var CC = window.CafeCoins;
@@ -2299,13 +2317,28 @@ function showProfile(){
   s.appendChild(inboxRow);
 
   var games = p.games || {};
-  Object.keys(games).forEach(function(k){
-    var gname = (GAMES.filter(function(x){ return x.id === k; })[0] || {}).name || k;
-    var r = el('div','pf-row');
-    r.appendChild(el('span', null, gname));
-    r.appendChild(el('b', null, games[k].won + ' فوز / ' + games[k].played));
-    s.appendChild(r);
-  });
+  var keys = Object.keys(games).filter(function(k){ return (games[k] || {}).played > 0; });
+  s.appendChild(el('h3','pf-h3','سجلّي'));
+  if (!keys.length){
+    s.appendChild(el('p','cafe-note','لسه مفيش ماتشات متسجلة. العب أول ماتش وهتلاقي سجلك هنا.'));
+  } else {
+    keys.forEach(function(k){
+      var st = games[k] || {};
+      var gname = (GAMES.filter(function(x){ return x.id === k; })[0] || {}).name || k;
+      var played = st.played || 0, won = st.won || 0;
+      var pct = played ? Math.round(won * 100 / played) : 0;
+      var row = el('div','pf-stat');
+      var top = el('div','pf-stat-top');
+      top.appendChild(el('span','pf-stat-name', gname));
+      top.appendChild(el('b','pf-stat-pct', pct + '%'));
+      row.appendChild(top);
+      var bar = el('div','pf-bar');
+      var fill = el('div','pf-bar-fill'); fill.style.width = Math.max(2, Math.min(100, pct)) + '%';
+      bar.appendChild(fill); row.appendChild(bar);
+      row.appendChild(el('div','pf-stat-sub', won + ' فوز من ' + played + (st.best ? ' · أحسن سلسلة ' + st.best : '')));
+      s.appendChild(row);
+    });
+  }
 
   var signOut = el('button','cafe-btn cafe-ghost', t('profile.signOut'));
   signOut.addEventListener('click', function(){
@@ -2597,7 +2630,7 @@ if (typeof document !== 'undefined'){
   if (!st){ st = document.createElement('style'); st.id = 'cafe-presenter-styles'; st.textContent = PRESENTER_CSS; document.head.appendChild(st); }
 }
 
-var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },
