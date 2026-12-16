@@ -99,14 +99,13 @@ var CSS = `
     inset 0 0 0 4px #FFFDF6, inset 0 0 0 5px rgba(150,124,80,.35),
     inset 0 3px 10px rgba(120,90,50,.18),
     0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
-.ld-cell{position:absolute;width:6.6667%;height:6.6667%;border-radius:4px;}
-.ld-cell{box-shadow:inset 0 1px 0 rgba(255,255,255,.9);}
-.ld-cell.ld-track{background:#FFFCF3;border:1px solid rgba(120,96,60,.28);}
-.ld-cell.ld-safe{background:#FFF6E0;border:1px solid rgba(200,150,60,.75);}
+.ld-cell{position:absolute;width:calc(6.6667% + .8px);height:calc(6.6667% + .8px);border-radius:0;box-sizing:border-box;}
+.ld-cell.ld-track{background:#FFFCF3;border:1px solid rgba(120,96,60,.22);}
+.ld-cell.ld-safe{background:#FFF3D8;border:1px solid rgba(196,150,64,.5);}
 .ld-cell.ld-safe::after{content:"";position:absolute;inset:22%;border-radius:50%;
   background:radial-gradient(circle at 40% 35%,#FFE9B0,#D9A63F);
   box-shadow:inset 0 -1px 2px rgba(120,80,20,.5),0 1px 2px rgba(120,90,40,.35);}
-.ld-cell.ld-hp{box-shadow:inset 0 -2px 4px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.45);}
+.ld-cell.ld-hp{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 -2px 4px rgba(0,0,0,.14);}
 .ld-yard{position:absolute;width:40%;height:40%;border-radius:16px;border:1px solid rgba(120,96,60,.35);
   box-shadow:inset 0 0 0 9px rgba(255,255,255,.9),inset 0 0 0 10px rgba(120,96,60,.18),inset 0 3px 12px rgba(90,70,40,.18),0 2px 4px rgba(0,0,0,.25);}
 .ld-yard.ld-yard-0{right:0;top:0;} .ld-yard.ld-yard-1{left:0;top:0;}

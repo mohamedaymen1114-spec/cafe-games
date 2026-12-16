@@ -435,9 +435,9 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 
 /* ---------- accounts ---------- */
 .au-wrap{flex:1;display:flex;flex-direction:column;gap:14px;padding:26px 18px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;}
-.au-logo{width:78px;height:78px;margin:6px auto 0;border-radius:24px;display:grid;place-items:center;font-size:38px;
-  background:linear-gradient(160deg,#23303E,#141C26);border:1px solid rgba(243,197,106,.45);
-  box-shadow:0 18px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);}
+.au-logo{width:84px;height:84px;margin:6px auto 0;display:grid;place-items:center;
+  filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));}
+.au-logo svg{display:block;width:100%;height:100%;}
 .au-title{margin:0;text-align:center;font-family:var(--f-d);font-size:30px;font-weight:800;
   background:linear-gradient(180deg,#FFFFFF,#F3C56A 85%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .au-sub{margin:0;text-align:center;font-size:12.5px;color:#8FA0AE;font-weight:600;line-height:1.8;}
@@ -1412,10 +1412,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '72';
+var APP_VERSION = '73';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
-  { v:'72', date:'16 ديسمبر', items:['دومينو في الوضع العرض: الحجر في إيدك بقى بحجمه الصح وبقى بيترتب في صفوف جوّه الشريط، مفيش حجر بيتقص من الجناب.', 'لودو في الوضع العرض: الزهر بقى أكبر بكتير وواضح، والنص بقى أوضح، والبورد واخد مكانه على اليمين من غير فراغ غريب.'], },
+  { v:'73', date:'16 ديسمبر', items:['شعار جديد: فنجان بورشلين عليه رغوة قهوة وطبق وبخار دهبي، بدل الرمز الرمادي اللي كان.', 'لودو: المربعات بقت مسار متواصل زي لوحة اللودو الحقيقية، بخطوط رفيعة بين المربعات بدل ما كل مربع كان لوحده بفراغ حواليه.'], },
   { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },
   { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
   { v:'67', date:'16 ديسمبر', items:['سجلّك في كل لعبة بقى ظاهر على غلافها قبل ما تلعب: عدد الماتشات، نسبة الفوز، وأحسن سلسلة انتصارات.','الشاشات بقت بتدخل بحركة ناعمة بدل ما تقلب مرة واحدة.'] },
@@ -2066,11 +2066,42 @@ function notice(msg){
 }
 
 var USE_SERVER_AUTH = true;
+/* The app mark: a porcelain cup with crema on a gold ring, drawn so it reads at
+   the 84px the login screen gives it and stays crisp in the store listing. */
+var LOGO_SVG = '<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+  + '<defs>'
+  + '<linearGradient id="cgbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B3A34"/><stop offset=".55" stop-color="#0F2420"/><stop offset="1" stop-color="#08120F"/></linearGradient>'
+  + '<radialGradient id="cgglow" cx="50%" cy="14%" r="75%"><stop offset="0" stop-color="#F3C56A" stop-opacity=".30"/><stop offset="1" stop-color="#F3C56A" stop-opacity="0"/></radialGradient>'
+  + '<linearGradient id="cgcup" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset=".5" stop-color="#F0E4CE"/><stop offset="1" stop-color="#C8AE85"/></linearGradient>'
+  + '<linearGradient id="cgcrema" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D99A55"/><stop offset="1" stop-color="#7B3E17"/></linearGradient>'
+  + '<linearGradient id="cgsaucer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF4"/><stop offset="1" stop-color="#C3A87E"/></linearGradient>'
+  + '<linearGradient id="cghandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F3E7D2"/><stop offset="1" stop-color="#B99C72"/></linearGradient>'
+  + '</defs>'
+  + '<rect width="96" height="96" rx="26" fill="url(#cgbg)"/>'
+  + '<rect width="96" height="96" rx="26" fill="url(#cgglow)"/>'
+  + '<rect x="1.4" y="1.4" width="93.2" height="93.2" rx="24.6" fill="none" stroke="#F3C56A" stroke-opacity=".5" stroke-width="1.4"/>'
+  + '<path d="M41 33.5c-2-2.4 1.4-4.2-.4-7" fill="none" stroke="#F3C56A" stroke-opacity=".85" stroke-width="2.4" stroke-linecap="round"/>'
+  + '<path d="M50.6 33.5c-2.2-2.6 1.6-4.6-.6-7.6" fill="none" stroke="#F3C56A" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>'
+  + '<ellipse cx="46" cy="70" rx="25" ry="6" fill="#000" opacity=".38"/>'
+  + '<ellipse cx="46" cy="68.4" rx="25" ry="6" fill="url(#cgsaucer)"/>'
+  + '<ellipse cx="46" cy="67.2" rx="18" ry="4" fill="#E7D8BC"/>'
+  + '<path d="M59.5 47.5c6.2 0 8.4 3.4 8.4 6.4 0 3.4-2.6 6.2-8 6.2" fill="none" stroke="url(#cghandle)" stroke-width="3.6" stroke-linecap="round"/>'
+  + '<path d="M32 43.5h28v9.8c0 7.6-6.2 12.4-14 12.4s-14-4.8-14-12.4z" fill="url(#cgcup)"/>'
+  + '<ellipse cx="46" cy="43.5" rx="14" ry="4.2" fill="url(#cgcrema)"/>'
+  + '<ellipse cx="43" cy="42.6" rx="6.4" ry="1.7" fill="#E7B57B" opacity=".6"/>'
+  + '<path d="M35.6 46.6v10" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>'
+  + '</svg>';
+function logoBadge(){
+  var d = el('div','au-logo');
+  d.innerHTML = LOGO_SVG;
+  return d;
+}
+
 function renderAuthServer(){
   var h = S.homeEl;
   h.innerHTML = '';
   var wrap = el('div','au-wrap');
-  wrap.appendChild(el('div','au-logo','☕'));
+  wrap.appendChild(logoBadge());
   wrap.appendChild(el('h1','au-title', t('app.title')));
   wrap.appendChild(el('p','au-sub','دومينو · لودو · قواعد القهوة'));
 
@@ -2176,7 +2207,7 @@ function renderAuthLocal(){
   var h = S.homeEl;
   h.innerHTML = '';
   var wrap = el('div','au-wrap');
-  wrap.appendChild(el('div','au-logo','☕'));
+  wrap.appendChild(logoBadge());
   wrap.appendChild(el('h1','au-title', t('app.title')));
   wrap.appendChild(el('p','au-sub','دومينو · لودو · قواعد القهوة · بدون إنترنت'));
 
@@ -2929,7 +2960,7 @@ if (typeof window !== 'undefined'){
     // landed, or the page reloaded between the tokens and the player row.
     var needRow = !!(back && back.session) || !!(B && B.signedIn && B.signedIn() && !Profile.current());
     if (needRow){
-      node.innerHTML = '<div class="au-wrap"><div class="au-logo">\u2615</div>'
+      node.innerHTML = '<div class="au-wrap"><div class="au-logo">' + LOGO_SVG + '</div>'
         + '<h1 class="au-title">' + t('app.title') + '</h1>'
         + '<p class="au-sub">بندخل بحساب جوجل...</p></div>';
       B.me(true).then(function (row){
