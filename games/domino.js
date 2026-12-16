@@ -52,7 +52,7 @@ var CSS = `
 .dm-chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.05);
   border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink);}
 .dm-chip .dm-chip-v{font-size:14px;font-weight:800;color:#FFE2A8;}
-.dm-chip-btn{cursor:pointer;font-family:inherit;background:rgba(243,197,106,.12);border-color:rgba(243,197,106,.32);color:#FFE9BE;}
+.dm-chip-btn{cursor:pointer;min-height:40px;font-family:inherit;background:rgba(243,197,106,.12);border-color:rgba(243,197,106,.32);color:#FFE9BE;}
 .dm-logo{display:flex;gap:10px;margin-bottom:2px;}
 .dm-cover-art{display:flex;align-items:center;justify-content:center;gap:-10px;height:150px;}
 .dm-cover-art .dm-tile{margin:0 -6px;}
@@ -85,14 +85,14 @@ var CSS = `
 .dm-top{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;position:relative;z-index:2;}
 .dm-scores{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap;}
 .dm-chip.dm-me{border-color:rgba(243,197,106,.45);background:rgba(243,197,106,.14);color:#FFE9BE;}
-.dm-round{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:700;}
+.dm-round{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:700;}
 
 .dm-table{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:2px 10px 0;}
 .dm-mid{display:flex;flex:1;min-height:0;gap:6px;width:100%;align-items:center;}
 .dm-seat{display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
 .dm-seat-side{width:44px;flex-direction:column;gap:4px;}
 .dm-sixstrip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 2px 6px;}
-.dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:800;color:#CFE0EA;}
+.dm-sixchip{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;font-weight:800;color:#CFE0EA;}
 .dm-sixchip.dm-active{background:linear-gradient(160deg,rgba(255,217,138,.28),rgba(224,172,66,.16));border-color:rgba(243,197,106,.5);color:#FFE2A8;}
 .dm-sixcount{color:#FFE2A8;}
 /* nine tiles in a hand need to fit a phone width */

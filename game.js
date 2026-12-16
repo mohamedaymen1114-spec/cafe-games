@@ -224,7 +224,7 @@ var CSS = `
 .cafe-input:focus{border-color:rgba(243,197,106,.6);}
 
 /* ---------- shared game cover ---------- */
-.cv-chip{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;cursor:pointer;font-family:inherit;
+.cv-chip{display:flex;align-items:center;gap:7px;padding:10px 15px;min-height:40px;border-radius:999px;cursor:pointer;font-family:inherit;
   border:1px solid rgba(243,197,106,.35);background:rgba(243,197,106,.14);color:#FFE9BE;font-size:12.5px;font-weight:800;}
 .cv-chip .cv-chip-v{font-size:14.5px;color:#FFE2A8;}
 .cv-cover{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;
@@ -250,7 +250,7 @@ var CSS = `
 .cv-label{font-size:12.5px;font-weight:700;color:#8FA0AE;}
 .cv-seg{display:flex;gap:4px;background:rgba(0,0,0,.32);padding:4px;border-radius:14px;border:1px solid var(--line);}
 .cv-seg button{border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:700;
-  padding:8px 14px;border-radius:10px;cursor:pointer;}
+  padding:10px 14px;border-radius:10px;cursor:pointer;}
 .cv-seg button.cv-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
 .cv-rowbtn{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);
   background:linear-gradient(160deg,rgba(28,38,50,.94),rgba(17,25,34,.96));color:var(--ink);font-family:inherit;
@@ -260,7 +260,7 @@ var CSS = `
   background:rgba(243,197,106,.14);color:#F3C56A;border:1px solid rgba(243,197,106,.3);}
 .cv-rowbtn-ico svg{width:17px;height:17px;}
 .cv-rowbtn-body{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
-.cv-rowbtn-sub{font-size:11.5px;font-weight:700;color:#93A6B6;font-family:var(--f-b);}
+.cv-rowbtn-sub{font-size:12px;font-weight:700;color:#93A6B6;font-family:var(--f-b);}
 .cv-rowbtn-arrow{color:#6F8394;font-size:18px;line-height:1;}
 .gm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06);}
 .gm-lbl{font-size:13px;font-weight:800;color:#C6D2DC;}
@@ -284,8 +284,8 @@ body[data-table="blue"] .dm-board,body[data-table="blue"] .ld-board::before{back
 body[data-table="red"] .dm-board,body[data-table="red"] .ld-board::before{background-image:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.1),rgba(0,0,0,.26) 75%),repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.016) 8px 16px),linear-gradient(160deg,#7A2229,#310B10);}
 body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{background-image:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.12),rgba(0,0,0,.3) 75%),repeating-linear-gradient(45deg,rgba(0,0,0,.03) 0 8px,rgba(255,255,255,.02) 8px 16px),linear-gradient(160deg,#232F45,#0A0F18);}
 .cv-foot{margin-top:auto;padding-top:10px;font-size:11.5px;color:#6F8394;text-align:center;line-height:1.9;}
-.cv-link{background:none;border:0;color:#F3C56A;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;padding:6px;}
-.cafe-note{font-size:11.5px;color:#728596;text-align:center;line-height:1.8;margin-top:12px;}
+.cv-link{background:none;border:0;color:#F3C56A;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;padding:10px 8px;}
+.cafe-note{font-size:12px;color:#728596;text-align:center;line-height:1.8;margin-top:12px;}
 
 .cafe-icon.cafe-mail{position:relative;}
 .cafe-mail-badge{position:absolute;top:-5px;left:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
@@ -1368,9 +1368,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '53';
+var APP_VERSION = '54';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'54', date:'16 ديسمبر', items:['خط أكبر وتد وسع للأزرار: أسماء الخصوم وعدّاد الحجار في وضع الستة، وزر الكوينز وإعدادات اللعبة بقوا أوضح وأسهل في اللمس.'] },
   { v:'53', date:'16 ديسمبر', items:['لون الطاولة بقى بيظهر من أول تشغيل، مش بس بعد ما تختاره من إعدادات اللعبة.'] },
   { v:'52', date:'16 ديسمبر', items:['دومينو ستة على دبل تسعة: أنت وخمسة كمبيوتر، 9 حجار لكل واحد، والنقط من إيد الخمسة.'] },
   { v:'51', date:'16 ديسمبر', items:['وصف الدومينو على الشاشة الرئيسية بقى يطابق الأوضاع الأربعة.'] },
