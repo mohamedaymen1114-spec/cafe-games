@@ -175,6 +175,7 @@ function onPick(idx){
   S.collected = Math.round(S.stake * POTS[Math.min(S.picked, POTS.length)-1]);
   setTimeout(function(){ a.classList.add('gone'); a.style.opacity='0'; a.style.transform='translateY(-8px) scale(.86)'; }, 420);
   if (S.pot){ S.potNum.textContent = String(S.collected); S.pot.classList.add('on'); }
+  S.stop.disabled = false; S.go.disabled = false;
   S.msg.textContent = 'تفاحة تانية تكمّل • أو اقبض (تدريب)';
   if (S.picked >= 4){
     S.phase='done'; S.stop.disabled = true; S.go.disabled = false;
