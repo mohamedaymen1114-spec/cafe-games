@@ -54,7 +54,12 @@ var CSS = `
 .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(0,0,0,.65);}
 .sl-col{display:flex;flex-direction:column;height:auto;will-change:transform;}
 .sl-sym{width:100%;height:var(--cellh,60px);display:block;object-fit:contain;padding:1.5%;box-sizing:border-box;flex:0 0 auto;transition:filter .18s ease,transform .18s ease;}
-.sl-sym.sl-win{filter:drop-shadow(0 0 8px rgba(255,206,120,.95)) drop-shadow(0 0 2px rgba(255,235,190,.9)) brightness(1.12);transform:scale(1.05);}
+.sl-cell{display:block;width:100%;height:var(--cellh,60px);position:relative;flex:0 0 auto;}
+/* the same idea as the selected chip: one brass ring around the thing that is live,
+   plus the brighter art, so a paying cell reads as won at the size it is played */
+.sl-cell-win::before{content:"";position:absolute;inset:4% 6%;border-radius:50%;
+  box-shadow:0 0 0 2px rgba(243,197,106,.92), 0 0 16px 5px rgba(255,206,120,.5);}
+.sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
 .sl-line{position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);pointer-events:none;
   background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,225,150,.55) 12%,rgba(255,225,150,.55) 88%,rgba(255,220,140,0));
   box-shadow:0 0 10px rgba(255,205,120,.55);}
@@ -386,12 +391,15 @@ function paint(board, litCells){
     col.style.transition = 'none';
     col.style.transform = 'translateY(0)';
     for (var k=0;k<3;k++){
-      var img = document.createElement('img');
       var won = !!(litCells && litCells[i] === k);
+      var cell = document.createElement('span');
+      cell.className = 'sl-cell' + (won ? ' sl-cell-win' : '');
+      var img = document.createElement('img');
       img.className = 'sl-sym' + (won ? ' sl-win' : '');
       img.style.height = 'var(--cellh,60px)';
       img.src = symUrl(m, board[i][k], won);
-      col.appendChild(img);
+      cell.appendChild(img);
+      col.appendChild(cell);
     }
   }
 }
