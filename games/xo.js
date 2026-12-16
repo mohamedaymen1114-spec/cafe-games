@@ -99,6 +99,9 @@ var CSS = `
   .xo-chat{gap:5px;}
   .xo-emo{width:34px;height:28px;font-size:15px;border-radius:9px;}
   .xo-bub{font-size:22px;padding:4px 8px;top:6px;inset-inline-end:auto;left:-74px;}
+  .xo-stack{gap:8px;max-height:100%;}
+  .xo-board{width:min(56vh,220px);height:min(56vh,220px);}
+  .xo-status{font-size:12.5px;padding:2px 0 4px;}
   .xo-foot{margin-top:0;align-self:center;min-width:170px;}
 }
 `;
