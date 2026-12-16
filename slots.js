@@ -431,7 +431,7 @@ function doSpin(){
       .catch(function(){
         /* the call did not land, so this machine is training again and the badge
            has to say so rather than promise coins it cannot move */
-        try { S.badge.textContent = 'تدريب'; S.badge.className = 'sl-badge'; } catch(e){}
+        try { S.badge.textContent = 'تدريب'; S.badge.className = 'sl-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('training badge', e); }
         animate(finals, null);
       });
     return;
@@ -491,7 +491,7 @@ function animate(finals, server){
     /* animate() sits outside mount's closure, so the panel is reached through the
        state object: a bare renderCol() here was a ReferenceError swallowed by the catch */
     setTimeout(function(){
-      try { if (S.renderCol) S.renderCol(); } catch(e){}
+      try { if (S.renderCol) S.renderCol(); } catch(e){ if (window.CafeWarn) CafeWarn('results list', e); }
     }, 60);
   }, (longest + 0.15) * 1000);
 }

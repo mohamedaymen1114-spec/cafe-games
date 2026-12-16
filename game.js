@@ -896,6 +896,19 @@ var S = { root:null, homeEl:null, hostEl:null, current:null, overlay:null, setti
 function register(def){ GAMES.push(def); if (S.root) renderHome(); }
 
 /* modules can send the player to another game by id (hall -> a cabinet) */
+/* every catch that wraps something the player can see must either log or surface a
+   state; this is the log half, and it keeps a short breadcrumb so a test can read
+   what the interface swallowed instead of guessing */
+window.__cafeErrors = window.__cafeErrors || [];
+window.CafeWarn = function(where, e){
+  var msg = (e && (e.message || e.toString && e.toString())) || 'unknown';
+  try {
+    console.warn('[cafe] ' + where + ': ' + msg);
+    window.__cafeErrors.push({ where: where, msg: String(msg), at: Date.now() });
+    if (window.__cafeErrors.length > 40) window.__cafeErrors.shift();
+  } catch(_){}
+};
+
 window.CafeGames = window.CafeGames || {};
 window.CafeGames.openGameById = function(id){
   for (var i=0;i<GAMES.length;i++) if (GAMES[i].id === id){ openGame(GAMES[i]); return true; }
@@ -2127,7 +2140,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '279';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '280';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
