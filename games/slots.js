@@ -55,7 +55,7 @@ var CSS = `
   background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,225,150,.55) 12%,rgba(255,225,150,.55) 88%,rgba(255,220,140,0));
   box-shadow:0 0 10px rgba(255,205,120,.55);}
 .sl-foot{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:10px;left:50%;transform:translateX(-50%);}
-.sl-msg{position:absolute;z-index:4;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:#FFE9BE;
+.sl-msg{position:absolute;z-index:4;left:18px;bottom:12px;transform:none;text-align:start;max-width:230px;
   text-shadow:0 1px 5px rgba(0,0,0,.95);text-align:center;white-space:nowrap;}
 .sl-spin{font:inherit;font-size:13px;font-weight:900;color:#1a1206;border:0;border-radius:12px;padding:7px 20px;
   background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
@@ -214,7 +214,7 @@ function showMachine(key){
     winEl.style.setProperty('--cellh', ch + 'px');
     /* the controls sit on the cabinet's lower panel, not on the room behind it */
     var panelTop = sr.top + (stageH - H) + H * 0.700;
-    if (S.msg) S.msg.style.top = Math.max(2, (w.y0 * H) + ((stageH - H)) - 20) + 'px';
+    if (S.msg) S.msg.style.top = 'auto';
     if (S.footEl) S.footEl.style.top = (panelTop - sr.top) + 'px';
   }
 }
