@@ -359,6 +359,7 @@ var Sound = (function(){
     } catch (e) { return null; }
   }
   function tone(f, dur, gain, type, to){
+    if (window.CafeAudio && window.CafeAudio.tone){ window.CafeAudio.tone(f, dur, gain, type, to); return; }
     var c = ensure(); if (!c) return;
     var o = c.createOscillator(), g = c.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, c.currentTime);

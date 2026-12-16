@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v155';
+var CACHE = 'domino-cafe-v157';
 var ASSETS = [
   './',
   './index.html',
@@ -41,7 +41,7 @@ var ASSETS = [
 
 self.addEventListener('install', function(e){
   e.waitUntil(
-    caches.open(CACHE).then(function(c){ return c.addAll(ASSETS); }).then(function(){ return self.skipWaiting(); })
+    caches.open(CACHE).then(function(c){ return c.addAll(ASSETS.map(function(u){ return new Request(u, { cache: 'reload' }); })); }).then(function(){ return self.skipWaiting(); })
   );
 });
 
@@ -60,7 +60,7 @@ self.addEventListener('fetch', function(e){
      as the phone is online; the cache is only the offline fallback */
   if (e.request.mode === 'navigate'){
     e.respondWith(
-      fetch(e.request).then(function(res){
+      fetch(e.request, { cache: 'no-store' }).then(function(res){
         if (res && res.status === 200){
           var copy = res.clone();
           caches.open(CACHE).then(function(c){ c.put(e.request, copy); });

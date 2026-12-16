@@ -777,6 +777,7 @@ var Sound = (function(){
     }catch(e){ return null; }
   }
   function tone(freq, dur, gain, type, slideTo){
+    if (window.CafeAudio && window.CafeAudio.tone){ window.CafeAudio.tone(freq, dur, gain, type, slideTo); return; }
     var c = ensure(); if (!c) return;
     var o = c.createOscillator(), g = c.createGain();
     o.type = type || 'sine';
@@ -788,6 +789,7 @@ var Sound = (function(){
     o.start(); o.stop(c.currentTime + dur + 0.02);
   }
   function noise(dur, freq, gain, q){
+    if (window.CafeAudio && window.CafeAudio.noise){ window.CafeAudio.noise(dur, freq, gain, q); return; }
     var c = ensure(); if (!c) return;
     var len = Math.max(1, Math.floor(c.sampleRate * dur));
     if (!noiseBuf || noiseBuf.length !== len){

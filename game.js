@@ -921,6 +921,7 @@ function settleGame(game, difficulty, outcome, stake){
       .then(function(){ return CC.settleTicket(t.id, outcome); })
       .then(function (r) {
         var code = r && r.error;
+        if (r && r.ok && r.outcome === 'win') { try { CafeAudio.sfx('coin'); } catch(e){} }
         if ((r && r.ok) || code === 'already_settled' || code === 'expired' || code === 'ticket_not_found') writeTicket(null);
         if (code === 'expired') notice('التذكرة انتهت، الماتش اتلغى');
         if (window.CafeBackend) window.CafeBackend.me(true).catch(function(){});
@@ -1733,8 +1734,8 @@ function showAdmin(){
 
 /* ---------------- shared audio: procedural, no files ---------------- */
 var CafeAudio = (function(){
-  var ctx = null, master = null, musicGain = null, sfxGain = null, timer = null, step = 0;
-  var st = { music: 0.35, sfx: 0.6, muted: false };
+  var ctx = null, master = null, musicGain = null, sfxGain = null, timer = null, step = 0, last = 0;
+  var st = { music: 0.35, sfx: 0.6, muted: false, musicOff: false, sfxOff: false };
   function load(){
     try { var v = JSON.parse(localStorage.getItem('cafe-audio') || 'null'); if (v) st = Object.assign(st, v); } catch(e){}
   }
@@ -1785,7 +1786,11 @@ var CafeAudio = (function(){
     place:  function(){ noise(0.08, 1500, 0.3, 1.2); tone(180, 0.1, 0.1, 'sine', 110); },
     dice:   function(){ for (var i=0;i<4;i++) setTimeout(function(){ noise(0.045, 2200 + Math.random()*900, 0.14, 1.6); }, i*55); },
     win:    function(){ [523,659,784,1047].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.18, 0.1, 'triangle'); }, k*100); }); },
-    lose:   function(){ [392,330,262].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.2, 0.09, 'triangle'); }, k*130); }); }
+    lose:   function(){ [392,330,262].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.2, 0.09, 'triangle'); }, k*130); }); },
+    deal:   function(){ noise(0.05, 1500, 0.22, 1.0); tone(700, 0.05, 0.04, 'triangle', 620); },
+    shuffle:function(){ for (var i=0;i<3;i++) setTimeout(function(){ noise(0.05, 1900 + Math.random()*700, 0.13, 1.5); }, i*70); },
+    invalid:function(){ tone(140, 0.14, 0.1, 'square', 110); },
+    coin:   function(){ tone(988, 0.07, 0.08, 'triangle'); setTimeout(function(){ tone(1319, 0.12, 0.07, 'triangle'); }, 70); }
   };
 
   /* quiet café loop: soft chords, sparse notes */
@@ -1794,7 +1799,7 @@ var CafeAudio = (function(){
     if (timer) return;
     ensure();
     timer = setInterval(function(){
-      if (st.muted || st.music <= 0.001 || !ctx) return;
+      if (st.muted || st.musicOff || st.music <= 0.001 || !ctx) return;
       var ch = CHORDS[step % CHORDS.length];
       ch.forEach(function(f, i){ tone(f, 2.6, 0.05, 'sine', null, musicGain); });
       if (step % 2 === 0) tone(ch[2] * 2, 1.1, 0.035, 'triangle', null, musicGain);
@@ -1804,15 +1809,60 @@ var CafeAudio = (function(){
   function stopMusic(){ if (timer){ clearInterval(timer); timer = null; } }
 
   return {
-    sfx: function(name){ if (st.muted) return; var f = SFX[name]; if (f) f(); },
+    sfx: function(name){ if (st.muted || st.sfxOff) return; var f = SFX[name]; if (f) { last = Date.now(); f(); } },
+    tone: function(f, dur, gain, type, to){ if (st.muted || st.sfxOff) return; tone(f, dur, gain, type, to); },
+    noise: function(dur, freq, gain, q){ if (st.muted || st.sfxOff) return; noise(dur, freq, gain, q); },
     startMusic: startMusic, stopMusic: stopMusic,
-    state: function(){ return { music: st.music, sfx: st.sfx, muted: st.muted }; },
+    state: function(){ return { music: st.music, sfx: st.sfx, muted: st.muted, musicOff: st.musicOff, sfxOff: st.sfxOff }; },
     setMusic: function(v){ st.music = Math.max(0, Math.min(1, v)); if (musicGain) musicGain.gain.value = st.music * 0.22; save(); },
     setSfx: function(v){ st.sfx = Math.max(0, Math.min(1, v)); if (sfxGain) sfxGain.gain.value = st.sfx * 0.5; save(); },
     setMuted: function(m){ st.muted = !!m; if (master) master.gain.value = st.muted ? 0 : 1; save(); },
-    unlock: function(){ ensure(); }
+    setMusicOff: function(v){ st.musicOff = !!v; save(); if (st.musicOff) stopMusic(); else if (!st.muted) startMusic(); },
+    setSfxOff: function(v){ st.sfxOff = !!v; save(); },
+    running: function(){ return !!(ctx && ctx.state === 'running'); },
+    lastAt: function(){ return last; },
+    unlock: function(){ var c = ensure(); if (c && c.state === 'suspended' && c.resume) { try { c.resume(); } catch(e){} } return c; }
   };
 })();
+
+/* the phone refuses audio before a real touch: the first tap unlocks the engine
+   and starts the music, and leaving the app stops it so nothing plays over a
+   call or in the background */
+(function(){
+  var started = false;
+  function firstGesture(){
+    try { CafeAudio.unlock(); } catch(e){}
+    if (!started){
+      started = true;
+      var a = CafeAudio.state();
+      if (!a.muted && !a.musicOff) { try { CafeAudio.startMusic(); } catch(e){} }
+    }
+  }
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){
+    try { document.addEventListener(ev, firstGesture, { passive: true }); } catch(e){ document.addEventListener(ev, firstGesture); }
+  });
+  document.addEventListener('visibilitychange', function(){
+    try {
+      if (document.hidden){ CafeAudio.stopMusic(); }
+      else {
+        var a = CafeAudio.state();
+        if (!a.muted && !a.musicOff){ CafeAudio.unlock(); CafeAudio.startMusic(); }
+      }
+    } catch(e){}
+  });
+  window.addEventListener('pagehide', function(){ try { CafeAudio.stopMusic(); } catch(e){} });
+})();
+
+/* one tap sound for every button, without doubling a button's own sound */
+document.addEventListener('click', function(e){
+  try {
+    var t = e.target;
+    while (t && t !== document && !(t.tagName === 'BUTTON' || t.getAttribute && (t.getAttribute('role') === 'button' || t.classList.contains('h2card')))) t = t.parentNode;
+    if (!t || t === document) return;
+    if (Date.now() - CafeAudio.lastAt() < 70) return;
+    CafeAudio.sfx('tap');
+  } catch(err){}
+}, false);
 
 window.CafeGames = window.CafeGames || {};
 window.CafeGames.avatarNode = function(id, cls, size){
@@ -2515,6 +2565,7 @@ function showGameOptions(cfg){
 }
 
 function notice(msg){
+  try { CafeAudio.sfx('invalid'); } catch(e){}
   var n = el('div','cafe-toast', msg);
   document.body.appendChild(n);
   setTimeout(function(){ n.classList.add('cafe-toast-out'); }, 2600);
@@ -3018,6 +3069,42 @@ function showCoinStore(){
 window.CafeCoinStore = { enabled: COIN_STORE_ENABLED, rate: COINS_PER_EGP, packs: COIN_PACKS,
   show: showCoinStore, buy: buyCoinPack, price: coinPackPrice };
 
+/* ---- sound control: music and effects separately, remembered on the phone ---- */
+function soundOn(){ var a = CafeAudio.state(); return !a.muted && (!a.musicOff || !a.sfxOff); }
+function paintSoundIcon(){
+  var b = S.soundBtn; if (!b) return;
+  var on = soundOn();
+  b.innerHTML = on ? '🔊' : '🔇';
+  b.classList.toggle('cafe-muted', !on);
+}
+function showSoundSheet(){
+  var s = sheet();
+  s.appendChild(el('div','cafe-grip'));
+  s.appendChild(el('h2', null, 'الصوت'));
+  s.appendChild(el('p','cafe-note','الموسيقى والمؤثرات بيتحفظوا على الجهاز. أول لمسة في التطبيق بتشغّل الصوت.'));
+  [['music','الموسيقى'],['sfx','المؤثرات']].forEach(function(pair){
+    var row = el('div','gm-row');
+    row.appendChild(el('span','gm-lbl', pair[1]));
+    var a = CafeAudio.state();
+    var on = pair[0] === 'music' ? !(a.muted || a.musicOff) : !(a.muted || a.sfxOff);
+    var b = el('button','cafe-switch' + (on ? ' cafe-on' : ''));
+    b.addEventListener('click', function(){
+      var cur = CafeAudio.state();
+      var now = pair[0] === 'music' ? !(cur.muted || cur.musicOff) : !(cur.muted || cur.sfxOff);
+      if (pair[0] === 'music') CafeAudio.setMusicOff(now); else CafeAudio.setSfxOff(now);
+      b.classList.toggle('cafe-on', !now);
+      paintSoundIcon();
+      if (pair[0] === 'sfx' && !now) CafeAudio.sfx('tap');
+    });
+    row.appendChild(b);
+    s.appendChild(row);
+  });
+  var close = el('button','cafe-btn','تمام');
+  close.addEventListener('click', closeOverlay);
+  s.appendChild(close);
+  openOverlay(s);
+}
+
 function showProfile(){
   var p = Profile.current(); if (!p) return;
   var s = sheet();
@@ -3330,16 +3417,11 @@ function renderHome(){
   user.appendChild(who);
   user.addEventListener('click', showProfile);
   head.appendChild(user);
-  var mute = el('button','cafe-icon' + (CafeAudio.state().muted ? ' cafe-muted' : ''));
-  mute.innerHTML = CafeAudio.state().muted ? '🔇' : '🔊';
-  mute.setAttribute('aria-label','كتم الصوت');
-  mute.addEventListener('click', function(){
-    var m = !CafeAudio.state().muted;
-    CafeAudio.setMuted(m);
-    mute.innerHTML = m ? '🔇' : '🔊';
-    mute.classList.toggle('cafe-muted', m);
-    if (!m) { CafeAudio.unlock(); CafeAudio.startMusic(); CafeAudio.sfx('tap'); }
-  });
+  var mute = el('button','cafe-icon cafe-sound');
+  mute.setAttribute('aria-label','الصوت');
+  S.soundBtn = mute;
+  paintSoundIcon();
+  mute.addEventListener('click', function(){ CafeAudio.unlock(); showSoundSheet(); });
   var mail = el('button','cafe-icon cafe-mail');
   mail.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.6" y="5" width="18.8" height="14" rx="3.2"/><path d="M3.4 7.2 12 13l8.6-5.8"/></svg>';
   mail.setAttribute('aria-label','صندوق الرسائل');
@@ -3480,7 +3562,7 @@ function mount(root){
   migrateProfiles();
   try { LANG = store(langKey()) === 'en' ? 'en' : 'ar'; } catch(e){}
   applyLang();
-  try { CafeAudio.unlock(); CafeAudio.startMusic(); } catch(e){}
+  try { CafeAudio.unlock(); } catch(e){}
   showIntro(root);
   if (!Profile.current()){
     renderAuth();
