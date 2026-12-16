@@ -1520,7 +1520,7 @@ function showCoins(){
   s.appendChild(el('h2', null, 'محفظة الكوينز'));
   s.appendChild(el('div','cafe-big', String(Coins.balance())));
   s.appendChild(el('p', null, 'كل يوم بتاخد ' + DAILY_AMOUNT + ' كوينز مجانًا أول ما تفتح التطبيق. الكوينز مجانية بالكامل: مفيش شراء ومفيش فلوس حقيقية جوه التطبيق، ومفيش تحويل كوينز لفلوس.'));
-  s.appendChild(el('p', null, 'اللعب كله مجاني: مفيش رسوم دخول ومفيش رهان. الفوز بيدي مكافأة كوينز، والخسارة مش بتكلفك حاجة.'));
+  s.appendChild(el('p', null, 'كل ماتش ليه كوينز دخول تختارها بنفسك: 50 أو 75 أو 100. تكسب ترجعلك ومعاها 50% مكافأة، وتخسر تبقى هي الخسارة الوحيدة. مفيش رهان ومفيش تحويل كوينز بين اللاعبين.'));
   s.appendChild(el('p', null, 'لو الكوينز خلصت: الهدية اليومية بترجع كل يوم، وتقدر تستقبل كوينز من أصحابك برقم اللاعب. الكوينز مش بتتباع بفلوس.'));
   var shopBtn = el('button','cafe-btn cafe-ghost', t('store.short'));
   shopBtn.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
@@ -1722,7 +1722,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '98';
+var APP_VERSION = '99';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
   { v:'98', date:'16 ديسمبر', items:['العضوية بقت كارت حقيقي: اسمك ورصيدك مكتوبين عليه.'], },
