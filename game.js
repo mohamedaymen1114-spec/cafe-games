@@ -3119,11 +3119,9 @@ function ensureHome2Css(){
    '.h2hallname{position:absolute;inset:auto auto 44px 14px;font-size:18px;font-weight:900;color:#FFF3DC;text-shadow:0 2px 10px rgba(0,0,0,.9)}',
    '.h2hallsub{position:absolute;inset:auto auto 26px 14px;font-size:11px;font-weight:700;color:#E4D6C4;text-shadow:0 1px 6px rgba(0,0,0,.9)}',
    '.h2hallgo{position:absolute;inset:auto 14px 14px auto;width:104px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD982,#E0A93E);box-shadow:0 3px 0 #7A5312,0 6px 12px rgba(0,0,0,.45)}',
-   '.h2wide{position:relative;overflow:hidden;margin-top:11px;width:100%;height:74px;border-radius:16px;padding:0;border:1px solid rgba(255,240,200,.16);text-align:right;font-family:inherit;cursor:pointer;background:#121A16}',
+   '.h2wide{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;margin-top:11px;width:100%;height:84px;border-radius:16px;padding:0;border:1px solid rgba(255,240,200,.16);text-align:right;font-family:inherit;cursor:pointer;background:#121A16}',
    '.h2wide .h2art{background-size:cover;background-position:center 45%}',
-   '.h2wide .h2name{inset:auto 14px auto auto;top:50%;transform:translateY(-50%);font-size:15px}',
-   '.h2wide .h2sub{inset:auto 14px auto auto;top:calc(50% + 18px);font-size:10.5px}',
-   '.h2row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:11px}',
+         '.h2row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:11px}',
    '.h2tile{border:1px solid rgba(255,240,200,.14);background:linear-gradient(180deg,rgba(24,34,28,.92),rgba(14,20,17,.92));border-radius:15px;padding:11px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;cursor:pointer}',
    '.h2tile b{font-size:12.5px;color:#F6EFDF;font-weight:900}',
    '.h2tile span{font-size:9.5px;color:#8FA69C;font-weight:700}',
@@ -3184,7 +3182,7 @@ function renderHomeGrid(h){
   var mem = byId.memory;
   if (mem){
     var w = el('div','h2wide');
-    w.style.cssText = 'width:100%;position:relative;overflow:hidden;display:block;margin-top:11px;flex:0 0 auto';
+    w.style.cssText = 'width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;margin-top:11px;flex:0 0 auto';
     w.style.setProperty('height','74px','important');
     var wart = el('div','h2art'); wart.style.backgroundImage = 'url("assets/bg-b.jpg")'; w.appendChild(wart);
     w.appendChild(el('div','h2scrim'));
