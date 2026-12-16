@@ -886,7 +886,7 @@ function renderLobby(){
           difficulties: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
           onDifficulty: function(v){ S.settings.difficulty = v; store('dm-settings', S.settings); },
           choices: { field:'target', label:'طول الماتش',
-            options: [{value:51,label:'٥١'},{value:101,label:'١٠١'},{value:151,label:'١٥١'}],
+            options: [{value:51,label:window.CafeGames.fmtNum(51)},{value:101,label:window.CafeGames.fmtNum(101)},{value:151,label:window.CafeGames.fmtNum(151)}],
             onChange: function(v){ S.target = Number(v) || 101; } },
           canResume: canResume, onResume: resumeMatch,
           onClose: renderLobby

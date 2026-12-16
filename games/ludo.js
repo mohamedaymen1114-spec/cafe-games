@@ -454,7 +454,7 @@ function renderLobby(){
           difficulties: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
           onDifficulty: function(v){ S.difficulty = v; },
           choices: { field:'rounds', label:'عدد الجولات',
-            options: [{value:1,label:'١'},{value:3,label:'٣'},{value:5,label:'٥'}],
+            options: [{value:1,label:window.CafeGames.fmtNum(1)},{value:3,label:window.CafeGames.fmtNum(3)},{value:5,label:window.CafeGames.fmtNum(5)}],
             onChange: function(v){ S.rounds = Number(v) || 1; } },
           canResume: canResume, onResume: resumeMatch,
           onClose: renderLobby
