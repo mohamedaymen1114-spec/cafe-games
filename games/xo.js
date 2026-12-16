@@ -73,6 +73,16 @@ var CSS = `
   display:grid;place-items:center;cursor:pointer;overflow:hidden;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 4px rgba(120,90,50,.10);}
 .xo-cell:active{transform:scale(.98);}
+/* rendered board surface: 1536 render, frame 93, field (138,138)-(1398,1398) = 1260,
+   cell 420, marks inside a 408 box */
+.xo-board.xo-render{box-sizing:border-box;padding:8.984%;gap:0;border:0;border-radius:14px;
+  background-color:#F3EAD3;
+  background-image:url(assets/xo-board.webp);
+  background-repeat:no-repeat;background-position:center center;background-size:100% 100%;
+  box-shadow:0 20px 38px -10px rgba(0,0,0,.72), 0 6px 0 #2A1B0E;}
+.xo-board.xo-render .xo-cell{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;}
+.xo-board.xo-render .xo-cell svg{width:62%;height:62%;}
+.xo-board.xo-render .xo-cell.xo-win{background:radial-gradient(circle at 50% 50%,rgba(63,160,122,.34),rgba(63,160,122,0) 72%);}
 .xo-cell.xo-win{border-color:#3FA07A;background:linear-gradient(160deg,#DFF6EA,#B9E8D2);}
 .xo-cell.xo-dead{cursor:default;}
 .xo-cell svg{width:64%;height:64%;}
@@ -519,6 +529,8 @@ function nextRound(){
 }
 
 var SAVE_KEY = 'xo-saved';
+/* the rendered board surface. Flip to false to fall back to the CSS board. */
+var RENDER_BOARD = true;
 var BOARD_KEY = 'xo-board';
 
 /* The round itself, so a closed app or a dropped connection does not lose it. */
@@ -607,7 +619,7 @@ function mountModule(host, ctx){
   S.gameEl.appendChild(hud);
 
   var mid = el('div','xo-mid');
-  var board = el('div','xo-board');
+  var board = el('div','xo-board' + (RENDER_BOARD ? ' xo-render' : ''));
   S.els.cells = [];
   for (var i=0;i<9;i++){
     (function(idx){
