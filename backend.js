@@ -133,6 +133,8 @@
   // Supabase redirects back to this page with the tokens in the hash.
   function oauthRedirectUrl() {
     var p = (typeof location !== 'undefined') ? location.pathname : '/';
+    // the redirect must be the published page URL, not .../index.html
+    p = p.replace(/index\.html$/, '');
     return location.origin + p;
   }
 
