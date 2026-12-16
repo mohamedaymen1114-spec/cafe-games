@@ -1916,7 +1916,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '163';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '164';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2651,6 +2651,31 @@ function logoBadge(){
   d.innerHTML = LOGO_SVG;
   return d;
 }
+
+/* one clear line when the server rejects the session or the build is old,
+   instead of a tap that looks like it did nothing */
+window.CafeOnApiError = function(kind, msg){
+  try {
+    if (kind === 'auth'){
+      notice('انتهت جلستك، سجّل دخول تاني');
+      try { window.CafeBackend.signOut(); } catch(e){}
+      if (S.homeEl){ renderAuth(); }
+      return;
+    }
+    if (kind === 'stale'){
+      if (S.staleShown) return;
+      S.staleShown = true;
+      var s = sheet();
+      s.appendChild(el('div','cafe-grip'));
+      s.appendChild(el('h2', null,'النسخة قديمة'));
+      s.appendChild(el('p','cafe-note','التطبيق بيحاول يستخدم حاجة مش موجودة على السيرفر. حدّث الصفحة عشان تكمّل.'));
+      var b = el('button','cafe-btn','حدّث دلوقتي');
+      b.addEventListener('click', function(){ location.reload(); });
+      s.appendChild(b);
+      openOverlay(s);
+    }
+  } catch(e){}
+};
 
 function renderAuthServer(){
   var h = S.homeEl;

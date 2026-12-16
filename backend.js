@@ -76,7 +76,18 @@
     try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
     if (!res.ok) {
       var m = (body && (body.msg || body.message || body.error_description || body.error)) || ('http ' + res.status);
-      var er = err(m, body); er.status = res.status; throw er;
+      var er = err(m, body); er.status = res.status;
+      /* never fail silently: the screen is told what happened */
+      try {
+        if (res.status === 401 || res.status === 403 || /jwt|token|expired|not signed in/i.test(String(m))){
+          er.kind = 'auth';
+          if (window.CafeOnApiError) window.CafeOnApiError('auth', m);
+        } else if (res.status === 404){
+          er.kind = 'stale';
+          if (window.CafeOnApiError) window.CafeOnApiError('stale', m);
+        }
+      } catch (e) {}
+      throw er;
     }
     return body;
   }
