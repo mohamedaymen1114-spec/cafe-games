@@ -496,14 +496,14 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .au-ava.has-img .ava-glyph,.ava-node.has-img .ava-glyph{display:none;}
 .au-ava.has-img .ava-img,.ava-node.has-img .ava-img{opacity:1;}
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 4px;}
-.ld-ava,.cafe-chip .ava-node{width:20px;height:20px;flex:0 0 20px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5);}
-.ld-ava .ava-glyph svg,.cafe-chip .ava-node .ava-glyph svg{width:12px;height:12px;}
+.ld-ava,.cafe-chip .ava-node{width:26px;height:26px;flex:0 0 26px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5);}
+.ld-ava .ava-glyph svg,.cafe-chip .ava-node .ava-glyph svg{width:15px;height:15px;}
 .mc-wrap{position:relative;margin:6px 0 14px;}
 .mc-wrap img{display:block;width:100%;height:auto;}
-.mc-name,.mc-coins{position:absolute;display:flex;align-items:center;justify-content:center;
-  font-weight:900;color:#3B2415;transform:rotate(-2.6deg);letter-spacing:.2px;white-space:nowrap;overflow:hidden;}
-.mc-name{left:15%;width:50%;top:67.5%;height:14.5%;font-size:clamp(12px,4.2vw,19px);}
-.mc-coins{left:70%;width:23%;top:64.5%;height:13.5%;font-size:clamp(10px,3vw,14px);gap:3px;}
+.mc-name,.mc-coins{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+  font-weight:900;color:#3B2415;transform:rotate(-2.6deg);letter-spacing:.2px;white-space:nowrap;overflow:visible;}
+.mc-name{left:15%;width:47%;top:63.5%;height:13%;font-size:14px;padding:0 3%;}
+.mc-coins{left:68%;width:24%;top:63%;height:13%;font-size:12px;padding:0 2%;gap:2px;}
 .art-hero{display:block;width:100%;border-radius:18px;margin:4px 0 12px;box-shadow:0 14px 34px rgba(0,0,0,.5);}
 .art-hero.trophy{max-width:260px;margin-inline:auto;box-shadow:none;filter:drop-shadow(0 18px 26px rgba(0,0,0,.45));}
 .st-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;}
@@ -1005,8 +1005,33 @@ function showTopup(){
   wrap.appendChild(cardImg);
   var p = Profile.current();
   var nm = el('div','mc-name', p ? p.name : 'لاعب القهوة');
-  var cn = el('div','mc-coins', fmtNum(Coins.balance()) + ' 🪙');
+  var cn = el('div','mc-coins', fmtNum(Coins.balance()));
   wrap.appendChild(nm); wrap.appendChild(cn);
+  // shrink to fit so a long name or a 7-digit balance stays inside its panel.
+  // Measured with a detached mirror span: measuring the flex box itself is unreliable.
+  var meas = document.createElement('span');
+  meas.style.cssText = 'position:absolute;left:0;top:0;width:auto;visibility:hidden;pointer-events:none;white-space:nowrap;font-weight:900;font-family:inherit;';
+  wrap.appendChild(meas);
+  var fit = function(node, maxPx, minPx){
+    var cs = window.getComputedStyle(node);
+    var avail = node.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0) - 2;
+    if (!(avail > 10)) return;
+    meas.textContent = node.textContent;
+    var size = maxPx;
+    while (size > minPx){
+      meas.style.fontSize = size + 'px';
+      if (meas.offsetWidth <= avail) break;
+      size -= 0.5;
+    }
+    node.style.fontSize = size + 'px';
+  };
+  var fitBoth = function(){
+    try { fit(nm, 14, 11); fit(cn, 12, 10); } catch(e){}
+  };
+  fitBoth();
+  if (cardImg.complete) setTimeout(fitBoth, 30); else cardImg.addEventListener('load', function(){ setTimeout(fitBoth, 30); });
+  window.addEventListener('resize', fitBoth, { once: true });
+  setTimeout(function(){ if (meas.parentNode) meas.parentNode.removeChild(meas); }, 1200);
   s.appendChild(wrap);
   s.appendChild(el('h2', null, 'الباقات والاشتراكات'));
   s.appendChild(el('p', null, 'الباقات بتفتح مزايا وشكل مميز في اللعبة. الكوينز مش بتتباع بفلوس: بتاخدها من الهدية اليومية ومكافآت اللعب والتحويلات بين اللاعبين.'));
@@ -1722,7 +1747,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '101';
+var APP_VERSION = '111';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
   { v:'98', date:'16 ديسمبر', items:['العضوية بقت كارت حقيقي: اسمك ورصيدك مكتوبين عليه.'], },
