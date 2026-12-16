@@ -26,17 +26,17 @@ var CSS = `
 .rl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .rl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
-.rl-stage{position:absolute;z-index:2;left:0;right:0;top:44px;bottom:104px;}
+.rl-stage{position:absolute;z-index:2;left:0;right:0;top:76px;bottom:92px;}
 .rl-unit{position:absolute;left:50%;transform:translateX(-50%);}
 .rl-unit img{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
 .rl-face{position:absolute;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 22px rgba(0,0,0,.7);}
 .rl-face canvas{width:100%;height:100%;display:block;border-radius:50%;}
-.rl-bets{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 14px 4px;flex:0 0 auto;}
+.rl-bets{position:absolute;z-index:6;left:0;right:0;bottom:46px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 14px;}
 .rl-bet{font:inherit;font-size:11.5px;font-weight:900;color:#F3E7CE;background:rgba(14,10,6,.8);
   border:1px solid rgba(243,197,106,.32);border-radius:10px;padding:6px 12px;}
 .rl-bet.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
 .rl-bet:disabled{opacity:.45;}
-.rl-foot{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 14px 8px;flex:0 0 auto;}
+.rl-foot{position:absolute;z-index:6;left:0;right:0;bottom:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
 .rl-stake{display:flex;gap:5px;align-items:center;}
 .rl-chip{font:inherit;font-size:11px;font-weight:900;color:#F3E7CE;background:rgba(12,9,5,.72);
   border:1px solid rgba(243,197,106,.35);border-radius:8px;padding:4px 8px;}

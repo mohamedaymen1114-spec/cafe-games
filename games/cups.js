@@ -176,7 +176,10 @@ function onPick(idx){
   var win = (idx === S.ballAt);
   /* every cup lifts so the player sees where the ball was */
   S.cups.forEach(function(c, i){
-    setTimeout(function(){ c.style.transition=''; c.style.transform=''; c.classList.add('lift'); }, i*90);
+    setTimeout(function(){
+      c.style.transition = 'transform .42s cubic-bezier(.4,.1,.3,1)';
+      c.style.transform = 'translateY(-46%) rotate(-7deg)';
+    }, i*90);
   });
   var bs = S.ballSize;
   S.ball.style.left = (SLOTS[S.ballAt]*S.W - bs/2) + 'px';
