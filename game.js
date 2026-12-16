@@ -3228,13 +3228,18 @@ function renderHomeGrid(h){
   CABS.forEach(function(c, ci){
     var last = (ci === CABS.length - 1);
     var b = el('div','h2card h2cab' + (last ? ' h2cablast' : ''));
-    b.style.cssText = 'width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:0;flex:0 0 auto' + (last ? '' : ';aspect-ratio:1/1.02');
+    b.style.cssText = 'width:100%;position:relative;overflow:hidden;display:flex;padding:0;flex:0 0 auto;'
+      + (last ? 'flex-direction:row;align-items:stretch;height:132px' : 'flex-direction:column;height:196px');
     var box = el('div','h2cabbox');
+    box.style.cssText = 'position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:8px;'
+      + (last ? 'width:42%;flex:0 0 42%;height:100%' : 'width:100%;flex:0 0 112px;height:112px');
     var img = el('img','h2cabimg');
     img.src = 'assets/' + c.f; img.alt = ''; img.loading = 'lazy';
+    img.style.cssText = 'width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;display:block;position:static;margin:0';
     box.appendChild(img);
     b.appendChild(box);
     var body = el('div','h2body');
+    body.style.cssText = (last ? 'flex:1 1 auto;margin:12px 4px 12px 14px;justify-content:center;' : 'flex:0 0 auto;margin:6px 8px 10px;') + 'position:relative;min-width:0';
     body.appendChild(el('div','h2name', c.n));
     body.appendChild(el('div','h2sub', c.d));
     body.appendChild(el('div','h2go', 'قريب'));
