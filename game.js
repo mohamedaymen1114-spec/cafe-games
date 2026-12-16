@@ -3324,24 +3324,6 @@ function renderHome(){
     again.addEventListener('click', function(){ CafeAudio.sfx('tap'); playAgain(); });
     h.appendChild(again);
   }
-  var soonGrid = el('div','cafe-grid cafe-grid-soon');
-  ROADMAP.forEach(function(item){
-    var live = GAMES.some(function(g){ return g.id === item.id; });
-    if (live) return;
-    var c = el('div','cafe-card cafe-soon');
-    c.appendChild(el('span','cafe-badge', t('soon')));
-    var tex = artUrl('tex_cafe');
-    if (tex){
-      c.classList.add('cafe-art');
-      c.style.backgroundImage = 'url("' + tex + '")';
-      c.appendChild(el('span','cafe-card-name', item.name));
-    } else {
-      var ic = el('div','cafe-ico'); ic.innerHTML = item.icon; c.appendChild(ic);
-      c.appendChild(el('div', null, item.name));
-    }
-    soonGrid.appendChild(c);
-  });
-  if (soonGrid.children.length) h.appendChild(soonGrid);
   h.appendChild(el('div','cafe-foot', t('home.footer')));
 }
 
