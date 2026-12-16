@@ -11,7 +11,9 @@ var CX = [237/1600, 517/1600, 798/1600, 1079/1600, 1359/1600];
 var APPLE_AT_1600 = 120;          /* a 512 apple drawn at 120 in the 154 cell */
 
 var KINDS = ['red','green','gold'];
-var LADDER = [0.5, 1, 1.5, 2];    /* what pick 1..4 of a plain apple pays, times stake */
+/* the pot after 1, 2, 3 and 4 plain apples, as a multiple of the stake.
+   the lit apple takes the whole pot. see the EV table in the report. */
+var POTS = [0.9, 1.6, 2.4, 4.8];
 
 var CSS = `
 .ap-root{position:absolute;inset:0;overflow:hidden;font-family:inherit;color:#F3E7CE;
@@ -40,9 +42,9 @@ var CSS = `
   background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
 .ap-go.ghost{background:rgba(14,10,6,.85);color:#F3E7CE;box-shadow:0 4px 0 rgba(0,0,0,.6);border:1px solid rgba(243,197,106,.35);}
 .ap-go[disabled]{opacity:.45;}
-.ap-msg{position:absolute;z-index:6;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
-  font-size:11.5px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.8);border:1px solid rgba(243,197,106,.3);
-  border-radius:999px;padding:3px 14px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
+.ap-msg{position:absolute;z-index:7;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
+  font-size:12px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.86);border:1px solid rgba(243,197,106,.3);
+  border-radius:999px;padding:4px 16px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
 `;
 
 var S = { el:null, ctx:null, stake:50, phase:'idle', picked:0, litAt:2, collected:0, kinds:[] };
@@ -111,7 +113,7 @@ function layout(){
   });
   S.footTop = (T.woodTop*H + 26);
   S.go.parentNode.style.top = S.footTop+'px';
-  S.msg.style.top = (T.woodTop*H - 26)+'px';
+  S.msg.style.top = '42px';
 }
 
 function paintBalance(el){
@@ -130,12 +132,10 @@ function newRound(){
   S.litAt = placeLit();
   S.picked = 0; S.collected = 0; S.phase = 'pick';
   S.kinds = [];
-  var vals = ['red','green','gold','red','green'];
   S.apples.forEach(function(a, i){
-    var kind = vals[(i + S.litAt) % 3];
-    S.kinds[i] = kind;
+    S.kinds[i] = 'red';
     a.classList.remove('gone');
-    a.querySelector('img').src = 'assets/apples-' + kind + '.webp';
+    a.querySelector('img').src = 'assets/apples-red.webp';
     var v = a.querySelector('.ap-val'); if (v) v.remove();
     a.style.opacity = '1'; a.style.transform = 'none';
   });
@@ -152,17 +152,13 @@ function onPick(idx){
   a.querySelector('img').src = 'assets/apples-' + S.kinds[idx] + (lit ? '-lit' : '') + '.webp';
   if (lit){
     S.phase = 'done';
-    S.msg.textContent = 'التفاحة المنوّرة · خسرت اللي في الجولة (تدريب)';
+    S.msg.textContent = 'طلعت المنوّرة · ضاع اللي في الجولة (تدريب)';
     S.collected = 0;
     S.stop.disabled = true; S.go.disabled = false;
     return;
   }
   S.picked++;
-  var pay = Math.round(S.stake * LADDER[Math.min(S.picked, LADDER.length)-1]);
-  S.collected += pay;
-  var badge = document.createElement('div'); badge.className='ap-val'; badge.textContent='+'+pay;
-  badge.style.left='50%'; badge.style.top=(-6)+'px';
-  a.appendChild(badge);
+  S.collected = Math.round(S.stake * POTS[Math.min(S.picked, POTS.length)-1]);
   setTimeout(function(){ a.classList.add('gone'); }, 420);
   S.msg.textContent = 'الجولة فيها ' + S.collected + ' · كمّل أو اقبض (تدريب)';
   if (S.picked >= 4){

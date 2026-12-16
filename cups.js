@@ -37,9 +37,9 @@ var CSS = `
   background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
 .cp-go:active{transform:translateY(2px);box-shadow:0 3px 0 #8a5a13;}
 .cp-go[disabled]{opacity:.5;}
-.cp-msg{position:absolute;z-index:6;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
-  font-size:11.5px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.8);border:1px solid rgba(243,197,106,.3);
-  border-radius:999px;padding:3px 14px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
+.cp-msg{position:absolute;z-index:7;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
+  font-size:12px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.86);border:1px solid rgba(243,197,106,.3);
+  border-radius:999px;padding:4px 16px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
 `;
 
 var S = { el:null, ctx:null, busy:false, stake:50, phase:'idle', ballAt:1, picked:null, scale:1 };
@@ -120,7 +120,7 @@ function layout(){
   S.W = W; S.H = H;
   S.go.style.bottom = ''; 
   S.go.parentNode.style.top = (TABLE.apron*H + 22) + 'px';
-  S.msg.style.top = (TABLE.apron*H - 30) + 'px';
+  S.msg.style.top = '42px';
 }
 
 function paintBalance(el){

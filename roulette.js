@@ -25,7 +25,7 @@ var CSS = `
 .rl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .rl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
-.rl-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;}
+.rl-stage{position:absolute;z-index:2;left:0;right:0;top:44px;bottom:104px;}
 .rl-unit{position:absolute;left:50%;transform:translateX(-50%);}
 .rl-unit img{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
 .rl-face{position:absolute;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 22px rgba(0,0,0,.7);}
@@ -44,9 +44,9 @@ var CSS = `
   background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
 .rl-spin:active{transform:translateY(2px);box-shadow:0 3px 0 #8a5a13;}
 .rl-spin[disabled]{opacity:.55;}
-.rl-msg{position:absolute;z-index:5;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;text-align:center;
-  font-size:11.5px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.8);border:1px solid rgba(243,197,106,.3);
-  border-radius:999px;padding:3px 14px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
+.rl-msg{position:absolute;z-index:7;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
+  font-size:12px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.86);border:1px solid rgba(243,197,106,.3);
+  border-radius:999px;padding:4px 16px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
 `;
 
 var BETS = [
@@ -72,6 +72,7 @@ function injectCSS(){
 function mount(host, ctx){
   injectCSS();
   S.host = host; S.ctx = ctx; S.busy = false; S.rot = 0; S.bet = S.bet || 'red';
+  var old = document.querySelector('.rl-root'); if (old && old.parentNode) old.parentNode.removeChild(old);
   var root = document.createElement('div'); root.className='rl-root';
 
   var top = document.createElement('div'); top.className='rl-top';
@@ -128,14 +129,16 @@ function mount(host, ctx){
 }
 
 function layout(){
-  var sr = S.el.getBoundingClientRect();
-  var stageH = Math.max(80, sr.height - 92);      /* top bar + bets + foot */
-  var stageW = sr.width;
+  var st = S.el.querySelector('.rl-stage');
+  var sr = st ? st.getBoundingClientRect() : S.el.getBoundingClientRect();
+  var stageH = Math.max(80, sr.height);
+  var stageW = sr.width || S.el.getBoundingClientRect().width;
   var H = stageH * 1.28;
   if (H * CAB_AR > stageW * 0.86) H = (stageW * 0.86) / CAB_AR;
   var W = H * CAB_AR;
   S.unit.style.width = W+'px'; S.unit.style.height = H+'px';
   S.unit.style.top = '0px';
+  S.stageH = stageH;
   var d = FACE.r * 2 * W;
   S.face.style.width = d+'px'; S.face.style.height = d+'px';
   S.face.style.left = (FACE.cx*W - d/2)+'px';
