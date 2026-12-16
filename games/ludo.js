@@ -148,9 +148,17 @@ var CSS = `
   background-image:url(assets/ludo-board.webp);
   background-repeat:no-repeat;
   background-position:center center;
-  background-size:113.7778% 113.7778%;
-  border-color:#B99A63;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
+  background-size:100% 100%;
+  padding:6.055%;
+  border:0;
+  box-shadow:0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
+/* the render carries its own wooden frame and its own felt-free surface, so the
+   CSS frame and the CSS felt are switched off, and the padding box becomes the
+   15x15 grid the children are positioned against */
+.ld-board.ld-render::after{content:none;}
+.ld-board.ld-render::before{content:none;}
+.ld-board.ld-render .ld-yard{background:none !important;border:0 !important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.5), inset 0 0 34px rgba(0,0,0,.14) !important;overflow:visible;}
 .ld-board.ld-render .ld-cell{background:none;border:0;box-shadow:none;}
 .ld-board.ld-render .ld-cell.ld-track.ld-safe{background:rgba(255,231,160,.45);border-radius:7px;
   box-shadow:inset 0 0 0 1px rgba(190,145,60,.45);}
