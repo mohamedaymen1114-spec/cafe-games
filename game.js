@@ -1998,7 +1998,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '237';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '238';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3978,12 +3978,12 @@ function mount(root){
   /* wide lobby plate: 2400x1080 with the centre 1920x1080 as the safe area, the
      outer 240 each side crops away on taller phones. WebP at the same pixels. */
   root.classList.add('cafe-bg');
-  root.style.backgroundImage = 'linear-gradient(180deg, rgba(10,7,4,.10) 0%, rgba(10,7,4,0) 38%, rgba(10,7,4,.30) 100%), url("assets/lobby-plate.webp")';
+  root.style.backgroundImage = 'linear-gradient(180deg, rgba(10,7,4,.10) 0%, rgba(10,7,4,0) 38%, rgba(10,7,4,.30) 100%), url("assets/lobby-plate-v2.webp")';
   /* the lobby only needs room, light and wall: the door and the chalkboard are
      focal objects that land behind cards and pills, so the crop pushes in on the
      blank wall between them at 200% and both fall outside the frame. */
-  root.style.backgroundSize = '200% auto';
-  root.style.backgroundPosition = '50% 78%';
+  root.style.backgroundSize = 'cover';
+  root.style.backgroundPosition = 'center center';
   root.setAttribute('dir','rtl');
   root.innerHTML = '';
   S.homeEl = el('div','cafe-home');
