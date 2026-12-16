@@ -444,7 +444,7 @@ function renderLobby(){
   var cv = window.CafeGames.cover({
     photo: 'ludo',
     title: 'لودو',
-    tagline: '4 لاعبين · 4 حجارة · أول واحد يوصّل كل حجارته',
+    tagline: '4 لاعبين (أقصى عدد للودو) · 4 حجارة · أول واحد يوصّل كل حجارته',
     modes: [
       { label: 'العب لودو', primary: true, icon: ICO_LUDO,
         sub: 'أنت و3 كمبيوتر · دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + bonus + (S.rounds > 1 ? (' · أحسن من ' + S.rounds) : ''),
@@ -838,7 +838,7 @@ if (typeof window !== 'undefined' && window.CafeGames){
     id: 'ludo',
     name: 'لودو',
     art: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h6M15 3v6M9 21v-6M21 15h-6"/><circle cx="7.5" cy="7.5" r="1.5" fill="#F3C56A" stroke="none"/><circle cx="16.5" cy="16.5" r="1.5" fill="#F3C56A" stroke="none"/></svg>',
-    tagline: '4 لاعبين · 4 حجارة · أول واحد يوصّل كل حجارته',
+    tagline: '4 لاعبين (أقصى عدد للودو) · 4 حجارة · أول واحد يوصّل كل حجارته',
     mount: mountModule
   });
 }
