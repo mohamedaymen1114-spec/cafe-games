@@ -38,10 +38,11 @@ var CSS = `
 .cafe-emo-e{width:30px;height:30px;border-radius:9px;border:0;background:rgba(255,255,255,.07);font-size:17px;line-height:1;cursor:pointer;padding:0;}
 .cafe-emo-e:active{transform:scale(.9);}
 .cafe-emo-bub{position:absolute;top:10px;left:50%;transform:translateX(-50%) scale(.86);opacity:0;pointer-events:none;z-index:8;
-  min-width:46px;padding:5px 10px;border-radius:16px;background:rgba(255,255,255,.96);font-size:22px;line-height:1.15;text-align:center;
-  box-shadow:0 10px 22px rgba(0,0,0,.45);transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.4,.4,1);}
+  min-width:48px;padding:5px 11px;border-radius:16px;background:rgba(16,22,30,.94);color:#F5F9FC;
+  border:1px solid rgba(255,255,255,.18);font-size:22px;line-height:1.2;text-align:center;
+  box-shadow:0 10px 22px rgba(0,0,0,.5);transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.4,.4,1);}
 .cafe-emo-bub.on{opacity:1;transform:translateX(-50%) scale(1);}
-.cafe-emo-bub.me{background:rgba(22,30,40,.95);}
+.cafe-emo-bub.me{background:rgba(24,34,46,.95);border-color:color-mix(in srgb,var(--acc,#F3C56A) 46%,transparent);}
 
 .cafe-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .cafe-user{display:flex;align-items:center;gap:11px;}
@@ -1411,9 +1412,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '68';
+var APP_VERSION = '69';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },
   { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
   { v:'67', date:'16 ديسمبر', items:['سجلّك في كل لعبة بقى ظاهر على غلافها قبل ما تلعب: عدد الماتشات، نسبة الفوز، وأحسن سلسلة انتصارات.','الشاشات بقت بتدخل بحركة ناعمة بدل ما تقلب مرة واحدة.'] },
   { v:'66', date:'16 ديسمبر', items:['كل لعبة بقى ليها لونها جوه اللعبة نفسها: عنوان الغلاف وكارت «العب» وزراير اللعب ودور مين بيلعب، كله بلون اللعبة بدل الدهبي الموحّد.'] },
