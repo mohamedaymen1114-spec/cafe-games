@@ -51,21 +51,15 @@ var CSS = `
   aspect-ratio:1;}
 .mm-face{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;overflow:hidden;
   transition:opacity .14s ease,transform .2s ease;}
-.mm-back{background:linear-gradient(160deg,#2F5A42,#152F22);border:1.5px solid rgba(203,164,76,.85);
+.mm-back{background:#152F22 url("assets/memory/back-512.png") center/100% 100% no-repeat;border:1.5px solid rgba(203,164,76,.85);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.4);}
-.mm-back::before{content:"";position:absolute;inset:14%;border-radius:7px;
-  background-image:repeating-linear-gradient(45deg,rgba(206,168,82,.5) 0 2px,transparent 2px 12px),
-    repeating-linear-gradient(-45deg,rgba(206,168,82,.5) 0 2px,transparent 2px 12px);
-  opacity:.55;}
-.mm-back::after{content:"";position:absolute;width:26%;height:26%;transform:rotate(45deg);
-  background:rgba(206,168,82,.9);border-radius:2px;}
 .mm-front{opacity:0;transform:scale(.84);background:linear-gradient(170deg,#FBF4E3,#E7D6B7);
   border:1.5px solid rgba(196,164,108,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.35);}
-.mm-front svg{width:66%;height:66%;}
+.mm-face-img{width:70%;height:70%;object-fit:contain;display:block;pointer-events:none;}
 .mm-card.mm-up .mm-front{opacity:1;transform:scale(1);}
 .mm-card.mm-up .mm-back{opacity:0;transform:scale(.84);}
 .mm-card.mm-done .mm-front{background:linear-gradient(170deg,#EAF6EA,#CBE6CC);border-color:rgba(143,231,176,.95);}
-.mm-card.mm-done .mm-front svg{animation:mm-pop .3s ease;}
+.mm-card.mm-done .mm-face-img{animation:mm-pop .3s ease;}
 @keyframes mm-pop{0%{transform:scale(1);}45%{transform:scale(1.16);}100%{transform:scale(1);}}
 .mm-foot{display:flex;gap:8px;margin-top:6px;}
 .mm-btn{flex:1;border:0;border-radius:14px;padding:13px;font-family:'Tajawal','Cairo',sans-serif;font-size:15.5px;font-weight:800;
@@ -307,7 +301,11 @@ function buildBoard(){
       c.setAttribute('aria-label','كرت ' + (idx + 1));
       var back = el('div','mm-face mm-back');
       var front = el('div','mm-face mm-front');
-      front.innerHTML = MOTIF[S.layout[idx]] || MOTIF.cup;
+      var faceImg = document.createElement('img');
+      faceImg.className = 'mm-face-img';
+      faceImg.alt = '';
+      faceImg.src = 'assets/memory/face-' + (MOTIF[S.layout[idx]] ? S.layout[idx] : 'cup') + '.png';
+      front.appendChild(faceImg);
       c.appendChild(back); c.appendChild(front);
       c.addEventListener('click', function(){ onFlip(idx); });
       board.appendChild(c);
