@@ -104,7 +104,7 @@ function el(tag, cls, text){
   return n;
 }
 
-var ENTRY = 50, ENTRY_FEE = 50;
+var ENTRY = 0, ENTRY_FEE = 0;
 function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
 var BONUS = { medium: 25, hard: 50 };
 
@@ -194,7 +194,7 @@ function renderLobby(){
         onClick:function(){ resumeMatch(); } } : null,
       { label:'ابدأ اللعب', primary:true,
         icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="9" height="14" rx="2"/><rect x="12" y="5" width="9" height="14" rx="2"/></svg>',
-        sub:'دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + (ENTRY_FEE + (g.bonus || 25)) + ' · ' + g.pairs + ' أزواج · ' + g.time + ' ثانية',
+        sub:'من غير رسوم دخول · مكافأة الفوز ' + (ENTRY_FEE + (g.bonus || 25)) + ' · ' + g.pairs + ' أزواج · ' + g.time + ' ثانية',
         onClick:function(){ startGame(); } }
     ].filter(Boolean),
     difficulty: {
@@ -331,7 +331,7 @@ function startGame(free){
     var c = coins();
     if (!practiceMode()){
       if (!c.can(ENTRY)){ showNoCoins(ENTRY); return; }
-      c.add(-ENTRY);
+      if (ENTRY > 0) c.add(-ENTRY);
     }
   }
   S.awarded = false;
@@ -423,7 +423,7 @@ function showResult(won){
     : 'لقيت ' + (matchedCount() / 2) + ' من ' + g.pairs + ' أزواج. جرّب تاني، الوقت بيكفي لو ركّزت.'));
   card.appendChild(el('div','mm-pts', practiceMode() ? ('تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance())
     : (won ? ('مكافأة فوز +' + bonus + ' كوينز · رصيدك ' + coins().balance())
-    : ('خسارة ' + ENTRY + ' كوينز دخول · رصيدك ' + coins().balance()))));
+    : ('الخسارة مش بتكلفك كوينز · رصيدك ' + coins().balance()))));
   var again = el('button','mm-btn','لعبة جديدة');
   again.addEventListener('click', function(){ startGame(); });
   card.appendChild(again);

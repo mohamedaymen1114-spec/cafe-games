@@ -840,10 +840,10 @@ var S = {
   target: 101,
   overlay: null, timers: [], mode: 'duo', stake: 0, awarded: false
 };
-var ENTRY = { duo: 50, teams: 50, trio: 50, four: 50, six: 50 };
+var ENTRY = { duo: 0, teams: 0, trio: 0, four: 0, six: 0 };
 function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
 
-var ENTRY_FEE = 50;
+var ENTRY_FEE = 0;
 var BONUS = { medium: 25, hard: 50 };   // on top of the entry fee coming back
 var WIN_BONUS = 75;   // entry fee back + medium bonus
 var COIN_SVG = '<svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f0c96a" stroke="#a87c25"/><circle cx="8" cy="8" r="3.6" fill="none" stroke="#a87c25" stroke-width="1.4"/></svg>';
@@ -942,19 +942,19 @@ function renderLobby(){
     tagline: 'دبل ستة · قواعد القهوة · من اتنين لأربعة',
     modes: [
       { label: 'العب اتنين', primary: true, icon: ICON_ONE,
-        sub: 'أنت والكمبيوتر · لحد ' + S.target + ' · دخول ' + ENTRY.duo + ' كوينز · مكافأة الفوز ' + bonus,
+        sub: 'أنت والكمبيوتر · لحد ' + S.target + ' · من غير رسوم دخول · مكافأة الفوز ' + bonus,
         onClick: function(){ startMatch('duo'); } },
       { label: 'العب تلاتة', icon: ICON_ONE,
-        sub: 'أنت واتنين كمبيوتر · لحد ' + S.target + ' · دخول ' + ENTRY.trio + ' كوينز · مكافأة ' + bonus,
+        sub: 'أنت واتنين كمبيوتر · لحد ' + S.target + ' · من غير رسوم دخول · مكافأة ' + bonus,
         onClick: function(){ startMatch('trio'); } },
       { label: 'العب أربعة (كل واحد لوحده)', icon: ICON_TWO,
-        sub: 'أنت وتلاتة كمبيوتر · لحد ' + S.target + ' · دخول ' + ENTRY.four + ' كوينز · مكافأة ' + bonus,
+        sub: 'أنت وتلاتة كمبيوتر · لحد ' + S.target + ' · من غير رسوم دخول · مكافأة ' + bonus,
         onClick: function(){ startMatch('four'); } },
       { label: 'العب ستة (دبل تسعة)', icon: ICON_TWO,
-        sub: 'أنت وخمسة كمبيوتر · دبل تسعة · 9 حجار لكل واحد · دخول ' + ENTRY.six + ' كوينز · مكافأة ' + bonus,
+        sub: 'أنت وخمسة كمبيوتر · دبل تسعة · 9 حجار لكل واحد · من غير رسوم دخول · مكافأة ' + bonus,
         onClick: function(){ startMatch('six'); } },
       { label: 'العب أربعة (فرق)', icon: ICON_TWO,
-        sub: 'فريقين والشريك قصادك · لحد ' + (S.target + 50) + ' · دخول ' + ENTRY.teams + ' كوينز · مكافأة ' + bonus,
+        sub: 'فريقين والشريك قصادك · لحد ' + (S.target + 50) + ' · من غير رسوم دخول · مكافأة ' + bonus,
         onClick: function(){ startMatch('teams'); } }
     ],
     difficulty: {
@@ -1335,7 +1335,7 @@ function startMatch(mode){
   var prac = practiceMode();
   if (!prac){
     if (!c.can(fee)){ showNoCoins(fee); return; }
-    c.add(-fee);
+    if (fee > 0) c.add(-fee);
   }
   S.mode = m;
   S.practice = prac;
@@ -1592,7 +1592,7 @@ function showMatchOverlay(){
   card.appendChild(el('h2', null, won ? 'كسبت الماتش' : 'خسرت الماتش'));
   card.appendChild(el('div','dm-card-sub', scoreLine(g, g.scores)));
   card.appendChild(el('div','dm-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
-    : (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + stake + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
+    : (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'الخسارة مش بتكلفك كوينز') + ' · رصيدك ' + coins().balance()));
   acts = el('div','dm-card-actions');
   var again = el('button','dm-btn','لعبة جديدة');
   again.addEventListener('click', function(){ startMatch(S.mode); });

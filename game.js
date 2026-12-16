@@ -1400,7 +1400,7 @@ function showCoins(){
   s.appendChild(el('h2', null, 'محفظة الكوينز'));
   s.appendChild(el('div','cafe-big', String(Coins.balance())));
   s.appendChild(el('p', null, 'كل يوم بتاخد ' + DAILY_AMOUNT + ' كوينز مجانًا أول ما تفتح التطبيق. الكوينز مجانية بالكامل: مفيش شراء ومفيش فلوس حقيقية جوه التطبيق، ومفيش تحويل كوينز لفلوس.'));
-  s.appendChild(el('p', null, 'دخول أي لعبة بيكلف كوينز، والفوز بيدي مكافأة ثابتة. مفيش رهان ومفيش مضاعفة ومفيش أي لعبة احتمالات.'));
+  s.appendChild(el('p', null, 'اللعب كله مجاني: مفيش رسوم دخول ومفيش رهان. الفوز بيدي مكافأة كوينز، والخسارة مش بتكلفك حاجة.'));
   s.appendChild(el('p', null, 'لو الكوينز خلصت: الهدية اليومية بترجع كل يوم، وتقدر تستقبل كوينز من أصحابك برقم اللاعب. الكوينز مش بتتباع بفلوس.'));
   var shopBtn = el('button','cafe-btn cafe-ghost', t('store.short'));
   shopBtn.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
@@ -1596,9 +1596,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '84';
+var APP_VERSION = '85';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'85', date:'16 ديسمبر', items:['مفيش رسوم دخول خلاص: الخسارة مش بتكلفك كوينز، واللعب بقى مجاني.'], },
   { v:'84', date:'16 ديسمبر', items:['شخصيات اللعيبة: ١٦ شخصية، ٨ مجاناً و٨ بالكوينز، بتظهر جنب اسمك.'], },
   { v:'83', date:'16 ديسمبر', items:['الألوان بقت زاهية: أخضر وأمبر واضحين في الخلفية، ولون كل لعبة بقى مشبع مش باهت.'], },
   { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },

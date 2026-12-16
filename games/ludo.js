@@ -251,10 +251,10 @@ function el(tag, cls, text){
   return n;
 }
 
-var ENTRY = 50, SPEED = 1;
+var ENTRY = 0, SPEED = 1;
 function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
 
-var ENTRY_FEE = 50;
+var ENTRY_FEE = 0;
 var BONUS = { medium: 25, hard: 50 };   // on top of the entry fee coming back
 var WIN_BONUS = 75;   // entry fee back + medium bonus
 try { if (typeof location !== 'undefined' && /[?&]fast=1/.test(location.search)) SPEED = 0.05; } catch (e) {}
@@ -457,7 +457,7 @@ function renderLobby(){
       canResumeBoard() ? { label: 'كمّل الجولة اللي فاتت', icon: ICO_LUDO, sub: 'نفس الحجارة ونفس الدور زي ما سيبتها',
         onClick: function(){ resumeBoard(); } } : null,
       { label: 'العب لودو', primary: true, icon: ICO_LUDO,
-        sub: 'أنت و3 كمبيوتر · دخول ' + ENTRY + ' كوينز · مكافأة الفوز ' + bonus + (S.rounds > 1 ? (' · أحسن من ' + S.rounds) : ''),
+        sub: 'أنت و3 كمبيوتر · من غير رسوم دخول · مكافأة الفوز ' + bonus + (S.rounds > 1 ? (' · أحسن من ' + S.rounds) : ''),
         onClick: function(){ startGame(); } }
     ].filter(Boolean),
     difficulty: {
@@ -501,7 +501,7 @@ function startGame(free){
   if (!free){
     var c = coins(), fee = ENTRY;
     if (!c.can(fee)){ showNoCoins(fee); return; }
-    c.add(-fee);
+    if (fee > 0) c.add(-fee);
     S.series = [0, 0];
     clearSaved();
   }
@@ -809,7 +809,7 @@ function showWin(){
   card.appendChild(el('p', null, won ? 'وصلت كل حجارتك للبيت الأول.' : 'الفايز: ' + NAMES[g.winner] + '. جرب تاني.'));
   if (seriesOver){
     card.appendChild(el('div','ld-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
-      : (matchWon ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + ENTRY + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
+      : (matchWon ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'الخسارة مش بتكلفك كوينز') + ' · رصيدك ' + coins().balance()));
   } else {
     card.appendChild(el('div','ld-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1] + ' · الجولة ' + (S.series[0] + S.series[1] + 1) + ' من ' + S.rounds));
   }
