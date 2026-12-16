@@ -178,6 +178,7 @@ var CSS = `
   background:conic-gradient(from 45deg,rgba(243,197,106,.55) 0 25%,rgba(99,192,138,.55) 0 50%,rgba(90,169,230,.55) 0 75%,rgba(226,104,92,.55) 0 100%);
   box-shadow:inset 0 2px 9px rgba(0,0,0,.16);}
 .ld-board.ld-render .ld-center::after{content:none;}
+.ld-render .ld-center{background:conic-gradient(from 0deg,rgba(38,132,66,.34) 0 25%,rgba(196,158,34,.34) 25% 50%,rgba(36,78,176,.34) 50% 75%,rgba(186,36,36,.34) 75% 100%);box-shadow:inset 0 0 0 1px rgba(90,64,28,.35),inset 0 6px 14px rgba(60,40,10,.28);border-radius:3px;}
 .ld-board.ld-render .ld-yard.ld-yard-0{right:.7%;top:.7%;}
 .ld-board.ld-render .ld-yard.ld-yard-1{left:.7%;top:.7%;}
 .ld-board.ld-render .ld-yard.ld-yard-2{left:.7%;bottom:.7%;}
