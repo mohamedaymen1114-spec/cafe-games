@@ -3143,7 +3143,7 @@ function renderHomeGrid(h){
   ];
   cards.forEach(function(c){
     var b = el('button','h2card');
-    b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:block;padding:0';
+    b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:block;padding:0;flex:0 0 auto';
     var art = el('div','h2art'); art.style.backgroundImage = 'url("' + c.art + '")'; b.appendChild(art);
     if (c.tiles){ var tl = el('img','h2tiles'); tl.src = 'assets/domino-tiles.svg'; tl.alt = ''; b.appendChild(tl); }
     b.appendChild(el('div','h2scrim'));
@@ -3162,7 +3162,7 @@ function renderHomeGrid(h){
   h.appendChild(grid);
 
   var hall = el('div','h2hall');
-  hall.style.cssText = 'width:100%;position:relative;overflow:hidden;display:block;margin-top:11px';
+  hall.style.cssText = 'width:100%;position:relative;overflow:hidden;display:block;margin-top:11px;flex:0 0 auto';
   hall.style.setProperty('height','112px','important');
   hall.appendChild(el('div','h2hallart'));
   hall.appendChild(el('div','h2hallneon','21 ماكينة'));
@@ -3175,7 +3175,7 @@ function renderHomeGrid(h){
   var mem = byId.memory;
   if (mem){
     var w = el('div','h2wide');
-    w.style.cssText = 'width:100%;position:relative;overflow:hidden;display:block;margin-top:11px';
+    w.style.cssText = 'width:100%;position:relative;overflow:hidden;display:block;margin-top:11px;flex:0 0 auto';
     w.style.setProperty('height','74px','important');
     var wart = el('div','h2art'); wart.style.backgroundImage = 'url("assets/bg-b.jpg")'; w.appendChild(wart);
     w.appendChild(el('div','h2scrim'));
