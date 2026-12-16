@@ -1008,6 +1008,7 @@ function buildGame(){
   S.els.board = el('div','dm-board');
   S.els.chain = el('div','dm-chain');
   S.els.board.appendChild(S.els.chain);
+  if (window.CafeGames && window.CafeGames.emoji) top.insertBefore(window.CafeGames.emoji.picker(S.els.board), scores);
   mid.appendChild(S.els.seatLeft);
   mid.appendChild(S.els.board);
   mid.appendChild(S.els.seatRight);

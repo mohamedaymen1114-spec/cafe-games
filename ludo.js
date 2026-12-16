@@ -820,6 +820,7 @@ function mountModule(host, ctx){
   var wrap = el('div','ld-boardwrap');
   wrap.appendChild(buildBoard());
   S.gameEl.appendChild(wrap);
+  if (window.CafeGames && window.CafeGames.emoji) hud.appendChild(window.CafeGames.emoji.picker(wrap));
 
   var foot = el('div','ld-foot');
   S.els.status = el('div','ld-status');

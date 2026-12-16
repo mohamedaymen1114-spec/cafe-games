@@ -28,6 +28,20 @@ var CSS = `
   animation:cafe-in .32s cubic-bezier(.22,1,.36,1);}
 @keyframes cafe-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 .cafe-screen-in{animation:cafe-in .26s cubic-bezier(.22,1,.36,1);}
+.cafe-emo{position:relative;display:inline-flex;flex:0 0 auto;align-self:center;}
+.cafe-emo-btn{width:34px;height:34px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(18,25,34,.72);
+  font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;color:#EEF3F7;}
+.cafe-emo-btn:active{transform:scale(.93);}
+.cafe-emo-pop{position:absolute;top:calc(100% + 6px);inset-inline-start:0;display:none;gap:4px;padding:6px;border-radius:14px;
+  background:rgba(14,20,28,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 30px rgba(0,0,0,.55);z-index:30;}
+.cafe-emo-pop.on{display:flex;}
+.cafe-emo-e{width:30px;height:30px;border-radius:9px;border:0;background:rgba(255,255,255,.07);font-size:17px;line-height:1;cursor:pointer;padding:0;}
+.cafe-emo-e:active{transform:scale(.9);}
+.cafe-emo-bub{position:absolute;top:10px;left:50%;transform:translateX(-50%) scale(.86);opacity:0;pointer-events:none;z-index:8;
+  min-width:46px;padding:5px 10px;border-radius:16px;background:rgba(255,255,255,.96);font-size:22px;line-height:1.15;text-align:center;
+  box-shadow:0 10px 22px rgba(0,0,0,.45);transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.4,.4,1);}
+.cafe-emo-bub.on{opacity:1;transform:translateX(-50%) scale(1);}
+.cafe-emo-bub.me{background:rgba(22,30,40,.95);}
 
 .cafe-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .cafe-user{display:flex;align-items:center;gap:11px;}
@@ -1397,9 +1411,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '67';
+var APP_VERSION = '68';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
   { v:'67', date:'16 ديسمبر', items:['سجلّك في كل لعبة بقى ظاهر على غلافها قبل ما تلعب: عدد الماتشات، نسبة الفوز، وأحسن سلسلة انتصارات.','الشاشات بقت بتدخل بحركة ناعمة بدل ما تقلب مرة واحدة.'] },
   { v:'66', date:'16 ديسمبر', items:['كل لعبة بقى ليها لونها جوه اللعبة نفسها: عنوان الغلاف وكارت «العب» وزراير اللعب ودور مين بيلعب، كله بلون اللعبة بدل الدهبي الموحّد.'] },
   { v:'65', date:'16 ديسمبر', items:['ترتيب الألعاب في الرئيسية ثابت: الألعاب اللي بتتلاعب الأول، وبعدها اللي جاي في صف لوحده، في الطولي والعرض.'] },
@@ -1524,6 +1539,48 @@ function showSettings(){
 
 
 /* ---------------- shared game cover ---------------- */
+var EMOJI_SET = ['\u{1F600}','\u{1F602}','\u{1F621}','\u{1F62E}','\u{1F44D}','\u{2764}\uFE0F'];
+var EMOJI_REPLY = ['\u{1F600}','\u{1F44D}','\u{1F602}','\u{1F62E}'];
+
+function emojiBubble(box, txt, mine){
+  if (!box) return;
+  var b = box.querySelector('.cafe-emo-bub');
+  if (!b){ b = el('div','cafe-emo-bub'); box.appendChild(b); }
+  b.textContent = txt;
+  b.classList.toggle('me', !!mine);
+  b.classList.add('on');
+  clearTimeout(b._emoT);
+  b._emoT = setTimeout(function(){ b.classList.remove('on'); }, 2100);
+}
+
+// one emoji button + popover; the picked emoji pops over the board and the
+// computer answers with one of its own so the table does not feel dead
+function emojiPicker(box){
+  var wrap = el('div','cafe-emo');
+  var btn = el('button','cafe-emo-btn','\u{1F600}');
+  btn.setAttribute('aria-label','إيموجي');
+  var pop = el('div','cafe-emo-pop');
+  EMOJI_SET.forEach(function(e){
+    var b = el('button','cafe-emo-e', e);
+    b.addEventListener('click', function(ev){
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      pop.classList.remove('on');
+      emojiBubble(box, e, true);
+      try { CafeAudio.sfx('tap'); } catch(err){}
+      setTimeout(function(){ emojiBubble(box, EMOJI_REPLY[Math.floor(Math.random()*EMOJI_REPLY.length)], false); }, 950);
+    });
+    pop.appendChild(b);
+  });
+  btn.addEventListener('click', function(ev){
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var on = pop.classList.contains('on');
+    document.querySelectorAll('.cafe-emo-pop.on').forEach(function(x){ x.classList.remove('on'); });
+    if (!on) pop.classList.add('on');
+  });
+  wrap.appendChild(btn); wrap.appendChild(pop);
+  return wrap;
+}
+
 function recordLine(){
   var gid = S.gameId; if (!gid) return null;
   var p = Profile.current(); if (!p) return null;
@@ -2842,6 +2899,7 @@ var api = { mount: mount, register: register, games: GAMES, coins: Coins, settle
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },
+  emoji: { picker: emojiPicker, bubble: emojiBubble },
   flags: { presenter: false } };
 global.CafeGames = api;
 
