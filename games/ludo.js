@@ -132,23 +132,17 @@ var CSS = `
 .ld-dice{position:relative;width:84px;height:84px;flex:0 0 auto;cursor:pointer;border:0;padding:0;background:none;
   -webkit-tap-highlight-color:transparent;}
 
-.ld-dice::before{content:"";position:absolute;top:5px;bottom:2px;right:-11px;width:13px;z-index:0;
-  background:linear-gradient(90deg,#DCCFAE 0%,#BCA97F 55%,#9C8961 100%);
-  transform:skewY(-42deg);border-radius:2px 4px 4px 2px;
-  box-shadow:inset -1px 0 0 rgba(90,72,42,.5);}
-.ld-dice::after{content:"";position:absolute;left:5px;right:2px;bottom:-11px;height:13px;z-index:0;
-  background:linear-gradient(180deg,#CDBE9C 0%,#A8946C 60%,#8A7750 100%);
-  transform:skewX(-42deg);border-radius:2px 2px 4px 4px;
-  box-shadow:inset 0 -1px 0 rgba(90,72,42,.5);}
-.ld-dice .ld-face{position:absolute;inset:0;z-index:2;border-radius:12px;
+.ld-dice::before{content:"";position:absolute;left:50%;bottom:-12px;width:92px;height:20px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 72%);z-index:0;}
+.ld-dice .ld-face{position:absolute;inset:0;z-index:2;border-radius:13px;
   background:
     linear-gradient(155deg,#FFFDF7 0%,#FAF4E6 48%,#EFE5CC 76%,#E2D6B8 100%);
   box-shadow:
-    0 12px 18px rgba(0,0,0,.55),
+    0 5px 0 #DCCFB0, 0 8px 0 #B7A47E, 0 10px 0 #8E7B55, 0 16px 22px rgba(0,0,0,.5),
     inset 0 2px 0 rgba(255,255,255,.95), inset 0 -3px 0 rgba(150,125,80,.18),
     inset 0 0 0 1.5px rgba(112,88,52,.5);
   display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;gap:3px;
-  transform:rotate(-4deg);transform-origin:50% 60%;transition:transform .18s ease;}
+  transform-origin:50% 60%;transition:transform .18s ease;}
 .ld-dice .ld-face i{width:78%;height:78%;margin:auto;border-radius:50%;opacity:0;
   background:radial-gradient(circle at 36% 28%,#5A6574 0%,#1E2733 52%,#0A0E14 100%);
   box-shadow:
