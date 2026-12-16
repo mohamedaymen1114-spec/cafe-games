@@ -232,6 +232,11 @@ var CSS = `
 .cafe-ov{position:absolute;inset:0;background:rgba(3,6,10,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-end;
   justify-content:center;z-index:50;animation:cafe-fade .2s ease;}
 @keyframes cafe-fade{from{opacity:0}to{opacity:1}}
+#cafe-net{position:fixed;left:50%;transform:translateX(-50%);bottom:2px;z-index:70;pointer-events:none;
+  font-size:10px;font-weight:800;letter-spacing:.2px;padding:1px 8px;border-radius:999px;
+  background:rgba(6,10,7,.55);text-shadow:0 1px 4px rgba(0,0,0,.9);}
+#cafe-net.cafe-net-on{color:rgba(243,197,106,.85);}
+#cafe-net.cafe-net-off{color:#FFD79A;background:rgba(60,26,6,.75);}
 .cafe-sheet{width:100%;max-width:440px;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#14231B,#0A130F);border:1px solid rgba(243,197,106,.30);border-bottom:0;
   box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:cafe-up .28s cubic-bezier(.22,1,.36,1);}
@@ -2079,6 +2084,25 @@ var CafeAudio = (function(){
   window.addEventListener('pagehide', function(){ try { CafeAudio.stopMusic(); } catch(e){} });
 })();
 
+/* the connection line: offline is a mode of the app, not a failure of it.
+   online means the balance and the machines are real; offline means training
+   without coins, and nothing played offline touches a balance. */
+(function(){
+  var el = document.createElement('div');
+  el.id = 'cafe-net';
+  el.setAttribute('aria-live', 'polite');
+  function paint(){
+    var on = navigator.onLine !== false;
+    el.textContent = on ? 'متصل · الكوينز شغالة' : 'من غير إنترنت · تدريب من غير كوينز';
+    el.className = on ? 'cafe-net-on' : 'cafe-net-off';
+  }
+  function mount(){ if (!el.parentNode) document.body.appendChild(el); paint(); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  window.addEventListener('online', paint);
+  window.addEventListener('offline', paint);
+  setInterval(paint, 5000);
+})();
+
 /* one tap sound for every button, without doubling a button's own sound */
 document.addEventListener('click', function(e){
   try {
@@ -2096,7 +2120,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '267';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '268';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
