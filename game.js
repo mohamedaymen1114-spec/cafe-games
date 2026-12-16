@@ -848,6 +848,12 @@ function showTopup(){
     loading.textContent = /offline/i.test(m)
       ? 'مفيش نت دلوقتي. الباقات بتيجي من السيرفر، جرّب وانت متصل.'
       : 'مقدرتش أجيب الباقات دلوقتي. جرّب تاني بعد شوية.';
+    var retry = el('button','cafe-btn cafe-ghost','جرّب تاني');
+    retry.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
+    s.appendChild(retry);
+    var closeErr = el('button','cafe-btn','تمام');
+    closeErr.addEventListener('click', closeOverlay);
+    s.appendChild(closeErr);
   });
 }
 
