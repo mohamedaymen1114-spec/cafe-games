@@ -102,15 +102,45 @@ var CSS = `
     inset 0 0 0 4px #FFFDF6, inset 0 0 0 5px #C9563F, inset 0 0 0 6px rgba(120,96,60,.25),
     inset 0 3px 10px rgba(120,90,50,.18),
     0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
+/* the wooden frame the board sits in: bevel on top, shadow underneath */
+.ld-board::after{content:"";position:absolute;inset:-13px;border-radius:24px;z-index:-1;
+  background:
+    linear-gradient(180deg, rgba(255,236,196,.55) 0%, rgba(196,150,90,.0) 18%),
+    repeating-linear-gradient(92deg, rgba(0,0,0,.10) 0 2px, rgba(255,255,255,.05) 2px 5px, rgba(0,0,0,.06) 5px 9px),
+    linear-gradient(170deg,#8A5A2E 0%,#6B4020 46%,#4A2A12 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,228,180,.55), inset 0 -3px 0 rgba(0,0,0,.5),
+    inset 0 0 0 1px rgba(0,0,0,.35),
+    0 3px 0 #33200F, 0 6px 0 #241505, 0 26px 40px -10px rgba(0,0,0,.75);}
 .ld-cell{position:absolute;width:calc(6.6667% + .8px);height:calc(6.6667% + .8px);border-radius:0;box-sizing:border-box;}
-.ld-cell.ld-track{background:#FFFCF3;border:1px solid rgba(120,96,60,.22);}
-.ld-cell.ld-safe{background:#FFF3D8;border:1px solid rgba(196,150,64,.5);}
+.ld-cell.ld-track{background:linear-gradient(180deg,#FFFEFA 0%,#FBF4E4 62%,#F0E6D0 100%);
+  border:1px solid rgba(120,96,60,.20);border-radius:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(120,96,60,.22), 0 1px 1px rgba(0,0,0,.10);}
+.ld-cell.ld-safe{background:linear-gradient(180deg,#FFF8E4 0%,#FFEFC8 70%,#F6E1AC 100%);border:1px solid rgba(196,150,64,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(150,110,40,.30), 0 1px 1px rgba(0,0,0,.10);}
 .ld-cell.ld-safe::after{content:"";position:absolute;inset:22%;border-radius:50%;
   background:radial-gradient(circle at 40% 35%,#FFE9B0,#D9A63F);
   box-shadow:inset 0 -1px 2px rgba(120,80,20,.5),0 1px 2px rgba(120,90,40,.35);}
 .ld-cell.ld-hp{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 -2px 4px rgba(0,0,0,.14);}
-.ld-yard{position:absolute;width:40%;height:40%;border-radius:16px;border:1px solid rgba(120,96,60,.35);
-  box-shadow:inset 0 0 0 9px rgba(255,255,255,.9),inset 0 0 0 10px rgba(120,96,60,.18),inset 0 3px 12px rgba(90,70,40,.18),0 2px 4px rgba(0,0,0,.25);}
+.ld-yard{position:absolute;width:40%;height:40%;border-radius:16px;border:1px solid rgba(120,96,60,.45);
+  overflow:hidden;
+  box-shadow:
+    inset 0 10px 22px rgba(0,0,0,.34),
+    inset 0 -8px 16px rgba(255,255,255,.22),
+    inset 0 0 0 2px rgba(255,255,255,.55),
+    0 2px 3px rgba(0,0,0,.30);}
+/* raised rim around the well */
+.ld-yard::before{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;
+  box-shadow:inset 0 0 0 7px rgba(255,255,255,.92), inset 0 0 0 8px rgba(120,96,60,.22),
+    inset 0 0 0 9px rgba(255,255,255,.35);
+  background:linear-gradient(180deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 26%, rgba(0,0,0,.10) 100%);}
+/* four recessed slots the pieces sit in */
+.ld-yard::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 20% 22%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%),
+    radial-gradient(circle at 68% 22%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%),
+    radial-gradient(circle at 20% 66%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%),
+    radial-gradient(circle at 68% 66%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%);}
 .ld-yard.ld-yard-0{right:0;top:0;} .ld-yard.ld-yard-1{left:0;top:0;}
 .ld-yard.ld-yard-2{left:0;bottom:0;} .ld-yard.ld-yard-3{right:0;bottom:0;}
 .ld-center{position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:6px;
@@ -123,7 +153,10 @@ var CSS = `
 
 .ld-tok{position:absolute;width:7.2%;height:10.6%;border-radius:0;background:none;border:0;
   transform:translate(-0.8%,-42%);transition:left .09s linear,top .09s linear,transform .12s ease;
-  filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));z-index:3;}
+  filter:drop-shadow(0 2px 1px rgba(0,0,0,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.45));z-index:3;}
+.ld-tok::after{content:"";position:absolute;left:50%;bottom:-6%;width:88%;height:26%;transform:translateX(-50%);
+  border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.45) 0%, rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 78%);}
 .ld-tok svg{display:block;width:100%;height:100%;overflow:visible;}
 .ld-tok.ld-playable{
   filter:drop-shadow(0 0 6px rgba(255,208,120,.95)) drop-shadow(0 3px 3px rgba(0,0,0,.45));
@@ -145,29 +178,28 @@ var CSS = `
 
 .ld-dice::before{content:"";position:absolute;left:50%;bottom:-12px;width:92px;height:20px;transform:translateX(-50%);
   border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 72%);z-index:0;}
-.ld-dice .ld-face{position:absolute;inset:0;z-index:2;border-radius:13px;
-  background:
-    linear-gradient(155deg,#FFFDF7 0%,#FAF4E6 48%,#EFE5CC 76%,#E2D6B8 100%);
-  box-shadow:
-    0 5px 0 #DCCFB0, 0 8px 0 #B7A47E, 0 10px 0 #8E7B55, 0 16px 22px rgba(0,0,0,.5),
-    inset 0 2px 0 rgba(255,255,255,.95), inset 0 -3px 0 rgba(150,125,80,.18),
-    inset 0 0 0 1.5px rgba(112,88,52,.5);
-  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;gap:3px;
-  transform-origin:50% 60%;transition:transform .18s ease;}
-.ld-dice .ld-face i{width:78%;height:78%;margin:auto;border-radius:50%;opacity:0;
+.ld-dice{perspective:560px;}
+.ld-cube-tilt{position:absolute;inset:0;transform-style:preserve-3d;z-index:2;transform:rotateX(-11deg) rotateY(15deg);}
+.ld-cube{position:absolute;inset:0;transform-style:preserve-3d;
+  transform:rotateX(0deg) rotateY(0deg);transition:transform .82s cubic-bezier(.18,.9,.18,1);}
+.ld-cf{position:absolute;inset:0;border-radius:13px;box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:11px;gap:2px;
+  background:linear-gradient(155deg,#FFFDF7 0%,#FAF4E6 48%,#EFE5CC 76%,#E2D6B8 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.95), inset 0 -3px 0 rgba(150,125,80,.20),
+    inset 0 0 0 1.5px rgba(112,88,52,.5);backface-visibility:hidden;}
+.ld-cf i{width:76%;height:76%;margin:auto;border-radius:50%;opacity:0;
   background:radial-gradient(circle at 36% 28%,#5A6574 0%,#1E2733 52%,#0A0E14 100%);
-  box-shadow:
-    inset 0 3px 4px rgba(0,0,0,.85), inset 0 -2px 2px rgba(255,255,255,.22),
-    0 1px 0 rgba(255,255,255,.75), 0 -1px 2px rgba(120,96,60,.4);}
-.ld-dice .ld-face i.on{opacity:1;}
-.ld-dice:active .ld-face{transform:scale(.96);}
-.ld-dice.ld-rolling .ld-face{animation:ld-tumble .6s cubic-bezier(.3,.8,.4,1);}
-@keyframes ld-tumble{
-  0%{transform:rotate(0deg) translateY(0) scale(1);}
-  25%{transform:rotate(-16deg) translateY(-9px) scale(1.06);}
-  50%{transform:rotate(14deg) translateY(-4px) scale(1.03);}
-  75%{transform:rotate(-6deg) translateY(1px) scale(.99);}
-  100%{transform:rotate(0deg) translateY(0) scale(1);}}
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.85), inset 0 -1px 1px rgba(255,255,255,.22);}
+.ld-cf i.on{opacity:1;}
+.ld-dice.ld-rolling{animation:ld-toss .82s cubic-bezier(.3,.7,.4,1);}
+@keyframes ld-toss{
+  0%{transform:translateY(0) scale(1);}
+  22%{transform:translateY(-26px) scale(1.07);}
+  46%{transform:translateY(-6px) scale(1.02);}
+  62%{transform:translateY(-14px) scale(1.03);}
+  80%{transform:translateY(2px) scale(.99);}
+  100%{transform:translateY(0) scale(1);}}
+.ld-dice:active .ld-cube{transform:scale(.96);}
 .ld-dice.ld-six .ld-face{box-shadow:0 10px 20px rgba(0,0,0,.5),0 0 0 2px rgba(243,197,106,.55),0 0 22px rgba(243,197,106,.55),
   inset 0 3px 6px rgba(255,255,255,.95),inset 0 -7px 12px rgba(126,104,70,.28);}
 .ld-dice.ld-six::after{content:"٦";position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;
@@ -386,21 +418,51 @@ function placeTokens(){
 }
 
 var DIE_PIPS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
+/* a real die: six faces on a cube, thrown and settled on the value the game rolled */
+var FACE_TF = {
+  1:'translateZ(42px)',
+  6:'rotateY(180deg) translateZ(42px)',
+  3:'rotateY(90deg) translateZ(42px)',
+  4:'rotateY(-90deg) translateZ(42px)',
+  2:'rotateX(90deg) translateZ(42px)',
+  5:'rotateX(-90deg) translateZ(42px)'
+};
+var FACE_SHOW = { 1:[0,0], 2:[-90,0], 3:[0,-90], 4:[0,90], 5:[90,0], 6:[0,-180] };
 function buildDie(node){
   node.innerHTML = '';
-  var face = el('div','ld-face');
-  for (var i=0;i<9;i++){
-    var dot = document.createElement('i');
-    face.appendChild(dot);
+  var tilt = el('div','ld-cube-tilt');
+  var cube = el('div','ld-cube');
+  for (var f=1; f<=6; f++){
+    var face = el('div','ld-cf');
+    face.style.transform = FACE_TF[f];
+    var on = DIE_PIPS[f] || [];
+    for (var i=0;i<9;i++){
+      var dot = document.createElement('i');
+      if (on.indexOf(i) >= 0) dot.className = 'on';
+      face.appendChild(dot);
+    }
+    cube.appendChild(face);
   }
-  node.appendChild(face);
-  node._face = face;
+  tilt.appendChild(cube);
+  node.appendChild(tilt);
+  node._cube = cube;
+  node._spins = 0;
 }
 function renderDice(n){
-  var node = S.els.dice; if (!node || !node._face) return;
+  var node = S.els.dice; if (!node || !node._cube) return;
   node.classList.toggle('ld-six', n === 6);
-  var on = DIE_PIPS[n] || [];
-  for (var i=0;i<9;i++) node._face.children[i].className = on.indexOf(i) >= 0 ? 'on' : '';
+  var show = FACE_SHOW[n] || [0,0];
+  node._cube.style.transition = 'transform .45s cubic-bezier(.2,.9,.2,1)';
+  node._cube.style.transform = 'rotateX(' + show[0] + 'deg) rotateY(' + show[1] + 'deg)';
+}
+function spinCube(node, value, ms){
+  if (!node || !node._cube) return;
+  var show = FACE_SHOW[value] || [0,0];
+  var spins = node._spins = (node._spins || 0) + 1;
+  var rx = show[0] + 360 * (2 + (spins % 2));
+  var ry = show[1] + 360 * (2 + ((spins + 1) % 2));
+  node._cube.style.transition = 'transform ' + ms + 'ms cubic-bezier(.18,.9,.18,1)';
+  node._cube.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
 }
 function renderPills(){
   saveBoard();
@@ -550,14 +612,18 @@ function turnStart(){
 }
 
 function rollAnimation(cb){
-  var d = S.els.dice, ticks = 0, fast = SPEED < 1, max = fast ? 1 : 6;
+  var d = S.els.dice, fast = SPEED < 1;
+  var value = 1 + Math.floor(Math.random() * 6);
+  d.classList.remove('ld-rolling');
+  void d.offsetWidth;
   d.classList.add('ld-rolling');
   Sound.roll();
-  var iv = setInterval(function(){
-    renderDice(1 + Math.floor(Math.random() * 6));
-    ticks++;
-    if (ticks >= max){ clearInterval(iv); d.classList.remove('ld-rolling'); cb(); }
-  }, fast ? 8 : 60);
+  spinCube(d, value, fast ? 140 : 820);
+  setTimeout(function(){
+    d.classList.remove('ld-rolling');
+    renderDice(value);
+    cb(value);
+  }, fast ? 150 : 840);
 }
 
 function humanRoll(){
@@ -565,9 +631,9 @@ function humanRoll(){
   if (!g || S.busy || g.turn !== 0 || g.winner >= 0) return;
   S.busy = true;
   updateDiceEnabled(false);
-  rollAnimation(function(){
-    g.dice = 1 + Math.floor(Math.random() * 6);
-    renderDice(g.dice);
+  rollAnimation(function(value){
+    g.dice = value;
+    renderDice(value);
     afterRoll();
   });
 }
@@ -712,9 +778,9 @@ function aiTurn(){
   if (!g || g.winner >= 0 || g.turn === 0) return;
   S.busy = true;
   updateDiceEnabled(false);
-  rollAnimation(function(){
-    g.dice = 1 + Math.floor(Math.random() * 6);
-    renderDice(g.dice);
+  rollAnimation(function(value){
+    g.dice = value;
+    renderDice(value);
     renderStatus('دور <b>' + NAMES[g.turn] + '</b> — الزهر ' + g.dice);
     afterRoll();
   });
