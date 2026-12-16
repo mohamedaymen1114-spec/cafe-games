@@ -265,8 +265,8 @@ var CSS = `
      bottom band, the buttons sit at the bottom right, and nothing is clipped */
   .dm-game{display:flex;flex-direction:column;height:100%;max-height:100%;overflow:hidden;}
   .dm-top{flex:0 0 auto;padding:4px 10px 2px;}
-  .dm-game > .dm-table{flex:1 1 auto;min-height:0;height:0;position:relative;padding:0 8px;}
-  .dm-game > .dm-handwrap{flex:0 0 auto;}
+  .dm-game{position:relative;}
+  .dm-game > .dm-table{flex:1 1 auto;min-height:0;position:relative;padding:0 8px;margin-bottom:108px;}
   .dm-mid{position:absolute;inset:0;display:block;padding:0;}
   .dm-board{position:absolute;inset:0;border-radius:16px;padding:0;min-height:0;max-height:none;margin:0;}
   .dm-chain{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-wrap:wrap;
@@ -282,7 +282,7 @@ var CSS = `
   .dm-mid > .dm-seat-side:last-of-type{inset-inline-end:2px;}
   .dm-tile.dm-b{--w:56px;--h:28px;}
   /* the hand strip is exactly one tile tall plus a little padding: no dead band */
-  .dm-handwrap{flex:0 0 auto;height:108px;min-height:0;margin:0;padding:4px 10px 4px;
+  .dm-game > .dm-handwrap{position:absolute;left:0;right:0;bottom:0;height:108px;min-height:0;margin:0;padding:4px 10px 4px;
                display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"status status" "actions hand";
                align-items:end;gap:2px 10px;
                border-top:1px solid rgba(255,214,150,.22);
