@@ -13,7 +13,7 @@ const ludo = read('games/ludo.js');
 
 // inline every local script tag
 html = html.replace(/<script src="([^"]+)"><\/script>/g, function(m, src){
-  return '<script>\n' + read(src) + '\n</script>';
+  return '<script>\n' + read(src.split('?')[0]) + '\n</script>';
 });
 // drop the service worker block (a local file cannot register one)
 html = html.replace(/<script>\s*if \('serviceWorker' in navigator\)[\s\S]*?<\/script>/, '');

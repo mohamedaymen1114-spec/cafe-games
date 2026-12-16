@@ -1870,6 +1870,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
+var BUILD_VERSION = '159';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2465,6 +2466,7 @@ function showGameOptions(cfg){
   cfg = cfg || {};
   var s = sheet();
   s.appendChild(el('h2', null, cfg.title || t('opts.title')));
+  s.appendChild(el('div','cafe-build-row', 'نسخة التطبيق v' + BUILD_VERSION));
   var o = gopts(cfg.game);
   function again(){ closeOverlay(); showGameOptions(cfg); }
 
@@ -3274,6 +3276,8 @@ function ensureHome2Css(){
    '.h2tile b{font-size:12.5px;color:#F6EFDF;font-weight:900}',
    '.h2tile span{font-size:9.5px;color:#8FA69C;font-weight:700}',
    '.h2cab{background:linear-gradient(180deg,#143223,#0A1710)}',
+   '.cafe-build{text-align:center;font-size:11px;color:rgba(246,231,200,.45);margin:10px 0 18px;letter-spacing:.04em}',
+   '.cafe-build-row{font-size:12px;color:rgba(246,231,200,.6);text-align:center;margin:0 0 10px}',
    '.cs-packs{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}',
    '.cs-pack{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:right;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,214,120,.35);background:rgba(20,52,38,.85)}',
    '.cs-pack-top{display:flex;justify-content:space-between;align-items:center;gap:10px}',
@@ -3486,6 +3490,7 @@ function renderHome(){
     h.appendChild(again);
   }
   h.appendChild(el('div','cafe-foot', t('home.footer')));
+  h.appendChild(el('div','cafe-build','v' + BUILD_VERSION));
 }
 
 function screenIn(node){
