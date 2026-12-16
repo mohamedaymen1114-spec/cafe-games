@@ -1627,7 +1627,7 @@ if (typeof window !== 'undefined'){
       name: 'دومينو',
       art: '<svg width="52" height="66" viewBox="0 0 54 68"><rect x="1.5" y="1.5" width="51" height="65" rx="11" fill="#FCFBF6" stroke="#E3DCC9" stroke-width="2"/><line x1="8" y1="34" x2="46" y2="34" stroke="#DED6C1" stroke-width="2"/><g fill="#1B2230"><circle cx="17" cy="13" r="4"/><circle cx="27" cy="13" r="4"/><circle cx="37" cy="13" r="4"/><circle cx="17" cy="23" r="4"/><circle cx="27" cy="23" r="4"/><circle cx="37" cy="23" r="4"/><circle cx="17" cy="45" r="4"/><circle cx="37" cy="45" r="4"/><circle cx="17" cy="55" r="4"/><circle cx="37" cy="55" r="4"/></g></svg>',
       icon: '<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><rect x="1" y="1" width="24" height="32" rx="5" fill="#fbf8ef" stroke="#e8b95c" stroke-width="2"/><line x1="4" y1="17" x2="22" y2="17" stroke="#c7bda3" stroke-width="1.5"/><circle cx="8" cy="8" r="2.3" fill="#1b2230"/><circle cx="13" cy="8" r="2.3" fill="#1b2230"/><circle cx="18" cy="8" r="2.3" fill="#1b2230"/><circle cx="8" cy="26" r="2.3" fill="#1b2230"/><circle cx="18" cy="26" r="2.3" fill="#1b2230"/></svg>',
-      tagline: 'دبل ستة — اتنين أو أربعة فرق',
+      tagline: 'دبل ستة — اتنين، تلاتة، أو أربعة',
       mount: mountModule
     });
   }
