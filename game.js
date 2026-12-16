@@ -233,7 +233,7 @@ var CSS = `
   justify-content:center;z-index:50;animation:cafe-fade .2s ease;}
 @keyframes cafe-fade{from{opacity:0}to{opacity:1}}
 .cafe-sheet{width:100%;max-width:440px;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,#1A2430,#121A24);border:1px solid var(--line);border-bottom:0;
+  background:linear-gradient(180deg,#14231B,#0A130F);border:1px solid rgba(243,197,106,.30);border-bottom:0;
   box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:cafe-up .28s cubic-bezier(.22,1,.36,1);}
 @keyframes cafe-up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .cafe-grip{width:44px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);margin:4px auto 14px;}
@@ -247,11 +247,12 @@ var CSS = `
 .cafe-btn.cafe-ghost{background:var(--card2);color:var(--ink);box-shadow:none;border:1px solid var(--line);}
 .cafe-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:15px;
   background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:700;margin-bottom:10px;}
-.cafe-switch{width:50px;height:29px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;border:0;cursor:pointer;flex:0 0 auto;
-  transition:background .2s ease;}
+.cafe-switch{width:50px;height:29px;border-radius:999px;background:rgba(8,12,9,.85);position:relative;cursor:pointer;flex:0 0 auto;
+  border:1px solid rgba(243,197,106,.35);transition:background .2s ease,border-color .2s ease;}
 .cafe-switch::after{content:"";position:absolute;top:3px;right:3px;width:23px;height:23px;border-radius:50%;background:#fff;
   transition:right .2s cubic-bezier(.22,1,.36,1);box-shadow:0 2px 6px rgba(0,0,0,.35);}
-.cafe-switch.cafe-on{background:linear-gradient(180deg,#7BE3B6,#3FB98A);}
+.cafe-switch.cafe-on{background:linear-gradient(180deg,#F3C56A,#B9832A);border-color:#F3C56A;
+  box-shadow:0 0 0 2px rgba(243,197,106,.22),inset 0 1px 2px rgba(255,255,255,.35);}
 .cafe-switch.cafe-on::after{right:24px;}
 .cafe-field{margin-bottom:10px;}
 .cafe-field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;}
@@ -312,9 +313,10 @@ html.cafe-nobuild .ap-ver,html.cafe-nobuild .rl-ver,html.cafe-nobuild .cp-ver,ht
 .gm-seg button{border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:9px;cursor:pointer;}
 .gm-seg button.gm-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
 .gm-sw{display:flex;gap:8px;}
-.gm-sw-btn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer;padding:0;
+.gm-sw-btn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer;padding:0;position:relative;
   box-shadow:inset 0 2px 6px rgba(0,0,0,.4);}
-.gm-sw-btn.gm-on{border-color:#F3C56A;box-shadow:0 0 0 3px rgba(243,197,106,.25),inset 0 2px 6px rgba(0,0,0,.4);}
+.gm-sw-btn.gm-on{border-color:#F3C56A;box-shadow:0 0 0 3px rgba(243,197,106,.45),inset 0 2px 6px rgba(0,0,0,.4);}
+.gm-sw-btn.gm-on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:900;color:#F3C56A;text-shadow:0 1px 3px rgba(0,0,0,.8);}
 .gm-sw-green{background:linear-gradient(160deg,#12624A,#07281E);}
 .gm-sw-blue{background:linear-gradient(160deg,#1B4E7A,#08203A);}
 .gm-sw-red{background:linear-gradient(160deg,#7A2229,#310B10);}
@@ -2094,7 +2096,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '264';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '265';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2422,7 +2424,7 @@ var STRINGS = {
     'opts.difficulty': 'مستوى الكمبيوتر', 'opts.table': 'لون الطاولة', 'opts.length': 'طول الماتش',
     'opts.rounds': 'عدد الجولات', 'opts.sound': 'الصوت', 'opts.music': 'الموسيقى', 'opts.sfx': 'المؤثرات',
     'opts.resume': 'استكمال آخر ماتش', 'opts.resumeBtn': 'استكمل', 'opts.noSave': 'مفيش ماتش محفوظ',
-    'opts.done': 'تمام', 'opts.note': 'إعداداتك بتتحفظ على حسابك وبتفضل زي ما هي في كل ماتش.',
+    'opts.done': 'تمام', 'opts.note': 'لون الطاولة بيتحفظ على حسابك، والصوت على الجهاز ده.',
     'opts.rowLabel': 'إعدادات اللعبة',
     'table.green': 'أخضر', 'table.blue': 'أزرق', 'table.red': 'أحمر', 'table.night': 'ليلي',
     'diff.medium': 'متوسط', 'diff.hard': 'صعب',
