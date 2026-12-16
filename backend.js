@@ -554,6 +554,9 @@
           body: { p_game: game, p_difficulty: difficulty === 'hard' ? 'hard' : 'medium',
                   p_stake: Number(stake) || 50 }
         });
+        if (body && typeof body.balance === 'number' && cache && cache.player){
+          cache.player.coins = body.balance; write(CKEY, cache); emit('player');
+        }
         return body;
       } catch (e) {
         if (e && e.body && e.body.error) {
