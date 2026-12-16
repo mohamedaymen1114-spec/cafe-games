@@ -855,6 +855,7 @@ var S = { root:null, homeEl:null, hostEl:null, current:null, overlay:null, setti
 function register(def){ GAMES.push(def); if (S.root) renderHome(); }
 
 /* modules can send the player to another game by id (hall -> a cabinet) */
+window.CafeGames = window.CafeGames || {};
 window.CafeGames.openGameById = function(id){
   for (var i=0;i<GAMES.length;i++) if (GAMES[i].id === id){ openGame(GAMES[i]); return true; }
   return false;
@@ -1996,7 +1997,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '217';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '218';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
