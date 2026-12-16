@@ -3137,7 +3137,7 @@ function renderHomeGrid(h){
   h.appendChild(el('div','h2-title','ألعاب الطاولة'));
   var grid = el('div','h2-grid');
   var cards = [
-    {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين'},
+    {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين', bright:true},
     {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين', tiles:true},
     {id:'xo',     art:'assets/xo-board.webp',       name:'إكس أو',  sub:'ثلاثة على التوالي',      pill:'3×3'},
     {id:null,     art:'assets/koutshina.webp',      name:'كوتشينة', sub:'طرنيب · بليوت · رامي',   pill:''}
@@ -3145,9 +3145,13 @@ function renderHomeGrid(h){
   cards.forEach(function(c){
     var b = el('button','h2card');
     b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0;flex:0 0 auto';
-    var art = el('div','h2art'); art.style.backgroundImage = 'url("' + c.art + '")'; b.appendChild(art);
+    var art = el('div','h2art'); art.style.backgroundImage = 'url("' + c.art + '")';
+    if (c.bright) art.style.filter = 'saturate(1.25) brightness(1.14) contrast(1.05)';
+    b.appendChild(art);
     if (c.tiles){ var tl = el('img','h2tiles'); tl.src = 'assets/domino-tiles.svg'; tl.alt = ''; b.appendChild(tl); }
-    b.appendChild(el('div','h2scrim'));
+    var sc = el('div','h2scrim');
+    if (c.bright) sc.style.background = 'linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,8,6,.30) 66%,rgba(4,8,6,.86) 100%)';
+    b.appendChild(sc);
     if (c.pill) b.appendChild(el('div','h2pill', c.pill));
     var body = el('div','h2body');
     body.appendChild(el('div','h2name', c.name));
