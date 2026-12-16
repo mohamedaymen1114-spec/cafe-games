@@ -205,16 +205,9 @@ function showMachine(key){
   spin.addEventListener('click', function(){ doSpin(); });
   foot.appendChild(stake); foot.appendChild(spin);
   stage.appendChild(foot);
-  /* the panel the player touches is the cabinet, and every cabinet sits at its own
-     offset in the stage, so the row is centred on the cabinet's own centre line */
-  (function(){
-    function place(){
-      var w = unit.offsetWidth;
-      if (!w) return;
-      foot.style.left = (unit.offsetLeft + w / 2) + 'px';
-    }
-    requestAnimationFrame(function(){ place(); setTimeout(place, 120); });
-  })();
+  /* the cabinet is centred with left:50% + translateX(-50%), so the foot's own
+     left:50% already puts the row on the cabinet's centre line: offsetLeft reports
+     the untransformed edge, so adding the width back would double-count it */
   var msg = document.createElement('div'); msg.className = 'sl-msg';
   /* the brass cap is the button; this strip only carries results, plus a one-time
      hint the first time a machine is opened on this phone */
