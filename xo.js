@@ -390,7 +390,7 @@ function startGame(free){
   closeOverlay();
   if (practiceMode()) free = true;
   if (!free && S.mode === 'ai' && !S.paidIn && window.CafeGames && CafeGames.pickStake){
-    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
+    return CafeGames.pickStake('xo', S.difficulty, function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
   }
   if (!free && S.mode === 'ai'){
     var fee = S.stake || 0;

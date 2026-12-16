@@ -1336,7 +1336,7 @@ function startMatch(mode){
   closeOverlay();
   var m = mode || S.mode, prac = practiceMode();
   if (!prac && !S.paidIn && window.CafeGames && CafeGames.pickStake){
-    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startMatch(mode); });
+    return CafeGames.pickStake('domino', S.settings.difficulty, function(stake){ S.stake = stake; S.paidIn = true; startMatch(mode); });
   }
   var fee = prac ? 0 : (S.stake || 0);
   S.paidIn = false;

@@ -328,7 +328,7 @@ function startGame(free){
   var g = GRIDS[S.difficulty] || GRIDS.medium;
   S.grid = g;
   if (!free && !practiceMode() && !S.paidIn && window.CafeGames && CafeGames.pickStake){
-    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
+    return CafeGames.pickStake('memory', S.difficulty, function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
   }
   if (!free && !practiceMode()){
     var fee = S.stake || 0;

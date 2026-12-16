@@ -142,6 +142,18 @@ var CSS = `
     radial-gradient(circle at 20% 66%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%),
     radial-gradient(circle at 68% 66%, rgba(0,0,0,.32) 0 13.5%, rgba(255,255,255,.32) 14.2% 15.4%, rgba(0,0,0,0) 16%);}
 .ld-yard.ld-yard-0{right:0;top:0;} .ld-yard.ld-yard-1{left:0;top:0;}
+/* ---- rendered board surface (1536 render: frame 93 px, grid 1350 at 93,93) ---- */
+.ld-board.ld-render{
+  background:url(assets/ludo-board.webp) center / 113.7778% 113.7778% no-repeat, #F3EAD3;
+  border-color:#B99A63;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
+.ld-board.ld-render .ld-cell{background:none;border:0;box-shadow:none;}
+.ld-board.ld-render .ld-cell.ld-track.ld-safe{background:rgba(255,231,160,.45);border-radius:7px;
+  box-shadow:inset 0 0 0 1px rgba(190,145,60,.45);}
+.ld-board.ld-render .ld-yard{background:none;border:0;box-shadow:none;overflow:visible;}
+.ld-board.ld-render .ld-yard::before,
+.ld-board.ld-render .ld-yard::after{content:none;}
+.ld-board.ld-render .ld-centre{background:none;box-shadow:none;}
 .ld-yard.ld-yard-2{left:0;bottom:0;} .ld-yard.ld-yard-3{right:0;bottom:0;}
 .ld-center{position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:6px;
   background:conic-gradient(from 45deg,#F3C56A 0 25%,#63C08A 0 50%,#5AA9E6 0 75%,#E2685C 0 100%);
@@ -244,6 +256,8 @@ var CSS = `
   .ld-status{font-size:13.5px;line-height:1.6;text-align:center;max-width:200px;}
 }`;
 
+/* the rendered board surface. Flip to false to fall back to the CSS board. */
+var RENDER_BOARD = true;
 var COLORS = ['#F3C56A', '#E2685C', '#5AA9E6', '#63C08A'];
 
 function pawnSvg(col, id){
@@ -345,7 +359,7 @@ function cellStyle(node, row, col, pad){
 }
 
 function buildBoard(){
-  var b = el('div','ld-board'), i, p, y, c;
+  var b = el('div','ld-board' + (RENDER_BOARD ? ' ld-render' : '')), i, p, y, c;
   S.els.board = b;
   for (p=0;p<4;p++){
     y = el('div','ld-yard ld-yard-' + p);
@@ -564,7 +578,7 @@ function startGame(free){
   closeOverlay();
   if (practiceMode()) free = true;
   if (!free && !S.paidIn && window.CafeGames && CafeGames.pickStake){
-    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
+    return CafeGames.pickStake('ludo', S.difficulty, function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
   }
   if (!free){
     var fee = S.stake || 0;

@@ -545,6 +545,42 @@
       }
       return body;
     },
+    /* the entry ticket: the stake is charged when the match starts and held on a
+       ticket the server owns. settleTicket closes it exactly once at the end. */
+    openTicket: async function (game, difficulty, stake) {
+      try {
+        var body = await req('/rest/v1/rpc/open_game_ticket', {
+          method: 'POST',
+          body: { p_game: game, p_difficulty: difficulty === 'hard' ? 'hard' : 'medium',
+                  p_stake: Number(stake) || 50 }
+        });
+        return body;
+      } catch (e) {
+        if (e && e.body && e.body.error) {
+          if (typeof e.body.balance === 'number' && cache && cache.player) {
+            cache.player.coins = e.body.balance; write(CKEY, cache); emit('player');
+          }
+          return e.body;
+        }
+        throw e;
+      }
+    },
+    settleTicket: async function (ticketId, outcome) {
+      try {
+        var body = await req('/rest/v1/rpc/settle_game_ticket', {
+          method: 'POST', body: { p_ticket_id: ticketId, p_outcome: outcome }
+        });
+        return body;
+      } catch (e) {
+        if (e && e.body && e.body.error) {
+          if (typeof e.body.balance === 'number' && cache && cache.player) {
+            cache.player.coins = e.body.balance; write(CKEY, cache); emit('player');
+          }
+          return e.body;
+        }
+        throw e;
+      }
+    },
     economy: async function () {
       return req('/rest/v1/rpc/my_economy', { method: 'POST', body: {} });
     },

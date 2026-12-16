@@ -859,6 +859,40 @@ var STAKE_KEY = 'cg.stake.v1', STAKE_OPTIONS = [50, 75, 100], BONUS_PCT = 50;
 function stakeCurrent(){ var v = Number(store(STAKE_KEY)); return STAKE_OPTIONS.indexOf(v) >= 0 ? v : 50; }
 function stakePayout(stake){ return stake + Math.floor(stake * BONUS_PCT / 100); }
 
+/* ---- entry ticket: the stake is charged on entry, the server holds it on a
+   ticket, and the ticket is settled once at the end. The id is kept on the
+   device so a win is still paid if the app reloads mid-match; a match that is
+   abandoned keeps the charge and the ticket expires on the server. */
+var TICKET_KEY = 'cg.ticket.v1';
+function readTicket(){
+  try { var raw = store(TICKET_KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; }
+}
+function writeTicket(t){
+  try { store(TICKET_KEY, t ? JSON.stringify(t) : ''); } catch(e){}
+}
+function openMatchTicket(game, difficulty, stake){
+  var CC = window.CafeCoins;
+  var st = Number(stake) || 0;
+  var signed = !!(window.CafeBackend && window.CafeBackend.signedIn());
+  if (!signed || !st || !CC || !CC.openTicket) return Promise.resolve(true);
+  return CC.openTicket(game || 'game', difficulty === 'hard' ? 'hard' : 'medium', st)
+    .then(function (r) {
+      if (r && r.ticket_id){
+        writeTicket({ id: r.ticket_id, game: game || 'game', difficulty: difficulty,
+                      stake: st, at: Date.now() });
+        refreshWallet();
+        return true;
+      }
+      var code = (r && r.error) || 'failed';
+      notice(code === 'not_enough_coins' ? 'الكوينز مش كفاية' : 'مشكلة في الكوينز، جرب تاني');
+      return false;
+    })
+    .catch(function (e) {
+      notice('مشكلة في الكوينز، جرب تاني');
+      return false;
+    });
+}
+
 /* the one place a match is paid for: the server charges the stake and pays the
    win bonus in a single call. Nothing here writes a balance. */
 function settleGame(game, difficulty, outcome, stake){
@@ -869,6 +903,24 @@ function settleGame(game, difficulty, outcome, stake){
     if (outcome === 'win' && st) Coins.add(st + Math.floor(st * BONUS_PCT / 100));
     return Promise.resolve(null);
   }
+  /* the ticket from this match: settle it once and drop it */
+  var t = readTicket();
+  if (t && t.id && t.game === game && CC && CC.settleTicket){
+    return CC.settleTicket(t.id, outcome)
+      .then(function (r) {
+        var code = r && r.error;
+        if ((r && r.ok) || code === 'already_settled' || code === 'expired' || code === 'ticket_not_found') writeTicket(null);
+        if (code === 'expired') notice('التذكرة انتهت، الماتش اتلغى');
+        if (window.CafeBackend) window.CafeBackend.me(true).catch(function(){});
+        refreshWallet();
+        return r;
+      })
+      .catch(function (e) {
+        notice('مشكلة في الكوينز');
+        return null;
+      });
+  }
+  /* no ticket (a match that started on an older build): charge at the end as before */
   if (!CC || !CC.postGameStake) return Promise.resolve(null);
   if (!st) return Promise.resolve(null);
   return CC.postGameStake(game, difficulty === 'hard' ? 'hard' : 'medium', outcome, st)
@@ -893,7 +945,8 @@ function chargeEntry(stake){
   return true;
 }
 
-function pickStake(cb){
+function pickStake(game, difficulty, cb){
+  if (typeof game === 'function'){ cb = game; game = ''; difficulty = ''; }
   var s = sheet();
   s.appendChild(el('h2', null, 'كوينز الدخول'));
   s.appendChild(el('p','cafe-note','تدفع كوينز الدخول قبل الماتش. لو كسبت بتاخدها تاني ومعاها مكافأة. لو خسرت خلاص، مفيش رجوع.'));
@@ -922,10 +975,16 @@ function pickStake(cb){
   s.appendChild(row);
   s.appendChild(note);
   go.addEventListener('click', function(){
-    if (bal < chosen) return;
+    if (bal < chosen || go.disabled) return;
     store(STAKE_KEY, chosen);
-    closeOverlay();
-    cb(chosen);
+    var label = go.textContent;
+    go.disabled = true;
+    go.textContent = 'بنجهز التذكرة...';
+    openMatchTicket(game, difficulty, chosen).then(function (ok) {
+      if (!ok){ go.disabled = false; go.textContent = label; paint(); return; }
+      closeOverlay();
+      cb(chosen);
+    });
   });
   s.appendChild(go);
   if (bal < STAKE_OPTIONS[0]){
