@@ -969,9 +969,9 @@ var STRINGS = {
     'settings.about': 'كافيه جيمز: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
   },
   en: {
-    'app.title': 'Cafe Games', 'app.sub': 'Domino · Ludo · Cafe rules',
+    'app.title': 'Table Cafe Games Money', 'app.sub': 'Domino · Ludo · Cafe rules',
     'nav.coins': 'Coins', 'nav.settings': 'Settings', 'nav.mute': 'Mute', 'nav.mail': 'Inbox',
-    'home.games': 'Cafe games', 'home.play': 'Play now', 'home.topup': 'Get coins',
+    'home.games': 'Table Cafe Games Money', 'home.play': 'Play now', 'home.topup': 'Get coins',
     'home.footer': 'Coins are free — nothing is bought with money inside the app.\nNew games arrive one at a time.',
     'soon': 'Soon', 'ok': 'Done', 'back': 'Back',
     'profile.title': 'Profile', 'profile.name': 'Name', 'profile.id': 'Player ID',
@@ -1007,7 +1007,7 @@ var STRINGS = {
     'settings.language': 'Language', 'settings.arabic': 'العربي', 'settings.english': 'English',
     'settings.admin': 'Admin panel (add coins)', 'settings.topup': 'Get coins',
     'coins.title': 'Coin wallet', 'coins.topup': 'Get coins',
-    'settings.about': 'Cafe Games: domino and ludo today, with backgammon, billiards, tarneeb, uno and more coming. All of it works offline.'
+    'settings.about': 'Table Cafe Games Money: domino and ludo today, with backgammon, billiards, tarneeb, uno and more coming. All of it works offline.'
   }
 };
 var LANG = 'ar';
