@@ -2150,7 +2150,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '284';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '285';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2820,9 +2820,11 @@ function showGameOptions(cfg){
   r4.appendChild(el('span','gm-lbl', t('opts.sound')));
   var swBtn = el('button','cafe-switch' + (au.muted ? '' : ' cafe-on'));
   swBtn.addEventListener('click', function(){
-    CafeAudio.setMuted(!CafeAudio.state().muted);
+    var saved = CafeAudio.setMuted(!CafeAudio.state().muted);
     swBtn.classList.toggle('cafe-on', !CafeAudio.state().muted);
-    CafeAudio.sfx('tap');
+    /* same promise as the main sheet: a switch that did not save says so */
+    if (saved === false && s) markSaveFailed(s);
+    try { CafeAudio.sfx('tap'); } catch(e){ if (window.CafeWarn) CafeWarn('sound tap', e); }
   });
   r4.appendChild(swBtn); s.appendChild(r4);
 
