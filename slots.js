@@ -24,10 +24,10 @@ var CSS = `
 .sl-back{background:rgba(20,14,8,.7);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:700;}
 .sl-cab{position:relative;z-index:2;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;padding:0 12px 10px;}
-.sl-reels{display:flex;gap:6px;padding:10px;border-radius:16px;
+.sl-reels{display:flex;gap:6px;padding:9px;border-radius:18px;
   background:linear-gradient(180deg,#3a2614,#170e07 60%,#241708);
   border:1px solid rgba(243,197,106,.55);
-  box-shadow:0 18px 40px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,225,170,.35),inset 0 -3px 10px rgba(0,0,0,.7);}
+  box-shadow:0 20px 44px rgba(0,0,0,.75),0 0 0 2px rgba(243,197,106,.28),inset 0 1px 0 rgba(255,225,170,.35),inset 0 -3px 10px rgba(0,0,0,.7);}
 .sl-reel{position:relative;width:var(--cell);height:calc(var(--cell) * 3);overflow:hidden;border-radius:8px;
   background:url("__REEL__") center top/100% auto repeat-y;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 10px 14px -6px rgba(0,0,0,.8),inset 0 -10px 14px -6px rgba(0,0,0,.8);}
@@ -113,7 +113,7 @@ function showMachine(key){
   var root = document.createElement('div');
   root.className = 'sl-root';
   root.style.backgroundImage = 'url("assets/machines/' + m.key + '/room-' + m.key + '.webp")';
-  root.style.setProperty('--cell', m.reels === 5 ? 'min(15vh, 78px)' : 'min(19vh, 96px)');
+  root.style.setProperty('--cell', m.reels === 5 ? 'min(23vh, 92px)' : 'min(21.5vh, 104px)');
   var st = document.getElementById('sl-css');
   if (st && m.reels === 5) st.textContent = CSS.replace('__REEL__', 'assets/machines/five/reel-five.webp');
   else if (st) st.textContent = CSS.replace('__REEL__', 'assets/machines/' + m.key + '/reel-' + m.key + '.webp');
