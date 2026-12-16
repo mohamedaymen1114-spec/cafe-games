@@ -1997,7 +1997,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '221';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '222';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4066,7 +4066,7 @@ var api = { mount: mount, register: register, games: GAMES, coins: Coins, settle
   refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },
   emoji: { picker: emojiPicker, bubble: emojiBubble },
-  flags: { presenter: false },
+  flags: { presenter: false }, buildVersion: BUILD_VERSION,
   openGameById: function(id){ for (var i=0;i<GAMES.length;i++) if (GAMES[i].id === id){ openGame(GAMES[i]); return true; } return false; } };
 global.CafeGames = api;
 if (typeof window !== 'undefined') window.CafeAudio = CafeAudio;

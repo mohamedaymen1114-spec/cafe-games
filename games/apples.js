@@ -23,6 +23,7 @@ var CSS = `
 .ap-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
   background:rgba(12,9,5,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:4px 10px;}
 .ap-bal b{color:#F3C56A;font-size:13px;}
+.ap-ver{font-size:10px;font-weight:800;opacity:.62;color:#F3E7CE;}
 .ap-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .ap-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
@@ -66,7 +67,8 @@ function mount(host, ctx){
   var bal = document.createElement('div'); bal.className='ap-bal';
   var bn = document.createElement('b'); bal.appendChild(document.createTextNode('الرصيد')); bal.appendChild(bn);
   var badge = document.createElement('div'); badge.className='ap-badge'; badge.textContent='تدريب';
-  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(badge);
+  var ver = document.createElement('span'); ver.className='ap-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
+  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(ver); top.appendChild(badge);
 
   var stage = document.createElement('div'); stage.className='ap-stage';
   var apples = [];
