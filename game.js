@@ -2094,7 +2094,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '263';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '264';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2746,20 +2746,8 @@ function showGameOptions(cfg){
   });
   r4.appendChild(swBtn); s.appendChild(r4);
 
-  [['music', t('opts.music')],['sfx', t('opts.sfx')]].forEach(function(pair){
-    var r = el('div','gm-row');
-    r.appendChild(el('span','gm-lbl', pair[1]));
-    var inp = document.createElement('input');
-    inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.step = '5';
-    inp.className = 'gm-slider';
-    inp.value = String(Math.round(CafeAudio.state()[pair[0]] * 100));
-    inp.addEventListener('input', function(){
-      var v = Number(inp.value) / 100;
-      if (pair[0] === 'music') CafeAudio.setMusic(v); else CafeAudio.setSfx(v);
-    });
-    inp.addEventListener('change', function(){ CafeAudio.sfx('tap'); });
-    r.appendChild(inp); s.appendChild(r);
-  });
+  /* one switch for the whole app, here as well as in الإعدادات: off stops the bed
+     and the effects together, and the choice is remembered on the device */
 
   if (cfg.onResume){
     var r5 = el('div','gm-row');
