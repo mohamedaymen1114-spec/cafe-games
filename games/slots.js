@@ -483,7 +483,14 @@ function animate(finals, server){
     for (var i=0;i<m.reels;i++) if (hits.reels[i] && n >= 2) lit[i] = 1;
     paint(finals, lit);
     S.msg.textContent = server
-      ? (server.payout > 0 ? ('كسبت ' + arName(name) + ' · ' + server.payout) : 'جرّب تاني')
+      /* a 2-match pays 1x, which is exactly the stake back, so the balance does not
+         move. saying "كسبت" there tells the player he won while his coins are the
+         same as before he pulled, so break-even gets its own honest line */
+      ? (server.payout > 0
+          ? (server.payout > (server.stake || 0)
+              ? ('كسبت ' + arName(name) + ' · ' + server.payout)
+              : ('رجعلك اللي حطيته · ' + server.payout))
+          : 'جرّب تاني')
       : (hits.n >= 2 ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني');
     S.busy = false; S.spinBtn.disabled = false;
     /* the results list is redrawn on its own tick: the spin's own paint runs first,
