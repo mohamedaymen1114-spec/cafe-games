@@ -252,26 +252,29 @@ var CSS = `
 /* landscape phone: everything has to fit inside 390px of height, so the hand
    strip and the buttons get a tight budget and the board takes what is left */
 @media (orientation:landscape) and (max-height:560px){
-  /* the two side seats stack 7 tiles each; in landscape they squeezed the board to a sliver,
-     so they leave the column flow and sit in the side gutters */
-  .dm-mid{position:relative;padding-inline:46px;}
+  /* wide layout: the board gets the whole left/right area and the hand moves to a
+     side column with its own scroll, so nothing is pushed off-screen */
+  .dm-game{display:grid;grid-template-columns:minmax(0,1fr) 244px;grid-template-rows:auto minmax(0,1fr);
+           grid-template-areas:"top top" "table hand";}
+  .dm-top{grid-area:top;padding:6px 12px 4px;}
+  .dm-table{grid-area:table;min-height:0;display:flex;flex-direction:column;padding:0 8px 0 6px;}
+  .dm-handwrap{grid-area:hand;min-height:0;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+               display:flex;flex-direction:column;gap:6px;border-inline-start:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22);}
+  .dm-hand{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:6px;}
+  .dm-actions{flex:0 0 auto;margin-top:0;flex-wrap:wrap;}
+  .dm-status{flex:0 0 auto;min-height:16px;font-size:12px;padding:0 0 2px;position:relative;z-index:3;}
+  .dm-mid{position:relative;padding-inline:46px;flex-direction:column;align-items:stretch;justify-content:center;min-height:0;}
   .dm-seat-side{position:absolute;top:50%;transform:translateY(-50%);width:44px;z-index:5;}
   .dm-seat-side .dm-backstack{display:none;}
   .dm-mid > .dm-seat-side:first-of-type{inset-inline-start:2px;}
   .dm-mid > .dm-seat-side:last-of-type{inset-inline-end:2px;}
-  .dm-top{padding:6px 12px 4px;}
-  .dm-table{padding:0 10px;min-height:0;}
-  .dm-mid{flex-direction:column;align-items:stretch;justify-content:center;min-height:0;}
   .dm-board{flex:1 1 auto;min-height:0;max-height:none;margin:0;padding:4px 6px;}
   .dm-tile.dm-b{--w:62px;--h:31px;}
-  .dm-tile.dm-hand{width:40px;height:80px;}
-  .dm-hand{min-height:80px;gap:5px;}
-  .dm-handwrap{padding:8px 10px calc(6px + env(safe-area-inset-bottom));}
-  .dm-status{min-height:16px;font-size:12px;padding:0 0 3px;position:relative;z-index:3;}
-  .dm-actions{margin-top:5px;min-height:34px;}
+  .dm-tile.dm-hand{width:44px;height:88px;flex:0 0 auto;}
+  .dm-six .dm-tile.dm-hand{width:34px;height:68px;flex:0 0 auto;}
+  .dm-six .dm-hand{gap:4px;}
   .dm-title{font-size:22px;}
 }
-
 
 
 `;

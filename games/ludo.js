@@ -197,12 +197,17 @@ var CSS = `
 
 
 @media (orientation:landscape) and (max-height:560px){
-  .ld-hud{padding:6px 12px 4px;}
-  .ld-boardwrap{padding:2px 8px;}
+  /* wide layout: square board takes the full height on one side, seats stay on top
+     and the status + dice move to a side column instead of eating board height */
+  .ld-game{display:grid;grid-template-columns:minmax(0,1fr) 216px;grid-template-rows:auto minmax(0,1fr);
+           grid-template-areas:"hud hud" "board foot";}
+  .ld-hud{grid-area:hud;padding:6px 12px 4px;}
+  .ld-boardwrap{grid-area:board;min-height:0;padding:2px 6px 6px;}
   .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;}
-  .ld-foot{padding:6px 16px calc(8px + env(safe-area-inset-bottom));}
-  .ld-dice{width:60px;height:60px;}
-  .ld-status{font-size:12px;line-height:1.5;}
+  .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+           padding:8px;border-inline-start:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22);}
+  .ld-dice{width:64px;height:64px;}
+  .ld-status{font-size:12.5px;line-height:1.6;text-align:center;}
 }`;
 
 var COLORS = ['#F3C56A', '#E2685C', '#5AA9E6', '#63C08A'];
