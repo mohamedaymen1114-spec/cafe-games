@@ -89,6 +89,8 @@ var CSS = `
   background:linear-gradient(180deg,#FFD98A,#E0AC42);box-shadow:0 4px 12px rgba(224,172,66,.35);}
 
 .cafe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.cafe-grid.cafe-grid-live{grid-template-columns:repeat(3,minmax(0,1fr));}
+.cafe-grid.cafe-grid-soon{margin-top:10px;}
 .cafe-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   padding:14px 6px 12px;border-radius:var(--r-md);border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card));
   color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:104px;text-align:center;
@@ -1387,9 +1389,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '64';
+var APP_VERSION = '65';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'65', date:'16 ديسمبر', items:['ترتيب الألعاب في الرئيسية ثابت: الألعاب اللي بتتلاعب الأول، وبعدها اللي جاي في صف لوحده، في الطولي والعرض.'] },
   { v:'64', date:'16 ديسمبر', items:['خلفية القهوة: صورة أهوة حقيقية بنور دافي وشاي بيطلع بخار ورا الشاشة كلها، بدل اللون الغامق السادة.'] },
   { v:'63', date:'16 ديسمبر', items:['كل لعبة بقى ليها لونها: إطار الكارت واسم اللعبة بلون اللعبة، وكل صف في الرئيسية ليه لونه بدل ما كانوا كلهم نفس اللون.'] },
   { v:'62', date:'16 ديسمبر', items:['الشاشة بالعرض: طاولة الدومينو بقت واخدة كل المساحة، وإيدك وزرايرك في عمود على الجنب بدل ما كانوا تحت الطاولة. واللودو بقى أكبر وبيستغل العرض.'] },
@@ -2631,7 +2634,7 @@ function renderHome(){
     hb.addEventListener('click', function(){ openGame(hero); });
     h.appendChild(hb);
   }
-  var grid = el('div','cafe-grid');
+  var grid = el('div','cafe-grid cafe-grid-live');
   GAMES.slice(1).forEach(function(def){
     var c = el('button','cafe-card cafe-live');
     c.classList.add('cafe-acc'); c.style.setProperty('--acc', GAME_ACCENT[def.id] || '#F3C56A');
@@ -2650,6 +2653,7 @@ function renderHome(){
     c.addEventListener('click', function(){ openGame(def); });
     grid.appendChild(c);
   });
+  var soonGrid = el('div','cafe-grid cafe-grid-soon');
   ROADMAP.forEach(function(item){
     var live = GAMES.some(function(g){ return g.id === item.id; });
     if (live) return;
@@ -2664,9 +2668,10 @@ function renderHome(){
       var ic = el('div','cafe-ico'); ic.innerHTML = item.icon; c.appendChild(ic);
       c.appendChild(el('div', null, item.name));
     }
-    grid.appendChild(c);
+    soonGrid.appendChild(c);
   });
   h.appendChild(grid);
+  if (soonGrid.children.length) h.appendChild(soonGrid);
   h.appendChild(el('div','cafe-foot', t('home.footer')));
 }
 
