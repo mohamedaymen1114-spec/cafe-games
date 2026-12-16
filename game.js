@@ -498,6 +498,13 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 4px;}
 .ld-ava,.cafe-chip .ava-node{width:20px;height:20px;flex:0 0 20px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5);}
 .ld-ava .ava-glyph svg,.cafe-chip .ava-node .ava-glyph svg{width:12px;height:12px;}
+.st-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;}
+.st-opt{display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 8px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:inherit;font:inherit;}
+.st-opt b{font-size:22px;font-weight:900;color:#FFD98A;}
+.st-opt span{font-size:11px;font-weight:700;color:rgba(255,255,255,.6);}
+.st-opt.on{border-color:#F3C56A;box-shadow:0 0 0 2px rgba(243,197,106,.35) inset,0 8px 20px rgba(243,197,106,.18);}
+.st-opt.on b{color:#FFE7A8;}
 .av-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border-radius:16px;
   border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:inherit;font:inherit;}
 .av-cell .au-ava{width:54px;height:54px;}
@@ -838,7 +845,96 @@ function recordResult(game, outcome){
   try { Profile.record(game, outcome); } catch(e){}
 }
 
-function settleGame(game, difficulty, outcome){
+/* ---------------- entry stake (coins are server-owned) ---------------- */
+var STAKE_KEY = 'cg.stake.v1', STAKE_OPTIONS = [50, 75, 100], BONUS_PCT = 50;
+function stakeCurrent(){ var v = Number(store(STAKE_KEY)); return STAKE_OPTIONS.indexOf(v) >= 0 ? v : 50; }
+function stakePayout(stake){ return stake + Math.floor(stake * BONUS_PCT / 100); }
+
+/* the one place a match is paid for: the server charges the stake and pays the
+   win bonus in a single call. Nothing here writes a balance. */
+function settleGame(game, difficulty, outcome, stake){
+  var st = Number(stake) || 0;
+  var CC = window.CafeCoins;
+  var signed = !!(window.CafeBackend && window.CafeBackend.signedIn());
+  if (!signed){
+    if (outcome === 'win' && st) Coins.add(st + Math.floor(st * BONUS_PCT / 100));
+    return Promise.resolve(null);
+  }
+  if (!CC || !CC.postGameStake) return Promise.resolve(null);
+  if (!st) return Promise.resolve(null);
+  return CC.postGameStake(game, difficulty === 'hard' ? 'hard' : 'medium', outcome, st)
+    .then(function (r) {
+      if (r && typeof r.balance === 'number' && window.CafeBackend) window.CafeBackend.me(true).catch(function(){});
+      refreshWallet();
+      return r;
+    })
+    .catch(function (e) {
+      notice(String((e && e.message) || 'مشكلة في الكوينز'));
+      return null;
+    });
+}
+
+/* offline play keeps its own local purse; signed-in play is charged by the server */
+function chargeEntry(stake){
+  var st = Number(stake) || 0;
+  if (!st) return true;
+  if (window.CafeBackend && window.CafeBackend.signedIn()) return true;
+  if (Coins.balance() < st) return false;
+  Coins.add(-st);
+  return true;
+}
+
+function pickStake(cb){
+  var s = sheet();
+  s.appendChild(el('h2', null, 'كوينز الدخول'));
+  s.appendChild(el('p','cafe-note','تدفع كوينز الدخول قبل الماتش. لو كسبت بتاخدها تاني ومعاها مكافأة. لو خسرت خلاص، مفيش رجوع.'));
+  var bal = Coins.balance();
+  var chosen = stakeCurrent();
+  var row = el('div','st-row'), cells = [];
+  var note = el('p','cafe-note');
+  var go = el('button','cafe-btn','ابدأ');
+  function paint(){
+    var enough = bal >= chosen;
+    cells.forEach(function(c){ c.className = 'st-opt' + (Number(c.getAttribute('data-v')) === chosen ? ' on' : ''); });
+    go.disabled = !enough;
+    go.textContent = enough ? ('ادفع ' + fmtNum(chosen) + ' وابدأ') : 'الكوينز مش كفاية';
+    note.textContent = enough
+      ? ('تدفع ' + fmtNum(chosen) + ' وتاخد ' + fmtNum(stakePayout(chosen)) + ' لو كسبت · رصيدك ' + fmtNum(bal))
+      : ('محتاج ' + fmtNum(chosen) + ' كوينز ورصيدك ' + fmtNum(bal) + '.');
+  }
+  STAKE_OPTIONS.forEach(function(v){
+    var b = el('button','st-opt');
+    b.setAttribute('data-v', String(v));
+    b.appendChild(el('b', null, fmtNum(v)));
+    b.appendChild(el('span', null, 'تاخد ' + fmtNum(stakePayout(v)) + ' لو كسبت'));
+    b.addEventListener('click', function(){ chosen = v; paint(); });
+    cells.push(b); row.appendChild(b);
+  });
+  s.appendChild(row);
+  s.appendChild(note);
+  go.addEventListener('click', function(){
+    if (bal < chosen) return;
+    store(STAKE_KEY, chosen);
+    closeOverlay();
+    cb(chosen);
+  });
+  s.appendChild(go);
+  if (bal < STAKE_OPTIONS[0]){
+    var st = el('button','cafe-btn cafe-ghost','افتح المتجر');
+    st.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
+    s.appendChild(st);
+  }
+  paint();
+  openOverlay(s);
+  var CC = window.CafeCoins;
+  if (CC && CC.economy && window.CafeBackend && window.CafeBackend.signedIn()){
+    CC.economy().then(function(r){
+      if (r && typeof r.bonus_pct === 'number' && r.bonus_pct !== BONUS_PCT){ BONUS_PCT = r.bonus_pct; paint(); }
+    }).catch(function(){});
+  }
+}
+
+function settleGameOld(game, difficulty, outcome){
   var CC = window.CafeCoins;
   if (!CC || !CC.ready() || !window.CafeBackend || !window.CafeBackend.signedIn()){
     return Promise.resolve(null);
@@ -1604,9 +1700,10 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '88';
+var APP_VERSION = '89';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'89', date:'16 ديسمبر', items:['كوينز الدخول: تختار ٥٠ أو ٧٥ أو ١٠٠ قبل الماتش، وتشوف هتاخد كام لو كسبت. الدخول بيتخصم على السيرفر.','الخسارة بتاكل كوينز الدخول، والفوز بيرجّعها ومعاها ٥٠٪ مكافأة.'], },
   { v:'88', date:'16 ديسمبر', items:['صور الشخصيات ظهرت في الشبكة (كانت بتتحمّل كسولة ومش بتوصل).'], },
   { v:'87', date:'16 ديسمبر', items:['صور الشخصيات بقت متوسطة في دايرة البروفايل وفي شريط اللعبة.'], },
   { v:'86', date:'16 ديسمبر', items:['١٦ شخصية جاهزة: ٨ مجاناً و٨ بالكوينز، وكل واحدة بصورتها.','اللعب أونلاين مقفول مؤقتاً لحد ما نظام الرهان يتشال من السيرفر.'], },
@@ -3176,7 +3273,7 @@ if (typeof document !== 'undefined'){
   if (!st){ st = document.createElement('style'); st.id = 'cafe-presenter-styles'; st.textContent = PRESENTER_CSS; document.head.appendChild(st); }
 }
 
-var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },

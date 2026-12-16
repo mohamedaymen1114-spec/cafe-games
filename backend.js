@@ -519,6 +519,24 @@
     dailyGift: function () { return CafeCoins._call('daily_gift', {}); },
     /* One finished game. The server charges the 50 entry and pays the bonus.
        payload: {game, difficulty:'medium'|'hard', outcome:'win'|'loss'|'draw'} */
+    /* the live path: one Postgres RPC charges the stake and pays the win bonus
+       atomically (the edge function is not published). payload carries the stake. */
+    postGameStake: async function (game, difficulty, outcome, stake) {
+      var id = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID()
+        : 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      var body = await req('/rest/v1/rpc/post_game_stake', {
+        method: 'POST',
+        body: { p_game: game, p_difficulty: difficulty, p_outcome: outcome,
+                p_game_id: id, p_stake: Number(stake) || 50 }
+      });
+      if (body && typeof body.balance === 'number' && cache && cache.player) {
+        cache.player.coins = body.balance; write(CKEY, cache); emit('player');
+      }
+      return body;
+    },
+    economy: async function () {
+      return req('/rest/v1/rpc/my_economy', { method: 'POST', body: {} });
+    },
     postGame: function (game, difficulty, outcome) {
       var id = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID()
         : 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);

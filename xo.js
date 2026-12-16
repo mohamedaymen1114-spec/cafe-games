@@ -389,16 +389,19 @@ function markCells(line){
 function startGame(free){
   closeOverlay();
   if (practiceMode()) free = true;
+  if (!free && S.mode === 'ai' && !S.paidIn && window.CafeGames && CafeGames.pickStake){
+    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
+  }
   if (!free && S.mode === 'ai'){
-    var c = coins();
-    if (!c.can(ENTRY)){ showNoCoins(ENTRY); return; }
-    if (ENTRY > 0) c.add(-ENTRY);
+    var fee = S.stake || 0;
+    S.paidIn = false;
+    if (fee && !(window.CafeGames && CafeGames.chargeEntry && CafeGames.chargeEntry(fee))){ showNoCoins(fee); return; }
     S.series = [0,0];
     clearSaved();
   }
   if (S.mode === 'local') S.series = [0,0];
   S.awarded = false;
-  WIN_BONUS = ENTRY_FEE + (BONUS[S.difficulty] || 25);
+  WIN_BONUS = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
   S.board = ['','','','','','','','',''];
   S.turn = 0; S.over = false; S.busy = false; S.winLine = null; S.moves = 0;
   for (var i=0;i<9;i++){ S.els.cells[i].classList.remove('xo-win','xo-pop','xo-dead'); }
@@ -483,13 +486,13 @@ function showRound(who, decided, need){
       var outcome = S.series[0] > S.series[1] ? 'win' : (S.series[0] === S.series[1] ? 'draw' : 'loss');
       if (practiceMode()) { /* training: nothing is charged and nothing is paid */ }
       else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('xo', outcome);
-        window.CafeGames.settleGame('xo', S.difficulty, outcome); }
+        window.CafeGames.settleGame('xo', S.difficulty, outcome, S.stake); }
       else if (outcome === 'win') coins().add(WIN_BONUS);
     }
     card.appendChild(el('h2', null, S.mode === 'local' ? (won ? 'X كسب' : 'O كسب') : (won ? 'كسبت الماتش' : (S.series[0] === S.series[1] ? 'تعادل' : 'خسرت الماتش'))));
     if (S.mode === 'ai'){
       card.appendChild(el('div','xo-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
-        : (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : (S.series[0] === S.series[1] ? 'تعادل — الدخول بيرجع' : 'الخسارة مش بتكلفك كوينز')) + ' · رصيدك ' + coins().balance()));
+        : (won ? 'كسبت ' + WIN_BONUS + ' كوينز (الدخول رجع + المكافأة)' : (S.series[0] === S.series[1] ? 'تعادل — الدخول بيرجع' : 'خسرت كوينز الدخول ' + (S.stake || 0))) + ' · رصيدك ' + coins().balance()));
     } else {
       card.appendChild(el('div','xo-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1]));
     }

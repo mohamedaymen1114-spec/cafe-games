@@ -327,12 +327,13 @@ function startGame(free){
   stopTimer();
   var g = GRIDS[S.difficulty] || GRIDS.medium;
   S.grid = g;
-  if (!free){
-    var c = coins();
-    if (!practiceMode()){
-      if (!c.can(ENTRY)){ showNoCoins(ENTRY); return; }
-      if (ENTRY > 0) c.add(-ENTRY);
-    }
+  if (!free && !practiceMode() && !S.paidIn && window.CafeGames && CafeGames.pickStake){
+    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
+  }
+  if (!free && !practiceMode()){
+    var fee = S.stake || 0;
+    S.paidIn = false;
+    if (fee && !(window.CafeGames && CafeGames.chargeEntry && CafeGames.chargeEntry(fee))){ showNoCoins(fee); return; }
   }
   S.awarded = false;
   S.moves = 0; S.up = []; S.over = false; S.busy = false;
@@ -408,22 +409,22 @@ function endGame(won){
     var outcome = won ? 'win' : 'loss';
     if (practiceMode()) { /* training: nothing charged, nothing paid */ }
     else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('memory', outcome);
-      window.CafeGames.settleGame('memory', S.difficulty, outcome); }
+      window.CafeGames.settleGame('memory', S.difficulty, outcome, S.stake); }
   }
   setTimeout(function(){ showResult(won); }, 520);
 }
 
 function showResult(won){
   var g = S.grid || GRIDS[S.difficulty] || GRIDS.medium;
-  var bonus = ENTRY_FEE + (g.bonus || 25);
+  var bonus = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
   var card = el('div','mm-sheet');
   card.appendChild(el('h2', null, won ? 'كسبت!' : 'الوقت خلص'));
   card.appendChild(el('p', null, won
     ? 'لقيت كل الـ' + g.pairs + ' أزواج في ' + fmtTime(g.time - Math.max(0, S.left)) + ' بـ' + S.moves + ' محاولة.'
     : 'لقيت ' + (matchedCount() / 2) + ' من ' + g.pairs + ' أزواج. جرّب تاني، الوقت بيكفي لو ركّزت.'));
   card.appendChild(el('div','mm-pts', practiceMode() ? ('تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance())
-    : (won ? ('مكافأة فوز +' + bonus + ' كوينز · رصيدك ' + coins().balance())
-    : ('الخسارة مش بتكلفك كوينز · رصيدك ' + coins().balance()))));
+    : (won ? ('كسبت ' + bonus + ' كوينز · رصيدك ' + coins().balance())
+    : ('خسرت كوينز الدخول ' + (S.stake || 0) + ' · رصيدك ' + coins().balance()))));
   var again = el('button','mm-btn','لعبة جديدة');
   again.addEventListener('click', function(){ startGame(); });
   card.appendChild(again);

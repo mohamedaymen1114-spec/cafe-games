@@ -1123,7 +1123,7 @@ function resumeMatch(){
     S.mode = d.mode === 'teams' ? 'teams' : ((d.mode === 'trio' || d.mode === 'four' || d.mode === 'six') ? d.mode : 'duo');
     S.stake = d.stake || 0;
     S.awarded = false;
-    WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
+    WIN_BONUS = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
     var g = new Game({ mode:S.mode, difficulty:d.difficulty || S.settings.difficulty, target:d.target });
     restore(g, d.snap);
     g.roundNo = d.roundNo || 1;
@@ -1334,17 +1334,18 @@ function openOverlay(card){
 function startMatch(mode){
   clearTimers();
   closeOverlay();
-  var m = mode || S.mode, fee = ENTRY[m] || 50, c = coins();
-  var prac = practiceMode();
-  if (!prac){
-    if (!c.can(fee)){ showNoCoins(fee); return; }
-    if (fee > 0) c.add(-fee);
+  var m = mode || S.mode, prac = practiceMode();
+  if (!prac && !S.paidIn && window.CafeGames && CafeGames.pickStake){
+    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startMatch(mode); });
   }
+  var fee = prac ? 0 : (S.stake || 0);
+  S.paidIn = false;
+  if (fee && !(window.CafeGames && CafeGames.chargeEntry && CafeGames.chargeEntry(fee))){ showNoCoins(fee); return; }
   S.mode = m;
   S.practice = prac;
   S.stake = prac ? 0 : fee;
   S.awarded = false;
-  WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
+  WIN_BONUS = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
   S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty, target: (S.mode === 'teams' ? S.target + 50 : S.target)});
   S.sel = null; S.lastPlayId = null; S.busy = false;
   S.homeEl.style.display = 'none';
@@ -1583,7 +1584,7 @@ function showMatchOverlay(){
     S.awarded = true;
     if (practiceMode()) { /* training: nothing charged, nothing paid */ }
     else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('domino', won ? 'win' : 'loss');
-      window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss'); }
+      window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss', S.stake); }
     else if (won) coins().add(WIN_BONUS);
   }
   card = el('div','dm-card');
@@ -1595,7 +1596,7 @@ function showMatchOverlay(){
   card.appendChild(el('h2', null, won ? 'كسبت الماتش' : 'خسرت الماتش'));
   card.appendChild(el('div','dm-card-sub', scoreLine(g, g.scores)));
   card.appendChild(el('div','dm-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
-    : (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'الخسارة مش بتكلفك كوينز') + ' · رصيدك ' + coins().balance()));
+    : (won ? 'كسبت ' + WIN_BONUS + ' كوينز (الدخول رجع + المكافأة)' : 'خسرت كوينز الدخول ' + (S.stake || 0)) + ' · رصيدك ' + coins().balance()));
   acts = el('div','dm-card-actions');
   var again = el('button','dm-btn','لعبة جديدة');
   again.addEventListener('click', function(){ startMatch(S.mode); });

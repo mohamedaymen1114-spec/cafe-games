@@ -501,15 +501,18 @@ function startGame(free){
   clearTimers();
   closeOverlay();
   if (practiceMode()) free = true;
+  if (!free && !S.paidIn && window.CafeGames && CafeGames.pickStake){
+    return CafeGames.pickStake(function(stake){ S.stake = stake; S.paidIn = true; startMatch(); });
+  }
   if (!free){
-    var c = coins(), fee = ENTRY;
-    if (!c.can(fee)){ showNoCoins(fee); return; }
-    if (fee > 0) c.add(-fee);
+    var fee = S.stake || 0;
+    S.paidIn = false;
+    if (fee && !(window.CafeGames && CafeGames.chargeEntry && CafeGames.chargeEntry(fee))){ showNoCoins(fee); return; }
     S.series = [0, 0];
     clearSaved();
   }
   S.awarded = false;
-  WIN_BONUS = ENTRY_FEE + (BONUS[S.difficulty] || 25);
+  WIN_BONUS = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
   S.g = new global.LudoEngine.Ludo({ players:4, difficulty:S.difficulty });
   S.busy = false; S.sel = null; S.moves = [];
   S.homeEl.style.display = 'none';
@@ -804,7 +807,7 @@ function showWin(){
     clearSaved();
     if (practiceMode()) { /* training: nothing charged, nothing paid */ }
     else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('ludo', matchWon ? 'win' : 'loss');
-      window.CafeGames.settleGame('ludo', S.difficulty, matchWon ? 'win' : 'loss'); }
+      window.CafeGames.settleGame('ludo', S.difficulty, matchWon ? 'win' : 'loss', S.stake); }
     else if (matchWon) coins().add(WIN_BONUS); }
   if (!seriesOver) saveSeries();
   card = el('div','ld-card');
@@ -812,7 +815,7 @@ function showWin(){
   card.appendChild(el('p', null, won ? 'وصلت كل حجارتك للبيت الأول.' : 'الفايز: ' + NAMES[g.winner] + '. جرب تاني.'));
   if (seriesOver){
     card.appendChild(el('div','ld-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
-      : (matchWon ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'الخسارة مش بتكلفك كوينز') + ' · رصيدك ' + coins().balance()));
+      : (matchWon ? 'كسبت ' + WIN_BONUS + ' كوينز (الدخول رجع + المكافأة)' : 'خسرت كوينز الدخول ' + (S.stake || 0)) + ' · رصيدك ' + coins().balance()));
   } else {
     card.appendChild(el('div','ld-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1] + ' · الجولة ' + (S.series[0] + S.series[1] + 1) + ' من ' + S.rounds));
   }
