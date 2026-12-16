@@ -781,6 +781,8 @@ var S = {
   overlay: null, timers: [], mode: 'duo', stake: 0, awarded: false
 };
 var ENTRY = { duo: 50, teams: 50 };
+function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
+
 var ENTRY_FEE = 50;
 var BONUS = { medium: 25, hard: 50 };   // on top of the entry fee coming back
 var WIN_BONUS = 75;   // entry fee back + medium bonus
@@ -1150,6 +1152,7 @@ function renderStatus(){
   } else {
     txt = 'دور ' + pname(g.turn) + '...';
   }
+  if (practiceMode() && txt) txt = 'تدريب · ' + txt;
   S.els.status.textContent = txt;
   S.els.status.className = 'dm-status' + (warn ? ' dm-warn' : '');
 }
@@ -1195,10 +1198,14 @@ function startMatch(mode){
   clearTimers();
   closeOverlay();
   var m = mode || S.mode, fee = ENTRY[m] || 50, c = coins();
-  if (!c.can(fee)){ showNoCoins(fee); return; }
+  var prac = practiceMode();
+  if (!prac){
+    if (!c.can(fee)){ showNoCoins(fee); return; }
+    c.add(-fee);
+  }
   S.mode = m;
-  c.add(-fee);
-  S.stake = fee;
+  S.practice = prac;
+  S.stake = prac ? 0 : fee;
   S.awarded = false;
   WIN_BONUS = ENTRY_FEE + (BONUS[S.settings.difficulty] || 25);
   S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty, target: (S.mode === 'duo' ? S.target : S.target + 50)});
@@ -1392,7 +1399,8 @@ function showMatchOverlay(){
   clearSaved();
   if (!S.awarded){
     S.awarded = true;
-    if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss');
+    if (practiceMode()) { /* training: nothing charged, nothing paid */ }
+    else if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss');
     else if (won) coins().add(WIN_BONUS);
   }
   card = el('div','dm-card');
@@ -1403,7 +1411,8 @@ function showMatchOverlay(){
   card.appendChild(art);
   card.appendChild(el('h2', null, won ? 'كسبت الماتش' : 'خسرت الماتش'));
   card.appendChild(el('div','dm-card-sub', (g.mode === 'duo' ? ('أنت ' + g.scores[0] + ' — الخصم ' + g.scores[1]) : ('إحنا ' + g.scores[0] + ' — هم ' + g.scores[1]))));
-  card.appendChild(el('div','dm-pts', (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + stake + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
+  card.appendChild(el('div','dm-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
+    : (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + stake + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
   acts = el('div','dm-card-actions');
   var again = el('button','dm-btn','لعبة جديدة');
   again.addEventListener('click', function(){ startMatch(S.mode); });

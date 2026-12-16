@@ -121,6 +121,8 @@ function el(tag, cls, text){
 }
 
 var ENTRY = 50, ENTRY_FEE = 50;
+function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
+
 var BONUS = { medium: 25, hard: 50 };
 var WIN_BONUS = 75;
 
@@ -340,7 +342,7 @@ function playerEmoji(e){
   setTimeout(function(){ bubble(reply, false); }, 900);
 }
 
-function setStatus(t){ if (S.els.status) S.els.status.textContent = t; }
+function setStatus(t){ if (practiceMode() && t) t = 'تدريب · ' + t; if (S.els.status) S.els.status.textContent = t; }
 
 function paint(){
   var b = S.board || [];
@@ -373,6 +375,7 @@ function markCells(line){
 
 function startGame(free){
   closeOverlay();
+  if (practiceMode()) free = true;
   if (!free && S.mode === 'ai'){
     var c = coins();
     if (!c.can(ENTRY)){ showNoCoins(ENTRY); return; }
@@ -465,12 +468,14 @@ function showRound(who, decided, need){
       S.awarded = true;
       clearSaved();
       var outcome = S.series[0] > S.series[1] ? 'win' : (S.series[0] === S.series[1] ? 'draw' : 'loss');
-      if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('xo', S.difficulty, outcome);
+      if (practiceMode()) { /* training: nothing is charged and nothing is paid */ }
+      else if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('xo', S.difficulty, outcome);
       else if (outcome === 'win') coins().add(WIN_BONUS);
     }
     card.appendChild(el('h2', null, S.mode === 'local' ? (won ? 'X كسب' : 'O كسب') : (won ? 'كسبت الماتش' : (S.series[0] === S.series[1] ? 'تعادل' : 'خسرت الماتش'))));
     if (S.mode === 'ai'){
-      card.appendChild(el('div','xo-pts', (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : (S.series[0] === S.series[1] ? 'تعادل — الدخول بيرجع' : 'خسارة ' + ENTRY + ' كوينز دخول')) + ' · رصيدك ' + coins().balance()));
+      card.appendChild(el('div','xo-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
+        : (won ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : (S.series[0] === S.series[1] ? 'تعادل — الدخول بيرجع' : 'خسارة ' + ENTRY + ' كوينز دخول')) + ' · رصيدك ' + coins().balance()));
     } else {
       card.appendChild(el('div','xo-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1]));
     }

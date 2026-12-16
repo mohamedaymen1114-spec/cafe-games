@@ -37,6 +37,13 @@ var CSS = `
   display:grid;place-items:center;cursor:pointer;transition:transform .12s ease,background .18s ease;}
 .cafe-icon:active{transform:scale(.94);background:var(--card2);}
 
+.cafe-practice-toggle{width:100%;margin-top:8px;border-radius:14px;padding:11px 14px;font-family:'Tajawal','Cairo',sans-serif;
+  font-size:13.5px;font-weight:800;cursor:pointer;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#D7E2EC;}
+.cafe-practice-toggle.on{border-style:solid;border-color:rgba(143,231,176,.7);background:linear-gradient(180deg,rgba(143,231,176,.18),rgba(143,231,176,.06));color:#DFF7E7;}
+.cafe-practice-badge{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);z-index:950;display:none;
+  padding:5px 12px;border-radius:999px;font-family:'Tajawal','Cairo',sans-serif;font-size:11.5px;font-weight:800;
+  color:#0E2418;background:linear-gradient(180deg,#9BEFC0,#5FCE93);box-shadow:0 8px 20px rgba(0,0,0,.45);pointer-events:none;}
+@media (orientation:landscape) and (max-height:560px){ .cafe-practice-badge{bottom:6px;font-size:11px;padding:4px 10px;} }
 .cafe-wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-radius:var(--r-md);
   border:1px solid rgba(243,197,106,.28);background:linear-gradient(120deg,rgba(243,197,106,.16),rgba(243,197,106,.04));
   color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s ease;}
@@ -2300,6 +2307,20 @@ function artUrl(key){
   return (a && key && a[key]) ? a[key] : null;
 }
 
+var PRACTICE_KEY = 'cafe-practice-v1';
+function practiceOn(){ try{ return localStorage.getItem(PRACTICE_KEY) === '1'; }catch(e){ return false; } }
+function setPractice(v){ try{ localStorage.setItem(PRACTICE_KEY, v ? '1' : '0'); }catch(e){} refreshPracticeBadge(); }
+function refreshPracticeBadge(){
+  var b = document.getElementById('cafe-practice-badge');
+  if (!b){
+    b = el('div','cafe-practice-badge','تدريب · من غير كوينز');
+    b.id = 'cafe-practice-badge';
+    document.body.appendChild(b);
+  }
+  var onHome = !S.homeEl || S.homeEl.style.display !== 'none';
+  b.style.display = (practiceOn() && onHome) ? 'block' : 'none';
+}
+
 function renderHome(){
   var h = S.homeEl;
   h.innerHTML = '';
@@ -2349,6 +2370,20 @@ function renderHome(){
   wallet.appendChild(el('span','cafe-wallet-cta', t('home.topup')));
   wallet.addEventListener('click', showCoins);
   h.appendChild(wallet);
+
+  var pracBtn = el('button','cafe-practice-toggle','');
+  function paintPractice(){
+    pracBtn.classList.toggle('on', practiceOn());
+    pracBtn.textContent = practiceOn() ? 'وضع التدريب مفعّل · كل الألعاب من غير كوينز' : 'وضع التدريب: العب من غير كوينز';
+  }
+  paintPractice();
+  pracBtn.addEventListener('click', function(){
+    setPractice(!practiceOn());
+    paintPractice();
+    notice(practiceOn() ? 'التدريب اتفعّل: مفيش دخول ومفيش مكافأة' : 'التدريب اتقفل: رجعت للعب بالكوينز');
+  });
+  h.appendChild(pracBtn);
+  refreshPracticeBadge();
 
   var shopIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 8h14.8l-1.2 11.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9L4.6 8Z"/><path d="M8.6 8V6.7a3.4 3.4 0 0 1 6.8 0V8"/></svg>';
   var shopCard = uiCard({ icon: shopIcon, title: t('store.short'), text: t('store.shortSub'), onClick: showStore });
@@ -2445,6 +2480,7 @@ function openGame(def){
     openCoins: showCoins
   };
   S.current = def.mount(S.hostEl, ctx) || {};
+  refreshPracticeBadge();
 }
 
 function mount(root){
@@ -2537,7 +2573,7 @@ if (typeof document !== 'undefined'){
   if (!st){ st = document.createElement('style'); st.id = 'cafe-presenter-styles'; st.textContent = PRESENTER_CSS; document.head.appendChild(st); }
 }
 
-var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },

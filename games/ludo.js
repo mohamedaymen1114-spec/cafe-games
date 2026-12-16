@@ -245,6 +245,8 @@ function el(tag, cls, text){
 }
 
 var ENTRY = 50, SPEED = 1;
+function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
+
 var ENTRY_FEE = 50;
 var BONUS = { medium: 25, hard: 50 };   // on top of the entry fee coming back
 var WIN_BONUS = 75;   // entry fee back + medium bonus
@@ -408,6 +410,7 @@ function renderPills(){
 }
 
 function renderStatus(txt){
+  if (practiceMode() && txt) txt = '<span style="color:#8FE7B0">تدريب · </span>' + txt;
   S.els.status.innerHTML = txt;
 }
 
@@ -484,6 +487,7 @@ var ICO_LUDO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stro
 function startGame(free){
   clearTimers();
   closeOverlay();
+  if (practiceMode()) free = true;
   if (!free){
     var c = coins(), fee = ENTRY;
     if (!c.can(fee)){ showNoCoins(fee); return; }
@@ -737,14 +741,16 @@ function showWin(){
   var matchWon = S.series[0] > S.series[1];
   if (seriesOver && !S.awarded){ S.awarded = true;
     clearSaved();
-    if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('ludo', S.difficulty, matchWon ? 'win' : 'loss');
+    if (practiceMode()) { /* training: nothing charged, nothing paid */ }
+    else if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('ludo', S.difficulty, matchWon ? 'win' : 'loss');
     else if (matchWon) coins().add(WIN_BONUS); }
   if (!seriesOver) saveSeries();
   card = el('div','ld-card');
   card.appendChild(el('h2', null, won ? 'كسبت الجولة' : 'خسرت الجولة'));
   card.appendChild(el('p', null, won ? 'وصلت كل حجارتك للبيت الأول.' : 'الفايز: ' + NAMES[g.winner] + '. جرب تاني.'));
   if (seriesOver){
-    card.appendChild(el('div','ld-pts', (matchWon ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + ENTRY + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
+    card.appendChild(el('div','ld-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
+      : (matchWon ? 'مكافأة فوز +' + WIN_BONUS + ' كوينز' : 'خسارة ' + ENTRY + ' كوينز دخول') + ' · رصيدك ' + coins().balance()));
   } else {
     card.appendChild(el('div','ld-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1] + ' · الجولة ' + (S.series[0] + S.series[1] + 1) + ' من ' + S.rounds));
   }

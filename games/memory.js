@@ -101,6 +101,7 @@ function el(tag, cls, text){
 }
 
 var ENTRY = 50, ENTRY_FEE = 50;
+function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
 var BONUS = { medium: 25, hard: 50 };
 
 var GRIDS = {
@@ -254,7 +255,7 @@ function showNoCoins(fee){
 }
 
 /* ---------------- game ---------------- */
-function setStatus(t){ if (S.els.status) S.els.status.textContent = t; }
+function setStatus(t){ if (practiceMode() && t) t = 'تدريب · ' + t; if (S.els.status) S.els.status.textContent = t; }
 
 function fmtTime(sec){
   sec = Math.max(0, Math.round(sec));
@@ -321,8 +322,10 @@ function startGame(free){
   S.grid = g;
   if (!free){
     var c = coins();
-    if (!c.can(ENTRY)){ showNoCoins(ENTRY); return; }
-    c.add(-ENTRY);
+    if (!practiceMode()){
+      if (!c.can(ENTRY)){ showNoCoins(ENTRY); return; }
+      c.add(-ENTRY);
+    }
   }
   S.awarded = false;
   S.moves = 0; S.up = []; S.over = false; S.busy = false;
@@ -396,7 +399,8 @@ function endGame(won){
   if (!S.awarded){
     S.awarded = true;
     var outcome = won ? 'win' : 'loss';
-    if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('memory', S.difficulty, outcome);
+    if (practiceMode()) { /* training: nothing charged, nothing paid */ }
+    else if (window.CafeGames && window.CafeGames.settleGame) window.CafeGames.settleGame('memory', S.difficulty, outcome);
   }
   setTimeout(function(){ showResult(won); }, 520);
 }
@@ -409,8 +413,9 @@ function showResult(won){
   card.appendChild(el('p', null, won
     ? 'لقيت كل الـ' + g.pairs + ' أزواج في ' + fmtTime(g.time - Math.max(0, S.left)) + ' بـ' + S.moves + ' محاولة.'
     : 'لقيت ' + (matchedCount() / 2) + ' من ' + g.pairs + ' أزواج. جرّب تاني، الوقت بيكفي لو ركّزت.'));
-  card.appendChild(el('div','mm-pts', won ? ('مكافأة فوز +' + bonus + ' كوينز · رصيدك ' + coins().balance())
-    : ('خسارة ' + ENTRY + ' كوينز دخول · رصيدك ' + coins().balance())));
+  card.appendChild(el('div','mm-pts', practiceMode() ? ('تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance())
+    : (won ? ('مكافأة فوز +' + bonus + ' كوينز · رصيدك ' + coins().balance())
+    : ('خسارة ' + ENTRY + ' كوينز دخول · رصيدك ' + coins().balance()))));
   var again = el('button','mm-btn','لعبة جديدة');
   again.addEventListener('click', function(){ startGame(); });
   card.appendChild(again);
