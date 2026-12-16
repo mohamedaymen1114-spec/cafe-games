@@ -56,7 +56,9 @@ var CSS = `
 .sl-line{position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);pointer-events:none;
   background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,225,150,.55) 12%,rgba(255,225,150,.55) 88%,rgba(255,220,140,0));
   box-shadow:0 0 10px rgba(255,205,120,.55);}
-.sl-foot{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;left:50%;transform:translateX(-50%);}
+.sl-foot{position:absolute;z-index:4;left:0;right:0;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(180deg,rgba(10,7,4,.42),rgba(6,4,2,.90));border-top:1px solid rgba(243,197,106,.22);
+  box-shadow:0 -10px 24px rgba(0,0,0,.55);}
 .sl-msg{position:absolute;z-index:5;left:50%;bottom:5px;transform:translateX(-50%);text-align:center;white-space:nowrap;
   background:rgba(10,7,4,.78);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;
   text-shadow:0 1px 5px rgba(0,0,0,.95);text-align:center;white-space:nowrap;}
@@ -233,19 +235,16 @@ function showMachine(key){
     var stageH = sr.height || 300, stageW = sr.width || 844;
     var w = m.win, ix = 0.010, iy = 0.008;
     w = { x0: w.x0 + ix, x1: w.x1 - ix, y0: w.y0 + iy, y1: w.y1 - iy };
-    /* the cabinet stands on the floor of the screen: tray and lower panel fully
-       in frame, the marquee takes the crop. a portrait cabinet on a landscape
-       phone cannot show both at full size, so the tray wins. */
-    var H = stageH * 1.30;
-    /* never let the reel window touch the top edge: each cabinet has its window
-       at a different height, so the scale is capped per machine */
-    var capH = (stageH - 8) / (1 - w.y0);
-    if (H > capH) H = capH;
+    /* the whole cabinet fits inside the stage, nothing cropped: the controls are
+       no longer painted on the machine's front, they get their own bar below it,
+       so the stage loses the bar's height before the cabinet is sized */
+    var barH = 96, gap = 6;
+    var H = stageH - barH - gap * 2;
     if (H * CAB_AR > stageW * 0.92) H = (stageW * 0.92) / CAB_AR;
     var W = H * CAB_AR;
     unit.style.width = W + 'px';
     unit.style.height = H + 'px';
-    unit.style.top = (stageH - H) + 'px';
+    unit.style.top = gap + 'px';
     unit.style.left = '50%';
     winEl.style.left = (w.x0 * W) + 'px';
     winEl.style.top = (w.y0 * H) + 'px';
@@ -253,10 +252,10 @@ function showMachine(key){
     winEl.style.height = ((w.y1 - w.y0) * H) + 'px';
     var ch = ((w.y1 - w.y0) * H) / 3;
     winEl.style.setProperty('--cellh', ch + 'px');
-    /* the controls sit on the cabinet's lower panel, not on the room behind it */
-    var panelTop = sr.top + (stageH - H) + H * 0.700;
-    if (S.msg) S.msg.style.top = 'auto';
-    if (S.footEl) S.footEl.style.top = (panelTop - sr.top) + 'px';
+    /* the control bar owns the bottom of the stage, and the hint/result strip sits
+       just above it so it never lands on the bar or on the machine */
+    if (S.footEl){ S.footEl.style.top = (stageH - barH) + 'px'; S.footEl.style.height = barH + 'px'; }
+    if (S.msg){ S.msg.style.top = 'auto'; S.msg.style.bottom = (barH + 8) + 'px'; }
   }
 }
 
