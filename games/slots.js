@@ -182,15 +182,17 @@ function showMachine(key){
   function layout(){
     var sr = stage.getBoundingClientRect();
     var stageH = sr.height || 300, stageW = sr.width || 844;
-    var w = m.win, ix = 0.018, iy = 0.012;
+    var w = m.win, ix = 0.010, iy = 0.008;
     w = { x0: w.x0 + ix, x1: w.x1 - ix, y0: w.y0 + iy, y1: w.y1 - iy };
-    /* the whole cabinet, nothing cropped: height first, then width */
-    var H = stageH * 0.99;
-    if (H * CAB_AR > stageW * 0.86) H = (stageW * 0.86) / CAB_AR;
+    /* the cabinet stands on the floor of the screen: tray and lower panel fully
+       in frame, the marquee takes the crop. a portrait cabinet on a landscape
+       phone cannot show both at full size, so the tray wins. */
+    var H = stageH * 1.30;
+    if (H * CAB_AR > stageW * 0.92) H = (stageW * 0.92) / CAB_AR;
     var W = H * CAB_AR;
     unit.style.width = W + 'px';
     unit.style.height = H + 'px';
-    unit.style.top = ((stageH - H) / 2) + 'px';
+    unit.style.top = (stageH - H) + 'px';
     unit.style.left = '50%';
     winEl.style.left = (w.x0 * W) + 'px';
     winEl.style.top = (w.y0 * H) + 'px';
@@ -199,7 +201,7 @@ function showMachine(key){
     var ch = ((w.y1 - w.y0) * H) / 3;
     winEl.style.setProperty('--cellh', ch + 'px');
     /* the controls sit on the cabinet's lower panel, not on the room behind it */
-    var panelTop = sr.top + ((stageH - H) / 2) + H * 0.665;
+    var panelTop = sr.top + (stageH - H) + H * 0.700;
     if (S.msg) S.msg.style.top = (panelTop - sr.top - 20) + 'px';
     if (S.footEl) S.footEl.style.top = (panelTop - sr.top) + 'px';
   }
