@@ -498,6 +498,12 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 4px;}
 .ld-ava,.cafe-chip .ava-node{width:20px;height:20px;flex:0 0 20px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5);}
 .ld-ava .ava-glyph svg,.cafe-chip .ava-node .ava-glyph svg{width:12px;height:12px;}
+.mc-wrap{position:relative;margin:6px 0 14px;}
+.mc-wrap img{display:block;width:100%;height:auto;}
+.mc-name,.mc-coins{position:absolute;display:flex;align-items:center;justify-content:center;
+  font-weight:900;color:#3B2415;transform:rotate(-2.6deg);letter-spacing:.2px;white-space:nowrap;overflow:hidden;}
+.mc-name{inset-inline-start:20%;width:42%;top:64.5%;height:13%;font-size:clamp(11px,3.6vw,17px);}
+.mc-coins{inset-inline-start:65.5%;width:19.5%;top:61.5%;height:12%;font-size:clamp(10px,3.2vw,15px);gap:4px;}
 .art-hero{display:block;width:100%;border-radius:18px;margin:4px 0 12px;box-shadow:0 14px 34px rgba(0,0,0,.5);}
 .art-hero.trophy{max-width:260px;margin-inline:auto;box-shadow:none;filter:drop-shadow(0 18px 26px rgba(0,0,0,.45));}
 .st-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;}
@@ -992,6 +998,16 @@ function showTopup(){
     return;
   }
   var s = sheet();
+  var wrap = el('div','mc-wrap');
+  var cardImg = document.createElement('img');
+  cardImg.src = 'assets/member-card.webp';
+  cardImg.alt = '';
+  wrap.appendChild(cardImg);
+  var p = Profile.current();
+  var nm = el('div','mc-name', p ? p.name : 'لاعب القهوة');
+  var cn = el('div','mc-coins', fmtNum(Coins.balance()) + ' 🪙');
+  wrap.appendChild(nm); wrap.appendChild(cn);
+  s.appendChild(wrap);
   s.appendChild(el('h2', null, 'الباقات والاشتراكات'));
   s.appendChild(el('p', null, 'الباقات بتفتح مزايا وشكل مميز في اللعبة. الكوينز مش بتتباع بفلوس: بتاخدها من الهدية اليومية ومكافآت اللعب والتحويلات بين اللاعبين.'));
 
@@ -1706,9 +1722,10 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '96';
+var APP_VERSION = '98';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'98', date:'16 ديسمبر', items:['العضوية بقت كارت حقيقي: اسمك ورصيدك مكتوبين عليه.'], },
   { v:'96', date:'16 ديسمبر', items:['ظل الكأس بقى ناعم حوالين الكاس نفسه مش مستطيل.'], },
   { v:'95', date:'16 ديسمبر', items:['كأس البطولات بقى حقيقي بخلفية شفافة وظل تحته، وشريط لودو العلوي بقى أغمق شوية.'], },
   { v:'94', date:'16 ديسمبر', items:['خلفية جديدة زاهية ورا كل الألعاب الأربعة، والألواح لسه واضحة فوقها.'], },

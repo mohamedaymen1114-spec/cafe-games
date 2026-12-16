@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v97';
+var CACHE = 'domino-cafe-v98';
 var ASSETS = [
   './',
   './index.html',
