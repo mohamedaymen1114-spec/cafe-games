@@ -41,6 +41,7 @@ var CSS = `
   font-size:0;line-height:0;cursor:pointer;}
 .sl-chipstake.on{background-image:inherit;}
 .sl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
+.sl-badge-live{background:linear-gradient(180deg,#F3C56A,#C9902F);box-shadow:0 0 0 1px rgba(243,197,106,.5);}
 .sl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
 .sl-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;}
@@ -175,7 +176,12 @@ function showMachine(key){
   balCoin.src = 'assets/coin-brass.png';
   var balTxt = document.createTextNode('الرصيد');
   bal.appendChild(balCoin); bal.appendChild(balTxt); bal.appendChild(balNum);
-  var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = 'تدريب';
+  /* the badge says which machine this is: coins when the reels are decided on the
+     server, training when they are not */
+  var live = false;
+  try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){}
+  var badge = document.createElement('div'); badge.className = 'sl-badge' + (live ? ' sl-badge-live' : '');
+  badge.textContent = live ? 'كوينز' : 'تدريب';
   top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(badge);
 
   var stage = document.createElement('div'); stage.className = 'sl-stage';
@@ -283,7 +289,7 @@ function showMachine(key){
 
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
-  S.el = root; S.unit = unit; S.balEl = balNum; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
+  S.el = root; S.unit = unit; S.balEl = balNum; S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
 
   layout();
   paintStart();
@@ -418,7 +424,12 @@ function doSpin(){
         var board = res.board.map(function(sym){ return [sym, sym, sym]; });
         animate(board, res);
       })
-      .catch(function(){ animate(finals, null); });
+      .catch(function(){
+        /* the call did not land, so this machine is training again and the badge
+           has to say so rather than promise coins it cannot move */
+        try { S.badge.textContent = 'تدريب'; S.badge.className = 'sl-badge'; } catch(e){}
+        animate(finals, null);
+      });
     return;
   }
   animate(finals, null);
