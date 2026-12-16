@@ -3296,7 +3296,6 @@ function renderHome(){
     }
     soonGrid.appendChild(c);
   });
-  h.appendChild(grid);
   if (soonGrid.children.length) h.appendChild(soonGrid);
   h.appendChild(el('div','cafe-foot', t('home.footer')));
 }
