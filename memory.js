@@ -478,14 +478,6 @@ function mountModule(host, ctx){
     window.CafeGames.applyTable(go.table);
   }
   host.classList.add('mm-root');
-  try {
-    var tex = window.CAFE_ART && window.CAFE_ART.tex_wood;
-    if (tex){
-      host.style.backgroundImage = 'linear-gradient(rgba(26,13,5,.18), rgba(20,10,4,.18)), url("' + tex + '")';
-      host.style.backgroundSize = 'cover';
-      host.style.backgroundPosition = 'center 32%';
-    }
-  } catch(e){}
   host.setAttribute('dir','rtl');
   host.innerHTML = '';
 
