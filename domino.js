@@ -268,7 +268,7 @@ var CSS = `
   /* the whole play area is the 16:9 table photograph: frame, felt and the
      walnut apron along the bottom. everything else is a transparent layer. */
   .dm-game{position:relative;background:url("assets/art/dm-table-wide.jpg") center/100% 100% no-repeat;background-size:100% 100%;}
-  .dm-game > .dm-top{flex:0 0 auto;padding:6px 12px 2px;position:relative;z-index:6;}
+  .dm-game > .dm-top{flex:0 0 auto;padding:10px 26px 2px;position:relative;z-index:6;}
   .dm-game > .dm-table{flex:1 1 auto;min-height:0;padding:0;background:none;position:static;}
   .dm-game .dm-board{position:absolute;inset:0;background:none!important;box-shadow:none!important;border:0!important;
                       border-radius:0;padding:0;max-height:none!important;min-height:0!important;margin:0;}
@@ -297,7 +297,13 @@ var CSS = `
                        display:flex;flex-direction:row;align-items:center;gap:8px;}
   .dm-game .dm-actions .dm-btn{height:38px;min-width:64px;padding:0 12px;font-size:12px;white-space:nowrap;}
   .dm-game .dm-tile.dm-b{--w:56px;--h:28px;}
-  .dm-handwrap .dm-tile.dm-hand{width:44px!important;height:88px!important;flex:0 0 auto;}
+  .dm-game .dm-actions .dm-btn.dm-off, .dm-game .dm-actions .dm-btn:disabled{opacity:.34;filter:saturate(.35) brightness(.85);pointer-events:none;}
+  .dm-game .dm-spot{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:300px;height:116px;
+                    border:1.5px dashed rgba(240,225,190,.28);border-radius:18px;pointer-events:none;
+                    background:radial-gradient(closest-side,rgba(0,0,0,.18),rgba(0,0,0,0) 78%);}
+  .dm-handwrap .dm-tile.dm-hand{width:44px!important;height:88px!important;flex:0 0 auto;
+                    box-shadow:0 1px 2px rgba(0,0,0,.9),0 3px 5px -1px rgba(0,0,0,.75),0 12px 20px rgba(0,0,0,.4)!important;
+                    filter:drop-shadow(0 3px 2px rgba(0,0,0,.55));}
   .dm-handwrap .dm-six .dm-tile.dm-hand{width:40px!important;height:80px!important;flex:0 0 auto;}
   .dm-six .dm-hand{gap:0;}
   .dm-title{font-size:22px;}
@@ -1047,6 +1053,8 @@ function buildGame(){
   S.els.seatRight = el('div','dm-seat dm-seat-side');
   S.els.board = el('div','dm-board');
   S.els.chain = el('div','dm-chain');
+  S.els.spot = el('div','dm-spot');
+  S.els.board.appendChild(S.els.spot);
   S.els.board.appendChild(S.els.chain);
   if (window.CafeGames && window.CafeGames.emoji) top.insertBefore(window.CafeGames.emoji.picker(S.els.board), scores);
   mid.appendChild(S.els.seatLeft);
@@ -1249,6 +1257,7 @@ function renderBoard(){
   var old = S.els.board.querySelectorAll('.dm-endbtn');
   for (i=0;i<old.length;i++) old[i].parentNode.removeChild(old[i]);
   chain.innerHTML = '';
+  if (S.els.spot) S.els.spot.style.display = g.chain.length ? 'none' : '';
   if (!g.chain.length){
     var hint = g.forcedOpen ? 'الدور يفتح بالحجر المطلوب' : 'نزّل أول حجر';
     chain.appendChild(el('div','dm-empty', hint));
@@ -1322,16 +1331,22 @@ function renderStatus(){
   S.els.status.className = 'dm-status' + (warn ? ' dm-warn' : '');
 }
 
+function pinBtn(b, on){
+  if (!b) return;
+  b.disabled = !on;
+  b.className = b.className.replace(/ dm-off/g, '') + (on ? '' : ' dm-off');
+}
+
 function renderActions(){
   var g = S.g, myTurn, moves, stuck;
   if (!g) return;
   myTurn = g.turn === 0 && !S.busy && !g.roundOver;
   moves = myTurn ? g.legalMoves(0) : [];
   stuck = myTurn && moves.length === 0;
-  S.els.drawBtn.style.display = (stuck && g.mode !== 'teams' && g.boneyard.length) ? '' : 'none';
-  S.els.passBtn.style.display = (stuck && (g.mode === 'teams' || !g.boneyard.length)) ? '' : 'none';
+  pinBtn(S.els.drawBtn, !!(stuck && g.mode !== 'teams' && g.boneyard.length));
+  pinBtn(S.els.passBtn, !!(stuck && (g.mode === 'teams' || !g.boneyard.length)));
   S.els.drawBtn.textContent = 'اسحب (' + g.boneyard.length + ')';
-  S.els.sortBtn.style.display = myTurn ? '' : 'none';
+  pinBtn(S.els.sortBtn, !!myTurn);
 }
 
 function banner(text){
