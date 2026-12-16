@@ -194,7 +194,7 @@ function renderLobby(){
         onClick:function(){ resumeMatch(); } } : null,
       { label:'ابدأ اللعب', primary:true,
         icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="9" height="14" rx="2"/><rect x="12" y="5" width="9" height="14" rx="2"/></svg>',
-        sub:'من غير رسوم دخول · مكافأة الفوز ' + (ENTRY_FEE + (g.bonus || 25)) + ' · ' + g.pairs + ' أزواج · ' + g.time + ' ثانية',
+        sub:'كوينز الدخول تختارها قبل الماتش' + ' · ' + g.pairs + ' أزواج · ' + g.time + ' ثانية',
         onClick:function(){ startGame(); } }
     ].filter(Boolean),
     difficulty: {

@@ -262,7 +262,7 @@ function renderLobby(){
         icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 1 2.4 5.7"/><path d="M4 19v-5h5"/></svg>',
         onClick:function(){ resumeBoard(); } } : null,
       { label:'العب مع الكمبيوتر', primary:true, icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l6 6M11 5l-6 6"/><circle cx="17" cy="17" r="3.4"/><path d="M4.5 19.5h6"/></svg>',
-        sub:'من غير رسوم دخول · مكافأة الفوز ' + (ENTRY_FEE + bonus) + ' · أحسن من ' + S.rounds,
+        sub:'كوينز الدخول تختارها قبل الماتش' + ' · أحسن من ' + S.rounds,
         onClick:function(){ S.mode = 'ai'; startGame(); } },
       { label:'اتنين على نفس الموبايل', icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3.5 19c0-2.8 2-4.6 4.5-4.6S12.5 16.2 12.5 19M11.5 19c0-2.8 2-4.6 4.5-4.6S20.5 16.2 20.5 19"/></svg>',
         sub:'بدون كوينز · للتمرين مع صاحبك',

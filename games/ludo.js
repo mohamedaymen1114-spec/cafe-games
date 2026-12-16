@@ -460,7 +460,7 @@ function renderLobby(){
       canResumeBoard() ? { label: 'كمّل الجولة اللي فاتت', icon: ICO_LUDO, sub: 'نفس الحجارة ونفس الدور زي ما سيبتها',
         onClick: function(){ resumeBoard(); } } : null,
       { label: 'العب لودو', primary: true, icon: ICO_LUDO,
-        sub: 'أنت و3 كمبيوتر · من غير رسوم دخول · مكافأة الفوز ' + bonus + (S.rounds > 1 ? (' · أحسن من ' + S.rounds) : ''),
+        sub: 'أنت و3 كمبيوتر · كوينز الدخول تختارها قبل الماتش' + (S.rounds > 1 ? (' · أحسن من ' + S.rounds) : ''),
         onClick: function(){ startGame(); } }
     ].filter(Boolean),
     difficulty: {
