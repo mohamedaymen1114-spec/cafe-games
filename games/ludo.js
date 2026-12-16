@@ -192,6 +192,7 @@ var CSS = `
 .ld-btn.ld-ghost{background:#1C2632;color:#EEF3F7;box-shadow:none;border:1px solid rgba(255,255,255,.08);}
 .ld-list{margin:8px 0;padding-inline-start:20px;font-size:13px;line-height:2;color:#C6D5E0;font-weight:600;}
 .ld-list li::marker{color:#F3C56A;}
+
 `;
 
 var COLORS = ['#F3C56A', '#E2685C', '#5AA9E6', '#63C08A'];
