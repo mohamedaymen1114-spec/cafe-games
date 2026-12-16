@@ -2959,6 +2959,53 @@ function showSendCoins(){
   openOverlay(s);
 }
 
+/* ---------------- coin packs (behind a flag, OFF) ----------------
+   Coins are sold only as Google Play consumable products. Nothing here is
+   reachable while COIN_STORE_ENABLED is false: no entry point, no button and a
+   purchase that always refuses. Switching it on needs the six products created
+   in Play Console and the wallet line that says coins are not sold rewritten. */
+var COIN_STORE_ENABLED = false;
+var COINS_PER_EGP = 100;
+var COIN_PACKS = [100, 500, 1000, 2000, 5000, 10000].map(function(n){
+  return { id: 'cg_coins_' + n, coins: n, price: n / COINS_PER_EGP, kind: 'consumable' };
+});
+
+function coinPackPrice(p){ return fmtPrice(p.price); }
+
+/* Play Billing (Digital Goods API) is wired on the day the flag goes on. */
+function buyCoinPack(pack){
+  return Promise.reject(new Error('coin_store_off'));
+}
+
+function showCoinStore(){
+  if (!COIN_STORE_ENABLED){ notice('متجر الكوينز مقفول دلوقتي.'); return; }
+  var s = sheet();
+  s.appendChild(el('div','cafe-grip'));
+  s.appendChild(el('h2', null, 'متجر الكوينز'));
+  s.appendChild(el('p','cafe-note','الكوينز بتتشرى من جوجل بلاي. السعر النهائي هو اللي بيظهر في نافذة الدفع.'));
+  var list = el('div','cs-packs');
+  COIN_PACKS.forEach(function(p){
+    var b = el('button','cs-pack');
+    var top = el('div','cs-pack-top');
+    top.appendChild(el('b', null, fmtNum(p.coins) + ' كوينز'));
+    top.appendChild(el('span','cs-price', coinPackPrice(p)));
+    b.appendChild(top);
+    b.appendChild(el('span','cs-per', fmtNum(100) + ' كوينز = ' + fmtPrice(1)));
+    b.addEventListener('click', function(){
+      buyCoinPack(p).catch(function(){ notice('الشراء مش متاح دلوقتي.'); });
+    });
+    list.appendChild(b);
+  });
+  s.appendChild(list);
+  var close = el('button','cafe-btn cafe-ghost','تمام');
+  close.addEventListener('click', closeOverlay);
+  s.appendChild(close);
+  openOverlay(s);
+}
+
+window.CafeCoinStore = { enabled: COIN_STORE_ENABLED, rate: COINS_PER_EGP, packs: COIN_PACKS,
+  show: showCoinStore, buy: buyCoinPack, price: coinPackPrice };
+
 function showProfile(){
   var p = Profile.current(); if (!p) return;
   var s = sheet();
@@ -3021,9 +3068,11 @@ function showProfile(){
     }).catch(function(){});
   }
 
-  var sendRow = el('button','cafe-btn cafe-ghost', t('profile.sendCoins'));
-  sendRow.addEventListener('click', function(){ closeOverlay(); showSendCoins(); });
-  s.appendChild(sendRow);
+  if (COIN_STORE_ENABLED){
+    var coinsRow = el('button','cafe-btn cafe-ghost', 'متجر الكوينز');
+    coinsRow.addEventListener('click', function(){ closeOverlay(); showCoinStore(); });
+    s.appendChild(coinsRow);
+  }
   var inboxRow = el('button','cafe-btn cafe-ghost', t('profile.inbox'));
   inboxRow.addEventListener('click', function(){ closeOverlay(); showInbox(); });
   s.appendChild(inboxRow);
@@ -3126,6 +3175,12 @@ function ensureHome2Css(){
    '.h2tile b{font-size:12.5px;color:#F6EFDF;font-weight:900}',
    '.h2tile span{font-size:9.5px;color:#8FA69C;font-weight:700}',
    '.h2cab{background:linear-gradient(180deg,#143223,#0A1710)}',
+   '.cs-packs{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}',
+   '.cs-pack{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:right;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,214,120,.35);background:rgba(20,52,38,.85)}',
+   '.cs-pack-top{display:flex;justify-content:space-between;align-items:center;gap:10px}',
+   '.cs-pack-top b{font-size:16px;color:#ffe6a8}',
+   '.cs-price{font-weight:800;color:#ffd36a}',
+   '.cs-per{font-size:12px;color:#b9c9bd}',
    '.h2cabbox{position:relative;width:100%;flex:0 0 58%;overflow:hidden;display:grid;place-items:center;padding:10px 10px 2px}',
    '.h2cabimg{width:100%;height:100%;object-fit:contain;object-position:center bottom}',
    '.h2cablast{grid-column:1 / -1;height:126px;flex-direction:row;align-items:stretch}',
