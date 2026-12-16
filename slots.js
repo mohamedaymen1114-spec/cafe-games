@@ -283,7 +283,7 @@ function showMachine(key){
 
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
-  S.el = root; S.unit = unit; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
+  S.el = root; S.unit = unit; S.balEl = balNum; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
 
   layout();
   paintStart();
@@ -390,12 +390,42 @@ function paintStart(){
   paint(start);
 }
 
+function uuid4(){
+  try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+    var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
 function doSpin(){
   if (S.busy) return;
-  var m = S.m; S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = '...';
-  var ch = cellH();
-  var finals = [];
-  for (var i=0;i<m.reels;i++) finals.push(rand3(m));
+  var m = S.m;
+  S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = '...';
+  var finals = [], i;
+  for (i=0;i<m.reels;i++) finals.push(rand3(m));
+  /* a signed-in player on a live connection spins on the server: the reels come back
+     decided and the spin id makes a retry the same spin rather than a second one.
+     a guest, an offline phone or a failed call stays in training and pays nothing. */
+  var useServer = false;
+  try {
+    useServer = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false);
+  } catch(e){ useServer = false; }
+  if (useServer){
+    CafeBackend.rpc('play_slot', { p_machine: m.key, p_stake: S.stake, p_spin_id: uuid4() })
+      .then(function(res){
+        if (!res || !res.board || !res.board.length) throw new Error('bad result');
+        var board = res.board.map(function(sym){ return [sym, sym, sym]; });
+        animate(board, res);
+      })
+      .catch(function(){ animate(finals, null); });
+    return;
+  }
+  animate(finals, null);
+}
+
+function animate(finals, server){
+  var m = S.m, ch = cellH();
   var longest = 0;
   S.cols.forEach(function(col, i){
     var seq = [];
@@ -417,13 +447,31 @@ function doSpin(){
     });
   });
   setTimeout(function(){
-    var lit = {}, hits = winRows(finals, m);
-    for (var i=0;i<m.reels;i++) if (hits.reels[i] && hits.n >= 2) lit[i] = 1;
+    var hits = winRows(finals, m);
+    var lit = {};
+    var n = hits.n, name = hits.name;
+    if (server){
+      /* what the server decided is what is shown, never a second opinion */
+      n = server.n;
+      name = server.symbol || hits.name;
+      if (S.last){
+        S.last.unshift(server.payout > 0 ? (arName(name) + ' × ' + n + ' · ' + server.payout) : 'مفيش');
+        S.last = S.last.slice(0, 4);
+      }
+      if (server.balance != null){ S.balance = server.balance; if (S.balEl) S.balEl.textContent = String(server.balance); }
+    } else {
+      if (S.last){
+        S.last.unshift((hits.n >= 2 ? arName(hits.name) + ' × ' + hits.n : 'مفيش'));
+        S.last = S.last.slice(0, 4);
+      }
+    }
+    for (var i=0;i<m.reels;i++) if (hits.reels[i] && n >= 2) lit[i] = 1;
     paint(finals, lit);
-    S.msg.textContent = (hits.n >= 2) ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني';
-    if (S.last){ S.last.unshift((hits.n >= 2 ? arName(hits.name) + ' × ' + hits.n : 'مفيش')); S.last = S.last.slice(0,4); }
-    try { renderCol(); } catch(e){}
+    S.msg.textContent = server
+      ? (server.payout > 0 ? ('كسبت ' + arName(name) + ' · ' + server.payout) : 'جرّب تاني')
+      : (hits.n >= 2 ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني');
     S.busy = false; S.spinBtn.disabled = false;
+    try { renderCol(); } catch(e){}
   }, (longest + 0.15) * 1000);
 }
 
