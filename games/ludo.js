@@ -96,7 +96,7 @@ var CSS = `
     linear-gradient(168deg,#FCF7EA 0%,#F5EDD8 55%,#EADFC4 100%);
   border:1px solid #CBB68C;
   box-shadow:
-    inset 0 0 0 4px #FFFDF6, inset 0 0 0 5px rgba(150,124,80,.35),
+    inset 0 0 0 4px #FFFDF6, inset 0 0 0 5px #C9563F, inset 0 0 0 6px rgba(120,96,60,.25),
     inset 0 3px 10px rgba(120,90,50,.18),
     0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
 .ld-cell{position:absolute;width:calc(6.6667% + .8px);height:calc(6.6667% + .8px);border-radius:0;box-sizing:border-box;}

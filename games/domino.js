@@ -10,7 +10,7 @@
    Styles (injected so the game is one self-contained file)
    ------------------------------------------------------------ */
 var CSS = `
-.dm-root{--felt1:#0F4A38;--felt2:#07281E;--gold:#F3C56A;--gold2:#D8A43A;--ink:#EEF3F7;--muted:#8FA0AE;
+.dm-root{--felt1:#1C8A63;--felt2:#0B4A35;--gold:#F3C56A;--gold2:#D8A43A;--ink:#EEF3F7;--muted:#8FA0AE;
   --card:#151D27;--card2:#1C2632;--line:rgba(255,255,255,.08);--ivory:#FCFBF6;--edge:#E4DDCB;--pip:#1A2231;
   position:relative;box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
   font-family:'Cairo',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:15px;line-height:1.5;
@@ -134,9 +134,9 @@ var CSS = `
     radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.09),rgba(0,0,0,.24) 75%),
     repeating-linear-gradient(45deg,rgba(0,0,0,.022) 0 8px,rgba(255,255,255,.014) 8px 16px),
     linear-gradient(160deg,var(--felt1),var(--felt2));
-  border:1px solid rgba(255,255,255,.07);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), inset 0 2px 30px rgba(0,0,0,.45),
-    inset 0 0 0 7px rgba(255,255,255,.045), inset 0 0 0 8px rgba(243,197,106,.28),
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.3), inset 0 2px 30px rgba(0,0,0,.32),
+    inset 0 0 0 9px #6E4525, inset 0 0 0 10px rgba(243,197,106,.45), inset 0 0 0 11px rgba(0,0,0,.35),
     0 26px 44px -12px rgba(0,0,0,.75), 0 10px 18px rgba(0,0,0,.5), 0 4px 0 #1A1007;}
 .dm-chain{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;align-content:center;max-height:100%;overflow:hidden;}
 .dm-empty{font-size:12.5px;color:#9FB3A9;text-align:center;line-height:1.8;padding:0 14px;font-weight:600;}
@@ -251,6 +251,15 @@ var CSS = `
 }
 /* landscape phone: everything has to fit inside 390px of height, so the hand
    strip and the buttons get a tight budget and the board takes what is left */
+@media (max-width:480px){
+  /* narrow phones: the two score chips used to wrap on top of the round counter,
+     and seven hand tiles did not fit, so the last one was cut off */
+  .dm-top{flex-wrap:wrap;row-gap:6px;}
+  .dm-scores{flex:1 1 100%;order:3;}
+  .dm-round{order:2;margin-inline-start:auto;}
+  .dm-tile.dm-hand{width:44px;height:88px;}
+  .dm-hand{gap:5px;min-height:88px;}
+}
 @media (orientation:landscape) and (max-height:560px){
   /* wide layout: the board gets the whole left/right area and the hand moves to a
      side column with its own scroll, so nothing is pushed off-screen */
