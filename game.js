@@ -1990,7 +1990,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '201';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '202';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3730,7 +3730,12 @@ function renderLobbyHome(){
   top.appendChild(coins);
 
   var nav = el('nav','lb-nav');
-  [['الألعاب', function(){ CafeAudio.sfx('tap'); }], ['الباقات', function(){ CafeAudio.sfx('tap'); showTopup(); }],
+  [['الألعاب', function(){ CafeAudio.sfx('tap'); }], ['الماكينات', function(){ CafeAudio.sfx('tap');
+      var sd = null; for (var si=0; si<GAMES.length; si++) if (GAMES[si].id === 'slots') sd = GAMES[si];
+      if (!sd){ notice('الماكينات لسه بتتحمّل'); return; }
+      if (window.SlotsGame) window.SlotsGame.pick('fruit');
+      openGame(sd); }],
+   ['الباقات', function(){ CafeAudio.sfx('tap'); showTopup(); }],
    ['العضوية', function(){ CafeAudio.sfx('tap'); showMyItems(); }], ['البطولات', function(){ CafeAudio.sfx('tap'); showTournaments(); }]]
   .forEach(function(pair, i){
     var b = el('button','lb-tab' + (i === 0 ? ' on' : ''), pair[0]);

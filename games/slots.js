@@ -39,6 +39,20 @@ var CSS = `
   background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 6px 0 #8a5a13,0 12px 20px rgba(0,0,0,.55);}
 .sl-spin:active{transform:translateY(2px);box-shadow:0 4px 0 #8a5a13;}
 .sl-spin[disabled]{opacity:.5;}
+.sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
+.sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
+.sl-roomtop{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px 4px;}
+.sl-roomtitle{font-size:15px;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.9);}
+.sl-cabs{position:relative;z-index:2;flex:1 1 auto;display:flex;gap:10px;padding:6px 14px 14px;min-height:0;align-items:stretch;}
+.sl-cabcard{flex:1 1 0;position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(243,197,106,.45);
+  background:rgba(10,7,4,.6);display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.7);padding:0;font:inherit;color:#F3E7CE;}
+.sl-cabcard img{width:100%;height:100%;object-fit:contain;display:block;background:radial-gradient(60% 60% at 50% 40%,rgba(243,197,106,.16),rgba(0,0,0,0) 70%);}
+.sl-cabart{flex:1 1 auto;min-height:0;position:relative;}
+.sl-cabname{flex:0 0 auto;padding:7px 8px;font-size:12.5px;font-weight:900;text-align:center;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75));}
+.sl-cabgo{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:#2a1b04;
+  background:linear-gradient(180deg,#FFD982,#E0A93E);border-radius:8px;padding:4px 12px;box-shadow:0 3px 0 #7A5312;}
+.sl-cabcard:active{transform:scale(.99);}
 `;
 
 function injectCSS(){
@@ -57,7 +71,44 @@ function pick(machine){ S.pending = machine; }
 
 function mount(host, ctx){
   injectCSS();
-  var m = MACHINES[S.pending || 'fruit'] || MACHINES.fruit;
+  S.ctx = ctx; S.host = host;
+  showRoom();
+  return { destroy: function(){ S.el = null; } };
+}
+
+function showRoom(){
+  var host = S.host, ctx = S.ctx;
+  if (S.el && S.el.parentNode) S.el.parentNode.removeChild(S.el);
+  var root = document.createElement('div');
+  root.className = 'sl-room';
+  var top = document.createElement('div'); top.className = 'sl-roomtop';
+  var back = document.createElement('button'); back.className = 'sl-back'; back.textContent = 'رجوع';
+  back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
+  var t = document.createElement('div'); t.className = 'sl-roomtitle'; t.textContent = 'قاعة الماكينات';
+  var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = 'تدريب';
+  top.appendChild(back); top.appendChild(t); top.appendChild(badge);
+  var cabs = document.createElement('div'); cabs.className = 'sl-cabs';
+  ['fruit','five','vip'].forEach(function(key){
+    var mm = MACHINES[key];
+    var card = document.createElement('button'); card.className = 'sl-cabcard';
+    var art = document.createElement('div'); art.className = 'sl-cabart';
+    var im = document.createElement('img'); im.src = 'assets/cab-' + key + '.webp'; im.alt = '';
+    art.appendChild(im);
+    var go = document.createElement('span'); go.className = 'sl-cabgo'; go.textContent = 'العب';
+    art.appendChild(go);
+    var nm = document.createElement('div'); nm.className = 'sl-cabname'; nm.textContent = mm.name;
+    card.appendChild(art); card.appendChild(nm);
+    card.addEventListener('click', function(){ showMachine(key); });
+    cabs.appendChild(card);
+  });
+  root.appendChild(top); root.appendChild(cabs);
+  host.appendChild(root); S.el = root;
+}
+
+function showMachine(key){
+  var host = S.host, ctx = S.ctx;
+  if (S.el && S.el.parentNode) S.el.parentNode.removeChild(S.el);
+  var m = MACHINES[key] || MACHINES.fruit;
   S.m = m; S.ctx = ctx; S.busy = false;
   var root = document.createElement('div');
   root.className = 'sl-root';
@@ -69,7 +120,7 @@ function mount(host, ctx){
 
   var top = document.createElement('div'); top.className = 'sl-top';
   var back = document.createElement('button'); back.className = 'sl-back'; back.textContent = 'رجوع';
-  back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
+  back.addEventListener('click', function(){ showRoom(); });
   var nm = document.createElement('div'); nm.className = 'sl-name'; nm.textContent = m.name;
   var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = 'تدريب';
   top.appendChild(back); top.appendChild(nm); top.appendChild(badge);
@@ -96,7 +147,6 @@ function mount(host, ctx){
   var start = [];
   for (var j=0;j<m.reels;j++) start.push(rand3(m));
   paint(start);
-  return { destroy: function(){ S.el = null; } };
 }
 
 function randSym(m){ return m.syms[Math.floor(Math.random()*m.syms.length)]; }
