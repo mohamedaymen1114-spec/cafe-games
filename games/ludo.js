@@ -411,6 +411,9 @@ function renderPills(){
     dot = el('span','ld-dot');
     dot.style.background = COLORS[p];
     pill.appendChild(dot);
+    if (p === 0 && window.CafeGames && CafeGames.avatarNode){
+      try { var av = CafeGames.avatarNode(null,'ava-node'); av.classList.add('ld-ava'); pill.appendChild(av); } catch(e){}
+    }
     home = S.g.homeCount(p);
     pill.appendChild(el('span', null, NAMES[p] + ' ' + home + '/4'));
     bar.appendChild(pill);

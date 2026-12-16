@@ -1073,6 +1073,9 @@ function renderGame(){
   if (!g) return;
   var soloMode = (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six');
   S.els.chipMe.children[0].textContent = g.mode === 'teams' ? 'إحنا' : 'أنت';
+  if (S.els.chipMe && window.CafeGames && CafeGames.avatarNode && !S.els.chipMe.querySelector('.ava-node')){
+    try { S.els.chipMe.insertBefore(CafeGames.avatarNode(null,'ava-node'), S.els.chipMe.firstChild); } catch(e){}
+  }
   S.els.chipMe.children[1].textContent = g.scores[0];
   S.els.chipOpp.children[0].textContent = g.mode === 'teams' ? 'هم' : (soloMode ? 'خصم ١' : 'الخصم');
   S.els.chipOpp.children[1].textContent = g.scores[1];

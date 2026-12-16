@@ -492,10 +492,12 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   background:radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--ava-tint,#F3C56A) 82%, #fff), color-mix(in srgb, var(--ava-tint,#F3C56A) 42%, #10161F) 72%);
   box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 2px 6px rgba(255,255,255,.35);}
 .au-ava .ava-glyph,.ava-node .ava-glyph{display:flex;color:rgba(12,16,22,.72);}
-.au-ava .ava-img,.ava-node .ava-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;}
+.au-ava .ava-img,.ava-node .ava-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;transform:scale(1.18) translateY(2%);display:none;}
 .au-ava.has-img .ava-glyph,.ava-node.has-img .ava-glyph{display:none;}
 .au-ava.has-img .ava-img,.ava-node.has-img .ava-img{display:block;}
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 4px;}
+.ld-ava,.cafe-chip .ava-node{width:20px;height:20px;flex:0 0 20px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5);}
+.ld-ava .ava-glyph svg,.cafe-chip .ava-node .ava-glyph svg{width:12px;height:12px;}
 .av-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border-radius:16px;
   border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:inherit;font:inherit;}
 .av-cell .au-ava{width:54px;height:54px;}
@@ -1596,9 +1598,16 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '86';
+window.CafeGames = window.CafeGames || {};
+window.CafeGames.avatarNode = function(id, cls, size){
+  var p = Profile.current();
+  return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
+};
+window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
+var APP_VERSION = '87';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'87', date:'16 ديسمبر', items:['صور الشخصيات بقت متوسطة في دايرة البروفايل وفي شريط اللعبة.'], },
   { v:'86', date:'16 ديسمبر', items:['١٦ شخصية جاهزة: ٨ مجاناً و٨ بالكوينز، وكل واحدة بصورتها.','اللعب أونلاين مقفول مؤقتاً لحد ما نظام الرهان يتشال من السيرفر.'], },
   { v:'85', date:'16 ديسمبر', items:['مفيش رسوم دخول خلاص: الخسارة مش بتكلفك كوينز، واللعب بقى مجاني.'], },
   { v:'84', date:'16 ديسمبر', items:['شخصيات اللعيبة: ١٦ شخصية، ٨ مجاناً و٨ بالكوينز، بتظهر جنب اسمك.'], },
