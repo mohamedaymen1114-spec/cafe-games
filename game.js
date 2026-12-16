@@ -721,6 +721,16 @@ function fmtPrice(n){ return fmtNum(Number(n) || 0) + ' جنيه'; }
 function periodLabel(p){ return p === 'monthly' ? 'شهري' : (p === 'seasonal' ? 'موسمي' : 'مدى الحياة'); }
 
 function showTopup(){
+  if (variantIsPlay()){
+    var gs = sheet();
+    gs.appendChild(el('h2', null, 'الباقات والاشتراكات'));
+    gs.appendChild(el('p', null, 'الباقات مش متاحة جوه التطبيق. تقدر تشوفها من الموقع.'));
+    var gc = el('button','cafe-btn cafe-ghost','تمام');
+    gc.addEventListener('click', closeOverlay);
+    gs.appendChild(gc);
+    openOverlay(gs);
+    return;
+  }
   var s = sheet();
   s.appendChild(el('h2', null, 'الباقات والاشتراكات'));
   s.appendChild(el('p', null, 'الباقات بتفتح مزايا وشكل مميز في اللعبة. الكوينز مش بتتباع بفلوس: بتاخدها من الهدية اليومية ومكافآت اللعب والتحويلات بين اللاعبين.'));
@@ -1175,9 +1185,11 @@ function showCoins(){
   var shopBtn = el('button','cafe-btn cafe-ghost', t('store.short'));
   shopBtn.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
   s.appendChild(shopBtn);
-  var a = el('button','cafe-btn','الباقات والاشتراكات');
-  a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
-  s.appendChild(a);
+  if (!variantIsPlay()){
+    var a = el('button','cafe-btn','الباقات والاشتراكات');
+    a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
+    s.appendChild(a);
+  }
   var b = el('button','cafe-btn cafe-ghost','تمام');
   b.addEventListener('click', closeOverlay);
   s.appendChild(b);
@@ -1372,9 +1384,11 @@ function showSettings(){
   var storeRow = el('button','cafe-btn cafe-ghost', t('store.short'));
   storeRow.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
   s.appendChild(storeRow);
-  var a = el('button','cafe-btn cafe-ghost', t('settings.topup'));
-  a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
-  s.appendChild(a);
+  if (!variantIsPlay()){
+    var a = el('button','cafe-btn cafe-ghost', t('settings.topup'));
+    a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
+    s.appendChild(a);
+  }
   var pv = el('a','cafe-btn cafe-ghost', t('settings.privacy'));
   pv.setAttribute('href', './privacy.html');
   pv.setAttribute('target','_blank');
@@ -2307,6 +2321,16 @@ function artUrl(key){
   return (a && key && a[key]) ? a[key] : null;
 }
 
+var VARIANT_KEY = 'cafe-variant';
+function variantIsPlay(){
+  try {
+    var q = String(location.search || '');
+    if (q.indexOf('variant=play') >= 0){ try { sessionStorage.setItem(VARIANT_KEY, 'play'); } catch(e){} return true; }
+    if (sessionStorage.getItem(VARIANT_KEY) === 'play') return true;
+  } catch(e){}
+  return false;
+}
+
 var PRACTICE_KEY = 'cafe-practice-v1';
 function practiceOn(){ try{ return localStorage.getItem(PRACTICE_KEY) === '1'; }catch(e){ return false; } }
 function setPractice(v){ try{ localStorage.setItem(PRACTICE_KEY, v ? '1' : '0'); }catch(e){} refreshPracticeBadge(); }
@@ -2367,7 +2391,7 @@ function renderHome(){
   S.walletNum = el('span','cafe-wallet-num', fmtNum(Coins.balance()));
   wl.appendChild(S.walletNum);
   wallet.appendChild(wl);
-  wallet.appendChild(el('span','cafe-wallet-cta', t('home.topup')));
+  if (!variantIsPlay()) wallet.appendChild(el('span','cafe-wallet-cta', t('home.topup')));
   wallet.addEventListener('click', showCoins);
   h.appendChild(wallet);
 
