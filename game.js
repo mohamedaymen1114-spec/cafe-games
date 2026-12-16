@@ -1703,7 +1703,8 @@ var TABLES = [
 var GOPTS_DEFAULTS = {
   domino: { difficulty:'medium', table:'green', target:101 },
   ludo:   { difficulty:'medium', table:'green', rounds:1 },
-  xo:     { difficulty:'medium', table:'green', rounds:3 }
+  xo:     { difficulty:'medium', table:'green', rounds:3 },
+  memory: { difficulty:'medium', table:'green' }
 };
 function playerKey(){
   var p = null;
