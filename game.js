@@ -3161,7 +3161,7 @@ function renderHomeGrid(h){
   });
   h.appendChild(grid);
 
-  var hall = el('button','h2hall');
+  var hall = el('div','h2hall');
   hall.style.cssText = 'height:112px;width:100%;position:relative;overflow:hidden;display:block;margin-top:11px';
   hall.appendChild(el('div','h2hallart'));
   hall.appendChild(el('div','h2hallneon','21 ماكينة'));
@@ -3173,7 +3173,7 @@ function renderHomeGrid(h){
 
   var mem = byId.memory;
   if (mem){
-    var w = el('button','h2wide');
+    var w = el('div','h2wide');
     w.style.cssText = 'height:74px;width:100%;position:relative;overflow:hidden;display:block;margin-top:11px';
     var wart = el('div','h2art'); wart.style.backgroundImage = 'url("assets/bg-b.jpg")'; w.appendChild(wart);
     w.appendChild(el('div','h2scrim'));
