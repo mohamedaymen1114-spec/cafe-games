@@ -76,20 +76,71 @@ var CSS = `
   .on-sheet.on-live > p{display:none;}
   .on-sheet.on-live .on-seats{flex-direction:row;}
   .on-sheet.on-live .on-seat{flex:1;}
+  .on-sheet.on-live .on-msgs{max-height:52px;}
+  .on-sheet.on-live .on-emojis button{font-size:16px;padding:3px 0;}
+  .on-sheet.on-live .on-sendrow input{padding:7px 10px;font-size:12.5px;}
+  .on-sheet.on-live .on-sendrow button{padding:7px 12px;font-size:13px;}
   .on-sheet.on-live .on-board{width:min(44vh,230px);}
   .on-sheet.on-live .on-row{display:none;}
   .on-sheet.on-live .on-sheet h2{font-size:15px;}
   .on-sheet.on-live .on-turn{font-size:12px;min-height:14px;}
   .on-sheet.on-live .on-row{gap:6px;}
 }
-.on-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(88vw,340px);aspect-ratio:1;padding:9px;border-radius:20px;
+.on-msgs{display:flex;flex-direction:column;gap:6px;max-height:84px;overflow-y:auto;padding:2px;}
+.on-msgs:empty{display:none;}
+.on-msg{align-self:flex-start;max-width:82%;font-size:13px;font-weight:700;padding:7px 11px;border-radius:12px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#E6EEF5;}
+.on-msg.me{align-self:flex-end;background:rgba(255,217,138,.16);border-color:rgba(255,217,138,.4);color:#FFE9C2;}
+.on-msg.big{font-size:24px;padding:3px 11px;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Noto Emoji",sans-serif;}
+.on-chat{display:none;flex-direction:column;gap:6px;}
+.on-sheet.on-live .on-chat{display:flex;}
+.on-sheet.on-live .on-code{display:none;}
+.on-sheet.on-live > p{display:none;}
+.on-sheet.on-live .on-share{display:none;}
+.on-sheet.on-live .on-seats{flex-direction:row;}
+.on-sheet.on-live .on-seat{flex:1;}
+.on-sheet.on-live .on-board{width:min(76vw,300px);}
+.on-emojis{display:flex;gap:6px;}
+.on-emojis button{flex:1;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  font-size:20px;padding:6px 0;cursor:pointer;line-height:1.2;
+  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Noto Emoji",sans-serif;}
+.on-sendrow{display:flex;gap:6px;}
+.on-sendrow input{flex:1;min-width:0;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(6,9,13,.7);
+  color:#EEF3F7;font-family:'Cairo',sans-serif;font-size:13.5px;padding:10px 12px;}
+.on-sendrow input::placeholder{color:#7C8B98;}
+.on-sendrow button{border:0;border-radius:12px;padding:10px 16px;font-family:'Tajawal','Cairo',sans-serif;font-weight:800;
+  font-size:14px;background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;cursor:pointer;}
+.on-mute{border:0;background:transparent;color:#9FB0BE;font-size:11.5px;font-weight:700;padding:0;cursor:pointer;align-self:flex-start;}
+.on-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;width:min(88vw,340px);aspect-ratio:1;padding:9px;border-radius:20px;
   margin:0 auto;background:linear-gradient(160deg,rgba(20,27,36,.92),rgba(12,17,24,.94));border:1px solid rgba(255,255,255,.1);}
-.on-cell{font-size:40px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+.on-cell{font-size:40px;min-height:0;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
   display:grid;place-items:center;cursor:pointer;font-family:'Tajawal','Cairo',sans-serif;font-weight:800;color:#F6E7C8;}
 .on-cell.x{color:#F0715E;}
 .on-cell.on-win{background:linear-gradient(160deg,rgba(143,231,176,.2),rgba(143,231,176,.05));border-color:rgba(143,231,176,.7);}
 .on-turn{font-size:13px;font-weight:800;text-align:center;color:#D6E2EC;min-height:18px;}
 .on-pts{font-size:13px;font-weight:800;color:#FFE2A8;text-align:center;}
+.on-mid{display:flex;flex-direction:column;gap:10px;}
+.on-main{display:flex;flex-direction:column;gap:8px;min-width:0;}
+.on-side{display:flex;flex-direction:column;gap:6px;min-width:0;}
+@media (orientation:landscape) and (max-height:560px){
+  .on-sheet.on-live{max-width:96vw;padding:10px 12px;gap:6px;}
+  .on-sheet.on-live h2{font-size:15px;}
+  .on-sheet.on-live .on-mid{flex-direction:row;align-items:center;gap:12px;}
+  .on-sheet.on-live .on-main{flex:0 0 auto;}
+  .on-sheet.on-live .on-side{flex:1;min-width:0;justify-content:center;}
+  .on-sheet.on-live .on-bwrap{flex:0 0 auto;}
+  .on-sheet.on-live .on-board{width:min(42vh,190px);height:min(42vh,190px);flex:0 0 auto;gap:6px;padding:7px;}
+  .on-sheet.on-live .on-cell{font-size:26px;border-radius:10px;}
+  .on-sheet.on-live .on-msgs{max-height:86px;}
+  .on-sheet.on-live .on-emojis button{font-size:17px;padding:4px 0;}
+  .on-sheet.on-live .on-sendrow input{padding:7px 10px;font-size:12.5px;}
+  .on-sheet.on-live .on-sendrow button{padding:7px 12px;font-size:13px;}
+  .on-sheet.on-live .on-btn{padding:9px;font-size:13.5px;}
+  .on-sheet.on-live .on-seats{display:none;}
+  .on-sheet.on-live .on-pts{display:none;}
+  .on-sheet.on-live .on-seat{padding:7px 10px;font-size:12px;}
+  .on-sheet.on-live .on-turn{font-size:12px;min-height:14px;}
+}
 `;
 
 function inject(){
@@ -332,7 +383,7 @@ function showRoom(){
   sheet.appendChild(codeBox);
   sheet.appendChild(el('p', null, 'ابعت الكود ده لصاحبك. البوت ' + fmt(R.pot || R.stake * 2) + ' كوينز للكسبان.'));
 
-  var shareRow = el('div','on-row');
+  var shareRow = el('div','on-row on-share');
   var copy = el('button','on-btn on-ghost','انسخ الكود');
   copy.addEventListener('click', function(){
     try{
@@ -369,9 +420,97 @@ function showRoom(){
   var pts = el('div','on-pts','');
   sheet.appendChild(pts);
 
+  var mid = el('div','on-mid');
+  var mainCol = el('div','on-main');
+  var sideCol = el('div','on-side');
+  mid.appendChild(mainCol); mid.appendChild(sideCol);
+  sheet.appendChild(mid);
+
   var boardWrap = el('div');
   boardWrap.style.display = 'none';
-  sheet.appendChild(boardWrap);
+  mainCol.appendChild(boardWrap);
+
+  var msgs = el('div','on-msgs');
+  sideCol.appendChild(msgs);
+
+  var chat = el('div','on-chat');
+  var emojis = el('div','on-emojis');
+  var EMO = ['\u{1F600}','\u{1F602}','\u{1F621}','\u{1F62E}','\u{1F44D}','\u2764\uFE0F'];
+  EMO.forEach(function(e){
+    var b = el('button', null, e);
+    b.setAttribute('type','button');
+    b.setAttribute('aria-label','ايموجي');
+    b.addEventListener('click', function(){ sendMsg(e, true); });
+    emojis.appendChild(b);
+  });
+  chat.appendChild(emojis);
+  var sendRow = el('div','on-sendrow');
+  var inp = document.createElement('input');
+  inp.setAttribute('type','text');
+  inp.setAttribute('dir','auto');
+  inp.setAttribute('maxlength','120');
+  inp.setAttribute('placeholder','اكتب رسالة قصيرة');
+  sendRow.appendChild(inp);
+  var sendBtn = el('button', null, 'ابعت');
+  sendBtn.setAttribute('type','button');
+  sendBtn.addEventListener('click', function(){ var v = inp.value; inp.value = ''; sendMsg(v, false); });
+  inp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); var v = inp.value; inp.value = ''; sendMsg(v, false); } });
+  sendRow.appendChild(sendBtn);
+  chat.appendChild(sendRow);
+  var muteBtn = el('button','on-mute','اسكت الخصم');
+  muteBtn.setAttribute('type','button');
+  muteBtn.addEventListener('click', function(){
+    muted = !muted;
+    muteBtn.textContent = muted ? 'سمّعني الخصم تاني' : 'اسكت الخصم';
+    notice(muted ? 'الخصم اتسكت' : 'الخصم رجع');
+  });
+  chat.appendChild(muteBtn);
+  sideCol.appendChild(chat);
+
+  var muted = false, lastSend = 0, chatSeq = 0;
+
+  function cleanText(t){
+    t = String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+    t = t.replace(/https?:\/\/\S+/gi, ' ').replace(/www\.\S+/gi, ' ')
+         .replace(/\b[\w-]+\s*\.\s*(com|net|org|io|me|ly|co|info|app)\b/gi, ' ')
+         .replace(/[<>]/g, ' ');
+    return t.replace(/\s+/g, ' ').trim().slice(0, 120);
+  }
+
+  function bubble(txt, mine, big){
+    var b = el('div','on-msg' + (mine ? ' me' : '') + (big ? ' big' : ''), txt);
+    msgs.appendChild(b);
+    while (msgs.children.length > 30) msgs.removeChild(msgs.firstChild);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  async function sendMsg(txt, isEmoji){
+    if (done || !R.id) return;
+    var t = isEmoji ? String(txt) : cleanText(txt);
+    if (!t) return;
+    var now = Date.now();
+    if (now - lastSend < 1500){ notice('استنى لحظة بين الرسائل'); return; }
+    lastSend = now;
+    bubble(t, true, isEmoji);
+    try { await window.CafeRooms.move(R.id, { chat: { v: t, e: !!isEmoji, from: myId() } }); }
+    catch(e){ notice('الرسالة مبعتتش'); }
+  }
+
+  async function pullChat(){
+    if (!R.id) return;
+    try{
+      var rows = await window.CafeRooms.moves(R.id, chatSeq);
+      if (!Array.isArray(rows)) return;
+      rows.forEach(function(r){
+        chatSeq = Math.max(chatSeq, Number(r.seq) || 0);
+        var mv = r.move || {};
+        if (!mv.chat || !mv.chat.v) return;
+        if (r.player_id === myId()) return;
+        if (muted) return;
+        bubble(String(mv.chat.v).slice(0, 120), false, !!mv.chat.e);
+      });
+    }catch(e){}
+  }
 
   var foot = el('div');
   var leave = el('button','on-btn on-ghost','اقفل الغرفة');
@@ -509,6 +648,7 @@ function showRoom(){
     try{
       var room = await window.CafeRooms.get(R.id);
       if (room) applyRoom(room);
+      await pullChat();
     }catch(e){}
   }, 1500);
 }
