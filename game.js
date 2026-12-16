@@ -2110,7 +2110,7 @@ var STRINGS = {
   ar: {
     'app.title': 'كافيه جيمز', 'app.sub': 'دومينو · لودو · قواعد القهوة',
     'nav.coins': 'كوينز', 'nav.settings': 'الإعدادات', 'nav.mute': 'كتم الصوت', 'nav.mail': 'صندوق الرسائل',
-    'home.games': 'كافيه جيمز', 'home.play': 'العب دلوقتي', 'home.topup': 'الباقات والاشتراكات',
+    'home.games': 'كافيه جيمز', 'home.play': 'العب دلوقتي', 'home.topup': 'رصيد الكوينز',
     'home.footer': 'الكوينز مجانية — مفيش شراء ولا فلوس حقيقية جوه التطبيق.\nألعاب جديدة بتتضاف واحدة واحدة.',
     'soon': 'قريبًا', 'ok': 'تمام', 'back': 'رجوع',
     'profile.title': 'الملف الشخصي', 'profile.name': 'الاسم', 'profile.id': 'ID اللاعب',
@@ -3102,16 +3102,17 @@ function ensureHome2Css(){
   st.textContent = [
    '.h2-title{font-size:19px;font-weight:900;letter-spacing:.2px;margin:14px 2px 10px;color:#F6EFDF}',
    '.h2-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}',
-   '.h2card{position:relative;overflow:hidden;aspect-ratio:1/1.02;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.20);background:#121A16;box-shadow:0 14px 26px -8px rgba(0,0,0,.85),0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);text-align:right;font-family:inherit;cursor:pointer}',
+   '.h2card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1/1.02;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.20);background:#121A16;box-shadow:0 14px 26px -8px rgba(0,0,0,.85),0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);text-align:right;font-family:inherit;cursor:pointer}',
    '.h2card:active{transform:translateY(1px)}',
    '.h2off{filter:saturate(.65) brightness(.85)}',
    '.h2art{position:absolute;inset:0;background-size:cover;background-position:center}',
    '.h2tiles{position:absolute;inset:15% 4% 36% 4%;width:92%;height:49%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55));z-index:1}',
    '.h2scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 34%,rgba(4,8,6,.55) 62%,rgba(4,8,6,.92) 100%)}',
    '.h2pill{position:absolute;top:9px;inset-inline-start:9px;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(6,12,9,.72);border:1px solid rgba(243,197,106,.45);color:#FFE2A0}',
-   '.h2name{position:absolute;inset:auto 10px 58px 10px;font-size:16px;font-weight:900;color:#FFF6E4;text-shadow:0 2px 8px rgba(0,0,0,.9)}',
-   '.h2sub{position:absolute;inset:auto 10px 42px 10px;font-size:10.5px;color:#CBD9D2;font-weight:700}',
-   '.h2go{position:absolute;inset:auto 10px 10px 10px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD982,#E0A93E);box-shadow:0 3px 0 #7A5312,0 6px 12px rgba(0,0,0,.45)}',
+   '.h2body{position:relative;z-index:2;margin:0 10px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}',
+   '.h2name{font-size:16px;font-weight:900;color:#FFF6E4;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px rgba(0,0,0,.9)}',
+   '.h2sub{font-size:10.5px;color:#CBD9D2;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+   '.h2go{margin-top:3px;height:26px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD982,#E0A93E);box-shadow:0 3px 0 #7A5312,0 6px 12px rgba(0,0,0,.45)}',
    '.h2hall{position:relative;overflow:hidden;margin-top:11px;width:100%;height:112px;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.18);box-shadow:0 14px 26px -8px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.12);text-align:right;font-family:inherit;cursor:pointer}',
    '.h2hallart{position:absolute;inset:0;background:url("assets/hall.webp") center/cover no-repeat}',
    '.h2hallneon{position:absolute;top:11px;left:14px;right:auto;font-size:11px;font-weight:900;color:#FF9BD2;text-shadow:0 0 10px rgba(255,60,160,.85),0 0 22px rgba(255,60,160,.45)}',
@@ -3139,18 +3140,20 @@ function renderHomeGrid(h){
     {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين'},
     {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين', tiles:true},
     {id:'xo',     art:'assets/xo-board.webp',       name:'إكس أو',  sub:'ثلاثة على التوالي',      pill:'3×3'},
-    {id:null,     art:'assets/koutshina.webp',      name:'كوتشينة', sub:'طرنيب · بليوت · رامي',   pill:'قريب'}
+    {id:null,     art:'assets/koutshina.webp',      name:'كوتشينة', sub:'طرنيب · بليوت · رامي',   pill:''}
   ];
   cards.forEach(function(c){
     var b = el('button','h2card');
-    b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:block;padding:0;flex:0 0 auto';
+    b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0;flex:0 0 auto';
     var art = el('div','h2art'); art.style.backgroundImage = 'url("' + c.art + '")'; b.appendChild(art);
     if (c.tiles){ var tl = el('img','h2tiles'); tl.src = 'assets/domino-tiles.svg'; tl.alt = ''; b.appendChild(tl); }
     b.appendChild(el('div','h2scrim'));
-    b.appendChild(el('div','h2pill', c.pill));
-    b.appendChild(el('div','h2name', c.name));
-    b.appendChild(el('div','h2sub', c.sub));
-    b.appendChild(el('div','h2go', c.id ? 'العب' : 'قريب'));
+    if (c.pill) b.appendChild(el('div','h2pill', c.pill));
+    var body = el('div','h2body');
+    body.appendChild(el('div','h2name', c.name));
+    body.appendChild(el('div','h2sub', c.sub));
+    body.appendChild(el('div','h2go', c.id ? 'العب' : 'قريب'));
+    b.appendChild(body);
     var def = c.id ? byId[c.id] : null;
     if (def){
       b.addEventListener('click', function(){ CafeAudio.sfx('tap'); openGame(def); });
