@@ -91,12 +91,18 @@ var CSS = `
 .dm-mid{display:flex;flex:1;min-height:0;gap:6px;width:100%;align-items:center;}
 .dm-seat{display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
 .dm-seat-side{width:44px;flex-direction:column;gap:4px;}
-.dm-sixstrip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 2px 6px;}
+.dm-sixstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;padding:4px 2px 6px;}
+.dm-sixstrip .dm-ava{display:none;}
+.dm-sixstrip .dm-sixchip{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;border-radius:12px;line-height:1.15;}
 .dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:800;color:#CFE0EA;}
 .dm-sixchip.dm-active{background:linear-gradient(160deg,rgba(255,217,138,.28),rgba(224,172,66,.16));border-color:rgba(243,197,106,.5);color:#FFE2A8;}
 .dm-sixcount{color:#FFE2A8;}
 .dm-sixpts{color:#BFD3E0;font-weight:800;font-size:11px;}
+.dm-sixnums{display:flex;align-items:baseline;justify-content:center;gap:2px;white-space:nowrap;}
 /* nine tiles in a hand need to fit a phone width */
+.dm-six .dm-board{max-height:none;}
+.dm-six .dm-mid{align-items:stretch;}
+.dm-six .dm-board{margin:0;}
 .dm-six .dm-hand{gap:4px;}
 .dm-six .dm-tile.dm-hand{width:34px;height:68px;}
 .dm-six .dm-tile.dm-hand .dm-pip{width:3px;height:3px;}
@@ -1151,8 +1157,10 @@ function renderSeats(){
       var sc = el('div','dm-sixchip' + (g.turn === si && !g.roundOver ? ' dm-active' : ''));
       sc.appendChild(el('span','dm-ava', ['','١','٢','٣','٤','٥'][si]));
       sc.appendChild(el('span','dm-sixname', 'خصم ' + ['','١','٢','٣','٤','٥'][si]));
-      sc.appendChild(el('b','dm-sixcount', String(g.hands[si].length)));
-      sc.appendChild(el('span','dm-sixpts', '· ' + g.scores[si]));
+      var nums = el('span','dm-sixnums');
+      nums.appendChild(el('b','dm-sixcount', String(g.hands[si].length)));
+      nums.appendChild(el('span','dm-sixpts', ' · ' + g.scores[si]));
+      sc.appendChild(nums);
       strip.appendChild(sc);
     }
     return;
