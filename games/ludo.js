@@ -152,20 +152,26 @@ var CSS = `
   padding:6.055%;
   border:0;
   box-shadow:0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
-/* the render carries its own wooden frame and its own felt-free surface, so the
-   CSS frame and the CSS felt are switched off, and the padding box becomes the
-   15x15 grid the children are positioned against */
-.ld-board.ld-render::after{content:none;}
+/* the render carries its own wooden frame and its own surface, so the CSS frame
+   and the CSS felt are switched off, and the padding box becomes the 15x15 grid
+   the children are positioned against. Colour is soaked in with multiply so the
+   carved sockets, the tile seams and the ivory floor all stay visible. */
+.ld-board.ld-render::after,
 .ld-board.ld-render::before{content:none;}
-.ld-board.ld-render .ld-yard{background:none !important;border:0 !important;
-  box-shadow:inset 0 0 0 3px rgba(255,255,255,.5), inset 0 0 34px rgba(0,0,0,.14) !important;overflow:visible;}
 .ld-board.ld-render .ld-cell{background:none;border:0;box-shadow:none;}
-.ld-board.ld-render .ld-cell.ld-track.ld-safe{background:rgba(255,231,160,.45);border-radius:7px;
-  box-shadow:inset 0 0 0 1px rgba(190,145,60,.45);}
-.ld-board.ld-render .ld-yard{background-color:transparent !important;border:0;box-shadow:none;overflow:visible;opacity:.92;}
+.ld-board.ld-render .ld-yard{border:0 !important;box-shadow:none !important;border-radius:15px;
+  opacity:.52;mix-blend-mode:multiply;filter:saturate(1.35);overflow:visible;}
 .ld-board.ld-render .ld-yard::before,
 .ld-board.ld-render .ld-yard::after{content:none;}
-.ld-board.ld-render .ld-centre{background:none;box-shadow:none;}
+.ld-board.ld-render .ld-cell.ld-hp{opacity:.6;mix-blend-mode:multiply;filter:saturate(1.3);border:0;border-radius:2px;box-shadow:none;}
+.ld-board.ld-render .ld-cell.ld-track.ld-safe{background:none;box-shadow:none;}
+.ld-board.ld-render .ld-cell.ld-safe::after{content:"";position:absolute;inset:27%;border-radius:50%;
+  background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.10),rgba(0,0,0,.12));
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.26),inset 0 -1px 1px rgba(255,255,255,.55);}
+.ld-board.ld-render .ld-center{border:0;border-radius:10px;mix-blend-mode:multiply;
+  background:conic-gradient(from 45deg,rgba(243,197,106,.55) 0 25%,rgba(99,192,138,.55) 0 50%,rgba(90,169,230,.55) 0 75%,rgba(226,104,92,.55) 0 100%);
+  box-shadow:inset 0 2px 9px rgba(0,0,0,.16);}
+.ld-board.ld-render .ld-center::after{content:none;}
 .ld-yard.ld-yard-2{left:0;bottom:0;} .ld-yard.ld-yard-3{right:0;bottom:0;}
 .ld-center{position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:6px;
   background:conic-gradient(from 45deg,#F3C56A 0 25%,#63C08A 0 50%,#5AA9E6 0 75%,#E2685C 0 100%);
