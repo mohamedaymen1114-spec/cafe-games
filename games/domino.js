@@ -862,14 +862,14 @@ function makeTile(v1, v2, orient, variant){
 function applyTheme(){
   if (!S.root) return;
   S.root.classList.remove('dm-theme-wood','dm-theme-night','dm-theme-green');
-  S.root.classList.add('dm-theme-' + S.settings.theme);
+  S.root.classList.add('dm-theme-' + (S.settings.theme || 'green'));
 }
 
 function mountModule(host, ctx){
   injectStyles();
   S.root = host;
   S.ctx = ctx || {};
-  if (ctx && ctx.settings) S.settings = ctx.settings;
+  if (ctx && ctx.settings){ var keepTheme = S.settings.theme; S.settings = ctx.settings; if (!S.settings.theme) S.settings.theme = keepTheme || 'green'; }
   var saved = store('dm-settings');
   if (saved && typeof saved === 'object'){
     if (saved.difficulty) S.settings.difficulty = saved.difficulty;
