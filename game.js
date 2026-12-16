@@ -437,6 +437,19 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cafe-btn{font-family:var(--f-d);font-weight:800;font-size:16.5px;letter-spacing:0;}
 .cafe-body,.cafe-note{font-family:var(--f-b);font-weight:600;line-height:1.9;}
 
+/* ---------- play again shortcut ---------- */
+.cafe-again{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 4px;padding:14px 16px;border-radius:18px;
+  border:1px solid rgba(243,197,106,.55);background:linear-gradient(160deg,rgba(243,197,106,.20),rgba(243,197,106,.06));
+  color:var(--ink);font:inherit;font-size:16px;font-weight:800;cursor:pointer;text-align:right;
+  box-shadow:0 10px 22px rgba(0,0,0,.32);}
+.cafe-again:active{transform:scale(.99);}
+.cafe-again-ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.cafe-again-ico svg{width:22px;height:22px;}
+.cafe-again-body{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.cafe-again-body small{font-size:12px;font-weight:600;color:#D9C6A4;}
+.cafe-again-go{margin-inline-start:auto;font-size:20px;color:#F3C56A;}
+
 /* ---------- cold-start intro ---------- */
 .cafe-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   background:radial-gradient(120% 80% at 50% 30%,#5A3A1E 0%,#33200F 45%,#1A1007 100%);
@@ -1466,10 +1479,10 @@ var CafeAudio = (function(){
   };
 })();
 
-var APP_VERSION = '76';
+var APP_VERSION = '77';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
-  { v:'76', date:'16 ديسمبر', items:['افتتاحية عند فتح التطبيق: الشعار بيدخل بحركة واسم الكافيه بيظهر، حوالي ثانيتين، ودوس في أي مكان تتخطاها. بتظهر لما تفتح التطبيق من الأول بس.'], },
+  { v:'77', date:'16 ديسمبر', items:['زرار «العب تاني» في الرئيسية: بيفتح آخر لعبة لعبتها بنفس الوضع على طول، من غير ما تعدي على شاشة الغلاف.'], },
   { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },
   { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
   { v:'67', date:'16 ديسمبر', items:['سجلّك في كل لعبة بقى ظاهر على غلافها قبل ما تلعب: عدد الماتشات، نسبة الفوز، وأحسن سلسلة انتصارات.','الشاشات بقت بتدخل بحركة ناعمة بدل ما تقلب مرة واحدة.'] },
@@ -2784,6 +2797,23 @@ function renderHome(){
   compCard.style.marginTop = '10px';
   h.appendChild(compCard);
 
+  var lastId = lastGameId(), lastDef = null, li;
+  for (li=0; li<GAMES.length; li++) if (GAMES[li].id === lastId) lastDef = GAMES[li];
+  if (lastDef){
+    var again = el('button','cafe-again');
+    var agIco = el('span','cafe-again-ico');
+    agIco.innerHTML = (typeof lastDef.icon === 'string' && lastDef.icon.indexOf('<') === 0)
+      ? lastDef.icon
+      : '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    again.appendChild(agIco);
+    var agBody = el('span','cafe-again-body');
+    agBody.appendChild(el('b', null, 'العب تاني'));
+    agBody.appendChild(el('small', null, lastDef.name + ' · نفس آخر وضع لعبت بيه'));
+    again.appendChild(agBody);
+    again.appendChild(el('span','cafe-again-go','‹'));
+    again.addEventListener('click', function(){ CafeAudio.sfx('tap'); playAgain(); });
+    h.appendChild(again);
+  }
   h.appendChild(el('div','cafe-label', t('home.games')));
   var hero = GAMES.length ? GAMES[0] : null;
   if (hero){
@@ -2871,12 +2901,30 @@ function backHome(){
   screenIn(S.homeEl);
 }
 
+var LAST_GAME_KEY = 'cafe-last-game';
+function lastGameId(){ try { return store(LAST_GAME_KEY) || null; } catch(e){ return null; } }
+function setLastGame(id){ try { store(LAST_GAME_KEY, id); } catch(e){} }
+
+/* One screen, two taps: mount the game the player played last and press its main
+   mode for him. The cover is still there for anything else. */
+function playAgain(){
+  var id = lastGameId(), def = null, i;
+  for (i=0;i<GAMES.length;i++) if (GAMES[i].id === id) def = GAMES[i];
+  if (!def) return;
+  openGame(def);
+  setTimeout(function(){
+    var b = S.hostEl.querySelector('.cv-mode.cv-primary') || S.hostEl.querySelector('.cv-mode');
+    if (b) b.click();
+  }, 80);
+}
+
 function openGame(def){
   S.homeEl.style.display = 'none';
   S.hostEl.style.display = 'flex';
   S.hostEl.innerHTML = '';
   S.hostEl.style.setProperty('--acc', GAME_ACCENT[def.id] || '#F3C56A');
   S.gameId = def.id;
+  setLastGame(def.id);
   var ctx = {
     coins: Coins,
     settings: S.settings,
