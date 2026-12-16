@@ -145,6 +145,7 @@ var CSS = `
 .ld-yard.ld-yard-0{right:0;top:0;} .ld-yard.ld-yard-1{left:0;top:0;}
 /* ---- rendered board surface (1536 render: frame 93 px, grid 1350 at 93,93) ---- */
 .ld-board.ld-render{
+  box-sizing:border-box;
   background-color:#F3EAD3;
   background-image:url(assets/ludo-board.webp);
   background-repeat:no-repeat;
@@ -160,8 +161,12 @@ var CSS = `
 .ld-board.ld-render::after,
 .ld-board.ld-render::before{content:none;}
 .ld-board.ld-render .ld-cell{background:none;border:0;box-shadow:none;}
-.ld-board.ld-render .ld-yard{border:0 !important;box-shadow:none !important;border-radius:13px;
-  opacity:.9;mix-blend-mode:color;overflow:visible;}
+.ld-board.ld-render .ld-yard{background:none !important;border:0 !important;box-shadow:none !important;overflow:visible;}
+/* the seat colour is painted as four clipped background layers, each exactly the
+   size of its well, so the wash can never spill onto the wooden frame */
+.ld-wells{display:none;}
+.ld-board.ld-render .ld-wells{display:block;position:absolute;inset:6.055%;z-index:1;pointer-events:none;
+  mix-blend-mode:color;opacity:.92;border-radius:10px;overflow:hidden;}
 .ld-board.ld-render .ld-yard::before,
 .ld-board.ld-render .ld-yard::after{content:none;}
 .ld-board.ld-render .ld-cell.ld-hp{opacity:.9;mix-blend-mode:color;border:0;border-radius:2px;box-shadow:none;}
@@ -389,6 +394,14 @@ function buildBoard(){
     y.style.background = 'linear-gradient(165deg,' + hexA(COLORS[p], .95) + ',' + shade(COLORS[p], -.18) + ')';
     b.appendChild(y);
   }
+  /* four washes, one per well, clipped to exactly the well rectangle */
+  var wells = el('div','ld-wells');
+  wells.style.background =
+    'linear-gradient(' + COLORS[0] + ',' + COLORS[0] + ') right top/40% 40% no-repeat,' +
+    'linear-gradient(' + COLORS[1] + ',' + COLORS[1] + ') left top/40% 40% no-repeat,' +
+    'linear-gradient(' + COLORS[2] + ',' + COLORS[2] + ') left bottom/40% 40% no-repeat,' +
+    'linear-gradient(' + COLORS[3] + ',' + COLORS[3] + ') right bottom/40% 40% no-repeat';
+  b.appendChild(wells);
   var track = global.LudoEngine.TRACK, HOME_COL = global.LudoEngine.HOME_COL, SAFE = global.LudoEngine.SAFE;
   for (i=0;i<track.length;i++){
     c = el('div','ld-cell ld-track' + (SAFE.indexOf(i) >= 0 ? ' ld-safe' : ''));
