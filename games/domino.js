@@ -268,7 +268,7 @@ var CSS = `
   /* the whole play area is the 16:9 table photograph: frame, felt and the
      walnut apron along the bottom. everything else is a transparent layer. */
   .dm-game{position:relative;background:url("assets/art/dm-table-wide.jpg") center/100% 100% no-repeat;background-size:100% 100%;}
-  .dm-game > .dm-top{flex:0 0 auto;padding:10px 26px 2px;position:relative;z-index:6;}
+  .dm-game > .dm-top{flex:0 0 auto;padding:10px 34px 2px;position:relative;z-index:6;}
   .dm-game > .dm-table{flex:1 1 auto;min-height:0;padding:0;background:none;position:static;}
   .dm-game .dm-board{position:absolute;inset:0;background:none!important;box-shadow:none!important;border:0!important;
                       border-radius:0;padding:0;max-height:none!important;min-height:0!important;margin:0;}
@@ -279,7 +279,13 @@ var CSS = `
   .dm-game .dm-seat-top{position:absolute;top:42px;left:50%;right:auto;transform:translateX(-50%);z-index:5;
                         display:flex;flex-direction:column;align-items:center;gap:2px;}
   .dm-game .dm-seat-top .dm-seat-name{font-size:10px;color:#E7D9B8;text-shadow:0 1px 3px rgba(0,0,0,.9);max-width:none;}
-  .dm-game .dm-seat-side{position:absolute;top:46%;transform:translateY(-50%);width:40px;z-index:5;}
+  .dm-game .dm-seat-side{display:none;}   /* no bubble yet: nothing to say, so nothing on the glass */
+  .dm-game .dm-seat-pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:999px;
+                        background:rgba(14,32,24,.72);border:1px solid rgba(240,225,190,.22);
+                        box-shadow:0 2px 8px rgba(0,0,0,.45);}
+  .dm-game .dm-seat-pill .dm-seat-name{font-size:10.5px;font-weight:800;color:#EFE2C4;max-width:none;}
+  .dm-game .dm-seat-pill .dm-count{font-size:11px;font-weight:800;color:#F3C56A;}
+  .dm-game .dm-banner{top:56%;}
   .dm-game > .dm-handwrap{position:absolute;left:0;right:0;bottom:0;height:18.8%;margin:0;padding:0;
                           background:none;border:0;box-shadow:none;display:block;}
   .dm-game .dm-hand{position:absolute;bottom:100%;left:0;right:0;height:90px;display:flex!important;
@@ -1185,9 +1191,16 @@ function seatFill(seat, idx, label, side){
   n = g.hands[idx].length;
   av = (label.indexOf('خصم') === 0) ? label.slice(-1) : label.replace('ال','').charAt(0);
   head = el('div','dm-seat-head');
-  head.appendChild(el('span','dm-ava', av));
-  if (side === 'top') head.appendChild(el('span','dm-seat-name', label));
-  head.appendChild(el('span','dm-count', String(n)));
+  if (side === 'top'){
+    /* one pill, one fact: the name and how many tiles he still holds */
+    var pill = el('span','dm-seat-pill');
+    pill.appendChild(el('span','dm-seat-name', label));
+    pill.appendChild(el('span','dm-count', String(n)));
+    head.appendChild(pill);
+  } else {
+    head.appendChild(el('span','dm-ava', av));
+    head.appendChild(el('span','dm-count', String(n)));
+  }
   seat.appendChild(head);
   stack = el('div','dm-backstack');
   for (i=0;i<n;i++) stack.appendChild(el('div','dm-back'));
