@@ -485,14 +485,22 @@ function animate(finals, server){
     /* the winning cells are read off the server's board and the server's n, so the
        ring can never disagree with what was paid; on a loss nothing is marked */
     if (n >= 2){
-      var base = null, paid = 0;
-      for (var q=0;q<m.reels && paid<n;q++){
-        var sname = finals[q][1];
-        if (base === null && sname !== m.wild) base = sname;
-        if (sname === base || sname === m.wild){ lit[q] = 1; paid++; }
-        else break;
+      /* the run the server paid for can start on any reel, so find the first run of
+         the paid symbol (or the wild standing in for it) that is long enough, and
+         ring exactly those cells. no run found means no ring, never a wrong one */
+      var want = (server && server.symbol) ? server.symbol : (hits.name || null);
+      var marked = false;
+      if (want){
+        for (var st=0; st<m.reels && !marked; st++){
+          var cnt = 0;
+          for (var q=st; q<m.reels; q++){
+            var sn = finals[q][1];
+            if (sn === want || sn === m.wild) cnt++; else break;
+          }
+          if (cnt >= n){ for (var z=st; z<st+n; z++) lit[z] = 1; marked = true; }
+        }
       }
-      if (!Object.keys(lit).length) for (var j=0;j<m.reels;j++) if (hits.reels[j]) lit[j] = 1;
+      if (!marked) for (var j=0;j<m.reels;j++) if (hits.reels[j]) lit[j] = 1;
     }
     paint(finals, lit);
     S.msg.textContent = server
