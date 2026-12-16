@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v92';
+var CACHE = 'domino-cafe-v93';
 var ASSETS = [
   './',
   './index.html',
@@ -30,7 +30,11 @@ var ASSETS = [
   './avatars/a13.jpg',
   './avatars/a14.jpg',
   './avatars/a15.jpg',
-  './avatars/a16.jpg'
+  './avatars/a16.jpg',
+  './assets/trophy.webp',
+  './assets/shop-counter.webp',
+  './assets/member-card.webp',
+  './assets/bg-a.jpg'
 ];
 
 self.addEventListener('install', function(e){

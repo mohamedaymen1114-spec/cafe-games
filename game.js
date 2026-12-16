@@ -498,6 +498,8 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 4px;}
 .ld-ava,.cafe-chip .ava-node{width:20px;height:20px;flex:0 0 20px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5);}
 .ld-ava .ava-glyph svg,.cafe-chip .ava-node .ava-glyph svg{width:12px;height:12px;}
+.art-hero{display:block;width:100%;border-radius:18px;margin:4px 0 12px;box-shadow:0 14px 34px rgba(0,0,0,.5);}
+.art-hero.trophy{max-width:260px;margin-inline:auto;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55));}
 .st-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;}
 .st-opt{display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 8px;border-radius:16px;border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:inherit;font:inherit;}
@@ -1348,6 +1350,10 @@ function showStore(){
     bal.appendChild(el('b', null, money(Coins.balance())));
     head.appendChild(bal);
     s.appendChild(head);
+    var counter = el('img','art-hero');
+    counter.src = 'assets/shop-counter.webp';
+    counter.alt = '';
+    s.appendChild(counter);
     s.appendChild(el('p','cafe-note', t('store.note')));
 
     if (!window.CafeBackend || !window.CafeBackend.signedIn()){
@@ -1700,9 +1706,10 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var APP_VERSION = '92';
+var APP_VERSION = '93';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'93', date:'16 ديسمبر', items:['كأس حقيقي في البطولات، وصورة الكافيه في أول المتجر.'], },
   { v:'92', date:'16 ديسمبر', items:['إصلاح: زر بدء لودو كان بيفشل بعد اختيار كوينز الدخول.'], },
   { v:'91', date:'16 ديسمبر', items:['هدية اليوم بقت تتحسب على السيرفر تاني (كانت واقفة).','صورتك ظاهرة جنب اسمك جوه إكس أو والذاكرة ولودو.'], },
   { v:'90', date:'16 ديسمبر', items:['نصوص كروت الألعاب بقت تقول إن كوينز الدخول تختارها قبل الماتش.'], },
@@ -2644,6 +2651,10 @@ function refreshMailBadge(){
 
 function showTournaments(){
   var s = sheet();
+  var tr = el('img','art-hero trophy');
+  tr.src = 'assets/trophy.webp';
+  tr.alt = '';
+  s.appendChild(tr);
   s.appendChild(el('h2', null, 'البطولات'));
   s.appendChild(el('p','sc-note','أول ما بطولة تفتح هتلاقيها هنا: اللعبة، رسم الدخول، الجايزة، ومعاد البدء.'));
   s.appendChild(el('div','cafe-empty','مفيش بطولة مفتوحة دلوقتي.\nلما تفتح بطولة هنزلها هنا وهتلاقيها في التطبيق.'));
