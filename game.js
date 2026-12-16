@@ -1956,7 +1956,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '169';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '170';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3658,7 +3658,7 @@ function renderLobbyHome(){
     { id:'domino', name:'دومينو', art:'assets/card-domino.jpg' }
   ];
   CARDS.forEach(function(c){
-    var g = byId[c.id];
+    var g = GAMES.filter(function(x){ return x.id === c.id; })[0] || null;
     var b = el('button','lb-card');
     b.style.backgroundImage = 'url("' + c.art + '")';
     b.appendChild(el('span','lb-shade'));
