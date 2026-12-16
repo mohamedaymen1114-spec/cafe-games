@@ -1347,6 +1347,7 @@ function startMatch(mode){
   S.homeEl.style.display = 'none';
   S.gameEl.style.display = '';
   Sound.unlock();
+  mountOpponent();
   S.g.startRound();
   S.dealAnim = true;
   renderGame();
@@ -1380,7 +1381,7 @@ function nextTurn(){
   if (g.turn === 0){
     S.busy = false;
     renderGame();
-    if (window.CafeGames && window.CafeGames.presenter) window.CafeGames.presenter.say('دورك', 'turn');
+    /* the bubble belongs to the opponent; the status line already says it is your turn */
     return;
   }
   S.busy = true;
@@ -1410,14 +1411,51 @@ function aiTurn(){
   }
   mv = aiChoose(g, i);
   if (!mv){ mv = moves[0]; }
-  var played = g.play(i, mv.tile.id, mv.end);
-  if (played) S.lastPlayId = played.id;
-  Sound.place();
-  if (window.CafeGames && window.CafeGames.presenter && Math.random() < 0.5)
-    window.CafeGames.presenter.say('الخصم نزل ' + (played ? played.a + '|' + played.b : 'حجر'), 'react');
-  if (g.roundOver){ renderGame(); schedule(showRoundOverlay, 460); return; }
-  renderGame();
-  schedule(nextTurn, 620);
+  /* Think time: a forced move comes fast, a real choice takes a beat, and it is
+     never the same number twice - a fixed delay is what makes a computer feel
+     like a machine. */
+  var think = (moves.length === 1 ? 340 : 560 + Math.min(moves.length, 5) * 130) + Math.random() * 240;
+  schedule(function(){
+    var played = g.play(i, mv.tile.id, mv.end);
+    if (played) S.lastPlayId = played.id;
+    Sound.place();
+    aiSay(played, g, moves);
+    if (g.roundOver){ renderGame(); schedule(showRoundOverlay, 460); return; }
+    renderGame();
+    schedule(nextTurn, 620);
+  }, think);
+}
+
+/* One short line from the opponent, about what just happened. Nothing generic:
+   a double, a near-win, a block, a big lead, or a plain tile. */
+var OPP_LINES = {
+  dbl:    ['دوبل! خد بالك', 'الدوبل ده هيفتح الطاولة', 'حجرين في حجر، شفت؟'],
+  close:  ['فاضلي حجر واحد بس', 'قربت أخلص، ركّز', 'أنا على وش خلاص'],
+  block:  ['قفلت عليك؟', 'مفيش حجر ينزل من ده', 'الطاولة اتقفلت شكلك'],
+  behind: ['لسه بدري', 'أنا وراك، ما تفرحش', 'الجولة لسه طويلة'],
+  plain:  ['حجر عادي', 'دورك', 'يلا بينا', 'شوف هتعمل إيه']
+};
+function aiSay(played, g, moves){
+  if (!window.CafeGames || !window.CafeGames.presenter) return;
+  if (Math.random() > 0.9) return;
+  var pool = OPP_LINES.plain, a = played ? played.a : 0, b = played ? played.b : 0;
+  var myLeft = (g.hands && g.hands[g.turn]) ? g.hands[g.turn].length : 99;
+  if (a === b) pool = OPP_LINES.dbl;
+  else if (myLeft <= 2) pool = OPP_LINES.close;
+  else if (moves.length === 1) pool = OPP_LINES.plain;
+  else if (myLeft > 5) pool = OPP_LINES.behind;
+  window.CafeGames.presenter.say(pool[Math.floor(Math.random() * pool.length)], 'react');
+}
+
+/* The opponent's face in the corner of the table. Without this the lines above
+   have nowhere to appear, which is why the table felt silent before. */
+function mountOpponent(){
+  try {
+    var P = window.CafeGames && window.CafeGames.presenter;
+    if (!P || !P.mount || !S.gameEl) return;
+    if (P.el && P.el.parentNode === S.gameEl) return;
+    P.mount(S.gameEl, { bottom: 176 });
+  } catch(e){}
 }
 
 function onHandTile(tileId){
