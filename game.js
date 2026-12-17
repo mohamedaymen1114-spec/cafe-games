@@ -1547,7 +1547,7 @@ function showVipShelf(){
     s.innerHTML = '';
     s.appendChild(el('div','cafe-grip'));
     s.appendChild(el('h2', null, 'باقات VIP'));
-    s.appendChild(el('p','cafe-note','الباقات بتتحدد من صاحب التطبيق. اللي هيتحدد هو اللي هيظهر هنا.'));
+    s.appendChild(el('p','cafe-note','الباقات لسه بتتظبط. اللي هيتحدد هو اللي هيظهر هنا.'));
     if (!st.plans){
       s.appendChild(el('p','cafe-note', st.err ? 'مش عارف أجيب الباقات دلوقتي.' : 'بجيب الباقات...'));
       if (st.err){
@@ -1556,7 +1556,6 @@ function showVipShelf(){
         s.appendChild(rt);
       }
     } else if (!st.plans.length){
-      s.appendChild(el('p','cafe-note','الباقات لسه بتتظبط. مش بنعرض سعر ولا ميزة قبل ما تتحدد.'));
     } else {
       var list = el('div','cn-list');
       st.plans.forEach(function(p){
@@ -1596,6 +1595,12 @@ function payMethodLabel(m){
   if (m === 'instapay') return 'إنستاباي';
   if (m === 'wallet') return 'محفظة';
   return 'كاش';
+}
+
+/* nothing can be requested until there is somewhere to send the money */
+function storeOpen(){
+  var p = window.__payDetails;
+  return !!(p && (String(p.vodafone || '').trim() || String(p.instapay || '').trim()));
 }
 
 /* the wallet. coins are bought with money that moves outside the app: a request is
@@ -1649,15 +1654,23 @@ function showCoins(){
         row.appendChild(amt);
         row.appendChild(el('div','cn-price', money(p.price_egp) + ' جنيه'));
         var go = el('button','cn-go', st.busy === p.coins ? '...' : 'اطلب');
-        go.disabled = !!st.busy;
-        go.addEventListener('click', function(){ st.pick = (st.pick === p.coins ? null : p.coins); render(); });
+        go.disabled = !!st.busy || !storeOpen();
+        go.addEventListener('click', function(){
+          if (!storeOpen()){ notice('المتجر مش مفتوح لسه.'); return; }
+          st.pick = (st.pick === p.coins ? null : p.coins); render();
+        });
         row.appendChild(go);
         list.appendChild(row);
       });
       s.appendChild(list);
-      s.appendChild(el('p','cafe-note','الطلب لوحده مش بيضيف كوينز. الكوينز بتوصل بعد ما نتأكد إن الفلوس وصلت.'));
+      if (!storeOpen()){
+        s.appendChild(el('p','cafe-note','المتجر مش مفتوح لسه. أول ما يتحط رقم للتحويل هيبقى الطلب شغال.'));
+      } else {
+        s.appendChild(el('p','cafe-note','الطلب لوحده مش بيضيف كوينز. الكوينز بتوصل بعد ما نتأكد إن الفلوس وصلت.'));
+      }
 
       var pick = null;
+      if (!storeOpen()) st.pick = null;
       for (var i = 0; i < st.pkgs.length; i++) if (st.pkgs[i].coins === st.pick) pick = st.pkgs[i];
       if (pick){
         var bar = el('div','sh-confirm');
@@ -1744,7 +1757,7 @@ function showCoins(){
       st.err = false; render();
     }).catch(function(){ st.pkgs = null; st.err = true; render(); });
     loadMine();
-    window.CafePurchase.payDetails().then(function(p){ st.pay = p || null; render(); }).catch(function(){});
+    window.CafePurchase.payDetails().then(function(p){ st.pay = p || null; window.__payDetails = p || null; render(); }).catch(function(){});
     window.CafePurchase.isAdmin().then(function(r){ st.admin = !!(r && r.admin); render(); }).catch(function(){});
   }
 
@@ -2222,7 +2235,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '308';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '309';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3258,26 +3271,6 @@ function refreshMailBadge(){
   });
 }
 
-function showTournaments(){
-  var s = sheet();
-  var tr = el('img','art-hero trophy');
-  tr.src = 'assets/trophy.webp';
-  tr.alt = '';
-  s.appendChild(tr);
-  s.appendChild(el('h2', null, 'البطولات'));
-  s.appendChild(el('p','sc-note','أول ما بطولة تفتح هتلاقيها هنا: اللعبة، رسم الدخول، الجايزة، ومعاد البدء.'));
-  s.appendChild(el('div','cafe-empty','مفيش بطولة مفتوحة دلوقتي.\nلما تفتح بطولة هنزلها هنا وهتلاقيها في التطبيق.'));
-  var ask = el('button','cafe-btn','اسأل عن البطولات على واتساب');
-  ask.addEventListener('click', function(){
-    var txt = 'عايز أعرف عن البطولات في تطبيق كافيه جيمز';
-    window.open('https://wa.me/201112494998?text=' + encodeURIComponent(txt), '_blank');
-  });
-  s.appendChild(ask);
-  var done = el('button','cafe-btn cafe-ghost', t('ok'));
-  done.addEventListener('click', closeOverlay);
-  s.appendChild(done);
-  openOverlay(s);
-}
 
 function showComplaints(){
   var s = sheet();
@@ -3819,7 +3812,6 @@ function renderHomeGrid(h){
     row.appendChild(t);
   }
   tile('المتجر','كوينز وأفاتار','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h2l2.2 9.5h9.6L19 8H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>', showStore);
-  tile('البطولات','ترتيب الشهر','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 12v5M9 20h6"/></svg>', showTournaments);
   tile('الشكاوي','كلّمنا','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M4 7l8 6 8-6"/></svg>', showComplaints);
   h.appendChild(row);
 
@@ -3994,7 +3986,7 @@ function renderLobbyHome(){
       if (window.SlotsGame) window.SlotsGame.pick('fruit');
       openGame(sd); }],
    ['الباقات', function(){ CafeAudio.sfx('tap'); showVipShelf(); }],
-   ['العضوية', function(){ CafeAudio.sfx('tap'); showMyItems(); }], ['البطولات', function(){ CafeAudio.sfx('tap'); showTournaments(); }]]
+   ['العضوية', function(){ CafeAudio.sfx('tap'); showMyItems(); }]]
   .forEach(function(pair, i){
     var b = el('button','lb-tab' + (i === 0 ? ' on' : ''), pair[0]);
     b.addEventListener('click', pair[1]);
