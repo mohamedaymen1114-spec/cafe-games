@@ -72,6 +72,20 @@ var CSS = `
 .sl-side{position:absolute;left:0;top:0;width:206px;z-index:4;display:flex;flex-direction:column;gap:8px;
   padding:10px 12px;box-sizing:border-box;color:#F3E7CE;background:linear-gradient(90deg,rgba(8,5,3,.92),rgba(8,5,3,.55));
   border-right:1px solid rgba(243,197,106,.20);overflow:hidden;}
+/* on a phone the paytable is a drawer over the room, not a column beside the
+   machine: the cabinet gets the whole width and the table is one tap away */
+.sl-side.hidden{display:none;}
+.sl-side.drawer{width:min(320px,84%);bottom:0;z-index:9;overflow:auto;padding:14px;
+  background:linear-gradient(180deg,rgba(14,9,4,.985),rgba(8,5,3,.985));
+  border-right:1px solid rgba(243,197,106,.34);box-shadow:12px 0 34px rgba(0,0,0,.72);}
+.sl-side.drawer .sl-pt{font-size:12.5px;}
+.sl-side.drawer .sl-pt td{padding:5px 0;}
+.sl-side.drawer .sl-wild,.sl-side.drawer .sl-last{font-size:12px;}
+.sl-sideclose{margin-top:10px;font:inherit;font-size:12px;font-weight:900;color:#F3E7CE;border:1px solid rgba(243,197,106,.4);
+  background:rgba(20,14,8,.9);border-radius:10px;padding:7px 12px;}
+.sl-tblbtn{font:inherit;font-size:11.5px;font-weight:900;color:#F3C56A;background:rgba(20,14,8,.72);
+  border:1px solid rgba(243,197,106,.4);border-radius:10px;padding:6px 10px;}
+.sl-tblbtn.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
 .sl-side h3{margin:0;font-size:12.5px;font-weight:900;color:#F3C56A;}
 .sl-side .sl-pt{width:100%;border-collapse:collapse;font-size:11px;}
 .sl-side .sl-pt td{padding:2px 0;border-bottom:1px solid rgba(243,197,106,.10);}
@@ -120,6 +134,8 @@ function symUrl(m, name, lit){
 var S = { el:null, host:null, ctx:null, busy:false, stake:50 };
 
 function pick(key){ S.pending = key; }
+
+function sfx(n){ try { if (window.CafeAudio) window.CafeAudio.sfx(n); } catch(e){} }
 
 function mount(host, ctx){
   S.host = host; S.ctx = ctx;
@@ -191,7 +207,9 @@ function showMachine(key){
   try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){}
   var badge = document.createElement('div'); badge.className = 'sl-badge' + (live ? ' sl-badge-live' : '');
   badge.textContent = live ? 'كوينز' : 'تدريب';
-  top.appendChild(back); top.appendChild(nm); top.appendChild(bal); top.appendChild(badge);
+  var tblBtn = document.createElement('button'); tblBtn.className='sl-tblbtn'; tblBtn.textContent='الجدول';
+  tblBtn.addEventListener('click', function(){ toggleSide(); });
+  top.appendChild(back); top.appendChild(nm); top.appendChild(tblBtn); top.appendChild(bal); top.appendChild(badge);
 
   var stage = document.createElement('div'); stage.className = 'sl-stage';
   var unit = document.createElement('div'); unit.className = 'sl-unit';
@@ -252,7 +270,30 @@ function showMachine(key){
   var col = document.createElement('div'); col.className = 'sl-side';
   stage.appendChild(col);
   S.col = col; S.last = S.last || []; S.renderCol = renderCol;
+  S.tblBtn = tblBtn; S.sideOpen = false;
   renderCol();
+
+  /* the drawer is only for a phone in portrait: on a wide screen there is room for
+     the column and it stays where it is */
+  function toggleSide(){
+    S.sideOpen = !S.sideOpen;
+    paintSide();
+  }
+  function paintSide(){
+    var wide = stage.getBoundingClientRect().width > stage.getBoundingClientRect().height;
+    if (wide){
+      col.className = 'sl-side';
+      col.style.display = '';
+      tblBtn.style.display = 'none';
+      S.sideOpen = true;
+      return;
+    }
+    tblBtn.style.display = '';
+    col.className = 'sl-side drawer' + (S.sideOpen ? '' : ' hidden');
+    tblBtn.className = 'sl-tblbtn' + (S.sideOpen ? ' on' : '');
+  }
+  S.paintSide = paintSide;
+  paintSide();
 
   function odds(){
     /* every combination the machine can draw, run through the same win check the
@@ -325,17 +366,21 @@ function showMachine(key){
     w = { x0: w.x0 + ix, x1: w.x1 - ix, y0: w.y0 + iy, y1: w.y1 - iy };
     /* the whole cabinet fits inside the stage, nothing cropped: the controls are
        no longer painted on the machine's front, they get their own bar below it,
-       so the stage loses the bar's height before the cabinet is sized */
-    var barH = 80, gap = 6, colW = 206, bleed = 20;
+       so the stage loses the bar's height before the cabinet is sized.
+       a phone in portrait has no side column, so the machine takes the full width */
+    var barH = 80, gap = 6, bleed = 20;
+    var wide = stageW > stageH;
+    var colW = wide ? 206 : 0;
     var availW = stageW - colW;
     /* the plinth is the one part of a cabinet that can pass behind the control bar,
        so the machine gains 20 px of height without cropping its arch or its tray */
     var H = stageH - barH - gap + bleed;
-    if (H * CAB_AR > availW * 0.92) H = (availW * 0.92) / CAB_AR;
+    if (H * CAB_AR > availW * 0.98) H = (availW * 0.98) / CAB_AR;
     var W = H * CAB_AR;
+    var freeTop = gap, freeH = stageH - barH - gap;
     unit.style.width = W + 'px';
     unit.style.height = H + 'px';
-    unit.style.top = gap + 'px';
+    unit.style.top = Math.max(freeTop, freeTop + (freeH - H) / 2) + 'px';
     unit.style.left = (colW + (availW - W) / 2) + 'px';
     unit.style.transform = 'none';
     winEl.style.left = (w.x0 * W) + 'px';
@@ -439,6 +484,7 @@ function doSpin(){
   if (S.busy) return;
   var m = S.m;
   S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = '...';
+  sfx('tap');
   var finals = [], i;
   for (i=0;i<m.reels;i++) finals.push(strip3(m, randSym(m), i));
   /* a signed-in player on a live connection spins on the server: the reels come back
@@ -495,6 +541,8 @@ function animate(finals, server){
     });
     var dur = 1.1 + i * 0.17;
     if (dur > longest) longest = dur;
+    /* each reel lands with its own click, so the stop is heard as well as seen */
+    setTimeout(function(){ sfx('flip'); }, dur * 1000);
     requestAnimationFrame(function(){
       col.style.transition = 'transform ' + dur + 's cubic-bezier(.18,.72,.12,1)';
       col.style.transform = 'translateY(-' + ((seq.length - 3) * ch) + 'px)';
@@ -545,6 +593,8 @@ function animate(finals, server){
       }
       if (!marked) for (var j=0;j<m.reels;j++) if (hits.reels[j]) lit[j] = 1;
     }
+    sfx(n >= 2 ? 'win' : 'lose');
+    if (n >= 2) setTimeout(function(){ sfx('coin'); }, 160);
     paint(finals, lit);
     S.msg.textContent = server
       /* a 2-match pays 1x, which is exactly the stake back, so the balance does not

@@ -11,8 +11,29 @@ var CUP_H_AT_900 = 300;      /* a cup 300 tall is 270 wide */
 var BALL_AT_CUP300 = 115;    /* the 512 ball sprite drawn at 115 under a 300 cup */
 
 var CSS = `
+/* the felt fills the screen and the wooden edge sits under the controls: the table
+   is the screen, not a picture with a frame around it. the art file is only the
+   surface layer, so a new table image drops in without touching the layout. */
 .cp-root{position:absolute;inset:0;overflow:hidden;font-family:inherit;color:#F3E7CE;
-  background:#0b0805 url("assets/cups-table.webp") center/100% 100% no-repeat;}
+  background:
+    radial-gradient(120% 70% at 50% 12%,rgba(255,236,190,.10),rgba(0,0,0,0) 58%),
+    radial-gradient(130% 100% at 50% 58%,rgba(0,0,0,0) 46%,rgba(0,0,0,.55) 100%),
+    url("assets/cups-table.webp") center/112% 100% no-repeat,
+    #0b2114;}
+.cp-felt{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(rgba(255,255,255,.10) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;}
+.cp-stitch{position:absolute;z-index:1;pointer-events:none;border:2px dashed rgba(243,197,106,.20);border-radius:20px;}
+.cp-apron{position:absolute;left:0;right:0;bottom:0;z-index:5;pointer-events:none;
+  border-top:2px solid rgba(126,84,42,.95);
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 34%),
+    repeating-linear-gradient(90deg,#2a1a0e 0 7px,#33200f 7px 15px,#231307 15px 23px),
+    #2a1a0e;
+  box-shadow:0 -18px 30px rgba(0,0,0,.62),inset 0 2px 0 rgba(243,197,106,.28);}
+.cp-win{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  background:radial-gradient(60% 42% at 50% 62%,rgba(255,214,130,.42),rgba(255,214,130,0) 72%);}
+.cp-win.on{animation:cpw .85s ease-out forwards;}
+@keyframes cpw{0%{opacity:0}28%{opacity:1}100%{opacity:0}}
 .cp-top{position:absolute;z-index:6;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;}
 .cp-name{font-size:14px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.9);}
 .cp-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
@@ -26,8 +47,14 @@ var CSS = `
 .cp-cup{position:absolute;transform-origin:50% 100%;transition:transform .42s cubic-bezier(.4,.1,.3,1);
   will-change:transform;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));cursor:pointer;}
 .cp-cup img{width:100%;height:100%;display:block;}
-.cp-cup.lift{transform:translateY(-38%) rotate(-6deg);}
-.cp-ball{position:absolute;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));}
+.cp-cup.lift{transform:translateY(-46%) rotate(-7deg);}
+.cp-cup.tilt{transform:translateY(-7%) rotate(4deg);}
+.cp-ball{position:absolute;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));
+  transition:transform .34s cubic-bezier(.3,1.4,.5,1);}
+.cp-ring{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 3px rgba(255,214,130,.85),0 0 26px 10px rgba(255,200,110,.42);}
+.cp-ring.on{animation:cpr .6s ease-out forwards;}
+@keyframes cpr{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.75)}}
 .cp-ball img{width:100%;height:100%;display:block;}
 .cp-foot{position:absolute;z-index:6;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;}
 .cp-stake{display:flex;gap:5px;align-items:center;}
@@ -68,16 +95,21 @@ function mount(host, ctx){
   var ver = document.createElement('span'); ver.className='cp-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
   top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);
 
+  var felt = document.createElement('div'); felt.className='cp-felt'; root.appendChild(felt);
+  var stitch = document.createElement('div'); stitch.className='cp-stitch'; root.appendChild(stitch);
+  var winFx = document.createElement('div'); winFx.className='cp-win'; root.appendChild(winFx);
+  var apron = document.createElement('div'); apron.className='cp-apron'; root.appendChild(apron);
   var stage = document.createElement('div'); stage.className='cp-stage';
   var cups = [], ball = null;
   /* the ball is painted first so a cup covers it until that cup lifts */
   ball = document.createElement('div'); ball.className='cp-ball';
-  var bim = document.createElement('img'); bim.src='assets/cups-ball.webp'; bim.alt='';
+  var bim = document.createElement('img'); bim.src='assets/cups-ball.png'; bim.alt='';
   ball.appendChild(bim); ball.style.display='none';
   stage.appendChild(ball);
+  var ring = document.createElement('div'); ring.className='cp-ring'; stage.appendChild(ring);
   for (var i=0;i<3;i++){
-    var c = document.createElement('div'); c.className='cp-cup'; c.dataset.idx = i;
-    var im = document.createElement('img'); im.src='assets/cups-cup.webp'; im.alt='';
+    var c = document.createElement('div'); c.className='cp-cup'; c.dataset.idx = i; c.dataset.slot = i;
+    var im = document.createElement('img'); im.src='assets/cups-cup.png'; im.alt='';
     c.appendChild(im);
     c.addEventListener('click', function(){ onPick(Number(this.dataset.idx)); });
     stage.appendChild(c); cups.push(c);
@@ -86,11 +118,11 @@ function mount(host, ctx){
   var stake = document.createElement('div'); stake.className='cp-stake';
   [50,75,100].forEach(function(v){
     var b = document.createElement('button'); b.className='cp-chip'+(v===S.stake?' on':''); b.textContent=String(v);
-    b.addEventListener('click', function(){ S.stake=v; [].slice.call(stake.children).forEach(function(x){x.className='cp-chip';}); b.className='cp-chip on'; });
+    b.addEventListener('click', function(){ sfx('tap'); S.stake=v; [].slice.call(stake.children).forEach(function(x){x.className='cp-chip';}); b.className='cp-chip on'; });
     stake.appendChild(b);
   });
   var go = document.createElement('button'); go.className='cp-go'; go.textContent='ابدأ';
-  go.addEventListener('click', startRound);
+  go.addEventListener('click', function(){ sfx('tap'); startRound(); });
   foot.appendChild(stake); foot.appendChild(go);
   var msg = document.createElement('div'); msg.className='cp-msg'; msg.textContent='دوس ابدأ وبعدين اختار كوباية';
 
@@ -98,6 +130,7 @@ function mount(host, ctx){
   host.appendChild(root);
   S.el=root; S.cups=cups; S.ball=ball; S.go=go; S.msg=msg;
   S.badge=badge; S.balEl=bn; S.live=live;
+  S.foot=foot; S.apron=apron; S.winFx=winFx; S.stitch=stitch; S.ring=ring;
 
   layout();
   paintBalance(bn);
@@ -107,26 +140,65 @@ function mount(host, ctx){
 function layout(){
   var r = S.el.getBoundingClientRect();
   var W = r.width, H = r.height;
-  S.scale = H / 900;                       /* the art is authored at 900 tall */
-  var cupH = CUP_H_AT_900 * S.scale, cupW = cupH * 0.9;
-  var baseY = TABLE.feltY1 * H - 6;        /* cups stand on the felt, just above the apron */
-  S.cups.forEach(function(c, i){
+  var portrait = H >= W;
+  var footH = portrait ? 104 : 92;
+  var playTop = 78, playBottom = H - footH;
+  /* the pieces are sized from the play area, not from the art's own scale: three
+     cups share the width with a small overlap and never leave the screen */
+  var gap = portrait ? 0.270 : 0.225;
+  var cupW = Math.min(W * (portrait ? 0.340 : 0.215), (playBottom - playTop) * 0.44);
+  var cupH = cupW / 0.9;
+  /* the row sits in the middle of the felt rather than on its bottom edge: a row
+     pinned to the apron reads as a layout that ran out of room, and it leaves the
+     whole table above it empty */
+  var baseY = playTop + (playBottom - playTop) * 0.52 + cupH / 2;
+  S.W = W; S.H = H; S.cupW = cupW; S.cupH = cupH; S.baseY = baseY;
+  S.slots = [0.5 - gap, 0.5, 0.5 + gap];
+  S.cups.forEach(function(c){
+    if (c.__anim){ try { c.__anim.cancel(); } catch(e){} c.__anim = null; }
     c.style.width = cupW + 'px';
     c.style.height = cupH + 'px';
-    c.style.left = (SLOTS[i]*W - cupW/2) + 'px';
     c.style.top = (baseY - cupH) + 'px';
-    c.dataset.baseTop = (baseY - cupH);
-    c.dataset.baseLeft = (SLOTS[i]*W - cupW/2);
+    c.style.left = (slotX(+c.dataset.slot) - cupW/2) + 'px';
+    c.style.transform = '';
   });
-  var bs = BALL_AT_CUP300 * S.scale;
+  var bs = Math.round(cupW * 0.40);
   S.ball.style.width = bs+'px'; S.ball.style.height = bs+'px';
   S.ballSize = bs;
-  S.ballY = baseY - bs*0.92;
-  S.W = W; S.H = H;
-  S.go.style.bottom = ''; 
-  S.go.parentNode.style.top = (TABLE.apron*H + 22) + 'px';
-  S.msg.style.top = '42px';
+  S.ballY = baseY - bs*0.84;
+  if (S.ring){ S.ring.style.width = (bs*1.5)+'px'; S.ring.style.height = (bs*1.5)+'px'; }
+  if (S.foot){ S.foot.style.top = (H - footH) + 'px'; S.foot.style.height = footH + 'px'; }
+  if (S.apron) S.apron.style.height = footH + 'px';
+  if (S.stitch){ S.stitch.style.left='10px'; S.stitch.style.right='10px'; S.stitch.style.top='70px'; S.stitch.style.bottom=(footH+8)+'px'; }
+  S.msg.style.top = '44px';
 }
+
+function slotX(slot){ return S.slots[slot] * S.W; }
+
+/* a swap moves two cups through an arc and leaves each one in the other's slot.
+   the cup keeps its own identity, so a pick is always the cup that was touched */
+function swapCups(a, b, dur){
+  var sa = +a.dataset.slot, sb = +b.dataset.slot;
+  if (sa === sb) return;
+  a.dataset.slot = sb; b.dataset.slot = sa;
+  slide(a, sa, sb, dur, -1); slide(b, sb, sa, dur, 1);
+}
+function slide(c, fromSlot, toSlot, dur, dir){
+  if (c.__anim){ try { c.__anim.cancel(); } catch(e){} }
+  var fromX = slotX(fromSlot) - S.cupW/2, toX = slotX(toSlot) - S.cupW/2;
+  var dx = toX - fromX, lift = Math.max(34, S.cupH * 0.34);
+  c.style.left = fromX + 'px';
+  c.style.transform = '';
+  var anim = c.animate([
+    { transform:'translate(0,0) rotate(0deg)' },
+    { transform:'translate(' + (dx*0.5) + 'px,' + (-lift) + 'px) rotate(' + (dir*8) + 'deg)', offset:.5 },
+    { transform:'translate(' + dx + 'px,0) rotate(0deg)' }
+  ], { duration: dur, easing:'cubic-bezier(.35,.05,.3,1)', fill:'forwards' });
+  c.__anim = anim;
+  anim.onfinish = function(){ c.style.left = toX + 'px'; try { anim.cancel(); } catch(e){} c.__anim = null; };
+}
+
+function sfx(n){ try { if (window.CafeAudio) window.CafeAudio.sfx(n); } catch(e){} }
 
 function paintBalance(el){
   var v='—';
@@ -144,35 +216,30 @@ function startRound(){
   if (S.busy) return;
   S.busy = true; S.phase='shuffle'; S.picked=null;
   S.go.disabled = true;
-  S.cups.forEach(function(c){ c.classList.remove('lift'); });
+  S.cups.forEach(function(c){ c.classList.remove('lift','tilt'); c.style.transform=''; c.style.zIndex=''; });
   S.ball.style.display='none';
+  if (S.ring) S.ring.classList.remove('on');
+  if (S.winFx) S.winFx.classList.remove('on');
   /* online the ball is not known until the server answers the pick, so the client
      never holds a position it could reveal on its own */
   S.ballAt = S.live ? null : placeBall();
   S.msg.textContent = 'بتبدّل...';
-  /* the ball is already placed; the shuffle is animation only */
-  var order = [0,1,2];
-  var steps = 6, i = 0;
+  /* the ball is already placed; the shuffle is animation only. each step trades
+     two cups and waits for them to land, so a cup is never in two places at once */
+  var steps = 5, i = 0;
   function step(){
     if (i++ >= steps){
-      S.cups.forEach(function(c, k){ c.style.transform='translateX(0)'; });
       S.phase='pick'; S.busy=false; S.go.disabled=true;
       S.msg.textContent = 'اختار كوباية';
       return;
     }
     var a = Math.floor(Math.random()*3), b = Math.floor(Math.random()*3);
     if (a===b) b = (b+1)%3;
-    var dx = (SLOTS[b]-SLOTS[a]) * S.W;
-    S.cups[a].style.transform = 'translateX(' + dx + 'px)';
-    S.cups[b].style.transform = 'translateX(' + (-dx) + 'px)';
-    var t = S.cups[a]; S.cups[a] = S.cups[b]; S.cups[b] = t;   /* keep the visual order */
-    setTimeout(function(){
-      S.cups.forEach(function(c){ c.style.transition='none'; c.style.transform='translateX(0)'; });
-      setTimeout(function(){ S.cups.forEach(function(c){ c.style.transition=''; }); }, 30);
-      step();
-    }, 300);
+    swapCups(S.cups[a], S.cups[b], 340);
+    sfx('deal');
+    setTimeout(step, 380);
   }
-  setTimeout(step, 260);
+  setTimeout(step, 240);
 }
 
 function uuid4(){
@@ -214,21 +281,34 @@ function onPick(idx){
 function reveal(idx, ballAt, res){
   var win = (idx === ballAt);
   if (res && res.balance != null){ S.balEl.textContent = String(res.balance); }
+  /* the ball belongs to a cup, not to a slot: the cup that holds it may have moved
+     twice in the shuffle, so the ball is drawn under the cup it is actually in */
+  var ballCup = null;
+  S.cups.forEach(function(c){ if (+c.dataset.idx === ballAt) ballCup = c; });
   /* every cup lifts so the player sees where the ball was */
-  S.cups.forEach(function(c, i){
-    var picked = (i === idx);
+  S.cups.forEach(function(c){
+    var picked = (+c.dataset.idx === idx);
     setTimeout(function(){
-      c.style.transition = 'transform .44s cubic-bezier(.4,.1,.3,1)';
-      c.style.transform = picked ? 'translateY(-58%) rotate(-8deg)' : 'translateY(-9%)';
+      c.classList.add(picked ? 'lift' : 'tilt');
       c.style.zIndex = picked ? 4 : 3;
-    }, picked ? 0 : 170);
+    }, picked ? 0 : 150);
   });
-  /* the ball never moves: it is already at the base of the cup that held it,
-     and it appears when that cup clears it */
   var bs = S.ballSize;
-  S.ball.style.left = (SLOTS[ballAt]*S.W - bs/2) + 'px';
-  S.ball.style.top = S.ballY + 'px';
-  S.ball.style.display = 'block';
+  if (ballCup){
+    S.ball.style.left = (slotX(+ballCup.dataset.slot) - bs/2) + 'px';
+    S.ball.style.top = S.ballY + 'px';
+    S.ball.style.display = 'block';
+    S.ball.style.transform = 'scale(.35)';
+    requestAnimationFrame(function(){ S.ball.style.transform = 'scale(1)'; });
+    if (S.ring){
+      S.ring.style.left = (slotX(+ballCup.dataset.slot) - bs*0.75) + 'px';
+      S.ring.style.top = (S.ballY + bs/2 - bs*0.75) + 'px';
+      S.ring.classList.remove('on'); void S.ring.offsetWidth; S.ring.classList.add('on');
+    }
+  }
+  if (win && S.winFx){ S.winFx.classList.remove('on'); void S.winFx.offsetWidth; S.winFx.classList.add('on'); }
+  sfx(win ? 'win' : 'lose');
+  if (win) setTimeout(function(){ sfx('coin'); }, 180);
   setTimeout(function(){
     S.msg.textContent = res
       ? (win ? ('الكوباية الصح · كسبت ' + res.payout) : 'الكورة كانت في كوباية تانية')

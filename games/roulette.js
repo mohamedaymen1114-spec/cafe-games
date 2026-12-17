@@ -230,6 +230,8 @@ function uuid4(){
 function doSpin(){
   if (S.busy || !S.bet) return;
   S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = 'العجلة بتلف...';
+  sfx('tap');
+  setTimeout(function(){ sfx('flip'); }, 600);
   var live = false;
   try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){ live = false; }
   if (live){
@@ -276,12 +278,16 @@ function spinTo(n, res){
   requestAnimationFrame(frame);
 }
 
+function sfx(n){ try { if (window.CafeAudio) window.CafeAudio.sfx(n); } catch(e){} }
+
 function finish(n, res){
   var bet = BETS.filter(function(b){ return b.id===S.bet; })[0];
   if (res){
     /* what the server decided is what is shown */
     if (res.balance != null){ S.balEl.textContent = String(res.balance); }
     S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win ? ('كسبت ' + res.payout) : 'خسرت');
+    sfx(res.win ? 'win' : 'lose');
+    if (res.win) setTimeout(function(){ sfx('coin'); }, 170);
     S.busy = false; S.spinBtn.disabled = false;
     return;
   }
@@ -296,6 +302,8 @@ function finish(n, res){
     else if (S.bet==='d3') win = n>=25 && n<=36;
   }
   S.msg.textContent = 'الرقم ' + n + ' · ' + (win ? ('كسبت ' + (bet.pay+1) + '× اللي حطيته') : 'خسرت') + ' (تدريب)';
+  sfx(win ? 'win' : 'lose');
+  if (win) setTimeout(function(){ sfx('coin'); }, 170);
   S.busy = false; S.spinBtn.disabled = false;
 }
 

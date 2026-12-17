@@ -1985,61 +1985,15 @@ function showDaily(n){
   openOverlay(s);
 }
 
-function showAdmin(){
-  var s = sheet();
-  s.appendChild(el('h2', null, 'لوحة الأدمن'));
-  s.appendChild(el('p', null, 'اكتب ID اللاعب وعدد الكوينز اللي تحب تضيفها.'));
-  var rowId = el('div','cafe-field');
-  rowId.appendChild(el('label', null, 'ID اللاعب'));
-  var inpId = el('input','cafe-input');
-  inpId.setAttribute('type','text');
-  inpId.value = Profile.id() || Coins.deviceId();
-  rowId.appendChild(inpId);
-  s.appendChild(rowId);
-  var rowAmt = el('div','cafe-field');
-  rowAmt.appendChild(el('label', null, 'عدد الكوينز'));
-  var inpAmt = el('input','cafe-input');
-  inpAmt.setAttribute('type','number');
-  inpAmt.setAttribute('inputmode','numeric');
-  inpAmt.value = '100';
-  rowAmt.appendChild(inpAmt);
-  s.appendChild(rowAmt);
-  var msg = el('div','cafe-note','');
-  var add = el('button','cafe-btn','أضف الكوينز');
-  add.addEventListener('click', function(){
-    var n = parseInt(inpAmt.value, 10);
-    if (!n || n <= 0){ msg.textContent = 'اكتب عدد صحيح أكبر من صفر.'; return; }
-    if (n > 100000){ msg.textContent = 'الحد الأقصى 100000 في المرة.'; return; }
-    var target = (inpId.value || '').trim().replace(/\s+/g, '');
-    if (!target){ msg.textContent = 'اكتب ID اللاعب الأول.'; return; }
-    var mine = Profile.id();
-    if (mine && target === String(mine)){
-      Coins.add(n);
-      msg.textContent = 'تمت الإضافة: ' + n + ' كوينز لحسابك · رصيدك دلوقتي ' + Coins.balance();
-      return;
-    }
-    var res = Profile.addCoinsTo(target, n);
-    if (res === null){
-      msg.textContent = 'مفيش لاعب بالـ ID ده على الجهاز ده. الحسابات محلية، فالإضافة بتشتغل على اللاعبين المسجلين على نفس التليفون بس.';
-    } else {
-      msg.textContent = 'تمت الإضافة: ' + n + ' كوينز للاعب ' + target + ' · رصيده دلوقتي ' + res;
-    }
-  });
-  s.appendChild(add);
-  s.appendChild(msg);
-  s.appendChild(el('p', null, 'ملاحظة مهمة: التطبيق شغال بدون سيرفر، فالإضافة دي بتتطبق على الجهاز ده بس. مش هتوصل لكوينز لاعب تاني على جهاز تاني، ومحدش يقدر يشوف رصيد حد من هنا.'));
-  s.appendChild(el('div','cafe-note','ID اللاعب الحالي: ' + (Profile.id() || Coins.deviceId())));
-  var close = el('button','cafe-btn cafe-ghost','تمام');
-  close.addEventListener('click', closeOverlay);
-  s.appendChild(close);
-  openOverlay(s);
-}
-
-
 /* ---------------- shared audio: procedural, no files ---------------- */
 var CafeAudio = (function(){
   var ctx = null, master = null, musicGain = null, sfxGain = null, timer = null, step = 0, last = 0;
   var st = { music: 0.35, sfx: 0.6, muted: false, musicOff: false, sfxOff: false };
+  /* the bed is a background loop, so it is mixed well under the effects, but the
+     old 0.22 multiplier put a track that averages -21 dBFS at about -44 dBFS, which
+     is silence on a phone speaker. the file is normalised at build time and this is
+     the gain it is played at. */
+  var MUSIC_LEVEL = 0.70;
   function load(){
     try { var v = JSON.parse(localStorage.getItem('cafe-audio') || 'null'); if (v) st = Object.assign(st, v); } catch(e){}
   }
@@ -2055,7 +2009,7 @@ var CafeAudio = (function(){
       if (!AC) return null;
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = st.muted ? 0 : 1; master.connect(ctx.destination);
-      musicGain = ctx.createGain(); musicGain.gain.value = st.music * 0.22; musicGain.connect(master);
+      musicGain = ctx.createGain(); musicGain.gain.value = st.music * MUSIC_LEVEL; musicGain.connect(master);
       sfxGain = ctx.createGain(); sfxGain.gain.value = st.sfx * 0.5; sfxGain.connect(master);
     }
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
@@ -2212,7 +2166,7 @@ var CafeAudio = (function(){
     if (!c || st.muted) return;
     var now = c.currentTime + 0.02;
     if (musicGain && !st.musicOff){
-      var bed = st.music * 0.22;
+      var bed = st.music * MUSIC_LEVEL;
       try {
         musicGain.gain.cancelScheduledValues(now);
         musicGain.gain.setTargetAtTime(bed * 0.15, now, 0.05);
@@ -2241,7 +2195,7 @@ var CafeAudio = (function(){
     noise: function(dur, freq, gain, q){ if (st.muted || st.sfxOff) return; noise(dur, freq, gain, q); },
     startMusic: startMusic, stopMusic: stopMusic, sting: sting,
     state: function(){ return { music: st.music, sfx: st.sfx, muted: st.muted, musicOff: st.musicOff, sfxOff: st.sfxOff }; },
-    setMusic: function(v){ st.music = Math.max(0, Math.min(1, v)); if (musicGain) musicGain.gain.value = st.music * 0.22; save(); },
+    setMusic: function(v){ st.music = Math.max(0, Math.min(1, v)); if (musicGain) musicGain.gain.value = st.music * MUSIC_LEVEL; save(); },
     setSfx: function(v){ st.sfx = Math.max(0, Math.min(1, v)); if (sfxGain) sfxGain.gain.value = st.sfx * 0.5; save(); },
     setMuted: function(m){
       st.muted = !!m;
@@ -2332,10 +2286,11 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '326';   /* stamped by deploy.mjs on every build */
-var APP_VERSION = '113';
+var BUILD_VERSION = '327';   /* stamped by deploy.mjs on every build */
+var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
+  { v:'114', date:'18 ديسمبر', items:['الكوبايات والتفاح بقوا طاولة كاملة بتاخد الشاشة، والقطع بقت كبيرة وواضحة على الجوخ.','الكوبايات بتتبدل بحركة حقيقية، والكورة بتظهر تحت الكوباية اللي فيها.','التفاحة المختارة بتطلع لفوق وتطير للعدّاد، والرقم بيعد لوحده.','ماكينة السلوت بقت واخدة الشاشة كلها، وجدول الدفع بقى زرار واحد على الجنب.','صوت لكل لعبة: الدوران، والوقفة، والكسبان والخسران، وموسيقى الكافيه بقت مسموعة.'] },
   { v:'98', date:'16 ديسمبر', items:['العضوية بقت كارت حقيقي: اسمك ورصيدك مكتوبين عليه.'], },
   { v:'96', date:'16 ديسمبر', items:['ظل الكأس بقى ناعم حوالين الكاس نفسه مش مستطيل.'], },
   { v:'95', date:'16 ديسمبر', items:['كأس البطولات بقى حقيقي بخلفية شفافة وظل تحته، وشريط لودو العلوي بقى أغمق شوية.'], },
@@ -2347,7 +2302,7 @@ var CHANGELOG = [
   { v:'89', date:'16 ديسمبر', items:['كوينز الدخول: تختار ٥٠ أو ٧٥ أو ١٠٠ قبل الماتش، وتشوف هتاخد كام لو كسبت. الدخول بيتخصم على السيرفر.','الخسارة بتاكل كوينز الدخول، والفوز بيرجّعها ومعاها ٥٠٪ مكافأة.'], },
   { v:'88', date:'16 ديسمبر', items:['صور الشخصيات ظهرت في الشبكة (كانت بتتحمّل كسولة ومش بتوصل).'], },
   { v:'87', date:'16 ديسمبر', items:['صور الشخصيات بقت متوسطة في دايرة البروفايل وفي شريط اللعبة.'], },
-  { v:'86', date:'16 ديسمبر', items:['١٦ شخصية جاهزة: ٨ مجاناً و٨ بالكوينز، وكل واحدة بصورتها.','اللعب أونلاين مقفول مؤقتاً لحد ما نظام اللعب بكوينز على السيرفر يتشال.'], },
+  { v:'86', date:'16 ديسمبر', items:['١٦ شخصية جاهزة: ٨ مجاناً و٨ بالكوينز، وكل واحدة بصورتها.'], },
   { v:'85', date:'16 ديسمبر', items:['مفيش رسوم دخول خلاص: الخسارة مش بتكلفك كوينز، واللعب بقى مجاني.'], },
   { v:'84', date:'16 ديسمبر', items:['شخصيات اللعيبة: ١٦ شخصية، ٨ مجاناً و٨ بالكوينز، بتظهر جنب اسمك.'], },
   { v:'83', date:'16 ديسمبر', items:['الألوان بقت زاهية: أخضر وأمبر واضحين في الخلفية، ولون كل لعبة بقى مشبع مش باهت.'], },
@@ -2375,12 +2330,8 @@ var CHANGELOG = [
   { v:'46', date:'16 ديسمبر', items:['شاشة تطورات اللعبة: كل اللي اتغير، الأحدث الأول.'] },
   { v:'45', date:'16 ديسمبر', items:['سجلّك بقى في الملف الشخصي: نسبة الفوز وأحسن سلسلة لكل لعبة.'] },
   { v:'43', date:'16 ديسمبر', items:['وضع التدريب: العب أي لعبة من غير كوينز ومن غير ما تكسب أو تخسر.'] },
-  { v:'42', date:'16 ديسمبر', items:['مؤقت 30 ثانية للدور في غرف الأونلاين، والدور بيعدي لوحده.'] },
   { v:'39', date:'16 ديسمبر', items:['الكمبيوتر في إكس أو بقى بيرد عليك بإيموجي.'] },
-  { v:'38', date:'16 ديسمبر', items:['دردشة الغرفة اتظبطت: آخر 3 رسايل ومساحة أوسع للوحة.'] },
-  { v:'37', date:'16 ديسمبر', items:['دردشة وإيموجي جوه غرف الأونلاين.'] },
-  { v:'36', date:'16 ديسمبر', items:['لو إكس أو تعادل، الدخول بيرجع لك.'] },
-  { v:'35', date:'16 ديسمبر', items:['اللعب أونلاين: غرفة بكود، وابعت الكود لصاحبك.'] }
+  { v:'36', date:'16 ديسمبر', items:['لو إكس أو تعادل، الدخول بيرجع لك.'] }
 ];
 
 function changelogUnseen(){
@@ -2457,9 +2408,22 @@ function showSettings(){
   });
   row.appendChild(sw);
   s.appendChild(row);
+  /* one admin surface, and it is the store's request queue. the old panel that
+     typed a player id and added coins on this device only is gone: for a signed-in
+     account it printed "added" and never moved the balance, because the server owns
+     the number. the row only appears for an account the server calls an admin. */
   var adminRow = el('button','cafe-btn cafe-ghost', t('settings.admin'));
-  adminRow.addEventListener('click', showAdmin);
+  adminRow.style.display = 'none';
+  adminRow.addEventListener('click', function(){
+    closeOverlay();
+    setTimeout(function(){ try { if (window.CafePurchase) CafePurchase.openAdmin(); } catch(e){} }, 80);
+  });
   s.appendChild(adminRow);
+  try {
+    if (window.CafePurchase && CafePurchase.isAdmin) CafePurchase.isAdmin().then(function(r){
+      if (r && r.admin) adminRow.style.display = '';
+    }).catch(function(){});
+  } catch(e){}
   s.appendChild(el('p', null, t('settings.about')));
   var storeRow = el('button','cafe-btn cafe-ghost', t('store.short'));
   storeRow.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });

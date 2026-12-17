@@ -16,8 +16,25 @@ var KINDS = ['red','green','gold'];
 var POTS = [1.2, 1.6, 2.4, 4.8];
 
 var CSS = `
+/* the felt fills the screen and the wooden edge sits under the controls: the table
+   is the screen, not a picture with a frame around it. the art file is only the
+   surface layer, so a new table image drops in without touching the layout. */
 .ap-root{position:absolute;inset:0;overflow:hidden;font-family:inherit;color:#F3E7CE;
-  background:#0b0805 url("assets/apples-table.webp") center/100% 100% no-repeat;}
+  background:
+    radial-gradient(120% 70% at 50% 12%,rgba(255,236,190,.10),rgba(0,0,0,0) 58%),
+    radial-gradient(130% 100% at 50% 58%,rgba(0,0,0,0) 46%,rgba(0,0,0,.55) 100%),
+    url("assets/apples-table.webp") center/112% 100% no-repeat,
+    #2a1a0d;}
+.ap-felt{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(rgba(255,255,255,.09) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;}
+.ap-stitch{position:absolute;z-index:1;pointer-events:none;border:2px dashed rgba(243,197,106,.20);border-radius:20px;}
+.ap-apron{position:absolute;left:0;right:0;bottom:0;z-index:5;pointer-events:none;
+  border-top:2px solid rgba(126,84,42,.95);
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 34%),
+    repeating-linear-gradient(90deg,#2a1a0e 0 7px,#33200f 7px 15px,#231307 15px 23px),
+    #2a1a0e;
+  box-shadow:0 -18px 30px rgba(0,0,0,.62),inset 0 2px 0 rgba(243,197,106,.28);}
 .ap-top{position:absolute;z-index:6;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;}
 .ap-name{font-size:14px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.9);}
 .ap-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
@@ -28,10 +45,17 @@ var CSS = `
 .ap-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
 .ap-stage{position:absolute;inset:0;z-index:2;}
-.ap-apple{position:absolute;cursor:pointer;transition:transform .16s ease,opacity .2s ease;
+.ap-apple{position:absolute;cursor:pointer;transition:transform .22s cubic-bezier(.3,1.3,.5,1),opacity .3s ease;
   filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));}
-.ap-apple img{width:100%;height:100%;display:block;}
-.ap-apple.gone{opacity:0;transform:translateY(-8px) scale(.9);pointer-events:none;}
+.ap-apple img{width:100%;height:100%;display:block;position:relative;}
+/* a contact shadow on the felt, so the fruit sits on the table instead of floating */
+.ap-apple::before{content:"";position:absolute;left:13%;right:13%;bottom:-3%;height:17%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.52),rgba(0,0,0,0));}
+.ap-apple.pick{transform:translateY(-14px) scale(1.10);}
+.ap-apple.gone{opacity:0;transform:translateY(-40px) scale(.55);pointer-events:none;}
+.ap-apple.lit{animation:apl .46s ease-in-out;}
+@keyframes apl{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-10px) rotate(-7deg)}45%{transform:translateY(0) rotate(6deg)}70%{transform:translateY(-6px) rotate(-3deg)}}
+.ap-apple.shadow{filter:drop-shadow(0 0 14px rgba(255,214,130,.95)) drop-shadow(0 8px 10px rgba(0,0,0,.45));}
 .ap-val{position:absolute;font-size:12px;font-weight:900;color:#1a1206;background:linear-gradient(180deg,#FFE1A6,#E8A63C);
   border-radius:999px;padding:2px 9px;transform:translateX(-50%);box-shadow:0 3px 8px rgba(0,0,0,.5);}
 .ap-foot{position:absolute;z-index:6;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;}
@@ -64,6 +88,9 @@ function mount(host, ctx){
   injectCSS();
   S.ctx = ctx; S.picked = 0; S.collected = 0; S.phase = 'idle';
   var root = document.createElement('div'); root.className='ap-root';
+  var felt = document.createElement('div'); felt.className='ap-felt'; root.appendChild(felt);
+  var stitch = document.createElement('div'); stitch.className='ap-stitch'; root.appendChild(stitch);
+  var apron = document.createElement('div'); apron.className='ap-apron'; root.appendChild(apron);
   var top = document.createElement('div'); top.className='ap-top';
   var back = document.createElement('button'); back.className='ap-back'; back.textContent='رجوع';
   back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
@@ -78,7 +105,7 @@ function mount(host, ctx){
   var apples = [];
   for (var i=0;i<5;i++){
     var a = document.createElement('div'); a.className='ap-apple'; a.dataset.idx=i;
-    var im = document.createElement('img'); im.src='assets/apples-red.webp'; im.alt='';
+    var im = document.createElement('img'); im.src='assets/apples-red.png'; im.alt='';
     a.appendChild(im);
     a.addEventListener('click', function(){ onPick(Number(this.dataset.idx)); });
     stage.appendChild(a); apples.push(a);
@@ -93,19 +120,20 @@ function mount(host, ctx){
   var stake = document.createElement('div'); stake.className='ap-stake';
   [50,75,100].forEach(function(v){
     var b=document.createElement('button'); b.className='ap-chip'+(v===S.stake?' on':''); b.textContent=String(v);
-    b.addEventListener('click', function(){ S.stake=v; [].slice.call(stake.children).forEach(function(x){x.className='ap-chip';}); b.className='ap-chip on'; });
+    b.addEventListener('click', function(){ sfx('tap'); S.stake=v; [].slice.call(stake.children).forEach(function(x){x.className='ap-chip';}); b.className='ap-chip on'; });
     stake.appendChild(b);
   });
   var stop = document.createElement('button'); stop.className='ap-go ghost'; stop.textContent='اقبض'; stop.disabled=true;
   stop.addEventListener('click', collect);
   var go = document.createElement('button'); go.className='ap-go'; go.textContent='ابدأ';
-  go.addEventListener('click', newRound);
+  go.addEventListener('click', function(){ sfx('tap'); newRound(); });
   foot.appendChild(stake); foot.appendChild(stop); foot.appendChild(go);
 
   var msg = document.createElement('div'); msg.className='ap-msg'; msg.textContent='دوس ابدأ · واحدة فيهم منوّرة';
   root.appendChild(top); root.appendChild(stage); root.appendChild(pot); root.appendChild(foot); root.appendChild(msg);
   host.appendChild(root);
   S.el=root; S.apples=apples; S.msg=msg; S.go=go; S.stop=stop; S.pot=pot; S.potNum=potNum;
+  S.foot=foot; S.apron=apron; S.stitch=stitch;
 
   layout(); paintBalance(bn);
   return { destroy: function(){ S.el=null; } };
@@ -113,20 +141,34 @@ function mount(host, ctx){
 
 function layout(){
   var r = S.el.getBoundingClientRect(), W = r.width, H = r.height;
-  S.scale = H/900; S.W = W; S.H = H;
-  var size = APPLE_AT_1600 * (W/1600) * 1.55;
+  var portrait = H >= W;
+  var footH = portrait ? 104 : 92;
+  var playTop = 84, playBottom = H - footH;
+  S.W = W; S.H = H;
+  /* five apples share the width, evenly spaced from edge to edge, and they sit in
+     a shallow arc so the row reads as fruit laid out on a table */
+  /* five apples in two rows, three over two. one row of five caps every apple at a
+     fifth of the screen width, which is what made them look like decorations on an
+     empty table; two rows double the size each one can be drawn at */
+  var size = Math.min(W * (portrait ? 0.262 : 0.15), (playBottom - playTop) * 0.28);
   S.size = size;
-  var baseY = T.feltY1 * H - size*0.10;
+  var rowA = playTop + (playBottom - playTop) * 0.40;
+  var rowB = playTop + (playBottom - playTop) * 0.66;
+  var xs = [ W/2 - size*1.02, W/2, W/2 + size*1.02, W/2 - size*0.51, W/2 + size*0.51 ];
   S.apples.forEach(function(a, i){
     a.style.width = size+'px'; a.style.height = size+'px';
-    a.style.left = (CX[i]*W - size/2)+'px';
-    a.style.top = (baseY - size)+'px';
+    a.style.left = (xs[i] - size/2)+'px';
+    a.style.top = ((i < 3 ? rowA : rowB) - size/2)+'px';
   });
-  if (S.pot){ S.pot.style.top = Math.max(70, baseY - size - 58) + 'px'; }
-  S.footTop = (T.woodTop*H + 26);
-  S.go.parentNode.style.top = S.footTop+'px';
-  S.msg.style.top = '42px';
+  S.potTop = rowA - size*0.5 - 58;
+  if (S.pot){ S.pot.style.top = Math.max(62, S.potTop) + 'px'; }
+  if (S.foot){ S.foot.style.top = (H - footH) + 'px'; S.foot.style.height = footH+'px'; }
+  if (S.apron) S.apron.style.height = footH+'px';
+  if (S.stitch){ S.stitch.style.left='10px'; S.stitch.style.right='10px'; S.stitch.style.top='70px'; S.stitch.style.bottom=(footH+8)+'px'; }
+  S.msg.style.top = '44px';
 }
+
+function sfx(n){ try { if (window.CafeAudio) window.CafeAudio.sfx(n); } catch(e){} }
 
 function paintBalance(el){
   var v='—';
@@ -146,8 +188,8 @@ function newRound(){
   S.kinds = [];
   S.apples.forEach(function(a, i){
     S.kinds[i] = 'red';
-    a.classList.remove('gone');
-    a.querySelector('img').src = 'assets/apples-red.webp';
+    a.classList.remove('gone','pick','lit','shadow');
+    a.querySelector('img').src = 'assets/apples-red.png';
     var v = a.querySelector('.ap-val'); if (v) v.remove();
     a.style.opacity = '1'; a.style.transform = 'none';
   });
@@ -163,9 +205,15 @@ function onPick(idx){
   var a = S.apples[idx];
   if (!a || a.classList.contains('gone')) return;
   var lit = (idx === S.litAt);
-  a.querySelector('img').src = 'assets/apples-' + S.kinds[idx] + (lit ? '-lit' : '') + '.webp';
+  /* one apple drawing for every pick: the lit one is the same fruit lit up, which
+     is what the glow class says, so a missing lit file can never fall back to a
+     different apple */
+  a.querySelector('img').src = 'assets/apples-red.png';
   if (lit){
     S.phase = 'done';
+    a.classList.add('lit');
+    setTimeout(function(){ a.classList.add('shadow'); }, 240);
+    sfx('lose');
     if (S.pot) S.pot.classList.remove('on');
     S.msg.textContent = 'طلعت المنوّرة · ضاع اللي في الجولة (تدريب)';
     S.collected = 0;
@@ -174,8 +222,15 @@ function onPick(idx){
   }
   S.picked++;
   S.collected = Math.round(S.stake * POTS[Math.min(S.picked, POTS.length)-1]);
-  setTimeout(function(){ a.classList.add('gone'); a.style.opacity='0'; a.style.transform='translateY(-8px) scale(.86)'; }, 420);
-  if (S.pot){ S.potNum.textContent = String(S.collected); S.pot.classList.add('on'); }
+  sfx('pick');
+  /* the apple lifts, shows what it is worth, then flies to the pot counter, so the
+     number that changes is visibly the apple that was just picked */
+  a.classList.add('pick');
+  setTimeout(function(){
+    a.classList.remove('pick');
+    a.classList.add('gone');
+  }, 300);
+  if (S.pot){ countPot(S.collected); S.pot.classList.add('on'); }
   S.stop.disabled = false; S.go.disabled = false;
   S.stop.className = 'ap-go'; S.go.className = 'ap-go ghost';
   S.msg.textContent = 'تفاحة تانية تكمّل • أو اقبض (تدريب)';
@@ -189,9 +244,23 @@ function onPick(idx){
 function collect(){
   if (S.phase !== 'pick' || !S.collected) return;
   S.phase='done';
-  if (S.pot){ S.potNum.textContent = String(S.collected); S.pot.classList.add('on'); }
+  sfx('coin');
+  if (S.pot){ countPot(S.collected); S.pot.classList.add('on'); }
   S.msg.textContent = 'قبضت ' + S.collected + ' (تدريب)';
   S.stop.disabled = true; S.go.disabled = false;
+}
+
+/* the pot counts up instead of jumping: the eye follows the number it earned */
+function countPot(to){
+  if (!S.potNum) return;
+  var from = Number(S.potNum.textContent) || 0;
+  if (to <= from){ S.potNum.textContent = String(to); return; }
+  var t0 = Date.now(), dur = 420;
+  (function tick(){
+    var k = Math.min(1, (Date.now() - t0) / dur);
+    S.potNum.textContent = String(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 2))));
+    if (k < 1) requestAnimationFrame(tick);
+  })();
 }
 
 window.CafeGames.register({
