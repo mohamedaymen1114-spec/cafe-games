@@ -2325,7 +2325,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '323';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '324';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3743,7 +3743,7 @@ function ensureHome2Css(){
    '.lb-tab{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;border-radius:12px;padding:9px 18px;font-weight:800;font-size:13px;white-space:nowrap}',
    '.lb-tab.on{background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-color:transparent}',
    '.lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}',
-   '.lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-size:cover;background-position:center;overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}',
+   '.lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-color:#0c1710;background-size:cover;background-position:center;overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}',
    '.lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88) 100%)}',
    '.lb-name{position:absolute;bottom:14px;left:12px;right:74px;font-weight:900;font-size:clamp(13px,1.75vw,19px);line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9);z-index:2}',
    '.lb-play{position:absolute;bottom:12px;right:10px;left:auto;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-radius:10px;padding:6px 16px;font-weight:900;font-size:12.5px;z-index:3}',
@@ -3928,7 +3928,7 @@ var LOBBY_CSS = `
   border-radius:12px;padding:9px 18px;font-weight:800;font-size:13px;white-space:nowrap}
 .cafe-lobby .lb-tab.on{background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-color:transparent}
 .cafe-lobby .lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}
-.cafe-lobby .lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-size:cover;background-position:center;
+.cafe-lobby .lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-color:#0c1710;background-size:cover;background-position:center;
   overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}
 .cafe-lobby .lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88) 100%)}
 .cafe-lobby .lb-name{position:absolute;bottom:14px;left:12px;right:74px;font-weight:900;font-size:clamp(13px,1.75vw,19px);
