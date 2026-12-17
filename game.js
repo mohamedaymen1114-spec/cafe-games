@@ -1528,6 +1528,7 @@ function coinErr(e){
   if (/admin only/i.test(m)) return 'ده للأدمن بس.';
   if (/bad amount/i.test(m)) return 'المبلغ مش من الباقات.';
   if (/bad method/i.test(m)) return 'طريقة الدفع مش معروفة.';
+  if (/store closed/i.test(m)) return 'المتجر مش مفتوح لسه.';
   if (/already decided/i.test(m)) return 'الطلب ده اتحسم خلاص.';
   if (/no request/i.test(m)) return 'الطلب مش موجود.';
   if (/auth required|JWT|token/i.test(m)) return 'سجّل دخول الأول.';
@@ -2235,7 +2236,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '309';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '310';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
