@@ -18,7 +18,7 @@ var CSS = `
   background:
     radial-gradient(120% 70% at 50% 12%,rgba(255,236,190,.10),rgba(0,0,0,0) 58%),
     radial-gradient(130% 100% at 50% 58%,rgba(0,0,0,0) 46%,rgba(0,0,0,.55) 100%),
-    url("assets/cups-table.webp") center/112% 100% no-repeat,
+    url("assets/cups-table.webp") center/104% 100% no-repeat,
     #0b2114;}
 .cp-felt{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;
   background-image:radial-gradient(rgba(255,255,255,.10) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;}
@@ -51,6 +51,9 @@ var CSS = `
 .cp-cup.tilt{transform:translateY(-7%) rotate(4deg);}
 .cp-ball{position:absolute;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));
   transition:transform .34s cubic-bezier(.3,1.4,.5,1);}
+.cp-shadow{position:absolute;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(closest-side,rgba(0,0,0,.58),rgba(0,0,0,0));
+  transition:opacity .3s ease,transform .3s ease;}
 .cp-ring{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
   box-shadow:0 0 0 3px rgba(255,214,130,.85),0 0 26px 10px rgba(255,200,110,.42);}
 .cp-ring.on{animation:cpr .6s ease-out forwards;}
@@ -100,7 +103,13 @@ function mount(host, ctx){
   var winFx = document.createElement('div'); winFx.className='cp-win'; root.appendChild(winFx);
   var apron = document.createElement('div'); apron.className='cp-apron'; root.appendChild(apron);
   var stage = document.createElement('div'); stage.className='cp-stage';
-  var cups = [], ball = null;
+  var cups = [], ball = null, shadows = [];
+  /* the shadows are painted first, then the ball, then the cups: a shadow never
+     covers its own cup, and it stays on the felt when the cup is lifted */
+  for (var sh0=0; sh0<3; sh0++){
+    var sh = document.createElement('div'); sh.className='cp-shadow';
+    stage.appendChild(sh); shadows.push(sh);
+  }
   /* the ball is painted first so a cup covers it until that cup lifts */
   ball = document.createElement('div'); ball.className='cp-ball';
   var bim = document.createElement('img'); bim.src='assets/cups-ball.png'; bim.alt='';
@@ -112,6 +121,7 @@ function mount(host, ctx){
     var im = document.createElement('img'); im.src='assets/cups-cup.png'; im.alt='';
     c.appendChild(im);
     c.addEventListener('click', function(){ onPick(Number(this.dataset.idx)); });
+    c.__sh = shadows[i];
     stage.appendChild(c); cups.push(c);
   }
   var foot = document.createElement('div'); foot.className='cp-foot';
@@ -128,7 +138,7 @@ function mount(host, ctx){
 
   root.appendChild(top); root.appendChild(stage); root.appendChild(foot); root.appendChild(msg);
   host.appendChild(root);
-  S.el=root; S.cups=cups; S.ball=ball; S.go=go; S.msg=msg;
+  S.el=root; S.cups=cups; S.ball=ball; S.shadows=shadows; S.go=go; S.msg=msg;
   S.badge=badge; S.balEl=bn; S.live=live;
   S.foot=foot; S.apron=apron; S.winFx=winFx; S.stitch=stitch; S.ring=ring;
 
@@ -145,8 +155,8 @@ function layout(){
   var playTop = 78, playBottom = H - footH;
   /* the pieces are sized from the play area, not from the art's own scale: three
      cups share the width with a small overlap and never leave the screen */
-  var gap = portrait ? 0.270 : 0.225;
-  var cupW = Math.min(W * (portrait ? 0.340 : 0.215), (playBottom - playTop) * 0.44);
+  var gap = portrait ? 0.260 : 0.215;
+  var cupW = Math.min(W * (portrait ? 0.290 : 0.200), (playBottom - playTop) * 0.40);
   var cupH = cupW / 0.9;
   /* the row sits in the middle of the felt rather than on its bottom edge: a row
      pinned to the apron reads as a layout that ran out of room, and it leaves the
@@ -161,6 +171,7 @@ function layout(){
     c.style.top = (baseY - cupH) + 'px';
     c.style.left = (slotX(+c.dataset.slot) - cupW/2) + 'px';
     c.style.transform = '';
+    if (c.__sh) placeShadow(c);
   });
   var bs = Math.round(cupW * 0.40);
   S.ball.style.width = bs+'px'; S.ball.style.height = bs+'px';
@@ -195,7 +206,17 @@ function slide(c, fromSlot, toSlot, dur, dir){
     { transform:'translate(' + dx + 'px,0) rotate(0deg)' }
   ], { duration: dur, easing:'cubic-bezier(.35,.05,.3,1)', fill:'forwards' });
   c.__anim = anim;
-  anim.onfinish = function(){ c.style.left = toX + 'px'; try { anim.cancel(); } catch(e){} c.__anim = null; };
+  anim.onfinish = function(){ c.style.left = toX + 'px'; try { anim.cancel(); } catch(e){} c.__anim = null; if (c.__sh) placeShadow(c); };
+}
+
+/* the shadow belongs to the cup, so it follows the cup through the shuffle and
+   fades when the cup is lifted off the table */
+function placeShadow(c){
+  var sh = c.__sh; if (!sh) return;
+  var w = S.cupW * 0.94, h = Math.max(10, S.cupW * 0.17);
+  sh.style.width = w + 'px'; sh.style.height = h + 'px';
+  sh.style.left = (slotX(+c.dataset.slot) - w/2) + 'px';
+  sh.style.top = (S.baseY - h*0.52) + 'px';
 }
 
 function sfx(n){ try { if (window.CafeAudio) window.CafeAudio.sfx(n); } catch(e){} }
@@ -219,6 +240,7 @@ function startRound(){
   S.cups.forEach(function(c){ c.classList.remove('lift','tilt'); c.style.transform=''; c.style.zIndex=''; });
   S.ball.style.display='none';
   if (S.ring) S.ring.classList.remove('on');
+  S.cups.forEach(function(c){ if (c.__sh) c.__sh.style.opacity = '1'; });
   if (S.winFx) S.winFx.classList.remove('on');
   /* online the ball is not known until the server answers the pick, so the client
      never holds a position it could reveal on its own */
@@ -291,6 +313,7 @@ function reveal(idx, ballAt, res){
     setTimeout(function(){
       c.classList.add(picked ? 'lift' : 'tilt');
       c.style.zIndex = picked ? 4 : 3;
+      if (c.__sh) c.__sh.style.opacity = picked ? '0.28' : '0.85';
     }, picked ? 0 : 150);
   });
   var bs = S.ballSize;

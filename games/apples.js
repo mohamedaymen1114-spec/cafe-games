@@ -23,7 +23,7 @@ var CSS = `
   background:
     radial-gradient(120% 70% at 50% 12%,rgba(255,236,190,.10),rgba(0,0,0,0) 58%),
     radial-gradient(130% 100% at 50% 58%,rgba(0,0,0,0) 46%,rgba(0,0,0,.55) 100%),
-    url("assets/apples-table.webp") center/112% 100% no-repeat,
+    url("assets/apples-table.webp") center/104% 100% no-repeat,
     #2a1a0d;}
 .ap-felt{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;
   background-image:radial-gradient(rgba(255,255,255,.09) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;}
