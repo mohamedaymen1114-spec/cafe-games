@@ -2236,7 +2236,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '313';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '314';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3948,7 +3948,7 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-top{flex-wrap:wrap}
   .cafe-lobby .lb-nav{flex:1 0 100%;order:9;margin:6px 0 0;overflow-x:auto}
   .cafe-lobby .lb-row-many{flex-direction:column;overflow-x:hidden;overflow-y:auto}
-  .cafe-lobby .lb-row-many .lb-card{flex:0 0 104px !important;min-width:0;min-height:0 !important;height:104px}
+  .cafe-lobby .lb-row-many .lb-card{flex:0 0 132px !important;min-width:0;min-height:0 !important;height:132px;background-position:center 32% !important}
 }
 `;
 
