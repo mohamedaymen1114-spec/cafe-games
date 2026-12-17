@@ -31,8 +31,8 @@ var CSS = `
 .rl-unit img{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
 .rl-face{position:absolute;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 22px rgba(0,0,0,.7);}
 .rl-face canvas{width:100%;height:100%;display:block;border-radius:50%;}
-.rl-band{position:absolute;z-index:5;left:0;right:0;bottom:0;height:132px;pointer-events:none;
-  background:linear-gradient(180deg, rgba(6,10,8,0) 0%, rgba(6,10,8,.55) 34%, rgba(6,10,8,.93) 100%);}
+.rl-band{position:absolute;z-index:5;left:0;right:0;bottom:0;height:112px;pointer-events:none;
+  background:linear-gradient(180deg, rgba(6,10,8,0) 0%, rgba(6,10,8,.93) 9%, rgba(6,10,8,.97) 100%);}
 .rl-bets{position:absolute;z-index:6;left:0;right:0;bottom:60px;display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;padding:0 10px;}
 /* the plate is the material and the label carries the state: the art has no text in
    it, and dark ink on brass is the rule, same as the chips */
