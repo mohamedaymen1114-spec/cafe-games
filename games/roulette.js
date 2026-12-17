@@ -82,7 +82,11 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className='rl-name'; nm.textContent='عجلة الحظ';
   var bal = document.createElement('div'); bal.className='rl-bal';
   var bn = document.createElement('b'); bal.appendChild(document.createTextNode('الرصيد')); bal.appendChild(bn);
-  var badge = document.createElement('div'); badge.className='rl-badge'; badge.textContent='تدريب';
+  /* the badge says what actually decides the spin: the server when signed in and
+     online, this device in training */
+  var live = false;
+  try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){ live = false; }
+  var badge = document.createElement('div'); badge.className='rl-badge' + (live ? ' rl-badge-live' : ''); badge.textContent = live ? 'كوينز' : 'تدريب';
   var ver = document.createElement('span'); ver.className='rl-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
   top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);
 
@@ -124,6 +128,18 @@ function mount(host, ctx){
   root.appendChild(top); root.appendChild(stage); root.appendChild(bets); root.appendChild(foot); root.appendChild(msg);
   host.appendChild(root);
   S.el=root; S.cv=cv; S.face=face; S.unit=unit; S.msg=msg; S.spinBtn=spin;
+  S.badge=badge; S.balEl=bn; S.live=live;
+  if (live && window.CafeBackend){
+    /* the bet table and the red numbers come from the server, so the screen and the
+       function that pays cannot drift */
+    CafeBackend.rpc('roulette_config', {}).then(function(cfg){
+      if (!cfg || !cfg.bets) return;
+      cfg.bets.forEach(function(b){
+        BETS.forEach(function(local){ if (local.id === b.id) local.pay = b.pay; });
+      });
+      if (cfg.reds) { for (var i=0;i<cfg.reds.length;i++) RED[cfg.reds[i]] = 1; }
+    }).catch(function(e){ if (window.CafeWarn) CafeWarn('roulette config', e); });
+  }
 
   layout(); draw();
   paintBalance(bn);
@@ -192,10 +208,44 @@ function drawNumber(){
   return ORDER[Math.floor(Math.random()*ORDER.length)];
 }
 
+function uuid4(){
+  try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+    var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
 function doSpin(){
   if (S.busy || !S.bet) return;
   S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = 'العجلة بتلف...';
-  var n = drawNumber();
+  var live = false;
+  try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){ live = false; }
+  if (live){
+    var spinId = uuid4();
+    var attempt = function(tries){
+      return CafeBackend.rpc('play_roulette', { p_bet: S.bet, p_stake: S.stake, p_spin_id: spinId })
+        .then(function(res){
+          if (!res || typeof res.number !== 'number') throw new Error('bad result');
+          spinTo(res.number, res);
+        })
+        .catch(function(err){
+          /* the same spin id goes back once: if the first call reached the server the
+             stored pocket comes back instead of a second spin, and the player is
+             charged once either way */
+          if (tries < 1) return new Promise(function(r){ setTimeout(r, 800); }).then(function(){ return attempt(tries + 1); });
+          if (window.CafeWarn) CafeWarn('roulette call failed', err);
+          try { S.badge.textContent = 'تدريب'; S.badge.className = 'rl-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('roulette badge', e); }
+          spinTo(drawNumber(), null);
+        });
+    };
+    attempt(0);
+    return;
+  }
+  spinTo(drawNumber(), null);
+}
+
+function spinTo(n, res){
   var idx = ORDER.indexOf(n);
   var seg = 2*Math.PI/ORDER.length;
   var start = S.rot % (2*Math.PI);
@@ -207,13 +257,20 @@ function doSpin(){
     S.rot = start + (target-start)*e;
     draw(S.rot);
     if (p < 1) requestAnimationFrame(frame);
-    else finish(n);
+    else finish(n, res);
   }
   requestAnimationFrame(frame);
 }
 
-function finish(n){
+function finish(n, res){
   var bet = BETS.filter(function(b){ return b.id===S.bet; })[0];
+  if (res){
+    /* what the server decided is what is shown */
+    if (res.balance != null){ S.balEl.textContent = String(res.balance); }
+    S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win ? ('كسبت ' + res.payout) : 'خسرت الرهان');
+    S.busy = false; S.spinBtn.disabled = false;
+    return;
+  }
   var win = false;
   if (bet){
     if (S.bet==='red') win = !!RED[n];

@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v292';
+var CACHE = 'domino-cafe-v293';
 var META = 'domino-cafe-meta-v172';
 
 /* what a cold open truly needs: the shell, the fonts, the lobby pictures.
