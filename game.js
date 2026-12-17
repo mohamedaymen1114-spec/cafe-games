@@ -582,6 +582,7 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cafe-toast-out{opacity:0;transform:translateX(-50%) translateY(-8px);}
 /* while a notice is up the lobby's cards make room for it, so nothing is ever covered */
 body.cafe-toast-on .cafe-lobby .lb-row{margin-top:calc(var(--toast-h,44px) + 10px)}
+body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 @media (orientation:landscape){ .cafe-lobby .lb-row{transition:margin-top .16s ease} }
 
 .pf-id{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;
@@ -1161,6 +1162,7 @@ function refreshWallet(){
 
 function openOverlay(node){
   closeOverlay();
+  try { document.body.classList.add('cafe-ov-on'); } catch(e){}
   var dir = (LANG === 'ar') ? 'rtl' : 'ltr';
   var ov = el('div','cafe-ov');
   ov.setAttribute('dir', dir);
@@ -1173,6 +1175,7 @@ function openOverlay(node){
 function closeOverlay(){
   if (S.overlay && S.overlay.parentNode) S.overlay.parentNode.removeChild(S.overlay);
   S.overlay = null;
+  try { document.body.classList.remove('cafe-ov-on'); } catch(e){}
 }
 function sheet(){ var s = el('div','cafe-sheet'); s.appendChild(el('div','cafe-grip')); return s; }
 
@@ -2322,7 +2325,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '322';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '323';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4059,8 +4062,8 @@ function renderLobbyHome(){
     { id:'slots', cab:'five',   name:'خمسة',  art:'assets/cab-five.webp', posY:'30%' },
     { id:'slots', cab:'vip',    name:'VIP',     art:'assets/cab-vip.webp', posY:'30%' },
     { id:'roulette', name:'روليت', art:'assets/cab-wheel.webp', posY:'34%' },
-    { id:'cups',   name:'كاسات',  art:'assets/cab-cups.webp', posY:'46%' },
-    { id:'apples', name:'تفاح',   art:'assets/cab-apples.webp', posY:'46%' }
+    { id:'cups',   name:'كاسات',  art:'assets/cab-cups.webp', posY:'22%' },
+    { id:'apples', name:'تفاح',   art:'assets/cab-apples.webp', posY:'22%' }
   ];
   function card(art, name, posY, onTap){
     var b = el('button','lb-card');
