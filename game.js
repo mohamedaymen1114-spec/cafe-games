@@ -635,6 +635,14 @@ body.cafe-toast-on .cafe-lobby .lb-row{margin-top:calc(var(--toast-h,44px) + 10p
   background:rgba(243,197,106,.07);font-size:12.5px;color:#F2E4C4;display:flex;flex-direction:column;gap:5px;}
 .cn-pay b{color:#FFE2A8;letter-spacing:.5px;}
 .cn-sec{font-size:12.5px;font-weight:900;color:#B9C8D4;margin:12px 0 2px;}
+.vs-card{display:flex;flex-direction:column;gap:6px;padding:11px 13px;border-radius:16px;
+  border:1px solid rgba(243,197,106,.3);background:linear-gradient(180deg,rgba(32,24,14,.95),rgba(18,13,8,.95));}
+.vs-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.vs-top b{font-family:var(--f-d);font-size:17px;color:#FFE2A8;letter-spacing:.4px;}
+.vs-tag{font-size:10.5px;font-weight:900;color:#2A1B04;background:linear-gradient(180deg,#FFD98A,#E0AC42);
+  border-radius:999px;padding:2px 9px;}
+.vs-perks{font-size:12.5px;color:#C9D6E0;line-height:1.5;}
+.vs-price{font-size:12px;font-weight:800;color:#EAD7A8;}
 
 `;
 
@@ -1765,6 +1773,63 @@ function coinErr(e){
   return 'مش عارف أنفذ الطلب دلوقتي. جرّب تاني.';
 }
 
+/* the VIP shelf: the tiers as he set them, shown as what they are. nothing here
+   sells anything, because nothing here can grant a tier. */
+function showVipShelf(){
+  if (guestMode()){ notice('الباقات محتاجة حساب. سجّل دخول الأول.'); return; }
+  var s = sheet();
+  var st = { plans:null, err:false };
+  var opened = false;
+  function render(){
+    var sc = s.scrollTop;
+    s.innerHTML = '';
+    s.appendChild(el('div','cafe-grip'));
+    s.appendChild(el('h2', null, 'باقات VIP'));
+    s.appendChild(el('p','cafe-note','شارة على اسمك، وشكل مميز في القاعة، وكل حاجة في الباقة بتفضل معاك.'));
+    if (!st.plans){
+      s.appendChild(el('p','cafe-note', st.err ? 'مش عارف أجيب الباقات دلوقتي.' : 'بجيب الباقات...'));
+      if (st.err){
+        var rt = el('button','cafe-btn cafe-ghost','جرّب تاني');
+        rt.addEventListener('click', function(){ st.err = false; render(); load(); });
+        s.appendChild(rt);
+      }
+    } else if (!st.plans.length){
+      s.appendChild(el('p','cafe-note','مفيش باقات متاحة دلوقتي.'));
+    } else {
+      var list = el('div','cn-list');
+      st.plans.forEach(function(p){
+        var card = el('div','vs-card');
+        var top = el('div','vs-top');
+        top.appendChild(el('b', null, p.label || p.key));
+        top.appendChild(el('span','vs-tag','قريب'));
+        card.appendChild(top);
+        if (p.perks) card.appendChild(el('div','vs-perks', p.perks));
+        card.appendChild(el('div','vs-price', fmtNum(Number(p.price) || 0) + ' جنيه · ' + periodLabel(p.period)));
+        list.appendChild(card);
+      });
+      s.appendChild(list);
+      s.appendChild(el('p','cafe-note','الباقات لسه مش بتتباع من التطبيق. الكوينز المتاحة دلوقتي في محفظة الكوينز.'));
+    }
+    var w = el('button','cafe-btn','محفظة الكوينز');
+    w.addEventListener('click', function(){ closeOverlay(); setTimeout(showCoins, 80); });
+    s.appendChild(w);
+    var b = el('button','cafe-btn cafe-ghost','تمام');
+    b.addEventListener('click', closeOverlay);
+    s.appendChild(b);
+    s.scrollTop = sc;
+    if (!opened){ opened = true; openOverlay(s); }
+  }
+  function load(){
+    window.CafeBackend.getSettings().then(function(cfg){
+      var plans = (cfg && cfg.plans && cfg.plans.plans) || [];
+      st.plans = plans.filter(function(p){ return p && p.enabled !== false; });
+      render();
+    }).catch(function(){ st.err = true; render(); });
+  }
+  render();
+  load();
+}
+
 /* the wallet. coins are bought with money that moves outside the app: a request is
    a row, an admin confirms it after the money arrives, and only then do coins exist. */
 function showCoins(){
@@ -1870,14 +1935,12 @@ function showCoins(){
 
     s.appendChild(el('p','cafe-note','الهدية اليومية بترجع كل يوم، والكوينز مش بتتحول لفلوس ومش بتتنقل بين اللاعبين.'));
 
-    var shopBtn = el('button','cafe-btn cafe-ghost', t('store.short'));
+    var shopBtn = el('button','cafe-btn cafe-ghost','متجر الأدوات');
     shopBtn.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
     s.appendChild(shopBtn);
-    if (!variantIsPlay()){
-      var a = el('button','cafe-btn cafe-ghost','الباقات والاشتراكات');
-      a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
-      s.appendChild(a);
-    }
+    var a = el('button','cafe-btn cafe-ghost','باقات VIP');
+    a.addEventListener('click', function(){ closeOverlay(); setTimeout(showVipShelf, 80); });
+    s.appendChild(a);
     var b = el('button','cafe-btn','تمام');
     b.addEventListener('click', closeOverlay);
     s.appendChild(b);
@@ -2391,7 +2454,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '303';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '304';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2525,7 +2588,7 @@ function showSettings(){
   s.appendChild(storeRow);
   if (!variantIsPlay()){
     var a = el('button','cafe-btn cafe-ghost', t('settings.topup'));
-    a.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
+    a.addEventListener('click', function(){ closeOverlay(); setTimeout(showVipShelf, 80); });
     s.appendChild(a);
   }
   var clRow = el('button','cafe-btn cafe-ghost','تطورات اللعبة' + (changelogUnseen() ? ' · جديد' : ''));
@@ -4162,7 +4225,7 @@ function renderLobbyHome(){
       if (!sd){ notice('الماكينات لسه بتتحمّل'); return; }
       if (window.SlotsGame) window.SlotsGame.pick('fruit');
       openGame(sd); }],
-   ['الباقات', function(){ CafeAudio.sfx('tap'); showTopup(); }],
+   ['الباقات', function(){ CafeAudio.sfx('tap'); showVipShelf(); }],
    ['العضوية', function(){ CafeAudio.sfx('tap'); showMyItems(); }], ['البطولات', function(){ CafeAudio.sfx('tap'); showTournaments(); }]]
   .forEach(function(pair, i){
     var b = el('button','lb-tab' + (i === 0 ? ' on' : ''), pair[0]);
