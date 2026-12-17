@@ -1830,6 +1830,12 @@ function showVipShelf(){
   load();
 }
 
+function payMethodLabel(m){
+  if (m === 'instapay') return 'إنستاباي';
+  if (m === 'wallet') return 'محفظة';
+  return 'كاش';
+}
+
 /* the wallet. coins are bought with money that moves outside the app: a request is
    a row, an admin confirms it after the money arrives, and only then do coins exist. */
 function showCoins(){
@@ -2008,7 +2014,7 @@ function showCoinAdmin(){
       st.rows.forEach(function(r){
         var card = el('div','cn-pend cn-wait');
         card.appendChild(el('b', null, money(r.coins) + ' كوينز · ' + money(r.price_egp) + ' جنيه'));
-        card.appendChild(el('span', null, (r.player || '') + ' · كود ' + (r.code || '') + ' · ' + r.method));
+        card.appendChild(el('span', null, (r.player || '') + ' · كود ' + (r.code || '') + ' · ' + payMethodLabel(r.method)));
         if (r.note) card.appendChild(el('span', null, r.note));
         var row = el('div','sh-crow');
         var ok = el('button','cafe-btn', st.busy === r.id ? '...' : 'الفلوس وصلت');
@@ -2454,7 +2460,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '304';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '305';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
