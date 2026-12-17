@@ -2236,7 +2236,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '310';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '311';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3938,6 +3938,8 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-name{font-size:12.5px;right:64px;left:10px;bottom:11px;line-height:1.2;white-space:nowrap}
   .cafe-lobby .lb-play{padding:5px 12px;font-size:11px;bottom:9px;right:9px}
   .cafe-lobby .lb-more{flex:0 0 14%;font-size:10.5px;padding:6px}
+  .cafe-lobby .lb-row-many{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .cafe-lobby .lb-row-many .lb-card{flex:0 0 44%;min-width:150px}
   .cafe-lobby .lb-plus{width:30px;height:30px;font-size:17px}
   .cafe-lobby .lb-fbtn{padding:7px 6px;font-size:10.5px}
 }
@@ -3948,6 +3950,8 @@ function lobbyCss(){
   var st = document.createElement('style'); st.id = 'lb-css'; st.textContent = LOBBY_CSS;
   document.head.appendChild(st);
 }
+
+var LB_SECTION = 'tables';
 
 /* ---- the lobby home: landscape first, portrait keeps the same order ---- */
 function renderLobbyHome(){
@@ -3981,15 +3985,13 @@ function renderLobbyHome(){
   top.appendChild(coins);
 
   var nav = el('nav','lb-nav');
-  [['الألعاب', function(){ CafeAudio.sfx('tap'); }], ['الماكينات', function(){ CafeAudio.sfx('tap');
-      var sd = null; for (var si=0; si<GAMES.length; si++) if (GAMES[si].id === 'slots') sd = GAMES[si];
-      if (!sd){ notice('الماكينات لسه بتتحمّل'); return; }
-      if (window.SlotsGame) window.SlotsGame.pick('fruit');
-      openGame(sd); }],
+  [['الألعاب', function(){ CafeAudio.sfx('tap'); setSection('tables'); }],
+   ['الماكينات', function(){ CafeAudio.sfx('tap'); setSection('machines'); }],
    ['الباقات', function(){ CafeAudio.sfx('tap'); showVipShelf(); }],
    ['العضوية', function(){ CafeAudio.sfx('tap'); showMyItems(); }]]
   .forEach(function(pair, i){
-    var b = el('button','lb-tab' + (i === 0 ? ' on' : ''), pair[0]);
+    var b = el('button','lb-tab' + (i === 0 ? ' on' : '') + (i < 2 ? ' lb-sect' : ''), pair[0]);
+    if (i < 2) b.setAttribute('data-sect', i === 0 ? 'tables' : 'machines');
     b.addEventListener('click', pair[1]);
     nav.appendChild(b);
   });
@@ -3998,10 +4000,6 @@ function renderLobbyHome(){
   h.appendChild(top);
 
   var row = el('div','lb-row');
-  var more = el('button','lb-more');
-  more.appendChild(el('span','lb-plus','+'));
-  more.appendChild(el('span', null, 'المزيد قريباً'));
-  more.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('المزيد من الألعاب قريباً'); });
 
   /* 768x1024 tiles in a ~196x195 card: the crop is set per card, not left to
      object-fit. Each posY was computed from the art's own bright-object bounding
@@ -4013,23 +4011,64 @@ function renderLobbyHome(){
     { id:'xo',     name:'إكس أو', art:'assets/lobby/tile-xo.png',     posY:'31.8%' },
     { id:'memory', name:'الذاكرة', art:'assets/lobby/tile-memory.png', posY:'15.6%' }
   ];
-  CARDS.forEach(function(c){
-    var g = GAMES.filter(function(x){ return x.id === c.id; })[0] || null;
+  /* two sections, one row each: the tables he plays sitting down, and the machines
+     in the hall. the tab picks the section; nothing jumps straight into a game. */
+  var MACHINES = [
+    { id:'slots', cab:'fruit',  name:'سلوتس الفواكه', art:'assets/cab-fruit.webp' },
+    { id:'slots', cab:'five',   name:'سلوتس الخمسة',  art:'assets/cab-five.webp' },
+    { id:'slots', cab:'vip',    name:'سلوتس VIP',     art:'assets/cab-vip.webp' },
+    { id:'roulette', name:'الروليت', art:'assets/cab-wheel.webp' },
+    { id:'cups',   name:'الكاسات',  art:'assets/cups-table.webp' },
+    { id:'apples', name:'التفاح',   art:'assets/apples-table.webp' }
+  ];
+  function card(art, name, posY, onTap){
     var b = el('button','lb-card');
-    b.style.backgroundImage = 'url("' + c.art + '")';
+    b.style.backgroundImage = 'url("' + art + '")';
     b.style.backgroundSize = 'cover';
-    b.style.backgroundPosition = 'center ' + c.posY;
+    b.style.backgroundPosition = 'center ' + (posY || '50%');
     b.appendChild(el('span','lb-shade'));
-    b.appendChild(el('span','lb-name', c.name));
-    var play = el('span','lb-play','العب');
-    b.appendChild(play);
-    b.addEventListener('click', function(){
-      CafeAudio.sfx('tap');
-      if (g) openGame(g); else notice('اللعبة دي لسه مش جاهزة');
-    });
-    row.appendChild(b);
-  });
-  row.appendChild(more);
+    b.appendChild(el('span','lb-name', name));
+    b.appendChild(el('span','lb-play','العب'));
+    b.addEventListener('click', function(){ CafeAudio.sfx('tap'); onTap(); });
+    return b;
+  }
+  function paintSection(){
+    row.innerHTML = '';
+    if (LB_SECTION === 'machines'){
+      row.classList.add('lb-row-many');
+      MACHINES.forEach(function(m){
+        row.appendChild(card(m.art, m.name, '50%', function(){
+          var g = GAMES.filter(function(x){ return x.id === m.id; })[0] || null;
+          if (!g){ notice('الماكينة دي لسه بتتحمّل'); return; }
+          if (m.cab && window.SlotsGame) window.SlotsGame.pick(m.cab);
+          openGame(g);
+        }));
+      });
+    } else {
+      row.classList.remove('lb-row-many');
+      CARDS.forEach(function(c){
+        var g = GAMES.filter(function(x){ return x.id === c.id; })[0] || null;
+        row.appendChild(card(c.art, c.name, c.posY, function(){
+          if (g) openGame(g); else notice('اللعبة دي لسه مش جاهزة');
+        }));
+      });
+      var more = el('button','lb-more');
+      more.appendChild(el('span','lb-plus','+'));
+      more.appendChild(el('span', null, 'المزيد قريباً'));
+      more.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('المزيد من الألعاب قريباً'); });
+      row.appendChild(more);
+    }
+  }
+  function setSection(name){
+    LB_SECTION = name;
+    var tabs = nav.querySelectorAll('.lb-sect');
+    for (var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute('data-sect') === name;
+      if (on) tabs[i].classList.add('on'); else tabs[i].classList.remove('on');
+    }
+    paintSection();
+  }
+  paintSection();
   h.appendChild(row);
 
   var FOOT_ICON = { 'الإعدادات':'settings', 'المتجر':'store', 'الشكوى':'complaint', 'إرسال كوينز':'sendcoins', 'دعوة صديق':'invite' };
