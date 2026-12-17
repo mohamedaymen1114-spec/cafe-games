@@ -477,6 +477,8 @@
     }
     return b;
   }
+  function vipTiers(){ return req('/rest/v1/rpc/vip_tiers_get', { method: 'POST', body: {} }); }
+
   // ---------- buying coins: money moves outside the app ----------
   function coinsPackages(){ return req('/rest/v1/rpc/coin_packages_get', { method: 'POST', body: {} }); }
   function coinsMine(){ return req('/rest/v1/rpc/coin_my_requests', { method: 'POST', body: {} }); }
@@ -673,6 +675,6 @@
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,
     coinsPackages: coinsPackages, coinsMine: coinsMine, coinsRequest: coinsRequest,
-    coinsIsAdmin: coinsIsAdmin, coinsPending: coinsPending, coinsConfirm: coinsConfirm, paySettings: paySettings
+    coinsIsAdmin: coinsIsAdmin, coinsPending: coinsPending, coinsConfirm: coinsConfirm, paySettings: paySettings, vipTiers: vipTiers
   };
 })(window);

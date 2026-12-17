@@ -1794,17 +1794,18 @@ function showVipShelf(){
         s.appendChild(rt);
       }
     } else if (!st.plans.length){
-      s.appendChild(el('p','cafe-note','مفيش باقات متاحة دلوقتي.'));
+      s.appendChild(el('p','cafe-note','الباقات لسه بتتظبط. مش بنعرض سعر ولا ميزة قبل ما تتحدد.'));
     } else {
       var list = el('div','cn-list');
       st.plans.forEach(function(p){
         var card = el('div','vs-card');
         var top = el('div','vs-top');
-        top.appendChild(el('b', null, p.label || p.key));
+        top.appendChild(el('b', null, p.label || ''));
         top.appendChild(el('span','vs-tag','قريب'));
         card.appendChild(top);
         if (p.perks) card.appendChild(el('div','vs-perks', p.perks));
-        card.appendChild(el('div','vs-price', fmtNum(Number(p.price) || 0) + ' جنيه · ' + periodLabel(p.period)));
+        var money = (p.price === null || p.price === undefined || p.price === '') ? '' : fmtNum(Number(p.price) || 0) + ' جنيه';
+        if (money) card.appendChild(el('div','vs-price', money + ' · ' + periodLabel(p.period)));
         list.appendChild(card);
       });
       s.appendChild(list);
@@ -1820,9 +1821,8 @@ function showVipShelf(){
     if (!opened){ opened = true; openOverlay(s); }
   }
   function load(){
-    window.CafeBackend.getSettings().then(function(cfg){
-      var plans = (cfg && cfg.plans && cfg.plans.plans) || [];
-      st.plans = plans.filter(function(p){ return p && p.enabled !== false; });
+    window.CafeBackend.vipTiers().then(function(rows){
+      st.plans = Array.isArray(rows) ? rows : [];
       render();
     }).catch(function(){ st.err = true; render(); });
   }
@@ -2460,7 +2460,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '305';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '306';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
