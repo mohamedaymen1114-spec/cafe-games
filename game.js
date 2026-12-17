@@ -2236,7 +2236,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '315';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '316';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3378,6 +3378,12 @@ function arabicSendError(msg){
   return 'مش عارف أبعت دلوقتي، جرّب تاني';
 }
 
+
+/* the old Play Billing store stays off: the wallet is the only purchase path.
+   the names stay declared so nothing references a missing identifier. */
+var COIN_STORE_ENABLED = false;
+var COINS_PER_EGP = 100;
+var COIN_PACKS = [];
 
 function coinPackPrice(p){ return fmtPrice(p.price); }
 
