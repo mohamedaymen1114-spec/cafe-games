@@ -2322,7 +2322,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '321';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '322';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3976,7 +3976,7 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-nav{flex:1 0 100%;order:9;margin:6px 0 0;overflow-x:auto}
   .cafe-lobby .lb-row-many{display:grid;grid-template-columns:1fr 1fr;gap:9px;overflow-x:hidden;overflow-y:auto;align-content:start}
   .cafe-lobby .lb-row-many .lb-card{flex:none !important;min-width:0;min-height:0 !important;height:172px;
-    background-size:cover !important;background-position:center 30% !important}
+    background-size:cover !important}
 }
 /* machine cards, both orientations: the play button sits in the top corner so the
    name owns the bottom strip and is never clipped */
@@ -4055,12 +4055,12 @@ function renderLobbyHome(){
   /* two sections, one row each: the tables he plays sitting down, and the machines
      in the hall. the tab picks the section; nothing jumps straight into a game. */
   var MACHINES = [
-    { id:'slots', cab:'fruit',  name:'فواكه', art:'assets/cab-fruit.webp' },
-    { id:'slots', cab:'five',   name:'خمسة',  art:'assets/cab-five.webp' },
-    { id:'slots', cab:'vip',    name:'VIP',     art:'assets/cab-vip.webp' },
-    { id:'roulette', name:'روليت', art:'assets/cab-wheel.webp' },
-    { id:'cups',   name:'كاسات',  art:'assets/cab-cups.webp' },
-    { id:'apples', name:'تفاح',   art:'assets/cab-apples.webp' }
+    { id:'slots', cab:'fruit',  name:'فواكه', art:'assets/cab-fruit.webp', posY:'30%' },
+    { id:'slots', cab:'five',   name:'خمسة',  art:'assets/cab-five.webp', posY:'30%' },
+    { id:'slots', cab:'vip',    name:'VIP',     art:'assets/cab-vip.webp', posY:'30%' },
+    { id:'roulette', name:'روليت', art:'assets/cab-wheel.webp', posY:'34%' },
+    { id:'cups',   name:'كاسات',  art:'assets/cab-cups.webp', posY:'46%' },
+    { id:'apples', name:'تفاح',   art:'assets/cab-apples.webp', posY:'46%' }
   ];
   function card(art, name, posY, onTap){
     var b = el('button','lb-card');
@@ -4078,7 +4078,7 @@ function renderLobbyHome(){
     if (LB_SECTION === 'machines'){
       row.classList.add('lb-row-many');
       MACHINES.forEach(function(m){
-        row.appendChild(card(m.art, m.name, '50%', function(){
+        row.appendChild(card(m.art, m.name, m.posY || '50%', function(){
           var g = GAMES.filter(function(x){ return x.id === m.id; })[0] || null;
           if (!g){ notice('الماكينة دي لسه بتتحمّل'); return; }
           if (m.cab && window.SlotsGame) window.SlotsGame.pick(m.cab);
