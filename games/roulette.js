@@ -26,13 +26,11 @@ var CSS = `
 .rl-badge{font-size:10.5px;font-weight:900;color:#0d0a06;background:#F3C56A;border-radius:999px;padding:4px 9px;}
 .rl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
-.rl-stage{position:absolute;z-index:2;left:0;right:0;top:76px;bottom:104px;}
+.rl-stage{position:absolute;z-index:2;left:0;right:0;top:76px;bottom:107px;overflow:hidden;}
 .rl-unit{position:absolute;left:50%;transform:translateX(-50%);}
 .rl-unit img{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
 .rl-face{position:absolute;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 22px rgba(0,0,0,.7);}
 .rl-face canvas{width:100%;height:100%;display:block;border-radius:50%;}
-.rl-band{position:absolute;z-index:5;left:0;right:0;bottom:0;height:112px;pointer-events:none;
-  background:linear-gradient(180deg, rgba(6,10,8,0) 0%, rgba(6,10,8,.93) 9%, rgba(6,10,8,.97) 100%);}
 .rl-bets{position:absolute;z-index:6;left:0;right:0;bottom:60px;display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;padding:0 10px;}
 /* the plate is the material and the label carries the state: the art has no text in
    it, and dark ink on brass is the rule, same as the chips */
@@ -117,10 +115,8 @@ function mount(host, ctx){
     bets.appendChild(el2);
   });
 
-  /* the stand dissolves into shadow behind the controls instead of being sliced by
-     the plates, and the offline line is lifted clear of the band */
-  var band = document.createElement('div'); band.className='rl-band';
-  stage.appendChild(band);
+  /* the stage crops the wheel at the top edge of the bet row, so the stand cannot
+     show under a plate, and the offline line is lifted clear of the controls */
   document.documentElement.style.setProperty('--net-bottom', '150px');
 
   var foot = document.createElement('div'); foot.className='rl-foot';
