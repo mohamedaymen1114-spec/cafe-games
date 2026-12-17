@@ -2236,7 +2236,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '311';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '312';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3940,6 +3940,12 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-more{flex:0 0 14%;font-size:10.5px;padding:6px}
   .cafe-lobby .lb-row-many{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
   .cafe-lobby .lb-row-many .lb-card{flex:0 0 44%;min-width:150px}
+  @media (orientation:portrait){
+    .cafe-lobby .lb-top{flex-wrap:wrap}
+    .cafe-lobby .lb-nav{flex:1 0 100%;order:9;margin:6px 0 0;overflow-x:auto}
+    .cafe-lobby .lb-row-many{flex-direction:column;overflow-x:hidden;overflow-y:auto}
+    .cafe-lobby .lb-row-many .lb-card{flex:0 0 104px;min-width:0;min-height:0}
+  }
   .cafe-lobby .lb-plus{width:30px;height:30px;font-size:17px}
   .cafe-lobby .lb-fbtn{padding:7px 6px;font-size:10.5px}
 }
@@ -4014,12 +4020,12 @@ function renderLobbyHome(){
   /* two sections, one row each: the tables he plays sitting down, and the machines
      in the hall. the tab picks the section; nothing jumps straight into a game. */
   var MACHINES = [
-    { id:'slots', cab:'fruit',  name:'سلوتس الفواكه', art:'assets/cab-fruit.webp' },
-    { id:'slots', cab:'five',   name:'سلوتس الخمسة',  art:'assets/cab-five.webp' },
-    { id:'slots', cab:'vip',    name:'سلوتس VIP',     art:'assets/cab-vip.webp' },
-    { id:'roulette', name:'الروليت', art:'assets/cab-wheel.webp' },
-    { id:'cups',   name:'الكاسات',  art:'assets/cups-table.webp' },
-    { id:'apples', name:'التفاح',   art:'assets/apples-table.webp' }
+    { id:'slots', cab:'fruit',  name:'فواكه', art:'assets/cab-fruit.webp' },
+    { id:'slots', cab:'five',   name:'خمسة',  art:'assets/cab-five.webp' },
+    { id:'slots', cab:'vip',    name:'VIP',     art:'assets/cab-vip.webp' },
+    { id:'roulette', name:'روليت', art:'assets/cab-wheel.webp' },
+    { id:'cups',   name:'كاسات',  art:'assets/cups-table.webp' },
+    { id:'apples', name:'تفاح',   art:'assets/apples-table.webp' }
   ];
   function card(art, name, posY, onTap){
     var b = el('button','lb-card');
