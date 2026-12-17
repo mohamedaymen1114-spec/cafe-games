@@ -2236,7 +2236,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '316';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '317';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3881,8 +3881,6 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-more{flex:0 0 14%;font-size:10.5px;padding:6px}
   .cafe-lobby .lb-row-many{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
   .cafe-lobby .lb-row-many .lb-card{flex:0 0 44%;min-width:150px}
-  .cafe-lobby .lb-row-many .lb-play{top:8px;bottom:auto;right:8px;padding:4px 10px;font-size:10.5px}
-  .cafe-lobby .lb-row-many .lb-name{right:10px;left:10px;bottom:9px;font-size:12.5px;text-align:center}
 
   .cafe-lobby .lb-plus{width:30px;height:30px;font-size:17px}
   .cafe-lobby .lb-fbtn{padding:7px 6px;font-size:10.5px}
@@ -3894,6 +3892,12 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-row-many .lb-card{flex:none !important;min-width:0;min-height:0 !important;height:172px;
     background-size:cover !important;background-position:center 30% !important}
 }
+/* machine cards, both orientations: the play button sits in the top corner so the
+   name owns the bottom strip and is never clipped */
+.cafe-lobby .lb-row-many .lb-play{top:8px !important;bottom:auto !important;right:8px;padding:4px 10px;font-size:10.5px}
+.cafe-lobby .lb-row-many .lb-name{right:10px !important;left:10px !important;bottom:9px !important;
+  font-size:12.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 `;
 
 function lobbyCss(){
