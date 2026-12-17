@@ -117,6 +117,12 @@ function mount(host, ctx){
     bets.appendChild(el2);
   });
 
+  /* the stand dissolves into shadow behind the controls instead of being sliced by
+     the plates, and the offline line is lifted clear of the band */
+  var band = document.createElement('div'); band.className='rl-band';
+  stage.appendChild(band);
+  document.documentElement.style.setProperty('--net-bottom', '150px');
+
   var foot = document.createElement('div'); foot.className='rl-foot';
   var stake = document.createElement('div'); stake.className='rl-stake';
   [50,75,100].forEach(function(v){
@@ -149,7 +155,10 @@ function mount(host, ctx){
 
   layout(); draw();
   paintBalance(bn);
-  return { destroy: function(){ S.el=null; } };
+  return { destroy: function(){
+    S.el=null;
+    document.documentElement.style.removeProperty('--net-bottom');
+  } };
 }
 
 function layout(){
