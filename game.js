@@ -2332,7 +2332,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '325';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '326';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4062,7 +4062,7 @@ function renderLobbyHome(){
     { id:'domino', name:'دومينو', art:'assets/lobby/tile-domino.png', posY:'35.5%' },
     { id:'ludo',   name:'لودو',   art:'assets/lobby/tile-ludo.png',   posY:'44.1%' },
     { id:'xo',     name:'إكس أو', art:'assets/lobby/tile-xo.png',     posY:'31.8%' },
-    { id:'memory', name:'الذاكرة', art:'assets/lobby/tile-memory.png', posY:'15.6%' }
+    { id:'memory', name:'الذاكرة', art:'assets/lobby/tile-memory.png', posY:'45%' }
   ];
   /* two sections, one row each: the tables he plays sitting down, and the machines
      in the hall. the tab picks the section; nothing jumps straight into a game. */
