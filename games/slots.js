@@ -47,7 +47,7 @@ var CSS = `
 .sl-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;}
 .sl-unit{position:absolute;left:50%;transform:translateX(-50%);}
 .sl-unit img.sl-cabimg{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
-.sl-window{position:absolute;overflow:hidden;display:flex;background:#0a0603;
+.sl-window{position:absolute;overflow:hidden;display:flex;direction:ltr;background:#0a0603;
   box-shadow:inset 0 6px 14px rgba(0,0,0,.9),inset 0 -6px 14px rgba(0,0,0,.9),0 0 0 2px rgba(0,0,0,.55);}
 .sl-reel{position:relative;flex:1 1 0;height:100%;overflow:hidden;
   background:url("__REEL__") center top/100% auto repeat-y;}
@@ -57,7 +57,7 @@ var CSS = `
 .sl-cell{display:block;width:100%;height:var(--cellh,60px);position:relative;flex:0 0 auto;}
 /* the same idea as the selected chip: one brass ring around the thing that is live,
    plus the brighter art, so a paying cell reads as won at the size it is played */
-.sl-cell-win::before{content:"";position:absolute;inset:3% 4%;border-radius:50%;
+.sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
 /* a pale ring on a gold bar disappears, so the rest of the window steps back instead
