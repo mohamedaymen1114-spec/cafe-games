@@ -1554,7 +1554,6 @@ function showVipShelf(){
     s.innerHTML = '';
     s.appendChild(el('div','cafe-grip'));
     s.appendChild(el('h2', null, 'باقات VIP'));
-    s.appendChild(el('p','cafe-note','الباقات لسه بتتظبط. اللي هيتحدد هو اللي هيظهر هنا.'));
     if (!st.plans){
       s.appendChild(el('p','cafe-note', st.err ? 'مش عارف أجيب الباقات دلوقتي.' : 'بجيب الباقات...'));
       if (st.err){
@@ -1563,6 +1562,7 @@ function showVipShelf(){
         s.appendChild(rt);
       }
     } else if (!st.plans.length){
+      s.appendChild(el('p','cafe-note','الباقات لسه بتتظبط. اللي هيتحدد هو اللي هيظهر هنا.'));
     } else {
       var list = el('div','cn-list');
       st.plans.forEach(function(p){
@@ -2322,7 +2322,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '319';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '320';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
