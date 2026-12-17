@@ -32,18 +32,22 @@ var CSS = `
 .rl-face{position:absolute;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 22px rgba(0,0,0,.7);}
 .rl-face canvas{width:100%;height:100%;display:block;border-radius:50%;}
 .rl-bets{position:absolute;z-index:6;left:0;right:0;bottom:46px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 14px;}
-.rl-bet{font:inherit;font-size:11.5px;font-weight:900;color:#F3E7CE;background:rgba(14,10,6,.8);
-  border:1px solid rgba(243,197,106,.32);border-radius:10px;padding:6px 12px;}
-.rl-bet.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
+/* the plate is the material and the label carries the state: the art has no text in
+   it, and dark ink on brass is the rule, same as the chips */
+.rl-bet{font:inherit;font-size:12px;font-weight:900;color:#F3E7CE;background:transparent no-repeat center/100% 100%;
+  border:0;border-radius:0;padding:0;width:122px;height:52px;
+  background-image:url("assets/roulette/plate-rest.png");text-shadow:0 1px 3px rgba(0,0,0,.85);}
+.rl-bet.on{color:#1a1206;text-shadow:none;background-image:url("assets/roulette/plate-selected.png");}
+.rl-bet:active{background-image:url("assets/roulette/plate-pressed.png");}
 .rl-bet:disabled{opacity:.45;}
 .rl-foot{position:absolute;z-index:6;left:0;right:0;bottom:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
 .rl-stake{display:flex;gap:5px;align-items:center;}
 .rl-chip{font:inherit;font-size:11px;font-weight:900;color:#F3E7CE;background:rgba(12,9,5,.72);
   border:1px solid rgba(243,197,106,.35);border-radius:8px;padding:4px 8px;}
 .rl-chip.on{background:linear-gradient(180deg,#FFE1A6,#E8A63C);color:#2a1b04;border-color:transparent;}
-.rl-spin{font:inherit;font-size:13px;font-weight:900;color:#1a1206;border:0;border-radius:12px;padding:7px 20px;
-  background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
-.rl-spin:active{transform:translateY(2px);box-shadow:0 3px 0 #8a5a13;}
+.rl-spin{font:inherit;font-size:14px;font-weight:900;color:#1a1206;border:0;border-radius:0;padding:0;
+  width:190px;height:52px;background:transparent url("assets/roulette/spin-rest.png") no-repeat center/100% 100%;}
+.rl-spin:active{background-image:url("assets/roulette/spin-press.png");transform:translateY(1px);}
 .rl-spin[disabled]{opacity:.55;}
 .rl-msg{position:absolute;z-index:7;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
   font-size:12px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.86);border:1px solid rgba(243,197,106,.3);
@@ -242,6 +246,9 @@ function doSpin(){
     attempt(0);
     return;
   }
+  /* offline means training, and the badge has to say so rather than keep promising
+     coins it cannot move */
+  try { S.badge.textContent = 'تدريب'; S.badge.className = 'rl-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('roulette badge', e); }
   spinTo(drawNumber(), null);
 }
 
