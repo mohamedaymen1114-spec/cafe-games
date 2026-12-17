@@ -2236,7 +2236,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '314';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '315';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3378,71 +3378,6 @@ function arabicSendError(msg){
   return 'مش عارف أبعت دلوقتي، جرّب تاني';
 }
 
-function showSendCoins(){
-  var s = sheet();
-  s.appendChild(el('h2', null, t('send.title')));
-  s.appendChild(el('p','sc-note', t('send.sub')));
-  var num = el('input','cafe-input');
-  num.type = 'tel'; num.setAttribute('inputmode','numeric'); num.setAttribute('dir','ltr');
-  num.setAttribute('placeholder', t('send.number'));
-  s.appendChild(num);
-  var amount = el('input','cafe-input');
-  amount.type = 'tel'; amount.setAttribute('inputmode','numeric'); amount.setAttribute('dir','ltr');
-  amount.setAttribute('placeholder', t('send.amount'));
-  s.appendChild(amount);
-  var chips = el('div','sc-grid');
-  [50, 100, 250, 500].forEach(function(v){
-    var c = el('button','sc-chip', String(v));
-    c.addEventListener('click', function(){
-      amount.value = String(v);
-      Array.prototype.forEach.call(chips.children, function(x){ x.classList.remove('sc-on'); });
-      c.classList.add('sc-on');
-    });
-    chips.appendChild(c);
-  });
-  s.appendChild(chips);
-  s.appendChild(el('p','sc-note', t('send.note')));
-  var msg = el('p','sc-err','');
-  s.appendChild(msg);
-  var go = el('button','cafe-btn', t('send.send'));
-  s.appendChild(go);
-  var done = el('button','cafe-btn cafe-ghost', t('ok'));
-  done.addEventListener('click', closeOverlay);
-  s.appendChild(done);
-
-  go.addEventListener('click', function(){
-    var to = String(num.value || '').replace(/\D/g, '');
-    var amt = Number(String(amount.value || '').replace(/\D/g, ''));
-    if (to.length < 6){ msg.className = 'sc-err'; msg.textContent = t('send.errNumber'); return; }
-    if (!amt || amt < 1){ msg.className = 'sc-err'; msg.textContent = t('send.errAmount'); return; }
-    msg.textContent = '';
-    go.disabled = true; go.textContent = t('send.sending');
-    window.CafeBackend.transferCoins(to, amt).then(function(r){
-      var who = (r && r.to_name) ? r.to_name : (LANG === 'ar' ? 'اللاعب' : 'the player');
-      var bal = (r && typeof r.balance === 'number') ? r.balance : Coins.balance();
-      msg.className = 'sc-ok';
-      msg.textContent = t('send.ok', { amt: fmtNum(amt), who: who, bal: fmtNum(bal) });
-      go.textContent = t('send.sentBtn');
-      refreshWallet(); refreshMailBadge();
-    }).catch(function(e){
-      msg.className = 'sc-err';
-      msg.textContent = arabicSendError(String(e && e.message || ''));
-      go.disabled = false; go.textContent = t('send.send');
-    });
-  });
-  openOverlay(s);
-}
-
-/* ---------------- coin packs (behind a flag, OFF) ----------------
-   Coins are sold only as Google Play consumable products. Nothing here is
-   reachable while COIN_STORE_ENABLED is false: no entry point, no button and a
-   purchase that always refuses. Switching it on needs the six products created
-   in Play Console and the wallet line that says coins are not sold rewritten. */
-var COIN_STORE_ENABLED = false;
-var COINS_PER_EGP = 100;
-var COIN_PACKS = [100, 500, 1000, 2000, 5000, 10000].map(function(n){
-  return { id: 'cg_coins_' + n, coins: n, price: n / COINS_PER_EGP, kind: 'consumable' };
-});
 
 function coinPackPrice(p){ return fmtPrice(p.price); }
 
@@ -3940,6 +3875,8 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-more{flex:0 0 14%;font-size:10.5px;padding:6px}
   .cafe-lobby .lb-row-many{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
   .cafe-lobby .lb-row-many .lb-card{flex:0 0 44%;min-width:150px}
+  .cafe-lobby .lb-row-many .lb-play{top:8px;bottom:auto;right:8px;padding:4px 10px;font-size:10.5px}
+  .cafe-lobby .lb-row-many .lb-name{right:10px;left:10px;bottom:9px;font-size:12.5px;text-align:center}
 
   .cafe-lobby .lb-plus{width:30px;height:30px;font-size:17px}
   .cafe-lobby .lb-fbtn{padding:7px 6px;font-size:10.5px}
@@ -3947,8 +3884,9 @@ var LOBBY_CSS = `
 @media (orientation:portrait){
   .cafe-lobby .lb-top{flex-wrap:wrap}
   .cafe-lobby .lb-nav{flex:1 0 100%;order:9;margin:6px 0 0;overflow-x:auto}
-  .cafe-lobby .lb-row-many{flex-direction:column;overflow-x:hidden;overflow-y:auto}
-  .cafe-lobby .lb-row-many .lb-card{flex:0 0 132px !important;min-width:0;min-height:0 !important;height:132px;background-position:center 32% !important}
+  .cafe-lobby .lb-row-many{display:grid;grid-template-columns:1fr 1fr;gap:9px;overflow-x:hidden;overflow-y:auto;align-content:start}
+  .cafe-lobby .lb-row-many .lb-card{flex:none !important;min-width:0;min-height:0 !important;height:172px;
+    background-size:cover !important;background-position:center 30% !important}
 }
 `;
 
@@ -4078,10 +4016,10 @@ function renderLobbyHome(){
   paintSection();
   h.appendChild(row);
 
-  var FOOT_ICON = { 'الإعدادات':'settings', 'المتجر':'store', 'الشكوى':'complaint', 'إرسال كوينز':'sendcoins', 'دعوة صديق':'invite' };
+  var FOOT_ICON = { 'الإعدادات':'settings', 'المتجر':'store', 'الشكوى':'complaint', 'دعوة صديق':'invite' };
   var foot = el('div','lb-foot');
   [['الإعدادات', function(){ showGameOptions({}); }], ['المتجر', function(){ showStore(); }],
-   ['الشكوى', function(){ showComplaints(); }], ['إرسال كوينز', function(){ notice('إرسال الكوينز مقفول دلوقتي، قريباً'); }],
+   ['الشكوى', function(){ showComplaints(); }],
    ['دعوة صديق', function(){ showProfile(); }]]
   .forEach(function(pair){
     var b = el('button','lb-fbtn');
@@ -4371,7 +4309,7 @@ if (typeof document !== 'undefined'){
 
 var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
-  refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
+  refreshMail: refreshMailBadge, showInbox: showInbox, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },
   emoji: { picker: emojiPicker, bubble: emojiBubble },
   flags: { presenter: false }, buildVersion: BUILD_VERSION,

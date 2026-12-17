@@ -437,18 +437,7 @@
   }
 
   // ---------- sending coins to another player ----------
-  async function transferCoins(toPlayerNo, amount) {
-    var body = await req('/rest/v1/rpc/transfer_coins', {
-      method: 'POST',
-      body: { p_to_player_no: Number(toPlayerNo), p_amount: Number(amount) }
-    });
-    if (body && typeof body.balance === 'number' && cache && cache.player) {
-      cache.player.coins = body.balance; write(CKEY, cache); emit('player');
-    }
-    return body;
-  }
 
-  // ---------- invite code ----------
   async function inviteInfo() {
     if (!session || !session.access_token) return null;
     try { return await req('/rest/v1/rpc/my_invite_code', { method: 'POST', body: {} }); }
@@ -671,7 +660,7 @@
     findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
     recordGame: recordGame, flushPending: flushPending, myResults: myResults,
     inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead,
-    transferCoins: transferCoins, inviteInfo: inviteInfo,
+    inviteInfo: inviteInfo,
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,
     coinsPackages: coinsPackages, coinsMine: coinsMine, coinsRequest: coinsRequest,
