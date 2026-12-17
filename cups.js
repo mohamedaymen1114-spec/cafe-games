@@ -62,7 +62,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className='cp-name'; nm.textContent='الكوبايات';
   var bal = document.createElement('div'); bal.className='cp-bal';
   var bn = document.createElement('b'); bal.appendChild(document.createTextNode('الرصيد')); bal.appendChild(bn);
-  var badge = document.createElement('div'); badge.className='cp-badge'; badge.textContent='تدريب';
+  var live = false;
+  try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){ live = false; }
+  var badge = document.createElement('div'); badge.className='cp-badge' + (live ? ' cp-badge-live' : ''); badge.textContent = live ? 'كوينز' : 'تدريب';
   var ver = document.createElement('span'); ver.className='cp-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
   top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);
 
@@ -95,6 +97,7 @@ function mount(host, ctx){
   root.appendChild(top); root.appendChild(stage); root.appendChild(foot); root.appendChild(msg);
   host.appendChild(root);
   S.el=root; S.cups=cups; S.ball=ball; S.go=go; S.msg=msg;
+  S.badge=badge; S.balEl=bn; S.live=live;
 
   layout();
   paintBalance(bn);
@@ -143,7 +146,9 @@ function startRound(){
   S.go.disabled = true;
   S.cups.forEach(function(c){ c.classList.remove('lift'); });
   S.ball.style.display='none';
-  S.ballAt = placeBall();
+  /* online the ball is not known until the server answers the pick, so the client
+     never holds a position it could reveal on its own */
+  S.ballAt = S.live ? null : placeBall();
   S.msg.textContent = 'بتبدّل...';
   /* the ball is already placed; the shuffle is animation only */
   var order = [0,1,2];
@@ -170,10 +175,45 @@ function startRound(){
   setTimeout(step, 260);
 }
 
+function uuid4(){
+  try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+    var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
 function onPick(idx){
   if (S.phase !== 'pick' || S.busy) return;
   S.busy = true; S.phase='done'; S.picked = idx;
-  var win = (idx === S.ballAt);
+  if (S.live && window.CafeBackend){
+    var spinId = uuid4();
+    var attempt = function(tries){
+      return CafeBackend.rpc('play_cups', { p_pick: idx, p_stake: S.stake, p_spin_id: spinId })
+        .then(function(res){
+          if (!res || typeof res.ball !== 'number') throw new Error('bad result');
+          reveal(idx, res.ball, res);
+        })
+        .catch(function(err){
+          /* one retry with the same spin id: a call that landed comes back stored
+             instead of being played twice */
+          if (tries < 1) return new Promise(function(r){ setTimeout(r, 800); }).then(function(){ return attempt(tries + 1); });
+          if (window.CafeWarn) CafeWarn('cups call failed', err);
+          try { S.badge.textContent = 'تدريب'; S.badge.className = 'cp-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('cups badge', e); }
+          reveal(idx, (S.ballAt == null ? Math.floor(Math.random()*3) : S.ballAt), null);
+        });
+    };
+    attempt(0);
+    return;
+  }
+  /* offline is training: the badge says so and no coin moves */
+  try { S.badge.textContent = 'تدريب'; S.badge.className = 'cp-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('cups badge', e); }
+  reveal(idx, (S.ballAt == null ? Math.floor(Math.random()*3) : S.ballAt), null);
+}
+
+function reveal(idx, ballAt, res){
+  var win = (idx === ballAt);
+  if (res && res.balance != null){ S.balEl.textContent = String(res.balance); }
   /* every cup lifts so the player sees where the ball was */
   S.cups.forEach(function(c, i){
     var picked = (i === idx);
@@ -186,11 +226,13 @@ function onPick(idx){
   /* the ball never moves: it is already at the base of the cup that held it,
      and it appears when that cup clears it */
   var bs = S.ballSize;
-  S.ball.style.left = (SLOTS[S.ballAt]*S.W - bs/2) + 'px';
+  S.ball.style.left = (SLOTS[ballAt]*S.W - bs/2) + 'px';
   S.ball.style.top = S.ballY + 'px';
   S.ball.style.display = 'block';
   setTimeout(function(){
-    S.msg.textContent = win ? ('الكوباية الصح · كسبت ' + (S.stake*3) + ' (تدريب)') : 'الكورة كانت في كوباية تانية (تدريب)';
+    S.msg.textContent = res
+      ? (win ? ('الكوباية الصح · كسبت ' + res.payout) : 'الكورة كانت في كوباية تانية')
+      : (win ? ('الكوباية الصح · كسبت ' + (S.stake*3) + ' (تدريب)') : 'الكورة كانت في كوباية تانية (تدريب)');
     S.go.textContent = 'تاني'; S.go.disabled = false; S.busy = false;
     S.go.onclick = null;
   }, 520);
