@@ -643,6 +643,12 @@ body.cafe-toast-on .cafe-lobby .lb-row{margin-top:calc(var(--toast-h,44px) + 10p
   border-radius:999px;padding:2px 9px;}
 .vs-perks{font-size:12.5px;color:#C9D6E0;line-height:1.5;}
 .vs-price{font-size:12px;font-weight:800;color:#EAD7A8;}
+.ad-field{display:flex;flex-direction:column;gap:5px;margin:7px 0;}
+.ad-lab{font-size:12px;font-weight:800;color:#B9C8D4;}
+.ad-inp{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:#F4EAD6;font-family:inherit;font-size:14px;padding:10px 12px;}
+.ad-inp::placeholder{color:#7C8A96;}
+.ad-add{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px;}
 
 `;
 
@@ -1771,7 +1777,7 @@ function showCoins(){
 function showCoinAdmin(){
   if (guestMode()){ notice('محتاج حساب.'); return; }
   var s = sheet();
-  var st = { rows:null, busy:null, err:false };
+  var st = { rows:null, busy:null, err:false, pay:null, tiers:null, saving:false, draft:{} };
   var opened = false;
   function money(n){ return fmtNum(Number(n) || 0); }
 
@@ -1779,8 +1785,63 @@ function showCoinAdmin(){
     var sc = s.scrollTop;
     s.innerHTML = '';
     s.appendChild(el('div','cafe-grip'));
-    s.appendChild(el('h2', null, 'طلبات الكوينز'));
-    s.appendChild(el('p','cafe-note','الأدمن بس. التأكيد بيضيف الكوينز ويكتب صف في السجل، والرفض مش بيضيف حاجة.'));
+    s.appendChild(el('h2', null, 'لوحة الأدمن'));
+    s.appendChild(el('p','cafe-note','الأدمن بس. من هنا بتتحط أرقام التحويل والباقات، والتأكيد بيضيف الكوينز ويكتب صف في السجل.'));
+
+    /* his numbers: empty by default, saved as data, no rebuild */
+    s.appendChild(el('div','cn-sec','أرقام التحويل'));
+    var pay = st.pay || {};
+    ['vodafone','instapay','note'].forEach(function(k){
+      var wrap = el('div','ad-field');
+      var lab = el('span','ad-lab', k === 'vodafone' ? 'فودافون كاش' : (k === 'instapay' ? 'إنستاباي' : 'ملاحظة'));
+      var inp = document.createElement('input');
+      inp.className = 'ad-inp';
+      inp.type = 'text';
+      inp.value = (st.draft[k] !== undefined) ? st.draft[k] : (pay[k] || '');
+      inp.setAttribute('inputmode', k === 'note' ? 'text' : 'tel');
+      inp.addEventListener('input', function(){ st.draft[k] = inp.value; });
+      wrap.appendChild(lab); wrap.appendChild(inp);
+      s.appendChild(wrap);
+    });
+    var saveRow = el('button','cafe-btn', st.saving ? 'بنحفظ...' : 'احفظ الأرقام');
+    saveRow.disabled = !!st.saving;
+    saveRow.addEventListener('click', function(){ savePay(); });
+    s.appendChild(saveRow);
+
+    /* his tiers: same empty-by-default rule */
+    s.appendChild(el('div','cn-sec','باقات VIP'));
+    if (st.tiers && st.tiers.length){
+      var tl = el('div','cn-list');
+      st.tiers.forEach(function(t){
+        var row = el('div','cn-pend' + (t.active ? ' cn-wait' : ' cn-no'));
+        row.appendChild(el('b', null, (t.label || '') + (t.price === null ? '' : ' · ' + money(t.price) + ' جنيه')));
+        if (t.perks) row.appendChild(el('span', null, t.perks));
+        if (!t.active) row.appendChild(el('span', null, 'مقفولة'));
+        if (t.active){
+          var del = el('button','cn-go','حذف');
+          del.addEventListener('click', function(){ removeTier(t); });
+          row.appendChild(del);
+        }
+        tl.appendChild(row);
+      });
+      s.appendChild(tl);
+    } else {
+      s.appendChild(el('p','cafe-note','مفيش باقات. اللي هيتضاف هنا هو اللي هيظهر في شاشة الباقات.'));
+    }
+    var add = el('div','ad-add');
+    var l1 = document.createElement('input'); l1.className='ad-inp'; l1.placeholder='اسم الباقة'; l1.id='ad-tier-label';
+    var l2 = document.createElement('input'); l2.className='ad-inp'; l2.placeholder='المزايا'; l2.id='ad-tier-perks';
+    var l3 = document.createElement('input'); l3.className='ad-inp'; l3.placeholder='السعر بالجنيه'; l3.type='number'; l3.id='ad-tier-price';
+    add.appendChild(l1); add.appendChild(l2); add.appendChild(l3);
+    s.appendChild(add);
+    var addBtn = el('button','cafe-btn cafe-ghost','أضف باقة');
+    addBtn.addEventListener('click', function(){
+      var lab = document.getElementById('ad-tier-label'), per = document.getElementById('ad-tier-perks'), pr = document.getElementById('ad-tier-price');
+      addTier(lab ? lab.value : '', per ? per.value : '', pr ? pr.value : '');
+    });
+    s.appendChild(addBtn);
+
+    s.appendChild(el('div','cn-sec','طلبات الكوينز'));
     if (st.rows === null){
       s.appendChild(el('p','cafe-note', st.err ? 'مش قادر أجيب الطلبات.' : 'بجيب الطلبات...'));
     } else if (!st.rows.length){
@@ -1827,11 +1888,36 @@ function showCoinAdmin(){
     });
   }
 
+  function savePay(){
+    st.saving = true; render();
+    window.CafePurchase.paySettingsSet(st.draft.vodafone || '', st.draft.instapay || '', st.draft.note || '').then(function(p){
+      st.saving = false; st.pay = p || null; st.draft = {};
+      window.__payDetails = p || null;
+      notice('الأرقام اتحفظت.');
+      render();
+    }).catch(function(e){ st.saving = false; render(); notice(coinErr(e)); });
+  }
+  function addTier(label, perks, price){
+    if (!String(label || '').trim()){ notice('اكتب اسم الباقة.'); return; }
+    window.CafePurchase.tierAdd(label, perks, price, 'lifetime').then(function(){
+      notice('الباقة اتضافت.');
+      st.tiers = null; render(); load();
+    }).catch(function(e){ notice(coinErr(e)); });
+  }
+  function removeTier(t){
+    window.CafePurchase.tierRemove(t.id).then(function(){
+      notice('الباقة اتقفلت.');
+      st.tiers = null; render(); load();
+    }).catch(function(e){ notice(coinErr(e)); });
+  }
+
   function load(){
     window.CafePurchase.pending().then(function(r){
       st.rows = Array.isArray(r) ? r : [];
       st.err = false; render();
     }).catch(function(){ st.rows = null; st.err = true; render(); });
+    window.CafePurchase.payDetails().then(function(p){ st.pay = p || null; render(); }).catch(function(){});
+    window.CafePurchase.tiersAdmin().then(function(t){ st.tiers = Array.isArray(t) ? t : []; render(); }).catch(function(){});
   }
 
   render();
@@ -2236,7 +2322,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '317';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '318';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

@@ -480,6 +480,14 @@
     return req('/rest/v1/rpc/confirm_coin_request', { method: 'POST', body: { p_id: id, p_approve: !!approve, p_admin_note: note || null } });
   }
   function paySettings(){ return req('/rest/v1/rpc/pay_settings_get', { method: 'POST', body: {} }); }
+  function paySettingsSet(vodafone, instapay, note){
+    return req('/rest/v1/rpc/pay_settings_set', { method: 'POST', body: { p_vodafone: vodafone || null, p_instapay: instapay || null, p_note: note || null } });
+  }
+  function vipTiersAdmin(){ return req('/rest/v1/rpc/vip_tiers_admin', { method: 'POST', body: {} }); }
+  function vipTierAdd(label, perks, price, period){
+    return req('/rest/v1/rpc/vip_tier_add', { method: 'POST', body: { p_label: label, p_perks: perks || null, p_price: (price === '' || price === null) ? null : Number(price), p_period: period || 'lifetime' } });
+  }
+  function vipTierRemove(id){ return req('/rest/v1/rpc/vip_tier_remove', { method: 'POST', body: { p_id: Number(id) } }); }
   // ---------- online rooms (PvP) ----------
   function rpc(name, body) {
     return req('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} }).then(unwrapRpc);
@@ -664,6 +672,6 @@
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,
     coinsPackages: coinsPackages, coinsMine: coinsMine, coinsRequest: coinsRequest,
-    coinsIsAdmin: coinsIsAdmin, coinsPending: coinsPending, coinsConfirm: coinsConfirm, paySettings: paySettings, vipTiers: vipTiers
+    coinsIsAdmin: coinsIsAdmin, coinsPending: coinsPending, coinsConfirm: coinsConfirm, paySettings: paySettings, vipTiers: vipTiers, paySettingsSet: paySettingsSet, vipTiersAdmin: vipTiersAdmin, vipTierAdd: vipTierAdd, vipTierRemove: vipTierRemove
   };
 })(window);

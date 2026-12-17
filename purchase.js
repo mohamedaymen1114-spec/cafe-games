@@ -27,6 +27,11 @@ var P = {
   confirm: function(id, approve, note){ return need().coinsConfirm(id, approve, note); },
   payDetails: function(){ return need().paySettings(); },
   tiers: function(){ return need().vipTiers(); },
+  /* his own settings, behind the same admin check the server enforces */
+  paySettingsSet: function(v, i, n){ return need().paySettingsSet(v, i, n); },
+  tiersAdmin: function(){ return need().vipTiersAdmin(); },
+  tierAdd: function(label, perks, price, period){ return need().vipTierAdd(label, perks, price, period); },
+  tierRemove: function(id){ return need().vipTierRemove(id); },
   /* the transfer path: this writes a request row and can never credit a coin.
      a Play build replaces this one function with the billing call. */
   send: function(coins){
