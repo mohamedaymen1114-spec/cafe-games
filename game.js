@@ -2322,7 +2322,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '320';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '321';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4059,8 +4059,8 @@ function renderLobbyHome(){
     { id:'slots', cab:'five',   name:'خمسة',  art:'assets/cab-five.webp' },
     { id:'slots', cab:'vip',    name:'VIP',     art:'assets/cab-vip.webp' },
     { id:'roulette', name:'روليت', art:'assets/cab-wheel.webp' },
-    { id:'cups',   name:'كاسات',  art:'assets/cups-table.webp' },
-    { id:'apples', name:'تفاح',   art:'assets/apples-table.webp' }
+    { id:'cups',   name:'كاسات',  art:'assets/cab-cups.webp' },
+    { id:'apples', name:'تفاح',   art:'assets/cab-apples.webp' }
   ];
   function card(art, name, posY, onTap){
     var b = el('button','lb-card');
