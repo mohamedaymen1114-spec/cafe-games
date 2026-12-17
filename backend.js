@@ -477,6 +477,18 @@
     }
     return b;
   }
+  // ---------- buying coins: money moves outside the app ----------
+  function coinsPackages(){ return req('/rest/v1/rpc/coin_packages_get', { method: 'POST', body: {} }); }
+  function coinsMine(){ return req('/rest/v1/rpc/coin_my_requests', { method: 'POST', body: {} }); }
+  function coinsRequest(coins, method){
+    return req('/rest/v1/rpc/request_coins', { method: 'POST', body: { p_coins: Number(coins), p_method: method || 'cash' } });
+  }
+  function coinsIsAdmin(){ return req('/rest/v1/rpc/coin_admin_me', { method: 'POST', body: {} }); }
+  function coinsPending(){ return req('/rest/v1/rpc/coin_admin_pending', { method: 'POST', body: {} }); }
+  function coinsConfirm(id, approve, note){
+    return req('/rest/v1/rpc/confirm_coin_request', { method: 'POST', body: { p_id: id, p_approve: !!approve, p_admin_note: note || null } });
+  }
+  function paySettings(){ return req('/rest/v1/rpc/pay_settings_get', { method: 'POST', body: {} }); }
   // ---------- online rooms (PvP) ----------
   function rpc(name, body) {
     return req('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} }).then(unwrapRpc);
@@ -659,6 +671,8 @@
     inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead,
     transferCoins: transferCoins, inviteInfo: inviteInfo,
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
-    shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl
+    shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,
+    coinsPackages: coinsPackages, coinsMine: coinsMine, coinsRequest: coinsRequest,
+    coinsIsAdmin: coinsIsAdmin, coinsPending: coinsPending, coinsConfirm: coinsConfirm, paySettings: paySettings
   };
 })(window);
