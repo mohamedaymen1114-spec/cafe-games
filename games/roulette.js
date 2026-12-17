@@ -31,13 +31,13 @@ var CSS = `
 .rl-unit img{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
 .rl-face{position:absolute;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 22px rgba(0,0,0,.7);}
 .rl-face canvas{width:100%;height:100%;display:block;border-radius:50%;}
-.rl-bets{position:absolute;z-index:6;left:0;right:0;bottom:46px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 14px;}
+.rl-bets{position:absolute;z-index:6;left:0;right:0;bottom:50px;display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;padding:0 10px;}
 /* the plate is the material and the label carries the state: the art has no text in
    it, and dark ink on brass is the rule, same as the chips */
-.rl-bet{font:inherit;font-size:12px;font-weight:900;color:#F3E7CE;background:transparent no-repeat center/100% 100%;
-  border:0;border-radius:0;padding:0;width:122px;height:52px;
-  background-image:url("assets/roulette/plate-rest.png");text-shadow:0 1px 3px rgba(0,0,0,.85);}
-.rl-bet.on{color:#1a1206;text-shadow:none;background-image:url("assets/roulette/plate-selected.png");}
+.rl-bet{font:inherit;font-size:12px;font-weight:900;color:#1a1206;background:transparent no-repeat center/100% 100%;
+  border:0;border-radius:0;padding:0;width:min(122px, calc((100vw - 76px) / 7));aspect-ratio:366 / 156;height:auto;
+  background-image:url("assets/roulette/plate-rest.png");}
+.rl-bet.on{color:#0f0a02;font-weight:900;background-image:url("assets/roulette/plate-selected.png");}
 .rl-bet:active{background-image:url("assets/roulette/plate-pressed.png");}
 .rl-bet:disabled{opacity:.45;}
 .rl-foot{position:absolute;z-index:6;left:0;right:0;bottom:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
