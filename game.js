@@ -690,7 +690,7 @@ var ICO = {
 
 var COINS_KEY = 'cafe-coins';
 var DAILY_AMOUNT = 100;
-var TOPUP_URL = 'https://wa.me/201112494998?text=' + encodeURIComponent('عايز أشحن كوينز في تطبيق كافيه جيمز');
+/* no outside payment route lives here: buying coins goes through CafePurchase */
 var DAILY_KEY = 'cafe-coins-day';
 var DEVICE_KEY = 'cafe-device-id';
 function todayKey(){
@@ -756,7 +756,7 @@ var Coins = {
     this.set(this.balance() + n);
   },
   can: function(n){ return this.balance() >= n; },
-  topupUrl: function(){ return TOPUP_URL; }
+  topupUrl: function(){ return null; }
 };
 
 
@@ -1175,245 +1175,7 @@ function sheet(){ var s = el('div','cafe-sheet'); s.appendChild(el('div','cafe-g
 function fmtPrice(n){ return fmtNum(Number(n) || 0) + ' جنيه'; }
 function periodLabel(p){ return p === 'monthly' ? 'شهري' : (p === 'seasonal' ? 'موسمي' : 'مدى الحياة'); }
 
-function showTopup(){
-  if (variantIsPlay()){
-    var gs = sheet();
-    gs.appendChild(el('h2', null, 'الباقات والاشتراكات'));
-    gs.appendChild(el('p', null, 'الباقات مش متاحة جوه التطبيق. تقدر تشوفها من الموقع.'));
-    var gc = el('button','cafe-btn cafe-ghost','تمام');
-    gc.addEventListener('click', closeOverlay);
-    gs.appendChild(gc);
-    openOverlay(gs);
-    return;
-  }
-  var s = sheet();
-  var wrap = el('div','mc-wrap');
-  var cardImg = document.createElement('img');
-  cardImg.src = 'assets/member-card.webp';
-  cardImg.alt = '';
-  wrap.appendChild(cardImg);
-  var p = Profile.current();
-  // the card's own coordinate space: viewBox matches the source art (1100x733),
-  // so the two strings land on the cream panels and follow the card's tilt
-  var svgNS = 'http://www.w3.org/2000/svg';
-  var svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', '0 0 1100 733');
-  svg.setAttribute('class', 'mc-svg');
-  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-  function svgText(str, cx, cy, maxW, maxPx, minPx, rot){
-    var t = document.createElementNS(svgNS, 'text');
-    t.setAttribute('x', cx); t.setAttribute('y', cy);
-    t.setAttribute('text-anchor', 'middle');
-    t.setAttribute('dominant-baseline', 'central');
-    t.setAttribute('transform', 'rotate(' + rot + ' ' + cx + ' ' + cy + ')');
-    t.setAttribute('fill', '#3B2415');
-    t.setAttribute('font-weight', '900');
-    t.setAttribute('font-size', maxPx);
-    t.textContent = str;
-    svg.appendChild(t);
-    var size = maxPx, guard = 0;
-    try {
-      while (t.getComputedTextLength() > maxW && size > minPx && guard++ < 60){
-        size -= 1; t.setAttribute('font-size', size);
-      }
-    } catch(e){}
-    return t;
-  }
-  svgText(p ? p.name : 'لاعب القهوة', 448, 528, 400, 46, 18, -4);
-  svgText(fmtNum(Coins.balance()), 843, 487, 200, 42, 16, -4);
-  wrap.appendChild(svg);
-  s.appendChild(wrap);
-  s.appendChild(el('h2', null, 'الباقات والاشتراكات'));
-  s.appendChild(el('p', null, 'الباقات بتفتح مزايا وشكل مميز في اللعبة. الكوينز بتوصل من الهدية اليومية ومكافآت اللعب، ولو محتاج أكتر اطلبها من محفظة الكوينز.'));
 
-  var close = el('button','cafe-btn cafe-ghost','تمام');
-  close.addEventListener('click', closeOverlay);
-
-  if (!window.CafeBackend || !window.CafeBackend.signedIn()){
-    s.appendChild(el('p','cafe-note','محتاج تدخل بحساب الأول عشان تطلب باقة.'));
-    s.appendChild(close);
-    openOverlay(s);
-    return;
-  }
-
-  var loading = el('p','cafe-note','بجيب الباقات...');
-  s.appendChild(loading);
-  openOverlay(s);
-
-  var st = { plan: null, method: null, file: null, cfg: null };
-
-  function methodRow(m, refresh){
-    var row = el('button','tp-method');
-    var num = String(m.number || '').trim();
-    var off = !num;
-    if (off) row.classList.add('tp-off');
-    var left = el('div','tp-method-l');
-    left.appendChild(el('b', null, m.label || m.id));
-    left.appendChild(el('span','tp-method-num', off ? 'لسه مش متاح' : num));
-    row.appendChild(left);
-    var on = !!(st.method && st.method.id === m.id);
-    if (on) row.classList.add('tp-on');
-    var tag = el('span','tp-method-tag', off ? 'قريب' : (on ? 'مختار' : 'اختار'));
-    row.appendChild(tag);
-    if (!off){
-      row.addEventListener('click', function(){
-        st.method = m;
-        refresh();
-      });
-    } else row.disabled = true;
-    return row;
-  }
-
-  function render(cfg){
-    s.innerHTML = '';
-    s.appendChild(el('div','cafe-grip'));
-    s.appendChild(el('h2', null, 'الباقات والاشتراكات'));
-    s.appendChild(el('p', null, 'الباقات بتفتح مزايا وشكل مميز في اللعبة. الكوينز بتوصل من الهدية اليومية ومكافآت اللعب، ولو محتاج أكتر اطلبها من محفظة الكوينز.'));
-
-    var plans = (cfg && cfg.plans && cfg.plans.plans) || [];
-    plans = plans.filter(function(p){ return p && p.enabled !== false; });
-    var methods = (cfg && cfg.payments && cfg.payments.methods) || [];
-    methods = methods.filter(function(m){ return m && m.enabled !== false; });
-
-    if (!plans.length){
-      s.appendChild(el('p','cafe-note','مفيش باقات متاحة دلوقتي. كلّم صاحب التطبيق على واتساب.'));
-    } else {
-      s.appendChild(el('div','tp-step','١ · اختار الباقة'));
-      var list = el('div','tp-plans');
-      plans.forEach(function(p){
-        var b = el('button','tp-plan' + (st.plan && st.plan.key === p.key ? ' tp-on' : ''));
-        var top = el('div','tp-plan-top');
-        top.appendChild(el('b', null, p.label || p.key));
-        top.appendChild(el('span','tp-plan-price', fmtPrice(p.price)));
-        b.appendChild(top);
-        b.appendChild(el('span','tp-plan-per', periodLabel(p.period)));
-        if (p.perks) b.appendChild(el('span','tp-plan-perks', p.perks));
-        b.addEventListener('click', function(){ st.plan = p; render(st.cfg); });
-        list.appendChild(b);
-      });
-      s.appendChild(list);
-    }
-
-    if (methods.length){
-      s.appendChild(el('div','tp-step','٢ · حوّل المبلغ على رقم من دول'));
-      var ml = el('div','tp-methods');
-      methods.forEach(function(m){ ml.appendChild(methodRow(m, function(){ render(st.cfg); })); });
-      s.appendChild(ml);
-    }
-
-    s.appendChild(el('div','tp-step','٣ · ارفع صورة التحويل'));
-    var fileWrap = el('div','tp-file' + (st.file ? ' tp-has' : ''));
-    var inp = document.createElement('input');
-    inp.type = 'file';
-    inp.accept = 'image/png,image/jpeg,image/webp,application/pdf';
-    inp.style.display = 'none';
-    var pick = el('button','cafe-btn cafe-ghost', st.file ? ('غيّر الصورة · ' + st.file.name.slice(0, 22)) : 'اختار صورة من الموبايل');
-    pick.addEventListener('click', function(){ inp.click(); });
-    inp.addEventListener('change', function(){
-      var f = inp.files && inp.files[0];
-      if (!f) return;
-      if (f.size > 5 * 1024 * 1024){ notice('الصورة أكبر من 5 ميجا. صوّرها تاني أو صغّرها.'); return; }
-      st.file = f;
-      render(st.cfg);
-      setTimeout(function(){ s.scrollTop = s.scrollHeight; }, 60);
-    });
-    fileWrap.appendChild(inp);
-    fileWrap.appendChild(pick);
-    if (st.file && /^image\//.test(st.file.type || '')){
-      var prev = document.createElement('img');
-      prev.className = 'tp-prev';
-      prev.src = URL.createObjectURL(st.file);
-      fileWrap.appendChild(prev);
-    }
-    s.appendChild(fileWrap);
-
-    var ready = !!(st.plan && st.method && st.file);
-    var send = el('button','cafe-btn' + (ready ? '' : ' tp-dis'), ready ? 'أرسل الطلب' : 'كمّل الخطوات الأول');
-    if (!ready) send.disabled = true;
-    var err = el('p','cafe-note','');
-    send.addEventListener('click', async function(){
-      if (!ready) return;
-      send.disabled = true; send.textContent = 'بجاري الإرسال...'; err.textContent = '';
-      try {
-        var B = window.CafeBackend;
-        var path = await B.uploadProof(st.file);
-        var r = await B.submitTopup(st.plan.key, st.plan.price, st.method.id, path);
-        if (r && r.ok === false) throw new Error(String(r.error || 'failed'));
-        done(st.plan, st.method, cfg);
-      } catch (e) {
-        var m = String((e && e.message) || '');
-        if (/already have a pending/i.test(m)) err.textContent = 'عندك طلب مستني المراجعة. استنى لحد ما يتراجع الأول.';
-        else if (/offline/i.test(m)) err.textContent = 'مفيش نت. جرّب وانت متصل.';
-        else if (/upload failed/i.test(m)) err.textContent = 'مقدرتش أرفع الصورة. جرّب صورة أصغر أو أوضح.';
-        else if (/price|amount/i.test(m)) err.textContent = 'السعر اتغير. اقفل وافتح الصفحة تاني.';
-        else err.textContent = 'حصلت مشكلة، جرّب تاني.';
-        send.disabled = false; send.textContent = 'أرسل الطلب';
-      }
-    });
-    s.appendChild(send);
-    s.appendChild(err);
-
-    var wa = el('a','cafe-btn cafe-ghost','محتاج مساعدة؟ كلّمنا على واتساب');
-    wa.setAttribute('href', TOPUP_URL);
-    wa.setAttribute('target','_blank');
-    wa.setAttribute('rel','noopener noreferrer');
-    s.appendChild(wa);
-    s.appendChild(el('div','cafe-note','الباقة بتتأكد بعد ما صاحب التطبيق يراجع صورة التحويل، وهتوصلك رسالة في صندوق الرسائل.'));
-    var close2 = el('button','cafe-btn','تمام');
-    close2.addEventListener('click', closeOverlay);
-    s.appendChild(close2);
-  }
-
-  function done(plan, method, cfg){
-    s.innerHTML = '';
-    s.appendChild(el('div','cafe-grip'));
-    s.appendChild(el('h2', null, 'وصل طلبك'));
-    var tick = el('div','tp-tick','✓');
-    s.appendChild(tick);
-    s.appendChild(el('p', null, plan.label + ' · ' + fmtPrice(plan.price) + ' · ' + (method.label || method.id)));
-    s.appendChild(el('p', null, 'صاحب التطبيق هيراجع صورة التحويل ويأكد الباقة، وهتوصلك رسالة في صندوق الرسائل أول ما تتفعل.'));
-    var b = el('button','cafe-btn','تمام');
-    b.addEventListener('click', closeOverlay);
-    s.appendChild(b);
-    var again = el('button','cafe-btn cafe-ghost','اطلب باقة تانية');
-    again.addEventListener('click', function(){ st = { plan:null, method:null, file:null, cfg:cfg }; render(cfg); });
-    s.appendChild(again);
-    CafeAudio.sfx('win');
-  }
-
-  window.CafeBackend.getSettings().then(function(raw){
-    // the RPC returns the settings object; unwrap the shapes PostgREST can send
-    var cfg = raw;
-    if (Array.isArray(cfg)) cfg = cfg[0];
-    if (cfg && cfg.get_settings) cfg = cfg.get_settings;
-    if (typeof cfg === 'string') { try { cfg = JSON.parse(cfg); } catch (e) { cfg = {}; } }
-    st.cfg = cfg || {};
-    render(st.cfg);
-  }).catch(function(e){
-    var m = String((e && e.message) || '');
-    loading.textContent = /offline/i.test(m)
-      ? 'مفيش نت دلوقتي. الباقات بتيجي من السيرفر، جرّب وانت متصل.'
-      : 'مقدرتش أجيب الباقات دلوقتي. جرّب تاني بعد شوية.';
-    var retry = el('button','cafe-btn cafe-ghost','جرّب تاني');
-    retry.addEventListener('click', function(){ closeOverlay(); setTimeout(showTopup, 80); });
-    s.appendChild(retry);
-    var closeErr = el('button','cafe-btn','تمام');
-    closeErr.addEventListener('click', closeOverlay);
-    s.appendChild(closeErr);
-  });
-}
-
-
-/* ---------------- coin shop ---------------- */
-var SHOP_KINDS = ['table','piece_set','dice','sticker_pack','emoji_pack','theme'];
-var SHOP_ICONS = {
-  table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.6" y="5.6" width="18.8" height="12.8" rx="2.6"/><path d="M2.6 10.4h18.8M9.2 10.4v8M14.8 5.6v4.8"/></svg>',
-  piece_set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="7.6" width="8" height="8.8" rx="2"/><rect x="13" y="7.6" width="8" height="8.8" rx="2"/><path d="M5.4 12h.01M8.6 12h.01M15.4 12h.01M18.6 12h.01"/></svg>',
-  dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="4"/><circle cx="8.6" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.1" fill="currentColor" stroke="none"/></svg>',
-  sticker_pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.4l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z"/></svg>',
-  emoji_pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="9.2" cy="10.2" r="1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10.2" r="1" fill="currentColor" stroke="none"/><path d="M8.6 14.2c1 1.7 2.4 2.4 3.4 2.4s2.4-.7 3.4-2.4"/></svg>',
-  theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4z"/><path d="M17.4 4.6l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></svg>'
-};
 function shopGlyph(kind){ return SHOP_ICONS[kind] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4.6 8h14.8l-1.2 11.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9L4.6 8Z"/><path d="M8.6 8V6.7a3.4 3.4 0 0 1 6.8 0V8"/></svg>'; }
 function kindName(k){ return t('store.k.' + k); }
 function shopErrText(e){
@@ -1821,7 +1583,7 @@ function showVipShelf(){
     if (!opened){ opened = true; openOverlay(s); }
   }
   function load(){
-    window.CafeBackend.vipTiers().then(function(rows){
+    window.CafePurchase.tiers().then(function(rows){
       st.plans = Array.isArray(rows) ? rows : [];
       render();
     }).catch(function(){ st.err = true; render(); });
@@ -1956,7 +1718,7 @@ function showCoins(){
 
   function send(p){
     st.busy = p.coins; render();
-    window.CafeBackend.coinsRequest(p.coins, 'cash').then(function(){
+    window.CafePurchase.send(p.coins).then(function(){
       st.busy = null; st.pick = null;
       notice('الطلب وصل. الكوينز بتوصل بعد التأكيد.');
       try { CafeAudio.sfx('win'); } catch(e){}
@@ -1968,7 +1730,7 @@ function showCoins(){
   }
 
   function loadMine(){
-    window.CafeBackend.coinsMine().then(function(r){
+    window.CafePurchase.mine().then(function(r){
       st.mine = Array.isArray(r) ? r : [];
       render();
     }).catch(function(){});
@@ -1977,13 +1739,13 @@ function showCoins(){
   function load(){
     var B = window.CafeBackend;
     if (!B || !B.signedIn()){ st.err = true; render(); return; }
-    B.coinsPackages().then(function(r){
+    window.CafePurchase.packages().then(function(r){
       st.pkgs = Array.isArray(r) ? r : [];
       st.err = false; render();
     }).catch(function(){ st.pkgs = null; st.err = true; render(); });
     loadMine();
-    B.paySettings().then(function(p){ st.pay = p || null; render(); }).catch(function(){});
-    B.coinsIsAdmin().then(function(r){ st.admin = !!(r && r.admin); render(); }).catch(function(){});
+    window.CafePurchase.payDetails().then(function(p){ st.pay = p || null; render(); }).catch(function(){});
+    window.CafePurchase.isAdmin().then(function(r){ st.admin = !!(r && r.admin); render(); }).catch(function(){});
   }
 
   render();
@@ -2041,7 +1803,7 @@ function showCoinAdmin(){
 
   function decide(r, approve){
     st.busy = r.id; render();
-    window.CafeBackend.coinsConfirm(r.id, approve, null).then(function(){
+    window.CafePurchase.confirm(r.id, approve, null).then(function(){
       st.busy = null;
       notice(approve ? ('اتأكد. اتحط ' + money(r.coins) + ' كوينز.') : 'الطلب اترفض.');
       st.rows = null; render(); load();
@@ -2052,7 +1814,7 @@ function showCoinAdmin(){
   }
 
   function load(){
-    window.CafeBackend.coinsPending().then(function(r){
+    window.CafePurchase.pending().then(function(r){
       st.rows = Array.isArray(r) ? r : [];
       st.err = false; render();
     }).catch(function(){ st.rows = null; st.err = true; render(); });
@@ -2460,7 +2222,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '307';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '308';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4570,7 +4332,7 @@ if (typeof document !== 'undefined'){
 
 var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
-  refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showTopup: showTopup, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
+  refreshMail: refreshMailBadge, showInbox: showInbox, showSendCoins: showSendCoins, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },
   emoji: { picker: emojiPicker, bubble: emojiBubble },
   flags: { presenter: false }, buildVersion: BUILD_VERSION,
