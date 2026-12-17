@@ -1160,6 +1160,13 @@ function refreshWallet(){
   S.walletNum.textContent = String(Coins.balance());
 }
 
+/* the packaged shell serves the app from its own asset origin. google refuses oauth
+   inside an embedded webview, and the redirect target is not in the allow-list, so the
+   button is hidden there and left alone on the web. */
+function inShell(){
+  try { return /^appassets\.androidplatform\.net$/i.test(location.hostname); } catch (e) { return false; }
+}
+
 function openOverlay(node){
   closeOverlay();
   try { document.body.classList.add('cafe-ov-on'); } catch(e){}
@@ -2325,7 +2332,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '324';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '325';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '113';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2645,7 +2652,7 @@ var STRINGS = {
     'profile.copyId': 'انسخ الـ ID', 'profile.copied': 'اتنسخ ✓', 'profile.coins': 'الكوينز',
     'profile.invite': 'كود الدعوة', 'profile.copy': 'انسخ', 'profile.friends': 'أصحابك اللي جو بكودك',
     'profile.nextBonus': 'مكافأة الصاحب الجاي', 'profile.inviteNote': 'ابعت الكود لصاحبك، وهو يكتبه وقت ما يعمل حساب. انت وهو الاتنين بتاخدوا كوينز.',
-    'profile.sendCoins': 'ابعت كوينز لصاحبك', 'profile.inbox': 'صندوق الرسائل', 'profile.signOut': 'تسجيل الخروج',
+    'profile.inbox': 'صندوق الرسائل', 'profile.signOut': 'تسجيل الخروج',
     'profile.note': 'حسابك وكوينزك على السيرفر: افتح من أي تليفون بنفس البريد وكلمة السر وهتلاقي كل حاجة زي ما هي.',
     'profile.avatar': 'شخصيتك',
     'ava.title': 'اختار شخصيتك', 'ava.free': 'مجاناً', 'ava.paid': 'بالكوينز',
@@ -2713,7 +2720,7 @@ var STRINGS = {
     'profile.copyId': 'Copy ID', 'profile.copied': 'Copied ✓', 'profile.coins': 'Coins',
     'profile.invite': 'Invite code', 'profile.copy': 'Copy', 'profile.friends': 'Friends who joined with your code',
     'profile.nextBonus': 'Next friend bonus', 'profile.inviteNote': 'Send the code to a friend and they type it when they sign up. You both get coins.',
-    'profile.sendCoins': 'Send coins to a friend', 'profile.inbox': 'Inbox', 'profile.signOut': 'Sign out',
+    'profile.inbox': 'Inbox', 'profile.signOut': 'Sign out',
     'profile.note': 'Your account and coins live on the server: open the app on any phone with the same email and password.',
     'profile.avatar': 'Your character',
     'ava.title': 'Pick your character', 'ava.free': 'Free', 'ava.paid': 'Coins',
@@ -3143,7 +3150,6 @@ function renderAuthServer(){
   var orRow = el('div','au-or','أو');
   orRow.style.cssText = 'display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#8FA0AE;font-size:12px;font-weight:800;';
   orRow.innerHTML = '<span style="flex:1;height:1px;background:rgba(255,255,255,.10)"></span>أو<span style="flex:1;height:1px;background:rgba(255,255,255,.10)"></span>';
-  wrap.appendChild(orRow);
   var gbtn = el('button','cafe-btn cafe-ghost au-google');
   gbtn.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;';
   gbtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">'
@@ -3160,7 +3166,10 @@ function renderAuthServer(){
     try { window.CafeBackend.googleSignIn(); }
     catch (e) { gbtn.disabled = false; gbtn.querySelector('span').textContent = 'الدخول بحساب جوجل'; msg.textContent = 'مش قادر افتح جوجل. جرّب تاني.'; }
   });
-  wrap.appendChild(gbtn);
+  if (!inShell()){
+    wrap.appendChild(orRow);
+    wrap.appendChild(gbtn);
+  }
 
   var guest = el('button','cafe-btn cafe-ghost','العب من غير حساب · تدريب');
   guest.style.cssText = 'margin-top:10px;';
