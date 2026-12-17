@@ -124,7 +124,7 @@ function mount(host, ctx){
   spin.addEventListener('click', function(){ doSpin(); });
   foot.appendChild(stake); foot.appendChild(spin);
 
-  var msg = document.createElement('div'); msg.className='rl-msg'; msg.textContent='اختار رهانك وبعدين لف';
+  var msg = document.createElement('div'); msg.className='rl-msg'; msg.textContent='اختار اللي هتلعب عليه وبعدين لف';
   root.appendChild(top); root.appendChild(stage); root.appendChild(bets); root.appendChild(foot); root.appendChild(msg);
   host.appendChild(root);
   S.el=root; S.cv=cv; S.face=face; S.unit=unit; S.msg=msg; S.spinBtn=spin;
@@ -267,7 +267,7 @@ function finish(n, res){
   if (res){
     /* what the server decided is what is shown */
     if (res.balance != null){ S.balEl.textContent = String(res.balance); }
-    S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win ? ('كسبت ' + res.payout) : 'خسرت الرهان');
+    S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win ? ('كسبت ' + res.payout) : 'خسرت');
     S.busy = false; S.spinBtn.disabled = false;
     return;
   }
@@ -281,7 +281,7 @@ function finish(n, res){
     else if (S.bet==='d2') win = n>=13 && n<=24;
     else if (S.bet==='d3') win = n>=25 && n<=36;
   }
-  S.msg.textContent = 'الرقم ' + n + ' · ' + (win ? ('كسبت ' + (bet.pay+1) + '× الرهان') : 'خسرت الرهان') + ' (تدريب)';
+  S.msg.textContent = 'الرقم ' + n + ' · ' + (win ? ('كسبت ' + (bet.pay+1) + '× اللي حطيته') : 'خسرت') + ' (تدريب)';
   S.busy = false; S.spinBtn.disabled = false;
 }
 
@@ -289,7 +289,7 @@ window.CafeGames.register({
   id: 'roulette',
   name: 'عجلة الحظ',
   art: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/></svg>',
-  tagline: 'عجلة صفر واحد · رهانات خارجية',
+  tagline: 'عجلة صفر واحد · لعب خارجي',
   mount: mount
 });
 

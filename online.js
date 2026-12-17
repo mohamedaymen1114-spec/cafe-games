@@ -181,7 +181,7 @@ function showOnline(){
   inject();
   var sheet = el('div','on-sheet');
   sheet.appendChild(el('h2', null, 'اللعب أونلاين'));
-  sheet.appendChild(el('p', null, 'اعمل غرفة وابعت الكود لصاحبك، أو العب مع أي حد مستني. الكوينز بتتحرك على السيرفر: نصيب كل واحد من الرهان بيتخصم لما التاني يدخل.'));
+  sheet.appendChild(el('p', null, 'اعمل غرفة وابعت الكود لصاحبك، أو العب مع أي حد مستني. الكوينز بتتحرك على السيرفر: نصيب كل واحد من الدخول بيتخصم لما التاني يدخل.'));
 
   if (!signedIn()){
     sheet.appendChild(el('p', null, 'محتاج تدخل بحساب الأول عشان تلعب أونلاين.'));
@@ -207,9 +207,9 @@ function showOnline(){
     b.addEventListener('click', function(){ St.stake = v; showOnline(); });
     sRow.appendChild(b);
   });
-  sheet.appendChild(el('div','on-lbl','الرهان لكل واحد'));
+  sheet.appendChild(el('div','on-lbl','الدخول لكل واحد'));
   sheet.appendChild(sRow);
-  sheet.appendChild(el('p', null, 'الكسبان ياخد البوت كله: ' + fmt(St.stake * 2) + ' كوينز.'));
+  sheet.appendChild(el('p', null, 'الكسبان ياخد كل الكوينز: ' + fmt(St.stake * 2) + ' كوينز.'));
 
   var create = el('button','on-btn','اعمل غرفة وابعت الكود');
   create.addEventListener('click', function(){ doCreate(); });
@@ -247,7 +247,7 @@ function showOnline(){
 
 function errText(e){
   var m = String((e && (e.message || e.error)) || e || 'حصلت مشكلة');
-  if (/not enough coins/i.test(m)) return 'الكوينز مش كفاية للرهان ده';
+  if (/not enough coins/i.test(m)) return 'الكوينز مش كفاية للدخول ده';
   if (/already/i.test(m) && /room/i.test(m)) return 'انت في غرفة مفتوحة بالفعل';
   if (/not found|no room/i.test(m)) return 'مفيش غرفة بالكود ده';
   if (/own room|yourself/i.test(m)) return 'مش تقدر تدخل غرفتك';
@@ -306,7 +306,7 @@ function showWaiting(r){
   var box = el('div','on-wait');
   box.appendChild(el('div','on-pulse'));
   box.appendChild(el('b', null, 'لسه مستني حد'));
-  var info = el('small', null, 'اللعبة إكس أو · الرهان ' + fmt(St.stake) + ' كوينز');
+  var info = el('small', null, 'اللعبة إكس أو · الدخول ' + fmt(St.stake) + ' كوينز');
   box.appendChild(info);
   var clock = el('small', null, '0:00');
   box.appendChild(clock);
@@ -352,7 +352,7 @@ function showWaiting(r){
         showRoom();
         return;
       }
-      if (n.position) info.textContent = 'اللعبة إكس أو · الرهان ' + fmt(St.stake) + ' كوينز · ترتيبك ' + fmt(n.position);
+      if (n.position) info.textContent = 'اللعبة إكس أو · الدخول ' + fmt(St.stake) + ' كوينز · ترتيبك ' + fmt(n.position);
       if (n.status === 'cancelled'){ stopPoll(); closeOverlay(); notice('البحث اتلغى، جرّب تاني'); }
     }catch(e){}
   }, 3000);
@@ -384,13 +384,13 @@ function showRoom(){
   var R = St.room;
   if (!R) return;
   var sheet = el('div','on-sheet');
-  var title = el('h2', null, (R.game === 'xo' ? 'إكس أو أونلاين' : R.game) + ' · رهان ' + fmt(R.stake));
+  var title = el('h2', null, (R.game === 'xo' ? 'إكس أو أونلاين' : R.game) + ' · دخول ' + fmt(R.stake));
   sheet.appendChild(title);
 
   var codeBox = el('div','on-code');
   codeBox.appendChild(el('b', null, R.code || '----'));
   sheet.appendChild(codeBox);
-  sheet.appendChild(el('p', null, 'ابعت الكود ده لصاحبك. البوت ' + fmt(R.pot || R.stake * 2) + ' كوينز للكسبان.'));
+  sheet.appendChild(el('p', null, 'ابعت الكود ده لصاحبك. كل الكوينز ' + fmt(R.pot || R.stake * 2) + ' للكسبان.'));
 
   var shareRow = el('div','on-row on-share');
   var copy = el('button','on-btn on-ghost','انسخ الكود');
@@ -626,14 +626,14 @@ function showRoom(){
       else if (iWon === null) await window.CafeRooms.draw(R.id);
     } catch(e){}
     if (iWon === null){
-      pts.textContent = 'تعادل · رجع لك الرهان ' + fmt(R.stake || 0) + ' كوينز';
+      pts.textContent = 'تعادل · رجع لك الدخول ' + fmt(R.stake || 0) + ' كوينز';
       refreshWallet();
       return;
     }
     setTimeout(function(){
       settleRoom().then(function(res){
-        if (res && res.winner_id === myId()) pts.textContent = 'كسبت البوت ' + fmt(res.pot || R.pot) + ' · رصيدك ' + fmt(res.winner_balance || 0);
-        else if (res && res.pot) pts.textContent = 'البوت ' + fmt(res.pot) + ' راح للخصم';
+        if (res && res.winner_id === myId()) pts.textContent = 'كسبت ' + fmt(res.pot || R.pot) + ' · رصيدك ' + fmt(res.winner_balance || 0);
+        else if (res && res.pot) pts.textContent = 'الكوينز ' + fmt(res.pot) + ' راحت للخصم';
         else pts.textContent = iWon === true ? 'الغرفة اتقفلت' : '';
         refreshWallet();
       });
@@ -679,10 +679,10 @@ function showRoom(){
       var won = room.winner_id === myId();
       status.textContent = room.status === 'cancelled' ? 'الغرفة اتلغت' : (won ? 'كسبت!' : (room.winner_id ? 'خسرت' : 'تعادل'));
       if (room.status === 'finished' && !room.winner_id){
-        pts.textContent = 'تعادل · رجع لك الرهان ' + fmt(room.stake || 0) + ' كوينز';
+        pts.textContent = 'تعادل · رجع لك الدخول ' + fmt(room.stake || 0) + ' كوينز';
         refreshWallet();
       } else if (room.status === 'finished') settleRoom().then(function(res){
-        if (res && res.pot) pts.textContent = (res.winner_id === myId() ? 'كسبت البوت ' : 'البوت راح للخصم ') + fmt(res.pot);
+        if (res && res.pot) pts.textContent = (res.winner_id === myId() ? 'كسبت ' : 'الكوينز راحت للخصم ') + fmt(res.pot);
         refreshWallet();
       });
     }
