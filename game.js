@@ -1635,11 +1635,37 @@ function coinErr(e){
 
 /* the VIP shelf: the tiers as he set them, shown as what they are. nothing here
    sells anything, because nothing here can grant a tier. */
-var VIP_LOCAL = [
-  { label: 'عضو فضي', perks: 'هدية يومية أكبر ودخول أسرع', price: 50, currency: 'EGP', period: 'monthly' },
-  { label: 'عضو ذهبي', perks: 'مضاعف على هدية اليوم وعضوية مميزة', price: 100, currency: 'EGP', period: 'monthly' },
-  { label: 'عضو بلاتيني', perks: 'أعلى هدية يومية وشكل مميز في القاعة', price: 200, currency: 'EGP', period: 'monthly' }
+/* his twelve levels, one row each. points = what it takes to reach the level,
+   gift = the coin present on arriving. level 9 is blank because he did not give it:
+   a blank row shows as "لسه" rather than an invented number. */
+var VIP_RULES = { pointsPerEGP: 1 };
+var VIP_LEVELS = [
+  { level:1,  points:50,      gift:200 },
+  { level:2,  points:100,     gift:300 },
+  { level:3,  points:400,     gift:500 },
+  { level:4,  points:1500,    gift:3000 },
+  { level:5,  points:5000,    gift:6000 },
+  { level:6,  points:12000,   gift:35000 },
+  { level:7,  points:80000,   gift:100000 },
+  { level:8,  points:200000,  gift:200000 },
+  { level:9,  points:null,    gift:null },
+  { level:10, points:500000,  gift:1000000 },
+  { level:11, points:800000,  gift:5000000 },
+  { level:12, points:1000000, gift:10000000 }
 ];
+/* the frames are one per level: the badge beside the name is the level, the frame is
+   the ring around the avatar. nothing here is for sale; the level is what unlocks it */
+function vipLevelFor(points){
+  var lv = 0;
+  for (var i=0;i<VIP_LEVELS.length;i++){
+    var r = VIP_LEVELS[i];
+    if (r.points != null && points >= r.points) lv = r.level;
+  }
+  return lv;
+}
+var VIP_LOCAL = VIP_LEVELS.filter(function(r){ return r.points != null; }).map(function(r){
+  return { label: 'VIP' + r.level, perks: 'الهدية ' + fmtNum(r.gift) + ' كوين', price: r.points, currency: 'نقطة', period: 'lifetime', level: r.level };
+});
 function showVipShelf(){
   /* the shelf opens for everyone: it is a price list, not an account feature */
   if (guestMode()){ notice('الباقات محتاجة حساب. سجّل دخول الأول.'); return; }
@@ -1650,7 +1676,22 @@ function showVipShelf(){
     var sc = s.scrollTop;
     s.innerHTML = '';
     s.appendChild(el('div','cafe-grip'));
-    s.appendChild(el('h2', null, 'باقات VIP'));
+    s.appendChild(el('h2', null, 'مستويات VIP'));
+    var tbl = el('div','vs-table');
+    var head = el('div','vs-row vs-head');
+    head.appendChild(el('b', null, 'المستوى'));
+    head.appendChild(el('b', null, 'النقاط'));
+    head.appendChild(el('b', null, 'الهدية'));
+    tbl.appendChild(head);
+    VIP_LEVELS.forEach(function(r){
+      var row = el('div','vs-row');
+      row.appendChild(el('span', null, 'VIP' + r.level));
+      row.appendChild(el('span', null, r.points == null ? 'لسه' : fmtNum(r.points)));
+      row.appendChild(el('span', null, r.gift == null ? 'لسه' : fmtNum(r.gift)));
+      tbl.appendChild(row);
+    });
+    s.appendChild(tbl);
+    s.appendChild(el('p','cafe-note','كل ' + fmtNum(VIP_RULES.pointsPerEGP) + ' جنيه تتحوّل لنقطة VIP واحدة. الهدية تنزل مرة واحدة أول ما توصل المستوى.'));
     if (!st.plans){
       s.appendChild(el('p','cafe-note', st.err ? 'مش عارف أجيب الباقات دلوقتي.' : 'بجيب الباقات...'));
       if (st.err){
@@ -1669,8 +1710,9 @@ function showVipShelf(){
         top.appendChild(el('span','vs-tag','قريب'));
         card.appendChild(top);
         if (p.perks) card.appendChild(el('div','vs-perks', p.perks));
-        var money = (p.price === null || p.price === undefined || p.price === '') ? '' : fmtNum(Number(p.price) || 0) + ' جنيه';
-        if (money) card.appendChild(el('div','vs-price', money + ' · ' + periodLabel(p.period)));
+        var money = (p.price === null || p.price === undefined || p.price === '') ? ''
+          : (p.currency === 'نقطة' ? (fmtNum(Number(p.price) || 0) + ' نقطة') : (fmtNum(Number(p.price) || 0) + ' جنيه'));
+        if (money) card.appendChild(el('div','vs-price', money));
         list.appendChild(card);
       });
       s.appendChild(list);
@@ -2391,7 +2433,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '392';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '393';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3878,6 +3920,8 @@ function ensureHome2Css(){
    '.lb-ava .au-ava{width:34px;height:34px}',
    '.lb-who{display:flex;flex-direction:column;line-height:1.15;text-align:start}',
    '.lb-who b{font-size:14px;color:#fff;font-weight:900}',
+   '.lb-nameline{display:flex;align-items:center;gap:6px}',
+   '.lb-vip{font-size:9.5px;font-weight:900;color:#2a1b04;background:linear-gradient(180deg,#FFE08A,#D9A23C);border-radius:6px;padding:1px 5px}',
    '.lb-who span{font-size:10px;color:rgba(255,255,255,.55);font-weight:700}',
    '.lb-coins{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border:0;border-radius:12px;padding:8px 14px;font-weight:900;flex:0 0 auto}',
    '.lb-coins b{font-size:15px}',
@@ -4234,7 +4278,19 @@ function renderLobbyHome(){
   else { ava.appendChild(avatarNode(prof.avatar, 'au-ava')); }
   idBox.appendChild(ava);
   var who = el('div','lb-who');
-  who.appendChild(el('b', null, prof.name));
+  var nameLine = el('div','lb-nameline');
+  nameLine.appendChild(el('b', null, prof.name));
+  /* the level badge sits beside the name, so a level is seen before it is read */
+  try {
+    var myPts = 0;
+    if (window.CafeBackend && CafeBackend.state) {
+      var stt = CafeBackend.state();
+      myPts = Number((stt && stt.player && (stt.player.vip_points || stt.player.vip_pts)) || 0) || 0;
+    }
+    var lv = vipLevelFor(myPts);
+    if (lv > 0) nameLine.appendChild(el('span','lb-vip', 'VIP' + lv));
+  } catch(e){}
+  who.appendChild(nameLine);
   who.appendChild(el('span', null, String(prof.id)));
   idBox.appendChild(who);
   idBox.addEventListener('click', function(){ CafeAudio.sfx('tap'); showProfile(); });
