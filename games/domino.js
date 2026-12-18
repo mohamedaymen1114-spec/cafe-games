@@ -144,12 +144,12 @@ var CSS = `
 .dm-empty{font-size:12.5px;color:#9FB3A9;text-align:center;line-height:1.8;padding:0 14px;font-weight:600;}
 
 /* ---------- tiles ---------- */
-.dm-tile{position:relative;display:flex;border-radius:10px;flex:0 0 auto;
+.dm-tile{position:relative;display:flex;border-radius:13px;flex:0 0 auto;
   /* warm ivory, a thin darker edge, and an ochre base along the bottom: the three
      things that stop a tile reading as a white rectangle with dots on it */
   background:linear-gradient(180deg,#FBF8EE 0%,#F5F0DC 56%,#EFE7D0 100%);
   border:1px solid rgba(84,66,40,.55);
-  box-shadow:0 7px 13px rgba(0,0,0,.40), 0 2px 4px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.95);
+  box-shadow:0 9px 16px rgba(0,0,0,.42), 0 3px 6px rgba(0,0,0,.30), 0 1px 2px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.95);
   transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s ease, opacity .18s ease;}
 .dm-tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9%;min-height:6px;
   border-radius:0 0 9px 9px;pointer-events:none;
@@ -350,7 +350,7 @@ var CSS = `
 /* ---------- portrait: a mat on a wood floor ---------- */
 @media (orientation: portrait){
   /* the room: dark planks under the mat, so the corners show floor rather than felt */
-  .dm-game{background:url("assets/bg-green-900x1600.png") center center/cover no-repeat,#0b3b2a;}
+  .dm-game{background:url("assets/bg2-green-900x1600.png") center center/cover no-repeat,#0b3b2a;}
   .dm-game::before{display:none;}
   .dm-table{padding:6px 8px 0;}
   /* the mat takes every pixel between the opponent's plate and the hand */
@@ -360,12 +360,8 @@ var CSS = `
      a lighter play zone and a shadow where it meets the floor */
   /* the felt is the approved background image; the board is only a layer holder */
   .dm-board{border-radius:0;background:none !important;box-shadow:none !important;padding:0;}
-  .dm-board::before{content:"";position:absolute;inset:0;margin:auto;
-    width:var(--dm-ring,320px);height:var(--dm-ring,320px);border-radius:50%;border:0;pointer-events:none;
-    background:url("assets/ring-gold-1024.png") center center/contain no-repeat;}
-  .dm-board::after{content:"";position:absolute;inset:0;margin:auto;
-    width:calc(var(--dm-ring,320px) * .95);height:calc(var(--dm-ring,320px) * .95);border-radius:50%;pointer-events:none;
-    background:url("assets/glow-green-512.png") center center/contain no-repeat;opacity:.85;}
+  .dm-board::before{display:none;}
+  .dm-board::after{display:none;}
   /* two scales: the hand is a different object from the board */
   .dm-tile.dm-hand{width:58px;height:116px;border-radius:11px;}
   .dm-hand{min-height:112px;}
@@ -386,7 +382,7 @@ var CSS = `
 @media (orientation: landscape){
   /* their table is three flat layers: a full screen gradient, a gold ring as the
      table edge, and a glow over the felt. no wood floor, no shadow under a mat. */
-  .dm-game{background:url("assets/bg-green-1600x900.png") center center/cover no-repeat,#0b3b2a !important;}
+  .dm-game{background:url("assets/bg2-green-1600x900.png") center center/cover no-repeat,#0b3b2a !important;}
   .dm-game::before{display:none;}
   /* the horizon: a dark silhouette along the bottom, which is what gives the felt
      a distance and a scale instead of reading as a bare green rectangle */
@@ -395,21 +391,17 @@ var CSS = `
     padding:0 !important;max-height:none !important;min-height:0 !important;
     background:none !important;box-shadow:none !important;}
   /* the table edge: a gold ring with a fully transparent centre, laid over the felt */
-  .dm-game .dm-board::before{content:"";position:absolute;inset:0;margin:auto;
-    width:var(--dm-ring,340px);height:var(--dm-ring,340px);border-radius:50%;border:0;
-    background:url("assets/ring-gold-1024.png") center center/contain no-repeat;
-    pointer-events:none;}
+  .dm-game .dm-board::before{display:none;}
   /* a soft glow and a faint ray burst over the felt */
-  .dm-game .dm-board::after{content:"";position:absolute;inset:0;margin:auto;
-    width:calc(var(--dm-ring,340px) * .95);height:calc(var(--dm-ring,340px) * .95);border-radius:50%;pointer-events:none;
-    background:url("assets/glow-green-512.png") center center/contain no-repeat;
-    opacity:.85;}
+  .dm-game .dm-board::after{display:none;}
   /* the chain sits inside the ring and stops clear of the hand and the wall */
-  .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:20px 46px 118px 46px !important;}
-  .dm-game .dm-bet{left:auto;right:56px;bottom:auto;top:14px;text-align:end;}
-  .dm-game .dm-wall{right:8px;top:14px;bottom:112px;}
+  .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:34px 52px 126px 52px !important;}
+  .dm-game .dm-empty{display:none !important;}
+  .dm-game .dm-spot{display:none !important;}
+  .dm-game .dm-bet{left:auto;right:74px;bottom:auto;top:14px;text-align:end;}
+  .dm-game .dm-wall{right:38px;top:62px;bottom:136px;}
   /* seven tiles across the bottom, at 23 per cent of the screen height */
-  .dm-game > .dm-handwrap{position:absolute !important;left:0;right:0;bottom:24px;height:112px !important;padding:0 !important;justify-content:center !important;}
+  .dm-game > .dm-handwrap{position:absolute !important;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));height:112px !important;padding:0 !important;justify-content:center !important;}
   .dm-game .dm-hand{position:absolute !important;bottom:0 !important;left:0 !important;right:0 !important;height:112px !important;
     display:flex !important;align-items:flex-end !important;justify-content:center !important;gap:8px !important;padding:0 12px !important;}
   .dm-game .dm-hand .dm-tile.dm-hand{width:50px !important;height:100px !important;border-radius:11px !important;
@@ -418,7 +410,7 @@ var CSS = `
   .dm-game .dm-seat-top{top:48px !important;}
   .dm-game .dm-status{left:16px !important;top:14px !important;bottom:auto !important;transform:none !important;
     max-width:34% !important;text-align:start !important;}
-  .dm-game .dm-actions{right:14px !important;top:auto !important;bottom:120px !important;transform:none !important;}
+  .dm-game .dm-actions{right:74px !important;top:auto !important;bottom:132px !important;transform:none !important;}
 }
 
 `;
