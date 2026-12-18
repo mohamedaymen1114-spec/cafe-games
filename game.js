@@ -672,7 +672,25 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .cn-pay{margin:6px 0;padding:10px 12px;border-radius:13px;border:1px dashed rgba(243,197,106,.5);
   background:rgba(243,197,106,.07);font-size:12.5px;color:#F2E4C4;display:flex;flex-direction:column;gap:5px;}
 .cn-pay b{color:#FFE2A8;letter-spacing:.5px;}
+.sh-buy{margin:10px 0 2px;padding:13px 14px;border-radius:18px;border:1px solid #F3C56A;
+  background:linear-gradient(180deg,rgba(58,42,18,.98),rgba(28,20,10,.98));box-shadow:0 12px 26px rgba(0,0,0,.45);}
+.sh-buy-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.sh-buy-t b{font-family:var(--f-d);font-size:19px;color:#FFE2A8;}
+.sh-buy-t span{font-size:14px;font-weight:900;color:#F3C56A;}
+.sh-buy .cn-pay{margin:0 0 10px;}
+.sh-msg{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:rgba(243,197,106,.12);
+  border:1px solid rgba(243,197,106,.4);font-size:12.5px;font-weight:800;color:#FFE7B6;line-height:1.6;}
 .cn-sec{font-size:12.5px;font-weight:900;color:#B9C8D4;margin:12px 0 2px;}
+.vs-table{display:flex;flex-direction:column;gap:7px;margin:9px 0 6px;}
+.vs-row{display:grid;grid-template-columns:minmax(58px,.9fr) minmax(76px,1.05fr) minmax(76px,1.05fr);align-items:center;gap:8px;
+  padding:9px 12px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(243,197,106,.18);
+  font-size:13.5px;font-weight:800;color:#EFE3CB;}
+.vs-row span{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.vs-row span:first-child{text-align:start;font-family:var(--f-d);font-size:15px;color:#FFE2A8;letter-spacing:.4px;}
+.vs-row:nth-child(odd){background:rgba(255,255,255,.032);}
+.vs-head{background:transparent;border:0;padding:0 12px 2px;color:#B9C8D4;font-size:11.5px;font-weight:900;}
+.vs-head b{text-align:center;font-size:11.5px;color:#B9C8D4;}
+.vs-head b:first-child{text-align:start;}
 .vs-card{display:flex;flex-direction:column;gap:6px;padding:11px 13px;border-radius:16px;
   border:1px solid rgba(243,197,106,.3);background:linear-gradient(180deg,rgba(32,24,14,.95),rgba(18,13,8,.95));}
 .vs-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -1803,6 +1821,31 @@ function showCoins(){
     head.appendChild(bal);
     s.appendChild(head);
 
+    var pick = null;
+    if (storeOpen() && st.pkgs) for (var pi = 0; pi < st.pkgs.length; pi++) if (st.pkgs[pi].coins === st.pick) pick = st.pkgs[pi];
+    if (pick){
+      var box = el('div','sh-buy');
+      var bt = el('div','sh-buy-t');
+      bt.appendChild(el('b', null, money(pick.coins) + ' كوينز'));
+      bt.appendChild(el('span', null, money(pick.price_egp) + ' جنيه'));
+      box.appendChild(bt);
+      var payBox = el('div','cn-pay');
+      payBox.appendChild(el('b', null, 'حوّل المبلغ على'));
+      if (st.pay && st.pay.vodafone) payBox.appendChild(el('div', null, 'فودافون كاش: ' + st.pay.vodafone));
+      if (st.pay && st.pay.instapay) payBox.appendChild(el('div', null, 'إنستاباي: ' + st.pay.instapay));
+      box.appendChild(payBox);
+      var crow = el('div','sh-crow');
+      var yes = el('button','cafe-btn', st.busy ? 'بنبعت...' : 'حوّلت، ابعت الطلب');
+      if (st.busy) yes.disabled = true;
+      yes.addEventListener('click', function(){ send(pick); });
+      var no = el('button','cafe-btn cafe-ghost','رجوع');
+      no.addEventListener('click', function(){ st.pick = null; st.msg = ''; render(); });
+      crow.appendChild(yes); crow.appendChild(no);
+      box.appendChild(crow);
+      s.appendChild(box);
+    }
+    if (st.msg) s.appendChild(el('p','sh-msg', st.msg));
+
     s.appendChild(el('div','cn-sec','تشتري كوينز'));
     if (!st.pkgs){
       s.appendChild(el('p','cafe-note', st.err ? 'مش عارف أجيب الأسعار دلوقتي.' : 'بنجهز الأسعار...'));
@@ -1822,11 +1865,11 @@ function showCoins(){
         amt.appendChild(el('span', null, 'كوينز'));
         row.appendChild(amt);
         row.appendChild(el('div','cn-price', money(p.price_egp) + ' جنيه'));
-        var go = el('button','cn-go', st.busy === p.coins ? '...' : 'اطلب');
+        var go = el('button','cn-go', st.busy === p.coins ? '...' : (st.pick === p.coins ? 'مختار' : 'اطلب'));
         go.disabled = !!st.busy || !storeOpen();
         go.addEventListener('click', function(){
           if (!storeOpen()){ notice('المتجر مش مفتوح لسه.'); return; }
-          st.pick = (st.pick === p.coins ? null : p.coins); render();
+          st.pick = (st.pick === p.coins ? null : p.coins); st.msg = ''; render(); s.scrollTop = 0;
         });
         row.appendChild(go);
         list.appendChild(row);
@@ -1840,26 +1883,9 @@ function showCoins(){
 
       /* no free coins anywhere: the only way a balance rises is a real transfer
          confirmed by an admin, or a win. the trial button is gone for good. */
-
-      var pick = null;
-      if (!storeOpen()) st.pick = null;
-      for (var i = 0; i < st.pkgs.length; i++) if (st.pkgs[i].coins === st.pick) pick = st.pkgs[i];
-      if (pick){
-        var bar = el('div','sh-confirm');
-        bar.appendChild(el('p', null, 'تطلب ' + money(pick.coins) + ' كوينز بـ ' + money(pick.price_egp) + ' جنيه؟'));
-        var crow = el('div','sh-crow');
-        var yes = el('button','cafe-btn', st.busy ? 'بنبعت...' : 'أيوه، ابعت الطلب');
-        if (st.busy) yes.disabled = true;
-        yes.addEventListener('click', function(){ send(pick); });
-        var no = el('button','cafe-btn cafe-ghost','لأ');
-        no.addEventListener('click', function(){ st.pick = null; render(); });
-        crow.appendChild(yes); crow.appendChild(no);
-        bar.appendChild(crow);
-        s.appendChild(bar);
-      }
     }
 
-    if (st.pay && (st.pay.vodafone || st.pay.instapay || st.pay.note)){
+    if (!pick && st.pay && (st.pay.vodafone || st.pay.instapay || st.pay.note)){
       var pay = el('div','cn-pay');
       pay.appendChild(el('b', null, 'التحويل على'));
       if (st.pay.vodafone) pay.appendChild(el('div', null, 'فودافون كاش: ' + st.pay.vodafone));
@@ -1914,12 +1940,13 @@ function showCoins(){
     st.busy = p.coins; render();
     window.CafePurchase.send(p.coins).then(function(){
       st.busy = null; st.pick = null;
-      notice('الطلب وصل. الكوينز بتوصل بعد التأكيد.');
+      st.msg = 'الطلب وصل. الكوينز تنزل أول ما نتأكد إن التحويل وصلك.';
       try { CafeAudio.sfx('win'); } catch(e){}
-      loadMine(); render();
+      loadMine(); render(); s.scrollTop = 0;
     }).catch(function(e){
-      st.busy = null; render();
-      notice(coinErr(e));
+      st.busy = null;
+      st.msg = coinErr(e);
+      render();
     });
   }
 
@@ -2174,21 +2201,40 @@ function landscapeControl(){
   var control=el('button','cg-wide-mode','بالعرض');
   control.type='button';
   control.setAttribute('aria-label','اللعب بالعرض');
+  var busy=false;
+  function withTimeout(p,ms){
+    return Promise.race([Promise.resolve(p), new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout')); },ms); })]);
+  }
   control.addEventListener('click',async function(e){
     e.stopPropagation();
-    var entered=false;
-    try {
-      if (!screen.orientation || typeof screen.orientation.lock!=='function') throw new Error();
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen){
-        await document.documentElement.requestFullscreen(); entered=true;
+    if (busy) return;
+    busy=true;
+    var label='بالعرض';
+    control.textContent='بندوّر...';
+    function hint(){
+      control.textContent=label;
+      var box=control.parentElement;
+      if (!box) return;
+      var h=box.querySelector('.cg-wide-hint');
+      if (!h){
+        h=el('span','cg-wide-hint','لف الموبايل بالعرض وفعّل تدوير الشاشة.');
+        h.setAttribute('role','status');
+        h.addEventListener('click',function(ev){ ev.stopPropagation(); });
+        box.appendChild(h);
       }
-      await screen.orientation.lock('landscape');
-    } catch(err){
-      if (entered && document.fullscreenElement && document.exitFullscreen){ try { await document.exitFullscreen(); } catch(e){} }
-      var hint=control.parentElement.querySelector('.cg-wide-hint');
-      if (!hint){ hint=el('span','cg-wide-hint','لف الموبايل بالعرض وفعّل تدوير الشاشة.'); hint.setAttribute('role','status'); control.parentElement.appendChild(hint); }
-      if (control.closest('.cg-brand-splash')) control.closest('.cg-brand-splash').classList.add('cg-hint-open');
+      var splash=control.closest('.cg-brand-splash');
+      if (splash) splash.classList.add('cg-hint-open');
     }
+    try {
+      if (!screen.orientation || typeof screen.orientation.lock!=='function') throw new Error('no-lock');
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen){
+        try { await withTimeout(document.documentElement.requestFullscreen(),1200); } catch(err){}
+      }
+      await withTimeout(screen.orientation.lock('landscape'),1500);
+      control.textContent=label;
+    } catch(err){
+      hint();
+    } finally { busy=false; }
   });
   return control;
 }
@@ -2212,10 +2258,15 @@ function showIntro(){
     layer.classList.add('cg-brand-out');
     setTimeout(function(){ layer.remove(); },320);
   }
+  function tick(){
+    if (done) return;
+    if (layer.classList.contains('cg-hint-open')){ timer=setTimeout(tick,4000); return; }
+    close();
+  }
   function ready(){
     clearTimeout(timer);
     layer.classList.add('cg-brand-ready');
-    timer=setTimeout(close,3100);
+    timer=setTimeout(tick,3100);
   }
   image.addEventListener('load',ready,{once:true});
   image.addEventListener('error',function(){ image.hidden=true; ready(); },{once:true});
@@ -2550,7 +2601,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '418';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '419';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
