@@ -1559,9 +1559,17 @@ function showStore(){
     });
   }
 
+  function loadTrial(){
+    var B = window.CafeBackend;
+    if (!B || !B.signedIn()) return;
+    B.rpc('trial_topup_status', {}).then(function(r){ st.trial = r || { on:false }; render(); })
+      .catch(function(){ st.trial = { on:false }; render(); });
+  }
+
   function load(){
     var B = window.CafeBackend;
     if (!B || !B.signedIn()){ st.loading = false; render(); return; }
+    loadTrial();
     B.shopItems().then(function(r){
       st.items = ((r && r.items) || []).map(function(it){
         return { key: it.key, kind: it.kind, name: it.name, price_coins: it.price_coins,
@@ -1740,6 +1748,7 @@ function showCoins(){
          without waiting for a bank transfer to clear */
       var trial = el('button','cafe-btn cafe-ghost','شحن تجريبي · زوّد رصيدي');
       trial.style.cssText = 'margin-top:10px;';
+      if (!TRIAL_BUILD || !(st.trial && st.trial.on)) trial.style.display = 'none';
       trial.addEventListener('click', function(){
         if (st.busy) return;
         st.busy = 'trial'; render();
@@ -2355,7 +2364,12 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '382';   /* stamped by deploy.mjs on every build */
+/* the trial top-up exists for test builds only. a release build sets this to false and
+   deploy.mjs refuses to publish while it is true, so the button cannot ride into a Play
+   release. the server flag is the second lock: with settings.trial_topup.on off the
+   function refuses even if a client asks */
+var TRIAL_BUILD = true;
+var BUILD_VERSION = '383';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
