@@ -796,6 +796,9 @@ var Coins = {
   can: function(n){ return this.balance() >= n; },
   topupUrl: function(){ return null; }
 };
+/* the games live in their own files and settle their own rounds: the wallet has to be
+   reachable from there, or a spin cannot move a coin */
+try { window.Coins = Coins; } catch(e){}
 
 
 /* ---------------- local player accounts ---------------- */
@@ -2408,7 +2411,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '386';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '387';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
