@@ -333,6 +333,19 @@ function showMachine(key){
     /* a full-screen game has no cabinet front, so the bet lives on the bar:
        one number between two brass keys, and the wide button on the right */
     spin.className = 'sl-spin2'; spin.textContent = 'تدوير';
+    if (m.spinArt){
+      /* the art side's button face, with the word kept on the disc so the control
+         still says what it does */
+      spin.style.backgroundImage = 'url("assets/machines/' + m.key + '/' + m.spinArt + '")';
+      spin.style.backgroundSize = '100% 100%';
+      spin.style.backgroundRepeat = 'no-repeat';
+      spin.style.background = 'transparent url("assets/machines/' + m.key + '/' + m.spinArt + '") center/100% 100% no-repeat';
+      spin.style.width = '96px'; spin.style.height = '96px'; spin.style.maxWidth = '96px';
+      spin.style.flex = '0 0 auto'; spin.style.borderRadius = '50%';
+      spin.style.color = '#FFF6DC'; spin.style.fontSize = '16px';
+      spin.style.textShadow = '0 2px 6px rgba(0,20,50,.95),0 0 10px rgba(0,30,70,.8)';
+      spin.style.boxShadow = '0 0 0 5px rgba(4,14,20,.82),0 10px 22px rgba(0,0,0,.6)';
+    }
     var ST = [50,75,100];
     var betWrap = document.createElement('div'); betWrap.className = 'sl-bet';
     var betRow = document.createElement('div'); betRow.className = 'sl-betrow';
