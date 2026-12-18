@@ -20,6 +20,60 @@ var SYM = {
   10:{ a:'bolt',    n:'المضاعف' }
 };
 
+
+/* the symbols are drawn here, in code, until real art arrives: one dominant colour each,
+   a gold rim, a single highlight and a drop shadow. swapping in the painted set later is
+   one line per symbol in SYM_ART. */
+var SVG_NS = 'http://www.w3.org/2000/svg';
+function svg(w, inner){
+  return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 100 100">' + inner + '</svg>';
+}
+var DEFS = '<defs>'
+ + '<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#F0C24B"/><stop offset=".75" stop-color="#B67A16"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient>'
+ + '<linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9AA2"/><stop offset=".5" stop-color="#E2263C"/><stop offset="1" stop-color="#7A0A18"/></linearGradient>'
+ + '<linearGradient id="gPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9A6FF"/><stop offset=".5" stop-color="#8B2FD6"/><stop offset="1" stop-color="#3B0A63"/></linearGradient>'
+ + '<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8E6FF"/><stop offset=".5" stop-color="#1E8FD6"/><stop offset="1" stop-color="#08325A"/></linearGradient>'
+ + '<linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B7F7C4"/><stop offset=".5" stop-color="#1FA85A"/><stop offset="1" stop-color="#07401F"/></linearGradient>'
+ + '<radialGradient id="gGlow" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+ + '</defs>';
+
+function gem(fill){
+  return svg(100, DEFS
+    + '<path d="M50 8 84 34 50 92 16 34Z" fill="url(#' + fill + ')" stroke="#F5D27A" stroke-width="3"/>'
+    + '<path d="M50 8 84 34 50 40 16 34Z" fill="#fff" opacity=".22"/>'
+    + '<path d="M36 30 44 22 52 30 44 38Z" fill="url(#gGlow)"/>');
+}
+var SYM_ART = {
+  1: svg(100, DEFS
+    + '<circle cx="50" cy="50" r="42" fill="none" stroke="url(#gGold)" stroke-width="4"/>'
+    + '<path d="M50 18c12 0 20 9 20 20 0 8-5 13-5 18 0 5 4 7 4 12H31c0-5 4-7 4-12 0-5-5-10-5-18 0-11 8-20 20-20z" fill="url(#gGold)" stroke="#6B4405" stroke-width="2"/>'
+    + '<path d="M38 68h24l-4 10H42z" fill="url(#gGold)" stroke="#6B4405" stroke-width="2"/>'
+    + '<path d="M42 30c2-5 8-7 12-4" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>'),
+  2: svg(100, DEFS
+    + '<path d="M56 6 26 52h18l-8 42 36-52H54z" fill="url(#gGold)" stroke="#6B4405" stroke-width="3" stroke-linejoin="round"/>'
+    + '<path d="M50 24 38 44h8l-4 16 14-24h-8z" fill="#fff" opacity=".35"/>'),
+  3: svg(100, DEFS
+    + '<circle cx="50" cy="56" r="28" fill="none" stroke="url(#gGold)" stroke-width="9"/>'
+    + '<path d="M50 14 62 30 50 42 38 30Z" fill="url(#gBlue)" stroke="#F5D27A" stroke-width="3"/>'
+    + '<path d="M44 22 50 17 56 22 50 27Z" fill="#fff" opacity=".5"/>'),
+  4: svg(100, DEFS
+    + '<path d="M26 22h48l-6 30c-1 12-9 20-18 20s-17-8-18-20z" fill="url(#gGold)" stroke="#6B4405" stroke-width="3"/>'
+    + '<path d="M50 72v14M34 88h32" stroke="url(#gGold)" stroke-width="6" stroke-linecap="round"/>'
+    + '<path d="M34 30c2 10 6 16 12 20" stroke="#fff" stroke-width="4" opacity=".35" fill="none" stroke-linecap="round"/>'),
+  5: gem('gRed'),
+  6: gem('gPurple'),
+  7: gem('gBlue'),
+  8: gem('gGreen'),
+  9: svg(100, DEFS
+    + '<circle cx="50" cy="50" r="40" fill="none" stroke="#7FE3FF" stroke-width="4" stroke-dasharray="8 6"/>'
+    + '<path d="M50 14 62 42 90 50 62 58 50 86 38 58 10 50 38 42Z" fill="url(#gBlue)" stroke="#D7F6FF" stroke-width="2"/>'
+    + '<text x="50" y="56" text-anchor="middle" font-size="15" font-weight="900" fill="#EAFBFF" font-family="Tajawal,system-ui,sans-serif">SCATTER</text>'),
+  10: svg(100, DEFS
+    + '<circle cx="50" cy="50" r="38" fill="url(#gPurple)" stroke="#F5D27A" stroke-width="4"/>'
+    + '<circle cx="50" cy="50" r="26" fill="url(#gGlow)" opacity=".7"/>'
+    + '<text x="50" y="58" text-anchor="middle" font-size="26" font-weight="900" fill="#FFF6CF" font-family="Tajawal,system-ui,sans-serif">x</text>')
+};
+
 var S = { el:null, ctx:null, grid:[], busy:false, stake:50, free:0, orb:0, mult:1, msg:null, balEl:null };
 
 function el(t, c, txt){ var n=document.createElement(t); if (c) n.className=c; if (txt!=null) n.textContent=txt; return n; }
@@ -47,7 +101,8 @@ var CSS = `
 .ol-cell{position:relative;border-radius:9px;background:rgba(8,4,14,.55);
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.16);display:grid;place-items:center;overflow:hidden;
   transition:transform .16s ease,box-shadow .16s ease,opacity .18s ease}
-.ol-cell img{width:88%;height:88%;object-fit:contain;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.ol-art{width:88%;height:88%;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
+.ol-art svg{width:100%;height:100%;display:block}
 .ol-cell.win{box-shadow:inset 0 0 0 2px #FFD964,0 0 16px rgba(255,217,100,.55);transform:scale(1.04)}
 .ol-cell.pop{animation:olPop .22s ease forwards}
 @keyframes olPop{to{transform:scale(.2);opacity:0}}
@@ -159,19 +214,15 @@ function paintGrid(grid, lit){
       var cell = cells[cellIndex(c,r)];
       cell.className = 'ol-cell';
       cell.innerHTML = '';
-      var img = document.createElement('img');
-      var meta = SYM[v] || SYM[1];
-      img.src = 'assets/machines/olympus/sym-olympus-' + meta.a + '.webp';
-      img.alt = '';
-      cell.appendChild(img);
+      var art = SYM_ART[v] || SYM_ART[1];
+      var box = document.createElement('div');
+      box.className = 'ol-art';
+      box.innerHTML = art;
+      cell.appendChild(box);
       if (lit && lit.indexOf(v) >= 0 && v <= 8){
         cell.classList.add('win');
       }
-      if (v === 9){
-        var tag = el('span','ol-orbval','SCATTER');
-        tag.style.background = 'linear-gradient(180deg,#B8F0FF,#4FC3E8)';
-        cell.appendChild(tag);
-      }
+
     }
   }
 }
