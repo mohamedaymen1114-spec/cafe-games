@@ -3204,6 +3204,22 @@ function renderAuthServer(){
     wrap.appendChild(gbtn);
   }
 
+  /* the fastest door in the app: one tap and the account is real, on the server, with
+     the coins on it. the training door stays underneath for a phone with no network */
+  var quick = el('button','cafe-btn','ابدأ اللعب دلوقتي');
+  quick.style.cssText = 'margin-top:14px;';
+  quick.addEventListener('click', function(){
+    if (quick.disabled) return;
+    quick.disabled = true; quick.textContent = 'بنجهز حسابك...';
+    serverAccount('لاعب القهوة').then(function(ok){
+      quick.disabled = false; quick.textContent = 'ابدأ اللعب دلوقتي';
+      if (!ok){ msg.textContent = 'مش قادر أعمل الحساب دلوقتي. جرّب تاني أو العب تدريب.'; return; }
+      try { Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
+      window.CafeBackend.me(true).then(function(){ refreshWallet(); enterApp(); }).catch(function(){ enterApp(); });
+    });
+  });
+  wrap.appendChild(quick);
+
   var guest = el('button','cafe-btn cafe-ghost','العب من غير حساب · تدريب');
   guest.style.cssText = 'margin-top:10px;';
   guest.addEventListener('click', function(){ enterGuest(); });
