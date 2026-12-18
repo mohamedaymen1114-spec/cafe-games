@@ -25,7 +25,7 @@ var MACHINES = {
                       jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
            syms:['small','medium','large','fish','chest','rod','hook','money','bass','scatter','j10','jj','jq','jk','ja'],
            wild:'bass', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
-  kora: { key:'kora', name:'بطل الكورة', full:true, reels:5, win:{x0:.045,x1:.955,y0:.17,y1:.71},
+  kora: { key:'kora', name:'بطل الكورة', full:true, reels:5, win:{x0:.045,x1:.955,y0:.24,y1:.78},
            /* the football set: nine painted symbols, five card ranks, its own night
               stadium, its own win panel and bet bar. the ball collects, the trophy is
               the scatter, the medal carries the value. no spin face in this set, so the
