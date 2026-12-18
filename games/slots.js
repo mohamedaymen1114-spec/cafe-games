@@ -100,7 +100,8 @@ var AR = {
   stadium:'استاد', scarf:'شال', medal:'ميدالية', bass:'سمكة',
   ankh:'عنخ', scarab:'جعران', eye:'عين حورس', cobra:'كوبرا', lotus:'لوتس',
   crookflail:'صولجان', mask:'قناع', canopic:'إناء', pyramid:'هرم',
-  j10:'10', jj:'J', jq:'Q', jk:'K', ja:'A'
+  j10:'10', jj:'J', jq:'Q', jk:'K', ja:'A',
+  axe:'فأس', gauntlet:'قفاز حديد', horn:'بوق', crossbow:'قوس', arrows:'سهام'
 };
 
 var CSS = `
