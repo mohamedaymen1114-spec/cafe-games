@@ -975,11 +975,24 @@ function celebrate(mult, coins, band){
   /* the x line has to equal the coins over the stake to the cent, because the
      player does that division himself: 919 on a 50 stake reads 18.38x, not 18 */
   var mu = document.createElement('div'); mu.className = 'sl-celeb-mult';
-  mu.textContent = '× ' + (Math.round(mult * 100) / 100).toFixed(2);
+  var multTxt = '× ' + (Math.round(mult * 100) / 100).toFixed(2);
+  mu.textContent = multTxt;
+  /* the panel is a painted frame with a fixed window, and the biggest win is the one he
+     will screenshot: a four digit multiplier has to shrink to stay inside it rather than
+     run into the frame */
+  var cs = (S.machine && S.machine.celebScale) || 1;
+  var fit = function(txt, base){
+    var n = String(txt).length;
+    var f = n <= 6 ? 1 : n === 7 ? 0.84 : n === 8 ? 0.74 : n === 9 ? 0.66 : n === 10 ? 0.6 : 0.55;
+    return Math.round(base * f * 100) / 100 + 'px';
+  };
+  mu.style.fontSize = fit(multTxt, 34 * cs);
   /* the amount is the thing he looks at, so it sits alone under the word and is
      set larger than it: "كسبت" on one line, the grouped number on the next */
   var co = document.createElement('div'); co.className = 'sl-celeb-coins'; co.textContent = 'كسبت';
   var cn = document.createElement('div'); cn.className = 'sl-celeb-amt'; cn.textContent = fmt(coins);
+  /* the amount can run to six figures with the separators, so it shrinks by length too */
+  cn.style.fontSize = fit(fmt(coins), 30 * cs);
   card.appendChild(en); card.appendChild(ar); card.appendChild(mu); card.appendChild(co); card.appendChild(cn);
   wrap.appendChild(card);
   host.appendChild(wrap);
