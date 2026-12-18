@@ -678,6 +678,30 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .sh-buy-t b{font-family:var(--f-d);font-size:19px;color:#FFE2A8;}
 .sh-buy-t span{font-size:14px;font-weight:900;color:#F3C56A;}
 .sh-buy .cn-pay{margin:0 0 10px;}
+.cn-methods{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 6px;}
+.cn-method{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:12px;padding:8px 11px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#E7DCC6;
+  font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.cn-method.on{border-color:#F3C56A;background:rgba(243,197,106,.16);color:#FFE7B6;}
+.cn-mdot{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-size:9.5px;font-weight:900;
+  color:#fff;background:linear-gradient(160deg,#8a8f96,#5b6169);letter-spacing:.3px;}
+.cn-method.on .cn-mdot{background:linear-gradient(160deg,#FFD98A,#E0AC42);color:#2A1B04;}
+.cn-numrow{display:flex;align-items:center;gap:8px;margin-top:2px;}
+.cn-num{font-family:var(--f-d);font-size:19px;letter-spacing:1px;color:#FFE7B6;direction:ltr;font-variant-numeric:tabular-nums;}
+.cn-copy{border:1px solid rgba(243,197,106,.5);background:rgba(243,197,106,.12);color:#FFE7B6;border-radius:9px;
+  padding:4px 9px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;}
+.cn-paynote{font-size:11.5px;color:#C9D6E0;line-height:1.6;}
+.cn-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 10px;scrollbar-width:none;}
+.cn-track::-webkit-scrollbar{display:none;}
+.cn-card{flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:12px 10px 10px;border-radius:18px;border:1px solid rgba(243,197,106,.3);
+  background:linear-gradient(180deg,rgba(38,28,15,.98),rgba(20,15,8,.98));cursor:pointer;}
+.cn-card.cn-on{border-color:#F3C56A;box-shadow:0 0 0 1px rgba(243,197,106,.5),0 10px 22px rgba(0,0,0,.45);}
+.cn-coin{display:block;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));}
+.cn-card .cn-amt{align-items:center;}
+.cn-card .cn-amt b{font-size:16px;}
+.cn-card .cn-price{font-size:12px;}
+.cn-card .cn-go{width:100%;padding:8px 0;font-size:12.5px;}
 .sh-msg{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:rgba(243,197,106,.12);
   border:1px solid rgba(243,197,106,.4);font-size:12.5px;font-weight:800;color:#FFE7B6;line-height:1.6;}
 .cn-sec{font-size:12.5px;font-weight:900;color:#B9C8D4;margin:12px 0 2px;}
@@ -691,6 +715,34 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .vs-head{background:transparent;border:0;padding:0 12px 2px;color:#B9C8D4;font-size:11.5px;font-weight:900;}
 .vs-head b{text-align:center;font-size:11.5px;color:#B9C8D4;}
 .vs-head b:first-child{text-align:start;}
+.vp-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 6px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.vp-track::-webkit-scrollbar{display:none;}
+.vp-card{flex:0 0 min(80%,330px);scroll-snap-align:center;display:flex;flex-direction:column;gap:9px;
+  padding:14px 15px 12px;border-radius:20px;border:1px solid rgba(243,197,106,.45);
+  background:linear-gradient(180deg,rgba(46,34,15,.98),rgba(20,15,8,.98));box-shadow:0 12px 26px rgba(0,0,0,.45);}
+.vp-crown{width:34px;height:34px;color:#F3C56A;align-self:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));}
+.vp-crown svg{width:100%;height:100%;display:block;}
+.vp-name{text-align:center;font-family:var(--f-d);font-size:24px;letter-spacing:.5px;
+  background:linear-gradient(180deg,#FFF3C9,#FFD964 55%,#C98A18);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #5b3304);}
+.vp-line{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13.5px;font-weight:900;color:#FFE2A8;}
+.vp-ico{width:18px;height:18px;border-radius:50%;flex:0 0 auto;display:inline-block;}
+.vp-ico-star{background:radial-gradient(circle at 40% 35%,#FFF0BC,#E0AC42 70%);box-shadow:inset 0 0 0 2px #8a5f12;}
+.vp-ico-gift{background:linear-gradient(180deg,#FF9A8B,#D8453A);border-radius:4px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);}
+.vp-feats{display:flex;flex-direction:column;gap:5px;margin-top:2px;}
+.vp-feat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:11px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-size:12px;}
+.vp-feat b{color:#C9D6E0;font-weight:800;}
+.vp-feat span{color:#FFE7B6;font-weight:900;}
+.vp-buy{margin-top:auto;border:0;border-radius:14px;padding:12px;font-family:inherit;font-size:14px;font-weight:900;
+  color:#2A1B04;background:linear-gradient(180deg,#FFE9A8,#E0A93E 70%);box-shadow:0 4px 0 #7A5312;cursor:pointer;}
+.vp-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 2px;}
+.vp-arrow{width:36px;height:36px;border-radius:50%;border:1px solid rgba(243,197,106,.5);background:rgba(0,0,0,.4);
+  color:#F3C56A;font-size:20px;font-weight:900;line-height:1;cursor:pointer;}
+.vp-dots{display:flex;align-items:center;gap:5px;}
+.vp-dot{width:6px;height:6px;border-radius:50%;background:rgba(243,197,106,.35);display:block;}
+.vp-dot.on{width:16px;border-radius:3px;background:#F3C56A;}
 .vs-card{display:flex;flex-direction:column;gap:6px;padding:11px 13px;border-radius:16px;
   border:1px solid rgba(243,197,106,.3);background:linear-gradient(180deg,rgba(32,24,14,.95),rgba(18,13,8,.95));}
 .vs-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -1715,47 +1767,65 @@ function showVipShelf(){
     s.innerHTML = '';
     s.appendChild(el('div','cafe-grip'));
     s.appendChild(el('h2', null, 'مستويات VIP'));
-    var tbl = el('div','vs-table');
-    var head = el('div','vs-row vs-head');
-    head.appendChild(el('b', null, 'المستوى'));
-    head.appendChild(el('b', null, 'النقاط'));
-    head.appendChild(el('b', null, 'الهدية'));
-    tbl.appendChild(head);
-    VIP_LEVELS.forEach(function(r){
-      var row = el('div','vs-row');
-      row.appendChild(el('span', null, 'VIP' + r.level));
-      row.appendChild(el('span', null, r.points == null ? 'لسه' : fmtNum(r.points)));
-      row.appendChild(el('span', null, r.gift == null ? 'لسه' : fmtNum(r.gift)));
-      tbl.appendChild(row);
-    });
-    s.appendChild(tbl);
-    s.appendChild(el('p','cafe-note','كل ' + fmtNum(VIP_RULES.pointsPerEGP) + ' جنيه تتحوّل لنقطة VIP واحدة. الهدية تنزل مرة واحدة أول ما توصل المستوى.'));
-    if (!st.plans){
-      s.appendChild(el('p','cafe-note', st.err ? 'مش عارف أجيب الباقات دلوقتي.' : 'بجيب الباقات...'));
-      if (st.err){
-        var rt = el('button','cafe-btn cafe-ghost','جرّب تاني');
-        rt.addEventListener('click', function(){ st.err = false; render(); load(); });
-        s.appendChild(rt);
-      }
-    } else if (!st.plans.length){
-      s.appendChild(el('p','cafe-note','الباقات لسه بتتظبط. اللي هيتحدد هو اللي هيظهر هنا.'));
-    } else {
-      var list = el('div','cn-list');
-      st.plans.forEach(function(p){
-        var card = el('div','vs-card');
-        var top = el('div','vs-top');
-        top.appendChild(el('b', null, p.label || ''));
-        top.appendChild(el('span','vs-tag','قريب'));
-        card.appendChild(top);
-        if (p.perks) card.appendChild(el('div','vs-perks', p.perks));
-        var money = (p.price === null || p.price === undefined || p.price === '') ? ''
-          : (p.currency === 'نقطة' ? (fmtNum(Number(p.price) || 0) + ' نقطة') : (fmtNum(Number(p.price) || 0) + ' جنيه'));
-        if (money) card.appendChild(el('div','vs-price', money));
-        list.appendChild(card);
+    var track = el('div','vp-track');
+    var dots = el('div','vp-dots');
+    VIP_LEVELS.forEach(function(r, i){
+      var card = el('div','vp-card');
+      var crown = el('div','vp-crown');
+      crown.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 8.4l4.6 3.1L12 5l4.8 6.5 4.6-3.1-1.9 11.2H4.5L2.6 8.4z" fill="currentColor"/></svg>';
+      card.appendChild(crown);
+      card.appendChild(el('div','vp-name', 'VIP' + r.level));
+      var pts = el('div','vp-line');
+      pts.appendChild(el('span','vp-ico vp-ico-star'));
+      pts.appendChild(el('span', null, r.points == null ? 'لسه' : fmtNum(r.points) + ' نقطة'));
+      card.appendChild(pts);
+      var gift = el('div','vp-line');
+      gift.appendChild(el('span','vp-ico vp-ico-gift'));
+      gift.appendChild(el('span', null, r.gift == null ? 'الهدية لسه' : fmtNum(r.gift) + ' كوين هدية'));
+      card.appendChild(gift);
+      var feats = el('div','vp-feats');
+      [['النقاط المطلوبة', r.points == null ? 'لسه' : fmtNum(r.points) + ' نقطة'],
+       ['الهدية', r.gift == null ? 'لسه' : fmtNum(r.gift) + ' كوين'],
+       ['بتنزل', 'مرة واحدة عند الوصول']
+      ].forEach(function(f){
+        var li = el('div','vp-feat');
+        li.appendChild(el('b', null, f[0]));
+        li.appendChild(el('span', null, f[1]));
+        feats.appendChild(li);
       });
-      s.appendChild(list);
-      s.appendChild(el('p','cafe-note','الباقات لسه مش بتتباع من التطبيق. الكوينز المتاحة دلوقتي في محفظة الكوينز.'));
+      card.appendChild(feats);
+      var buy = el('button','vp-buy','شراء VIP ' + r.level);
+      buy.addEventListener('click', function(){
+        try { CafeAudio.sfx('tap'); } catch(e){}
+        closeOverlay();
+        setTimeout(function(){ showCoins(); }, 90);
+        setTimeout(function(){ notice('كل 1 جنيه = نقطة VIP. اشحن اللي يوصلك لـ VIP' + r.level + '.'); }, 300);
+      });
+      card.appendChild(buy);
+      track.appendChild(card);
+      var dot = el('i','vp-dot' + (i === 0 ? ' on' : ''));
+      dots.appendChild(dot);
+    });
+    s.appendChild(track);
+    var nav = el('div','vp-nav');
+    var prev = el('button','vp-arrow','‹');
+    var next = el('button','vp-arrow','›');
+    nav.appendChild(prev); nav.appendChild(dots); nav.appendChild(next);
+    s.appendChild(nav);
+    function step(dir){
+      var card = track.querySelector('.vp-card');
+      var w = card ? card.getBoundingClientRect().width + 12 : 280;
+      track.scrollBy({ left: -dir * w, behavior: 'smooth' });
     }
+    prev.addEventListener('click', function(){ step(-1); });
+    next.addEventListener('click', function(){ step(1); });
+    track.addEventListener('scroll', function(){
+      var card = track.querySelector('.vp-card');
+      var w = card ? card.getBoundingClientRect().width + 12 : 280;
+      var idx = Math.round(Math.abs(track.scrollLeft) / w);
+      [].forEach.call(dots.children, function(d, i){ d.classList.toggle('on', i === idx); });
+    });
+    s.appendChild(el('p','cafe-note','كل ' + fmtNum(VIP_RULES.pointsPerEGP) + ' جنيه تتحوّل لنقطة VIP واحدة. الهدية تنزل مرة واحدة أول ما توصل المستوى.'));
     var w = el('button','cafe-btn','محفظة الكوينز');
     w.addEventListener('click', function(){ closeOverlay(); setTimeout(showCoins, 80); });
     s.appendChild(w);
@@ -1765,6 +1835,7 @@ function showVipShelf(){
     s.scrollTop = sc;
     if (!opened){ opened = true; openOverlay(s); }
   }
+
   function load(){
     /* the shelf never waits on the server: it paints the known plans and lets the
        server replace them when it answers */
@@ -1791,10 +1862,20 @@ function storeOpen(){
 
 /* the wallet. coins are bought with money that moves outside the app: a request is
    a row, an admin confirms it after the money arrives, and only then do coins exist. */
+/* the six ways he takes money: same wallet number, a different app in the payer's hand */
+var PAY_METHODS = [
+  { id:'vodafone', name:'فودافون كاش', short:'VF' },
+  { id:'etisalat', name:'اتصالات كاش', short:'ET' },
+  { id:'orange',   name:'أورانج كاش',  short:'OR' },
+  { id:'we',       name:'وي كاش',      short:'WE' },
+  { id:'wepay',    name:'وي باي',      short:'WP' },
+  { id:'instapay', name:'إنستاباي',    short:'IP' }
+];
+
 function showCoins(){
   if (guestMode()){ notice('المتجر والكوينز محتاجين حساب. سجّل دخول الأول.'); return; }
   var s = sheet();
-  var st = { pkgs:null, mine:null, pay:null, admin:false, busy:null, pick:null, err:false };
+  var st = { pkgs:null, mine:null, pay:null, admin:false, busy:null, pick:null, err:false, method:'vodafone' };
   var opened = false;
   function money(n){ return fmtNum(Number(n) || 0); }
   /* the two statuses in his own words: a request is not a payment until it is verified */
@@ -1829,10 +1910,42 @@ function showCoins(){
       bt.appendChild(el('b', null, money(pick.coins) + ' كوينز'));
       bt.appendChild(el('span', null, money(pick.price_egp) + ' جنيه'));
       box.appendChild(bt);
+      box.appendChild(el('div','cn-sec','ادفع بـ'));
+      var chips = el('div','cn-methods');
+      PAY_METHODS.forEach(function(m){
+        var chip = el('button','cn-method' + (st.method === m.id ? ' on' : ''));
+        chip.type = 'button';
+        chip.appendChild(el('span','cn-mdot', m.short));
+        chip.appendChild(el('span', null, m.name));
+        chip.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          st.method = m.id;
+          try { CafeAudio.sfx('tap'); } catch(e){}
+          render();
+        });
+        chips.appendChild(chip);
+      });
+      box.appendChild(chips);
       var payBox = el('div','cn-pay');
-      payBox.appendChild(el('b', null, 'حوّل المبلغ على'));
-      if (st.pay && st.pay.vodafone) payBox.appendChild(el('div', null, 'فودافون كاش: ' + st.pay.vodafone));
-      if (st.pay && st.pay.instapay) payBox.appendChild(el('div', null, 'إنستاباي: ' + st.pay.instapay));
+      var mDef = PAY_METHODS.filter(function(m){ return m.id === st.method; })[0] || PAY_METHODS[0];
+      payBox.appendChild(el('b', null, 'حوّل على رقم ' + mDef.name));
+      var num = st.pay ? (st.method === 'instapay' ? st.pay.instapay : st.pay.vodafone) : '';
+      if (num){
+        var numRow = el('div','cn-numrow');
+        numRow.appendChild(el('span','cn-num', num));
+        var cp = el('button','cn-copy','انسخ');
+        cp.type = 'button';
+        cp.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num);
+          } catch(e){}
+          notice('اتنسخ الرقم');
+        });
+        numRow.appendChild(cp);
+        payBox.appendChild(numRow);
+      }
+      payBox.appendChild(el('div','cn-paynote','حوّل المبلغ، ابعت الطلب، والكوينز تنزل بعد التأكيد'));
       box.appendChild(payBox);
       var crow = el('div','sh-crow');
       var yes = el('button','cafe-btn', st.busy ? 'بنبعت...' : 'حوّلت، ابعت الطلب');
@@ -1857,24 +1970,45 @@ function showCoins(){
     } else if (!st.pkgs.length){
       s.appendChild(el('p','cafe-note','مفيش باقات متاحة دلوقتي.'));
     } else {
-      var list = el('div','cn-list');
-      st.pkgs.forEach(function(p){
-        var row = el('div','cn-row' + (st.pick === p.coins ? ' cn-on' : ''));
-        var amt = el('div','cn-amt');
-        amt.appendChild(el('b', null, money(p.coins)));
-        amt.appendChild(el('span', null, 'كوينز'));
-        row.appendChild(amt);
-        row.appendChild(el('div','cn-price', money(p.price_egp) + ' جنيه'));
-        var go = el('button','cn-go', st.busy === p.coins ? '...' : (st.pick === p.coins ? 'مختار' : 'اطلب'));
-        go.disabled = !!st.busy || !storeOpen();
-        go.addEventListener('click', function(){
-          if (!storeOpen()){ notice('المتجر مش مفتوح لسه.'); return; }
-          st.pick = (st.pick === p.coins ? null : p.coins); st.msg = ''; render(); s.scrollTop = 0;
+      var SHELVES = [
+        { title:'شوية كوينز', min:0,      max:3000 },
+        { title:'صندوق كوينز', min:3001,  max:20000 },
+        { title:'بنك كوينز',   min:20001, max:Infinity }
+      ];
+      SHELVES.forEach(function(sh){
+        var group = st.pkgs.filter(function(p){ return p.coins >= sh.min && p.coins <= sh.max; });
+        if (!group.length) return;
+        s.appendChild(el('div','cn-sec', sh.title));
+        var track = el('div','cn-track');
+        group.forEach(function(p){
+          var card = el('div','cn-card' + (st.pick === p.coins ? ' cn-on' : ''));
+          var size = p.coins >= 50000 ? 74 : (p.coins >= 5000 ? 56 : 40);
+          var coin = document.createElement('img');
+          coin.className = 'cn-coin'; coin.alt = '';
+          coin.src = 'assets/coin-brass.png';
+          coin.style.width = size + 'px'; coin.style.height = size + 'px';
+          card.appendChild(coin);
+          var amt = el('div','cn-amt');
+          amt.appendChild(el('b', null, money(p.coins)));
+          amt.appendChild(el('span', null, 'كوينز'));
+          card.appendChild(amt);
+          card.appendChild(el('div','cn-price', money(p.price_egp) + ' جنيه'));
+          var go = el('button','cn-go', st.busy === p.coins ? '...' : (st.pick === p.coins ? 'مختار' : 'اطلب'));
+          go.disabled = !!st.busy || !storeOpen();
+          go.addEventListener('click', function(ev){
+            ev.stopPropagation();
+            if (!storeOpen()){ notice('المتجر مش مفتوح لسه.'); return; }
+            st.pick = (st.pick === p.coins ? null : p.coins); st.msg = ''; render(); s.scrollTop = 0;
+          });
+          card.appendChild(go);
+          card.addEventListener('click', function(){
+            if (!storeOpen()){ notice('المتجر مش مفتوح لسه.'); return; }
+            st.pick = (st.pick === p.coins ? null : p.coins); st.msg = ''; render(); s.scrollTop = 0;
+          });
+          track.appendChild(card);
         });
-        row.appendChild(go);
-        list.appendChild(row);
+        s.appendChild(track);
       });
-      s.appendChild(list);
       if (!storeOpen()){
         s.appendChild(el('p','cafe-note','المتجر مش مفتوح لسه. أول ما يتحط رقم للتحويل هيبقى الطلب شغال.'));
       } else {
@@ -1960,7 +2094,13 @@ function showCoins(){
   /* the shelf never depends on the network being up or the account being ready: the
      packages and the numbers are known, so the screen paints at once and the server
      answers later if it can */
-  var LOCAL_PKGS = [{coins:100000, price_egp:25}, {coins:300000, price_egp:60}, {coins:800000, price_egp:150}];
+  var LOCAL_PKGS = [
+    {coins:1000, price_egp:10}, {coins:2000, price_egp:20}, {coins:3000, price_egp:40},
+    {coins:5000, price_egp:60}, {coins:7000, price_egp:80}, {coins:9000, price_egp:90},
+    {coins:10000, price_egp:100}, {coins:15000, price_egp:150}, {coins:20000, price_egp:200},
+    {coins:50000, price_egp:500}, {coins:100000, price_egp:1000}, {coins:200000, price_egp:2000},
+    {coins:500000, price_egp:5000}, {coins:1000000, price_egp:10000}
+  ];
   var LOCAL_PAY = { vodafone: '01113610936', instapay: '01112494998', note: 'حوّل على الرقم، ابعت الطلب، والكوينز تنزل بعد التأكيد' };
   function load(){
     var B = window.CafeBackend;
@@ -1968,9 +2108,9 @@ function showCoins(){
     st.pay = LOCAL_PAY; window.__payDetails = LOCAL_PAY;
     st.err = false; render();
     if (!B || !B.signedIn()){ return; }
-    window.CafePurchase.packages().then(function(r){
-      if (Array.isArray(r) && r.length){ st.pkgs = r; render(); }
-    }).catch(function(){});
+    /* the owner's own price list is what he sells: the shelf shows it, and the
+       server still decides whether a request is one it will take */
+
     loadMine();
     window.CafePurchase.payDetails().then(function(p){ if (p && (p.vodafone || p.instapay)){ st.pay = p; window.__payDetails = p; render(); } }).catch(function(){});
     window.CafePurchase.isAdmin().then(function(r){ st.admin = !!(r && r.admin); render(); }).catch(function(){});
@@ -2601,7 +2741,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '420';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '423';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
