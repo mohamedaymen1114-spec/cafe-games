@@ -185,7 +185,7 @@ var CSS = `
    the frame keeps its own shadow instead of a CSS ring */
 .sl-celeb-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   width:min(80%,560px);aspect-ratio:1024/591;box-sizing:border-box;
-  padding:17% 11% 10%;text-align:center;
+  padding:24% 12% 12%;text-align:center;
   background:transparent center/100% 100% no-repeat;
   filter:drop-shadow(0 18px 40px rgba(0,0,0,.6));}
 .sl-celeb-en{font-size:clamp(24px,7vw,44px);font-weight:900;letter-spacing:1px;
@@ -194,11 +194,11 @@ var CSS = `
 .sl-celeb-ar{font-size:clamp(14px,3.6vw,20px);font-weight:900;color:#FFE9B8;}
 .sl-celeb-mult{font-size:clamp(20px,5.4vw,32px);font-weight:900;color:#8CF08A;text-shadow:0 2px 8px rgba(0,0,0,.8);}
 .sl-celeb-coins{font-size:clamp(13px,3.2vw,17px);font-weight:800;color:#F3E7CE;}
-.sl-celeb-en{color:#FFD98A;font-size:26px;font-weight:900;letter-spacing:1px;}
-.sl-celeb-ar{color:#FFF3D6;font-size:20px;font-weight:900;}
-.sl-celeb-mult{color:#FFC24A;font-size:40px;font-weight:900;line-height:1.05;
+.sl-celeb-en{color:#FFD98A;font-size:22px;font-weight:900;letter-spacing:1px;}
+.sl-celeb-ar{color:#FFF3D6;font-size:18px;font-weight:900;}
+.sl-celeb-mult{color:#FFC24A;font-size:34px;font-weight:900;line-height:1.05;
   text-shadow:0 2px 0 rgba(60,30,0,.55);}
-.sl-celeb-coins{color:#FFE7B8;font-size:17px;font-weight:900;}
+.sl-celeb-coins{color:#FFE7B8;font-size:16px;font-weight:900;}
 @keyframes slCelebIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 .sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
 .sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
