@@ -907,7 +907,11 @@ function animate(finals, server){
           : 'مفيش');
         S.last = S.last.slice(0, 4);
       }
-      if (server.balance != null){ S.balance = server.balance; if (S.balEl) S.balEl.textContent = fmt(server.balance); }
+      if (server.balance != null){
+        S.balance = server.balance;
+        if (S.balEl) S.balEl.textContent = fmt(server.balance);
+        try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(server.balance); } catch(e){}
+      }
       if (server.free_spins_left != null) paintFree(server.free_spins_left);
     } else {
       if (S.last){

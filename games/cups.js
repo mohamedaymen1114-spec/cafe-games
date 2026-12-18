@@ -311,7 +311,10 @@ function onPick(idx){
 
 function reveal(idx, ballAt, res){
   var win = (idx === ballAt);
-  if (res && res.balance != null){ S.balEl.textContent = String(res.balance); }
+  if (res && res.balance != null){
+    S.balEl.textContent = String(res.balance);
+    try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(res.balance); } catch(e){}
+  }
   /* the ball belongs to a cup, not to a slot: the cup that holds it may have moved
      twice in the shuffle, so the ball is drawn under the cup it is actually in */
   var ballCup = null;

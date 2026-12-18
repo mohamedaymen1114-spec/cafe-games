@@ -753,9 +753,12 @@ var Coins = {
   deviceId: deviceId,
   serverReady: function(){ return !!(window.CafeBackend && window.CafeBackend.signedIn()); },
   balance: function(){
+    /* signed in: the server's number and nothing else. a missing one is unknown (zero),
+       never a local counter that would move without the server */
     if (this.serverReady()){
       var st = window.CafeBackend.state();
-      if (st && st.player && typeof st.player.coins === 'number') return st.player.coins;
+      var sc = st && st.player ? st.player.coins : null;
+      return (typeof sc === 'number' && !isNaN(sc)) ? sc : 0;
     }
     var key = coinsKey(), v = store(key);
     if (typeof v !== 'number' || isNaN(v)){
@@ -1191,6 +1194,14 @@ function settleGameOld(game, difficulty, outcome){
       notice(String((e && e.message) || 'مشكلة في الكوينز'));
       return null;
     });
+}
+
+/* every server answer that carries a balance goes through here, so the top bar, the
+   store and the table all read the same number the server just returned */
+function applyBalance(res){
+  if (!res || typeof res.balance !== 'number') return;
+  try { if (window.CafeBackend && window.CafeBackend.setBalance) window.CafeBackend.setBalance(res.balance); } catch(e){}
+  refreshWallet();
 }
 
 function refreshWallet(){
@@ -2324,7 +2335,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '381';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '382';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3276,11 +3287,25 @@ function renderAuthLocal(){
   var go = el('button','cafe-btn','ابدأ اللعب');
   go.addEventListener('click', function(){
     if (!input.value.trim()){ input.focus(); return; }
-    Profile.create(input.value, picked);
-    S.homeEl.style.display = 'flex';
-    renderHome();
-    var d = Coins.claimDaily();
-    if (d) setTimeout(function(){ showDaily(d); }, 300);
+    if (go.disabled) return;
+    /* one tap, and the account is real: the coins live on the server from the first
+       spin, so the number on the bar moves and the wallet survives a reinstall */
+    var nm = input.value.trim();
+    go.disabled = true; go.textContent = 'بنجهز حسابك...';
+    serverAccount(nm).then(function(ok){
+      go.disabled = false; go.textContent = 'ابدأ اللعب';
+      Profile.create(nm, picked);
+      if (ok){
+        try { window.CafeBackend.me(true).then(function(){ refreshWallet(); }).catch(function(){}); } catch(e){}
+        enterApp();
+      } else {
+        S.homeEl.style.display = 'flex';
+        renderHome();
+        notice('مش قادر أوصل للسيرفر دلوقتي. هتلعب تدريب لحد ما النت يرجع.');
+      }
+      var d = Coins.claimDaily();
+      if (d) setTimeout(function(){ showDaily(d); }, 300);
+    });
   });
   form.appendChild(go);
   wrap.appendChild(form);
@@ -3297,6 +3322,31 @@ function guestMode(){
   try { var p = Profile.current(); return !!(p && p.guest); } catch(e){ return false; }
 }
 /* no account, no coins, no server: table games only, and it works with the network off */
+/* the account behind "ابدأ اللعب": one per device, created on the server so the
+   coins are server coins. the password is generated here and kept on the device, so
+   the player never sees a form and a reinstall can still sign back in with the id */
+var SERVER_ACCOUNT_KEY = 'cg.acct.v1';
+function serverAccount(name){
+  if (!window.CafeBackend) return Promise.resolve(false);
+  if (window.CafeBackend.signedIn()) return Promise.resolve(true);
+  var dev = deviceId();
+  var acc = null;
+  try { acc = JSON.parse(localStorage.getItem(SERVER_ACCOUNT_KEY) || 'null'); } catch(e){}
+  if (!acc || !acc.email){
+    var pw = 'P' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + '!9';
+    acc = { email: 'p-' + String(dev).replace(/[^A-Za-z0-9]/g,'').toLowerCase() + '@cafegames.test', pass: pw };
+    try { localStorage.setItem(SERVER_ACCOUNT_KEY, JSON.stringify(acc)); } catch(e){}
+  }
+  return window.CafeBackend.signUp(acc.email, acc.pass, name)
+    .then(function(){
+      if (window.CafeBackend.signedIn()) return true;
+      return window.CafeBackend.signIn(acc.email, acc.pass).then(function(){ return true; });
+    })
+    .catch(function(){
+      return window.CafeBackend.signIn(acc.email, acc.pass).then(function(){ return true; }).catch(function(){ return false; });
+    });
+}
+
 function enterGuest(){
   var p = Profile.current();
   if (!p || !p.guest){

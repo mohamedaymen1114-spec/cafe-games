@@ -284,7 +284,10 @@ function finish(n, res){
   var bet = BETS.filter(function(b){ return b.id===S.bet; })[0];
   if (res){
     /* what the server decided is what is shown */
-    if (res.balance != null){ S.balEl.textContent = String(res.balance); }
+    if (res.balance != null){
+      S.balEl.textContent = fmt(res.balance);
+      try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(res.balance); } catch(e){}
+    }
     S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win ? ('كسبت ' + res.payout) : 'خسرت');
     sfx(res.win ? 'win' : 'lose');
     if (res.win) setTimeout(function(){ sfx('coin'); }, 170);

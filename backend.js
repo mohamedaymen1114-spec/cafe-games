@@ -221,6 +221,19 @@
     }
   }
 
+  /* one wallet for the whole app: every server answer that carries a balance writes it
+     here, so no screen can paint a number the server did not just say */
+  function setBalance(n) {
+    var v = Number(n);
+    if (isNaN(v)) return null;
+    cache = cache || {};
+    cache.player = cache.player || {};
+    cache.player.coins = Math.max(0, Math.round(v));
+    write(CKEY, cache);
+    emit('player');
+    return cache.player.coins;
+  }
+
   function displayId(p) {
     if (!p) return '';
     return String(p.player_no || p.player_number || p.numeric_id || p.player_code || '');
@@ -659,7 +672,7 @@
     rpc: rpc,
     state: state,
     onChange: onChange,
-    signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh,
+    signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh, setBalance: setBalance,
     googleSignIn: googleSignIn, consumeOAuthRedirect: consumeOAuthRedirect, oauthRedirectUrl: oauthRedirectUrl,
     getSettings: getSettings, submitTopup: submitTopup, uploadProof: uploadProof,
     currentEmail: currentEmail, signedIn: function () { return !!(session && session.access_token); },
