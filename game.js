@@ -1195,7 +1195,7 @@ function settleGameOld(game, difficulty, outcome){
 
 function refreshWallet(){
   if (!S.walletNum) return;
-  S.walletNum.textContent = String(Coins.balance());
+  S.walletNum.textContent = fmtNum(Coins.balance());
 }
 
 /* the packaged shell serves the app from its own asset origin. google refuses oauth
@@ -2324,7 +2324,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '345';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '346';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -2560,7 +2560,7 @@ function cover(cfg){
   top.appendChild(el('div','cafe-lobby-spacer'));
   var chip = el('button','cv-chip');
   chip.appendChild(el('span', null, 'كوينز'));
-  chip.appendChild(el('span','cv-chip-v', String(Coins.balance())));
+  chip.appendChild(el('span','cv-chip-v', fmtNum(Coins.balance())));
   chip.addEventListener('click', showCoins);
   top.appendChild(chip);
   root.appendChild(top);

@@ -319,6 +319,8 @@ function injectStyles(){
   s.textContent = CSS;
   document.head.appendChild(s);
 }
+function fmt(n){ return window.CafeGames && CafeGames.fmtNum ? CafeGames.fmtNum(n) : String(n); }
+
 function el(tag, cls, text){
   var n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -942,8 +944,8 @@ function showWin(){
   card.appendChild(el('h2', null, won ? 'كسبت الجولة' : 'خسرت الجولة'));
   card.appendChild(el('p', null, won ? 'وصلت كل حجارتك للبيت الأول.' : 'الفايز: ' + NAMES[g.winner] + '. جرب تاني.'));
   if (seriesOver){
-    card.appendChild(el('div','ld-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
-      : (matchWon ? 'كسبت ' + WIN_BONUS + ' كوينز (الدخول رجع + المكافأة)' : 'خسرت كوينز الدخول ' + (S.stake || 0)) + ' · رصيدك ' + coins().balance()));
+    card.appendChild(el('div','ld-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + fmt(coins().balance())
+      : (matchWon ? 'كسبت ' + fmt(WIN_BONUS) + ' كوينز (الدخول رجع + المكافأة)' : 'خسرت كوينز الدخول ' + fmt(S.stake || 0)) + ' · رصيدك ' + fmt(coins().balance())));
   } else {
     card.appendChild(el('div','ld-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1] + ' · الجولة ' + (S.series[0] + S.series[1] + 1) + ' من ' + S.rounds));
   }

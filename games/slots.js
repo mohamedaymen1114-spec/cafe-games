@@ -198,7 +198,9 @@ var CSS = `
 .sl-celeb-ar{color:#FFF3D6;font-size:18px;font-weight:900;}
 .sl-celeb-mult{color:#FFC24A;font-size:34px;font-weight:900;line-height:1.05;
   text-shadow:0 2px 0 rgba(60,30,0,.55);}
-.sl-celeb-coins{color:#FFE7B8;font-size:16px;font-weight:900;}
+.sl-celeb-coins{color:#FFE7B8;font-size:15px;font-weight:800;opacity:.92;}
+.sl-celeb-amt{color:#FFE7B8;font-size:30px;font-weight:900;line-height:1.1;direction:ltr;
+  text-shadow:0 2px 0 rgba(60,30,0,.5);}
 @keyframes slCelebIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 .sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
 .sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
@@ -306,7 +308,7 @@ function showMachine(key){
   var live = false;
   try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){}
   var badge = document.createElement('div'); badge.className = 'sl-badge' + (live ? ' sl-badge-live' : '');
-  badge.textContent = live ? 'كوينز' : 'تدريب';
+  badge.textContent = live ? 'عملات' : 'تدريب';
   var tblBtn = document.createElement('button'); tblBtn.className='sl-tblbtn'; tblBtn.textContent='الجدول';
   tblBtn.addEventListener('click', function(){ toggleSide(); });
   top.appendChild(back); top.appendChild(nm); top.appendChild(tblBtn); top.appendChild(bal); top.appendChild(badge);
@@ -581,13 +583,21 @@ function showMachine(key){
   }
 }
 
+/* every amount on this screen is an amount, not a string of digits: the same
+   grouping the rest of the app uses, so 499550 never appears as a number */
+function fmt(n){
+  var v = Number(n);
+  if (isNaN(v)) return String(n);
+  try { return v.toLocaleString('en-US'); } catch(e){ return String(v); }
+}
+
 function paintBalance(el){
   /* offline the balance is unknown, not zero: a zero he cannot check reads as coins
      taken away */
   if (navigator.onLine === false){ el.textContent = '—'; return; }
   var v = '—';
   try {
-    if (S.ctx && S.ctx.coins && typeof S.ctx.coins.balance === 'function') v = String(S.ctx.coins.balance());
+    if (S.ctx && S.ctx.coins && typeof S.ctx.coins.balance === 'function') v = fmt(S.ctx.coins.balance());
   } catch(e){}
   el.textContent = v;
 }
@@ -740,7 +750,7 @@ function animate(finals, server){
           : 'مفيش');
         S.last = S.last.slice(0, 4);
       }
-      if (server.balance != null){ S.balance = server.balance; if (S.balEl) S.balEl.textContent = String(server.balance); }
+      if (server.balance != null){ S.balance = server.balance; if (S.balEl) S.balEl.textContent = fmt(server.balance); }
     } else {
       if (S.last){
         S.last.unshift((hits.n >= 2 ? arName(hits.name) + ' × ' + hits.n : 'مفيش'));
@@ -780,8 +790,8 @@ function animate(finals, server){
          same as before he pulled, so break-even gets its own honest line */
       ? (server.payout > 0
           ? (server.payout > (server.stake || 0)
-              ? ('كسبت ' + arName(name) + ' · ' + server.payout)
-              : ('رجعلك اللي حطيته · ' + server.payout))
+              ? ('كسبت ' + arName(name) + ' · ' + fmt(server.payout))
+              : ('رجعلك اللي حطيته · ' + fmt(server.payout)))
           : 'جرّب تاني')
       : (hits.n >= 2 ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني');
     S.busy = false; S.spinBtn.disabled = false;
@@ -808,8 +818,11 @@ function celebrate(mult, coins){
   var en = document.createElement('div'); en.className = 'sl-celeb-en'; en.textContent = tier[0];
   var ar = document.createElement('div'); ar.className = 'sl-celeb-ar'; ar.textContent = tier[1];
   var mu = document.createElement('div'); mu.className = 'sl-celeb-mult'; mu.textContent = '× ' + Math.round(mult);
-  var co = document.createElement('div'); co.className = 'sl-celeb-coins'; co.textContent = 'كسبت ' + coins;
-  card.appendChild(en); card.appendChild(ar); card.appendChild(mu); card.appendChild(co);
+  /* the amount is the thing he looks at, so it sits alone under the word and is
+     set larger than it: "كسبت" on one line, the grouped number on the next */
+  var co = document.createElement('div'); co.className = 'sl-celeb-coins'; co.textContent = 'كسبت';
+  var cn = document.createElement('div'); cn.className = 'sl-celeb-amt'; cn.textContent = fmt(coins);
+  card.appendChild(en); card.appendChild(ar); card.appendChild(mu); card.appendChild(co); card.appendChild(cn);
   wrap.appendChild(card);
   host.appendChild(wrap);
   setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 2400);
