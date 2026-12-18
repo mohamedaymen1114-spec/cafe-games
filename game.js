@@ -2510,7 +2510,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '400';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '401';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4080,7 +4080,7 @@ function renderHomeGrid(h){
     /* the machines sit in the same lobby as the table games: a game nobody can see
        from the home screen does not exist for the player */
     {id:'slots',  machine:'bass', art:'assets/machines/bass/bg-fish.webp', name:'BIG BASS', sub:'الصياد · ٥ بكرات', pill:'ماكينة', bright:true},
-    {id:'slots',  machine:'olympus', art:'assets/machines/olympus/room-olympus.webp', name:'OLYMPUS', sub:'ملك أوليمبوس · ٦×٥', pill:'ماكينة'},
+    {id:'olympus', art:'assets/machines/olympus/room-olympus.webp', name:'OLYMPUS', sub:'ملك أوليمبوس · ٦×٥', pill:'ماكينة'},
     {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين', bright:true},
     {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين', tiles:true},
     {id:'xo',     art:'assets/xo-board.webp',       name:'إكس أو',  sub:'ثلاثة على التوالي',      pill:'3×3'},
