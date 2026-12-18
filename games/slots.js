@@ -11,6 +11,10 @@ if (!window.CafeGames) return;
    same numbers and pays from them; this copy is the plaque and the offline training spin. */
 var PAYS = {"kora":{"j10":[0.5,2.5,10],"jj":[0.5,2.5,10],"jq":[0.5,2.5,10],"jk":[0.5,2.5,10],"ja":[0.5,2.5,10],"medal":[1,5,20],"whistle":[1.25,6.25,25],"boot":[1.6,8,32],"shirt":[2,10,40],"glove":[2.5,12.5,50],"stadium":[3.25,16.25,65],"scarf":[5,25,100],"ball":[0.5,2.5,10]},"pharaoh":{"j10":[0.5,2.5,10],"jj":[0.5,2.5,10],"jq":[0.5,2.5,10],"jk":[0.5,2.5,10],"ja":[0.5,2.5,10],"ankh":[1,5,20],"cobra":[1.25,6.25,25],"lotus":[1.6,8,32],"crookflail":[2,10,40],"mask":[2.5,12.5,50],"canopic":[3.25,16.25,65],"pyramid":[5,25,100],"scarab":[0.5,2.5,10]},"warrior":{"j10":[0.5,2.5,10],"jj":[0.5,2.5,10],"jq":[0.5,2.5,10],"jk":[0.5,2.5,10],"ja":[0.5,2.5,10],"shield":[1,5,20],"helmet":[1.25,6.25,25],"axe":[1.6,8,32],"gauntlet":[2,10,40],"horn":[2.5,12.5,50],"crossbow":[3.25,16.25,65],"arrows":[5,25,100],"sword":[0.5,2.5,10]},"bass":{"j10":[0.5,2.5,10],"jj":[0.5,2.5,10],"jq":[0.5,2.5,10],"jk":[0.5,2.5,10],"ja":[0.5,2.5,10],"money":[1,5,20],"small":[1.125,5.625,22.5],"medium":[1.25,6.25,25],"large":[1.6,8,32],"fish":[2,10,40],"chest":[2.5,12.5,50],"rod":[3.25,16.25,65],"hook":[5,25,100],"bass":[0.5,2.5,10]}};
 var RANK_ORDER = ['ja','jk','jq','jj','j10'];
+
+/* the ten fixed lines of the grid engine, in the server's own order (row index per reel) */
+var GRID_LINES = [[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
+                  [0,0,1,0,0],[0,1,1,1,0],[1,1,0,1,1],[1,0,0,0,1],[1,2,2,2,1]];
 function paysRows(key){
   var t = PAYS[key]; if (!t) return null;
   var rows = Object.keys(t).map(function(k){ return [k, t[k]]; });
@@ -735,7 +739,7 @@ function paint(board, litCells){
     col.style.transition = 'none';
     col.style.transform = 'translateY(0)';
     for (var k=0;k<3;k++){
-      var won = !!(litCells && litCells[i] === k);
+      var won = !!(litCells && (litCells[i] === k || (litCells[i] && litCells[i].indexOf && litCells[i].indexOf(k) >= 0)));
       var anyWin = !!(litCells && Object.keys(litCells).length);
       var cell = document.createElement('span');
       cell.className = 'sl-cell' + (won ? ' sl-cell-win' : '');
@@ -814,8 +818,23 @@ function doSpin(){
       S.balEl.textContent = fmt(Math.max(0, shownBefore - S.stake));
     }
     var attempt = function(tries){
-      return CafeBackend.rpc('play_slot', { p_machine: m.key, p_stake: S.stake, p_spin_id: spinId })
+      var rpcName = (m.key === 'bass') ? 'play_slot_grid' : 'play_slot';
+      return CafeBackend.rpc(rpcName, { p_machine: m.key, p_stake: S.stake, p_spin_id: spinId })
         .then(function(res){
+          if (res && res.grid && res.grid.length === 3){
+            /* the grid engine hands back the whole window: every row is a real result,
+               not a decorative neighbour, so the board is the grid itself */
+            var g = res.grid, cols = [];
+            for (var ci=0; ci<5; ci++) cols.push([g[0][ci], g[1][ci], g[2][ci]]);
+            var best = null;
+            (res.lines || []).forEach(function(l){
+              if (l.pays && (!best || l.pays > best.pays)) best = l;
+            });
+            res.n = best ? best.n : 0;
+            res.symbol = best ? best.symbol : null;
+            animate(cols, res);
+            return;
+          }
           if (!res || !res.board || !res.board.length) throw new Error('bad result');
           var board = res.board.map(function(sym, idx){ return strip3(m, sym, idx); });
           animate(board, res);
@@ -895,7 +914,18 @@ function animate(finals, server){
     }
     /* the winning cells are read off the server's board and the server's n, so the
        ring can never disagree with what was paid; on a loss nothing is marked */
-    if (n >= 2){
+    if (server && server.lines && server.lines.length){
+      /* the grid engine names the lines it paid; light every cell on each of them */
+      server.lines.forEach(function(l){
+        var L = GRID_LINES[(l.line || 0) - 1];
+        if (!L) return;
+        for (var cc=0; cc<5; cc++){
+          var row = L[cc];
+          if (!lit[cc]) lit[cc] = [];
+          if (lit[cc].indexOf(row) < 0) lit[cc].push(row);
+        }
+      });
+    } else if (n >= 2){
       /* the run the server paid for can start on any reel, so find the first run of
          the paid symbol (or the wild standing in for it) that is long enough, and
          ring exactly those cells. no run found means no ring, never a wrong one */
