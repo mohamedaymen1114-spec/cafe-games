@@ -309,6 +309,7 @@ function showRoom(){
     { key:'bass', art:'assets/cab-bass.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
     { key:'kora', art:'assets/cab-kora.webp', name:'بطل الكورة', go:function(){ showMachine('kora'); } },
     { key:'pharaoh', art:'assets/machines/pharaoh/bg-egypt.webp', name:'الفرعون', go:function(){ showMachine('pharaoh'); } },
+    { key:'warrior', art:'assets/machines/warrior/bg-warrior.webp', name:'المحارب', go:function(){ showMachine('warrior'); } },
     { key:'fruit', art:'assets/cab-fruit.webp', name:'فواكه كلاسيك', go:function(){ showMachine('fruit'); } },
     { key:'five',  art:'assets/cab-five.webp',  name:'خمس بكرات',   go:function(){ showMachine('five'); } },
     { key:'vip',   art:'assets/cab-vip.webp',   name:'VIP ذهبي',     go:function(){ showMachine('vip'); } },
