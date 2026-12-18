@@ -117,7 +117,8 @@ var CSS = `
   animation:skRays 7s linear infinite}
 @keyframes skRays{to{transform:rotate(360deg)}}
 .sk-emblem{position:relative;width:min(34vh,180px);aspect-ratio:1;animation:skEmblem .95s cubic-bezier(.2,1.5,.4,1) both}
-.sk-emblem svg{width:100%;height:100%;filter:drop-shadow(0 0 26px rgba(255,206,110,.8))}
+.sk-emblem svg,.sk-emblem img{width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 0 26px rgba(255,206,110,.8))}
 @keyframes skEmblem{0%{transform:scale(.18) rotate(-28deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 .sk-shock{position:absolute;width:min(34vh,180px);aspect-ratio:1;border-radius:50%;
   border:3px solid rgba(255,214,120,.85);animation:skShock 1.2s .3s ease-out both}
@@ -152,6 +153,43 @@ function inject(){
   if (document.getElementById('sk-css')) return;
   var s = document.createElement('style'); s.id='sk-css'; s.textContent = CSS;
   document.head.appendChild(s);
+}
+
+
+/* opening(host, o) paints the entrance every machine uses: rays, the game's own emblem
+   (a shape key or an image), a shockwave and the name. o.done fires when it closes. */
+function opening(host, o){
+  o = o || {};
+  var ov = el('div','sk-intro');
+  if (o.tint){
+    ov.style.background = 'radial-gradient(circle at 50% 45%,' + o.tint + ',#05030a 72%)';
+  }
+  ov.appendChild(el('div','sk-rays'));
+  var scene = el('div','sk-scene');
+  scene.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center';
+  if (o.scene){ try { o.scene(scene); } catch(e){} }
+  if (o.image || o.emblem){
+    var em = el('div','sk-emblem');
+    if (o.image){
+      var im = document.createElement('img');
+      im.src = o.image; im.alt = '';
+      em.appendChild(im);
+    } else em.innerHTML = svgFor(o.emblem);
+    scene.appendChild(em);
+    scene.appendChild(el('div','sk-shock'));
+  }
+  ov.appendChild(scene);
+  ov.appendChild(el('b','sk-introtitle', o.name || ''));
+  host.appendChild(ov);
+  var closed = false;
+  function close(){
+    if (closed) return; closed = true;
+    ov.classList.add('sk-out');
+    setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); if (o.done) try{ o.done(); }catch(e){} }, 450);
+  }
+  ov.addEventListener('click', close);
+  setTimeout(close, o.ms || 2700);
+  return ov;
 }
 
 /* cfg: id, name, cols, rows, rpc, stake, symbol(v)->shape key, emblem (intro shape),
@@ -218,39 +256,12 @@ function create(cfg){
   /* the opening: rays, the game's own emblem, a shockwave, then the name slams in.
      a game can add its own scene on top through cfg.introScene. tap to skip. */
   function intro(){
-    var ov = el('div','sk-intro');
-    ov.appendChild(el('div','sk-rays'));
-    var scene = el('div','sk-scene');
-    scene.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center';
-    if (cfg.introScene){ try { cfg.introScene(scene); } catch(e){} }
-    if (cfg.emblem){
-      var em = el('div','sk-emblem');
-      em.innerHTML = svgFor(cfg.emblem);
-      scene.appendChild(em);
-      scene.appendChild(el('div','sk-shock'));
-    }
-    ov.appendChild(scene);
-    ov.appendChild(el('b','sk-introtitle', cfg.name));
-    S.el.appendChild(ov);
     S.introOpen = true;
-    var closed = false;
-    function close(){
-      if (closed) return; closed = true; S.introOpen = false;
-      ov.classList.add('sk-out');
-      setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, 450);
-    }
-    ov.addEventListener('click', close);
-    setTimeout(close, cfg.introMs || 2700);
-  }
-
-  /* the room never opens on an empty board: the reels hold a board of symbols */
-  function idle(){
-    var pool = cfg.roll || [1,2,3,4,5,6,7,8], cells = S.gridEl.children;
-    for (var i=0;i<cells.length;i++){
-      cells[i].className = 'sk-cell';
-      cells[i].innerHTML = '';
-      cells[i].appendChild(cellArt(pool[(Math.random()*pool.length)|0]));
-    }
+    opening(S.el, {
+      name: cfg.name, emblem: cfg.emblem, image: cfg.image, tint: cfg.tint,
+      scene: cfg.introScene, ms: cfg.introMs,
+      done: function(){ S.introOpen = false; }
+    });
   }
 
   function paintEmpty(){
@@ -416,5 +427,5 @@ function create(cfg){
   return { mount: mount, state: S, cfg: cfg, paint: paintGrid };
 }
 
-window.SlotKit = { create: create, shapes: SHAPES, svgFor: svgFor, fmt: fmt };
+window.SlotKit = { create: create, opening: opening, shapes: SHAPES, svgFor: svgFor, fmt: fmt };
 })(typeof window !== 'undefined' ? window : this);

@@ -343,6 +343,47 @@ function mount(host, ctx){
   return { destroy: function(){ S.el = null; } };
 }
 
+
+/* every machine opens with its own entrance: its own emblem, its own tint, and for the
+   fishing room a rising wall of bubbles. the shell that draws it is slotkit's, so all of
+   them move the same way and none of them opens on a still frame */
+var OPENING = {
+  bass:    { img:'assets/machines/bass/sym-wild.webp',      tint:'#0E4E6B', scene:'bubbles' },
+  kora:    { img:'assets/machines/kora/sym-ball.webp',      tint:'#14361F', scene:'lights' },
+  pharaoh: { img:'assets/machines/pharaoh/sym-ankh.webp',   tint:'#4A2E0C', scene:'sand' },
+  fruit:   { emblem:'gemRed',  tint:'#3A1208' },
+  five:    { emblem:'gemBlue', tint:'#101B3A' },
+  vip:     { emblem:'chest',   tint:'#3A2A05' }
+};
+function openScene(kind){
+  return function(scene){
+    if (!scene.animate) return;
+    var i, n = kind === 'sand' ? 26 : 18;
+    for (i=0;i<n;i++){
+      var b = document.createElement('div');
+      var d = kind === 'lights' ? 3 + Math.random()*4 : 7 + Math.random()*18;
+      b.style.cssText = 'position:absolute;border-radius:50%;pointer-events:none;width:' + d + 'px;height:' + d + 'px;'
+        + 'left:' + (Math.random()*100) + '%;bottom:-40px;'
+        + (kind === 'bubbles'
+            ? 'background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(120,220,255,.25));'
+            : kind === 'sand'
+            ? 'background:radial-gradient(circle at 50% 50%,rgba(255,226,160,.9),rgba(200,150,60,.15));border-radius:2px;'
+            : 'background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95),rgba(180,255,200,.1));');
+      scene.appendChild(b);
+      var up = 60 + Math.random()*45;
+      b.animate([{ transform:'translateY(0)', opacity:0 }, { opacity:.85, offset:.12 },
+                 { transform:'translateY(-' + up + 'vh)', opacity:0 }],
+                { duration: 1200 + Math.random()*1000, delay: Math.random()*600, easing:'ease-out', fill:'both' });
+    }
+  };
+}
+function openMachine(root, m){
+  if (!window.SlotKit || !SlotKit.opening) return;
+  var o = OPENING[m.key] || {};
+  SlotKit.opening(root, { name: m.name, image: o.img, emblem: o.emblem, tint: o.tint,
+                          scene: o.scene ? openScene(o.scene) : null, ms: 2500 });
+}
+
 function showRoom(){
   var host = S.host, ctx = S.ctx;
   if (S.el && S.el.parentNode) S.el.parentNode.removeChild(S.el);
@@ -612,6 +653,7 @@ function showMachine(key){
   host.appendChild(root);
   S.machine = m; S.el = root; S.unit = unit; S.balEl = balNum; S.freeEl = (typeof freeEl !== 'undefined' ? freeEl : null); S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
 
+  openMachine(root, m);
   layout();
   paintStart();
   (function loadSlotConfig(){
