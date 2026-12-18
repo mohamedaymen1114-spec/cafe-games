@@ -1759,9 +1759,10 @@ function showCoins(){
   var st = { pkgs:null, mine:null, pay:null, admin:false, busy:null, pick:null, err:false };
   var opened = false;
   function money(n){ return fmtNum(Number(n) || 0); }
+  /* the two statuses in his own words: a request is not a payment until it is verified */
   function statusText(r){
-    if (r.status === 'pending') return 'مستني التأكيد';
-    if (r.status === 'confirmed') return 'اتأكد';
+    if (r.status === 'pending') return 'لا يوجد عملية دفع';
+    if (r.status === 'confirmed') return 'تم الدفع';
     return 'مرفوض';
   }
   function statusCls(r){
@@ -2433,7 +2434,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '393';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '394';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3434,6 +3435,7 @@ function renderAuthLocal(){
 }
 
 function renderAuth(){
+  if (navigator.onLine === false){ showNoNet(); return; }
   if (USE_SERVER_AUTH && window.CafeBackend) return renderAuthServer();
   return renderAuthLocal();
 }
@@ -3471,16 +3473,45 @@ function serverAccount(name){
   return Promise.race([work, guard]).then(function(v){ return v === true; });
 }
 
+/* no network, no app. the coins are the server's, so a screen that lets him play
+   without one would be lying about his balance. one message, one retry, nothing else. */
+function showNoNet(){
+  try {
+    var old = document.getElementById('cg-nonet');
+    if (old) return;
+    var box = document.createElement('div');
+    box.id = 'cg-nonet';
+    box.setAttribute('dir','rtl');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;'
+      + 'align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;'
+      + 'background:radial-gradient(120% 120% at 50% 0%,#1b1208,#0a0704 70%);color:#F3E7CE;'
+      + 'font-family:Tajawal,system-ui,sans-serif';
+    var ic = document.createElement('div');
+    ic.style.cssText = 'font-size:52px;line-height:1';
+    ic.textContent = '📶';
+    var t = document.createElement('div');
+    t.style.cssText = 'font-size:22px;font-weight:900';
+    t.textContent = 'محتاج إنترنت';
+    var p = document.createElement('div');
+    p.style.cssText = 'font-size:14px;opacity:.8;max-width:320px;line-height:1.6';
+    p.textContent = 'اللعب والرصيد على السيرفر، فلازم تكون متصل عشان تفتح اللعبة.';
+    var b = document.createElement('button');
+    b.style.cssText = 'font:900 16px Tajawal,system-ui,sans-serif;color:#2a1b04;border:0;'
+      + 'border-radius:12px;padding:14px 34px;background:linear-gradient(180deg,#FFD982,#E0A93E);'
+      + 'box-shadow:0 4px 0 #7A5312';
+    b.textContent = 'جرّب تاني';
+    b.addEventListener('click', function(){ location.reload(); });
+    box.appendChild(ic); box.appendChild(t); box.appendChild(p); box.appendChild(b);
+    document.body.appendChild(box);
+  } catch(e){}
+}
+function hideNoNet(){
+  try { var b = document.getElementById('cg-nonet'); if (b && b.parentNode) b.parentNode.removeChild(b); } catch(e){}
+}
+
 function enterGuest(){
-  var p = Profile.current();
-  if (!p || !p.guest){
-    p = { id: 'guest', name: 'لاعب القهوة', avatar: '☕', coins: 0, guest: true, server: false, games: {}, created: Date.now() };
-    try { store(PROFILE_KEY, p); } catch(e){}
-  }
-  try { localStorage.setItem(PRACTICE_KEY, '1'); } catch(e){}
-  try { store('cafe-coins:guest', 0); } catch(e){}
-  enterApp();
-  notice('وضع التدريب: كل الألعاب من غير كوينز. سجّل دخول عشان كوينزك ومكافآتك تتحفظ.');
+  /* there is no training mode any more: no account and no line means no game */
+  showNoNet();
 }
 
 function enterApp(){
@@ -4795,6 +4826,9 @@ if (typeof window !== 'undefined'){
     }
     mount(node);
   };
+  /* a connection that drops brings the message back at once; one that returns clears it */
+  window.addEventListener('offline', function(){ showNoNet(); });
+  window.addEventListener('online', function(){ hideNoNet(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 }
