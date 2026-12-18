@@ -702,7 +702,7 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .cn-coin{display:block;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));}
 .cn-card .cn-amt{align-items:center;}
 .cn-card .cn-amt b{font-size:16px;}
-.cn-card .cn-price{font-size:12px;}
+.cn-card .cn-price{margin-inline-start:0;font-size:12px;}
 .cn-card .cn-go{width:100%;padding:8px 0;font-size:12.5px;}
 .sh-msg{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:rgba(243,197,106,.12);
   border:1px solid rgba(243,197,106,.4);font-size:12.5px;font-weight:800;color:#FFE7B6;line-height:1.6;}
@@ -1988,7 +1988,7 @@ function showCoins(){
         var track = el('div','cn-track');
         group.forEach(function(p){
           var card = el('div','cn-card' + (st.pick === p.coins ? ' cn-on' : ''));
-          var size = p.coins >= 50000 ? 74 : (p.coins >= 5000 ? 56 : 40);
+          var size = p.coins >= 500000 ? 84 : (p.coins >= 50000 ? 70 : (p.coins >= 5000 ? 54 : 38));
           var coin = document.createElement('img');
           coin.className = 'cn-coin'; coin.alt = '';
           coin.src = 'assets/coin-brass.png';
@@ -2759,7 +2759,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '427';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '428';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
