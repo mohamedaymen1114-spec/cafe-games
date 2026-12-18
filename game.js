@@ -1735,6 +1735,26 @@ function showCoins(){
         s.appendChild(el('p','cafe-note','الطلب لوحده مش بيضيف كوينز. الكوينز بتوصل بعد ما نتأكد إن الفلوس وصلت.'));
       }
 
+      /* trial top-up: the coins still only move on the server, one audited row each,
+         and one setting turns it off. it exists so he can see the balance change today
+         without waiting for a bank transfer to clear */
+      var trial = el('button','cafe-btn cafe-ghost','شحن تجريبي · زوّد رصيدي');
+      trial.style.cssText = 'margin-top:10px;';
+      trial.addEventListener('click', function(){
+        if (st.busy) return;
+        st.busy = 'trial'; render();
+        window.CafeBackend.rpc('trial_topup', {}).then(function(r){
+          st.busy = null;
+          if (r && typeof r.balance === 'number'){
+            try { window.CafeBackend.setBalance(r.balance); } catch(e){}
+            refreshWallet();
+            notice('اتضاف ' + money(r.coins) + ' كوينز · رصيدك ' + money(r.balance));
+          } else notice('الشحن التجريبي مش متاح دلوقتي');
+          render();
+        }).catch(function(){ st.busy = null; render(); notice('الشحن التجريبي مش متاح دلوقتي'); });
+      });
+      s.appendChild(trial);
+
       var pick = null;
       if (!storeOpen()) st.pick = null;
       for (var i = 0; i < st.pkgs.length; i++) if (st.pkgs[i].coins === st.pick) pick = st.pkgs[i];
