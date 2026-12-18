@@ -803,6 +803,16 @@ function doSpin(){
   } catch(e){ useServer = false; }
   if (useServer){
     var spinId = uuid4();
+    /* the number on screen moves the way he asked: the stake leaves when the spin
+       starts and the win comes back when it lands. the money is still one server call
+       and this is only the display, so a failed call puts the number straight back.
+       a free spin takes no stake, so it does not move the number at the start. */
+    var shownBefore = (typeof S.balance === 'number') ? S.balance : null;
+    var freeNow = 0;
+    try { freeNow = Number((S.freeEl && S.freeEl.style.display !== 'none' && S.freeEl.textContent) ? (S.freeEl.textContent.replace(/[^0-9]/g,'')) : 0) || 0; } catch(e){ freeNow = 0; }
+    if (shownBefore != null && S.balEl && !freeNow){
+      S.balEl.textContent = fmt(Math.max(0, shownBefore - S.stake));
+    }
     var attempt = function(tries){
       return CafeBackend.rpc('play_slot', { p_machine: m.key, p_stake: S.stake, p_spin_id: spinId })
         .then(function(res){
@@ -822,6 +832,8 @@ function doSpin(){
           /* the call never landed, so this machine is training again and the badge
              has to say so rather than promise coins it cannot move */
           try { S.badge.textContent = 'تدريب'; S.badge.className = 'sl-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('training badge', e); }
+          /* nothing was charged, so the number goes back to what it was */
+          if (shownBefore != null && S.balEl) S.balEl.textContent = fmt(shownBefore);
           animate(finals, null);
         });
     };
