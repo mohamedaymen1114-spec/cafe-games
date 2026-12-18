@@ -713,7 +713,8 @@ function paintMoney(server){
     var mid = S.cols[i].children[1];
     if (!mid) continue;
     var plate = document.createElement('span'); plate.className = 'sl-mval';
-    plate.textContent = (v % 1 === 0 ? String(v) : String(v)) + '×';
+    /* the server draws values to three decimals; the plate shows two at most */
+    plate.textContent = (Math.round(v*100)/100).toString() + '×';
     mid.appendChild(plate);
   }
 }
