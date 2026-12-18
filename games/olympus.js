@@ -16,9 +16,28 @@ var GAME = window.SlotKit.create({
   room: 'assets/machines/olympus/room-olympus.webp',
   rpc: 'play_olympus',
   stake: 50,
+  emblem: 'zeus',
+  roll: [2,3,4,5,6,7,8,1],
   symbol: function(v){ return SYM[v] || 'gemRed'; },
   freeField: 'free_left',
   tiers: [[10,'BIG WIN'],[25,'MEGA WIN'],[50,'SUPER WIN'],[100,'EPIC WIN'],[500,'LEGENDARY']],
+  /* the opening: a storm over the mountain, two strikes, then the god appears */
+  introScene: function(scene){
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 100 100');
+    s.setAttribute('class', 'sk-bolt');
+    s.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    s.innerHTML = '<path d="M18 0 8 34h9L4 62h10L2 100" fill="none" stroke="#CFE9FF" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<path d="M84 0 92 30h-8l10 30h-9l10 40" fill="none" stroke="#CFE9FF" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<path d="M18 0 8 34h9L4 62" fill="none" stroke="#fff" stroke-width=".7"/>';
+    scene.appendChild(s);
+    var mount = document.createElement('div');
+    mount.style.cssText = 'position:absolute;inset:auto 0 0 0;height:34%;'
+      + 'background:linear-gradient(180deg,rgba(20,10,40,0),#120a20 62%);'
+      + 'clip-path:polygon(0 100%,0 62%,14% 40%,30% 58%,44% 26%,58% 52%,72% 34%,88% 56%,100% 44%,100% 100%)';
+    scene.appendChild(mount);
+  },
   /* what paid in this step: eight or more of a symbol anywhere on the board */
   litFor: function(grid){
     var counts = {}, c, r, v;
