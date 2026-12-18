@@ -45,10 +45,12 @@ function gem(fill){
 }
 var SYM_ART = {
   1: svg(100, DEFS
-    + '<circle cx="50" cy="50" r="42" fill="none" stroke="url(#gGold)" stroke-width="4"/>'
-    + '<path d="M50 18c12 0 20 9 20 20 0 8-5 13-5 18 0 5 4 7 4 12H31c0-5 4-7 4-12 0-5-5-10-5-18 0-11 8-20 20-20z" fill="url(#gGold)" stroke="#6B4405" stroke-width="2"/>'
-    + '<path d="M38 68h24l-4 10H42z" fill="url(#gGold)" stroke="#6B4405" stroke-width="2"/>'
-    + '<path d="M42 30c2-5 8-7 12-4" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>'),
+    + '<circle cx="50" cy="50" r="43" fill="#1a1030" stroke="url(#gGold)" stroke-width="4"/>'
+    + '<path d="M32 30c10-8 24-8 32 2 5 6 4 14 1 19-3 5-9 8-9 14l4 4c-8 6-20 7-28 1l4-6c-2-6-6-10-7-17-1-6 0-12 3-17z" fill="url(#gGold)" stroke="#6B4405" stroke-width="2"/>'
+    + '<path d="M40 58c3 8 8 12 14 12s11-4 13-11c-5 4-9 6-13 6s-9-2-14-7z" fill="#F7DFA0" opacity=".95"/>'
+    + '<path d="M36 34c4-3 9-4 13-2" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/>'
+    + '<path d="M28 26c6-6 14-9 22-9" stroke="#FFF3C4" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>'
+    + '<path d="M24 34c5-5 11-8 18-9" stroke="#FFF3C4" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/>'),
   2: svg(100, DEFS
     + '<path d="M56 6 26 52h18l-8 42 36-52H54z" fill="url(#gGold)" stroke="#6B4405" stroke-width="3" stroke-linejoin="round"/>'
     + '<path d="M50 24 38 44h8l-4 16 14-24h-8z" fill="#fff" opacity=".35"/>'),
@@ -57,9 +59,11 @@ var SYM_ART = {
     + '<path d="M50 14 62 30 50 42 38 30Z" fill="url(#gBlue)" stroke="#F5D27A" stroke-width="3"/>'
     + '<path d="M44 22 50 17 56 22 50 27Z" fill="#fff" opacity=".5"/>'),
   4: svg(100, DEFS
-    + '<path d="M26 22h48l-6 30c-1 12-9 20-18 20s-17-8-18-20z" fill="url(#gGold)" stroke="#6B4405" stroke-width="3"/>'
-    + '<path d="M50 72v14M34 88h32" stroke="url(#gGold)" stroke-width="6" stroke-linecap="round"/>'
-    + '<path d="M34 30c2 10 6 16 12 20" stroke="#fff" stroke-width="4" opacity=".35" fill="none" stroke-linecap="round"/>'),
+    + '<path d="M28 20h44c0 20-8 34-22 34S28 40 28 20z" fill="url(#gGold)" stroke="#6B4405" stroke-width="3"/>'
+    + '<ellipse cx="50" cy="20" rx="22" ry="6" fill="#FFF3C4" stroke="#6B4405" stroke-width="2"/>'
+    + '<path d="M50 54v16" stroke="url(#gGold)" stroke-width="7" stroke-linecap="round"/>'
+    + '<path d="M34 78c0-5 7-8 16-8s16 3 16 8z" fill="url(#gGold)" stroke="#6B4405" stroke-width="3"/>'
+    + '<path d="M36 26c2 10 6 16 11 20" stroke="#fff" stroke-width="4" opacity=".4" fill="none" stroke-linecap="round"/>'),
   5: gem('gRed'),
   6: gem('gPurple'),
   7: gem('gBlue'),
