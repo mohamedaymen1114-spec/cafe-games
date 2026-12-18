@@ -1858,6 +1858,35 @@ function showCoins(){
         ml.appendChild(row);
       });
       s.appendChild(ml);
+      /* a pending request is confirmed by the code the owner holds: the money is
+         already with him, the code is what turns the request into coins */
+      var pend = st.mine.filter(function(r){ return r.status === 'pending'; })[0];
+      if (pend){
+        var cb = el('div','cn-pend');
+        var ci = el('input','cafe-input');
+        ci.setAttribute('placeholder','كود التأكيد');
+        ci.setAttribute('maxlength','24');
+        var cgo = el('button','cn-go', st.busy ? '...' : 'أكد');
+        cgo.addEventListener('click', function(){
+          if (st.busy) return;
+          var code = String(ci.value || '').trim();
+          if (!code){ notice('اكتب كود التأكيد'); return; }
+          st.busy = 'code'; render();
+          window.CafeBackend.rpc('confirm_my_request_code', { p_id: pend.id, p_code: code })
+            .then(function(r){
+              st.busy = null;
+              if (r && r.balance != null){
+                try { window.CafeBackend.setBalance(r.balance); } catch(e){}
+                refreshWallet();
+                notice('تم الدفع · رصيدك ' + money(r.balance));
+              }
+              render(); load();
+            })
+            .catch(function(){ st.busy = null; render(); notice('الكود مش صح'); });
+        });
+        cb.appendChild(ci); cb.appendChild(cgo);
+        s.appendChild(cb);
+      }
     }
 
     if (st.admin){
@@ -2434,7 +2463,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '396';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '397';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
