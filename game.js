@@ -2510,7 +2510,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '403';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '404';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3511,6 +3511,7 @@ function renderAuthLocal(){
 }
 
 function renderAuth(){
+  showSplash();
   if (navigator.onLine === false){ showNoNet(); return; }
   if (USE_SERVER_AUTH && window.CafeBackend) return renderAuthServer();
   return renderAuthLocal();
@@ -3551,6 +3552,39 @@ function serverAccount(name){
 
 /* no network, no app. the coins are the server's, so a screen that lets him play
    without one would be lying about his balance. one message, one retry, nothing else. */
+/* the app opens with its own mark before anything else: a short gold sweep over the
+   name, then the lobby. it never blocks the game for more than a moment and it is
+   skipped on the second visit in the same session */
+function showSplash(){
+  try {
+    if (sessionStorage.getItem('cg.splash') === '1') return false;
+    sessionStorage.setItem('cg.splash','1');
+  } catch(e){}
+  var box = document.createElement('div');
+  box.id = 'cg-splash';
+  box.setAttribute('dir','rtl');
+  box.style.cssText = 'position:fixed;inset:0;z-index:99998;display:grid;place-items:center;'
+    + 'background:radial-gradient(120% 120% at 50% 20%,#241708,#080503 70%);'
+    + 'font-family:Tajawal,system-ui,sans-serif;animation:cgSplashOut .5s ease 1.7s forwards';
+  var inner = document.createElement('div');
+  inner.style.cssText = 'text-align:center';
+  var name = document.createElement('div');
+  name.textContent = 'MONEY CAFE';
+  name.style.cssText = 'font-weight:900;font-size:clamp(26px,7vw,58px);letter-spacing:.06em;'
+    + 'background:linear-gradient(180deg,#FFF6CF,#FFD964 40%,#C98A18 66%,#FFE79B);'
+    + '-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;'
+    + 'filter:drop-shadow(0 3px 0 #5b3304) drop-shadow(0 10px 22px rgba(0,0,0,.85));'
+    + 'transform:perspective(400px) rotateX(10deg);animation:cgSplashIn .8s ease both';
+  var sub = document.createElement('div');
+  sub.textContent = 'GAMES';
+  sub.style.cssText = 'margin-top:6px;font-weight:900;font-size:clamp(11px,2.6vw,18px);letter-spacing:.5em;color:#E8C978;opacity:.85';
+  inner.appendChild(name); inner.appendChild(sub);
+  box.appendChild(inner);
+  document.body.appendChild(box);
+  setTimeout(function(){ try { if (box.parentNode) box.parentNode.removeChild(box); } catch(e){} }, 2300);
+  return true;
+}
+
 function showNoNet(){
   try {
     var old = document.getElementById('cg-nonet');
@@ -4035,6 +4069,8 @@ function ensureHome2Css(){
    '.lb-who{display:flex;flex-direction:column;line-height:1.15;text-align:start}',
    '.lb-who b{font-size:14px;color:#fff;font-weight:900}',
    '.lb-nameline{display:flex;align-items:center;gap:6px}',
+   '@keyframes cgSplashIn{from{opacity:0;transform:perspective(400px) rotateX(10deg) scale(.86)}to{opacity:1;transform:perspective(400px) rotateX(10deg) scale(1)}}',
+   '@keyframes cgSplashOut{to{opacity:0;visibility:hidden}}',
    '.lb-vip{font-size:9.5px;font-weight:900;color:#2a1b04;background:linear-gradient(180deg,#FFE08A,#D9A23C);border-radius:6px;padding:1px 5px}',
    '.lb-who span{font-size:10px;color:rgba(255,255,255,.55);font-weight:700}',
    '.lb-coins{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border:0;border-radius:12px;padding:8px 14px;font-weight:900;flex:0 0 auto}',
