@@ -278,11 +278,14 @@ var CSS = `
 .sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
 .sl-roomtop{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px 4px;}
 .sl-roomtitle{font-size:15px;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.9);}
-.sl-cabs{position:relative;z-index:2;flex:1 1 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-  grid-auto-rows:minmax(0,1fr);gap:14px;padding:8px 16px 16px;min-height:0;align-content:stretch;overflow:hidden;}
+/* the cabinet art is wider than it is tall, so the cards are too: a tall card crops the
+   art to a strip and the game looks cut. three across, two rows, and the art fits */
+.sl-cabs{position:relative;z-index:2;flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);gap:16px;padding:10px 20px 18px;min-height:0;align-content:stretch;overflow:hidden;}
 .sl-cabcard{position:relative;border-radius:16px;overflow:hidden;min-height:0;height:100%;border:1px solid rgba(243,197,106,.45);
   background:rgba(10,7,4,.6);display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.7);padding:0;font:inherit;color:#F3E7CE;}
-.sl-cabcard img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block;}
+.sl-cabcard img{width:100%;height:100%;object-fit:contain;object-position:center center;display:block;
+  background:radial-gradient(70% 70% at 50% 45%,rgba(243,197,106,.10),rgba(0,0,0,.55) 80%);}
 .sl-cablogo{position:absolute;left:4%;right:4%;top:44%;text-align:center;pointer-events:none;
   font:900 clamp(15px,2.1vw,26px)/1 'Tajawal',system-ui,sans-serif;letter-spacing:.06em;
   color:#FFE9A8;
