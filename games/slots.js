@@ -56,6 +56,22 @@ var MACHINES = {
              j10:'sym-j10.webp', jj:'sym-jj.webp', jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
            syms:['ankh','scarab','eye','cobra','lotus','crookflail','mask','canopic','pyramid','j10','jj','jq','jk','ja'],
            wild:'scarab', scatter:'eye', pays:{3:1.5, 4:6, 5:25} },
+  warrior:{ key:'warrior', name:'المحارب', full:true, reels:5, win:{x0:.045,x1:.955,y0:.42,y1:.76},
+           /* the warrior set: the courtyard of the fortress between the walls is the reel
+              band, so it sits lower than the stadium. the sword is the wild, the banner is
+              the scatter, the shield carries the value. the rank cards are the hammered
+              steel ones, not the football set. the hall does not list this machine yet:
+              it goes in the hall on the line that says so, and nowhere else */
+           bg:'bg-warrior.webp', betBar:'ui-betbar.webp', spinArt:'ui-spin.webp', moneySym:'shield',
+           bandTop:0.37,
+           collectLabel:'جمع', celebPad:'27% 21% 17%', celebScale:0.82,
+           symFiles:{ sword:'sym-sword.webp', shield:'sym-shield.webp', helmet:'sym-helmet.webp',
+             axe:'sym-axe.webp', gauntlet:'sym-gauntlet.webp', banner:'sym-banner.webp',
+             horn:'sym-horn.webp', crossbow:'sym-crossbow.webp', arrows:'sym-arrows.webp',
+             j10:'sym-j10.webp', jj:'sym-jj.webp', jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
+           syms:['sword','shield','helmet','axe','gauntlet','banner','horn','crossbow','arrows',
+                 'j10','jj','jq','jk','ja'],
+           wild:'sword', scatter:'banner', pays:{3:1.5,4:6,5:25} },
   olympus:{ key:'olympus', name:'ملك أوليمبوس', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
 };
@@ -563,7 +579,10 @@ function showMachine(key){
          window is exactly three cells tall, so nothing is letterboxed in its cell */
       var cellW = ((fx1 - fx0) * fW) / 5;
       var winH = cellW * 3;
-      var topY = Math.max(6, Math.min(fH * 0.30, fH - winH - 10));
+      /* the band sits at 30 percent of the playable height by default. a background
+         whose empty floor is lower than that says so with bandTop, so the reels land
+         in the courtyard instead of over the wall */
+      var topY = Math.max(6, Math.min(fH * (m.bandTop || 0.30), fH - winH - 10));
       unit.style.width = fW + 'px'; unit.style.height = fH + 'px';
       unit.style.top = '0px'; unit.style.left = '0px'; unit.style.transform = 'none';
       winEl.style.left = (fx0 * fW) + 'px';
