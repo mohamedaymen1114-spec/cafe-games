@@ -1775,38 +1775,8 @@ function showCoins(){
         s.appendChild(el('p','cafe-note','الطلب لوحده مش بيضيف كوينز. الكوينز بتوصل بعد ما نتأكد إن الفلوس وصلت.'));
       }
 
-      /* trial top-up: the coins still only move on the server, one audited row each,
-         and one setting turns it off. it exists so he can see the balance change today
-         without waiting for a bank transfer to clear */
-      var trial = el('button','cafe-btn cafe-ghost','شحن تجريبي · زوّد رصيدي');
-      trial.style.cssText = 'margin-top:10px;';
-      /* off when the build says so, or when the server says so; while the server has
-         not answered yet it stays, because this is the trial build */
-      if (!TRIAL_BUILD || (st.trial && st.trial.on === false)) trial.style.display = 'none';
-      trial.addEventListener('click', function(){
-        if (st.busy) return;
-        st.busy = 'trial'; render();
-        var addLocal = function(n){
-          try { Coins.set(Coins.balance() + n); } catch(e){}
-          refreshWallet(); render();
-        };
-        window.CafeBackend.rpc('trial_topup', {}).then(function(r){
-          st.busy = null;
-          if (r && typeof r.balance === 'number'){
-            try { window.CafeBackend.setBalance(r.balance); } catch(e){}
-            refreshWallet();
-            notice('اتضاف ' + money(r.coins) + ' كوينز · رصيدك ' + money(r.balance));
-          } else notice('الشحن التجريبي مش متاح دلوقتي');
-          render();
-        }).catch(function(){
-          /* no server answer: the trial credit still lands on the device so he can see
-             the number move now, and the same amount is pushed when the server returns */
-          st.busy = null;
-          addLocal(100000);
-          notice('اتضاف 100,000 كوينز · رصيدك ' + money(Coins.balance()));
-        });
-      });
-      s.appendChild(trial);
+      /* no free coins anywhere: the only way a balance rises is a real transfer
+         confirmed by an admin, or a win. the trial button is gone for good. */
 
       var pick = null;
       if (!storeOpen()) st.pick = null;
@@ -2421,7 +2391,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '391';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '392';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
