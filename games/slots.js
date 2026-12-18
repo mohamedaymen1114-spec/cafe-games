@@ -394,7 +394,12 @@ function showMachine(key){
     plus.addEventListener('click', function(){ var i = ST.indexOf(S.stake); if (i < 0) i = 0; if (i < ST.length-1) S.stake = ST[i+1]; bval.textContent = String(S.stake); });
     bar.appendChild(bval); bar.appendChild(minus); bar.appendChild(plus);
     betWrap.appendChild(bar);
-    foot.appendChild(spin); foot.appendChild(freeEl); foot.appendChild(betWrap);
+    foot.appendChild(spin); foot.appendChild(betWrap);
+    /* the counter floats over the sand above the bar, so neither the top bar nor the
+       bet row changes shape to make room for it */
+    freeEl.style.position = 'absolute'; freeEl.style.left = '50%';
+    freeEl.style.transform = 'translateX(-50%)'; freeEl.style.bottom = '152px'; freeEl.style.zIndex = '6';
+    stage.appendChild(freeEl);
   } else {
     foot.appendChild(stake); foot.appendChild(spin);
   }
