@@ -17,7 +17,7 @@ var MACHINES = {
   bass: { key:'bass', name:'الصياد', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
            /* the art side's own file names, so their set drops in without a code change:
               eleven symbols at 512x512 with alpha, one painted background, one spin plate */
-           bg:'bg-fish.webp', spinArt:'ui-spin.webp',
+           bg:'bg-fish.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            symFiles:{ money:'sym-money.webp', scatter:'sym-scatter.webp', bass:'sym-wild.webp',
                       chest:'sym-chest.webp', rod:'sym-rod.webp', hook:'sym-hook.webp',
                       fish:'sym-fisher.webp', small:'fish_small.webp', medium:'fish_medium.webp',
@@ -160,12 +160,19 @@ var CSS = `
 .sl-full .sl-foot{gap:14px;justify-content:space-between;padding:6px 10px 10px 16px;box-sizing:border-box;align-items:center;
   background:linear-gradient(180deg,rgba(3,14,20,0) 0%,rgba(3,14,20,.78) 42%,rgba(2,10,16,.96) 100%);
   border-top:0;}
-.sl-bet{display:flex;flex-direction:column;align-items:center;gap:2px;}
-.sl-betrow{display:flex;align-items:center;gap:8px;direction:ltr;}
-.sl-betbtn{width:38px;height:38px;border-radius:10px;border:1px solid rgba(243,197,106,.55);
-  background:rgba(10,7,4,.7);color:#F3C56A;font:inherit;font-size:20px;font-weight:900;line-height:1;cursor:pointer;}
-.sl-betval{min-width:60px;text-align:center;font-size:16px;font-weight:900;color:#FFE1A6;}
-.sl-betcap{font-size:10px;color:rgba(243,231,206,.7);}
+/* the bet bar is one painted piece: the minus and plus are drawn into the art,
+   so the real controls are invisible hit areas over them and the number sits
+   inside the navy window. nothing is stacked on top of the artwork */
+.sl-bet{display:flex;align-items:center;}
+.sl-betbar{position:relative;width:330px;max-width:47vw;aspect-ratio:1024/225;
+  background:transparent center/100% 100% no-repeat;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));}
+.sl-betwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:50%;
+  text-align:center;font-size:20px;font-weight:900;color:#FFE7B8;direction:ltr;
+  text-shadow:0 1px 0 rgba(0,0,0,.55);pointer-events:none;}
+.sl-bethit{position:absolute;top:4%;bottom:4%;width:19%;border:0;padding:0;margin:0;
+  background:transparent;cursor:pointer;border-radius:50%;}
+.sl-bethit.minus{left:2%;}
+.sl-bethit.plus{right:2%;}
 .sl-spin2{flex:1 1 auto;max-width:58%;height:58px;border-radius:14px;border:0;font:inherit;font-size:19px;font-weight:900;
   color:#20140A;background:linear-gradient(180deg,#FFE1A6,#E8A63C);cursor:pointer;
   /* its own dark plate, so the button does not sit on lit sand */
@@ -174,16 +181,24 @@ var CSS = `
 .sl-celeb{position:absolute;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;
   background:radial-gradient(60% 50% at 50% 50%,rgba(255,190,80,.30),rgba(0,0,0,.72) 78%);
   animation:slCelebIn .28s ease-out both;}
-.sl-celeb-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;
-  padding:22px 34px;border-radius:22px;text-align:center;
-  background:linear-gradient(180deg,rgba(46,24,6,.96),rgba(18,10,3,.96));
-  box-shadow:0 0 0 2px rgba(255,236,180,.85),0 0 0 6px rgba(120,70,14,.9),0 0 60px 18px rgba(255,180,70,.45);}
+/* the win panel is painted art now, so the text goes into its navy centre and
+   the frame keeps its own shadow instead of a CSS ring */
+.sl-celeb-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:min(80%,560px);aspect-ratio:1024/591;box-sizing:border-box;
+  padding:17% 11% 10%;text-align:center;
+  background:transparent center/100% 100% no-repeat;
+  filter:drop-shadow(0 18px 40px rgba(0,0,0,.6));}
 .sl-celeb-en{font-size:clamp(24px,7vw,44px);font-weight:900;letter-spacing:1px;
   background:linear-gradient(180deg,#FFF4CF,#FFC24A 55%,#E08A16);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 0 rgba(80,40,0,.55));}
 .sl-celeb-ar{font-size:clamp(14px,3.6vw,20px);font-weight:900;color:#FFE9B8;}
 .sl-celeb-mult{font-size:clamp(20px,5.4vw,32px);font-weight:900;color:#8CF08A;text-shadow:0 2px 8px rgba(0,0,0,.8);}
 .sl-celeb-coins{font-size:clamp(13px,3.2vw,17px);font-weight:800;color:#F3E7CE;}
+.sl-celeb-en{color:#FFD98A;font-size:26px;font-weight:900;letter-spacing:1px;}
+.sl-celeb-ar{color:#FFF3D6;font-size:20px;font-weight:900;}
+.sl-celeb-mult{color:#FFC24A;font-size:40px;font-weight:900;line-height:1.05;
+  text-shadow:0 2px 0 rgba(60,30,0,.55);}
+.sl-celeb-coins{color:#FFE7B8;font-size:17px;font-weight:900;}
 @keyframes slCelebIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 .sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
 .sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
@@ -359,15 +374,19 @@ function showMachine(key){
     }
     var ST = [50,75,100];
     var betWrap = document.createElement('div'); betWrap.className = 'sl-bet';
-    var betRow = document.createElement('div'); betRow.className = 'sl-betrow';
-    var minus = document.createElement('button'); minus.className = 'sl-betbtn'; minus.textContent = '−';
-    var bval = document.createElement('div'); bval.className = 'sl-betval'; bval.textContent = String(S.stake);
-    var plus = document.createElement('button'); plus.className = 'sl-betbtn'; plus.textContent = '+';
-    var bcap = document.createElement('div'); bcap.className = 'sl-betcap'; bcap.textContent = 'قيمة اللعب';
+    var bar = document.createElement('div'); bar.className = 'sl-betbar';
+    if (m.betBar){
+      bar.style.backgroundImage = 'url("assets/machines/' + m.key + '/' + m.betBar + '")';
+    }
+    var bval = document.createElement('div'); bval.className = 'sl-betwin'; bval.textContent = String(S.stake);
+    var minus = document.createElement('button'); minus.className = 'sl-bethit minus';
+    minus.setAttribute('aria-label', 'أقل'); minus.type = 'button';
+    var plus = document.createElement('button'); plus.className = 'sl-bethit plus';
+    plus.setAttribute('aria-label', 'أكثر'); plus.type = 'button';
     minus.addEventListener('click', function(){ var i = ST.indexOf(S.stake); if (i > 0) S.stake = ST[i-1]; bval.textContent = String(S.stake); });
     plus.addEventListener('click', function(){ var i = ST.indexOf(S.stake); if (i < 0) i = 0; if (i < ST.length-1) S.stake = ST[i+1]; bval.textContent = String(S.stake); });
-    betRow.appendChild(minus); betRow.appendChild(bval); betRow.appendChild(plus);
-    betWrap.appendChild(betRow); betWrap.appendChild(bcap);
+    bar.appendChild(bval); bar.appendChild(minus); bar.appendChild(plus);
+    betWrap.appendChild(bar);
     foot.appendChild(betWrap); foot.appendChild(spin);
   } else {
     foot.appendChild(stake); foot.appendChild(spin);
@@ -464,7 +483,7 @@ function showMachine(key){
 
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
-  S.el = root; S.unit = unit; S.balEl = balNum; S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
+  S.machine = m; S.el = root; S.unit = unit; S.balEl = balNum; S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
 
   layout();
   paintStart();
@@ -784,6 +803,8 @@ function celebrate(mult, coins){
   var host = S.el || document.body;
   var wrap = document.createElement('div'); wrap.className = 'sl-celeb';
   var card = document.createElement('div'); card.className = 'sl-celeb-card';
+  var pk = (S.machine && S.machine.key) || 'bass';
+  card.style.backgroundImage = 'url("assets/machines/' + pk + '/ui-winpanel.webp")';
   var en = document.createElement('div'); en.className = 'sl-celeb-en'; en.textContent = tier[0];
   var ar = document.createElement('div'); ar.className = 'sl-celeb-ar'; ar.textContent = tier[1];
   var mu = document.createElement('div'); mu.className = 'sl-celeb-mult'; mu.textContent = '× ' + Math.round(mult);
