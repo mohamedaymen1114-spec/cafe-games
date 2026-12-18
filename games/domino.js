@@ -126,9 +126,8 @@ var CSS = `
   background:linear-gradient(180deg,#F5EEDA,#E7DDC6);
   box-shadow:0 3px 7px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.75);
   position:relative;overflow:hidden;}
-.dm-back::before{content:"";position:absolute;inset:12% 11%;border-radius:3px;
-  background:repeating-linear-gradient(45deg,#1F6552 0 3px,#174C3E 3px 6px);
-  box-shadow:inset 0 0 0 1px rgba(243,197,106,.55);}
+.dm-back::before{content:"";position:absolute;inset:10% 10%;border-radius:3px;
+  border:1px solid rgba(168,138,86,.55);background:rgba(255,255,255,.30);}
 .dm-back::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;min-height:2px;
   background:linear-gradient(180deg,#DCAC60,#BC8740);}
 .dm-seat-top .dm-back{width:20px;height:40px;}
@@ -148,13 +147,14 @@ var CSS = `
 .dm-tile{position:relative;display:flex;border-radius:10px;flex:0 0 auto;
   /* warm ivory, a thin darker edge, and an ochre base along the bottom: the three
      things that stop a tile reading as a white rectangle with dots on it */
-  background:linear-gradient(180deg,#FCF8EC 0%,#F8F4E4 52%,#F2EBD8 100%);
-  border:1px solid rgba(146,120,72,.42);
+  background:linear-gradient(180deg,#FBF8EE 0%,#F5F0DC 56%,#EFE7D0 100%);
+  border:1px solid rgba(84,66,40,.55);
   box-shadow:0 7px 13px rgba(0,0,0,.40), 0 2px 4px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.95);
   transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s ease, opacity .18s ease;}
-.dm-tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4%;min-height:3px;
+.dm-tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9%;min-height:6px;
   border-radius:0 0 9px 9px;pointer-events:none;
-  background:linear-gradient(180deg,#DCAC60,#BC8740);}
+  background:linear-gradient(180deg,#D08B3C 0%,#B06E28 55%,#8F5518 100%);
+  box-shadow:inset 0 1px 0 rgba(255,214,160,.55);}
 .dm-tile.dm-v{flex-direction:column;}
 .dm-tile.dm-h{flex-direction:row;}
 .dm-tile.dm-v > .dm-half{width:100%;}
@@ -164,10 +164,10 @@ var CSS = `
 .dm-tile.dm-v .dm-div{left:14%;right:14%;height:1.5px;top:calc(50% - .75px);}
 .dm-tile.dm-h .dm-div{top:14%;bottom:14%;width:1.5px;left:calc(50% - .75px);background:linear-gradient(180deg,rgba(0,0,0,.02),#D9D1BD,rgba(0,0,0,.02));}
 .dm-pip{position:absolute;width:18.5%;height:18.5%;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle at 36% 30%,#3E8574 0%,#1E5347 58%,#123A32 100%);
-  box-shadow:inset 0 -1px 1px rgba(0,0,0,.35), 0 1px 1px rgba(255,255,255,.45);}
-/* hand painted pieces are not printed: the lower half carries the heavier dots */
-.dm-half-b .dm-pip{width:24%;height:24%;}
+  background:radial-gradient(circle at 34% 28%,#4E4E4E 0%,#1C1C1C 48%,#000 100%);
+  box-shadow:inset 0 -1px 1px rgba(255,255,255,.20), 0 1px 1px rgba(255,255,255,.55);}
+/* the dots are the same size in both halves */
+.dm-half-b .dm-pip{width:18.5%;height:18.5%;}
 
 .dm-tile.dm-b{--w:60px;--h:30px;border-radius:8px;}
 .dm-tile.dm-b.dm-h{width:var(--w);height:var(--h);}
@@ -340,8 +340,8 @@ var CSS = `
   border:1px solid rgba(146,120,72,.5);
   background:linear-gradient(180deg,#F5EEDA,#E7DDC6);
   box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7);}
-.dm-wall i::before{content:"";position:absolute;inset:12% 11%;border-radius:2px;
-  background:repeating-linear-gradient(45deg,#1F6552 0 2px,#174C3E 2px 4px);}
+.dm-wall i::before{content:"";position:absolute;inset:9%;border-radius:2px;
+  border:1px solid rgba(168,138,86,.55);background:rgba(255,255,255,.30);}
 .dm-wall i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;
   background:linear-gradient(180deg,#DCAC60,#BC8740);}
 .dm-wall span{margin-top:3px;font-size:10px;font-weight:900;color:#FFE2A8;
@@ -394,25 +394,36 @@ var CSS = `
 
 /* ---------- landscape: the same mat, seen from the side of the table ---------- */
 @media (orientation: landscape){
-  /* the room floor under the mat */
+  /* their table is three flat layers: a full screen gradient, a gold ring as the
+     table edge, and a glow over the felt. no wood floor, no shadow under a mat. */
   .dm-game{background:
-    repeating-linear-gradient(90deg,#2e1c10 0 84px,#251508 84px 88px,#372310 88px 172px,#1f1207 172px 176px),
-    #251508 !important;}
+    radial-gradient(58% 54% at 50% 44%,#66e2ae 0%,#41c78f 30%,#2cae7e 56%,#1d8f68 78%,#127251 100%) !important;}
   .dm-game::before{display:none;}
-  /* the mat, not a full bleed photograph */
-  .dm-game .dm-board{position:absolute !important;inset:4px !important;border-radius:30px !important;border:0 !important;
+  /* the horizon: a dark silhouette along the bottom, which is what gives the felt
+     a distance and a scale instead of reading as a bare green rectangle */
+  .dm-game::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;z-index:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(6,46,34,0) 0%,rgba(4,38,28,.55) 45%,rgba(3,24,18,.97) 100%);
+    clip-path:polygon(0 62%,2% 54%,4% 60%,6% 48%,8% 57%,10% 50%,12% 59%,14% 52%,16% 60%,18% 47%,20% 58%,22% 53%,24% 61%,26% 50%,28% 59%,30% 54%,32% 62%,34% 51%,36% 60%,38% 55%,40% 63%,42% 52%,44% 60%,46% 56%,48% 64%,50% 53%,52% 61%,54% 55%,56% 63%,58% 52%,60% 60%,62% 56%,64% 64%,66% 53%,68% 61%,70% 55%,72% 63%,74% 52%,76% 60%,78% 57%,80% 64%,82% 54%,84% 62%,86% 56%,88% 63%,90% 53%,92% 61%,94% 57%,96% 64%,98% 55%,100% 62%,100% 100%,0 100%);}
+  .dm-game .dm-board{position:absolute !important;inset:0 !important;border-radius:0 !important;border:0 !important;
     padding:0 !important;max-height:none !important;min-height:0 !important;
+    background:none !important;box-shadow:none !important;}
+  /* the table edge: a gold ring with a fully transparent centre, laid over the felt */
+  .dm-game .dm-board::before{content:"";position:absolute;inset:0;margin:auto;
+    width:var(--dm-ring,340px);height:var(--dm-ring,340px);border-radius:50%;border:0;
+    background:conic-gradient(from 200deg,#f9ecc2,#c08a26 14%,#f7e3a6 30%,#a9751f 48%,#f3d795 66%,#b57f22 84%,#f9ecc2 100%);
+    -webkit-mask:radial-gradient(closest-side,transparent 0 90%,#000 92%);
+    mask:radial-gradient(closest-side,transparent 0 90%,#000 92%);
+    box-shadow:0 0 0 1px rgba(255,242,196,.22);pointer-events:none;}
+  /* a soft glow and a faint ray burst over the felt */
+  .dm-game .dm-board::after{content:"";position:absolute;inset:0;margin:auto;
+    width:calc(var(--dm-ring,340px) * .95);height:calc(var(--dm-ring,340px) * .95);border-radius:50%;pointer-events:none;
     background:
-      radial-gradient(86% 66% at 50% 42%,rgba(122,240,190,.40),rgba(0,0,0,0) 70%),
-      radial-gradient(132% 112% at 50% 50%,rgba(0,0,0,0) 58%,rgba(6,58,40,.38) 100%),
-      repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.03) 2px 4px),
-      linear-gradient(165deg,#22A276 0%,#30B684 48%,#45CE9A 100%) !important;
-    box-shadow:0 24px 44px -16px rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.5),
-               inset 0 0 0 2px rgba(255,255,255,.06) !important;}
-  .dm-game .dm-board::before{content:"";position:absolute;inset:10px;border-radius:22px;
-    border:1.5px solid rgba(255,255,255,.26);pointer-events:none;}
-  /* the chain runs wide across the mat and stops clear of the hand and the wall */
-  .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:16px 42px 116px 16px !important;}
+      repeating-conic-gradient(from 0deg,rgba(255,255,255,.05) 0 3deg,rgba(255,255,255,0) 3deg 11deg),
+      radial-gradient(closest-side,rgba(172,255,218,.34),rgba(172,255,218,0) 72%);
+    -webkit-mask:radial-gradient(closest-side,#000 0 72%,transparent 74%);
+    mask:radial-gradient(closest-side,#000 0 72%,transparent 74%);}
+  /* the chain sits inside the ring and stops clear of the hand and the wall */
+  .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:20px 46px 118px 46px !important;}
   .dm-game .dm-bet{left:auto;right:56px;bottom:auto;top:14px;text-align:end;}
   .dm-game .dm-wall{right:8px;top:14px;bottom:112px;}
   /* seven tiles across the bottom, at 23 per cent of the screen height */
@@ -1044,6 +1055,8 @@ function applyTheme(){
 
 function mountModule(host, ctx){
   injectStyles();
+  setTimeout(function(){ if (window.dmSizeRing) window.dmSizeRing(); }, 60);
+  setTimeout(function(){ if (window.dmSizeRing) window.dmSizeRing(); }, 600);
   S.root = host;
   S.ctx = ctx || {};
   if (ctx && ctx.settings){ var keepTheme = S.settings.theme; S.settings = ctx.settings; if (!S.settings.theme) S.settings.theme = keepTheme || 'green'; }
@@ -1924,9 +1937,22 @@ var api = {
 
 if (typeof window !== 'undefined'){
   window.DominoGame = api;
+  /* the gold ring is a circle, so it cannot be sized from two percentages of a
+     landscape box; measure the felt and hand the size to the CSS */
+  function sizeRing(){
+    var b = document.querySelector('.dm-game .dm-board');
+    if (!b) return;
+    var w = b.clientWidth || window.innerWidth;
+    var h = b.clientHeight || window.innerHeight;
+    var d = Math.max(180, Math.round(Math.min(h * 0.84, w * 0.62)));
+    b.style.setProperty('--dm-ring', d + 'px');
+  }
+  window.dmSizeRing = sizeRing;
   window.addEventListener('resize', function(){
+    sizeRing();
     if (S.g && S.gameEl && S.gameEl.style.display !== 'none') renderHand();
   });
+  window.addEventListener('orientationchange', function(){ setTimeout(sizeRing, 120); });
   if (window.CafeGames && window.CafeGames.register){
     window.CafeGames.register({
       id: 'domino',
