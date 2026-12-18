@@ -350,10 +350,7 @@ var CSS = `
 /* ---------- portrait: a mat on a wood floor ---------- */
 @media (orientation: portrait){
   /* the room: dark planks under the mat, so the corners show floor rather than felt */
-  .dm-game{background:
-    radial-gradient(120% 60% at 50% 0%,rgba(255,214,150,.10),rgba(0,0,0,0) 60%),
-    repeating-linear-gradient(90deg,#2e1c10 0 84px,#251508 84px 88px,#372310 88px 172px,#1f1207 172px 176px),
-    #251508;}
+  .dm-game{background:url("assets/bg-green-900x1600.png") center center/cover no-repeat,#0b3b2a;}
   .dm-game::before{display:none;}
   .dm-table{padding:6px 8px 0;}
   /* the mat takes every pixel between the opponent's plate and the hand */
@@ -361,21 +358,14 @@ var CSS = `
   .dm-board{flex:1 1 auto;max-height:none;min-height:0;margin:0;}
   /* the mat: rounded felt, a vignette so the corners fall away, a woven grain,
      a lighter play zone and a shadow where it meets the floor */
-  .dm-board{
-    border-radius:34px;
-    /* the table-theme colours in the shell target this element too, and they win on
-       specificity, so the mat states its own surface and keeps it */
-    background:
-      radial-gradient(86% 66% at 50% 42%,rgba(122,240,190,.40),rgba(0,0,0,0) 70%),
-      radial-gradient(132% 112% at 50% 50%,rgba(0,0,0,0) 58%,rgba(6,58,40,.38) 100%),
-      repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.03) 2px 4px),
-      linear-gradient(165deg,#22A276 0%,#30B684 48%,#45CE9A 100%) !important;
-    box-shadow:0 26px 44px -16px rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.55),
-               inset 0 0 0 2px rgba(255,255,255,.06),inset 0 -18px 30px rgba(0,0,0,.35);
-    padding:14px 32px 34px 14px;}
-  .dm-board::before{content:"";position:absolute;inset:11px;border-radius:26px;
-    border:1.5px solid rgba(255,255,255,.26);pointer-events:none;
-    box-shadow:0 0 22px rgba(255,255,255,.06) inset;}
+  /* the felt is the approved background image; the board is only a layer holder */
+  .dm-board{border-radius:0;background:none !important;box-shadow:none !important;padding:0;}
+  .dm-board::before{content:"";position:absolute;inset:0;margin:auto;
+    width:var(--dm-ring,320px);height:var(--dm-ring,320px);border-radius:50%;border:0;pointer-events:none;
+    background:url("assets/ring-gold-1024.png") center center/contain no-repeat;}
+  .dm-board::after{content:"";position:absolute;inset:0;margin:auto;
+    width:calc(var(--dm-ring,320px) * .95);height:calc(var(--dm-ring,320px) * .95);border-radius:50%;pointer-events:none;
+    background:url("assets/glow-green-512.png") center center/contain no-repeat;opacity:.85;}
   /* two scales: the hand is a different object from the board */
   .dm-tile.dm-hand{width:58px;height:116px;border-radius:11px;}
   .dm-hand{min-height:112px;}
@@ -396,32 +386,24 @@ var CSS = `
 @media (orientation: landscape){
   /* their table is three flat layers: a full screen gradient, a gold ring as the
      table edge, and a glow over the felt. no wood floor, no shadow under a mat. */
-  .dm-game{background:
-    radial-gradient(58% 54% at 50% 44%,#66e2ae 0%,#41c78f 30%,#2cae7e 56%,#1d8f68 78%,#127251 100%) !important;}
+  .dm-game{background:url("assets/bg-green-1600x900.png") center center/cover no-repeat,#0b3b2a !important;}
   .dm-game::before{display:none;}
   /* the horizon: a dark silhouette along the bottom, which is what gives the felt
      a distance and a scale instead of reading as a bare green rectangle */
-  .dm-game::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;z-index:0;pointer-events:none;
-    background:linear-gradient(180deg,rgba(6,46,34,0) 0%,rgba(4,38,28,.55) 45%,rgba(3,24,18,.97) 100%);
-    clip-path:polygon(0 62%,2% 54%,4% 60%,6% 48%,8% 57%,10% 50%,12% 59%,14% 52%,16% 60%,18% 47%,20% 58%,22% 53%,24% 61%,26% 50%,28% 59%,30% 54%,32% 62%,34% 51%,36% 60%,38% 55%,40% 63%,42% 52%,44% 60%,46% 56%,48% 64%,50% 53%,52% 61%,54% 55%,56% 63%,58% 52%,60% 60%,62% 56%,64% 64%,66% 53%,68% 61%,70% 55%,72% 63%,74% 52%,76% 60%,78% 57%,80% 64%,82% 54%,84% 62%,86% 56%,88% 63%,90% 53%,92% 61%,94% 57%,96% 64%,98% 55%,100% 62%,100% 100%,0 100%);}
+  .dm-game::after{display:none;}
   .dm-game .dm-board{position:absolute !important;inset:0 !important;border-radius:0 !important;border:0 !important;
     padding:0 !important;max-height:none !important;min-height:0 !important;
     background:none !important;box-shadow:none !important;}
   /* the table edge: a gold ring with a fully transparent centre, laid over the felt */
   .dm-game .dm-board::before{content:"";position:absolute;inset:0;margin:auto;
     width:var(--dm-ring,340px);height:var(--dm-ring,340px);border-radius:50%;border:0;
-    background:conic-gradient(from 200deg,#f9ecc2,#c08a26 14%,#f7e3a6 30%,#a9751f 48%,#f3d795 66%,#b57f22 84%,#f9ecc2 100%);
-    -webkit-mask:radial-gradient(closest-side,transparent 0 90%,#000 92%);
-    mask:radial-gradient(closest-side,transparent 0 90%,#000 92%);
-    box-shadow:0 0 0 1px rgba(255,242,196,.22);pointer-events:none;}
+    background:url("assets/ring-gold-1024.png") center center/contain no-repeat;
+    pointer-events:none;}
   /* a soft glow and a faint ray burst over the felt */
   .dm-game .dm-board::after{content:"";position:absolute;inset:0;margin:auto;
     width:calc(var(--dm-ring,340px) * .95);height:calc(var(--dm-ring,340px) * .95);border-radius:50%;pointer-events:none;
-    background:
-      repeating-conic-gradient(from 0deg,rgba(255,255,255,.05) 0 3deg,rgba(255,255,255,0) 3deg 11deg),
-      radial-gradient(closest-side,rgba(172,255,218,.34),rgba(172,255,218,0) 72%);
-    -webkit-mask:radial-gradient(closest-side,#000 0 72%,transparent 74%);
-    mask:radial-gradient(closest-side,#000 0 72%,transparent 74%);}
+    background:url("assets/glow-green-512.png") center center/contain no-repeat;
+    opacity:.85;}
   /* the chain sits inside the ring and stops clear of the hand and the wall */
   .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:20px 46px 118px 46px !important;}
   .dm-game .dm-bet{left:auto;right:56px;bottom:auto;top:14px;text-align:end;}
