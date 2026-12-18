@@ -686,7 +686,9 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .cn-mdot{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-size:9.5px;font-weight:900;
   color:#fff;background:linear-gradient(160deg,#8a8f96,#5b6169);letter-spacing:.3px;}
 .cn-method.on .cn-mdot{background:linear-gradient(160deg,#FFD98A,#E0AC42);color:#2A1B04;}
-.cn-numrow{display:flex;align-items:center;gap:8px;margin-top:2px;}
+.cn-numline{display:flex;flex-direction:column;gap:3px;margin-top:6px;}
+.cn-numlab{font-size:11px;font-weight:800;color:#B9C8D4;}
+.cn-numrow{display:flex;align-items:center;gap:8px;}
 .cn-num{font-family:var(--f-d);font-size:19px;letter-spacing:1px;color:#FFE7B6;direction:ltr;font-variant-numeric:tabular-nums;}
 .cn-copy{border:1px solid rgba(243,197,106,.5);background:rgba(243,197,106,.12);color:#FFE7B6;border-radius:9px;
   padding:4px 9px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;}
@@ -1927,23 +1929,27 @@ function showCoins(){
       });
       box.appendChild(chips);
       var payBox = el('div','cn-pay');
-      var mDef = PAY_METHODS.filter(function(m){ return m.id === st.method; })[0] || PAY_METHODS[0];
-      payBox.appendChild(el('b', null, 'حوّل على رقم ' + mDef.name));
-      var num = st.pay ? (st.method === 'instapay' ? st.pay.instapay : st.pay.vodafone) : '';
-      if (num){
+      payBox.appendChild(el('b', null, 'حوّل المبلغ على'));
+      function numLine(label, value){
+        if (!value) return;
+        var row = el('div','cn-numline');
+        row.appendChild(el('span','cn-numlab', label));
         var numRow = el('div','cn-numrow');
-        numRow.appendChild(el('span','cn-num', num));
+        numRow.appendChild(el('span','cn-num', value));
         var cp = el('button','cn-copy','انسخ');
         cp.type = 'button';
         cp.addEventListener('click', function(ev){
           ev.stopPropagation();
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num);
-          } catch(e){}
+          try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value); } catch(e){}
           notice('اتنسخ الرقم');
         });
         numRow.appendChild(cp);
-        payBox.appendChild(numRow);
+        row.appendChild(numRow);
+        payBox.appendChild(row);
+      }
+      if (st.pay){
+        numLine('فودافون كاش · اتصالات كاش · أورانج كاش · وي كاش · وي باي', st.pay.vodafone);
+        numLine('إنستاباي', st.pay.instapay);
       }
       payBox.appendChild(el('div','cn-paynote','حوّل المبلغ، ابعت الطلب، والكوينز تنزل بعد التأكيد'));
       box.appendChild(payBox);
@@ -2741,7 +2747,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '423';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '424';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
