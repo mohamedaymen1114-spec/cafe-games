@@ -11,14 +11,20 @@ var CUP_H_AT_900 = 300;      /* a cup 300 tall is 270 wide */
 var BALL_AT_CUP300 = 115;    /* the 512 ball sprite drawn at 115 under a 300 cup */
 
 var CSS = `
+.cp-mat{position:absolute;left:6px;right:6px;top:4px;border-radius:34px;overflow:hidden;z-index:0;
+  background:url("assets/cups-table.webp") center/100% 100% no-repeat;
+  box-shadow:0 24px 44px -16px rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.5),
+             inset 0 0 0 1px rgba(243,197,106,.16),inset 0 -22px 34px rgba(0,0,0,.35);}
+
 /* the felt fills the screen and the wooden edge sits under the controls: the table
    is the screen, not a picture with a frame around it. the art file is only the
    surface layer, so a new table image drops in without touching the layout. */
 .cp-root{position:absolute;inset:0;overflow:hidden;font-family:inherit;color:#F3E7CE;
   background:
+    repeating-linear-gradient(90deg,#2e1c10 0 84px,#251508 84px 88px,#372310 88px 172px,#1f1207 172px 176px),
     radial-gradient(120% 70% at 50% 12%,rgba(255,236,190,.10),rgba(0,0,0,0) 58%),
     radial-gradient(130% 100% at 50% 58%,rgba(0,0,0,0) 46%,rgba(0,0,0,.55) 100%),
-    url("assets/cups-table.webp") center/104% 100% no-repeat,
+    #251508;
     #0b2114;}
 .cp-felt{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;
   background-image:radial-gradient(rgba(255,255,255,.10) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;}
@@ -98,7 +104,8 @@ function mount(host, ctx){
   var ver = document.createElement('span'); ver.className='cp-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
   top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);
 
-  var felt = document.createElement('div'); felt.className='cp-felt'; root.appendChild(felt);
+  var mat = document.createElement('div'); mat.className='cp-mat'; root.appendChild(mat);
+  var felt = document.createElement('div'); felt.className='cp-felt'; mat.appendChild(felt);
   var stitch = document.createElement('div'); stitch.className='cp-stitch'; root.appendChild(stitch);
   var winFx = document.createElement('div'); winFx.className='cp-win'; root.appendChild(winFx);
   var apron = document.createElement('div'); apron.className='cp-apron'; root.appendChild(apron);
@@ -140,7 +147,7 @@ function mount(host, ctx){
   host.appendChild(root);
   S.el=root; S.cups=cups; S.ball=ball; S.shadows=shadows; S.go=go; S.msg=msg;
   S.badge=badge; S.balEl=bn; S.live=live;
-  S.foot=foot; S.apron=apron; S.winFx=winFx; S.stitch=stitch; S.ring=ring;
+  S.foot=foot; S.mat=mat; S.apron=apron; S.winFx=winFx; S.stitch=stitch; S.ring=ring;
 
   layout();
   paintBalance(bn);
@@ -180,6 +187,7 @@ function layout(){
   if (S.ring){ S.ring.style.width = (bs*1.5)+'px'; S.ring.style.height = (bs*1.5)+'px'; }
   if (S.foot){ S.foot.style.top = (H - footH) + 'px'; S.foot.style.height = footH + 'px'; }
   if (S.apron) S.apron.style.height = footH + 'px';
+  if (S.mat) S.mat.style.bottom = (footH - 4) + 'px';
   if (S.stitch){ S.stitch.style.left='10px'; S.stitch.style.right='10px'; S.stitch.style.top='70px'; S.stitch.style.bottom=(footH+8)+'px'; }
   S.msg.style.top = '44px';
 }

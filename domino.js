@@ -317,6 +317,57 @@ var CSS = `
   .dm-title{font-size:22px;}
 }
 
+/* ---------- portrait: a mat on a wood floor ---------- */
+@media (orientation: portrait){
+  /* the room: dark planks under the mat, so the corners show floor rather than felt */
+  .dm-game{background:
+    radial-gradient(120% 60% at 50% 0%,rgba(255,214,150,.10),rgba(0,0,0,0) 60%),
+    repeating-linear-gradient(90deg,#2e1c10 0 84px,#251508 84px 88px,#372310 88px 172px,#1f1207 172px 176px),
+    #251508;}
+  .dm-game::before{display:none;}
+  .dm-table{padding:6px 8px 0;}
+  /* the mat takes every pixel between the opponent's plate and the hand */
+  .dm-mid{gap:0;align-items:stretch;}
+  .dm-board{flex:1 1 auto;max-height:none;min-height:0;margin:0;}
+  /* the mat: rounded felt, a vignette so the corners fall away, a woven grain,
+     a lighter play zone and a shadow where it meets the floor */
+  .dm-board{
+    border-radius:34px;
+    background:
+      radial-gradient(120% 90% at 50% 34%,rgba(255,255,255,.07),rgba(0,0,0,0) 62%),
+      radial-gradient(140% 120% at 50% 50%,rgba(0,0,0,0) 42%,rgba(0,0,0,.52) 100%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,rgba(0,0,0,.04) 2px 4px),
+      linear-gradient(165deg,#1e6349,#14432f 62%,#103626);
+    box-shadow:0 26px 44px -16px rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.55),
+               inset 0 0 0 2px rgba(255,255,255,.06),inset 0 -18px 30px rgba(0,0,0,.35);
+    padding:14px 32px 34px 14px;}
+  .dm-board::before{content:"";position:absolute;inset:11px;border-radius:26px;
+    border:1px solid rgba(220,255,235,.17);pointer-events:none;}
+  .dm-bet{position:absolute;left:0;right:32px;bottom:11px;text-align:center;font-size:11.5px;font-weight:800;
+    color:#BEE8CE;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.75);pointer-events:none;}
+  /* the wall: the deck that is left, face down down the right edge of the mat */
+  .dm-wall{position:absolute;right:6px;top:12px;bottom:12px;width:20px;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-start;gap:3px;z-index:4;pointer-events:none;}
+  .dm-wall i{display:block;width:17px;height:25px;border-radius:4px;
+    background:linear-gradient(180deg,#F5C070,#D08A32 55%,#9A5A1C);
+    box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);}
+  .dm-wall span{margin-top:3px;font-size:10px;font-weight:900;color:#FFE2A8;
+    background:rgba(10,7,3,.8);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:1px 6px;}
+  /* two scales: the hand is a different object from the board */
+  .dm-tile.dm-hand{width:58px;height:116px;border-radius:11px;}
+  .dm-hand{min-height:112px;}
+  .dm-tile.dm-b{--w:72px;--h:36px;}
+  /* pieces laid down, overlapping, not cells in a row */
+  .dm-chain{gap:0;}
+  .dm-chain .dm-tile.dm-b{margin-inline-start:-5px;box-shadow:0 8px 14px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.35);}
+  .dm-chain .dm-tile.dm-b:first-child{margin-inline-start:0;}
+  /* a tile that cannot be played goes flat grey, pips still readable */
+  .dm-hand .dm-tile.dm-hand.dm-dead{filter:grayscale(.9) brightness(.62) contrast(.95);}
+  /* the opponent seat reads as a seat, not an empty top */
+  .dm-seat-top{background:linear-gradient(180deg,rgba(10,26,20,.82),rgba(8,20,16,.68));
+    border:1px solid rgba(240,225,190,.16);border-radius:16px;padding:5px 12px 7px;margin:0 auto 2px;
+    box-shadow:0 8px 18px rgba(0,0,0,.45);max-width:78%;}
+}
 
 `;
 
@@ -404,7 +455,10 @@ Game.prototype.startRound = function(){
   this.hands = [[],[],[],[],[],[]];
   var perHand = this.mode === 'six' ? 9 : 7;
   for (var i=0;i<this.players;i++) this.hands[i] = set.splice(0,perHand);
-  this.boneyard = this.mode === 'teams' ? set : [];
+  /* every mode keeps the tiles nobody was dealt: that is the wall the player sees
+     on the right, and the pile a stuck player draws from. before this, the solo
+     modes threw the rest of the deck away and the draw button always read 0 */
+  this.boneyard = set;
   this.chain = []; this.left = null; this.right = null;
   this.roundOver = false; this.roundResult = null;
   this.passCount = 0;
@@ -1064,6 +1118,10 @@ function buildGame(){
   S.els.spot = el('div','dm-spot');
   S.els.board.appendChild(S.els.spot);
   S.els.board.appendChild(S.els.chain);
+  S.els.bet = el('div','dm-bet');
+  S.els.board.appendChild(S.els.bet);
+  S.els.wall = el('div','dm-wall');
+  S.els.board.appendChild(S.els.wall);
   if (window.CafeGames && window.CafeGames.emoji) top.insertBefore(window.CafeGames.emoji.picker(S.els.board), scores);
   mid.appendChild(S.els.seatLeft);
   mid.appendChild(S.els.board);
@@ -1102,6 +1160,20 @@ function scoreLine(g, scores){
   var parts = [];
   for (var i=0;i<g.players;i++) parts.push(pname(i) + ' ' + scores[i]);
   return parts.join(' · ');
+}
+
+/* the two things on the mat that are not tiles: what the round is worth, and how
+   much of the deck is left. both are read off the game, never invented */
+function paintTable(){
+  var g = S.g;
+  if (S.els.bet) S.els.bet.textContent = S.stake ? ('الرهان · ' + S.stake) : 'ماتش تدريب';
+  var wall = S.els.wall;
+  if (!wall) return;
+  var n = (g && g.boneyard) ? g.boneyard.length : 0;
+  if (!n){ wall.innerHTML = ''; return; }
+  var html = '', bars = Math.min(14, n);
+  for (var i=0;i<bars;i++) html += '<i></i>';
+  wall.innerHTML = html + '<span>' + n + '</span>';
 }
 
 function pname(i){
@@ -1361,6 +1433,7 @@ function renderActions(){
   pinBtn(S.els.drawBtn, !!(stuck && g.mode !== 'teams' && g.boneyard.length));
   pinBtn(S.els.passBtn, !!(stuck && (g.mode === 'teams' || !g.boneyard.length)));
   S.els.drawBtn.textContent = 'اسحب (' + g.boneyard.length + ')';
+  paintTable();
   pinBtn(S.els.sortBtn, !!myTurn);
 }
 
