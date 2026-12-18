@@ -296,8 +296,8 @@ var CSS = `
 .sl-cabname{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:11.5px;
   color:#FFEFC9;text-shadow:0 1px 3px rgba(0,0,0,.9);}
 .sl-cabart{flex:1 1 auto;min-height:0;position:relative;background:radial-gradient(60% 60% at 50% 40%,rgba(243,197,106,.16),rgba(0,0,0,0) 70%);}
-.sl-cabname{flex:0 0 auto;padding:7px 8px;font-size:12.5px;font-weight:900;text-align:center;
-  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75));}
+.sl-cabname{flex:0 0 auto;padding:7px 4px 2px;font-size:12.5px;font-weight:900;text-align:center;
+  background:none;color:#FFEFC9;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7);}
 .sl-cabgo{position:absolute;top:8px;left:8px;font-size:11px;font-weight:900;color:#2a1b04;
   background:linear-gradient(180deg,#FFD982,#E0A93E);border-radius:8px;padding:4px 12px;box-shadow:0 3px 0 #7A5312;}
 @media (orientation:portrait){
