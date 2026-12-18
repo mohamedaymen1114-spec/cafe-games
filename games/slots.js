@@ -5,6 +5,13 @@
 (function(){
 if (!window.CafeGames) return;
 
+/* the rank ladder: A pays the most, then K, Q, J, 10. one ladder for every themed set
+   so the four sets cannot drift from each other. the server holds the same numbers and
+   pays from them; this copy is only for the plaque and the offline training spin. */
+var LADDER = { ja:{3:1.8,4:7.2,5:25}, jk:{3:1.6,4:6.4,5:22}, jq:{3:1.4,4:5.6,5:19},
+               jj:{3:1.2,4:4.8,5:16}, j10:{3:1,4:4,5:13} };
+var RANKS = ['ja','jk','jq','jj','j10'];
+
 var CAB_AR = 1086/1448;   /* every cabinet is 1086x1448 with transparent corners */
 
 var MACHINES = {
@@ -86,7 +93,8 @@ var AR = {
   ball:'كورة', trophy:'كأس', whistle:'صافرة', boot:'جزمة', shirt:'قميص', glove:'جوانتي',
   stadium:'استاد', scarf:'شال', medal:'ميدالية', bass:'سمكة',
   ankh:'عنخ', scarab:'جعران', eye:'عين حورس', cobra:'كوبرا', lotus:'لوتس',
-  crookflail:'صولجان', mask:'قناع', canopic:'إناء', pyramid:'هرم'
+  crookflail:'صولجان', mask:'قناع', canopic:'إناء', pyramid:'هرم',
+  j10:'10', jj:'J', jq:'Q', jk:'K', ja:'A'
 };
 
 var CSS = `
@@ -540,6 +548,15 @@ function showMachine(key){
       html += '<tr><td>' + n + ' متشابهين</td><td>× ' + pays[n] + '</td><td>' + pct(o[n] || 0) + '</td></tr>';
     });
     html += '</table>';
+    if (m.syms.indexOf('ja') >= 0){
+      html += '<table class="sl-pt sl-ladder"><tr><th>الرمز</th><th>3</th><th>4</th><th>5</th></tr>';
+      RANKS.forEach(function(rk){
+        var p = LADDER[rk]; if (!p) return;
+        html += '<tr><td>' + arName(rk) + '</td><td>× ' + p[3] + '</td><td>× ' + p[4] + '</td><td>× ' + p[5] + '</td></tr>';
+      });
+      html += '</table>';
+      html += '<div class="sl-wild">باقي الرموز: ثلاثة × 1.5 · أربعة × 6 · خمسة × 25</div>';
+    }
     html += '<div class="sl-wild">الرمز الجامع: ' + arName(m.wild) + ' · ' + m.syms.length + ' رموز · ' + m.reels + ' بكرات</div>';
     html += '<div class="sl-last"><b>آخر النتائج</b><br>' + (S.last.length ? S.last.slice(0,4).join('<br>') : 'لسه مفيش') + '</div>';
     col.innerHTML = html;
@@ -872,8 +889,9 @@ function animate(finals, server){
       }
       if (!marked) for (var j=0;j<m.reels;j++) if (hits.reels[j]) lit[j] = 1;
     }
+    var trainPays = (m.syms.indexOf('ja') >= 0 && LADDER[hits.name]) ? LADDER[hits.name] : m.pays;
     var paid = server ? (server.payout || 0)
-      : (hits.n >= 3 && m.pays[hits.n] ? Math.round(m.pays[hits.n] * (S.stake || 0)) : 0);
+      : (hits.n >= 3 && trainPays[hits.n] ? Math.round(trainPays[hits.n] * (S.stake || 0)) : 0);
     var stakeNow = (server && server.stake) || S.stake || 0;
     if (paid > 0 && stakeNow > 0 && paid >= stakeNow * 10) celebrate(paid / stakeNow, paid, server && server.tier);
     sfx(n >= 2 ? 'win' : 'lose');
