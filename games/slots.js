@@ -13,7 +13,11 @@ var MACHINES = {
   five:  { key:'five',  name:'خمس بكرات', reels:5, win:{x0:.212,x1:.828,y0:.178,y1:.442},
            syms:['amethyst','diamond','emerald','heart','ruby','sapphire','star','topaz'], wild:'star', pays:{2:0.5, 3:2, 4:10, 5:63} },
   vip:   { key:'vip',   name:'VIP ذهبي', reels:3, win:{x0:.318,x1:.792,y0:.128,y1:.545},
-           syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star'], wild:'crown', pays:{2:1, 3:6.5} }
+           syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star'], wild:'crown', pays:{2:1, 3:6.5} },
+  bass: { key:'bass', name:'الصياد', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+           syms:['fish','bass','hook','rod','chest','j10','jq','jk','ja','money'], wild:'bass', pays:{3:1.5, 4:6, 5:25} },
+  olympus:{ key:'olympus', name:'ملك أوليمبوس', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
+           syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
 };
 
 var AR = {
@@ -21,7 +25,8 @@ var AR = {
   watermelon:'بطيخ', scatter:'نجمة',
   amethyst:'أميثيست', diamond:'ألماس', emerald:'زمرد', heart:'قلب', ruby:'ياقوت',
   sapphire:'سفير', star:'نجمة', topaz:'توباز',
-  bankroll:'رزمة', chips:'شيبس', crown:'تاج', goldbar:'سبيكة', spade:'ورقة'
+  bankroll:'رزمة', chips:'شيبس', crown:'تاج', goldbar:'سبيكة', spade:'ورقة',
+  bolt:'صاعقة', temple:'معبد', helmet:'خوذة', shield:'درع', amphora:'جرة', coin:'عملة', owl:'بومة'
 };
 
 var CSS = `
@@ -106,6 +111,26 @@ var CSS = `
    no transform, no layout shift */
 .sl-spin:active{background-image:url("assets/spin-btn-press.png");}
 .sl-spin[disabled]{opacity:.55;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));}
+.sl-full{background:#06202c;}
+.sl-full::before{filter:none;background-size:cover;}
+.sl-full::after{background:linear-gradient(180deg,rgba(0,10,18,.34),rgba(0,10,18,0) 26%,rgba(0,10,18,.06) 58%,rgba(0,10,18,.62));}
+.sl-full .sl-window{background:transparent;box-shadow:none;}
+.sl-full .sl-reel{background:none;}
+.sl-full .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(255,255,255,.06);}
+.sl-full .sl-cell{background:rgba(2,26,38,.26);border-radius:14px;}
+.sl-full .sl-sym{padding:4%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));}
+.sl-full .sl-foot{gap:14px;justify-content:space-between;padding:0 14px;box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(3,26,38,.35),rgba(2,14,22,.95));border-top:1px solid rgba(243,197,106,.22);}
+.sl-bet{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.sl-betrow{display:flex;align-items:center;gap:8px;direction:ltr;}
+.sl-betbtn{width:38px;height:38px;border-radius:10px;border:1px solid rgba(243,197,106,.55);
+  background:rgba(10,7,4,.7);color:#F3C56A;font:inherit;font-size:20px;font-weight:900;line-height:1;cursor:pointer;}
+.sl-betval{min-width:60px;text-align:center;font-size:16px;font-weight:900;color:#FFE1A6;}
+.sl-betcap{font-size:10px;color:rgba(243,231,206,.7);}
+.sl-spin2{flex:1 1 auto;max-width:58%;height:58px;border-radius:14px;border:0;font:inherit;font-size:19px;font-weight:900;
+  color:#20140A;background:linear-gradient(180deg,#FFE1A6,#E8A63C);cursor:pointer;
+  box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,246,214,.7);}
+.sl-spin2[disabled]{opacity:.55;}
 .sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
 .sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
 .sl-roomtop{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px 4px;}
@@ -156,9 +181,11 @@ function showRoom(){
   top.appendChild(back); top.appendChild(t); top.appendChild(badge);
   var cabs = document.createElement('div'); cabs.className = 'sl-cabs';
   var HALL = [
+    { key:'bass', art:'assets/cab-bass.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
     { key:'fruit', art:'assets/cab-fruit.webp', name:'فواكه كلاسيك', go:function(){ showMachine('fruit'); } },
     { key:'five',  art:'assets/cab-five.webp',  name:'خمس بكرات',   go:function(){ showMachine('five'); } },
     { key:'vip',   art:'assets/cab-vip.webp',   name:'VIP ذهبي',     go:function(){ showMachine('vip'); } },
+    { key:'olympus', art:'assets/cab-olympus.webp', name:'ملك أوليمبوس', go:function(){ showMachine('olympus'); } },
     { key:'wheel', art:'assets/cab-wheel.webp', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
     { key:'cups',  art:'assets/cups-table.webp', name:'الكوبايات',   go:function(){ openById('cups'); } },
     { key:'apples', art:'assets/apples-table.webp', name:'التفاح',    go:function(){ openById('apples'); } }
@@ -190,7 +217,7 @@ function showMachine(key){
   injectCSS('assets/machines/' + m.key + '/room-' + m.key + '.webp',
             'assets/machines/' + m.key + '/reel-' + m.key + '.webp');
 
-  var root = document.createElement('div'); root.className = 'sl-root';
+  var root = document.createElement('div'); root.className = 'sl-root' + (m.full ? ' sl-full' : '');
   var top = document.createElement('div'); top.className = 'sl-top';
   var back = document.createElement('button'); back.className = 'sl-back'; back.textContent = 'رجوع';
   back.addEventListener('click', function(){ showRoom(); });
@@ -214,6 +241,7 @@ function showMachine(key){
   var stage = document.createElement('div'); stage.className = 'sl-stage';
   var unit = document.createElement('div'); unit.className = 'sl-unit';
   var cab = document.createElement('img'); cab.className = 'sl-cabimg'; cab.src = 'assets/cab-' + m.key + '.webp'; cab.alt = '';
+  if (m.full) cab.style.display = 'none';
   unit.appendChild(cab);
   var winEl = document.createElement('div'); winEl.className = 'sl-window';
   var cols = [];
@@ -250,7 +278,25 @@ function showMachine(key){
   });
   var spin = document.createElement('button'); spin.className = 'sl-spin'; spin.textContent = 'لف';
   spin.addEventListener('click', function(){ doSpin(); });
-  foot.appendChild(stake); foot.appendChild(spin);
+  if (m.full){
+    /* a full-screen game has no cabinet front, so the bet lives on the bar:
+       one number between two brass keys, and the wide button on the right */
+    spin.className = 'sl-spin2'; spin.textContent = 'تدوير';
+    var ST = [50,75,100];
+    var betWrap = document.createElement('div'); betWrap.className = 'sl-bet';
+    var betRow = document.createElement('div'); betRow.className = 'sl-betrow';
+    var minus = document.createElement('button'); minus.className = 'sl-betbtn'; minus.textContent = '−';
+    var bval = document.createElement('div'); bval.className = 'sl-betval'; bval.textContent = String(S.stake);
+    var plus = document.createElement('button'); plus.className = 'sl-betbtn'; plus.textContent = '+';
+    var bcap = document.createElement('div'); bcap.className = 'sl-betcap'; bcap.textContent = 'قيمة اللعب';
+    minus.addEventListener('click', function(){ var i = ST.indexOf(S.stake); if (i > 0) S.stake = ST[i-1]; bval.textContent = String(S.stake); });
+    plus.addEventListener('click', function(){ var i = ST.indexOf(S.stake); if (i < 0) i = 0; if (i < ST.length-1) S.stake = ST[i+1]; bval.textContent = String(S.stake); });
+    betRow.appendChild(minus); betRow.appendChild(bval); betRow.appendChild(plus);
+    betWrap.appendChild(betRow); betWrap.appendChild(bcap);
+    foot.appendChild(betWrap); foot.appendChild(spin);
+  } else {
+    foot.appendChild(stake); foot.appendChild(spin);
+  }
   stage.appendChild(foot);
   /* the cabinet is centred with left:50% + translateX(-50%), so the foot's own
      left:50% already puts the row on the cabinet's centre line: offsetLeft reports
@@ -362,6 +408,27 @@ function showMachine(key){
   function layout(){
     var sr = stage.getBoundingClientRect();
     var stageH = sr.height || 300, stageW = sr.width || 844;
+    if (m.full){
+      /* the screen is the game: the world fills the phone, the reels sit in it,
+         and the bar takes the bottom strip */
+      var fBar = 92;
+      var fH = stageH - fBar, fW = stageW;
+      var fx0 = 0.035, fx1 = 0.965, fy0 = 0.015, fy1 = 0.70;
+      unit.style.width = fW + 'px'; unit.style.height = fH + 'px';
+      unit.style.top = '0px'; unit.style.left = '0px'; unit.style.transform = 'none';
+      winEl.style.left = (fx0 * fW) + 'px';
+      winEl.style.top = (fy0 * fH) + 'px';
+      winEl.style.width = ((fx1 - fx0) * fW) + 'px';
+      winEl.style.height = ((fy1 - fy0) * fH) + 'px';
+      winEl.style.setProperty('--cellh', (((fy1 - fy0) * fH) / 3) + 'px');
+      if (S.footEl){
+        S.footEl.style.top = (stageH - fBar) + 'px';
+        S.footEl.style.height = fBar + 'px';
+        S.footEl.style.transform = 'none';
+      }
+      if (S.col){ S.col.style.top = '0px'; S.col.style.height = fH + 'px'; }
+      return;
+    }
     var w = m.win, ix = 0.010, iy = 0.008;
     w = { x0: w.x0 + ix, x1: w.x1 - ix, y0: w.y0 + iy, y1: w.y1 - iy };
     /* the whole cabinet fits inside the stage, nothing cropped: the controls are
