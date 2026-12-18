@@ -15,7 +15,16 @@ var MACHINES = {
   vip:   { key:'vip',   name:'VIP ذهبي', reels:3, win:{x0:.318,x1:.792,y0:.128,y1:.545},
            syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star'], wild:'crown', pays:{2:1, 3:6.5} },
   bass: { key:'bass', name:'الصياد', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
-           syms:['fish','bass','hook','rod','chest','j10','jq','jk','ja','money'], wild:'bass', pays:{3:1.5, 4:6, 5:25} },
+           /* the art side's own file names, so their set drops in without a code change:
+              eleven symbols at 512x512 with alpha, one painted background, one spin plate */
+           bg:'bg-fish.webp', spinArt:'ui-spin.webp',
+           symFiles:{ money:'sym-money.webp', scatter:'sym-scatter.webp', bass:'sym-wild.webp',
+                      chest:'sym-chest.webp', rod:'sym-rod.webp', hook:'sym-hook.webp',
+                      fish:'sym-fisher.webp', small:'fish_small.webp', medium:'fish_medium.webp',
+                      large:'fish_large.webp', j10:'sym-j10.webp', jq:'sym-jq.webp',
+                      jk:'sym-jk.webp', ja:'sym-ja.webp' },
+           syms:['small','medium','large','fish','chest','rod','hook','money','scatter','j10','jq','jk','ja'],
+           wild:'bass', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
   olympus:{ key:'olympus', name:'ملك أوليمبوس', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
 };
@@ -137,8 +146,13 @@ var CSS = `
 .sl-full .sl-name{order:4;margin-inline-start:auto;font-size:13px;}
 .sl-full .sl-back{order:5;}
 .sl-full .sl-msg{bottom:102px;font-size:13px;}
+/* a painted background fights any text sitting straight on it, so both bars carry
+   a soft vertical scrim rather than a solid block */
+.sl-full .sl-top{background:linear-gradient(180deg,rgba(3,14,20,.86) 0%,rgba(3,14,20,.45) 58%,rgba(3,14,20,0) 100%);
+  padding-bottom:10px;}
 .sl-full .sl-foot{gap:14px;justify-content:space-between;padding:0 14px;box-sizing:border-box;
-  background:linear-gradient(180deg,rgba(3,26,38,.35),rgba(2,14,22,.95));border-top:1px solid rgba(243,197,106,.22);}
+  background:linear-gradient(180deg,rgba(3,14,20,0) 0%,rgba(3,14,20,.78) 42%,rgba(2,10,16,.96) 100%);
+  border-top:0;}
 .sl-bet{display:flex;flex-direction:column;align-items:center;gap:2px;}
 .sl-betrow{display:flex;align-items:center;gap:8px;direction:ltr;}
 .sl-betbtn{width:38px;height:38px;border-radius:10px;border:1px solid rgba(243,197,106,.55);
@@ -147,7 +161,8 @@ var CSS = `
 .sl-betcap{font-size:10px;color:rgba(243,231,206,.7);}
 .sl-spin2{flex:1 1 auto;max-width:58%;height:58px;border-radius:14px;border:0;font:inherit;font-size:19px;font-weight:900;
   color:#20140A;background:linear-gradient(180deg,#FFE1A6,#E8A63C);cursor:pointer;
-  box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,246,214,.7);}
+  /* its own dark plate, so the button does not sit on lit sand */
+  box-shadow:0 0 0 6px rgba(4,14,20,.82),0 12px 26px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,246,214,.7);}
 .sl-spin2[disabled]{opacity:.55;}
 .sl-celeb{position:absolute;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;
   background:radial-gradient(60% 50% at 50% 50%,rgba(255,190,80,.30),rgba(0,0,0,.72) 78%);
@@ -185,6 +200,10 @@ function injectCSS(roomFile, reelFile){
 }
 
 function symUrl(m, name, lit){
+  /* a machine can point at the art side's own file names; when it does, the win
+     state is carried by the glow on the cell rather than a second file, so a
+     painted set with no -win variants drops straight in */
+  if (m.symFiles && m.symFiles[name]) return 'assets/machines/' + m.key + '/' + m.symFiles[name];
   return 'assets/machines/' + m.key + '/sym-' + m.key + '-' + name + (lit ? '-win' : '') + '.webp';
 }
 
@@ -246,7 +265,7 @@ function showMachine(key){
   if (S.el && S.el.parentNode) S.el.parentNode.removeChild(S.el);
   var m = MACHINES[key] || MACHINES.fruit;
   S.m = m; S.busy = false;
-  injectCSS('assets/machines/' + m.key + '/room-' + m.key + '.webp',
+  injectCSS('assets/machines/' + m.key + '/' + (m.bg || ('room-' + m.key + '.webp')),
             'assets/machines/' + m.key + '/reel-' + m.key + '.webp');
 
   var root = document.createElement('div'); root.className = 'sl-root' + (m.full ? ' sl-full' : '');
@@ -566,7 +585,7 @@ function paint(board, litCells){
       var nm = board[i][k], src = symUrl(m, nm, won);
       /* a money plate prints a value per spin: the four plates are separate files,
          chosen from the spin seed, so no two spins print the same board */
-      if (nm === 'money'){
+      if (nm === 'money' && !(m.symFiles && m.symFiles.money)){
         var v = 1 + (((i * 3 + k + (S.spinSeed || 0)) % 4));
         if (v > 1) src = src.replace('money', 'money' + v);
       }
