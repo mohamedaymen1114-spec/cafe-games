@@ -2463,7 +2463,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '397';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '398';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3943,6 +3943,10 @@ function ensureHome2Css(){
    '.h2-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}',
    '.h2card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1/1.02;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.20);background:#121A16;box-shadow:0 14px 26px -8px rgba(0,0,0,.85),0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);text-align:right;font-family:inherit;cursor:pointer}',
    '.h2card:active{transform:translateY(1px)}',
+   '.h2card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,246,214,.22) 50%,rgba(255,255,255,0) 62%);transform:translateX(-120%);animation:h2sweep 6s ease-in-out infinite}',
+   '@keyframes h2sweep{0%,74%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}',
+   '.h2card{animation:h2breath 7s ease-in-out infinite}',
+   '@keyframes h2breath{0%,100%{transform:scale(1)}50%{transform:scale(1.01)}}',
    '.h2off{filter:saturate(.65) brightness(.85)}',
    '.h2art{position:absolute;inset:0;background-size:cover;background-position:center}',
    '.h2tiles{position:absolute;inset:15% 4% 36% 4%;width:92%;height:49%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55));z-index:1}',

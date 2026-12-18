@@ -282,6 +282,13 @@ var CSS = `
    art to a strip and the game looks cut. three across, two rows, and the art fits */
 .sl-cabs{position:relative;z-index:2;flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   grid-auto-rows:minmax(0,1fr);gap:16px;padding:10px 20px 18px;min-height:0;align-content:stretch;overflow:hidden;}
+.sl-cabcard::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,246,214,.30) 50%,rgba(255,255,255,0) 62%);
+  transform:translateX(-120%);animation:cabSweep 5.5s ease-in-out infinite;}
+@keyframes cabSweep{0%,72%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
+.sl-cabcard{animation:cabBreath 6s ease-in-out infinite;}
+@keyframes cabBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+.sl-cabcard:active{transform:scale(.985)}
 .sl-cabcard{position:relative;border-radius:16px;overflow:hidden;min-height:0;height:100%;border:1px solid rgba(243,197,106,.45);
   background:rgba(10,7,4,.6);display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.7);padding:0;font:inherit;color:#F3E7CE;}
 .sl-cabcard img{width:100%;height:100%;object-fit:contain;object-position:center center;display:block;
