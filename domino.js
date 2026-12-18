@@ -1166,7 +1166,7 @@ function scoreLine(g, scores){
    much of the deck is left. both are read off the game, never invented */
 function paintTable(){
   var g = S.g;
-  if (S.els.bet) S.els.bet.textContent = S.stake ? ('الرهان · ' + S.stake) : 'ماتش تدريب';
+  if (S.els.bet) S.els.bet.textContent = S.stake ? ('الدخول · ' + S.stake) : 'ماتش تدريب';
   var wall = S.els.wall;
   if (!wall) return;
   var n = (g && g.boneyard) ? g.boneyard.length : 0;
