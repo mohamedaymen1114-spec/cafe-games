@@ -12,6 +12,7 @@ var BALL_AT_CUP300 = 115;    /* the 512 ball sprite drawn at 115 under a 300 cup
 
 var CSS = `
 .cp-mat{position:absolute;left:6px;right:6px;top:4px;border-radius:34px;overflow:hidden;z-index:0;
+  filter:brightness(1.10) saturate(1.16);
   background:url("assets/cups-table.webp") center/100% 100% no-repeat;
   box-shadow:0 24px 44px -16px rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.5),
              inset 0 0 0 1px rgba(243,197,106,.16),inset 0 -22px 34px rgba(0,0,0,.35);}
@@ -230,7 +231,7 @@ function placeShadow(c){
 function sfx(n){ try { if (window.CafeAudio) window.CafeAudio.sfx(n); } catch(e){} }
 
 function paintBalance(el){
-  var v='—';
+  var v='-';
   try { if (S.ctx && S.ctx.coins && typeof S.ctx.coins.balance==='function') v=String(S.ctx.coins.balance()); } catch(e){ if (window.CafeWarn) CafeWarn('balance pill', e); }
   el.textContent = v;
 }

@@ -1,5 +1,5 @@
 /* ============================================================
-   دومينو القهوة — Domino Café
+   دومينو القهوة - Domino Café
    Offline double-six dominoes (Egyptian café rules)
    Pure JS, no dependencies. Mount with: DominoGame.mount(element)
    ============================================================ */
@@ -121,12 +121,17 @@ var CSS = `
 .dm-seat.dm-active .dm-count{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-backstack{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;}
 .dm-seat-side .dm-backstack{flex-direction:column;max-height:100%;}
-.dm-back{width:17px;height:29px;border-radius:5px;border:0;
-  background:url("assets/art/dm-back.webp") center/100% 100% no-repeat;
-  box-shadow:0 3px 6px rgba(0,0,0,.4);
-  position:relative;}
-.dm-back::after{content:none;}
-.dm-seat-top .dm-back{width:19px;height:27px;}
+.dm-back{width:17px;height:34px;border-radius:5px;
+  border:1px solid rgba(146,120,72,.5);
+  background:linear-gradient(180deg,#F5EEDA,#E7DDC6);
+  box-shadow:0 3px 7px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.75);
+  position:relative;overflow:hidden;}
+.dm-back::before{content:"";position:absolute;inset:12% 11%;border-radius:3px;
+  background:repeating-linear-gradient(45deg,#1F6552 0 3px,#174C3E 3px 6px);
+  box-shadow:inset 0 0 0 1px rgba(243,197,106,.55);}
+.dm-back::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;min-height:2px;
+  background:linear-gradient(180deg,#DCAC60,#BC8740);}
+.dm-seat-top .dm-back{width:20px;height:40px;}
 
 .dm-board{flex:1 1 auto;width:100%;min-height:180px;max-height:48vh;margin:auto 0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;
   border-radius:22px;border:0;
@@ -141,10 +146,15 @@ var CSS = `
 
 /* ---------- tiles ---------- */
 .dm-tile{position:relative;display:flex;border-radius:10px;flex:0 0 auto;
-  background:url("assets/art/dm-face.webp") center/100% 100% no-repeat;
-  border:0;
-  box-shadow:0 6px 12px rgba(0,0,0,.38), 0 2px 4px rgba(0,0,0,.28);
+  /* warm ivory, a thin darker edge, and an ochre base along the bottom: the three
+     things that stop a tile reading as a white rectangle with dots on it */
+  background:linear-gradient(180deg,#FCF8EC 0%,#F8F4E4 52%,#F2EBD8 100%);
+  border:1px solid rgba(146,120,72,.42);
+  box-shadow:0 7px 13px rgba(0,0,0,.40), 0 2px 4px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.95);
   transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s ease, opacity .18s ease;}
+.dm-tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4%;min-height:3px;
+  border-radius:0 0 9px 9px;pointer-events:none;
+  background:linear-gradient(180deg,#DCAC60,#BC8740);}
 .dm-tile.dm-v{flex-direction:column;}
 .dm-tile.dm-h{flex-direction:row;}
 .dm-tile.dm-v > .dm-half{width:100%;}
@@ -153,8 +163,11 @@ var CSS = `
 .dm-div{display:none;}
 .dm-tile.dm-v .dm-div{left:14%;right:14%;height:1.5px;top:calc(50% - .75px);}
 .dm-tile.dm-h .dm-div{top:14%;bottom:14%;width:1.5px;left:calc(50% - .75px);background:linear-gradient(180deg,rgba(0,0,0,.02),#D9D1BD,rgba(0,0,0,.02));}
-.dm-pip{position:absolute;width:20.5%;height:20.5%;transform:translate(-50%,-50%);
-  background:url("assets/art/dm-pip.webp") center/contain no-repeat;}
+.dm-pip{position:absolute;width:18.5%;height:18.5%;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#3E8574 0%,#1E5347 58%,#123A32 100%);
+  box-shadow:inset 0 -1px 1px rgba(0,0,0,.35), 0 1px 1px rgba(255,255,255,.45);}
+/* hand painted pieces are not printed: the lower half carries the heavier dots */
+.dm-half-b .dm-pip{width:24%;height:24%;}
 
 .dm-tile.dm-b{--w:60px;--h:30px;border-radius:8px;}
 .dm-tile.dm-b.dm-h{width:var(--w);height:var(--h);}
@@ -317,6 +330,23 @@ var CSS = `
   .dm-title{font-size:22px;}
 }
 
+/* the pieces that sit on the mat in either orientation */
+.dm-bet{position:absolute;left:0;right:32px;bottom:11px;text-align:center;font-size:11.5px;font-weight:800;
+  color:#BEE8CE;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.75);pointer-events:none;}
+/* the wall: the deck that is left, face down down the right edge of the mat */
+.dm-wall{position:absolute;right:6px;top:12px;bottom:12px;width:20px;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;gap:3px;z-index:4;pointer-events:none;}
+.dm-wall i{display:block;width:18px;height:36px;border-radius:4px;position:relative;overflow:hidden;
+  border:1px solid rgba(146,120,72,.5);
+  background:linear-gradient(180deg,#F5EEDA,#E7DDC6);
+  box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7);}
+.dm-wall i::before{content:"";position:absolute;inset:12% 11%;border-radius:2px;
+  background:repeating-linear-gradient(45deg,#1F6552 0 2px,#174C3E 2px 4px);}
+.dm-wall i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;
+  background:linear-gradient(180deg,#DCAC60,#BC8740);}
+.dm-wall span{margin-top:3px;font-size:10px;font-weight:900;color:#FFE2A8;
+  background:rgba(10,7,3,.8);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:1px 6px;}
+
 /* ---------- portrait: a mat on a wood floor ---------- */
 @media (orientation: portrait){
   /* the room: dark planks under the mat, so the corners show floor rather than felt */
@@ -333,26 +363,19 @@ var CSS = `
      a lighter play zone and a shadow where it meets the floor */
   .dm-board{
     border-radius:34px;
+    /* the table-theme colours in the shell target this element too, and they win on
+       specificity, so the mat states its own surface and keeps it */
     background:
-      radial-gradient(120% 90% at 50% 34%,rgba(255,255,255,.07),rgba(0,0,0,0) 62%),
-      radial-gradient(140% 120% at 50% 50%,rgba(0,0,0,0) 42%,rgba(0,0,0,.52) 100%),
-      repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,rgba(0,0,0,.04) 2px 4px),
-      linear-gradient(165deg,#1e6349,#14432f 62%,#103626);
+      radial-gradient(86% 66% at 50% 42%,rgba(122,240,190,.40),rgba(0,0,0,0) 70%),
+      radial-gradient(132% 112% at 50% 50%,rgba(0,0,0,0) 58%,rgba(6,58,40,.38) 100%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.03) 2px 4px),
+      linear-gradient(165deg,#22A276 0%,#30B684 48%,#45CE9A 100%) !important;
     box-shadow:0 26px 44px -16px rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.55),
                inset 0 0 0 2px rgba(255,255,255,.06),inset 0 -18px 30px rgba(0,0,0,.35);
     padding:14px 32px 34px 14px;}
   .dm-board::before{content:"";position:absolute;inset:11px;border-radius:26px;
-    border:1px solid rgba(220,255,235,.17);pointer-events:none;}
-  .dm-bet{position:absolute;left:0;right:32px;bottom:11px;text-align:center;font-size:11.5px;font-weight:800;
-    color:#BEE8CE;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.75);pointer-events:none;}
-  /* the wall: the deck that is left, face down down the right edge of the mat */
-  .dm-wall{position:absolute;right:6px;top:12px;bottom:12px;width:20px;display:flex;flex-direction:column;
-    align-items:center;justify-content:flex-start;gap:3px;z-index:4;pointer-events:none;}
-  .dm-wall i{display:block;width:17px;height:25px;border-radius:4px;
-    background:linear-gradient(180deg,#F5C070,#D08A32 55%,#9A5A1C);
-    box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);}
-  .dm-wall span{margin-top:3px;font-size:10px;font-weight:900;color:#FFE2A8;
-    background:rgba(10,7,3,.8);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:1px 6px;}
+    border:1.5px solid rgba(255,255,255,.26);pointer-events:none;
+    box-shadow:0 0 22px rgba(255,255,255,.06) inset;}
   /* two scales: the hand is a different object from the board */
   .dm-tile.dm-hand{width:58px;height:116px;border-radius:11px;}
   .dm-hand{min-height:112px;}
@@ -367,6 +390,42 @@ var CSS = `
   .dm-seat-top{background:linear-gradient(180deg,rgba(10,26,20,.82),rgba(8,20,16,.68));
     border:1px solid rgba(240,225,190,.16);border-radius:16px;padding:5px 12px 7px;margin:0 auto 2px;
     box-shadow:0 8px 18px rgba(0,0,0,.45);max-width:78%;}
+}
+
+/* ---------- landscape: the same mat, seen from the side of the table ---------- */
+@media (orientation: landscape){
+  /* the room floor under the mat */
+  .dm-game{background:
+    repeating-linear-gradient(90deg,#2e1c10 0 84px,#251508 84px 88px,#372310 88px 172px,#1f1207 172px 176px),
+    #251508 !important;}
+  .dm-game::before{display:none;}
+  /* the mat, not a full bleed photograph */
+  .dm-game .dm-board{position:absolute !important;inset:4px !important;border-radius:30px !important;border:0 !important;
+    padding:0 !important;max-height:none !important;min-height:0 !important;
+    background:
+      radial-gradient(86% 66% at 50% 42%,rgba(122,240,190,.40),rgba(0,0,0,0) 70%),
+      radial-gradient(132% 112% at 50% 50%,rgba(0,0,0,0) 58%,rgba(6,58,40,.38) 100%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.03) 2px 4px),
+      linear-gradient(165deg,#22A276 0%,#30B684 48%,#45CE9A 100%) !important;
+    box-shadow:0 24px 44px -16px rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.5),
+               inset 0 0 0 2px rgba(255,255,255,.06) !important;}
+  .dm-game .dm-board::before{content:"";position:absolute;inset:10px;border-radius:22px;
+    border:1.5px solid rgba(255,255,255,.26);pointer-events:none;}
+  /* the chain runs wide across the mat and stops clear of the hand and the wall */
+  .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:16px 42px 116px 16px !important;}
+  .dm-game .dm-bet{left:auto;right:56px;bottom:auto;top:14px;text-align:end;}
+  .dm-game .dm-wall{right:8px;top:14px;bottom:112px;}
+  /* seven tiles across the bottom, at 23 per cent of the screen height */
+  .dm-game > .dm-handwrap{position:absolute !important;left:0;right:0;bottom:24px;height:112px !important;padding:0 !important;justify-content:center !important;}
+  .dm-game .dm-hand{position:absolute !important;bottom:0 !important;left:0 !important;right:0 !important;height:112px !important;
+    display:flex !important;align-items:flex-end !important;justify-content:center !important;gap:8px !important;padding:0 12px !important;}
+  .dm-game .dm-hand .dm-tile.dm-hand{width:50px !important;height:100px !important;border-radius:11px !important;
+    margin:0 !important;flex:0 0 auto !important;}
+  .dm-game .dm-tile.dm-b{--w:66px;--h:33px;}
+  .dm-game .dm-seat-top{top:48px !important;}
+  .dm-game .dm-status{left:16px !important;top:14px !important;bottom:auto !important;transform:none !important;
+    max-width:34% !important;text-align:start !important;}
+  .dm-game .dm-actions{right:14px !important;top:auto !important;bottom:120px !important;transform:none !important;}
 }
 
 `;
@@ -403,7 +462,7 @@ function store(key, val){
 }
 
 /* ------------------------------------------------------------
-   Rules engine — double-six, Egyptian café rules
+   Rules engine - double-six, Egyptian café rules
    ------------------------------------------------------------ */
 var SUIT_MAX = 6;
 function makeSet(suitMax){
@@ -843,7 +902,7 @@ function aiChoose(g, i){
 }
 
 /* ------------------------------------------------------------
-   Sound — synthesised, no audio files needed
+   Sound - synthesised, no audio files needed
    ------------------------------------------------------------ */
 var Sound = (function(){
   var ctx = null, on = true, noiseBuf = null;
@@ -967,7 +1026,7 @@ function schedule(fn, ms){
 function makeTile(v1, v2, orient, variant){
   var t = el('div', 'dm-tile dm-' + orient + (variant ? ' dm-' + variant : ''));
   if (v1 === v2) t.classList.add('dm-double');
-  var h1 = el('div','dm-half'), h2 = el('div','dm-half');
+  var h1 = el('div','dm-half'), h2 = el('div','dm-half dm-half-b');
   var pos1 = PIP_POS[v1] || [], pos2 = PIP_POS[v2] || [], i, p;
   for (i=0;i<pos1.length;i++){ p = el('i','dm-pip'); p.style.left = pos1[i][0]+'%'; p.style.top = pos1[i][1]+'%'; h1.appendChild(p); }
   for (i=0;i<pos2.length;i++){ p = el('i','dm-pip'); p.style.left = pos2[i][0]+'%'; p.style.top = pos2[i][1]+'%'; h2.appendChild(p); }
@@ -1156,7 +1215,7 @@ function buildGame(){
 }
 
 function scoreLine(g, scores){
-  if (g.mode === 'teams') return 'إحنا ' + scores[0] + ' — هم ' + scores[1];
+  if (g.mode === 'teams') return 'إحنا ' + scores[0] + ' - هم ' + scores[1];
   var parts = [];
   for (var i=0;i<g.players;i++) parts.push(pname(i) + ' ' + scores[i]);
   return parts.join(' · ');
@@ -1407,9 +1466,9 @@ function renderStatus(){
   if (g.roundOver) txt = 'الجولة خلصت';
   else if (g.turn === 0){
     moves = g.legalMoves(0);
-    if (moves.length) txt = (S.sel !== null) ? 'اختار الطرف اللي هتنزل عليه' : 'دورك — نزّل حجر';
-    else if (g.mode !== 'teams' && g.boneyard.length){ txt = 'مفيش حجر ينفع — اسحب من الأرض'; warn = true; }
-    else { txt = 'مفيش حجر ينفع — عدّي الدور'; warn = true; }
+    if (moves.length) txt = (S.sel !== null) ? 'اختار الطرف اللي هتنزل عليه' : 'دورك - نزّل حجر';
+    else if (g.mode !== 'teams' && g.boneyard.length){ txt = 'مفيش حجر ينفع - اسحب من الأرض'; warn = true; }
+    else { txt = 'مفيش حجر ينفع - عدّي الدور'; warn = true; }
   } else {
     txt = 'دور ' + pname(g.turn) + '...';
   }
@@ -1658,7 +1717,7 @@ function showRoundOverlay(){
   card = el('div','dm-card');
   title = r.tie ? 'اللعب اتقفل' : (r.kind === 'domino' ? 'دومينو!' : 'اللعب اتقفل');
   card.appendChild(el('h2', null, title));
-  if (r.tie) sub = 'مجموع النقط متساوي — مفيش نقط في الجولة';
+  if (r.tie) sub = 'مجموع النقط متساوي - مفيش نقط في الجولة';
   else if (r.kind === 'domino') sub = (r.winner === 0) ? 'أنت خلّصت حجارك' : pname(r.winner) + ' خلّص حجاره';
   else sub = (r.winner === 0) ? 'أنت معاك أقل نقط' : pname(r.winner) + ' معاه أقل نقط';
   card.appendChild(el('div','dm-card-sub', sub));
@@ -1822,7 +1881,7 @@ function showMenu(){
 function showRules(){
   var card = el('div','dm-card'), ul = el('ul','dm-list'), acts;
   card.appendChild(el('h2', null, 'قواعد الدومينو المصري'));
-  card.appendChild(el('div','dm-card-sub','نفس طاولة القهوة — دبل ستة'));
+  card.appendChild(el('div','dm-card-sub','نفس طاولة القهوة - دبل ستة'));
   [
     '28 حجر من 0|0 لحد 6|6، و7 حجار لكل لاعب.',
     'اتنين: 14 حجر في الأرض. أربعة (فرق): كل الحجارة بتتوزع ومفيش أرض.',
@@ -1874,7 +1933,7 @@ if (typeof window !== 'undefined'){
       name: 'دومينو',
       art: '<svg width="52" height="66" viewBox="0 0 54 68"><rect x="1.5" y="1.5" width="51" height="65" rx="11" fill="#FCFBF6" stroke="#E3DCC9" stroke-width="2"/><line x1="8" y1="34" x2="46" y2="34" stroke="#DED6C1" stroke-width="2"/><g fill="#1B2230"><circle cx="17" cy="13" r="4"/><circle cx="27" cy="13" r="4"/><circle cx="37" cy="13" r="4"/><circle cx="17" cy="23" r="4"/><circle cx="27" cy="23" r="4"/><circle cx="37" cy="23" r="4"/><circle cx="17" cy="45" r="4"/><circle cx="37" cy="45" r="4"/><circle cx="17" cy="55" r="4"/><circle cx="37" cy="55" r="4"/></g></svg>',
       icon: '<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><rect x="1" y="1" width="24" height="32" rx="5" fill="#fbf8ef" stroke="#e8b95c" stroke-width="2"/><line x1="4" y1="17" x2="22" y2="17" stroke="#c7bda3" stroke-width="1.5"/><circle cx="8" cy="8" r="2.3" fill="#1b2230"/><circle cx="13" cy="8" r="2.3" fill="#1b2230"/><circle cx="18" cy="8" r="2.3" fill="#1b2230"/><circle cx="8" cy="26" r="2.3" fill="#1b2230"/><circle cx="18" cy="26" r="2.3" fill="#1b2230"/></svg>',
-      tagline: 'دبل ستة — اتنين، تلاتة، أو أربعة',
+      tagline: 'دبل ستة - اتنين، تلاتة، أو أربعة',
       mount: mountModule
     });
   }
