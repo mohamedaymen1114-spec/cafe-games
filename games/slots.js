@@ -76,6 +76,10 @@ var CSS = `
 .sl-col{display:flex;flex-direction:column;height:auto;will-change:transform;}
 .sl-sym{width:100%;height:var(--cellh,60px);display:block;object-fit:contain;padding:1.5%;box-sizing:border-box;flex:0 0 auto;transition:filter .18s ease,transform .18s ease;}
 .sl-cell{display:block;width:100%;height:var(--cellh,60px);position:relative;flex:0 0 auto;}
+/* the value the server drew for a money symbol, printed on the symbol itself */
+.sl-mval{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);direction:ltr;
+  background:rgba(4,14,20,.84);color:#FFD98A;font-size:11px;font-weight:900;line-height:1;
+  border-radius:999px;padding:2px 6px;border:1px solid rgba(243,197,106,.75);pointer-events:none;}
 /* the same idea as the selected chip: one brass ring around the thing that is live,
    plus the brighter art, so a paying cell reads as won at the size it is played */
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
@@ -672,6 +676,21 @@ function paint(board, litCells){
   }
 }
 
+/* the collect is shown on the board it was paid on: the value sits on each money
+   symbol, and the line under the reels says what the wild took */
+function paintMoney(server){
+  if (!server || !server.money || !S.cols) return;
+  for (var i=0;i<S.cols.length;i++){
+    var v = Number(server.money[i]) || 0;
+    if (!v) continue;
+    var mid = S.cols[i].children[1];
+    if (!mid) continue;
+    var plate = document.createElement('span'); plate.className = 'sl-mval';
+    plate.textContent = (v % 1 === 0 ? String(v) : String(v)) + '×';
+    mid.appendChild(plate);
+  }
+}
+
 function paintStart(){
   var m = S.m, start = [];
   for (var j=0;j<m.reels;j++) start.push(strip3(m, randSym(m), j));
@@ -808,6 +827,7 @@ function animate(finals, server){
     sfx(n >= 2 ? 'win' : 'lose');
     if (n >= 2) setTimeout(function(){ sfx('coin'); }, 160);
     paint(finals, lit);
+    paintMoney(server);
     S.msg.textContent = server
       /* a 2-match pays 1x, which is exactly the stake back, so the balance does not
          move. saying "كسبت" there tells the player he won while his coins are the
@@ -820,6 +840,9 @@ function animate(finals, server){
       : (hits.n >= 2 ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني');
     /* a spin the server did not charge for says so, so a balance that did not move
        is explained rather than looking like a missed debit */
+    if (server && server.collect > 0){
+      S.msg.textContent = 'جمع الأسماك · ' + fmt(server.collect) + (server.wild_mult > 1 ? ' · ×' + server.wild_mult : '');
+    }
     if (server && server.free) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     S.busy = false; S.spinBtn.disabled = false;
     /* the results list is redrawn on its own tick: the spin's own paint runs first,
