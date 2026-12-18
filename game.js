@@ -2510,7 +2510,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '411';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '412';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4512,6 +4512,7 @@ function renderLobbyHome(){
   /* two sections, one row each: the tables he plays sitting down, and the machines
      in the hall. the tab picks the section; nothing jumps straight into a game. */
   var MACHINES = [
+    { id:'olympus', name:'ملك أوليمبوس', en:'OLYMPUS', art:'assets/machines/olympus/room-olympus.webp', posY:'50%', ribbon:'New' },
     { id:'slots', cab:'fruit',  name:'فواكه', en:'FRUITS', art:'assets/cab-fruit.webp', posY:'30%' },
     { id:'slots', cab:'five',   name:'خمسة',  en:'FIVE REELS', art:'assets/cab-five.webp', posY:'30%' },
     { id:'slots', cab:'vip',    name:'VIP',     en:'VIP GOLD', art:'assets/cab-vip.webp', posY:'30%', ribbon:'Hot' },
@@ -4540,6 +4541,7 @@ function renderLobbyHome(){
       row.classList.add('lb-row-many');
       MACHINES.forEach(function(m){
         row.appendChild(card(m.art, m.name, m.en, m.posY || '50%', m.ribbon, function(){
+          if (m.id === 'olympus'){ if (window.CafeGames && CafeGames.openGameById) CafeGames.openGameById('olympus'); return; }
           var g = GAMES.filter(function(x){ return x.id === m.id; })[0] || null;
           if (!g){ notice('الماكينة دي لسه بتتحمّل'); return; }
           if (m.cab && window.SlotsGame) window.SlotsGame.pick(m.cab);
