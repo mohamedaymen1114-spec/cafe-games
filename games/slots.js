@@ -25,12 +25,16 @@ var MACHINES = {
                       jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
            syms:['small','medium','large','fish','chest','rod','hook','money','bass','scatter','j10','jj','jq','jk','ja'],
            wild:'bass', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
-  kora: { key:'kora', name:'بطل الكورة', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+  kora: { key:'kora', name:'بطل الكورة', full:true, reels:5, win:{x0:.045,x1:.955,y0:.17,y1:.71},
            /* the football set: nine painted symbols, five card ranks, its own night
               stadium, its own win panel and bet bar. the ball collects, the trophy is
               the scatter, the medal carries the value. no spin face in this set, so the
               loader falls back to the default button */
+           /* the reels sit lower and a little wider than the fish band: this picture
+              has the crowd at the top and empty pitch under the reels, and its win
+              panel has a thicker frame, so the text box is smaller */
            bg:'bg-football.webp', betBar:'ui-betbar.webp', moneySym:'medal',
+           celebPad:'27% 21% 17%', celebScale:0.82,
            symFiles:{ ball:'sym-ball.webp', trophy:'sym-trophy.webp', whistle:'sym-whistle.webp',
              boot:'sym-boot.webp', shirt:'sym-shirt.webp', glove:'sym-glove.webp',
              stadium:'sym-stadium.webp', scarf:'sym-scarf.webp', medal:'sym-medal.webp',
@@ -161,7 +165,7 @@ var CSS = `
 .sl-full .sl-bal span,.sl-full .sl-bal b{color:#2a1b04;}
 .sl-full .sl-badge{order:2;}
 .sl-full .sl-tblbtn{order:3;}
-.sl-full .sl-name{order:4;margin-inline-start:auto;font-size:13px;}
+.sl-full .sl-name{order:4;margin-inline-start:auto;font-size:12px;white-space:nowrap;}
 .sl-full .sl-back{order:5;}
 .sl-full .sl-msg{bottom:102px;font-size:13px;}
 /* a painted background fights any text sitting straight on it, so both bars carry
@@ -207,12 +211,12 @@ var CSS = `
 .sl-celeb-ar{font-size:clamp(14px,3.6vw,20px);font-weight:900;color:#FFE9B8;}
 .sl-celeb-mult{font-size:clamp(20px,5.4vw,32px);font-weight:900;color:#8CF08A;text-shadow:0 2px 8px rgba(0,0,0,.8);}
 .sl-celeb-coins{font-size:clamp(13px,3.2vw,17px);font-weight:800;color:#F3E7CE;}
-.sl-celeb-en{color:#FFD98A;font-size:22px;font-weight:900;letter-spacing:1px;}
-.sl-celeb-ar{color:#FFF3D6;font-size:18px;font-weight:900;}
-.sl-celeb-mult{color:#FFC24A;font-size:34px;font-weight:900;line-height:1.05;
+.sl-celeb-en{color:#FFD98A;font-size:calc(22px * var(--cs,1));font-weight:900;letter-spacing:1px;}
+.sl-celeb-ar{color:#FFF3D6;font-size:calc(18px * var(--cs,1));font-weight:900;}
+.sl-celeb-mult{color:#FFC24A;font-size:calc(34px * var(--cs,1));font-weight:900;line-height:1.05;
   text-shadow:0 2px 0 rgba(60,30,0,.55);}
-.sl-celeb-coins{color:#FFE7B8;font-size:15px;font-weight:800;opacity:.92;}
-.sl-celeb-amt{color:#FFC24A;font-size:30px;font-weight:900;line-height:1.1;direction:ltr;
+.sl-celeb-coins{color:#FFE7B8;font-size:calc(15px * var(--cs,1));font-weight:800;opacity:.92;}
+.sl-celeb-amt{color:#FFC24A;font-size:calc(30px * var(--cs,1));font-weight:900;line-height:1.1;direction:ltr;
   text-shadow:0 2px 0 rgba(60,30,0,.5);}
 @keyframes slCelebIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 .sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
@@ -877,6 +881,10 @@ function celebrate(mult, coins, band){
   var wrap = document.createElement('div'); wrap.className = 'sl-celeb';
   var card = document.createElement('div'); card.className = 'sl-celeb-card';
   var pk = (S.machine && S.machine.key) || 'bass';
+  /* each painted panel has its own window, so the text box and the type scale come
+     from the machine rather than from one fixed set of numbers */
+  if (S.machine && S.machine.celebPad) card.style.padding = S.machine.celebPad;
+  card.style.setProperty('--cs', String((S.machine && S.machine.celebScale) || 1));
   card.style.backgroundImage = 'url("assets/machines/' + pk + '/ui-winpanel.webp")';
   var en = document.createElement('div'); en.className = 'sl-celeb-en'; en.textContent = tier[0];
   var ar = document.createElement('div'); ar.className = 'sl-celeb-ar'; ar.textContent = tier[1];
