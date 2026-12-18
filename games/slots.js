@@ -282,7 +282,16 @@ var CSS = `
   padding:6px 14px 14px;min-height:0;align-content:start;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .sl-cabcard{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;border:1px solid rgba(243,197,106,.45);
   background:rgba(10,7,4,.6);display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.7);padding:0;font:inherit;color:#F3E7CE;}
-.sl-cabcard img{width:100%;height:100%;object-fit:contain;display:block;}
+.sl-cabcard img{width:100%;height:100%;object-fit:cover;display:block;}
+.sl-cablogo{position:absolute;left:4%;right:4%;top:38%;text-align:center;pointer-events:none;
+  font:900 clamp(15px,2.1vw,26px)/1 'Tajawal',system-ui,sans-serif;letter-spacing:.06em;
+  color:#FFE9A8;
+  background:linear-gradient(180deg,#FFF6CF 0%,#FFD964 34%,#C98A18 62%,#FFE79B 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 #6B3E05) drop-shadow(0 4px 6px rgba(0,0,0,.75));
+  transform:perspective(320px) rotateX(11deg);}
+.sl-cabname{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:11.5px;
+  color:#FFEFC9;text-shadow:0 1px 3px rgba(0,0,0,.9);}
 .sl-cabart{flex:1 1 auto;min-height:0;position:relative;background:radial-gradient(60% 60% at 50% 40%,rgba(243,197,106,.16),rgba(0,0,0,0) 70%);}
 .sl-cabname{flex:0 0 auto;padding:7px 8px;font-size:12.5px;font-weight:900;text-align:center;
   background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75));}
@@ -333,11 +342,11 @@ function showRoom(){
   /* the five old cabinets are out. what stays is the reference line-up he asked for:
      the fishing game, olympus, and the table games we built */
   var HALL = [
-    { key:'bass', art:'assets/machines/bass/bg-fish.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
-    { key:'olympus', art:'assets/cab-olympus.webp', name:'ملك أوليمبوس', go:function(){ showMachine('olympus'); } },
-    { key:'wheel', art:'assets/cab-wheel.webp', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
-    { key:'cups',  art:'assets/cab-cups.webp', name:'الكوبايات',   go:function(){ openById('cups'); } },
-    { key:'apples', art:'assets/cab-apples.webp', name:'التفاح',    go:function(){ openById('apples'); } }
+    { key:'bass', art:'assets/machines/bass/bg-fish.webp', logo:'BIG BASS', name:'الصياد', go:function(){ showMachine('bass'); } },
+    { key:'olympus', art:'assets/cab-olympus.webp', logo:'OLYMPUS', name:'ملك أوليمبوس', go:function(){ showMachine('olympus'); } },
+    { key:'wheel', art:'assets/cab-wheel.webp', logo:'LUCKY WHEEL', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
+    { key:'cups',  art:'assets/cab-cups.webp', logo:'CUPS', name:'الكوبايات',   go:function(){ openById('cups'); } },
+    { key:'apples', art:'assets/cab-apples.webp', logo:'APPLES', name:'التفاح',    go:function(){ openById('apples'); } }
   ];
   function openById(id){
     if (window.CafeGames && window.CafeGames.openGameById) window.CafeGames.openGameById(id);
@@ -349,6 +358,10 @@ function showRoom(){
     art.appendChild(im);
     var go = document.createElement('span'); go.className = 'sl-cabgo'; go.textContent = 'العب';
     art.appendChild(go);
+    /* the logo is part of the card, not a caption under it: gold 3d letters on the art,
+       and the arabic name small beneath, the way the reference does it */
+    var lg = document.createElement('div'); lg.className = 'sl-cablogo'; lg.textContent = item.logo || '';
+    art.appendChild(lg);
     var nm = document.createElement('div'); nm.className = 'sl-cabname'; nm.textContent = item.name;
     card.appendChild(art); card.appendChild(nm);
     card.addEventListener('click', item.go);
