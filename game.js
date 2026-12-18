@@ -1920,7 +1920,6 @@ function showCoins(){
     st.pkgs = LOCAL_PKGS.slice();
     st.pay = LOCAL_PAY; window.__payDetails = LOCAL_PAY;
     st.err = false; render();
-    loadTrial();
     if (!B || !B.signedIn()){ return; }
     window.CafePurchase.packages().then(function(r){
       if (Array.isArray(r) && r.length){ st.pkgs = r; render(); }
@@ -2509,8 +2508,8 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    deploy.mjs refuses to publish while it is true, so the button cannot ride into a Play
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
-var TRIAL_BUILD = true;
-var BUILD_VERSION = '414';   /* stamped by deploy.mjs on every build */
+var TRIAL_BUILD = false;
+var BUILD_VERSION = '416';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4405,6 +4404,27 @@ function shellCss(){
 .cafe-lobby .lb-fico{width:22px;height:22px}
 @media (orientation:landscape){ .cafe-lobby .lb-nav{display:none} }
 @media (orientation:portrait){ .cafe-lobby .lb-rail{display:none} }
+/* Match the art's aspect ratio. Use only as many rows as there are real cards. */
+.cafe-lobby .lb-rail{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9c7438 transparent}
+@media (orientation:landscape) and (max-height:490px){
+  .cafe-lobby .lb-railtab{min-height:31px;padding:2px;gap:2px;font-size:9px;border-radius:9px}
+  .cafe-lobby .lb-railtab svg{width:14px;height:14px}
+}
+
+.cafe-lobby .lb-row,.cafe-lobby .lb-row-many{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-auto-rows:max-content;align-content:start;gap:12px;overflow-x:hidden;overflow-y:auto;padding:7px 7px 12px;
+  scrollbar-width:thin;scrollbar-color:#ac8040 transparent}
+.cafe-lobby .lb-row .lb-illustrated,.cafe-lobby .lb-row-many .lb-illustrated{display:block;
+  width:100%;height:auto;min-height:0!important;max-height:none;align-self:start;border-radius:12px}
+.cafe-lobby .lb-card-image{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.cafe-lobby .lb-card-caption{display:flex;align-items:center;justify-content:space-between;gap:4px;
+  min-height:30px;padding:3px 5px;background:#241707;color:#fff1cd;font:800 11px/1.25 Tajawal,system-ui,sans-serif}
+.cafe-lobby .lb-card-label{flex:1 1 0;text-align:center;min-width:0}
+.cafe-lobby .lb-card-action{flex:none;border-radius:6px;background:#f3ca6c;color:#2a1705;padding:4px 6px}
+.cafe-lobby .lb-row .lb-more{min-height:64px}
+@media (orientation:portrait){
+  .cafe-lobby .lb-row,.cafe-lobby .lb-row-many{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 `;
   document.head.appendChild(st);
 }
@@ -4498,41 +4518,37 @@ function renderLobbyHome(){
 
   var row = el('div','lb-row');
 
-  /* 768x1024 tiles in a ~196x195 card: the crop is set per card, not left to
-     object-fit. Each posY was computed from the art's own bright-object bounding
-     box so the object's centre lands at 45% of the card and the label strip at the
-     bottom stays clear of it. */
+  /* Lobby cards are composed in 16:9 and contain their English titles in the art. */
   var CARDS = [
-    { id:'domino', name:'دومينو', en:'DOMINO', art:'assets/lobby/tile-domino.png', posY:'35.5%', ribbon:'Hot' },
-    { id:'ludo',   name:'لودو',   en:'LUDO',   art:'assets/lobby/tile-ludo.png',   posY:'44.1%' },
-    { id:'xo',     name:'إكس أو', en:'TIC TAC TOE', art:'assets/lobby/tile-xo.png',     posY:'31.8%' },
-    { id:'memory', name:'الذاكرة', en:'MEMORY', art:'assets/lobby/tile-memory.png', posY:'45%', ribbon:'New' },
-    { id:'fishing', name:'صيد السمك', en:'FISHING', art:'assets/lobby/tile-fishing.webp', posY:'50%', ribbon:'Hot' }
+    { id:'domino', name:'دومينو', en:'DOMINO', art:'assets/cards/card-domino.webp', ribbon:'Hot' },
+    { id:'ludo',   name:'لودو',   en:'LUDO',   art:'assets/cards/card-ludo.webp' },
+    { id:'xo',     name:'إكس أو', en:'TIC TAC TOE', art:'assets/cards/card-xo.webp' },
+    { id:'memory', name:'الذاكرة', en:'MEMORY', art:'assets/cards/card-memory.webp', ribbon:'New' },
+    { id:'fishing', name:'صيد السمك', en:'FISHING', art:'assets/cards/card-fishing.webp', ribbon:'Hot' }
   ];
   /* two sections, one row each: the tables he plays sitting down, and the machines
      in the hall. the tab picks the section; nothing jumps straight into a game. */
   var MACHINES = [
-    { id:'olympus', name:'ملك أوليمبوس', en:'OLYMPUS', art:'assets/machines/olympus/room-olympus.webp', posY:'50%', ribbon:'New' },
-    { id:'slots', cab:'bass',   name:'الصياد', en:'BIG BASS', art:'assets/machines/bass/bg-fish.webp', posY:'50%', ribbon:'Hot' },
-    { id:'slots', cab:'fruit',  name:'فواكه', en:'FRUITS', art:'assets/cab-fruit.webp', posY:'30%' },
-    { id:'slots', cab:'five',   name:'خمسة',  en:'FIVE REELS', art:'assets/cab-five.webp', posY:'30%' },
-    { id:'slots', cab:'vip',    name:'VIP',     en:'VIP GOLD', art:'assets/cab-vip.webp', posY:'30%', ribbon:'Hot' },
-    { id:'roulette', name:'روليت', en:'ROULETTE', art:'assets/cab-wheel.webp', posY:'34%' },
-    { id:'cups',   name:'كاسات',  en:'CUPS', art:'assets/cab-cups.webp', posY:'22%' },
-    { id:'apples', name:'تفاح',   en:'APPLES', art:'assets/cab-apples.webp', posY:'22%' }
+    { id:'olympus', name:'ملك أوليمبوس', en:'OLYMPUS', art:'assets/cards/card-olympus.webp', ribbon:'New' },
+    { id:'slots', cab:'bass',   name:'الصياد', en:'BIG BASS', art:'assets/cards/card-fishing.webp', ribbon:'Hot' },
+    { id:'slots', cab:'fruit',  name:'فواكه', en:'FRUITS', art:'assets/cards/card-fruits.webp' },
+    { id:'slots', cab:'five',   name:'خمسة',  en:'FIVE REELS', art:'assets/cards/card-five.webp' },
+    { id:'slots', cab:'vip',    name:'VIP',     en:'VIP GOLD', art:'assets/cards/card-vip.webp', ribbon:'Hot' },
+    { id:'roulette', name:'روليت', en:'ROULETTE', art:'assets/cards/card-roulette.webp' },
+    { id:'cups',   name:'كاسات',  en:'CUPS', art:'assets/cards/card-cups.webp' },
+    { id:'apples', name:'تفاح',   en:'APPLES', art:'assets/cards/card-apples.webp' }
   ];
-  function card(art, name, en, posY, ribbon, onTap){
-    var b = el('button','lb-card');
-    b.style.backgroundImage = 'url("' + art + '")';
-    b.style.backgroundSize = 'cover';
-    b.style.backgroundPosition = 'center ' + (posY || '50%');
-    b.appendChild(el('span','lb-shade'));
-    if (ribbon) b.appendChild(el('span','lb-ribbon' + (ribbon === 'New' ? ' new' : ''), ribbon));
-    var plate = el('span','lb-plate');
-    if (en) plate.appendChild(el('span','lb-en', en));
-    plate.appendChild(el('span','lb-name', name));
-    b.appendChild(plate);
-    b.appendChild(el('span','lb-play','العب'));
+  function card(item, onTap){
+    var b = el('button','lb-card lb-illustrated');
+    b.type = 'button';
+    b.setAttribute('aria-label', item.name + ' ' + item.en + ' · العب');
+    var image = el('img','lb-card-image');
+    image.src = item.art; image.alt = ''; image.width = 1200; image.height = 675;
+    b.appendChild(image);
+    var footer = el('span','lb-card-caption');
+    footer.appendChild(el('span','lb-card-label',item.name));
+    footer.appendChild(el('span','lb-card-action','العب'));
+    b.appendChild(footer);
     b.addEventListener('click', function(){ CafeAudio.sfx('tap'); onTap(); });
     return b;
   }
@@ -4541,7 +4557,7 @@ function renderLobbyHome(){
     if (LB_SECTION === 'machines'){
       row.classList.add('lb-row-many');
       MACHINES.forEach(function(m){
-        row.appendChild(card(m.art, m.name, m.en, m.posY || '50%', m.ribbon, function(){
+        row.appendChild(card(m, function(){
           if (m.id === 'olympus'){ if (window.CafeGames && CafeGames.openGameById) CafeGames.openGameById('olympus'); return; }
           var g = GAMES.filter(function(x){ return x.id === m.id; })[0] || null;
           if (!g){ notice('الماكينة دي لسه بتتحمّل'); return; }
@@ -4553,7 +4569,7 @@ function renderLobbyHome(){
       row.classList.remove('lb-row-many');
       CARDS.forEach(function(c){
         var g = GAMES.filter(function(x){ return x.id === c.id; })[0] || null;
-        row.appendChild(card(c.art, c.name, c.en, c.posY, c.ribbon, function(){
+        row.appendChild(card(c, function(){
           if (c.id === 'fishing') { CafeAudio.sfx('tap'); openFishSlot(); return; }
           if (g) openGame(g); else notice('اللعبة دي لسه مش جاهزة');
         }));

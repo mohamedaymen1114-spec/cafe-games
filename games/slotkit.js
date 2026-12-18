@@ -81,17 +81,18 @@ var CSS = `
   border:1px solid rgba(243,197,106,.45);border-radius:10px;padding:5px 12px}
 .sk-free{margin-inline-start:8px;font-weight:900;font-size:12px;color:#2a1b04;border-radius:10px;
   padding:5px 12px;background:linear-gradient(180deg,#B8F0FF,#4FC3E8);display:none}
-.sk-stage{position:relative;z-index:2;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px}
-.sk-panel{position:relative;margin:auto;padding:9px;border-radius:16px;
+.sk-stage{position:relative;z-index:2;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px;container-type:size}
+.sk-panel{position:relative;margin:auto;padding:7px;border-radius:16px;box-sizing:border-box;
+  width:min(100%,900px,calc(100cqh * var(--sk-ratio)));aspect-ratio:var(--sk-ratio);
   background:linear-gradient(180deg,rgba(38,20,64,.9),rgba(8,5,16,.94));
   box-shadow:0 0 0 2px rgba(243,197,106,.4),0 0 26px rgba(243,197,106,.16),0 20px 44px rgba(0,0,0,.62);
   display:grid;place-items:center}
-.sk-grid{display:grid;gap:4px;margin:auto;width:min(96%,900px);height:min(100%,560px)}
+.sk-grid{display:grid;gap:4px;width:100%;height:100%;min-height:0;min-width:0}
 .sk-cell{position:relative;border-radius:9px;background:linear-gradient(180deg,rgba(255,246,220,.1),rgba(0,0,0,.4));
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.16);display:grid;place-items:center;overflow:hidden;
   transition:box-shadow .16s ease}
-.sk-art{width:88%;height:88%;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
-.sk-art svg{width:100%;height:100%;display:block}
+.sk-art{width:88%;height:88%;min-width:0;min-height:0;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
+.sk-art svg{width:100%;height:100%;min-width:0;min-height:0;display:block}
 .sk-grid.sk-rolling .sk-cell{filter:blur(.6px)}
 .sk-cell.sk-drop{animation:skDrop .34s cubic-bezier(.2,1.35,.4,1) both}
 @keyframes skDrop{0%{transform:translateY(-52px) scale(.82);opacity:0}70%{opacity:1}100%{transform:none;opacity:1}}
@@ -222,11 +223,12 @@ function create(cfg){
 
     var stage = el('div','sk-stage');
     var grid = el('div','sk-grid');
-    grid.style.gridTemplateColumns = 'repeat(' + cfg.cols + ',1fr)';
-    grid.style.gridTemplateRows = 'repeat(' + cfg.rows + ',1fr)';
+    grid.style.gridTemplateColumns = 'repeat(' + cfg.cols + ',minmax(0,1fr))';
+    grid.style.gridTemplateRows = 'repeat(' + cfg.rows + ',minmax(0,1fr))';
     grid.style.aspectRatio = cfg.cols + '/' + cfg.rows;
     for (var i=0;i<cfg.cols*cfg.rows;i++) grid.appendChild(el('div','sk-cell'));
     var panel = el('div','sk-panel');
+    panel.style.setProperty('--sk-ratio', cfg.cols / cfg.rows);
     panel.appendChild(grid);
     stage.appendChild(panel);
 
@@ -247,7 +249,6 @@ function create(cfg){
     root.appendChild(top); root.appendChild(stage); root.appendChild(bar);
     host.appendChild(root);
     S.el = root; S.gridEl = grid; S.msg = msg; S.balEl = balEl; S.freeEl = freeEl; S.spinBtn = spin;
-    paintEmpty();
     idle();
     intro();
     refreshFree();
@@ -264,9 +265,10 @@ function create(cfg){
     });
   }
 
-  function paintEmpty(){
+  function idle(){
+    var pool = cfg.roll || [1,2,3,4,5,6,7,8];
     var cells = S.gridEl.children;
-    for (var i=0;i<cells.length;i++){ cells[i].className='sk-cell'; cells[i].innerHTML=''; }
+    for (var i=0;i<cells.length;i++) cells[i].appendChild(cellArt(pool[i % pool.length]));
   }
 
   function idx(c, r){ return r*cfg.cols + c; }

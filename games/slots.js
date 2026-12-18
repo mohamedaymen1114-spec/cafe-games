@@ -313,6 +313,16 @@ var CSS = `
   .sl-cabcard{height:auto;aspect-ratio:3/4;}
   .sl-cablogo{font-size:clamp(15px,5.2vw,24px);}
 }
+.sl-cabs{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;
+  overflow-y:auto;overflow-x:hidden;gap:12px;padding:10px 12px 16px;}
+.sl-cabcard{width:100%;height:auto;aspect-ratio:auto;animation:none;}
+.sl-cabart{width:100%;aspect-ratio:16/9;}
+.sl-cabcard img{height:auto;object-fit:contain;}
+.sl-roomtitle{color:#fff1cd;}
+.sl-cabmeta{width:100%;display:flex;align-items:center;gap:4px;min-height:30px;padding:3px 5px;box-sizing:border-box;background:#241707;}
+.sl-cabname{position:static;flex:1 1 0;min-width:0;padding:0;color:#fff1cd;font-size:11px;}
+.sl-cabgo{position:static;flex:none;padding:3px 6px;box-shadow:none;}
+@media (orientation:portrait){ .sl-cabs{grid-template-columns:repeat(2,minmax(0,1fr));} }
 `;
 
 function injectCSS(roomFile, reelFile){
@@ -399,11 +409,11 @@ function showRoom(){
   /* the five old cabinets are out. what stays is the reference line-up he asked for:
      the fishing game, olympus, and the table games we built */
   var HALL = [
-    { key:'bass', art:'assets/machines/bass/bg-fish.webp', logo:'BIG BASS', name:'الصياد', go:function(){ showMachine('bass'); } },
-    { key:'olympus', art:'assets/machines/olympus/room-olympus.webp', logo:'OLYMPUS', name:'ملك أوليمبوس', go:function(){ showMachine('olympus'); } },
-    { key:'wheel', art:'assets/cab-wheel.webp', logo:'LUCKY WHEEL', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
-    { key:'cups',  art:'assets/cab-cups.webp', logo:'CUPS', name:'الكوبايات',   go:function(){ openById('cups'); } },
-    { key:'apples', art:'assets/cab-apples.webp', logo:'APPLES', name:'التفاح',    go:function(){ openById('apples'); } }
+    { key:'bass', art:'assets/cards/card-fishing.webp', logo:'BIG BASS', name:'الصياد', go:function(){ showMachine('bass'); } },
+    { key:'olympus', art:'assets/cards/card-olympus.webp', logo:'OLYMPUS', name:'ملك أوليمبوس', go:function(){ openById('olympus'); } },
+    { key:'wheel', art:'assets/cards/card-roulette.webp', logo:'ROULETTE', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
+    { key:'cups',  art:'assets/cards/card-cups.webp', logo:'CUPS', name:'الكوبايات',   go:function(){ openById('cups'); } },
+    { key:'apples', art:'assets/cards/card-apples.webp', logo:'APPLES', name:'التفاح',    go:function(){ openById('apples'); } }
   ];
   function openById(id){
     if (window.CafeGames && window.CafeGames.openGameById) window.CafeGames.openGameById(id);
@@ -411,16 +421,15 @@ function showRoom(){
   HALL.forEach(function(item){
     var card = document.createElement('button'); card.className = 'sl-cabcard';
     var art = document.createElement('div'); art.className = 'sl-cabart';
-    var im = document.createElement('img'); im.src = item.art; im.alt = '';
+    card.type = 'button';
+    card.setAttribute('aria-label', 'العب ' + item.logo + ' ' + item.name);
+    var im = document.createElement('img'); im.src = item.art; im.alt = ''; im.width = 1200; im.height = 675;
     art.appendChild(im);
     var go = document.createElement('span'); go.className = 'sl-cabgo'; go.textContent = 'العب';
-    art.appendChild(go);
-    /* the logo is part of the card, not a caption under it: gold 3d letters on the art,
-       and the arabic name small beneath, the way the reference does it */
-    var lg = document.createElement('div'); lg.className = 'sl-cablogo'; lg.textContent = item.logo || '';
-    art.appendChild(lg);
     var nm = document.createElement('div'); nm.className = 'sl-cabname'; nm.textContent = item.name;
-    card.appendChild(art); card.appendChild(nm);
+    var caption = document.createElement('span'); caption.className = 'sl-cabmeta';
+    caption.appendChild(nm); caption.appendChild(go);
+    card.appendChild(art); card.appendChild(caption);
     card.addEventListener('click', item.go);
     cabs.appendChild(card);
   });
@@ -679,24 +688,19 @@ function showMachine(key){
     if (m.full){
       /* the screen is the game: the world fills the phone, the reels sit in it,
          and the bar takes the bottom strip */
-      var fBar = 136;
+      var fBar = Math.min(136, Math.round(stageH * 0.33));
       var fH = stageH - fBar, fW = stageW;
-      var fx0 = 0.035, fx1 = 0.965;
-      /* a symbol is square: five columns across the width set the cell size, and the
-         window is exactly three cells tall, so nothing is letterboxed in its cell */
-      var cellW = ((fx1 - fx0) * fW) / 5;
-      var winH = cellW * 3;
-      /* the band sits at 30 percent of the playable height by default. a background
-         whose empty floor is lower than that says so with bandTop, so the reels land
-         in the courtyard instead of over the wall */
+      var winW = fW * 0.93;
+      var cellH = Math.max(1, Math.min(winW / 5, (fH - 16) / 3));
+      var winH = cellH * 3;
       var topY = Math.max(6, Math.min(fH * (m.bandTop || 0.30), fH - winH - 10));
       unit.style.width = fW + 'px'; unit.style.height = fH + 'px';
       unit.style.top = '0px'; unit.style.left = '0px'; unit.style.transform = 'none';
-      winEl.style.left = (fx0 * fW) + 'px';
+      winEl.style.left = ((fW - winW) / 2) + 'px';
       winEl.style.top = topY + 'px';
-      winEl.style.width = ((fx1 - fx0) * fW) + 'px';
+      winEl.style.width = winW + 'px';
       winEl.style.height = winH + 'px';
-      winEl.style.setProperty('--cellh', cellW + 'px');
+      winEl.style.setProperty('--cellh', cellH + 'px');
       if (S.footEl){
         S.footEl.style.top = (stageH - fBar) + 'px';
         S.footEl.style.height = fBar + 'px';
