@@ -5,12 +5,18 @@
 (function(){
 if (!window.CafeGames) return;
 
-/* the rank ladder: A pays the most, then K, Q, J, 10. one ladder for every themed set
-   so the four sets cannot drift from each other. the server holds the same numbers and
-   pays from them; this copy is only for the plaque and the offline training spin. */
-var LADDER = { ja:{3:1.8,4:7.2,5:25}, jk:{3:1.6,4:6.4,5:22}, jq:{3:1.4,4:5.6,5:19},
-               jj:{3:1.2,4:4.8,5:16}, j10:{3:1,4:4,5:13} };
-var RANKS = ['ja','jk','jq','jj','j10'];
+/* the paytable the reference uses: the five rank cards are equal and sit at the bottom,
+   the pictures climb above them from 2x the card value to 10x at three of a kind, then
+   x5 at four and x20 at five. one structure for every themed set. the server holds the
+   same numbers and pays from them; this copy is the plaque and the offline training spin. */
+var PAYS = {"kora":{"j10":[0.5,2.5,10],"jj":[0.5,2.5,10],"jq":[0.5,2.5,10],"jk":[0.5,2.5,10],"ja":[0.5,2.5,10],"medal":[1,5,20],"whistle":[1.25,6.25,25],"boot":[1.6,8,32],"shirt":[2,10,40],"glove":[2.5,12.5,50],"stadium":[3.25,16.25,65],"scarf":[5,25,100],"ball":[0.5,2.5,10]},"pharaoh":{"j10":[0.5,2.5,10],"jj":[0.5,2.5,10],"jq":[0.5,2.5,10],"jk":[0.5,2.5,10],"ja":[0.5,2.5,10],"ankh":[1,5,20],"cobra":[1.25,6.25,25],"lotus":[1.6,8,32],"crookflail":[2,10,40],"mask":[2.5,12.5,50],"canopic":[3.25,16.25,65],"pyramid":[5,25,100],"scarab":[0.5,2.5,10]},"warrior":{"j10":[0.5,2.5,10],"jj":[0.5,2.5,10],"jq":[0.5,2.5,10],"jk":[0.5,2.5,10],"ja":[0.5,2.5,10],"shield":[1,5,20],"helmet":[1.25,6.25,25],"axe":[1.6,8,32],"gauntlet":[2,10,40],"horn":[2.5,12.5,50],"crossbow":[3.25,16.25,65],"arrows":[5,25,100],"sword":[0.5,2.5,10]},"bass":{"j10":[0.5,2.5,10],"jj":[0.5,2.5,10],"jq":[0.5,2.5,10],"jk":[0.5,2.5,10],"ja":[0.5,2.5,10],"money":[1,5,20],"small":[1.125,5.625,22.5],"medium":[1.25,6.25,25],"large":[1.6,8,32],"fish":[2,10,40],"chest":[2.5,12.5,50],"rod":[3.25,16.25,65],"hook":[5,25,100],"bass":[0.5,2.5,10]}};
+var RANK_ORDER = ['ja','jk','jq','jj','j10'];
+function paysRows(key){
+  var t = PAYS[key]; if (!t) return null;
+  var rows = Object.keys(t).map(function(k){ return [k, t[k]]; });
+  rows.sort(function(a,b){ return b[1][2] - a[1][2] || b[1][0] - a[1][0]; });
+  return rows;
+}
 
 var CAB_AR = 1086/1448;   /* every cabinet is 1086x1448 with transparent corners */
 
@@ -548,14 +554,13 @@ function showMachine(key){
       html += '<tr><td>' + n + ' متشابهين</td><td>× ' + pays[n] + '</td><td>' + pct(o[n] || 0) + '</td></tr>';
     });
     html += '</table>';
-    if (m.syms.indexOf('ja') >= 0){
+    var rows = paysRows(m.key);
+    if (rows){
       html += '<table class="sl-pt sl-ladder"><tr><th>الرمز</th><th>3</th><th>4</th><th>5</th></tr>';
-      RANKS.forEach(function(rk){
-        var p = LADDER[rk]; if (!p) return;
-        html += '<tr><td>' + arName(rk) + '</td><td>× ' + p[3] + '</td><td>× ' + p[4] + '</td><td>× ' + p[5] + '</td></tr>';
+      rows.forEach(function(r){
+        html += '<tr><td>' + arName(r[0]) + '</td><td>× ' + r[1][0] + '</td><td>× ' + r[1][1] + '</td><td>× ' + r[1][2] + '</td></tr>';
       });
       html += '</table>';
-      html += '<div class="sl-wild">باقي الرموز: ثلاثة × 1.5 · أربعة × 6 · خمسة × 25</div>';
     }
     html += '<div class="sl-wild">الرمز الجامع: ' + arName(m.wild) + ' · ' + m.syms.length + ' رموز · ' + m.reels + ' بكرات</div>';
     html += '<div class="sl-last"><b>آخر النتائج</b><br>' + (S.last.length ? S.last.slice(0,4).join('<br>') : 'لسه مفيش') + '</div>';
@@ -889,7 +894,7 @@ function animate(finals, server){
       }
       if (!marked) for (var j=0;j<m.reels;j++) if (hits.reels[j]) lit[j] = 1;
     }
-    var trainPays = (m.syms.indexOf('ja') >= 0 && LADDER[hits.name]) ? LADDER[hits.name] : m.pays;
+    var localT = PAYS[m.key], trainPays = (localT && localT[hits.name]) ? {3:localT[hits.name][0],4:localT[hits.name][1],5:localT[hits.name][2]} : m.pays;
     var paid = server ? (server.payout || 0)
       : (hits.n >= 3 && trainPays[hits.n] ? Math.round(trainPays[hits.n] * (S.stake || 0)) : 0);
     var stakeNow = (server && server.stake) || S.stake || 0;
