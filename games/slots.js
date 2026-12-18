@@ -887,14 +887,41 @@ function doSpin(){
     try { showCoins(); } catch(e){}
     return;
   }
-  if (!free && stake > 0){
-    try { Coins.set(bal - stake); } catch(e){}
-    if (S.balEl) S.balEl.textContent = fmt(Math.max(0, bal - stake));
-    S.balance = Math.max(0, bal - stake);
-  }
-  var finals = buildBoard(m);
-  animate(finals, null);
+  /* every pull is decided on the server. there is no local result and no local
+     balance: if the call cannot land the pull does not happen, and the number on the
+     bar stays exactly where the last server answer put it */
+  var spinId = uuid4();
+  if (S.balEl && !free) S.balEl.textContent = fmt(Math.max(0, bal - stake));
+  var attempt = function(tries){
+    var rpcName = (m.key === 'bass') ? 'play_slot_grid' : 'play_slot';
+    return CafeBackend.rpc(rpcName, { p_machine: m.key, p_stake: stake, p_spin_id: spinId })
+      .then(function(res){
+        if (!res || (!res.grid && !res.board)) throw new Error('bad result');
+        var cols = [], ci;
+        if (res.grid && res.grid.length === 3){
+          for (ci=0; ci<5; ci++) cols.push([res.grid[0][ci], res.grid[1][ci], res.grid[2][ci]]);
+          var best = null;
+          (res.lines || []).forEach(function(l){ if (l.pays && (!best || l.pays > best.pays)) best = l; });
+          res.n = best ? best.n : 0;
+          res.symbol = best ? best.symbol : null;
+        } else {
+          res.board.forEach(function(sym, idx){ cols.push(strip3(m, sym, idx)); });
+        }
+        animate(cols, res);
+      })
+      .catch(function(err){
+        if (tries < 1){
+          return new Promise(function(r){ setTimeout(r, 700); }).then(function(){ return attempt(tries + 1); });
+        }
+        S.busy = false; S.spinBtn.disabled = false;
+        if (S.balEl) S.balEl.textContent = fmt(bal);
+        S.msg.textContent = 'محتاج إنترنت · جرّب تاني';
+        if (window.CafeWarn) CafeWarn('slot call failed', err);
+      });
+  };
+  attempt(0);
 }
+
 
 function animate(finals, server){
   var m = S.m, ch = cellH();

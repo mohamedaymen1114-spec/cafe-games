@@ -755,9 +755,13 @@ var Coins = {
   deviceId: deviceId,
   serverReady: function(){ return !!(window.CafeBackend && window.CafeBackend.signedIn()); },
   balance: function(){
-    /* the device keeps the running number so a spin settles the instant it lands, with
-       no network in the path. the server's number seeds it once on sign-in, and every
-       change is pushed to the server in the background afterwards */
+    /* the server's number, cached from its last answer. there is no local ledger: with
+       no server answer the number is unknown, and an unknown balance never pays a spin */
+    if (this.serverReady()){
+      var st = window.CafeBackend.state();
+      var sc = st && st.player ? st.player.coins : null;
+      if (typeof sc === 'number' && !isNaN(sc)) return sc;
+    }
     var key = coinsKey(), v = store(key);
     if (typeof v !== 'number' || isNaN(v)){
       var seed = null;
@@ -781,6 +785,12 @@ var Coins = {
   },
   set: function(v){
     var n = Math.max(0, Math.round(v));
+    if (this.serverReady()){
+      /* signed in: the number is the server's, so this only mirrors the last answer */
+      try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(n); } catch(e){}
+      refreshWallet();
+      return;
+    }
     store(coinsKey(), n);
     if (Profile.id()) Profile.update({ coins: n });
     refreshWallet();
@@ -2411,7 +2421,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '390';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '391';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
