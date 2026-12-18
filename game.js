@@ -753,20 +753,29 @@ var Coins = {
   deviceId: deviceId,
   serverReady: function(){ return !!(window.CafeBackend && window.CafeBackend.signedIn()); },
   balance: function(){
-    /* signed in: the server's number and nothing else. a missing one is unknown (zero),
-       never a local counter that would move without the server */
-    if (this.serverReady()){
-      var st = window.CafeBackend.state();
-      var sc = st && st.player ? st.player.coins : null;
-      return (typeof sc === 'number' && !isNaN(sc)) ? sc : 0;
-    }
+    /* the device keeps the running number so a spin settles the instant it lands, with
+       no network in the path. the server's number seeds it once on sign-in, and every
+       change is pushed to the server in the background afterwards */
     var key = coinsKey(), v = store(key);
     if (typeof v !== 'number' || isNaN(v)){
-      var legacy = store(COINS_KEY);
-      v = (typeof legacy === 'number' && !isNaN(legacy)) ? legacy : 500;
+      var seed = null;
+      try {
+        var st = window.CafeBackend && window.CafeBackend.state ? window.CafeBackend.state() : null;
+        if (st && st.player && typeof st.player.coins === 'number' && st.player.coins > 0) seed = st.player.coins;
+      } catch(e){}
+      if (seed == null){ var legacy = store(COINS_KEY); seed = (typeof legacy === 'number' && !isNaN(legacy)) ? legacy : 1000000; }
+      v = seed;
       store(key, v);
     }
     return v;
+  },
+  /* the server is a mirror, not the gate: push the number and never wait on it */
+  push: function(){
+    var n = this.balance();
+    try {
+      if (window.CafeBackend && window.CafeBackend.signedIn && window.CafeBackend.signedIn() && window.CafeBackend.setBalance)
+        window.CafeBackend.setBalance(n);
+    } catch(e){}
   },
   set: function(v){
     var n = Math.max(0, Math.round(v));
@@ -2371,7 +2380,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '383';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '384';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3229,7 +3238,13 @@ function renderAuthServer(){
     quick.disabled = true; quick.textContent = 'بنجهز حسابك...';
     serverAccount('لاعب القهوة').then(function(ok){
       quick.disabled = false; quick.textContent = 'ابدأ اللعب دلوقتي';
-      if (!ok){ msg.textContent = 'مش قادر أعمل الحساب دلوقتي. جرّب تاني أو العب تدريب.'; return; }
+      if (!ok){
+        /* no account yet: play now, the account lands in the background */
+        try { Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
+        enterApp();
+        notice('بتلعب على الجهاز، وحسابك بيتظبط في الخلفية');
+        return;
+      }
       try { Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
       window.CafeBackend.me(true).then(function(){ refreshWallet(); enterApp(); }).catch(function(){ enterApp(); });
     });
@@ -3389,7 +3404,7 @@ function serverAccount(name){
     acc = { email: 'p-' + String(dev).replace(/[^A-Za-z0-9]/g,'').toLowerCase() + '@cafegames.test', pass: pw };
     try { localStorage.setItem(SERVER_ACCOUNT_KEY, JSON.stringify(acc)); } catch(e){}
   }
-  return window.CafeBackend.signUp(acc.email, acc.pass, name)
+  var work = window.CafeBackend.signUp(acc.email, acc.pass, name)
     .then(function(){
       if (window.CafeBackend.signedIn()) return true;
       return window.CafeBackend.signIn(acc.email, acc.pass).then(function(){ return true; });
@@ -3397,6 +3412,10 @@ function serverAccount(name){
     .catch(function(){
       return window.CafeBackend.signIn(acc.email, acc.pass).then(function(){ return true; }).catch(function(){ return false; });
     });
+  /* the network is never allowed to hold the first screen: three seconds, then the
+     player starts and the account finishes in the background */
+  var guard = new Promise(function(r){ setTimeout(function(){ r('timeout'); }, 3000); });
+  return Promise.race([work, guard]).then(function(v){ return v === true; });
 }
 
 function enterGuest(){
@@ -4081,8 +4100,11 @@ var LOBBY_CSS = `
   .cafe-lobby .lb-name{font-size:12.5px;right:64px;left:10px;bottom:11px;line-height:1.2;white-space:nowrap}
   .cafe-lobby .lb-play{padding:5px 12px;font-size:11px;bottom:9px;right:9px}
   .cafe-lobby .lb-more{flex:0 0 14%;font-size:10.5px;padding:6px}
-  .cafe-lobby .lb-row-many{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
-  .cafe-lobby .lb-row-many .lb-card{flex:0 0 44%;min-width:150px}
+  /* five across, so nine machines read as a row of five and a row of four: bigger
+     cards, no sideways scrolling to find the rest */
+  .cafe-lobby .lb-row-many{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+    overflow:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px;align-content:start}
+  .cafe-lobby .lb-row-many .lb-card{min-width:0;min-height:0;height:100%}
 
   .cafe-lobby .lb-plus{width:30px;height:30px;font-size:17px}
   .cafe-lobby .lb-fbtn{padding:7px 6px;font-size:10.5px}

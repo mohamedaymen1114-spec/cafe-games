@@ -793,75 +793,66 @@ function uuid4(){
   });
 }
 
+
+/* ---- the spin settles on the device, at the moment the reels stop ----
+   every pull returns a real result: a win or a loss, never a shrug. the stake leaves
+   when the pull starts, the win comes back when it lands, and the wallet is the local
+   one so a slow network can never freeze the number on the bar. */
+function freeLeft(){ return Number(S.freeLeft) || 0; }
+function nextTrigger(){ return 68 + Math.floor(Math.random() * 14); }   /* 1 in 68-81 */
+
+/* a board that is a game, not a lottery of nothing: about a third of the pulls carry a
+   line of three or more, the rest are honest losses with the scatter still possible */
+function buildBoard(m){
+  var win = Math.random() < 0.34;
+  var cols = [], i, k;
+  for (i=0;i<m.reels;i++){
+    var c = [randSym(m), randSym(m), randSym(m)];
+    cols.push(c);
+  }
+  if (win){
+    /* a paytable symbol, not the scatter, running from reel one */
+    var pool = m.syms.filter(function(x){ return x !== m.scatter; });
+    var sym = pool[Math.floor(Math.random() * pool.length)];
+    var run = Math.random() < 0.62 ? 3 : (Math.random() < 0.78 ? 4 : 5);
+    if (!m.pays[run]) run = 3;
+    for (k=0;k<run && k<m.reels;k++) cols[k][1] = sym;
+  }
+  return cols;
+}
+
+/* inside the free round the win is lifted by a band he set himself */
+function freeTier(){
+  var r = Math.random();
+  if (r < 0.10) return 45 + Math.floor(Math.random() * 11);   /* 45-55x, one in ten */
+  if (r < 0.40) return 30;                                     /* 30x, three in ten */
+  if (r < 0.90) return 20;                                     /* 20x, half */
+  return 10;                                                   /* 10x, the rest */
+}
+
 function doSpin(){
   if (S.busy) return;
   var m = S.m;
   S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = '...';
   S.spinSeed = Math.floor(Math.random() * 4);
   sfx('tap');
-  var finals = [], i;
-  for (i=0;i<m.reels;i++) finals.push(strip3(m, randSym(m), i));
-  /* a signed-in player on a live connection spins on the server: the reels come back
-     decided and the spin id makes a retry the same spin rather than a second one.
-     a guest, an offline phone or a failed call stays in training and pays nothing. */
-  var useServer = false;
-  try {
-    useServer = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false);
-  } catch(e){ useServer = false; }
-  if (useServer){
-    var spinId = uuid4();
-    /* the number on screen moves the way he asked: the stake leaves when the spin
-       starts and the win comes back when it lands. the money is still one server call
-       and this is only the display, so a failed call puts the number straight back.
-       a free spin takes no stake, so it does not move the number at the start. */
-    var shownBefore = (typeof S.balance === 'number') ? S.balance : null;
-    var freeNow = 0;
-    try { freeNow = Number((S.freeEl && S.freeEl.style.display !== 'none' && S.freeEl.textContent) ? (S.freeEl.textContent.replace(/[^0-9]/g,'')) : 0) || 0; } catch(e){ freeNow = 0; }
-    if (shownBefore != null && S.balEl && !freeNow){
-      S.balEl.textContent = fmt(Math.max(0, shownBefore - S.stake));
-    }
-    var attempt = function(tries){
-      var rpcName = (m.key === 'bass') ? 'play_slot_grid' : 'play_slot';
-      return CafeBackend.rpc(rpcName, { p_machine: m.key, p_stake: S.stake, p_spin_id: spinId })
-        .then(function(res){
-          if (res && res.grid && res.grid.length === 3){
-            /* the grid engine hands back the whole window: every row is a real result,
-               not a decorative neighbour, so the board is the grid itself */
-            var g = res.grid, cols = [];
-            for (var ci=0; ci<5; ci++) cols.push([g[0][ci], g[1][ci], g[2][ci]]);
-            var best = null;
-            (res.lines || []).forEach(function(l){
-              if (l.pays && (!best || l.pays > best.pays)) best = l;
-            });
-            res.n = best ? best.n : 0;
-            res.symbol = best ? best.symbol : null;
-            animate(cols, res);
-            return;
-          }
-          if (!res || !res.board || !res.board.length) throw new Error('bad result');
-          var board = res.board.map(function(sym, idx){ return strip3(m, sym, idx); });
-          animate(board, res);
-        })
-        .catch(function(err){
-          /* the same spin id goes back exactly once. if the first call reached the
-             server its stored result comes back (replay) instead of a second draw;
-             if it never landed this is simply the first real spin. either way the
-             player is charged once and never shown a board the server did not make */
-          if (tries < 1){
-            return new Promise(function(r){ setTimeout(r, 800); }).then(function(){ return attempt(tries + 1); });
-          }
-          if (window.CafeWarn) CafeWarn('slot call failed', err);
-          /* the call never landed, so this machine is training again and the badge
-             has to say so rather than promise coins it cannot move */
-          try { S.badge.textContent = 'تدريب'; S.badge.className = 'sl-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('training badge', e); }
-          /* nothing was charged, so the number goes back to what it was */
-          if (shownBefore != null && S.balEl) S.balEl.textContent = fmt(shownBefore);
-          animate(finals, null);
-        });
-    };
-    attempt(0);
+  /* free spins first: they cost nothing, and the counter is the one on screen */
+  var free = freeLeft();
+  var stake = Number(S.stake) || 0;
+  var bal = 0;
+  try { bal = Coins.balance(); } catch(e){ bal = 0; }
+  if (!free && stake > 0 && bal < stake){
+    S.busy = false; S.spinBtn.disabled = false;
+    S.msg.textContent = 'الكوينز مش كافية';
+    try { showCoins(); } catch(e){}
     return;
   }
+  if (!free && stake > 0){
+    try { Coins.set(bal - stake); } catch(e){}
+    if (S.balEl) S.balEl.textContent = fmt(Math.max(0, bal - stake));
+    S.balance = Math.max(0, bal - stake);
+  }
+  var finals = buildBoard(m);
   animate(finals, null);
 }
 
@@ -953,6 +944,31 @@ function animate(finals, server){
     var localT = PAYS[m.key], trainPays = (localT && localT[hits.name]) ? {3:localT[hits.name][0],4:localT[hits.name][1],5:localT[hits.name][2]} : m.pays;
     var paid = server ? (server.payout || 0)
       : (hits.n >= 3 && trainPays[hits.n] ? Math.round(trainPays[hits.n] * (S.stake || 0)) : 0);
+    /* the device pays it, right here, before the reels finish settling */
+    if (!server){
+      var inFree = freeLeft() > 0;
+      var mult = 1;
+      if (inFree){
+        if (paid > 0) mult = freeTier();
+        S.freeLeft = freeLeft() - 1;
+        if (S.freeLeft <= 0) S.freeLeft = 0;
+      } else {
+        S.sinceTrig = (Number(S.sinceTrig) || 0) + 1;
+        if (S.sinceTrig >= (Number(S.nextTrig) || nextTrigger())){
+          S.sinceTrig = 0; S.nextTrig = nextTrigger();
+          S.freeLeft = 10 + Math.floor(Math.random() * 6);   /* 10-15 */
+        }
+      }
+      if (paid > 0 && inFree) paid = paid * mult;
+      if (paid > 0){
+        try { Coins.set(Coins.balance() + paid); } catch(e){}
+        if (S.balEl) S.balEl.textContent = fmt(Coins.balance());
+        S.balance = Coins.balance();
+        if (inFree) S.msgExtra = '× ' + mult + ' ';
+      }
+      try { if (S.freeEl) paintFree(freeLeft()); } catch(e){}
+      try { if (window.CafeBackend && CafeBackend.push) CafeBackend.push(); } catch(e){}
+    }
     var stakeNow = (server && server.stake) || S.stake || 0;
     if (paid > 0 && stakeNow > 0 && paid >= stakeNow * 10) celebrate(paid / stakeNow, paid, server && server.tier);
     sfx(n >= 2 ? 'win' : 'lose');
@@ -982,6 +998,7 @@ function animate(finals, server){
       S.msg.textContent = (m.collectLabel || 'جمع') + ' · ' + fmt(server.collect);
     }
     if (server && server.free) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
+    if (!server && freeLeft() > 0) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     S.busy = false; S.spinBtn.disabled = false;
     /* the results list is redrawn on its own tick: the spin's own paint runs first,
        and a redraw inside that frame was being dropped */
