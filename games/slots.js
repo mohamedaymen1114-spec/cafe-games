@@ -17,7 +17,7 @@ var MACHINES = {
   bass: { key:'bass', name:'الصياد', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
            /* the art side's own file names, so their set drops in without a code change:
               eleven symbols at 512x512 with alpha, one painted background, one spin plate */
-           bg:'bg-fish.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
+           bg:'bg-fish.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp', moneySym:'money',
            symFiles:{ money:'sym-money.webp', scatter:'sym-scatter.webp', bass:'sym-wild.webp',
                       chest:'sym-chest.webp', rod:'sym-rod.webp', hook:'sym-hook.webp',
                       fish:'sym-fisher.webp', small:'fish_small.webp', medium:'fish_medium.webp',
@@ -26,12 +26,17 @@ var MACHINES = {
            syms:['small','medium','large','fish','chest','rod','hook','money','bass','scatter','j10','jj','jq','jk','ja'],
            wild:'bass', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
   kora: { key:'kora', name:'بطل الكورة', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
-           bg:'room-kora.webp', symFiles:{ ball:'sym-kora-ball.webp', cup:'sym-kora-cup.webp',
-             whistle:'sym-kora-whistle.webp', boot:'sym-kora-boot.webp', shirt:'sym-kora-shirt.webp',
-             money:'sym-kora-money.webp', j10:'sym-kora-j10.webp', jq:'sym-kora-jq.webp',
-             jk:'sym-kora-jk.webp', ja:'sym-kora-ja.webp' },
-           syms:['ball','cup','whistle','boot','shirt','money','j10','jq','jk','ja'],
-           wild:'cup', pays:{3:1.5, 4:6, 5:25} },
+           /* the football set: nine painted symbols, five card ranks, its own night
+              stadium, its own win panel and bet bar. the ball collects, the trophy is
+              the scatter, the medal carries the value. no spin face in this set, so the
+              loader falls back to the default button */
+           bg:'bg-football.webp', betBar:'ui-betbar.webp', moneySym:'medal',
+           symFiles:{ ball:'sym-ball.webp', trophy:'sym-trophy.webp', whistle:'sym-whistle.webp',
+             boot:'sym-boot.webp', shirt:'sym-shirt.webp', glove:'sym-glove.webp',
+             stadium:'sym-stadium.webp', scarf:'sym-scarf.webp', medal:'sym-medal.webp',
+             j10:'sym-j10.webp', jj:'sym-jj.webp', jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
+           syms:['ball','trophy','whistle','boot','shirt','glove','stadium','scarf','medal','j10','jj','jq','jk','ja'],
+           wild:'ball', scatter:'trophy', pays:{3:1.5, 4:6, 5:25} },
   olympus:{ key:'olympus', name:'ملك أوليمبوس', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
 };
@@ -42,7 +47,9 @@ var AR = {
   amethyst:'أميثيست', diamond:'ألماس', emerald:'زمرد', heart:'قلب', ruby:'ياقوت',
   sapphire:'سفير', star:'نجمة', topaz:'توباز',
   bankroll:'رزمة', chips:'شيبس', crown:'تاج', goldbar:'سبيكة', spade:'ورقة',
-  bolt:'صاعقة', temple:'معبد', helmet:'خوذة', shield:'درع', amphora:'جرة', coin:'عملة', owl:'بومة'
+  bolt:'صاعقة', temple:'معبد', helmet:'خوذة', shield:'درع', amphora:'جرة', coin:'عملة', owl:'بومة',
+  ball:'كورة', trophy:'كأس', whistle:'صافرة', boot:'جزمة', shirt:'قميص', glove:'جوانتي',
+  stadium:'استاد', scarf:'شال', medal:'ميدالية', bass:'سمكة'
 };
 
 var CSS = `
@@ -263,6 +270,7 @@ function showRoom(){
   var cabs = document.createElement('div'); cabs.className = 'sl-cabs';
   var HALL = [
     { key:'bass', art:'assets/cab-bass.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
+    { key:'kora', art:'assets/cab-kora.webp', name:'بطل الكورة', go:function(){ showMachine('kora'); } },
     { key:'fruit', art:'assets/cab-fruit.webp', name:'فواكه كلاسيك', go:function(){ showMachine('fruit'); } },
     { key:'five',  art:'assets/cab-five.webp',  name:'خمس بكرات',   go:function(){ showMachine('five'); } },
     { key:'vip',   art:'assets/cab-vip.webp',   name:'VIP ذهبي',     go:function(){ showMachine('vip'); } },
