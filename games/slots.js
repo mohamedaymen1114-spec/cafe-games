@@ -282,8 +282,8 @@ var CSS = `
   grid-auto-rows:minmax(0,1fr);gap:14px;padding:8px 16px 16px;min-height:0;align-content:stretch;overflow:hidden;}
 .sl-cabcard{position:relative;border-radius:16px;overflow:hidden;min-height:0;height:100%;border:1px solid rgba(243,197,106,.45);
   background:rgba(10,7,4,.6);display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.7);padding:0;font:inherit;color:#F3E7CE;}
-.sl-cabcard img{width:100%;height:100%;object-fit:cover;display:block;}
-.sl-cablogo{position:absolute;left:4%;right:4%;top:38%;text-align:center;pointer-events:none;
+.sl-cabcard img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block;}
+.sl-cablogo{position:absolute;left:4%;right:4%;top:44%;text-align:center;pointer-events:none;
   font:900 clamp(15px,2.1vw,26px)/1 'Tajawal',system-ui,sans-serif;letter-spacing:.06em;
   color:#FFE9A8;
   background:linear-gradient(180deg,#FFF6CF 0%,#FFD964 34%,#C98A18 62%,#FFE79B 100%);
@@ -295,8 +295,14 @@ var CSS = `
 .sl-cabart{flex:1 1 auto;min-height:0;position:relative;background:radial-gradient(60% 60% at 50% 40%,rgba(243,197,106,.16),rgba(0,0,0,0) 70%);}
 .sl-cabname{flex:0 0 auto;padding:7px 8px;font-size:12.5px;font-weight:900;text-align:center;
   background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75));}
-.sl-cabgo{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:#2a1b04;
+.sl-cabgo{position:absolute;top:8px;left:8px;font-size:11px;font-weight:900;color:#2a1b04;
   background:linear-gradient(180deg,#FFD982,#E0A93E);border-radius:8px;padding:4px 12px;box-shadow:0 3px 0 #7A5312;}
+@media (orientation:portrait){
+  .sl-cabs{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;overflow-y:auto;
+    padding:6px 10px 16px;gap:10px;}
+  .sl-cabcard{height:auto;aspect-ratio:3/4;}
+  .sl-cablogo{font-size:clamp(15px,5.2vw,24px);}
+}
 `;
 
 function injectCSS(roomFile, reelFile){
