@@ -112,11 +112,11 @@ function render(){
   stage.appendChild(grid);
 
   var bar = el('div','ol-bar');
-  var chip = el('button','ol-chip','الرهان ' + fmt(S.stake));
+  var chip = el('button','ol-chip','قيمة اللفة ' + fmt(S.stake));
   chip.addEventListener('click', function(){
     var steps=[10,20,30,50,75,100,150,200,300,500,1000];
     var k=steps.indexOf(S.stake); S.stake = steps[(k+1)%steps.length];
-    chip.textContent = 'الرهان ' + fmt(S.stake);
+    chip.textContent = 'قيمة اللفة ' + fmt(S.stake);
   });
   bar.appendChild(chip);
   var msg = el('div','ol-msg','');
