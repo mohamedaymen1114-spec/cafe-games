@@ -199,7 +199,7 @@ var CSS = `
 .sl-celeb-mult{color:#FFC24A;font-size:34px;font-weight:900;line-height:1.05;
   text-shadow:0 2px 0 rgba(60,30,0,.55);}
 .sl-celeb-coins{color:#FFE7B8;font-size:15px;font-weight:800;opacity:.92;}
-.sl-celeb-amt{color:#FFE7B8;font-size:30px;font-weight:900;line-height:1.1;direction:ltr;
+.sl-celeb-amt{color:#FFC24A;font-size:30px;font-weight:900;line-height:1.1;direction:ltr;
   text-shadow:0 2px 0 rgba(60,30,0,.5);}
 @keyframes slCelebIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 .sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
