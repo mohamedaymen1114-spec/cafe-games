@@ -443,7 +443,9 @@ function showMachine(key){
       spin.style.marginInlineEnd = '20px';
       spin.style.boxShadow = '0 0 0 5px rgba(4,14,20,.82),0 14px 26px rgba(0,0,0,.62)';
     }
-    var ST = [50,75,100];
+    /* eleven steps: the plus and minus walk the whole range, the engraved chip row
+       below stays for the three the art carries */
+    var ST = [10,20,30,50,75,100,150,200,300,500,1000];
     /* the counter sits on the bar, between the spin face and the bet, so the top bar
        keeps the exact shape it was approved with */
     var freeEl = document.createElement('div'); freeEl.className = 'sl-free'; freeEl.style.display = 'none';
