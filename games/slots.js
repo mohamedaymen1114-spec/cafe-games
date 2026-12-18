@@ -41,6 +41,18 @@ var MACHINES = {
              j10:'sym-j10.webp', jj:'sym-jj.webp', jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
            syms:['ball','trophy','whistle','boot','shirt','glove','stadium','scarf','medal','j10','jj','jq','jk','ja'],
            wild:'ball', scatter:'trophy', pays:{3:1.5, 4:6, 5:25} },
+  pharaoh:{ key:'pharaoh', name:'الفرعون', full:true, reels:5, win:{x0:.10,x1:.90,y0:.30,y1:.72},
+           /* the pharaoh set: the temple wall between the columns is the reel area, so
+              this band is narrower than the stadium's. the scarab collects, the eye is
+              the scatter, the ankh carries the value. no spin face in this set. */
+           bg:'bg-egypt.webp', betBar:'ui-betbar.webp', moneySym:'ankh',
+           celebPad:'27% 21% 17%', celebScale:0.82,
+           symFiles:{ ankh:'sym-ankh.webp', scarab:'sym-scarab.webp', eye:'sym-eye.webp',
+             cobra:'sym-cobra.webp', lotus:'sym-lotus.webp', crookflail:'sym-crookflail.webp',
+             mask:'sym-mask.webp', canopic:'sym-canopic.webp', pyramid:'sym-pyramid.webp',
+             j10:'sym-j10.webp', jj:'sym-jj.webp', jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
+           syms:['ankh','scarab','eye','cobra','lotus','crookflail','mask','canopic','pyramid','j10','jj','jq','jk','ja'],
+           wild:'scarab', scatter:'eye', pays:{3:1.5, 4:6, 5:25} },
   olympus:{ key:'olympus', name:'ملك أوليمبوس', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
 };
@@ -53,7 +65,9 @@ var AR = {
   bankroll:'رزمة', chips:'شيبس', crown:'تاج', goldbar:'سبيكة', spade:'ورقة',
   bolt:'صاعقة', temple:'معبد', helmet:'خوذة', shield:'درع', amphora:'جرة', coin:'عملة', owl:'بومة',
   ball:'كورة', trophy:'كأس', whistle:'صافرة', boot:'جزمة', shirt:'قميص', glove:'جوانتي',
-  stadium:'استاد', scarf:'شال', medal:'ميدالية', bass:'سمكة'
+  stadium:'استاد', scarf:'شال', medal:'ميدالية', bass:'سمكة',
+  ankh:'عنخ', scarab:'جعران', eye:'عين حورس', cobra:'كوبرا', lotus:'لوتس',
+  crookflail:'صولجان', mask:'قناع', canopic:'إناء', pyramid:'هرم'
 };
 
 var CSS = `
@@ -275,6 +289,7 @@ function showRoom(){
   var HALL = [
     { key:'bass', art:'assets/cab-bass.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
     { key:'kora', art:'assets/cab-kora.webp', name:'بطل الكورة', go:function(){ showMachine('kora'); } },
+    { key:'pharaoh', art:'assets/machines/pharaoh/bg-egypt.webp', name:'الفرعون', go:function(){ showMachine('pharaoh'); } },
     { key:'fruit', art:'assets/cab-fruit.webp', name:'فواكه كلاسيك', go:function(){ showMachine('fruit'); } },
     { key:'five',  art:'assets/cab-five.webp',  name:'خمس بكرات',   go:function(){ showMachine('five'); } },
     { key:'vip',   art:'assets/cab-vip.webp',   name:'VIP ذهبي',     go:function(){ showMachine('vip'); } },
