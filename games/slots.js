@@ -120,11 +120,11 @@ var CSS = `
 .sl-full .sl-window{background:transparent;
   box-shadow:inset 3px 0 0 rgba(246,214,138,.85),inset -3px 0 0 rgba(246,214,138,.85),
              0 3px 0 0 rgba(246,214,138,.9),0 0 26px 6px rgba(255,190,90,.22);}
-/* each column carries its own shadow, strongest top and bottom, so the symbols sit
-   in front of the water instead of floating on it */
-.sl-full .sl-reel{background:linear-gradient(180deg,rgba(2,16,24,.66) 0%,rgba(2,16,24,.16) 30%,rgba(2,16,24,.10) 68%,rgba(2,16,24,.70) 100%);}
-.sl-full .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(255,255,255,.05);}
-.sl-full .sl-cell{background:none;}
+/* nothing behind the symbols but the water: no panel, no per-cell plate, only a
+   hairline between the five columns so the reels still read as five reels */
+.sl-full .sl-reel{background:none;}
+.sl-full .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(255,255,255,.13);}
+.sl-full .sl-cell{background:none;box-shadow:none;}
 .sl-full .sl-sym{padding:1%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6));}
 .sl-full .sl-top{gap:8px;}
 .sl-full .sl-bal{order:1;margin-inline-start:0;margin-inline-end:auto;
