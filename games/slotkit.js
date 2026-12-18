@@ -131,14 +131,17 @@ var CSS = `
   animation:skCoin .9s ease-out forwards}
 @keyframes skCoin{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}
   100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.25);opacity:0}}
-.sk-celeb{position:absolute;inset:0;z-index:8;display:grid;place-items:center;pointer-events:none;background:rgba(0,0,0,.45);
+.sk-celeb{position:absolute;inset:0;z-index:8;display:grid;place-items:center;pointer-events:none;background:rgba(4,2,8,.62);
   animation:skCeleb 2.8s ease forwards}
 @keyframes skCeleb{0%{opacity:0}10%{opacity:1}82%{opacity:1}100%{opacity:0;visibility:hidden}}
-.sk-celeb b{display:block;font-size:clamp(24px,5.6vw,54px);font-weight:900;text-align:center;
+.sk-celeb>div{padding:16px 40px;border-radius:22px;text-align:center;
+  background:radial-gradient(circle at 50% 40%,rgba(60,30,90,.92),rgba(10,5,18,.96));
+  box-shadow:0 0 0 2px rgba(243,197,106,.55),0 0 40px rgba(255,196,90,.25),0 22px 60px rgba(0,0,0,.75)}
+.sk-celeb b{display:block;font-size:clamp(30px,7vw,74px);font-weight:900;text-align:center;
   background:linear-gradient(180deg,#FFF6CF,#FFD964 45%,#C98A18);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #5b3304);
   animation:skSlam .4s cubic-bezier(.2,1.6,.4,1) both}
-.sk-celeb span{display:block;margin-top:6px;font-size:clamp(18px,4vw,34px);font-weight:900;color:#FFEFC9;text-align:center}
+.sk-celeb span{display:block;margin-top:8px;font-size:clamp(22px,5vw,44px);font-weight:900;color:#FFEFC9;text-align:center}
 `;
 
 function inject(){

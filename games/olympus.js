@@ -20,7 +20,7 @@ var GAME = window.SlotKit.create({
   roll: [2,3,4,5,6,7,8,1],
   symbol: function(v){ return SYM[v] || 'gemRed'; },
   freeField: 'free_left',
-  tiers: [[10,'BIG WIN'],[25,'MEGA WIN'],[50,'SUPER WIN'],[100,'EPIC WIN'],[500,'LEGENDARY']],
+  tiers: [[10,'كسب كبير'],[25,'كسب ضخم'],[50,'كسب خارق'],[100,'كسب ملحمي'],[500,'كسب أسطوري']],
   /* the opening: a storm over the mountain, two strikes, then the god appears */
   introScene: function(scene){
     var ns = 'http://www.w3.org/2000/svg';
