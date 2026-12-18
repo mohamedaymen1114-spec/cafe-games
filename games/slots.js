@@ -113,12 +113,29 @@ var CSS = `
 .sl-spin[disabled]{opacity:.55;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));}
 .sl-full{background:#06202c;}
 .sl-full::before{filter:none;background-size:cover;}
-.sl-full::after{background:linear-gradient(180deg,rgba(0,10,18,.34),rgba(0,10,18,0) 26%,rgba(0,10,18,.06) 58%,rgba(0,10,18,.62));}
-.sl-full .sl-window{background:transparent;box-shadow:none;}
-.sl-full .sl-reel{background:none;}
-.sl-full .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(255,255,255,.06);}
-.sl-full .sl-cell{background:rgba(2,26,38,.26);border-radius:14px;}
-.sl-full .sl-sym{padding:4%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));}
+/* the world stays readable: only the edges of the screen lose light */
+.sl-full::after{background:linear-gradient(180deg,rgba(0,10,18,.20),rgba(0,10,18,0) 22%,rgba(0,10,18,0) 62%,rgba(0,10,18,.34));}
+/* a gold edge down each side of the play area and one rule under the reels, the
+   same brass as the lobby cards */
+.sl-full .sl-window{background:transparent;
+  box-shadow:inset 3px 0 0 rgba(246,214,138,.85),inset -3px 0 0 rgba(246,214,138,.85),
+             0 3px 0 0 rgba(246,214,138,.9),0 0 26px 6px rgba(255,190,90,.22);}
+/* each column carries its own shadow, strongest top and bottom, so the symbols sit
+   in front of the water instead of floating on it */
+.sl-full .sl-reel{background:linear-gradient(180deg,rgba(2,16,24,.66) 0%,rgba(2,16,24,.16) 30%,rgba(2,16,24,.10) 68%,rgba(2,16,24,.70) 100%);}
+.sl-full .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(255,255,255,.05);}
+.sl-full .sl-cell{background:none;}
+.sl-full .sl-sym{padding:1%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6));}
+.sl-full .sl-top{gap:8px;}
+.sl-full .sl-bal{order:1;margin-inline-start:0;margin-inline-end:auto;
+  background:linear-gradient(180deg,#f6d68a,#e2b459);border-color:rgba(255,246,214,.75);color:#2a1b04;
+  padding:5px 12px;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6);}
+.sl-full .sl-bal b{color:#2a1b04;font-size:14px;}
+.sl-full .sl-bal span,.sl-full .sl-bal b{color:#2a1b04;}
+.sl-full .sl-badge{order:2;}
+.sl-full .sl-tblbtn{order:3;}
+.sl-full .sl-name{order:4;margin-inline-start:auto;font-size:13px;}
+.sl-full .sl-back{order:5;}
 .sl-full .sl-foot{gap:14px;justify-content:space-between;padding:0 14px;box-sizing:border-box;
   background:linear-gradient(180deg,rgba(3,26,38,.35),rgba(2,14,22,.95));border-top:1px solid rgba(243,197,106,.22);}
 .sl-bet{display:flex;flex-direction:column;align-items:center;gap:2px;}
@@ -131,6 +148,20 @@ var CSS = `
   color:#20140A;background:linear-gradient(180deg,#FFE1A6,#E8A63C);cursor:pointer;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,246,214,.7);}
 .sl-spin2[disabled]{opacity:.55;}
+.sl-celeb{position:absolute;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;
+  background:radial-gradient(60% 50% at 50% 50%,rgba(255,190,80,.30),rgba(0,0,0,.72) 78%);
+  animation:slCelebIn .28s ease-out both;}
+.sl-celeb-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:22px 34px;border-radius:22px;text-align:center;
+  background:linear-gradient(180deg,rgba(46,24,6,.96),rgba(18,10,3,.96));
+  box-shadow:0 0 0 2px rgba(255,236,180,.85),0 0 0 6px rgba(120,70,14,.9),0 0 60px 18px rgba(255,180,70,.45);}
+.sl-celeb-en{font-size:clamp(24px,7vw,44px);font-weight:900;letter-spacing:1px;
+  background:linear-gradient(180deg,#FFF4CF,#FFC24A 55%,#E08A16);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(80,40,0,.55));}
+.sl-celeb-ar{font-size:clamp(14px,3.6vw,20px);font-weight:900;color:#FFE9B8;}
+.sl-celeb-mult{font-size:clamp(20px,5.4vw,32px);font-weight:900;color:#8CF08A;text-shadow:0 2px 8px rgba(0,0,0,.8);}
+.sl-celeb-coins{font-size:clamp(13px,3.2vw,17px);font-weight:800;color:#F3E7CE;}
+@keyframes slCelebIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 .sl-room{position:absolute;inset:0;display:flex;flex-direction:column;background:#120c07 url("assets/hall.webp") center/cover no-repeat;}
 .sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
 .sl-roomtop{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px 4px;}
@@ -413,14 +444,19 @@ function showMachine(key){
          and the bar takes the bottom strip */
       var fBar = 92;
       var fH = stageH - fBar, fW = stageW;
-      var fx0 = 0.035, fx1 = 0.965, fy0 = 0.015, fy1 = 0.70;
+      var fx0 = 0.035, fx1 = 0.965;
+      /* a symbol is square: five columns across the width set the cell size, and the
+         window is exactly three cells tall, so nothing is letterboxed in its cell */
+      var cellW = ((fx1 - fx0) * fW) / 5;
+      var winH = cellW * 3;
+      var topY = Math.max(6, Math.min(fH * 0.30, fH - winH - 10));
       unit.style.width = fW + 'px'; unit.style.height = fH + 'px';
       unit.style.top = '0px'; unit.style.left = '0px'; unit.style.transform = 'none';
       winEl.style.left = (fx0 * fW) + 'px';
-      winEl.style.top = (fy0 * fH) + 'px';
+      winEl.style.top = topY + 'px';
       winEl.style.width = ((fx1 - fx0) * fW) + 'px';
-      winEl.style.height = ((fy1 - fy0) * fH) + 'px';
-      winEl.style.setProperty('--cellh', (((fy1 - fy0) * fH) / 3) + 'px');
+      winEl.style.height = winH + 'px';
+      winEl.style.setProperty('--cellh', cellW + 'px');
       if (S.footEl){
         S.footEl.style.top = (stageH - fBar) + 'px';
         S.footEl.style.height = fBar + 'px';
@@ -660,6 +696,10 @@ function animate(finals, server){
       }
       if (!marked) for (var j=0;j<m.reels;j++) if (hits.reels[j]) lit[j] = 1;
     }
+    var paid = server ? (server.payout || 0)
+      : (hits.n >= 3 && m.pays[hits.n] ? Math.round(m.pays[hits.n] * (S.stake || 0)) : 0);
+    var stakeNow = (server && server.stake) || S.stake || 0;
+    if (paid > 0 && stakeNow > 0 && paid >= stakeNow * 10) celebrate(paid / stakeNow, paid);
     sfx(n >= 2 ? 'win' : 'lose');
     if (n >= 2) setTimeout(function(){ sfx('coin'); }, 160);
     paint(finals, lit);
@@ -684,6 +724,24 @@ function animate(finals, server){
   }, (longest + 0.15) * 1000);
 }
 
+/* one celebration layer for every machine: the tier is decided by how many times
+   the stake the spin paid, so the same four bands serve all the games */
+function celebrate(mult, coins){
+  var tier = mult >= 45 ? ['EPIC WIN','فوز أسطوري'] : mult >= 35 ? ['MEGA WIN','فوز ميجا']
+           : mult >= 20 ? ['SUPER WIN','فوز سوبر'] : ['BIG WIN','فوز كبير'];
+  var host = S.el || document.body;
+  var wrap = document.createElement('div'); wrap.className = 'sl-celeb';
+  var card = document.createElement('div'); card.className = 'sl-celeb-card';
+  var en = document.createElement('div'); en.className = 'sl-celeb-en'; en.textContent = tier[0];
+  var ar = document.createElement('div'); ar.className = 'sl-celeb-ar'; ar.textContent = tier[1];
+  var mu = document.createElement('div'); mu.className = 'sl-celeb-mult'; mu.textContent = '× ' + Math.round(mult);
+  var co = document.createElement('div'); co.className = 'sl-celeb-coins'; co.textContent = 'كسبت ' + coins;
+  card.appendChild(en); card.appendChild(ar); card.appendChild(mu); card.appendChild(co);
+  wrap.appendChild(card);
+  host.appendChild(wrap);
+  setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 2400);
+}
+
 function arName(k){ return AR[k] || 'رمز'; }
 
 function winRows(finals, m){
@@ -705,5 +763,5 @@ window.CafeGames.register({
   mount: mount
 });
 
-window.SlotsGame = { pick: pick, machines: MACHINES, state: S, show: showMachine };
+window.SlotsGame = { pick: pick, machines: MACHINES, state: S, show: showMachine, celebrate: celebrate };
 })(typeof window !== 'undefined' ? window : this);
