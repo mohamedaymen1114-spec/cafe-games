@@ -962,7 +962,12 @@ function animate(finals, server){
       ? (server.payout > 0
           ? (server.payout > (server.stake || 0)
               ? ('كسبت ' + arName(name) + ' · ' + fmt(server.payout))
-              : ('رجعلك اللي حطيته · ' + fmt(server.payout)))
+              : (server.payout === (server.stake || 0)
+                  ? ('رجعلك اللي حطيته · ' + fmt(server.payout))
+                  /* a win under the stake is still a win and must say so: on ten lines
+                     small wins are common, and telling a player his stake came back
+                     when he got eight coins of it is a lie on the most-read line */
+                  : ('كسبت ' + fmt(server.payout))))
           : 'جرّب تاني')
       : (hits.n >= 2 ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني');
     /* a spin the server did not charge for says so, so a balance that did not move
