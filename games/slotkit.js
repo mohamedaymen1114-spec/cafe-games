@@ -41,7 +41,17 @@ var SHAPES = {
   bolt:      function(){ return '<path d="M56 6 26 52h18l-8 42 36-52H54z" fill="url(#skGold)" stroke="#6B4405" stroke-width="3" stroke-linejoin="round"/><path d="M50 24 38 44h8l-4 16 14-24h-8z" fill="#fff" opacity=".35"/>'; },
   ring:      function(){ return '<circle cx="50" cy="56" r="28" fill="none" stroke="url(#skGold)" stroke-width="9"/><path d="M50 14 62 30 50 42 38 30Z" fill="url(#skBlue)" stroke="#F5D27A" stroke-width="3"/><path d="M44 22 50 17 56 22 50 27Z" fill="#fff" opacity=".5"/>'; },
   cup:       function(){ return '<path d="M28 20h44c0 20-8 34-22 34S28 40 28 20z" fill="url(#skGold)" stroke="#6B4405" stroke-width="3"/><ellipse cx="50" cy="20" rx="22" ry="6" fill="#FFF3C4" stroke="#6B4405" stroke-width="2"/><path d="M50 54v16" stroke="url(#skGold)" stroke-width="7" stroke-linecap="round"/><path d="M34 78c0-5 7-8 16-8s16 3 16 8z" fill="url(#skGold)" stroke="#6B4405" stroke-width="3"/><path d="M36 26c2 10 6 16 11 20" stroke="#fff" stroke-width="4" opacity=".4" fill="none" stroke-linecap="round"/>'; },
-  zeus:      function(){ return '<circle cx="50" cy="50" r="43" fill="#1a1030" stroke="url(#skGold)" stroke-width="4"/><path d="M32 30c10-8 24-8 32 2 5 6 4 14 1 19-3 5-9 8-9 14l4 4c-8 6-20 7-28 1l4-6c-2-6-6-10-7-17-1-6 0-12 3-17z" fill="url(#skGold)" stroke="#6B4405" stroke-width="2"/><path d="M40 58c3 8 8 12 14 12s11-4 13-11c-5 4-9 6-13 6s-9-2-14-7z" fill="#F7DFA0" opacity=".95"/><path d="M36 34c4-3 9-4 13-2" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/>'; },
+  zeus:      function(){ return '<circle cx="50" cy="50" r="43" fill="url(#skPurple)" stroke="url(#skGold)" stroke-width="5"/>'
+    + '<circle cx="50" cy="50" r="33" fill="none" stroke="#FFE9A8" stroke-width="1.4" opacity=".55"/>'
+    + '<path d="M56 18 34 52h13l-6 30 25-36H52z" fill="url(#skGold)" stroke="#5B3304" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<path d="M22 64c-7-13-4-30 8-40" fill="none" stroke="url(#skGold)" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M78 64c7-13 4-30-8-40" fill="none" stroke="url(#skGold)" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<ellipse cx="20" cy="56" rx="5" ry="2.6" fill="url(#skGold)" transform="rotate(-38 20 56)"/>'
+    + '<ellipse cx="25" cy="44" rx="5" ry="2.6" fill="url(#skGold)" transform="rotate(-58 25 44)"/>'
+    + '<ellipse cx="32" cy="34" rx="5" ry="2.6" fill="url(#skGold)" transform="rotate(-78 32 34)"/>'
+    + '<ellipse cx="80" cy="56" rx="5" ry="2.6" fill="url(#skGold)" transform="rotate(38 80 56)"/>'
+    + '<ellipse cx="75" cy="44" rx="5" ry="2.6" fill="url(#skGold)" transform="rotate(58 75 44)"/>'
+    + '<ellipse cx="68" cy="34" rx="5" ry="2.6" fill="url(#skGold)" transform="rotate(78 68 34)"/>'; },
   fish:      function(){ return '<path d="M18 50c14-20 44-24 62-6-18 18-48 14-62 6z" fill="url(#skBlue)" stroke="#F5D27A" stroke-width="3"/><path d="M78 44 92 32v36L78 56z" fill="url(#skBlue)" stroke="#F5D27A" stroke-width="3"/><circle cx="34" cy="46" r="4" fill="#08131f"/><path d="M30 34c8-6 20-8 30-6" stroke="#fff" stroke-width="3" opacity=".4" fill="none" stroke-linecap="round"/>'; },
   hook:      function(){ return '<path d="M60 10v34c0 16-10 26-24 26s-22-8-22-20" fill="none" stroke="url(#skGold)" stroke-width="7" stroke-linecap="round"/><path d="M14 50l-8-12 14 4z" fill="url(#skGold)" stroke="#6B4405" stroke-width="2"/><path d="M64 14h10" stroke="url(#skGold)" stroke-width="6" stroke-linecap="round"/>'; },
   chest:     function(){ return '<rect x="18" y="38" width="64" height="42" rx="6" fill="url(#skAmber)" stroke="#6B4405" stroke-width="3"/><path d="M18 44c0-10 8-16 32-16s32 6 32 16" fill="url(#skAmber)" stroke="#6B4405" stroke-width="3"/><rect x="44" y="52" width="12" height="14" rx="3" fill="#FFE9A8" stroke="#6B4405" stroke-width="2"/>'; },
@@ -68,8 +78,12 @@ var CSS = `
 .sk-free{margin-inline-start:8px;font-weight:900;font-size:12px;color:#2a1b04;border-radius:10px;
   padding:5px 12px;background:linear-gradient(180deg,#B8F0FF,#4FC3E8);display:none}
 .sk-stage{position:relative;z-index:2;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px}
+.sk-panel{position:relative;margin:auto;padding:9px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(38,20,64,.9),rgba(8,5,16,.94));
+  box-shadow:0 0 0 2px rgba(243,197,106,.4),0 0 26px rgba(243,197,106,.16),0 20px 44px rgba(0,0,0,.62);
+  display:grid;place-items:center}
 .sk-grid{display:grid;gap:4px;margin:auto;width:min(96%,900px);height:min(100%,560px)}
-.sk-cell{position:relative;border-radius:9px;background:rgba(8,4,14,.55);
+.sk-cell{position:relative;border-radius:9px;background:linear-gradient(180deg,rgba(255,246,220,.1),rgba(0,0,0,.4));
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.16);display:grid;place-items:center;overflow:hidden;
   transition:box-shadow .16s ease}
 .sk-art{width:88%;height:88%;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
@@ -167,7 +181,9 @@ function create(cfg){
     grid.style.gridTemplateRows = 'repeat(' + cfg.rows + ',1fr)';
     grid.style.aspectRatio = cfg.cols + '/' + cfg.rows;
     for (var i=0;i<cfg.cols*cfg.rows;i++) grid.appendChild(el('div','sk-cell'));
-    stage.appendChild(grid);
+    var panel = el('div','sk-panel');
+    panel.appendChild(grid);
+    stage.appendChild(panel);
 
     var bar = el('div','sk-bar');
     var chip = el('button','sk-chip','قيمة اللفة ' + fmt(S.stake));
@@ -187,6 +203,7 @@ function create(cfg){
     host.appendChild(root);
     S.el = root; S.gridEl = grid; S.msg = msg; S.balEl = balEl; S.freeEl = freeEl; S.spinBtn = spin;
     paintEmpty();
+    idle();
     intro();
     refreshFree();
   }
@@ -217,6 +234,16 @@ function create(cfg){
     }
     ov.addEventListener('click', close);
     setTimeout(close, cfg.introMs || 2700);
+  }
+
+  /* the room never opens on an empty board: the reels hold a board of symbols */
+  function idle(){
+    var pool = cfg.roll || [1,2,3,4,5,6,7,8], cells = S.gridEl.children;
+    for (var i=0;i<cells.length;i++){
+      cells[i].className = 'sk-cell';
+      cells[i].innerHTML = '';
+      cells[i].appendChild(cellArt(pool[(Math.random()*pool.length)|0]));
+    }
   }
 
   function paintEmpty(){
