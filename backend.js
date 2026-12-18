@@ -65,6 +65,16 @@
     var e = new Error(msg); if (extra) e.detail = extra; return e;
   }
 
+  /* one silent retry behind an expired access token: supabase hands out an hour-long
+     token, and without this every screen after that hour looked like a dead connection */
+  var refreshing = null;
+  function refreshOnce(){
+    if (!refreshing){
+      refreshing = refresh().then(function(r){ refreshing = null; return r; }, function(e){ refreshing = null; throw e; });
+    }
+    return refreshing;
+  }
+
   async function req(path, opts) {
     opts = opts || {};
     var res, body = null;
@@ -80,6 +90,9 @@
     var text = await res.text();
     try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
     if (!res.ok) {
+      if (res.status === 401 && !opts.retried && session && session.refresh_token && path.indexOf('/auth/v1/') !== 0){
+        try { await refreshOnce(); opts.retried = true; return await req(path, opts); } catch (e) {}
+      }
       var m = (body && (body.msg || body.message || body.error_description || body.error)) || ('http ' + res.status);
       var er = err(m, body); er.status = res.status;
       /* never fail silently: the screen is told what happened */
@@ -139,6 +152,11 @@
     });
     saveSession(data);
     return data;
+  }
+
+  if (session && session.refresh_token){
+    var expAt = Number(session.expires_at || 0);
+    if (!expAt || Math.floor(Date.now() / 1000) > expAt - 120){ refreshOnce().catch(function () {}); }
   }
 
   function currentEmail() {

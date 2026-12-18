@@ -366,7 +366,7 @@ function create(cfg){
 
   function doSpin(){
     if (S.busy || S.introOpen) return;
-    if (!window.CafeBackend || !CafeBackend.signedIn || !CafeBackend.signedIn()){ S.msg.textContent='محتاج إنترنت'; return; }
+    if (!window.CafeBackend || !CafeBackend.signedIn || !CafeBackend.signedIn()){ S.msg.textContent = navigator.onLine === false ? 'محتاج إنترنت' : 'سجّل دخول تاني عشان تلعب'; return; }
     var stake = Number(S.stake) || 0;
     var free = S.free > 0;
     if (!free && bal() < stake){ S.msg.textContent='الكوينز مش كافية'; try { showCoins(); } catch(e){} return; }
@@ -388,7 +388,7 @@ function create(cfg){
     }).catch(function(err){
       stopRoll();
       S.busy = false; S.spinBtn.disabled = false;
-      S.msg.textContent = 'محتاج إنترنت · جرّب تاني';
+      S.msg.textContent = navigator.onLine === false ? 'محتاج إنترنت · جرّب تاني' : 'الجلسة انتهت · سجّل دخول تاني';
       if (S.balEl) S.balEl.textContent = 'الرصيد ' + fmt(bal());
       try { if (window.CafeWarn) CafeWarn(cfg.id + ' call failed', err); } catch(e){}
     });
