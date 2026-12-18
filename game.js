@@ -1858,34 +1858,10 @@ function showCoins(){
         ml.appendChild(row);
       });
       s.appendChild(ml);
-      /* a pending request is confirmed by the code the owner holds: the money is
-         already with him, the code is what turns the request into coins */
-      var pend = st.mine.filter(function(r){ return r.status === 'pending'; })[0];
-      if (pend){
-        var cb = el('div','cn-pend');
-        var ci = el('input','cafe-input');
-        ci.setAttribute('placeholder','كود التأكيد');
-        ci.setAttribute('maxlength','24');
-        var cgo = el('button','cn-go', st.busy ? '...' : 'أكد');
-        cgo.addEventListener('click', function(){
-          if (st.busy) return;
-          var code = String(ci.value || '').trim();
-          if (!code){ notice('اكتب كود التأكيد'); return; }
-          st.busy = 'code'; render();
-          window.CafeBackend.rpc('confirm_my_request_code', { p_id: pend.id, p_code: code })
-            .then(function(r){
-              st.busy = null;
-              if (r && r.balance != null){
-                try { window.CafeBackend.setBalance(r.balance); } catch(e){}
-                refreshWallet();
-                notice('تم الدفع · رصيدك ' + money(r.balance));
-              }
-              render(); load();
-            })
-            .catch(function(){ st.busy = null; render(); notice('الكود مش صح'); });
-        });
-        cb.appendChild(ci); cb.appendChild(cgo);
-        s.appendChild(cb);
+      /* the player's side is one line: his request is waiting. the code that turns a
+         request into coins is the owner's, on the admin panel, not here. */
+      if (st.mine.filter(function(r){ return r.status === 'pending'; }).length){
+        s.appendChild(el('p','cafe-note','طلبك مستني تأكيد. الكوينز تنزل أول ما يتأكد التحويل.'));
       }
     }
 
@@ -1894,6 +1870,10 @@ function showCoins(){
       ab.addEventListener('click', function(){ closeOverlay(); setTimeout(showCoinAdmin, 80); });
       s.appendChild(ab);
     }
+    var adm = el('button','cafe-btn cafe-ghost','لوحة الأدمن');
+    adm.style.cssText = 'margin-top:8px;opacity:.75;font-size:12px';
+    adm.addEventListener('click', function(){ closeOverlay(); setTimeout(showAdminDoor, 80); });
+    s.appendChild(adm);
 
     s.appendChild(el('p','cafe-note','الهدية اليومية بترجع كل يوم، والكوينز مش بتتحول لفلوس ومش بتتنقل بين اللاعبين.'));
 
@@ -1956,6 +1936,71 @@ function showCoins(){
 
 /* the queue behind the wallet: only an admin sees it, and a tap here is the only
    thing in the app that can turn a request into coins. */
+/* the owner's door: a code opens the panel, the panel lists every pending transfer and
+   confirming one is what puts coins on a player's balance. the player never sees this. */
+function showAdminDoor(){
+  var s = sheet();
+  s.appendChild(el('div','cafe-grip'));
+  s.appendChild(el('h2', null, 'لوحة الأدمن'));
+  s.appendChild(el('p','cafe-note','اكتب كود الأدمن عشان تفتح الطلبات المستنية.'));
+  var inp = el('input','cafe-input');
+  inp.setAttribute('placeholder','كود الأدمن');
+  inp.setAttribute('maxlength','24');
+  s.appendChild(inp);
+  var go = el('button','cafe-btn','افتح');
+  go.addEventListener('click', function(){
+    var code = String(inp.value || '').trim();
+    if (!code){ notice('اكتب الكود'); return; }
+    go.disabled = true; go.textContent = '...';
+    window.CafeBackend.rpc('admin_requests_code', { p_code: code }).then(function(rows){
+      go.disabled = false; go.textContent = 'افتح';
+      closeOverlay();
+      setTimeout(function(){ showAdminPanel(code, Array.isArray(rows) ? rows : []); }, 80);
+    }).catch(function(){ go.disabled = false; go.textContent = 'افتح'; notice('الكود مش صح'); });
+  });
+  s.appendChild(go);
+  var close = el('button','cafe-btn cafe-ghost','تمام');
+  close.addEventListener('click', closeOverlay);
+  s.appendChild(close);
+  openOverlay(s);
+}
+
+function showAdminPanel(code, rows){
+  var s = sheet();
+  s.appendChild(el('div','cafe-grip'));
+  s.appendChild(el('h2', null, 'الطلبات المستنية'));
+  if (!rows.length) s.appendChild(el('p','cafe-note','مفيش طلبات مستنية.'));
+  rows.forEach(function(r){
+    var card = el('div','cn-row');
+    var amt = el('div','cn-amt');
+    amt.appendChild(el('b', null, fmtNum(Number(r.coins) || 0)));
+    amt.appendChild(el('span', null, 'كوينز · ' + fmtNum(Number(r.price_egp) || 0) + ' جنيه'));
+    card.appendChild(amt);
+    card.appendChild(el('div','cn-price', String(r.player || '')));
+    var yes = el('button','cn-go','تأكيد');
+    yes.addEventListener('click', function(){
+      yes.disabled = true; yes.textContent = '...';
+      window.CafeBackend.rpc('admin_confirm_code', { p_id: r.id, p_code: code, p_approve: true })
+        .then(function(res){
+          notice('اتأكد · الكوينز نزلت');
+          try { if (res && res.balance != null && window.CafeBackend.setBalance) CafeBackend.setBalance(res.balance); } catch(e){}
+          refreshWallet();
+          closeOverlay();
+          window.CafeBackend.rpc('admin_requests_code', { p_code: code }).then(function(list){
+            setTimeout(function(){ showAdminPanel(code, Array.isArray(list) ? list : []); }, 80);
+          }).catch(function(){});
+        })
+        .catch(function(){ yes.disabled = false; yes.textContent = 'تأكيد'; notice('مش عارف أأكد دلوقتي'); });
+    });
+    card.appendChild(yes);
+    s.appendChild(card);
+  });
+  var close = el('button','cafe-btn','تمام');
+  close.addEventListener('click', closeOverlay);
+  s.appendChild(close);
+  openOverlay(s);
+}
+
 function showCoinAdmin(){
   if (guestMode()){ notice('محتاج حساب.'); return; }
   var s = sheet();
@@ -2182,7 +2227,7 @@ var CafeAudio = (function(){
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = st.muted ? 0 : 1; master.connect(ctx.destination);
       musicGain = ctx.createGain(); musicGain.gain.value = st.music * MUSIC_LEVEL; musicGain.connect(master);
-      sfxGain = ctx.createGain(); sfxGain.gain.value = st.sfx * 0.5; sfxGain.connect(master);
+      sfxGain = ctx.createGain(); sfxGain.gain.value = st.sfx * 0.34; sfxGain.connect(master);
     }
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
     return ctx;
@@ -2243,7 +2288,9 @@ var CafeAudio = (function(){
   function seq(list, gap){ list.forEach(function(n, i){ setTimeout(function(){ playFile(n); }, i * (gap || 60)); }); }
 
   var SFX = {
-    tap:    function(){ if (!playFile('tap', 0.9)) tone(520, 0.06, 0.06, 'sine', 380); },
+    /* a soft, short click: quieter than the music, with a tiny tail so it does not
+       snap. the old one was loud and flat, which is what he heard as ugly */
+    tap:    function(){ if (!playFile('tap', 0.32, 1.12)) { tone(880, 0.035, 0.03, 'sine', 660); setTimeout(function(){ tone(660, 0.03, 0.02, 'sine'); }, 22); } },
     pick:   function(){ if (!playFile('pick', 0.85)) { noise(0.05, 2600, 0.16, 1.4); tone(660, 0.05, 0.05, 'triangle', 520); } },
     place:  function(){ if (!playFile('place', 1)) { noise(0.08, 1500, 0.3, 1.2); tone(180, 0.1, 0.1, 'sine', 110); } },
     deal:   function(){ if (!playFile('deal', 0.9)) noise(0.05, 1500, 0.22, 1.0); },
@@ -2368,7 +2415,7 @@ var CafeAudio = (function(){
     startMusic: startMusic, stopMusic: stopMusic, sting: sting,
     state: function(){ return { music: st.music, sfx: st.sfx, muted: st.muted, musicOff: st.musicOff, sfxOff: st.sfxOff }; },
     setMusic: function(v){ st.music = Math.max(0, Math.min(1, v)); if (musicGain) musicGain.gain.value = st.music * MUSIC_LEVEL; save(); },
-    setSfx: function(v){ st.sfx = Math.max(0, Math.min(1, v)); if (sfxGain) sfxGain.gain.value = st.sfx * 0.5; save(); },
+    setSfx: function(v){ st.sfx = Math.max(0, Math.min(1, v)); if (sfxGain) sfxGain.gain.value = st.sfx * 0.34; save(); },
     setMuted: function(m){
       st.muted = !!m;
       if (master) master.gain.value = st.muted ? 0 : 1;
@@ -2463,7 +2510,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '398';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '399';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4030,7 +4077,7 @@ function renderHomeGrid(h){
     /* the machines sit in the same lobby as the table games: a game nobody can see
        from the home screen does not exist for the player */
     {id:'slots',  machine:'bass', art:'assets/machines/bass/bg-fish.webp', name:'BIG BASS', sub:'الصياد · ٥ بكرات', pill:'ماكينة', bright:true},
-    {id:'slots',  machine:'olympus', art:'assets/cab-olympus.webp', name:'OLYMPUS', sub:'ملك أوليمبوس · ٦×٥', pill:'ماكينة'},
+    {id:'slots',  machine:'olympus', art:'assets/machines/olympus/room-olympus.webp', name:'OLYMPUS', sub:'ملك أوليمبوس · ٦×٥', pill:'ماكينة'},
     {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين', bright:true},
     {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين', tiles:true},
     {id:'xo',     art:'assets/xo-board.webp',       name:'إكس أو',  sub:'ثلاثة على التوالي',      pill:'3×3'},

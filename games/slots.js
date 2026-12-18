@@ -359,7 +359,7 @@ function showRoom(){
      the fishing game, olympus, and the table games we built */
   var HALL = [
     { key:'bass', art:'assets/machines/bass/bg-fish.webp', logo:'BIG BASS', name:'الصياد', go:function(){ showMachine('bass'); } },
-    { key:'olympus', art:'assets/cab-olympus.webp', logo:'OLYMPUS', name:'ملك أوليمبوس', go:function(){ showMachine('olympus'); } },
+    { key:'olympus', art:'assets/machines/olympus/room-olympus.webp', logo:'OLYMPUS', name:'ملك أوليمبوس', go:function(){ showMachine('olympus'); } },
     { key:'wheel', art:'assets/cab-wheel.webp', logo:'LUCKY WHEEL', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
     { key:'cups',  art:'assets/cab-cups.webp', logo:'CUPS', name:'الكوبايات',   go:function(){ openById('cups'); } },
     { key:'apples', art:'assets/cab-apples.webp', logo:'APPLES', name:'التفاح',    go:function(){ openById('apples'); } }
