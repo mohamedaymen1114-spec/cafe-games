@@ -309,15 +309,15 @@ function showRoom(){
   var HALL = [
     { key:'bass', art:'assets/machines/bass/bg-fish.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
     { key:'kora', art:'assets/machines/kora/bg-football.webp', name:'بطل الكورة', go:function(){ showMachine('kora'); } },
-    { key:'pharaoh', art:'assets/machines/pharaoh/bg-egypt.webp', name:'الفرعون', go:function(){ showMachine('pharaoh'); } },
+    { key:'pharaoh', art:'assets/machines/pharaoh/card.webp', name:'الفرعون', go:function(){ showMachine('pharaoh'); } },
     { key:'warrior', art:'assets/machines/warrior/bg-warrior.webp', name:'المحارب', go:function(){ showMachine('warrior'); } },
     { key:'fruit', art:'assets/cab-fruit.webp', name:'فواكه كلاسيك', go:function(){ showMachine('fruit'); } },
     { key:'five',  art:'assets/cab-five.webp',  name:'خمس بكرات',   go:function(){ showMachine('five'); } },
     { key:'vip',   art:'assets/cab-vip.webp',   name:'VIP ذهبي',     go:function(){ showMachine('vip'); } },
     { key:'olympus', art:'assets/cab-olympus.webp', name:'ملك أوليمبوس', go:function(){ showMachine('olympus'); } },
     { key:'wheel', art:'assets/cab-wheel.webp', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
-    { key:'cups',  art:'assets/cups-table.webp', name:'الكوبايات',   go:function(){ openById('cups'); } },
-    { key:'apples', art:'assets/apples-table.webp', name:'التفاح',    go:function(){ openById('apples'); } }
+    { key:'cups',  art:'assets/cab-cups.webp', name:'الكوبايات',   go:function(){ openById('cups'); } },
+    { key:'apples', art:'assets/cab-apples.webp', name:'التفاح',    go:function(){ openById('apples'); } }
   ];
   function openById(id){
     if (window.CafeGames && window.CafeGames.openGameById) window.CafeGames.openGameById(id);
