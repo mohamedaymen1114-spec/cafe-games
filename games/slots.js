@@ -729,7 +729,10 @@ function paintFree(n){
   var el = S.freeEl; if (!el) return;
   var v = Number(n) || 0;
   el.style.display = v > 0 ? '' : 'none';
-  el.textContent = v > 0 ? ('لفات مجانية ' + fmt(v)) : '';
+  if (v <= 0){ el.textContent = ''; return; }
+  var extra = '';
+  if (S.fisher > 0) extra = ' · صياد ' + fmt(S.fisher) + (S.fmult > 1 ? ' · ×' + fmt(S.fmult) : '');
+  el.textContent = 'لفات مجانية ' + fmt(v) + extra;
 }
 
 function paintBalance(el){
@@ -979,6 +982,12 @@ function animate(finals, server){
         S.balance = server.balance;
         if (S.balEl) S.balEl.textContent = fmt(server.balance);
         try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(server.balance); } catch(e){}
+      }
+      /* the fisherman ladder is shown while it matters: how many have landed and what
+         they lift the collect by */
+      if (server.fisher != null && server.free_spins_left > 0){
+        S.fisher = Number(server.fisher) || 0;
+        S.fmult = Number(server.fmult) || 1;
       }
       if (server.free_spins_left != null) paintFree(server.free_spins_left);
     } else {
