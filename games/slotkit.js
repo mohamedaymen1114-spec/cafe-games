@@ -263,7 +263,7 @@ function create(cfg){
     var balEl = el('div','sk-bal','الرصيد ' + fmt(bal()));
     top.appendChild(balEl);
     var buyBtn = el('button','sk-buy','شراء رصيد');
-    buyBtn.addEventListener('click', function(){ try { if (typeof showCoins === 'function') showCoins(); } catch(e){} });
+    buyBtn.addEventListener('click', function(){ try { if (S && S.ctx && S.ctx.openCoins) S.ctx.openCoins(); else if (window.CafeGames && CafeGames.showCoins) CafeGames.showCoins(); } catch(e){} });
     top.appendChild(buyBtn);
     var freeEl = el('div','sk-free',''); top.appendChild(freeEl);
 

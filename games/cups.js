@@ -103,7 +103,7 @@ function mount(host, ctx){
   buyChip.className='buy-chip';
   buyChip.textContent='شراء رصيد';
   buyChip.style.cssText='margin-inline-start:6px;border:1px solid rgba(243,197,106,.55);border-radius:10px;padding:6px 10px;background:linear-gradient(180deg,rgba(243,197,106,.92),rgba(200,150,40,.92));color:#2A1B04;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;';
-  buyChip.addEventListener('click', function(){ try { if (typeof showCoins === 'function') showCoins(); } catch(e){} });
+  buyChip.addEventListener('click', function(){ try { if (window.CafeGames && CafeGames.showCoins) CafeGames.showCoins(); else if (ctx && ctx.openCoins) ctx.openCoins(); } catch(e){} });
   bal.appendChild(buyChip);
 
   var live = false;
