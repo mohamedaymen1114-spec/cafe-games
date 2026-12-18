@@ -307,8 +307,8 @@ function showRoom(){
   top.appendChild(back); top.appendChild(t); top.appendChild(badge);
   var cabs = document.createElement('div'); cabs.className = 'sl-cabs';
   var HALL = [
-    { key:'bass', art:'assets/cab-bass.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
-    { key:'kora', art:'assets/cab-kora.webp', name:'بطل الكورة', go:function(){ showMachine('kora'); } },
+    { key:'bass', art:'assets/machines/bass/bg-fish.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
+    { key:'kora', art:'assets/machines/kora/bg-football.webp', name:'بطل الكورة', go:function(){ showMachine('kora'); } },
     { key:'pharaoh', art:'assets/machines/pharaoh/bg-egypt.webp', name:'الفرعون', go:function(){ showMachine('pharaoh'); } },
     { key:'warrior', art:'assets/machines/warrior/bg-warrior.webp', name:'المحارب', go:function(){ showMachine('warrior'); } },
     { key:'fruit', art:'assets/cab-fruit.webp', name:'فواكه كلاسيك', go:function(){ showMachine('fruit'); } },
