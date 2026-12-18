@@ -278,9 +278,9 @@ var CSS = `
 .sl-room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));pointer-events:none;}
 .sl-roomtop{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px 4px;}
 .sl-roomtitle{font-size:15px;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.9);}
-.sl-cabs{position:relative;z-index:2;flex:1 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
-  padding:6px 14px 14px;min-height:0;align-content:start;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-.sl-cabcard{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;border:1px solid rgba(243,197,106,.45);
+.sl-cabs{position:relative;z-index:2;flex:1 1 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);gap:14px;padding:8px 16px 16px;min-height:0;align-content:stretch;overflow:hidden;}
+.sl-cabcard{position:relative;border-radius:16px;overflow:hidden;min-height:0;height:100%;border:1px solid rgba(243,197,106,.45);
   background:rgba(10,7,4,.6);display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.7);padding:0;font:inherit;color:#F3E7CE;}
 .sl-cabcard img{width:100%;height:100%;object-fit:cover;display:block;}
 .sl-cablogo{position:absolute;left:4%;right:4%;top:38%;text-align:center;pointer-events:none;
