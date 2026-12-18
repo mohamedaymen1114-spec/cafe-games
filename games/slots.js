@@ -23,7 +23,7 @@ var MACHINES = {
                       fish:'sym-fisher.webp', small:'fish_small.webp', medium:'fish_medium.webp',
                       large:'fish_large.webp', j10:'sym-j10.webp', jj:'sym-jj.webp',
                       jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
-           syms:['small','medium','large','fish','chest','rod','hook','money','scatter','j10','jj','jq','jk','ja'],
+           syms:['small','medium','large','fish','chest','rod','hook','money','bass','scatter','j10','jj','jq','jk','ja'],
            wild:'bass', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
   kora: { key:'kora', name:'بطل الكورة', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
            bg:'room-kora.webp', symFiles:{ ball:'sym-kora-ball.webp', cup:'sym-kora-cup.webp',
@@ -163,6 +163,8 @@ var CSS = `
 /* the bet bar is one painted piece: the minus and plus are drawn into the art,
    so the real controls are invisible hit areas over them and the number sits
    inside the navy window. nothing is stacked on top of the artwork */
+.sl-free{font-size:12px;font-weight:900;color:#2a1b04;background:linear-gradient(180deg,#FFE1A6,#E8A63C);
+  border-radius:999px;padding:5px 10px;white-space:nowrap;}
 .sl-bet{display:flex;align-items:center;}
 .sl-betbar{position:relative;width:330px;max-width:47vw;aspect-ratio:1024/225;
   background:transparent center/100% 100% no-repeat;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));}
@@ -311,7 +313,9 @@ function showMachine(key){
   badge.textContent = live ? 'عملات' : 'تدريب';
   var tblBtn = document.createElement('button'); tblBtn.className='sl-tblbtn'; tblBtn.textContent='الجدول';
   tblBtn.addEventListener('click', function(){ toggleSide(); });
+  var freeEl = document.createElement('div'); freeEl.className = 'sl-free'; freeEl.style.display = 'none';
   top.appendChild(back); top.appendChild(nm); top.appendChild(tblBtn); top.appendChild(bal); top.appendChild(badge);
+  top.appendChild(freeEl);
 
   var stage = document.createElement('div'); stage.className = 'sl-stage';
   var unit = document.createElement('div'); unit.className = 'sl-unit';
@@ -485,7 +489,7 @@ function showMachine(key){
 
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
-  S.machine = m; S.el = root; S.unit = unit; S.balEl = balNum; S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
+  S.machine = m; S.el = root; S.unit = unit; S.balEl = balNum; S.freeEl = freeEl; S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
 
   layout();
   paintStart();
@@ -500,6 +504,11 @@ function showMachine(key){
     } catch(e){}
   })();
   paintBalance(balNum);
+  if (m.full && live && window.CafeBackend && CafeBackend.rpc){
+    CafeBackend.rpc('slot_free_spins_left', { p_machine: m.key })
+      .then(function(n){ paintFree(n); })
+      .catch(function(){ paintFree(0); });
+  }
 
   function layout(){
     var sr = stage.getBoundingClientRect();
@@ -589,6 +598,14 @@ function fmt(n){
   var v = Number(n);
   if (isNaN(v)) return String(n);
   try { return v.toLocaleString('en-US'); } catch(e){ return String(v); }
+}
+
+/* the counter is a server fact: the client shows it, never decides it */
+function paintFree(n){
+  var el = S.freeEl; if (!el) return;
+  var v = Number(n) || 0;
+  el.style.display = v > 0 ? '' : 'none';
+  el.textContent = v > 0 ? ('لفات مجانية ' + fmt(v)) : '';
 }
 
 function paintBalance(el){
@@ -751,6 +768,7 @@ function animate(finals, server){
         S.last = S.last.slice(0, 4);
       }
       if (server.balance != null){ S.balance = server.balance; if (S.balEl) S.balEl.textContent = fmt(server.balance); }
+      if (server.free_spins_left != null) paintFree(server.free_spins_left);
     } else {
       if (S.last){
         S.last.unshift((hits.n >= 2 ? arName(hits.name) + ' × ' + hits.n : 'مفيش'));
@@ -780,7 +798,7 @@ function animate(finals, server){
     var paid = server ? (server.payout || 0)
       : (hits.n >= 3 && m.pays[hits.n] ? Math.round(m.pays[hits.n] * (S.stake || 0)) : 0);
     var stakeNow = (server && server.stake) || S.stake || 0;
-    if (paid > 0 && stakeNow > 0 && paid >= stakeNow * 10) celebrate(paid / stakeNow, paid);
+    if (paid > 0 && stakeNow > 0 && paid >= stakeNow * 10) celebrate(paid / stakeNow, paid, server && server.tier);
     sfx(n >= 2 ? 'win' : 'lose');
     if (n >= 2) setTimeout(function(){ sfx('coin'); }, 160);
     paint(finals, lit);
@@ -794,6 +812,9 @@ function animate(finals, server){
               : ('رجعلك اللي حطيته · ' + fmt(server.payout)))
           : 'جرّب تاني')
       : (hits.n >= 2 ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني');
+    /* a spin the server did not charge for says so, so a balance that did not move
+       is explained rather than looking like a missed debit */
+    if (server && server.free) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     S.busy = false; S.spinBtn.disabled = false;
     /* the results list is redrawn on its own tick: the spin's own paint runs first,
        and a redraw inside that frame was being dropped */
@@ -807,9 +828,14 @@ function animate(finals, server){
 
 /* one celebration layer for every machine: the tier is decided by how many times
    the stake the spin paid, so the same four bands serve all the games */
-function celebrate(mult, coins){
-  var tier = mult >= 45 ? ['EPIC WIN','فوز أسطوري'] : mult >= 35 ? ['MEGA WIN','فوز ميجا']
-           : mult >= 20 ? ['SUPER WIN','فوز سوبر'] : ['BIG WIN','فوز كبير'];
+function celebrate(mult, coins, band){
+  /* the band comes from the server when the spin was decided there; the thresholds
+     here are only the fallback for a training spin, which pays nothing */
+  var TIERS = { epic:['EPIC WIN','فوز أسطوري'], mega:['MEGA WIN','فوز ميجا'],
+                super:['SUPER WIN','فوز سوبر'], big:['BIG WIN','فوز كبير'] };
+  var tier = (band && TIERS[band]) ? TIERS[band]
+           : mult >= 45 ? TIERS.epic : mult >= 35 ? TIERS.mega
+           : mult >= 20 ? TIERS.super : TIERS.big;
   var host = S.el || document.body;
   var wrap = document.createElement('div'); wrap.className = 'sl-celeb';
   var card = document.createElement('div'); card.className = 'sl-celeb-card';
