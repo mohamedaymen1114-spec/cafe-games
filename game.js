@@ -2510,7 +2510,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '399';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '400';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3987,7 +3987,7 @@ function ensureHome2Css(){
   st.id = 'cg-home2-css';
   st.textContent = [
    '.h2-title{font-size:19px;font-weight:900;letter-spacing:.2px;margin:14px 2px 10px;color:#F6EFDF}',
-   '.h2-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}',
+   '.h2-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}',
    '.h2card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1/1.02;border-radius:20px;padding:0;border:1px solid rgba(255,240,200,.20);background:#121A16;box-shadow:0 14px 26px -8px rgba(0,0,0,.85),0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);text-align:right;font-family:inherit;cursor:pointer}',
    '.h2card:active{transform:translateY(1px)}',
    '.h2card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,246,214,.22) 50%,rgba(255,255,255,0) 62%);transform:translateX(-120%);animation:h2sweep 6s ease-in-out infinite}',
@@ -4022,7 +4022,10 @@ function ensureHome2Css(){
    '.cafe-ava.has-img .ava-img{opacity:1}',
    '.cafe-ava.has-img .ava-glyph{display:none}',
    '.av-photo-row{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}',
-   '@media (orientation:landscape) and (min-width:700px){ .h2-grid{grid-template-columns:repeat(3,1fr) !important} .h2card{height:172px !important} .h2card .h2cabbox{height:96px !important;flex-basis:96px !important} .cafe-head{padding-bottom:4px} .cafe-wallet{padding:8px 12px} .cafe-practice{padding:8px 12px} }',
+   /* five across, four down, and the page scrolls: the cards stay big and the edges
+      stay visible instead of shrinking to fit */
+   '@media (orientation:landscape) and (min-width:700px){ .h2-grid{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:14px} .h2card{height:200px !important;aspect-ratio:auto !important} .h2card .h2cabbox{height:104px !important;flex-basis:104px !important} .cafe-head{padding-bottom:4px} .cafe-wallet{padding:8px 12px} .cafe-practice{padding:8px 12px} }',
+   '@media (orientation:landscape) and (min-width:700px){ .cafe-home{overflow-y:auto !important;-webkit-overflow-scrolling:touch} }',
    '.cafe-lobby{padding:10px 12px 12px;gap:10px;display:flex;flex-direction:column;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 70% 0%,rgba(255,196,110,.12),rgba(0,0,0,0) 60%),linear-gradient(180deg,#1b1207 0%,#0d0a06 100%)}',
    '.lb-top{display:flex;align-items:center;gap:10px;flex:0 0 auto}',
    '.lb-id{display:flex;align-items:center;gap:8px;background:rgba(30,20,10,.72);border:1px solid rgba(246,231,200,.22);border-radius:14px;padding:4px 12px 4px 4px;color:#fff}',
