@@ -21,10 +21,17 @@ var MACHINES = {
            symFiles:{ money:'sym-money.webp', scatter:'sym-scatter.webp', bass:'sym-wild.webp',
                       chest:'sym-chest.webp', rod:'sym-rod.webp', hook:'sym-hook.webp',
                       fish:'sym-fisher.webp', small:'fish_small.webp', medium:'fish_medium.webp',
-                      large:'fish_large.webp', j10:'sym-j10.webp', jq:'sym-jq.webp',
-                      jk:'sym-jk.webp', ja:'sym-ja.webp' },
-           syms:['small','medium','large','fish','chest','rod','hook','money','scatter','j10','jq','jk','ja'],
+                      large:'fish_large.webp', j10:'sym-j10.webp', jj:'sym-jj.webp',
+                      jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
+           syms:['small','medium','large','fish','chest','rod','hook','money','scatter','j10','jj','jq','jk','ja'],
            wild:'bass', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
+  kora: { key:'kora', name:'بطل الكورة', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+           bg:'room-kora.webp', symFiles:{ ball:'sym-kora-ball.webp', cup:'sym-kora-cup.webp',
+             whistle:'sym-kora-whistle.webp', boot:'sym-kora-boot.webp', shirt:'sym-kora-shirt.webp',
+             money:'sym-kora-money.webp', j10:'sym-kora-j10.webp', jq:'sym-kora-jq.webp',
+             jk:'sym-kora-jk.webp', ja:'sym-kora-ja.webp' },
+           syms:['ball','cup','whistle','boot','shirt','money','j10','jq','jk','ja'],
+           wild:'cup', pays:{3:1.5, 4:6, 5:25} },
   olympus:{ key:'olympus', name:'ملك أوليمبوس', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
 };
@@ -150,7 +157,7 @@ var CSS = `
    a soft vertical scrim rather than a solid block */
 .sl-full .sl-top{background:linear-gradient(180deg,rgba(3,14,20,.86) 0%,rgba(3,14,20,.45) 58%,rgba(3,14,20,0) 100%);
   padding-bottom:10px;}
-.sl-full .sl-foot{gap:14px;justify-content:space-between;padding:0 14px;box-sizing:border-box;
+.sl-full .sl-foot{gap:14px;justify-content:space-between;padding:6px 10px 10px 16px;box-sizing:border-box;align-items:center;
   background:linear-gradient(180deg,rgba(3,14,20,0) 0%,rgba(3,14,20,.78) 42%,rgba(2,10,16,.96) 100%);
   border-top:0;}
 .sl-bet{display:flex;flex-direction:column;align-items:center;gap:2px;}
@@ -340,11 +347,15 @@ function showMachine(key){
       spin.style.backgroundSize = '100% 100%';
       spin.style.backgroundRepeat = 'no-repeat';
       spin.style.background = 'transparent url("assets/machines/' + m.key + '/' + m.spinArt + '") center/100% 100% no-repeat';
-      spin.style.width = '96px'; spin.style.height = '96px'; spin.style.maxWidth = '96px';
+      /* the primary action is the biggest thing on the bar: about a third of the
+         screen wide, with real margin off the corner. the arrow needs no label */
+      var spinSide = Math.round(Math.min(140, Math.max(112, stage.getBoundingClientRect().width * 0.32)));
+      spin.textContent = '';
+      spin.setAttribute('aria-label', 'تدوير');
+      spin.style.width = spinSide + 'px'; spin.style.height = spinSide + 'px'; spin.style.maxWidth = spinSide + 'px';
       spin.style.flex = '0 0 auto'; spin.style.borderRadius = '50%';
-      spin.style.color = '#FFF6DC'; spin.style.fontSize = '16px';
-      spin.style.textShadow = '0 2px 6px rgba(0,20,50,.95),0 0 10px rgba(0,30,70,.8)';
-      spin.style.boxShadow = '0 0 0 5px rgba(4,14,20,.82),0 10px 22px rgba(0,0,0,.6)';
+      spin.style.marginInlineEnd = '20px';
+      spin.style.boxShadow = '0 0 0 5px rgba(4,14,20,.82),0 14px 26px rgba(0,0,0,.62)';
     }
     var ST = [50,75,100];
     var betWrap = document.createElement('div'); betWrap.className = 'sl-bet';
@@ -475,7 +486,7 @@ function showMachine(key){
     if (m.full){
       /* the screen is the game: the world fills the phone, the reels sit in it,
          and the bar takes the bottom strip */
-      var fBar = 92;
+      var fBar = 136;
       var fH = stageH - fBar, fW = stageW;
       var fx0 = 0.035, fx1 = 0.965;
       /* a symbol is square: five columns across the width set the cell size, and the
