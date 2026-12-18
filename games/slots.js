@@ -18,6 +18,7 @@ var MACHINES = {
            /* the art side's own file names, so their set drops in without a code change:
               eleven symbols at 512x512 with alpha, one painted background, one spin plate */
            bg:'bg-fish.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp', moneySym:'money',
+           collectLabel:'جمع الأسماك',
            symFiles:{ money:'sym-money.webp', scatter:'sym-scatter.webp', bass:'sym-wild.webp',
                       chest:'sym-chest.webp', rod:'sym-rod.webp', hook:'sym-hook.webp',
                       fish:'sym-fisher.webp', small:'fish_small.webp', medium:'fish_medium.webp',
@@ -33,7 +34,8 @@ var MACHINES = {
            /* the reels sit lower and a little wider than the fish band: this picture
               has the crowd at the top and empty pitch under the reels, and its win
               panel has a thicker frame, so the text box is smaller */
-           bg:'bg-football.webp', betBar:'ui-betbar.webp', moneySym:'medal',
+           bg:'bg-football.webp', betBar:'ui-betbar.webp', moneySym:'medal', spinArt:'ui-spin.webp',
+           collectLabel:'جمع',
            celebPad:'27% 21% 17%', celebScale:0.82,
            symFiles:{ ball:'sym-ball.webp', trophy:'sym-trophy.webp', whistle:'sym-whistle.webp',
              boot:'sym-boot.webp', shirt:'sym-shirt.webp', glove:'sym-glove.webp',
@@ -45,7 +47,8 @@ var MACHINES = {
            /* the pharaoh set: the temple wall between the columns is the reel area, so
               this band is narrower than the stadium's. the scarab collects, the eye is
               the scatter, the ankh carries the value. no spin face in this set. */
-           bg:'bg-egypt.webp', betBar:'ui-betbar.webp', moneySym:'ankh',
+           bg:'bg-egypt.webp', betBar:'ui-betbar.webp', moneySym:'ankh', spinArt:'ui-spin.webp',
+           collectLabel:'جمع',
            celebPad:'27% 21% 17%', celebScale:0.82,
            symFiles:{ ankh:'sym-ankh.webp', scarab:'sym-scarab.webp', eye:'sym-eye.webp',
              cobra:'sym-cobra.webp', lotus:'sym-lotus.webp', crookflail:'sym-crookflail.webp',
@@ -868,8 +871,10 @@ function animate(finals, server){
       : (hits.n >= 2 ? ('كسبت ' + arName(hits.name) + ' × ' + hits.n) : 'جرّب تاني');
     /* a spin the server did not charge for says so, so a balance that did not move
        is explained rather than looking like a missed debit */
+    /* the panel above carries the only multiplier on this screen, so the footer
+       says what was collected and how much, with no second x to confuse it */
     if (server && server.collect > 0){
-      S.msg.textContent = 'جمع الأسماك · ' + fmt(server.collect) + (server.wild_mult > 1 ? ' · ×' + server.wild_mult : '');
+      S.msg.textContent = (m.collectLabel || 'جمع') + ' · ' + fmt(server.collect);
     }
     if (server && server.free) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     S.busy = false; S.spinBtn.disabled = false;
@@ -904,7 +909,10 @@ function celebrate(mult, coins, band){
   card.style.backgroundImage = 'url("assets/machines/' + pk + '/ui-winpanel.webp")';
   var en = document.createElement('div'); en.className = 'sl-celeb-en'; en.textContent = tier[0];
   var ar = document.createElement('div'); ar.className = 'sl-celeb-ar'; ar.textContent = tier[1];
-  var mu = document.createElement('div'); mu.className = 'sl-celeb-mult'; mu.textContent = '× ' + Math.round(mult);
+  /* the x line has to equal the coins over the stake to the cent, because the
+     player does that division himself: 919 on a 50 stake reads 18.38x, not 18 */
+  var mu = document.createElement('div'); mu.className = 'sl-celeb-mult';
+  mu.textContent = '× ' + (Math.round(mult * 100) / 100).toFixed(2);
   /* the amount is the thing he looks at, so it sits alone under the word and is
      set larger than it: "كسبت" on one line, the grouped number on the next */
   var co = document.createElement('div'); co.className = 'sl-celeb-coins'; co.textContent = 'كسبت';
