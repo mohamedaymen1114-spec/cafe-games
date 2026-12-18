@@ -2510,7 +2510,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '413';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '414';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4513,6 +4513,7 @@ function renderLobbyHome(){
      in the hall. the tab picks the section; nothing jumps straight into a game. */
   var MACHINES = [
     { id:'olympus', name:'ملك أوليمبوس', en:'OLYMPUS', art:'assets/machines/olympus/room-olympus.webp', posY:'50%', ribbon:'New' },
+    { id:'slots', cab:'bass',   name:'الصياد', en:'BIG BASS', art:'assets/machines/bass/bg-fish.webp', posY:'50%', ribbon:'Hot' },
     { id:'slots', cab:'fruit',  name:'فواكه', en:'FRUITS', art:'assets/cab-fruit.webp', posY:'30%' },
     { id:'slots', cab:'five',   name:'خمسة',  en:'FIVE REELS', art:'assets/cab-five.webp', posY:'30%' },
     { id:'slots', cab:'vip',    name:'VIP',     en:'VIP GOLD', art:'assets/cab-vip.webp', posY:'30%', ribbon:'Hot' },
