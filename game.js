@@ -2120,6 +2120,18 @@ function showCoins(){
     loadMine();
     window.CafePurchase.payDetails().then(function(p){ if (p && (p.vodafone || p.instapay)){ st.pay = p; window.__payDetails = p; render(); } }).catch(function(){});
     window.CafePurchase.isAdmin().then(function(r){ st.admin = !!(r && r.admin); render(); }).catch(function(){});
+    /* if the owner's table on the server has its own list, that list wins for the
+       coin amounts it names, so an edit there shows up here without a rebuild */
+    try {
+      window.CafePurchase.packagesTable().then(function(rows){
+        if (!rows || !rows.length) return;
+        var byCoins = {}, out = [];
+        LOCAL_PKGS.forEach(function(p){ byCoins[p.coins] = { coins: p.coins, price_egp: p.price_egp }; });
+        rows.forEach(function(r){ var c = Number(r.coins); if (!c) return; byCoins[c] = { coins: c, price_egp: Number(r.price_egp) }; });
+        Object.keys(byCoins).map(Number).sort(function(x,y){ return x - y; }).forEach(function(c){ out.push(byCoins[c]); });
+        st.pkgs = out; render();
+      }).catch(function(){});
+    } catch(e) {}
   }
 
   render();
@@ -2747,7 +2759,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '425';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '426';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

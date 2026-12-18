@@ -501,6 +501,8 @@
 
   // ---------- buying coins: money moves outside the app ----------
   function coinsPackages(){ return req('/rest/v1/rpc/coin_packages_get', { method: 'POST', body: {} }); }
+  // the same list straight from the table, so the shelf can follow the owner's edits
+  function coinsPackagesTable(){ return req('/rest/v1/coin_packages?select=coins,price_egp&active=eq.true&order=coins.asc'); }
   function coinsMine(){ return req('/rest/v1/rpc/coin_my_requests', { method: 'POST', body: {} }); }
   function coinsRequest(coins, method){
     return req('/rest/v1/rpc/request_coins', { method: 'POST', body: { p_coins: Number(coins), p_method: method || 'cash' } });
@@ -702,7 +704,7 @@
     inviteInfo: inviteInfo,
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,
-    coinsPackages: coinsPackages, coinsMine: coinsMine, coinsRequest: coinsRequest,
+    coinsPackages: coinsPackages, coinsPackagesTable: coinsPackagesTable, coinsMine: coinsMine, coinsRequest: coinsRequest,
     coinsIsAdmin: coinsIsAdmin, coinsPending: coinsPending, coinsConfirm: coinsConfirm, paySettings: paySettings, vipTiers: vipTiers, paySettingsSet: paySettingsSet, vipTiersAdmin: vipTiersAdmin, vipTierAdd: vipTierAdd, vipTierRemove: vipTierRemove
   };
 })(window);

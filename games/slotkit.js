@@ -79,6 +79,9 @@ var CSS = `
 .sk-title{font-weight:900;font-size:15px;letter-spacing:.04em;text-shadow:0 2px 8px #000}
 .sk-bal{margin-inline-start:auto;font-weight:900;font-size:13px;background:rgba(0,0,0,.5);
   border:1px solid rgba(243,197,106,.45);border-radius:10px;padding:5px 12px}
+.sk-buy{margin-inline-start:8px;border:1px solid rgba(243,197,106,.55);border-radius:11px;padding:7px 11px;
+  background:linear-gradient(180deg,rgba(243,197,106,.9),rgba(200,150,40,.9));color:#2A1B04;
+  font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;}
 .sk-free{margin-inline-start:8px;font-weight:900;font-size:12px;color:#2a1b04;border-radius:10px;
   padding:5px 12px;background:linear-gradient(180deg,#B8F0FF,#4FC3E8);display:none}
 .sk-stage{position:relative;z-index:2;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px;container-type:size}
@@ -178,6 +181,8 @@ var CSS = `
   background:linear-gradient(180deg,#FFF6CF,#FFD964 45%,#C98A18);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #5b3304);
   animation:skSlam .4s cubic-bezier(.2,1.6,.4,1) both}
+.sk-celeb-ar{display:block;margin-top:2px;font-style:normal;font-size:clamp(16px,3.4vw,30px);
+  font-weight:900;color:#FFE2A8;text-align:center;letter-spacing:0;}
 .sk-celeb span{display:block;margin-top:8px;font-size:clamp(22px,5vw,44px);font-weight:900;color:#FFEFC9;text-align:center}
 `;
 
@@ -257,6 +262,9 @@ function create(cfg){
     top.appendChild(el('div','sk-title', cfg.name));
     var balEl = el('div','sk-bal','الرصيد ' + fmt(bal()));
     top.appendChild(balEl);
+    var buyBtn = el('button','sk-buy','شراء رصيد');
+    buyBtn.addEventListener('click', function(){ try { if (typeof showCoins === 'function') showCoins(); } catch(e){} });
+    top.appendChild(buyBtn);
     var freeEl = el('div','sk-free',''); top.appendChild(freeEl);
 
     var stage = el('div','sk-stage');
@@ -277,7 +285,7 @@ function create(cfg){
     var val = el('div','sk-val');
     var valNum = el('b', null, fmt(S.stake));
     val.appendChild(valNum);
-    val.appendChild(el('span', null, 'الرهان'));
+    val.appendChild(el('span', null, 'قيمة اللعب'));
     var plus = el('button','sk-step','+');
     function setStake(dir){
       var k = steps.indexOf(S.stake);
@@ -387,6 +395,16 @@ function create(cfg){
     S.gridEl.classList.remove('sk-rolling');
   }
 
+  function freeBanner(n){
+    var ov = el('div','sk-celeb');
+    var box = el('div');
+    box.appendChild(el('b', null, 'لفات مجانية'));
+    box.appendChild(el('i','sk-celeb-ar', fmt(n) + ' لفة على حساب الكافيه'));
+    ov.appendChild(box); S.el.appendChild(ov);
+    coins(10); sfx('win');
+    setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, 1900);
+  }
+
   function refreshFree(){
     if (!S.freeEl) return;
     if (S.free > 0){
@@ -417,6 +435,9 @@ function create(cfg){
     var ov = el('div','sk-celeb');
     var box = el('div');
     box.appendChild(el('b', null, label));
+    var arLab = { 'BIG WIN':'فوز كبير', 'SUPER WIN':'فوز سوبر', 'MEGA WIN':'فوز ميجا',
+                  'EPIC WIN':'فوز أسطوري', 'LEGENDARY':'فوز خرافي' }[label];
+    if (arLab) box.appendChild(el('i', 'sk-celeb-ar', arLab));
     var amount = el('span', null, fmt(win));
     box.appendChild(amount);
     ov.appendChild(box);
@@ -448,7 +469,9 @@ function create(cfg){
     CafeBackend.rpc(cfg.rpc, args).then(function(res){
       if (!res || !res.steps || !res.steps.length) throw new Error('bad result');
       var fl = cfg.freeField || 'free_left';
+      var hadFree = S.free;
       S.free = Number(res[fl]) || 0;
+      if (S.free > 0 && hadFree <= 0) setTimeout(function(){ try { freeBanner(S.free); } catch(e){} }, 60);
       if (cfg.onResult) cfg.onResult(res, S);
       refreshFree();
       stopRoll();
@@ -474,6 +497,8 @@ function create(cfg){
         if (win > 0){ setMsg('كسبت ' + fmt(win) + ' كوين','win'); celebrate(win, stake); }
         else { setMsg(S.free > 0 ? 'لفة مجانية · كمّل' : 'حظ أوفر في المرة الجاية','lose'); sfx('lose'); }
         S.busy = false; S.spinBtn.disabled = false;
+        /* free spins run themselves: the player is told, then the machine keeps going */
+        if (S.free > 0) setTimeout(function(){ if (!S.busy && S.free > 0) doSpin(); }, 900);
         return;
       }
       var step = steps[i++];

@@ -21,6 +21,7 @@ var P = {
   openWallet: function(){ if (typeof global.showCoins === 'function') global.showCoins(); },
   openAdmin: function(){ if (typeof global.showCoinAdmin === 'function') global.showCoinAdmin(); },
   packages: function(){ return need().coinsPackages(); },
+  packagesTable: function(){ return need().coinsPackagesTable(); },
   mine: function(){ return need().coinsMine(); },
   isAdmin: function(){ return need().coinsIsAdmin(); },
   pending: function(){ return need().coinsPending(); },

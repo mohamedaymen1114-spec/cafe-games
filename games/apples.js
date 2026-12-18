@@ -105,6 +105,13 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className='ap-name'; nm.textContent='التفاح';
   var bal = document.createElement('div'); bal.className='ap-bal';
   var bn = document.createElement('b'); bal.appendChild(document.createTextNode('الرصيد')); bal.appendChild(bn);
+  var buyChip = document.createElement('button');
+  buyChip.className='buy-chip';
+  buyChip.textContent='شراء رصيد';
+  buyChip.style.cssText='margin-inline-start:6px;border:1px solid rgba(243,197,106,.55);border-radius:10px;padding:6px 10px;background:linear-gradient(180deg,rgba(243,197,106,.92),rgba(200,150,40,.92));color:#2A1B04;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;';
+  buyChip.addEventListener('click', function(){ try { if (typeof showCoins === 'function') showCoins(); } catch(e){} });
+  bal.appendChild(buyChip);
+
   var badge = document.createElement('div'); badge.className='ap-badge'; badge.textContent='تدريب';
   var ver = document.createElement('span'); ver.className='ap-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
   top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);

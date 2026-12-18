@@ -1138,6 +1138,9 @@ function animate(finals, server){
     if (!server && freeLeft() > 0) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     if (!server && S.freeStart){ S.freeStart = false; S.msg.textContent = 'لفات مجانية · ' + freeLeft(); }
     S.busy = false; S.spinBtn.disabled = false;
+    /* free spins keep going by themselves: the counter is the server's, so the machine
+       only has to pull again while it still has spins */
+    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0 && S.spinBtn) S.spinBtn.click(); }, 950);
     /* the results list is redrawn on its own tick: the spin's own paint runs first,
        and a redraw inside that frame was being dropped */
     /* animate() sits outside mount's closure, so the panel is reached through the

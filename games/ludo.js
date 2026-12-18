@@ -287,7 +287,7 @@ var CSS = `
 
 /* the rendered board surface. Flip to false to fall back to the CSS board. */
 var RENDER_BOARD = true;
-var COLORS = ['#F3C56A', '#E2685C', '#5AA9E6', '#63C08A'];
+var COLORS = ['#F5B72E', '#E04B3F', '#2F86D8', '#35A85C'];
 
 function pawnSvg(col, id){
   var light = shade(col, .42), dark = shade(col, -.38), mid = col;
@@ -326,7 +326,7 @@ function el(tag, cls, text){
   return n;
 }
 
-var ENTRY = 0, SPEED = 1;
+var ENTRY = 0, SPEED = 1.35;
 function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
 
 var ENTRY_FEE = 0;
