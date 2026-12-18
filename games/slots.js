@@ -312,6 +312,8 @@ function sfx(n){ try { if (window.CafeAudio) window.CafeAudio.sfx(n); } catch(e)
 
 function mount(host, ctx){
   S.host = host; S.ctx = ctx;
+  /* a machine with no sound reads as broken: the room's music starts with the room */
+  try { if (window.CafeAudio && CafeAudio.startMusic) CafeAudio.startMusic(); } catch(e){}
   showRoom();
   return { destroy: function(){ S.el = null; } };
 }
@@ -325,7 +327,7 @@ function showRoom(){
   var back = document.createElement('button'); back.className = 'sl-back'; back.textContent = 'رجوع';
   back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
   var t = document.createElement('div'); t.className = 'sl-roomtitle'; t.textContent = 'قاعة الألعاب';
-  var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = 'تدريب';
+  var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = ''; badge.style.display = 'none';
   top.appendChild(back); top.appendChild(t); top.appendChild(badge);
   var cabs = document.createElement('div'); cabs.className = 'sl-cabs';
   var HALL = [
@@ -810,6 +812,18 @@ function buildBoard(m){
     var c = [randSym(m), randSym(m), randSym(m)];
     cols.push(c);
   }
+  /* the scatter is the free-round key and it has to be seen on the board: three of
+     them, on any row, about once in seventy-five pulls */
+  S.scatters = 0;
+  if (m.scatter && Math.random() < 0.0133){
+    var rows = [];
+    while (rows.length < 3){
+      var col = Math.floor(Math.random() * m.reels);
+      if (rows.indexOf(col) < 0) rows.push(col);
+    }
+    rows.forEach(function(cl){ cols[cl][Math.floor(Math.random() * 3)] = m.scatter; });
+    S.scatters = rows.length;
+  }
   if (win){
     /* a paytable symbol, not the scatter, running from reel one */
     var pool = m.syms.filter(function(x){ return x !== m.scatter; });
@@ -954,9 +968,10 @@ function animate(finals, server){
         if (S.freeLeft <= 0) S.freeLeft = 0;
       } else {
         S.sinceTrig = (Number(S.sinceTrig) || 0) + 1;
-        if (S.sinceTrig >= (Number(S.nextTrig) || nextTrigger())){
+        if ((S.scatters || 0) >= 3 || S.sinceTrig >= (Number(S.nextTrig) || nextTrigger())){
           S.sinceTrig = 0; S.nextTrig = nextTrigger();
           S.freeLeft = 10 + Math.floor(Math.random() * 6);   /* 10-15 */
+          S.freeStart = true;
         }
       }
       if (paid > 0 && inFree) paid = paid * mult;
@@ -999,6 +1014,7 @@ function animate(finals, server){
     }
     if (server && server.free) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     if (!server && freeLeft() > 0) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
+    if (!server && S.freeStart){ S.freeStart = false; S.msg.textContent = 'لفات مجانية · ' + freeLeft(); }
     S.busy = false; S.spinBtn.disabled = false;
     /* the results list is redrawn on its own tick: the spin's own paint runs first,
        and a redraw inside that frame was being dropped */
