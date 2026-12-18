@@ -136,6 +136,7 @@ var CSS = `
 .sl-full .sl-tblbtn{order:3;}
 .sl-full .sl-name{order:4;margin-inline-start:auto;font-size:13px;}
 .sl-full .sl-back{order:5;}
+.sl-full .sl-msg{bottom:102px;font-size:13px;}
 .sl-full .sl-foot{gap:14px;justify-content:space-between;padding:0 14px;box-sizing:border-box;
   background:linear-gradient(180deg,rgba(3,26,38,.35),rgba(2,14,22,.95));border-top:1px solid rgba(243,197,106,.22);}
 .sl-bet{display:flex;flex-direction:column;align-items:center;gap:2px;}
@@ -562,7 +563,14 @@ function paint(board, litCells){
       var img = document.createElement('img');
       img.className = 'sl-sym' + (won ? ' sl-win' : (anyWin ? ' sl-dim' : ''));
       img.style.height = 'var(--cellh,60px)';
-      img.src = symUrl(m, board[i][k], won);
+      var nm = board[i][k], src = symUrl(m, nm, won);
+      /* a money plate prints a value per spin: the four plates are separate files,
+         chosen from the spin seed, so no two spins print the same board */
+      if (nm === 'money'){
+        var v = 1 + (((i * 3 + k + (S.spinSeed || 0)) % 4));
+        if (v > 1) src = src.replace('money', 'money' + v);
+      }
+      img.src = src;
       cell.appendChild(img);
       col.appendChild(cell);
     }
@@ -587,6 +595,7 @@ function doSpin(){
   if (S.busy) return;
   var m = S.m;
   S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = '...';
+  S.spinSeed = Math.floor(Math.random() * 4);
   sfx('tap');
   var finals = [], i;
   for (i=0;i<m.reels;i++) finals.push(strip3(m, randSym(m), i));
