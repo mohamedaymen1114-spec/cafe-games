@@ -1748,7 +1748,9 @@ function showCoins(){
          without waiting for a bank transfer to clear */
       var trial = el('button','cafe-btn cafe-ghost','شحن تجريبي · زوّد رصيدي');
       trial.style.cssText = 'margin-top:10px;';
-      if (!TRIAL_BUILD || !(st.trial && st.trial.on)) trial.style.display = 'none';
+      /* off when the build says so, or when the server says so; while the server has
+         not answered yet it stays, because this is the trial build */
+      if (!TRIAL_BUILD || (st.trial && st.trial.on === false)) trial.style.display = 'none';
       trial.addEventListener('click', function(){
         if (st.busy) return;
         st.busy = 'trial'; render();
