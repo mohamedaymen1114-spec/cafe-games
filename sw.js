@@ -1,4 +1,4 @@
-var CACHE = 'domino-cafe-v416';
+var CACHE = 'domino-cafe-v418';
 var META = 'domino-cafe-meta-v172';
 
 /* what a cold open truly needs: the shell, the fonts, the lobby pictures.
@@ -16,8 +16,10 @@ var CORE = [
   './games/xo.js',
   './games/memory.js',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './assets/brand/logo-lockup.webp',
+  './assets/brand/logo-emblem.webp',
+  './assets/brand/web-icon-192.png',
+  './assets/brand/web-icon-512.png',
   './fonts/tajawal-700.woff2',
   './fonts/tajawal-800.woff2',
   './fonts/plex-400.woff2',

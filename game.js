@@ -511,7 +511,27 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .au-wrap{flex:1;display:flex;flex-direction:column;gap:14px;padding:26px 18px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;}
 .au-logo{width:84px;height:84px;margin:6px auto 0;display:grid;place-items:center;
   filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));}
-.au-logo svg{display:block;width:100%;height:100%;}
+.au-logo img{display:block;width:100%;height:100%;object-fit:contain;}
+.cg-brand-splash{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 32%,#28503b 0%,#0c2019 47%,#060e0b 83%);cursor:pointer;
+  transition:opacity .3s ease;opacity:1;}
+.cg-brand-lockup{grid-area:1/1;display:block;width:min(88vw,560px);height:min(79dvh,570px);object-fit:contain;
+  opacity:0;transform:translateY(10px) scale(.94);filter:drop-shadow(0 12px 22px #0009);}
+.cg-brand-fallback{grid-area:1/1;font:900 34px Tajawal,system-ui,sans-serif;color:#ffdea0;}
+.cg-brand-splash:has(.cg-brand-lockup:not([hidden])).cg-brand-ready .cg-brand-fallback{visibility:hidden;}
+.cg-brand-lockup[hidden]{display:none;}
+.cg-brand-ready .cg-brand-lockup{opacity:1;transform:none;transition:transform .55s ease,opacity .45s ease;transition-delay:.04s;}
+.cg-brand-out{opacity:0;pointer-events:none;}
+.cg-wide-mode{border:1px solid #eed3917a;border-radius:8px;padding:6px 9px;background:#2d2111;color:#fff1cf;
+  white-space:nowrap;font:800 11px Tajawal,system-ui,sans-serif;cursor:pointer;}
+.cg-brand-splash .cg-wide-mode{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:16px;}
+.cg-wide-hint{font:700 12px Tajawal,system-ui,sans-serif;color:#ffe4a1;}
+.cg-brand-splash .cg-wide-hint{position:absolute;bottom:calc(55px + env(safe-area-inset-bottom));text-align:center;}
+.cg-brand-splash.cg-hint-open.cg-brand-out{transition-delay:.6s;}
+@media(orientation:landscape){.cg-wide-mode,.cg-wide-hint{display:none;}}
+
+@media(prefers-reduced-motion:reduce){.cg-brand-splash,.cg-brand-ready .cg-brand-lockup{transition:none;}}
+
 .au-title{margin:0;text-align:center;font-family:var(--f-d);font-size:30px;font-weight:800;
   background:linear-gradient(180deg,#FFFFFF,#F3C56A 85%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .au-sub{margin:0;text-align:center;font-size:12.5px;color:#8FA0AE;font-weight:600;line-height:1.8;}
@@ -2150,43 +2170,64 @@ function showCoinAdmin(){
   load();
 }
 
-/* Cold-start intro: the mark animates in, the café name lands, then it gets out of
-   the way. About two seconds, any tap skips it. It only exists on a real page load,
-   so coming back to the app from the background never shows it again. The mark is a
-   single image slot: drop a picture in CAFE_ART.logo and it replaces the drawn mark. */
-function showIntro(root){
-  if (S.introShown) return;
+function landscapeControl(){
+  var control=el('button','cg-wide-mode','بالعرض');
+  control.type='button';
+  control.setAttribute('aria-label','اللعب بالعرض');
+  control.addEventListener('click',async function(e){
+    e.stopPropagation();
+    var entered=false;
+    try {
+      if (!screen.orientation || typeof screen.orientation.lock!=='function') throw new Error();
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen){
+        await document.documentElement.requestFullscreen(); entered=true;
+      }
+      await screen.orientation.lock('landscape');
+    } catch(err){
+      if (entered && document.fullscreenElement && document.exitFullscreen){ try { await document.exitFullscreen(); } catch(e){} }
+      var hint=control.parentElement.querySelector('.cg-wide-hint');
+      if (!hint){ hint=el('span','cg-wide-hint','لف الموبايل بالعرض وفعّل تدوير الشاشة.'); hint.setAttribute('role','status'); control.parentElement.appendChild(hint); }
+      if (control.closest('.cg-brand-splash')) control.closest('.cg-brand-splash').classList.add('cg-hint-open');
+    }
+  });
+  return control;
+}
+
+/* One cold-start overlay, shared by the lobby and the sign-in screen. */
+function showIntro(){
+  if (S.introShown) return false;
   S.introShown = true;
-  var layer = el('div','cafe-intro');
-  var stage = el('div','cafe-intro-stage');
-  var plate = document.createElement('img');
-  plate.className = 'cafe-intro-plate';
-  plate.setAttribute('alt','');
-  plate.setAttribute('src','assets/lobby-plate.webp');
-  stage.appendChild(plate);
-  layer.appendChild(stage);
-  layer.appendChild(el('div','cafe-intro-warm'));
-  var mark = el('div','cafe-intro-mark');
-  mark.appendChild(el('div','cafe-intro-name', t('app.title')));
-  mark.appendChild(el('div','cafe-intro-rule'));
-  mark.appendChild(el('div','cafe-intro-sub', t('app.sub')));
-  layer.appendChild(mark);
-  layer.appendChild(el('div','cafe-intro-veil'));
-  root.appendChild(layer);
-
-  function introSound(){ try { if (window.CafeAudio && window.CafeAudio.sting) window.CafeAudio.sting(); } catch(e){} }
-  introSound();
-
-  var done = false;
+  var layer=el('div','cg-brand-splash');
+  layer.id='cg-splash';
+  layer.setAttribute('dir','rtl');
+  var image=el('img','cg-brand-lockup');
+  image.alt='كافيه جيمز';
+  image.decoding='async';
+  var fallback=el('div','cg-brand-fallback','كافيه جيمز');
+  var done=false, timer;
   function close(){
     if (done) return;
-    done = true;
-    layer.classList.add('cafe-intro-out');
-    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 340);
+    done=true;
+    clearTimeout(timer);
+    layer.classList.add('cg-brand-out');
+    setTimeout(function(){ layer.remove(); },320);
   }
-  layer.addEventListener('click', function(){ introSound(); close(); });
-  layer.addEventListener('touchstart', function(){ introSound(); close(); }, {passive:true});
-  setTimeout(close, 2600);
+  function ready(){
+    clearTimeout(timer);
+    layer.classList.add('cg-brand-ready');
+    timer=setTimeout(close,3100);
+  }
+  image.addEventListener('load',ready,{once:true});
+  image.addEventListener('error',function(){ image.hidden=true; ready(); },{once:true});
+  layer.appendChild(fallback);
+  layer.appendChild(image);
+  layer.appendChild(landscapeControl());
+  layer.addEventListener('click',close,{once:true});
+  document.body.appendChild(layer);
+  timer=setTimeout(close,4700);
+  image.src='assets/brand/logo-lockup.webp';
+  try { if (window.CafeAudio && CafeAudio.sting) CafeAudio.sting(); } catch(e){}
+  return true;
 }
 
 function showDaily(n){
@@ -2509,7 +2550,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '416';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '418';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3241,34 +3282,11 @@ function notice(msg){
 }
 
 var USE_SERVER_AUTH = true;
-/* The app mark: a porcelain cup with crema on a gold ring, drawn so it reads at
-   the 84px the login screen gives it and stays crisp in the store listing. */
-var LOGO_SVG = '<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-  + '<defs>'
-  + '<linearGradient id="cgbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B3A34"/><stop offset=".55" stop-color="#0F2420"/><stop offset="1" stop-color="#08120F"/></linearGradient>'
-  + '<radialGradient id="cgglow" cx="50%" cy="14%" r="75%"><stop offset="0" stop-color="#F3C56A" stop-opacity=".30"/><stop offset="1" stop-color="#F3C56A" stop-opacity="0"/></radialGradient>'
-  + '<linearGradient id="cgcup" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset=".5" stop-color="#F0E4CE"/><stop offset="1" stop-color="#C8AE85"/></linearGradient>'
-  + '<linearGradient id="cgcrema" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D99A55"/><stop offset="1" stop-color="#7B3E17"/></linearGradient>'
-  + '<linearGradient id="cgsaucer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF4"/><stop offset="1" stop-color="#C3A87E"/></linearGradient>'
-  + '<linearGradient id="cghandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F3E7D2"/><stop offset="1" stop-color="#B99C72"/></linearGradient>'
-  + '</defs>'
-  + '<rect width="96" height="96" rx="26" fill="url(#cgbg)"/>'
-  + '<rect width="96" height="96" rx="26" fill="url(#cgglow)"/>'
-  + '<rect x="1.4" y="1.4" width="93.2" height="93.2" rx="24.6" fill="none" stroke="#F3C56A" stroke-opacity=".5" stroke-width="1.4"/>'
-  + '<path d="M41 33.5c-2-2.4 1.4-4.2-.4-7" fill="none" stroke="#F3C56A" stroke-opacity=".85" stroke-width="2.4" stroke-linecap="round"/>'
-  + '<path d="M50.6 33.5c-2.2-2.6 1.6-4.6-.6-7.6" fill="none" stroke="#F3C56A" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>'
-  + '<ellipse cx="46" cy="70" rx="25" ry="6" fill="#000" opacity=".38"/>'
-  + '<ellipse cx="46" cy="68.4" rx="25" ry="6" fill="url(#cgsaucer)"/>'
-  + '<ellipse cx="46" cy="67.2" rx="18" ry="4" fill="#E7D8BC"/>'
-  + '<path d="M59.5 47.5c6.2 0 8.4 3.4 8.4 6.4 0 3.4-2.6 6.2-8 6.2" fill="none" stroke="url(#cghandle)" stroke-width="3.6" stroke-linecap="round"/>'
-  + '<path d="M32 43.5h28v9.8c0 7.6-6.2 12.4-14 12.4s-14-4.8-14-12.4z" fill="url(#cgcup)"/>'
-  + '<ellipse cx="46" cy="43.5" rx="14" ry="4.2" fill="url(#cgcrema)"/>'
-  + '<ellipse cx="43" cy="42.6" rx="6.4" ry="1.7" fill="#E7B57B" opacity=".6"/>'
-  + '<path d="M35.6 46.6v10" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>'
-  + '</svg>';
+/* The same emblem is used for login and the lobby header. */
+var LOGO_MARK = '<img src="assets/brand/logo-emblem.webp" width="192" height="192" alt="">';
 function logoBadge(){
   var d = el('div','au-logo');
-  d.innerHTML = LOGO_SVG;
+  d.innerHTML = LOGO_MARK;
   return d;
 }
 
@@ -3551,38 +3569,7 @@ function serverAccount(name){
 
 /* no network, no app. the coins are the server's, so a screen that lets him play
    without one would be lying about his balance. one message, one retry, nothing else. */
-/* the app opens with its own mark before anything else: a short gold sweep over the
-   name, then the lobby. it never blocks the game for more than a moment and it is
-   skipped on the second visit in the same session */
-function showSplash(){
-  try {
-    if (sessionStorage.getItem('cg.splash') === '1') return false;
-    sessionStorage.setItem('cg.splash','1');
-  } catch(e){}
-  var box = document.createElement('div');
-  box.id = 'cg-splash';
-  box.setAttribute('dir','rtl');
-  box.style.cssText = 'position:fixed;inset:0;z-index:99998;display:grid;place-items:center;'
-    + 'background:radial-gradient(120% 120% at 50% 20%,#241708,#080503 70%);'
-    + 'font-family:Tajawal,system-ui,sans-serif;animation:cgSplashOut .5s ease 1.7s forwards';
-  var inner = document.createElement('div');
-  inner.style.cssText = 'text-align:center';
-  var name = document.createElement('div');
-  name.textContent = 'MONEY CAFE';
-  name.style.cssText = 'font-weight:900;font-size:clamp(26px,7vw,58px);letter-spacing:.06em;'
-    + 'background:linear-gradient(180deg,#FFF6CF,#FFD964 40%,#C98A18 66%,#FFE79B);'
-    + '-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;'
-    + 'filter:drop-shadow(0 3px 0 #5b3304) drop-shadow(0 10px 22px rgba(0,0,0,.85));'
-    + 'transform:perspective(400px) rotateX(10deg);animation:cgSplashIn .8s ease both';
-  var sub = document.createElement('div');
-  sub.textContent = 'GAMES';
-  sub.style.cssText = 'margin-top:6px;font-weight:900;font-size:clamp(11px,2.6vw,18px);letter-spacing:.5em;color:#E8C978;opacity:.85';
-  inner.appendChild(name); inner.appendChild(sub);
-  box.appendChild(inner);
-  document.body.appendChild(box);
-  setTimeout(function(){ try { if (box.parentNode) box.parentNode.removeChild(box); } catch(e){} }, 2300);
-  return true;
-}
+function showSplash(){ return showIntro(); }
 
 function showNoNet(){
   try {
@@ -4422,6 +4409,8 @@ function shellCss(){
 .cafe-lobby .lb-card-label{flex:1 1 0;text-align:center;min-width:0}
 .cafe-lobby .lb-card-action{flex:none;border-radius:6px;background:#f3ca6c;color:#2a1705;padding:4px 6px}
 .cafe-lobby .lb-row .lb-more{min-height:64px}
+.cafe-lobby .lb-brand{display:flex;align-items:center;flex:0 0 auto;width:clamp(29px,6vw,48px);}
+.cafe-lobby .lb-brand img{display:block;width:100%;height:auto;}
 @media (orientation:portrait){
   .cafe-lobby .lb-row,.cafe-lobby .lb-row-many{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -4449,6 +4438,12 @@ function renderLobbyHome(){
   var bal = Coins.balance();
 
   var top = el('div','lb-top');
+  var logo = el('span','lb-brand');
+  logo.innerHTML = LOGO_MARK;
+  logo.setAttribute('aria-label', t('app.title'));
+  logo.setAttribute('role','img');
+  top.appendChild(logo);
+  top.appendChild(landscapeControl());
   var idBox = el('button','lb-id');
   var photo = null;
   try { photo = (window.CafeBackend && window.CafeBackend.playerPhoto && window.CafeBackend.playerPhoto()) || null; } catch(e){}
@@ -4958,7 +4953,7 @@ if (typeof window !== 'undefined'){
     // landed, or the page reloaded between the tokens and the player row.
     var needRow = !!(back && back.session) || !!(B && B.signedIn && B.signedIn() && !Profile.current());
     if (needRow){
-      node.innerHTML = '<div class="au-wrap"><div class="au-logo">' + LOGO_SVG + '</div>'
+      node.innerHTML = '<div class="au-wrap"><div class="au-logo">' + LOGO_MARK + '</div>'
         + '<h1 class="au-title">' + t('app.title') + '</h1>'
         + '<p class="au-sub">بندخل بحساب جوجل...</p></div>';
       B.me(true).then(function (row){
