@@ -56,8 +56,12 @@ var SHAPES = {
   hook:      function(){ return '<path d="M60 10v34c0 16-10 26-24 26s-22-8-22-20" fill="none" stroke="url(#skGold)" stroke-width="7" stroke-linecap="round"/><path d="M14 50l-8-12 14 4z" fill="url(#skGold)" stroke="#6B4405" stroke-width="2"/><path d="M64 14h10" stroke="url(#skGold)" stroke-width="6" stroke-linecap="round"/>'; },
   chest:     function(){ return '<rect x="18" y="38" width="64" height="42" rx="6" fill="url(#skAmber)" stroke="#6B4405" stroke-width="3"/><path d="M18 44c0-10 8-16 32-16s32 6 32 16" fill="url(#skAmber)" stroke="#6B4405" stroke-width="3"/><rect x="44" y="52" width="12" height="14" rx="3" fill="#FFE9A8" stroke="#6B4405" stroke-width="2"/>'; },
   card:      function(c){ return '<rect x="24" y="12" width="52" height="76" rx="8" fill="#12141d" stroke="url(#skGold)" stroke-width="3"/><text x="50" y="62" text-anchor="middle" font-size="34" font-weight="900" fill="url(#skGold)" font-family="Tajawal,system-ui,sans-serif">' + (c || 'J') + '</text>'; },
-  scatter:   function(){ return '<circle cx="50" cy="50" r="40" fill="none" stroke="#7FE3FF" stroke-width="4" stroke-dasharray="8 6"/><path d="M50 14 62 42 90 50 62 58 50 86 38 58 10 50 38 42Z" fill="url(#skBlue)" stroke="#D7F6FF" stroke-width="2"/><text x="50" y="56" text-anchor="middle" font-size="13" font-weight="900" fill="#EAFBFF" font-family="Tajawal,system-ui,sans-serif">SCATTER</text>'; },
-  orb:       function(){ return '<circle cx="50" cy="50" r="38" fill="url(#skPurple)" stroke="#F5D27A" stroke-width="4"/><circle cx="50" cy="50" r="26" fill="url(#skGlow)" opacity=".7"/><text x="50" y="60" text-anchor="middle" font-size="28" font-weight="900" fill="#FFF6CF" font-family="Tajawal,system-ui,sans-serif">x</text>'; }
+  scatter:   function(){ return '<circle cx="50" cy="50" r="41" fill="url(#skBlue)" stroke="#D7F6FF" stroke-width="3"/>'
+    + '<circle cx="50" cy="50" r="33" fill="none" stroke="#EAFBFF" stroke-width="1.6" stroke-dasharray="7 5" opacity=".85"/>'
+    + '<path d="M50 18 59 41 82 50 59 59 50 82 41 59 18 50 41 41Z" fill="#FFF6CF" stroke="#0A4A6A" stroke-width="2"/>'
+    + '<circle cx="50" cy="50" r="7" fill="#0A4A6A"/>'
+    + '<path d="M50 12v-8M50 88v8M12 50h-8M88 50h8" stroke="#BFEFFF" stroke-width="3" stroke-linecap="round"/>'; },
+  orb:       function(){ return '<circle cx="50" cy="50" r="38" fill="url(#skPurple)" stroke="#F5D27A" stroke-width="4"/><circle cx="50" cy="50" r="26" fill="url(#skGlow)" opacity=".7"/><text x="50" y="60" text-anchor="middle" font-size="28" font-weight="900" fill="#FFF6CF" font-family="Tajawal,system-ui,sans-serif">×</text>'; }
 };
 
 function svgFor(shape, arg){
