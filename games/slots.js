@@ -101,10 +101,13 @@ var AR = {
   bankroll:'رزمة', chips:'شيبس', crown:'تاج', goldbar:'سبيكة', spade:'ورقة',
   bolt:'صاعقة', temple:'معبد', helmet:'خوذة', shield:'درع', amphora:'جرة', coin:'عملة', owl:'بومة',
   ball:'كورة', trophy:'كأس', whistle:'صافرة', boot:'جزمة', shirt:'قميص', glove:'جوانتي',
-  stadium:'استاد', scarf:'شال', medal:'ميدالية', bass:'سمكة',
+  bass:'السمكة الجامعة',
+  stadium:'استاد', scarf:'شال', medal:'ميدالية',
   ankh:'عنخ', scarab:'جعران', eye:'عين حورس', cobra:'كوبرا', lotus:'لوتس',
   crookflail:'صولجان', mask:'قناع', canopic:'إناء', pyramid:'هرم',
   j10:'10', jj:'J', jq:'Q', jk:'K', ja:'A', money:'سمكة ذهبية',
+  fish:'سمكة', hook:'صنارة', rod:'قصبة', chest:'صندوق', small:'سمكة صغيرة',
+  medium:'سمكة متوسطة', large:'سمكة كبيرة', sword:'سيف', banner:'راية',
   axe:'فأس', gauntlet:'قفاز حديد', horn:'بوق', crossbow:'قوس', arrows:'سهام'
 };
 
@@ -1029,7 +1032,13 @@ function celebrate(mult, coins, band){
   setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 2400);
 }
 
-function arName(k){ return AR[k] || 'رمز'; }
+function arName(k){
+  if (AR[k]) return AR[k];
+  /* a symbol with no Arabic name is a bug, not a word: hand the key back so it is obvious
+     on screen, and say so in the console so the build gate can catch it */
+  try { if (window.CafeWarn) CafeWarn('no arabic name for symbol: ' + k); } catch(e){}
+  return k;
+}
 
 function winRows(finals, m){
   var mid = finals.map(function(f){ return f[1]; });
