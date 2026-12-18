@@ -164,7 +164,7 @@ var CSS = `
    so the real controls are invisible hit areas over them and the number sits
    inside the navy window. nothing is stacked on top of the artwork */
 .sl-free{font-size:12px;font-weight:900;color:#2a1b04;background:linear-gradient(180deg,#FFE1A6,#E8A63C);
-  border-radius:999px;padding:5px 10px;white-space:nowrap;}
+  border-radius:999px;padding:6px 11px;white-space:nowrap;box-shadow:0 0 0 4px rgba(4,14,20,.7);}
 .sl-bet{display:flex;align-items:center;}
 .sl-betbar{position:relative;width:330px;max-width:47vw;aspect-ratio:1024/225;
   background:transparent center/100% 100% no-repeat;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));}
@@ -313,9 +313,7 @@ function showMachine(key){
   badge.textContent = live ? 'عملات' : 'تدريب';
   var tblBtn = document.createElement('button'); tblBtn.className='sl-tblbtn'; tblBtn.textContent='الجدول';
   tblBtn.addEventListener('click', function(){ toggleSide(); });
-  var freeEl = document.createElement('div'); freeEl.className = 'sl-free'; freeEl.style.display = 'none';
   top.appendChild(back); top.appendChild(nm); top.appendChild(tblBtn); top.appendChild(bal); top.appendChild(badge);
-  top.appendChild(freeEl);
 
   var stage = document.createElement('div'); stage.className = 'sl-stage';
   var unit = document.createElement('div'); unit.className = 'sl-unit';
@@ -379,6 +377,9 @@ function showMachine(key){
       spin.style.boxShadow = '0 0 0 5px rgba(4,14,20,.82),0 14px 26px rgba(0,0,0,.62)';
     }
     var ST = [50,75,100];
+    /* the counter sits on the bar, between the spin face and the bet, so the top bar
+       keeps the exact shape it was approved with */
+    var freeEl = document.createElement('div'); freeEl.className = 'sl-free'; freeEl.style.display = 'none';
     var betWrap = document.createElement('div'); betWrap.className = 'sl-bet';
     var bar = document.createElement('div'); bar.className = 'sl-betbar';
     if (m.betBar){
@@ -393,7 +394,7 @@ function showMachine(key){
     plus.addEventListener('click', function(){ var i = ST.indexOf(S.stake); if (i < 0) i = 0; if (i < ST.length-1) S.stake = ST[i+1]; bval.textContent = String(S.stake); });
     bar.appendChild(bval); bar.appendChild(minus); bar.appendChild(plus);
     betWrap.appendChild(bar);
-    foot.appendChild(betWrap); foot.appendChild(spin);
+    foot.appendChild(spin); foot.appendChild(freeEl); foot.appendChild(betWrap);
   } else {
     foot.appendChild(stake); foot.appendChild(spin);
   }
@@ -489,7 +490,7 @@ function showMachine(key){
 
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
-  S.machine = m; S.el = root; S.unit = unit; S.balEl = balNum; S.freeEl = freeEl; S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
+  S.machine = m; S.el = root; S.unit = unit; S.balEl = balNum; S.freeEl = (typeof freeEl !== 'undefined' ? freeEl : null); S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
 
   layout();
   paintStart();
