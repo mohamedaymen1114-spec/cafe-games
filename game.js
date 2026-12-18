@@ -729,6 +729,8 @@ function deviceId(){
   }
   return id;
 }
+/* the balance a new player starts with, on the device and on the server alike */
+var STARTING_COINS = 1000000;
 var Coins = {
   claimDaily: function(){
     if (window.CafeCoins && window.CafeCoins.ready() && window.CafeBackend && window.CafeBackend.signedIn()){
@@ -897,7 +899,7 @@ var Profile = {
   all: profileList,
   create: function(name, avatar){
     var p = { id: newPlayerId(), name: (name || '').trim() || 'لاعب القهوة', avatar: avatar || '☕',
-      created: Date.now(), games: {}, coins: 500 };
+      created: Date.now(), games: {}, coins: STARTING_COINS };
     var list = profileList(); list.push(p); saveProfileList(list);
     store(PROFILE_KEY, p);
     store('cafe-coins:' + p.id, p.coins);
@@ -2406,7 +2408,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '385';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '386';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

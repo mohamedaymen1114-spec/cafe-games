@@ -853,6 +853,15 @@ function doSpin(){
   var stake = Number(S.stake) || 0;
   var bal = 0;
   try { bal = Coins.balance(); } catch(e){ bal = 0; }
+  /* never sit on a stake the wallet cannot cover: step down to the biggest one it can */
+  if (!free && stake > 0 && bal < stake){
+    var STEPS = [1000,500,300,200,150,100,75,50,30,20,10], pickStake = 0;
+    for (var si=0; si<STEPS.length; si++){ if (STEPS[si] <= bal){ pickStake = STEPS[si]; break; } }
+    if (pickStake){
+      S.stake = pickStake; stake = pickStake;
+      try { var bv = document.querySelector('.sl-stakeval'); if (bv) bv.textContent = String(pickStake); } catch(e){}
+    }
+  }
   if (!free && stake > 0 && bal < stake){
     S.busy = false; S.spinBtn.disabled = false;
     S.msg.textContent = 'الكوينز مش كافية';
