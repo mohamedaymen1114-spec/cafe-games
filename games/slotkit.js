@@ -101,7 +101,38 @@ var CSS = `
 @keyframes skThump{from{transform:scale(1)}to{transform:scale(1.1)}}
 .sk-cell.pop{animation:skPop .26s ease forwards}
 @keyframes skPop{60%{transform:scale(1.12)}100%{transform:scale(.15);opacity:0}}
-.sk-bar{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 14px 12px;flex-wrap:wrap}
+/* the control deck: the stake on one side, the result in the middle, the spin on the other */
+/* a phone held upright gets a way out, not an empty half-screen */
+.sk-rotate{display:none;}
+@media (orientation:portrait){
+  .sk-rotate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    position:absolute;inset:auto 0 0 0;top:56px;z-index:8;background:rgba(6,10,14,.86);backdrop-filter:blur(3px);
+    text-align:center;padding:14px;}
+  .sk-rot-ico{font-size:34px;color:#F3C56A;line-height:1;}
+  .sk-rot-t{font-size:17px;font-weight:900;color:#FFE2A8;}
+  .sk-rot-s{font-size:12.5px;color:#C9D6E0;max-width:240px;line-height:1.6;}
+  .sk-rot-b{margin-top:6px;border:0;border-radius:12px;padding:10px 18px;font-family:inherit;font-size:13px;font-weight:900;
+    color:#2A1B04;background:linear-gradient(180deg,#FFE9A8,#E0A93E 70%);box-shadow:0 4px 0 #7A5312;cursor:pointer;}
+}
+.sk-bar{position:relative;z-index:3;display:flex;align-items:center;gap:12px;padding:6px 14px 12px}
+.sk-stake{display:flex;align-items:center;gap:6px;background:rgba(6,10,14,.72);border:1px solid rgba(243,197,106,.4);
+  border-radius:14px;padding:5px 6px;}
+.sk-step{width:34px;height:34px;border-radius:10px;border:1px solid rgba(243,197,106,.35);background:rgba(243,197,106,.12);
+  color:#FFE7B6;font-size:20px;font-weight:900;line-height:1;cursor:pointer;}
+.sk-step:disabled{opacity:.35;}
+.sk-val{display:flex;flex-direction:column;align-items:center;min-width:74px;line-height:1.15;}
+.sk-val b{font-family:var(--f-d);font-size:17px;color:#FFE2A8;font-variant-numeric:tabular-nums;}
+.sk-val span{font-size:10px;font-weight:800;color:#9FB0BD;}
+.sk-msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(6,10,14,.55);
+  padding:4px 12px;text-align:center;}
+.sk-msg-lab{font-size:10.5px;font-weight:800;color:#9FB0BD;}
+.sk-msg-val{font-size:15px;font-weight:900;color:#EFE3CB;font-variant-numeric:tabular-nums;}
+.sk-msg.sk-win{border-color:#F3C56A;background:linear-gradient(180deg,rgba(243,197,106,.22),rgba(120,80,10,.28));
+  box-shadow:0 0 18px rgba(243,197,106,.25);}
+.sk-msg.sk-win .sk-msg-val{color:#FFE7B6;font-size:17px;}
+.sk-msg.sk-lose .sk-msg-val{color:#C9D6E0;}
+.sk-msg.sk-wait .sk-msg-val{color:#FFE7B6;}
 .sk-chip{font:900 13px Tajawal,system-ui,sans-serif;color:#F3E7CE;border:1px solid rgba(243,197,106,.45);
   background:rgba(0,0,0,.45);border-radius:11px;padding:8px 14px}
 .sk-spin{margin-inline-start:auto;width:74px;height:74px;border-radius:50%;border:0;color:#2a1b04;
@@ -207,6 +238,13 @@ function create(cfg){
     render();
   }
 
+  function setMsg(text, kind){
+    if (!S.msgVal) return;
+    S.msgVal.textContent = text;
+    S.msgLab.textContent = kind === 'win' ? 'الربح' : (kind === 'wait' ? '' : 'النتيجة');
+    S.msg.className = 'sk-msg sk-' + (kind || 'idle');
+  }
+
   function render(){
     var host = S.host;
     if (S.el && S.el.parentNode) S.el.parentNode.removeChild(S.el);
@@ -233,22 +271,52 @@ function create(cfg){
     stage.appendChild(panel);
 
     var bar = el('div','sk-bar');
-    var chip = el('button','sk-chip','قيمة اللفة ' + fmt(S.stake));
     var steps = cfg.stakes || [10,20,30,50,75,100,150,200,300,500,1000];
-    chip.addEventListener('click', function(){
-      var k = steps.indexOf(S.stake); S.stake = steps[(k+1)%steps.length];
-      chip.textContent = 'قيمة اللفة ' + fmt(S.stake);
-    });
-    bar.appendChild(chip);
+    var stakeBox = el('div','sk-stake');
+    var minus = el('button','sk-step','-');
+    var val = el('div','sk-val');
+    var valNum = el('b', null, fmt(S.stake));
+    val.appendChild(valNum);
+    val.appendChild(el('span', null, 'الرهان'));
+    var plus = el('button','sk-step','+');
+    function setStake(dir){
+      var k = steps.indexOf(S.stake);
+      if (k < 0) k = 0;
+      k = Math.min(steps.length - 1, Math.max(0, k + dir));
+      S.stake = steps[k];
+      valNum.textContent = fmt(S.stake);
+      minus.disabled = k === 0;
+      plus.disabled = k === steps.length - 1;
+    }
+    minus.addEventListener('click', function(){ setStake(-1); });
+    plus.addEventListener('click', function(){ setStake(1); });
+    stakeBox.appendChild(minus); stakeBox.appendChild(val); stakeBox.appendChild(plus);
+    bar.appendChild(stakeBox);
     var msg = el('div','sk-msg','');
+    var msgLab = el('span','sk-msg-lab','استنى');
+    var msgVal = el('span','sk-msg-val','دوس لف');
+    msg.appendChild(msgLab); msg.appendChild(msgVal);
     bar.appendChild(msg);
     var spin = el('button','sk-spin','لف');
     spin.addEventListener('click', doSpin);
     bar.appendChild(spin);
 
     root.appendChild(top); root.appendChild(stage); root.appendChild(bar);
+    var rot = el('div','sk-rotate');
+    rot.appendChild(el('div','sk-rot-ico','⟳'));
+    rot.appendChild(el('div','sk-rot-t','اللعبة بالعرض'));
+    rot.appendChild(el('div','sk-rot-s','لف الموبايل بالعرض عشان تشوف كل الريلات'));
+    var rotBtn = el('button','sk-rot-b','جرّب العرض');
+    rotBtn.addEventListener('click', async function(){
+      try {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+      } catch(e){}
+    });
+    rot.appendChild(rotBtn);
+    root.appendChild(rot);
     host.appendChild(root);
-    S.el = root; S.gridEl = grid; S.msg = msg; S.balEl = balEl; S.freeEl = freeEl; S.spinBtn = spin;
+    S.el = root; S.gridEl = grid; S.msg = msg; S.msgVal = msgVal; S.msgLab = msgLab; S.balEl = balEl; S.freeEl = freeEl; S.spinBtn = spin;
     idle();
     intro();
     refreshFree();
@@ -366,11 +434,11 @@ function create(cfg){
 
   function doSpin(){
     if (S.busy || S.introOpen) return;
-    if (!window.CafeBackend || !CafeBackend.signedIn || !CafeBackend.signedIn()){ S.msg.textContent = navigator.onLine === false ? 'محتاج إنترنت' : 'سجّل دخول تاني عشان تلعب'; return; }
+    if (!window.CafeBackend || !CafeBackend.signedIn || !CafeBackend.signedIn()){ setMsg(navigator.onLine === false ? 'محتاج إنترنت' : 'سجّل دخول تاني عشان تلعب','lose'); return; }
     var stake = Number(S.stake) || 0;
     var free = S.free > 0;
-    if (!free && bal() < stake){ S.msg.textContent='الكوينز مش كافية'; try { showCoins(); } catch(e){} return; }
-    S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = '...';
+    if (!free && bal() < stake){ setMsg('الكوينز مش كافية','lose'); try { showCoins(); } catch(e){} return; }
+    S.busy = true; S.spinBtn.disabled = true; setMsg('بندور...','wait');
     if (!free && S.balEl) S.balEl.textContent = 'الرصيد ' + fmt(Math.max(0, bal() - stake));
     sfx('tap');
     startRoll();
@@ -388,7 +456,7 @@ function create(cfg){
     }).catch(function(err){
       stopRoll();
       S.busy = false; S.spinBtn.disabled = false;
-      S.msg.textContent = navigator.onLine === false ? 'محتاج إنترنت · جرّب تاني' : 'الجلسة انتهت · سجّل دخول تاني';
+      setMsg(navigator.onLine === false ? 'محتاج إنترنت · جرّب تاني' : 'الجلسة انتهت · سجّل دخول تاني','lose');
       if (S.balEl) S.balEl.textContent = 'الرصيد ' + fmt(bal());
       try { if (window.CafeWarn) CafeWarn(cfg.id + ' call failed', err); } catch(e){}
     });
@@ -403,8 +471,8 @@ function create(cfg){
         }
         if (S.balEl) S.balEl.textContent = 'الرصيد ' + fmt(bal());
         var win = Number(res.win != null ? res.win : res.payout) || 0;
-        if (win > 0){ S.msg.textContent = 'كسبت ' + fmt(win); celebrate(win, stake); }
-        else { S.msg.textContent = S.free > 0 ? 'لفة مجانية · جرّب تاني' : 'جرّب تاني'; sfx('lose'); }
+        if (win > 0){ setMsg('كسبت ' + fmt(win) + ' كوين','win'); celebrate(win, stake); }
+        else { setMsg(S.free > 0 ? 'لفة مجانية · كمّل' : 'حظ أوفر في المرة الجاية','lose'); sfx('lose'); }
         S.busy = false; S.spinBtn.disabled = false;
         return;
       }
