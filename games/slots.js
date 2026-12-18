@@ -548,12 +548,16 @@ function showMachine(key){
     var srv = S.cfg && S.cfg[m.key];
     var o = odds(), pays = (srv && srv.pays) ? srv.pays : (m.pays || {}), html = '';
     html += '<h3>' + m.name + '</h3>';
-    html += '<table class="sl-pt"><tr><th>الناتج</th><th>يدفع</th><th>الاحتمال</th></tr>';
-    [2,3,4,5].forEach(function(n){
-      if (!pays[n]) return;
-      html += '<tr><td>' + n + ' متشابهين</td><td>× ' + pays[n] + '</td><td>' + pct(o[n] || 0) + '</td></tr>';
-    });
-    html += '</table>';
+    /* a themed set has a row per symbol below, so the one-row-per-count table would only
+       repeat it with the old flat numbers. the cabinets still use it. */
+    if (!PAYS[m.key]){
+      html += '<table class="sl-pt"><tr><th>الناتج</th><th>يدفع</th><th>الاحتمال</th></tr>';
+      [2,3,4,5].forEach(function(n){
+        if (!pays[n]) return;
+        html += '<tr><td>' + n + ' متشابهين</td><td>× ' + pays[n] + '</td><td>' + pct(o[n] || 0) + '</td></tr>';
+      });
+      html += '</table>';
+    }
     var rows = paysRows(m.key);
     if (rows){
       html += '<table class="sl-pt sl-ladder"><tr><th>الرمز</th><th>3</th><th>4</th><th>5</th></tr>';
