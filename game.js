@@ -2324,7 +2324,7 @@ window.CafeGames.avatarNode = function(id, cls, size){
   return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size);
 };
 window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; };
-var BUILD_VERSION = '336';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '337';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4071,6 +4071,17 @@ function shellCss(){
   document.head.appendChild(st);
 }
 /* ---- the lobby home: landscape first, portrait keeps the same order ---- */
+/* the fishing game is a full-screen slot: open the hall, then step straight into
+   the bass machine so one tap from the lobby lands on the reels */
+function openFishSlot(){
+  if (!(window.CafeGames && CafeGames.openGameById)) return;
+  CafeGames.openGameById('slots');
+  var tries = 0;
+  var t = setInterval(function(){
+    if (window.SlotsGame && window.SlotsGame.show){ clearInterval(t); window.SlotsGame.show('bass'); }
+    else if (++tries > 25) { clearInterval(t); }
+  }, 80);
+}
 function renderLobbyHome(){
   lobbyCss(); shellCss();
   var h = S.homeEl;
@@ -4122,7 +4133,7 @@ function renderLobbyHome(){
   var banners = el('div','lb-banners');
   [
     { art:'assets/lobby/banner-fishing.webp', lab:'صيد السمك', tag:'جديد',
-      go:function(){ CafeAudio.sfx('tap'); if (window.CafeGames && CafeGames.openGameById) CafeGames.openGameById('slots'); } },
+      go:function(){ CafeAudio.sfx('tap'); openFishSlot(); } },
     { art:'assets/lobby/banner-hall.webp', lab:'قاعة الماكينات', tag:'',
       go:function(){ CafeAudio.sfx('tap'); setSection('machines'); } }
   ].forEach(function(bn){
@@ -4190,6 +4201,7 @@ function renderLobbyHome(){
       CARDS.forEach(function(c){
         var g = GAMES.filter(function(x){ return x.id === c.id; })[0] || null;
         row.appendChild(card(c.art, c.name, c.en, c.posY, c.ribbon, function(){
+          if (c.id === 'fishing') { CafeAudio.sfx('tap'); openFishSlot(); return; }
           if (g) openGame(g); else notice('اللعبة دي لسه مش جاهزة');
         }));
       });

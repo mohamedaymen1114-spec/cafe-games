@@ -705,5 +705,5 @@ window.CafeGames.register({
   mount: mount
 });
 
-window.SlotsGame = { pick: pick, machines: MACHINES, state: S };
+window.SlotsGame = { pick: pick, machines: MACHINES, state: S, show: showMachine };
 })(typeof window !== 'undefined' ? window : this);
