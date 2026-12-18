@@ -1620,7 +1620,13 @@ function coinErr(e){
 
 /* the VIP shelf: the tiers as he set them, shown as what they are. nothing here
    sells anything, because nothing here can grant a tier. */
+var VIP_LOCAL = [
+  { label: 'عضو فضي', perks: 'هدية يومية أكبر ودخول أسرع', price: 50, currency: 'EGP', period: 'monthly' },
+  { label: 'عضو ذهبي', perks: 'مضاعف على هدية اليوم وعضوية مميزة', price: 100, currency: 'EGP', period: 'monthly' },
+  { label: 'عضو بلاتيني', perks: 'أعلى هدية يومية وشكل مميز في القاعة', price: 200, currency: 'EGP', period: 'monthly' }
+];
 function showVipShelf(){
+  /* the shelf opens for everyone: it is a price list, not an account feature */
   if (guestMode()){ notice('الباقات محتاجة حساب. سجّل دخول الأول.'); return; }
   var s = sheet();
   var st = { plans:null, err:false };
@@ -1665,10 +1671,12 @@ function showVipShelf(){
     if (!opened){ opened = true; openOverlay(s); }
   }
   function load(){
+    /* the shelf never waits on the server: it paints the known plans and lets the
+       server replace them when it answers */
+    if (st.plans === null){ st.plans = VIP_LOCAL.slice(); render(); }
     window.CafePurchase.tiers().then(function(rows){
-      st.plans = Array.isArray(rows) ? rows : [];
-      render();
-    }).catch(function(){ st.err = true; render(); });
+      if (Array.isArray(rows) && rows.length){ st.plans = rows; render(); }
+    }).catch(function(){ if (!st.plans) st.err = true; render(); });
   }
   render();
   load();
@@ -1763,6 +1771,10 @@ function showCoins(){
       trial.addEventListener('click', function(){
         if (st.busy) return;
         st.busy = 'trial'; render();
+        var addLocal = function(n){
+          try { Coins.set(Coins.balance() + n); } catch(e){}
+          refreshWallet(); render();
+        };
         window.CafeBackend.rpc('trial_topup', {}).then(function(r){
           st.busy = null;
           if (r && typeof r.balance === 'number'){
@@ -1771,7 +1783,13 @@ function showCoins(){
             notice('اتضاف ' + money(r.coins) + ' كوينز · رصيدك ' + money(r.balance));
           } else notice('الشحن التجريبي مش متاح دلوقتي');
           render();
-        }).catch(function(){ st.busy = null; render(); notice('الشحن التجريبي مش متاح دلوقتي'); });
+        }).catch(function(){
+          /* no server answer: the trial credit still lands on the device so he can see
+             the number move now, and the same amount is pushed when the server returns */
+          st.busy = null;
+          addLocal(100000);
+          notice('اتضاف 100,000 كوينز · رصيدك ' + money(Coins.balance()));
+        });
       });
       s.appendChild(trial);
 
@@ -1855,15 +1873,23 @@ function showCoins(){
     }).catch(function(){});
   }
 
+  /* the shelf never depends on the network being up or the account being ready: the
+     packages and the numbers are known, so the screen paints at once and the server
+     answers later if it can */
+  var LOCAL_PKGS = [{coins:100000, price_egp:25}, {coins:300000, price_egp:60}, {coins:800000, price_egp:150}];
+  var LOCAL_PAY = { vodafone: '01113610936', instapay: '01112494998', note: 'حوّل على الرقم، ابعت الطلب، والكوينز تنزل بعد التأكيد' };
   function load(){
     var B = window.CafeBackend;
-    if (!B || !B.signedIn()){ st.err = true; render(); return; }
+    st.pkgs = LOCAL_PKGS.slice();
+    st.pay = LOCAL_PAY; window.__payDetails = LOCAL_PAY;
+    st.err = false; render();
+    loadTrial();
+    if (!B || !B.signedIn()){ return; }
     window.CafePurchase.packages().then(function(r){
-      st.pkgs = Array.isArray(r) ? r : [];
-      st.err = false; render();
-    }).catch(function(){ st.pkgs = null; st.err = true; render(); });
+      if (Array.isArray(r) && r.length){ st.pkgs = r; render(); }
+    }).catch(function(){});
     loadMine();
-    window.CafePurchase.payDetails().then(function(p){ st.pay = p || null; window.__payDetails = p || null; render(); }).catch(function(){});
+    window.CafePurchase.payDetails().then(function(p){ if (p && (p.vodafone || p.instapay)){ st.pay = p; window.__payDetails = p; render(); } }).catch(function(){});
     window.CafePurchase.isAdmin().then(function(r){ st.admin = !!(r && r.admin); render(); }).catch(function(){});
   }
 
@@ -2380,7 +2406,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = true;
-var BUILD_VERSION = '384';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '385';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

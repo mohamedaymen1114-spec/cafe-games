@@ -330,14 +330,10 @@ function showRoom(){
   var badge = document.createElement('div'); badge.className = 'sl-badge'; badge.textContent = ''; badge.style.display = 'none';
   top.appendChild(back); top.appendChild(t); top.appendChild(badge);
   var cabs = document.createElement('div'); cabs.className = 'sl-cabs';
+  /* the five old cabinets are out. what stays is the reference line-up he asked for:
+     the fishing game, olympus, and the table games we built */
   var HALL = [
     { key:'bass', art:'assets/machines/bass/bg-fish.webp', name:'الصياد', go:function(){ showMachine('bass'); } },
-    { key:'kora', art:'assets/machines/kora/bg-football.webp', name:'بطل الكورة', go:function(){ showMachine('kora'); } },
-    { key:'pharaoh', art:'assets/machines/pharaoh/card.webp', name:'الفرعون', go:function(){ showMachine('pharaoh'); } },
-    { key:'warrior', art:'assets/machines/warrior/bg-warrior.webp', name:'المحارب', go:function(){ showMachine('warrior'); } },
-    { key:'fruit', art:'assets/cab-fruit.webp', name:'فواكه كلاسيك', go:function(){ showMachine('fruit'); } },
-    { key:'five',  art:'assets/cab-five.webp',  name:'خمس بكرات',   go:function(){ showMachine('five'); } },
-    { key:'vip',   art:'assets/cab-vip.webp',   name:'VIP ذهبي',     go:function(){ showMachine('vip'); } },
     { key:'olympus', art:'assets/cab-olympus.webp', name:'ملك أوليمبوس', go:function(){ showMachine('olympus'); } },
     { key:'wheel', art:'assets/cab-wheel.webp', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
     { key:'cups',  art:'assets/cab-cups.webp', name:'الكوبايات',   go:function(){ openById('cups'); } },
@@ -815,9 +811,11 @@ function buildBoard(m){
   /* the scatter is the free-round key and it has to be seen on the board: three of
      them, on any row, about once in seventy-five pulls */
   S.scatters = 0;
-  if (m.scatter && Math.random() < 0.0133){
+  if (m.scatter && Math.random() < 0.05){
+    /* two scatters pay two extra spins, three open the round */
+    var want = (Math.random() < 0.27) ? 2 : 3;
     var rows = [];
-    while (rows.length < 3){
+    while (rows.length < want){
       var col = Math.floor(Math.random() * m.reels);
       if (rows.indexOf(col) < 0) rows.push(col);
     }
@@ -968,6 +966,10 @@ function animate(finals, server){
         if (S.freeLeft <= 0) S.freeLeft = 0;
       } else {
         S.sinceTrig = (Number(S.sinceTrig) || 0) + 1;
+        if ((S.scatters || 0) === 2){
+          S.freeLeft = freeLeft() + 2;
+          S.freeStart = true;
+        }
         if ((S.scatters || 0) >= 3 || S.sinceTrig >= (Number(S.nextTrig) || nextTrigger())){
           S.sinceTrig = 0; S.nextTrig = nextTrigger();
           S.freeLeft = 10 + Math.floor(Math.random() * 6);   /* 10-15 */
