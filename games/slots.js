@@ -43,6 +43,35 @@ var MACHINES = {
                       jq:'sym-jq.webp', jk:'sym-jk.webp', ja:'sym-ja.webp' },
            syms:['small','medium','large','fish','chest','rod','hook','money','bass','scatter','j10','jj','jq','jk','ja'],
            wild:'bass', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
+  /* the three painted sets. they stay out of the hall until play_slot_grid has their
+     branches: NEW_LIVE is flipped in the same release that applies the migration */
+  dragon: { key:'dragon', name:'التنين', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+           symDir:'dragon', moneySym:null, collectLabel:'جمع', bg:'bg-dragon.webp',
+           spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
+           symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
+                      jq:'../../machines/bass/sym-jq.webp', jk:'../../machines/bass/sym-jk.webp',
+                      ja:'../../machines/bass/sym-ja.webp' },
+           celebPad:'27% 21% 17%', celebScale:0.82,
+           syms:['j10','jq','ja','coin','jade','lantern','dragon','scatter'],
+           wild:'dragon', scatter:'scatter', pays:{4:0.6, 5:2, 6:4, 8:12} },
+  sweets: { key:'sweets', name:'الحلوى', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+           symDir:'sweets', moneySym:null, collectLabel:'جمع', bg:'bg-sweets.webp',
+           spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
+           symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
+                      jq:'../../machines/bass/sym-jq.webp', jk:'../../machines/bass/sym-jk.webp',
+                      ja:'../../machines/bass/sym-ja.webp' },
+           celebPad:'27% 21% 17%', celebScale:0.82,
+           syms:['j10','jj','jq','jk','ja','candy','cupcake','heart','lollipop','scatter'],
+           wild:'lollipop', scatter:'scatter', pays:{3:1, 4:4, 5:14} },
+  fish: { key:'fish', name:'الصيد', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+           symDir:'fishing', symPrefix:'fish', moneySym:'shell', collectLabel:'جمع الأصداف', bg:'bg-fish.webp',
+           spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
+           symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
+                      jq:'../../machines/bass/sym-jq.webp', jk:'../../machines/bass/sym-jk.webp',
+                      ja:'../../machines/bass/sym-ja.webp' },
+           celebPad:'27% 21% 17%', celebScale:0.82,
+           syms:['j10','jj','jq','jk','ja','rod','starfish','shell','fish','scatter'],
+           wild:'fish', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
   kora: { key:'kora', name:'بطل الكورة', full:true, reels:5, win:{x0:.045,x1:.955,y0:.24,y1:.78},
            /* the football set: nine painted symbols, five card ranks, its own night
               stadium, its own win panel and bet bar. the ball collects, the trophy is
@@ -252,9 +281,11 @@ var CSS = `
 .sl-spin2[disabled]{opacity:.55;}
 .sl-spin2.stop{background:linear-gradient(180deg,#F0736A,#B22E22) !important;color:#fff;font-size:17px;font-weight:900;
   border-radius:50%;box-shadow:0 0 0 5px rgba(70,8,4,.5),0 14px 26px rgba(0,0,0,.6) !important}
-.sl-maxbtn{position:absolute;inset-inline-end:-4px;top:-30px;border:1px solid rgba(243,197,106,.55);
-  background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(20,10,4,.94));color:#FFE9BE;border-radius:999px;
-  padding:4px 12px;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.sl-maxbtn{flex:0 0 auto;border:1px solid rgba(243,197,106,.55);
+  background:linear-gradient(180deg,rgba(70,36,12,.95),rgba(22,11,4,.96));color:#FFE9BE;border-radius:14px;
+  padding:11px 20px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.3),0 6px 14px rgba(0,0,0,.45)}
+.sl-maxbtn:active{transform:translateY(1px)}
 .sl-bet{position:relative}
 .sl-autochip{display:flex;align-items:center;gap:5px;border:1px solid rgba(243,197,106,.55);border-radius:999px;
   background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(20,10,4,.94));color:#FFE9BE;
@@ -358,8 +389,14 @@ function symUrl(m, name, lit){
      state is carried by the glow on the cell rather than a second file, so a
      painted set with no -win variants drops straight in */
   if (m.symFiles && m.symFiles[name]) return 'assets/machines/' + m.key + '/' + m.symFiles[name];
+  /* a painted set that lives in its own folder: one png per symbol, no -win variants */
+  if (m.symDir) return 'assets/art/sets/' + m.symDir + '/' + (m.symPrefix || m.symDir) + '_' + name + '_256.png';
   return 'assets/machines/' + m.key + '/sym-' + m.key + '-' + name + (lit ? '-win' : '') + '.webp';
 }
+
+/* off until play_slot_grid carries the dragon, sweets and fish branches: a machine on
+   the wall that the server refuses is worse than a machine that is not there yet */
+var NEW_LIVE = true;
 
 var S = { el:null, host:null, ctx:null, busy:false, stake:50 };
 
@@ -437,6 +474,12 @@ function showRoom(){
     { key:'cups',  art:'assets/cards/card-cups.webp', logo:'CUPS', name:'الكوبايات',   go:function(){ openById('cups'); } },
     { key:'apples', art:'assets/cards/card-apples.webp', logo:'APPLES', name:'التفاح',    go:function(){ openById('apples'); } }
   ];
+  /* the painted sets, live only once the server pays them */
+  if (NEW_LIVE){
+    HALL.push({ key:'dragon', art:'assets/cards/card-dragon.png', logo:'DRAGON', name:'التنين', go:function(){ showMachine('dragon'); } });
+    HALL.push({ key:'sweets', art:'assets/cards/card-sweets.png', logo:'SWEETS', name:'الحلوى', go:function(){ showMachine('sweets'); } });
+    HALL.push({ key:'fish', art:'assets/cards/card-fish.png', logo:'FISHING', name:'الصيد', go:function(){ showMachine('fish'); } });
+  }
   function openById(id){
     if (window.CafeGames && window.CafeGames.openGameById) window.CafeGames.openGameById(id);
   }
@@ -572,6 +615,16 @@ function showMachine(key){
        keeps the exact shape it was approved with */
     var freeEl = document.createElement('div'); freeEl.className = 'sl-free'; freeEl.style.display = 'none';
     var betWrap = document.createElement('div'); betWrap.className = 'sl-bet';
+    var maxBtn = document.createElement('button'); maxBtn.className = 'sl-maxbtn'; maxBtn.type = 'button';
+    maxBtn.textContent = 'أقصى';
+    maxBtn.addEventListener('click', function(){
+      if (S.auto) return;
+      var bal = 0;
+      try { bal = Number(Coins.balance()) || 0; } catch(e){ bal = 0; }
+      var top = ST[0];
+      for (var k = ST.length - 1; k >= 0; k--){ if (!bal || ST[k] <= bal){ top = ST[k]; break; } }
+      S.stake = top; bval.textContent = String(top);
+    });
     var bar = document.createElement('div'); bar.className = 'sl-betbar';
     if (m.betBar){
       bar.style.backgroundImage = 'url("assets/machines/' + m.key + '/' + m.betBar + '")';
@@ -586,19 +639,10 @@ function showMachine(key){
     bar.appendChild(bval); bar.appendChild(minus); bar.appendChild(plus);
     betWrap.appendChild(bar);
     /* the top stake in one tap, and the run counter beside it */
-    var maxBtn = document.createElement('button'); maxBtn.className = 'sl-maxbtn'; maxBtn.type = 'button';
-    maxBtn.textContent = 'أقصى';
-    maxBtn.addEventListener('click', function(){
-      if (S.auto) return;
-      var bal = 0;
-      try { bal = Number(Coins.balance()) || 0; } catch(e){ bal = 0; }
-      var top = ST[0];
-      for (var k = ST.length - 1; k >= 0; k--){ if (!bal || ST[k] <= bal){ top = ST[k]; break; } }
-      S.stake = top; bval.textContent = String(top);
-    });
-    betWrap.appendChild(maxBtn);
     var autoChip = document.createElement('div'); autoChip.className = 'sl-autochip'; autoChip.style.display = 'none';
-    foot.appendChild(spin); foot.appendChild(autoChip); foot.appendChild(betWrap);
+    /* the top stake sits in the bar beside the stake value, at the same weight as the
+       other machines rather than as a small tag floating above it */
+    foot.appendChild(spin); foot.appendChild(autoChip); foot.appendChild(maxBtn); foot.appendChild(betWrap);
 
     function paintAuto(){
       if (S.auto > 0){
@@ -1048,7 +1092,8 @@ function doSpin(){
   var spinId = uuid4();
   if (S.balEl && !free) S.balEl.textContent = fmt(Math.max(0, bal - stake));
   var attempt = function(tries){
-    var rpcName = (m.key === 'bass') ? 'play_slot_grid' : 'play_slot';
+    var GRID = { bass:1, dragon:1, sweets:1, fish:1 };
+    var rpcName = GRID[m.key] ? 'play_slot_grid' : 'play_slot';
     return CafeBackend.rpc(rpcName, { p_machine: m.key, p_stake: stake, p_spin_id: spinId })
       .then(function(res){
         if (!res || (!res.grid && !res.board)) throw new Error('bad result');
