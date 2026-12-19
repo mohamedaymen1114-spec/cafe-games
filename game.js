@@ -843,7 +843,14 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .cv-cover.cv-photo .cv-chip,.cv-cover.cv-photo .cafe-icon{background:rgba(9,13,19,.6);
   backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);}
 /* ---------- buying coins ---------- */
-.cn-list{display:flex;flex-direction:column;gap:9px;margin:6px 0 4px;}
+.cn-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px;}
+/* a package row: the coin, the amount, the price, and the ask button on one line */
+.cn-list .cn-card{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:8px 12px;}
+.cn-list .cn-card .cn-coin{flex:0 0 auto;}
+.cn-list .cn-card .cn-amt{flex:1 1 auto;min-width:0;text-align:start;margin:0;}
+.cn-list .cn-card .cn-amt b{font-size:15px;}
+.cn-list .cn-card .cn-price{flex:0 0 auto;margin:0;font-size:13px;}
+.cn-list .cn-card .cn-go{flex:0 0 auto;margin:0;min-width:74px;}
 .cn-row{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:16px;border:1px solid rgba(243,197,106,.32);
   background:linear-gradient(180deg,rgba(32,24,14,.95),rgba(18,13,8,.95));}
 .cn-row.cn-on{border-color:#F3C56A;box-shadow:0 0 0 1px rgba(243,197,106,.45),0 10px 22px rgba(0,0,0,.4);}
@@ -2480,11 +2487,14 @@ function showCoins(){
         { title:'صندوق كوينز', min:3001,  max:20000 },
         { title:'بنك كوينز',   min:20001, max:Infinity }
       ];
+      /* every package in one vertical list, smallest to largest, with the biggest
+         ones reachable by the same scroll as the rest. no hidden horizontal shelf. */
+      st.pkgs = st.pkgs.slice().sort(function(a,b){ return Number(a.coins) - Number(b.coins); });
       SHELVES.forEach(function(sh){
         var group = st.pkgs.filter(function(p){ return p.coins >= sh.min && p.coins <= sh.max; });
         if (!group.length) return;
-        s.appendChild(el('div','cn-sec', sh.title));
-        var track = el('div','cn-track');
+        s.appendChild(el('div','cn-sec', sh.title + ' · ' + group.length + ' باقة'));
+        var track = el('div','cn-track cn-list');
         group.forEach(function(p){
           var card = el('div','cn-card' + (st.pick === p.coins ? ' cn-on' : ''));
           var size = p.coins >= 500000 ? 84 : (p.coins >= 50000 ? 70 : (p.coins >= 5000 ? 54 : 38));
@@ -3402,7 +3412,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '516';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '517';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
