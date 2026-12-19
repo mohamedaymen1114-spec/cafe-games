@@ -489,12 +489,25 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 /* the game films: the whole frame sits above the bar on a blurred ground taken from
    the same game, and the bar is the machine's gold rather than the app's red */
 .cg-gameintro .cg-gintro-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  filter:blur(22px) brightness(.42) saturate(1.1);transform:scale(1.18)}
-.cg-gameintro .cg-gintro-v{object-fit:contain;height:calc(100% - 96px);top:0;bottom:auto;z-index:1;
-  border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.7),0 0 0 1px rgba(243,197,106,.25)}
+  filter:blur(18px) brightness(.5) saturate(1.15);transform:scale(1.12);
+  animation:cgZoom 6s ease-out both}
+@keyframes cgZoom{from{transform:scale(1.06)}to{transform:scale(1.26)}}
+.cg-gameintro .cg-gintro-v{object-fit:contain;height:calc(100% - 76px);top:0;bottom:auto;z-index:1;
+  border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.75),0 0 0 2px rgba(243,197,106,.55),
+  0 0 34px rgba(243,197,106,.22)}
+.cg-gameintro .cg-sheen{position:absolute;top:0;bottom:0;width:36%;z-index:2;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,232,180,.30),transparent);
+  filter:blur(6px);animation:cgSheen 2.8s ease-in-out .5s infinite}
+@keyframes cgSheen{0%{transform:translateX(-140%) rotate(7deg)}100%{transform:translateX(240%) rotate(7deg)}}
+.cg-gameintro .cg-spark{position:absolute;width:6px;height:6px;border-radius:50%;z-index:1;
+  background:radial-gradient(circle,#ffe9b8,rgba(255,200,80,0));animation:cgFloat 4s linear infinite}
+@keyframes cgFloat{0%{transform:translateY(0) scale(.6);opacity:0}
+  25%{opacity:.9}100%{transform:translateY(-150px) scale(1.15);opacity:0}}
 .cg-gameintro .cg-gintro-bar{z-index:2;height:18px;background:rgba(18,12,6,.9);
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.55),0 6px 16px rgba(0,0,0,.55)}
-.cg-gameintro .cg-gintro-fill{background:linear-gradient(180deg,#ffe1a6,#d9a02c)}
+.cg-gameintro .cg-gintro-fill{background:linear-gradient(90deg,#d9a02c,#ffe9c0,#d9a02c);
+  background-size:200% 100%;animation:cgGold 1.1s linear infinite}
+@keyframes cgGold{from{background-position:0 0}to{background-position:-200% 0}}
 .cg-gameintro .cg-gintro-pct{color:#1a1206;text-shadow:0 0 6px rgba(255,255,255,.55);z-index:3}
 .cg-gameintro .cg-gintro-cap{z-index:2;color:#F3C56A}
 /* the app film is 16:9 and the phone is not: show the whole frame rather than crop the wordmark */
@@ -5685,12 +5698,13 @@ var GAME_INTRO = {
 };
 /* the still behind the film: the game's own art, so the space around the frame is
    the machine the player tapped and never a black bar */
+/* the still behind the film is a frame taken from the film itself, so the ground
+   around the frame is always the game's own room and never a colour from outside it */
 var GAME_INTRO_ART = {
-  domino:'assets/domino-surface.webp', ludo:'assets/ludo-board.webp', xo:'assets/xo-board.webp',
-  memory:'assets/bg-b.jpg', slots:'assets/machines/bass/bg-fish.webp',
-  olympus:'assets/machines/olympus/room-olympus.webp',
-  roulette:'assets/cards/card-roulette.webp', cups:'assets/cards/card-cups.webp',
-  apples:'assets/cards/card-apples.webp'
+  domino:'videos/poster-domino.jpg', ludo:'videos/poster-ludo.jpg', xo:'videos/poster-xo.jpg',
+  memory:'videos/poster-memory.jpg', slots:'videos/poster-fruits.jpg',
+  olympus:'videos/poster-olympus.jpg', roulette:'videos/poster-roulette.jpg',
+  cups:'videos/poster-cups.jpg', apples:'videos/poster-apples.jpg'
 };
 function playGameIntro(def, done){
   var src = GAME_INTRO[def && def.id];
@@ -5700,6 +5714,17 @@ function playGameIntro(def, done){
   var bg = el('img','cg-gintro-bg'); bg.alt = '';
   bg.src = (GAME_INTRO_ART[def && def.id]) || src;
   layer.appendChild(bg);
+  /* a handful of gold motes over the ground: the room is alive before the game is */
+  for (var pi = 0; pi < 12; pi++){
+    var sp = el('span','cg-spark');
+    sp.style.left = (4 + Math.random() * 92) + '%';
+    sp.style.bottom = (-6 + Math.random() * 30) + '%';
+    sp.style.animationDelay = (Math.random() * 3.6).toFixed(2) + 's';
+    sp.style.animationDuration = (3 + Math.random() * 2.6).toFixed(2) + 's';
+    sp.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+    layer.appendChild(sp);
+  }
+  var sheen = el('div','cg-sheen'); layer.appendChild(sheen);
   var v = document.createElement('video');
   v.className = 'cg-gintro-v'; v.src = src; v.muted = true; v.playsInline = true;
   v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload = 'auto';
