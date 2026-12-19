@@ -6176,7 +6176,7 @@ if (typeof window !== 'undefined'){
       var timer2 = setInterval(function(){
         tries2++;
         if (document.querySelector('.vp-card') || tries2 > 12){ clearInterval(timer2); return; }
-        try { if (want === 'vip') showVipShelf(lv); }
+        try { if (want === 'vip') showVipShelf(lv); else if (want === 'tournaments') showTournaments(); }
         catch(e){ try { (window.__errs = window.__errs || []).push('VIPOPEN ' + (e && e.message) + ' | ' + (e && e.stack ? String(e.stack).split('\n')[1] : '')); } catch(x){} }
       }, 1200);
     }, 400);
