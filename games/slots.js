@@ -193,12 +193,12 @@ var CSS = `
 .sl-free b{font-size:17px;font-weight:900;color:#FFF3D0;line-height:1}
 .sl-free span{font-size:11px;font-weight:800;color:#C9B48A}
 .sl-free em{font-style:normal;font-size:10.5px;font-weight:800;color:#9FE7B0;margin-inline-start:3px}
-.sl-respin{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:45;pointer-events:none;
+.sl-respin{position:absolute;left:50%;top:auto;bottom:14%;transform:translate(-50%,50%);z-index:45;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 30px;border-radius:16px;
   background:radial-gradient(120% 120% at 50% 0%,rgba(180,230,255,.35),rgba(4,16,26,.94) 62%);
   border:1px solid rgba(170,225,255,.9);box-shadow:0 0 30px rgba(90,190,255,.6),0 14px 30px rgba(0,0,0,.6);
   font-family:'Tajawal','Cairo',system-ui,sans-serif;animation:sl-rsp .45s cubic-bezier(.2,1.5,.4,1)}
-@keyframes sl-rsp{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes sl-rsp{0%{transform:translate(-50%,50%) scale(.6);opacity:0}100%{transform:translate(-50%,50%) scale(1);opacity:1}}
 .sl-respin b{font-size:26px;font-weight:900;color:#E8F7FF;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .sl-respin span{font-size:12px;font-weight:900;color:#9FDCFF}
 .sl-respin-out{filter:brightness(.32) saturate(.45);transition:filter .22s ease}
@@ -1481,13 +1481,18 @@ function animate(finals, server){
 function showRespin(rightmost){
   try { sfx('shuffle'); } catch(e){}
   try {
+    /* the reel, not the strip inside it: the strip is the thing being moved */
     S.cols.forEach(function(col, i){
-      if (i > rightmost) col.classList.add('sl-respin-out');
-      else col.classList.add('sl-respin-keep');
+      var reel = col.parentNode || col;
+      if (i > rightmost) reel.classList.add('sl-respin-out');
+      else reel.classList.add('sl-respin-keep');
     });
     setTimeout(function(){
-      S.cols.forEach(function(col){ col.classList.remove('sl-respin-out'); col.classList.remove('sl-respin-keep'); });
-    }, 1400);
+      S.cols.forEach(function(col){
+        var reel = col.parentNode || col;
+        reel.classList.remove('sl-respin-out'); reel.classList.remove('sl-respin-keep');
+      });
+    }, 1500);
   } catch(e){}
   var t = document.createElement('div');
   t.className = 'sl-respin';
