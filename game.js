@@ -2512,15 +2512,13 @@ function showCoins(){
           card.appendChild(amt);
           card.appendChild(el('div','cn-price', money(p.price_egp) + ' جنيه'));
           var go = el('button','cn-go', st.busy === p.coins ? '...' : (st.pick === p.coins ? 'مختار' : 'اطلب'));
-          go.disabled = !!st.busy || !storeOpen();
+          go.disabled = !!st.busy;
           go.addEventListener('click', function(ev){
             ev.stopPropagation();
-            if (!storeOpen()){ notice('المتجر مش مفتوح لسه.'); return; }
             st.pick = (st.pick === p.coins ? null : p.coins); st.msg = ''; render(); s.scrollTop = 0;
           });
           card.appendChild(go);
           card.addEventListener('click', function(){
-            if (!storeOpen()){ notice('المتجر مش مفتوح لسه.'); return; }
             st.pick = (st.pick === p.coins ? null : p.coins); st.msg = ''; render(); s.scrollTop = 0;
           });
           track.appendChild(card);
@@ -2528,7 +2526,7 @@ function showCoins(){
         s.appendChild(track);
       });
       if (!storeOpen()){
-        s.appendChild(el('p','cafe-note','المتجر مش مفتوح لسه. أول ما يتحط رقم للتحويل هيبقى الطلب شغال.'));
+        s.appendChild(el('p','cafe-note','اكتب الرقم اللي حوّلت منه والرقم اللي حوّلت له في الفورم — أول ما نتأكد من التحويل الكوينز بتنزل.'));
       } else {
         s.appendChild(el('p','cafe-note','الطلب لوحده مش بيضيف كوينز. الكوينز بتوصل بعد ما نتأكد إن الفلوس وصلت.'));
       }
@@ -3412,7 +3410,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '518';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '519';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
