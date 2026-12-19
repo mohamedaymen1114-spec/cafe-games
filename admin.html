@@ -325,7 +325,11 @@ function grantCard(){
 
 function limitsCard(t){
   var c = el('div','card');
-  c.appendChild(el('div','sub','حد التحويل اليومي لكل درجة VIP (من السيرفر)'));
+  c.appendChild(el('div','sub','ده حد اللاعبين بس: أقصى كوينز يحوّلها اللاعب لغيره في اليوم، حسب درجته'));
+  var adminNote = el('div','sub','انت كأدمن مش عليك أي حد — تبعت أو تخصم اللي انت عايزه من غير سقف يومي.');
+  adminNote.style.color = 'var(--gold2)';
+  adminNote.style.fontWeight = '900';
+  c.appendChild(adminNote);
   var map = (t && t.send_by_level) || {};
   var rows = ['0','1','2','3','4','5','6','7','8','9','10','11','12'];
   var tb = document.createElement('div'); tb.className = 'gtable';
