@@ -295,7 +295,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '10';
+var ADMIN_VER = '11';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -359,13 +359,38 @@ async function api(path, opts){
   var h = { 'apikey': SB.key, 'Content-Type': 'application/json' };
   if (S.session && S.session.access_token) h['Authorization'] = 'Bearer ' + S.session.access_token;
   if (opts.headers) for (var k in opts.headers) h[k] = opts.headers[k];
-  var res = await fetch(SB.url + path, { method: opts.method || 'GET', headers: h, body: opts.body });
+  /* a request that hangs is worse than one that fails: give it 12 seconds, then
+     let the caller retry or say the line is down */
+  var ctl = null, timer = null;
+  try { ctl = new AbortController(); timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 12000); } catch(e){}
+  var res;
+  try {
+    res = await fetch(SB.url + path, { method: opts.method || 'GET', headers: h, body: opts.body, signal: ctl ? ctl.signal : undefined });
+  } finally { if (timer) clearTimeout(timer); }
   var txt = await res.text(), data = null;
   try { data = txt ? JSON.parse(txt) : null; } catch(e){ data = txt; }
   if (!res.ok) throw new Error((data && (data.message || data.error_description || data.msg)) || ('HTTP ' + res.status));
   return data;
 }
-function rpc(name, body){ return api('/rest/v1/rpc/' + name, { method:'POST', body: JSON.stringify(body || {}) }); }
+/* every panel action goes through here. a phone on a weak line drops one request
+   all the time, so a failure is retried once before it is reported, and the words
+   say what actually happened instead of the browser's "Failed to fetch". */
+async function rpc(name, body){
+  var opts = { method:'POST', body: JSON.stringify(body || {}) };
+  try {
+    return await api('/rest/v1/rpc/' + name, opts);
+  } catch(e){
+    var m = String((e && e.message) || e || '');
+    if (/fetch|network|offline|timeout|abort/i.test(m)){
+      await new Promise(function(r){ setTimeout(r, 700); });
+      try { return await api('/rest/v1/rpc/' + name, opts); } catch(e2){ e = e2; m = String((e2 && e2.message) || e2 || ''); }
+      if (/fetch|network|offline|timeout|abort/i.test(m)){
+        throw new Error('الشبكة مش واصلة للسيرفر — جرب «تحديث البيانات»');
+      }
+    }
+    throw e;
+  }
+}
 
 async function signIn(email, pw){
   var data = await api('/auth/v1/token?grant_type=password', {
