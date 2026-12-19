@@ -295,7 +295,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '7';
+var ADMIN_VER = '8';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -2572,8 +2572,8 @@ function showApp(){
     UPD.disabled = false; UPD.textContent = 'تحديث التطبيق';
     if (!r || !r.ok){ toast('مش قادر أقرأ النسخة الجديدة'); return; }
     if (!r.newer){ toast('انت على آخر نسخة (' + r.current + ')'); return; }
-    var ok = await confirmSheet('نسخة جديدة ' + r.latest,
-      'انت على ' + r.current + ' والجديد ' + r.latest + '. هنزّل التطبيق وأفتحه لك تحدّثه؟', 'نزّل وحدّث');
+    var ok = confirm('نسخة جديدة ' + r.latest + '\nانت على ' + r.current + ' والجديد ' + r.latest
+      + '.\nأنزّل التطبيق وأفتحه لك تحدّثه؟');
     if (!ok){ toast('اتلغى'); return; }
     UPD.disabled = true; UPD.textContent = 'بينزّل…';
     try { bridge.install(base + r.apk); } catch(e){ toast('مش قادر أنزّل'); UPD.disabled = false; }
