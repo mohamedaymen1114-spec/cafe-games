@@ -176,6 +176,19 @@ textarea:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
 .sheettitle{font-size:14px;font-weight:900;color:var(--gold2);margin-bottom:10px}
 .sheetrow{display:flex;gap:9px;margin-top:12px}
 .sheetrow .btn{flex:1;padding:12px}
+
+/* home shortcuts: one tap to any section */
+.scuts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.scut{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 6px;
+  border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(28,42,70,.9),rgba(10,16,28,.95));
+  color:var(--ink);font:inherit;font-size:11.5px;font-weight:900;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.scut .sic{width:26px;height:26px;color:var(--gold2)}
+.scut .sic svg{width:26px;height:26px}
+.scut .badge{position:absolute;top:6px;left:8px;height:17px;min-width:17px;font-size:10.5px;padding:0 4px}
+.scut:active{transform:translateY(1px)}
+.gtable .up{color:#8ef0a4;font-weight:900}
+.gtable .down{color:#ff9a8f;font-weight:900}
 </style>
 </head>
 <body>
@@ -210,6 +223,7 @@ textarea:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
           <div class="ss" id="whoami"></div>
         </div>
       </div>
+      <button class="btn ghost" id="csv" style="padding:9px 13px;font-size:13px">تصدير</button>
       <button class="btn ghost" id="refresh" style="padding:9px 13px;font-size:13px">تحديث</button>
       <button class="btn ghost" id="out" style="padding:9px 13px;font-size:13px">خروج</button>
     </header>
@@ -348,6 +362,8 @@ var TABS = [
   { id:'grant',    name:'إرسال كوينز' },
   { id:'broadcast',name:'رسالة للكل' },
   { id:'log',      name:'السجل' },
+  { id:'profit',   name:'أرباح الألعاب' },
+  { id:'inactive', name:'الخاملين' },
   { id:'banned',   name:'المحظورين' }
 ];
 
@@ -485,7 +501,7 @@ var ICON = {
 var TAB_ICON = { home:'home', topup:'wallet', coins:'list', players:'users', packs:'box',
                  gifts:'gift', granted:'gift', grant:'send', log:'book', watch:'shield',
                  numbers:'coins', accounts:'chart', viphigh:'crown', alerts:'bell', banned:'lock',
-                 feed:'bell', broadcast:'send' };
+                 feed:'bell', broadcast:'send', profit:'chart', inactive:'clock' };
 
 
 /* ---------- the wider sheet: a home with the numbers, the players, the packs, the log ---------- */
@@ -501,8 +517,23 @@ function tileGrid(items, cols){
   return g;
 }
 
+function shortcutsGrid(){
+  var g = el('div','scuts');
+  TABS.filter(function(t){ return t.id !== 'home'; }).forEach(function(t){
+    var b = el('button','scut');
+    var ic = el('div','sic'); ic.innerHTML = ICON[TAB_ICON[t.id]] || ICON.list;
+    b.appendChild(ic); b.appendChild(el('span', null, t.name));
+    if (t.id === 'feed' && S.feedUnread > 0) b.appendChild(el('span','badge', String(S.feedUnread)));
+    b.addEventListener('click', function(){ S.tab = t.id; paintTabs(); refresh(); });
+    g.appendChild(b);
+  });
+  return g;
+}
+
 async function renderHome(){
   var list = $('list'); list.innerHTML = '';
+  list.appendChild(el('div','sechead','روح لأي حاجة بضغطة'));
+  list.appendChild(shortcutsGrid());
   try {
     var r = await rpc('admin_stats', {});
     var st = (r && r.stats) || {};
@@ -534,7 +565,7 @@ async function renderHome(){
       warn.appendChild(el('div','meta', al[0].text || ''));
       var go = el('button','btn','افتح الرقابة');
       go.style.marginTop = '10px';
-      go.addEventListener('click', function(){ S.tab = 'watch'; paintTabs(); refresh(); });
+      go.addEventListener('click', function(){ S.tab = 'alerts'; paintTabs(); refresh(); });
       warn.appendChild(go);
       list.appendChild(warn);
     }
@@ -655,6 +686,21 @@ async function renderPacks(){
 
 async function renderLog(){
   var list = $('list'); list.innerHTML = '';
+  var undo = el('button','btn ghost','تراجع عن آخر عملية كوينز');
+  undo.style.cssText = 'width:100%;margin:0 0 10px;padding:11px;font-size:13px';
+  undo.addEventListener('click', async function(){
+    var ok = await askText('ترجع آخر عملية كوينز؟ اكتب "نعم" للتأكيد', '');
+    if (!ok || ok.trim() !== 'نعم'){ toast('اتلغى'); return; }
+    undo.disabled = true; undo.textContent = '…';
+    try {
+      var r = await rpc('admin_undo_last_grant', {});
+      if (r && r.ok){
+        toast('رجع ' + fmt(r.amount) + ' كوينز من ' + (r.name || r.player_no) + ' · رصيده ' + fmt(r.balance));
+        renderLog();
+      } else { toast((r && r.error) || 'ماحصلش'); undo.disabled = false; undo.textContent = 'تراجع عن آخر عملية كوينز'; }
+    } catch(e){ toast('ماحصلش: ' + e.message); undo.disabled = false; undo.textContent = 'تراجع عن آخر عملية كوينز'; }
+  });
+  list.appendChild(undo);
   try {
     var raw = asList(await rpc('admin_list_ledger', { p_limit: 40 }));
     if (!raw.length){ list.appendChild(el('div','card empty','السجل فاضي.')); return; }
@@ -1094,6 +1140,26 @@ async function renderAccounts(period){
   var note = el('div','sechead',
     'المبيعات الحقيقية بس هي اللي بتتحسب في العمولة والربح. مبيعات حسابات التجربة بتظهر لوحدها ومش بتتحسب فلوس.');
   list.appendChild(note);
+  try {
+    var wc = await rpc('admin_week_compare', {});
+    var tw = (wc && wc.this_week) || {}, lw = (wc && wc.last_week) || {};
+    var tbl = el('div','gtable');
+    var h = el('div','grow ghead');
+    h.appendChild(el('span',null,'')); h.appendChild(el('span',null,'الأسبوع ده')); h.appendChild(el('span',null,'اللي فات'));
+    tbl.appendChild(h);
+    [['طلبات مدفوعة','orders'],['مبيعات بالجنيه','sales'],['لاعبين جدد','new_players'],
+     ['كوينز من الأدمن','granted'],['كوينز دخلت اللعبة','coins_in']].forEach(function(row){
+      var r = el('div','grow');
+      r.appendChild(el('span',null,row[0]));
+      var a = Number(tw[row[1]]||0), b = Number(lw[row[1]]||0);
+      var c1 = el('span', a >= b ? 'up' : 'down', fmt(a));
+      var c2 = el('span',null, fmt(b));
+      r.appendChild(c1); r.appendChild(c2);
+      tbl.appendChild(r);
+    });
+    list.appendChild(el('div','sechead','الأسبوع ده مقارنة باللي فاته'));
+    list.appendChild(tbl);
+  } catch(e){}
 }
 
 
@@ -1406,6 +1472,148 @@ async function renderBroadcast(){
   loadHistory();
 }
 
+
+/* أرباح كل لعبة لوحدها: اللي دخل واللي طلع، والفرق */
+async function renderProfit(period){
+  var list = $('list'); list.innerHTML = '';
+  var cur = period || 'month'; S.period = cur;
+  var chips = el('div','tabs');
+  [['today','النهاردة'],['week','الأسبوع'],['month','الشهر'],['all','الكل']].forEach(function(c){
+    var b = el('button','tab' + (cur === c[0] ? ' on' : ''), c[1]);
+    b.addEventListener('click', function(){ renderProfit(c[0]); });
+    chips.appendChild(b);
+  });
+  list.appendChild(chips);
+  var r;
+  try { r = await rpc('admin_game_profit', { p_period: cur }); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الأرباح: ' + e.message)); return; }
+  var items = (r && r.items) || [];
+  if (!items.length){ list.appendChild(el('div','card empty','مفيش لعب في الفترة دي.')); return; }
+  var tbl = el('div','gtable');
+  var h = el('div','grow ghead');
+  ['اللعبة','لفّات','دخل','طلع','صافي'].forEach(function(x){ h.appendChild(el('span',null,x)); });
+  tbl.appendChild(h);
+  var total = 0;
+  items.forEach(function(g){
+    var row = el('div','grow');
+    row.appendChild(el('span',null, g.game));
+    row.appendChild(el('span',null, fmt(g.rounds)));
+    row.appendChild(el('span',null, fmt(g.bets)));
+    row.appendChild(el('span',null, fmt(g.payouts)));
+    var net = Number(g.net || 0); total += net;
+    row.appendChild(el('span', net >= 0 ? 'up' : 'down', fmt(net)));
+    tbl.appendChild(row);
+  });
+  var card = el('div','card'); card.appendChild(tbl); list.appendChild(card);
+  list.appendChild(tileGrid([[fmt(total), 'صافي اللعب في الفترة', total >= 0 ? 'ok' : 'no']], 2));
+  list.appendChild(el('div','sub','الدخل = اللي اللاعيبة دفعته في اللعبة. الطلع = اللي كسبوه. الصافي بالموجب يعني اللعبة كسبانة.'));
+}
+
+/* اللاعبين اللي بقالهم فترة مش دخلوا */
+async function renderInactive(days){
+  var list = $('list'); list.innerHTML = '';
+  var cur = days || 7;
+  var chips = el('div','tabs');
+  [3,7,14,30].forEach(function(d){
+    var b = el('button','tab' + (cur === d ? ' on' : ''), d + ' يوم');
+    b.addEventListener('click', function(){ renderInactive(d); });
+    chips.appendChild(b);
+  });
+  list.appendChild(chips);
+  var r;
+  try { r = await rpc('admin_inactive_players', { p_days: cur }); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الخاملين: ' + e.message)); return; }
+  var items = (r && r.items) || [];
+  if (!items.length){ list.appendChild(el('div','card empty','كل اللاعيبة دخلوا خلال ' + cur + ' يوم.')); return; }
+  list.appendChild(el('div','sechead', fmt(items.length) + ' لاعب بقالهم أكتر من ' + cur + ' يوم'));
+  items.forEach(function(p){
+    var c = el('div','card req');
+    var top = el('div','top');
+    top.appendChild(el('div','amt', (p.display_name || 'لاعب')));
+    top.appendChild(el('div','who', '#' + p.player_no + ' · ' + fmt(p.coins) + ' كوينز'));
+    c.appendChild(top);
+    c.appendChild(el('div','meta', p.last_seen ? ('آخر دخول ' + when(p.last_seen) + (p.days_away != null ? (' · ' + p.days_away + ' يوم') : '')) : 'ما دخلش ولا مرة'));
+    var b = el('button','btn ghost fabtn','افتح حسابه');
+    b.addEventListener('click', function(e){ e.stopPropagation(); renderPlayerDetail(p.player_no); });
+    c.appendChild(b);
+    c.addEventListener('click', function(){ renderPlayerDetail(p.player_no); });
+    list.appendChild(c);
+  });
+}
+
+/* تصدير اللي في الشاشة لملف يفتح في إكسل */
+function csvCell(v){
+  v = (v == null ? '' : String(v));
+  return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+}
+function downloadCsv(name, head, rows){
+  var lines = [head.map(csvCell).join(',')];
+  rows.forEach(function(r){ lines.push(r.map(csvCell).join(',')); });
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name + '-' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ try { URL.revokeObjectURL(a.href); a.remove(); } catch(e){} }, 2000);
+  toast('اتنزل ملف ' + a.download);
+}
+
+async function exportCsv(){
+  var t = S.tab;
+  try {
+    if (t === 'players'){
+      var ps = asList(await rpc('admin_search_players', { p_query: '' }));
+      return downloadCsv('اللاعبين', ['رقم اللاعب','الاسم','الكوينز','VIP','محظور','مسجل'],
+        ps.map(function(p){ return [p.player_no, p.display_name, p.coins, p.vip_level, p.banned_at ? 'نعم' : 'لا', p.created_at]; }));
+    }
+    if (t === 'topup' || t === 'granted'){
+      var ts = asList(await rpc('admin_list_topups', { p_status: t === 'topup' ? 'all' : 'approved' }));
+      return downloadCsv(t === 'topup' ? 'طلبات-الشحن' : 'الشحن-المؤكد',
+        ['رقم اللاعب','الاسم','المبلغ','الطريقة','الحالة','التاريخ'],
+        ts.map(function(x){ return [x.player_no, x.display_name || x.player_name, x.amount, x.method, x.status, x.created_at]; }));
+    }
+    if (t === 'coins'){
+      var cs = asList(await rpc('admin_list_coin_requests', { p_status: 'pending' }));
+      return downloadCsv('طلبات-الكوينز', ['رقم اللاعب','الاسم','كوينز','سعر','الحالة','التاريخ'],
+        cs.map(function(x){ return [x.player_no, x.display_name, x.coins, x.price_egp, x.status, x.created_at]; }));
+    }
+    if (t === 'log'){
+      var ls = asList(await rpc('admin_list_ledger', { p_limit: 2000 }));
+      return downloadCsv('السجل', ['رقم اللاعب','الاسم','التغيير','الرصيد بعده','السبب','التاريخ'],
+        ls.map(function(x){ return [x.player_no, x.display_name, x.delta, x.balance_after, x.reason, x.created_at]; }));
+    }
+    if (t === 'profit'){
+      var pr = (await rpc('admin_game_profit', { p_period: S.period || 'month' })).items || [];
+      return downloadCsv('أرباح-الألعاب', ['اللعبة','لفّات','دخل','طلع','صافي'],
+        pr.map(function(x){ return [x.game, x.rounds, x.bets, x.payouts, x.net]; }));
+    }
+    if (t === 'inactive'){
+      var ina = (await rpc('admin_inactive_players', { p_days: 7 })).items || [];
+      return downloadCsv('الخاملين', ['رقم اللاعب','الاسم','الكوينز','آخر دخول','أيام'],
+        ina.map(function(x){ return [x.player_no, x.display_name, x.coins, x.last_seen, x.days_away]; }));
+    }
+    if (t === 'feed'){
+      var fd = (await rpc('admin_feed_list', { p_limit: 400, p_kind: 'all' })).items || [];
+      return downloadCsv('الإشعارات', ['النوع','العنوان','التفاصيل','رقم اللاعب','التاريخ'],
+        fd.map(function(x){ return [x.kind, x.title, x.body, x.player_no, x.created_at]; }));
+    }
+    if (t === 'broadcast'){
+      var bc = (await rpc('admin_broadcast_list', { p_limit: 200 })).items || [];
+      return downloadCsv('الرسايل', ['العنوان','النص','الجمهور','وصلت','من','التاريخ'],
+        bc.map(function(x){ return [x.title, x.body, x.audience, x.delivered, x.recipients, x.created_at]; }));
+    }
+    if (t === 'banned'){
+      var ov = await rpc('admin_oversight', {});
+      var bb = ((ov && ov.data) || {}).banned || [];
+      return downloadCsv('المحظورين', ['رقم اللاعب','الاسم','السبب','التاريخ'],
+        bb.map(function(x){ return [x.player_no, x.display_name, x.ban_reason, x.banned_at]; }));
+    }
+    /* any other screen: export what is written on it */
+    var txt = ($('list') || {}).innerText || '';
+    return downloadCsv(tabName(t), ['المحتوى'], txt.split('\n').map(function(l){ return [l]; }));
+  } catch(e){ toast('مش قادر أصدّر: ' + e.message); }
+}
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
@@ -1559,6 +1767,8 @@ async function refresh(){
   if (S.tab === 'home'){ return renderHome(); }
   if (S.tab === 'feed'){ return renderFeed(S.feedKind); }
   if (S.tab === 'broadcast'){ return renderBroadcast(); }
+  if (S.tab === 'profit'){ return renderProfit(S.period); }
+  if (S.tab === 'inactive'){ return renderInactive(); }
   if (S.tab === 'players'){ return renderPlayers(S.pq); }
   if (S.tab === 'packs'){ return renderPacks(); }
   if (S.tab === 'gifts'){ return renderGifts(); }
@@ -1662,6 +1872,7 @@ $('lgo').addEventListener('click', async function(){
 });
 $('pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('lgo').click(); });
 $('refresh').addEventListener('click', function(){ refresh(); refreshPendingBadge(); refreshFeedBadge(); });
+$('csv').addEventListener('click', function(){ exportCsv(); });
 $('out').addEventListener('click', function(){
   S.session = null; save();
   if (S.timer) clearInterval(S.timer);
