@@ -8,16 +8,25 @@
 <link rel="manifest" href="admin.webmanifest">
 <style>
 :root{
-  --bg:#120c06; --bg2:#1d1409; --gold:#f3c56a; --gold2:#ffe1a6; --ink:#fff3d0;
-  --muted:#c9b48a; --line:rgba(243,197,106,.28); --ok:#5fd07a; --no:#e2564a;
+  --bg:#070c16; --bg2:#0d1626; --gold:#f3c56a; --gold2:#ffe1a6; --ink:#f4f7ff;
+  --muted:#9fb0c9; --line:rgba(243,197,106,.30); --ok:#4fd07a; --no:#e2564a; --wait:#ffc24b;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{
-  background:radial-gradient(120% 90% at 50% -10%,#2a1c0c,#120c06 60%) fixed;
+  background:
+    radial-gradient(90% 60% at 50% -12%,rgba(243,197,106,.22),transparent 70%),
+    radial-gradient(70% 50% at 12% 8%,rgba(37,64,120,.55),transparent 70%),
+    radial-gradient(70% 50% at 92% 14%,rgba(24,44,86,.5),transparent 70%),
+    linear-gradient(180deg,#0a1120,#070c16 55%,#050810) fixed;
   color:var(--ink);font-family:'Tajawal','Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
   -webkit-font-smoothing:antialiased;
 }
+/* the gold hairline that frames the sheet, like the game's panels */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,rgba(243,197,106,.10),transparent 22%,transparent 78%,rgba(243,197,106,.10));
+  box-shadow:inset 0 0 120px rgba(0,0,0,.65)}
+.wrap{position:relative;z-index:1}
 .wrap{max-width:860px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
 h1{font-size:19px;margin:0;font-weight:900;letter-spacing:.3px}
 .sub{color:var(--muted);font-size:12px;margin-top:2px}
@@ -38,9 +47,16 @@ input:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
 .err{color:#ff9a8f;font-size:13px;min-height:18px;font-weight:800}
 
 /* ---- shell ---- */
-.card{background:linear-gradient(180deg,rgba(52,34,12,.92),rgba(20,13,6,.96));
-  border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 26px rgba(0,0,0,.45)}
-header{display:flex;align-items:center;gap:10px;padding:10px 0 12px}
+.card{background:linear-gradient(180deg,rgba(22,34,58,.94),rgba(9,14,24,.97));
+  border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+header{display:flex;align-items:center;gap:10px;padding:8px 0 12px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.brand img{width:46px;height:46px;border-radius:14px;object-fit:cover;
+  box-shadow:0 0 0 1px rgba(243,197,106,.45),0 8px 18px rgba(0,0,0,.55)}
+.brand .tt{font-size:18px;font-weight:900;letter-spacing:.2px;
+  background:linear-gradient(180deg,#fff6dc,#e7b659);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .ss{font-size:11.5px;color:var(--muted);margin-top:1px;font-weight:700}
 header .grow{flex:1}
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
   padding:0 6px;border-radius:999px;background:var(--no);color:#fff;font-size:12px;font-weight:900}
@@ -54,9 +70,24 @@ header .grow{flex:1}
 .grow{display:flex;justify-content:space-between;padding:9px 12px;border-top:1px solid var(--line);font-size:13.5px}
 .grow:first-child{border-top:0}
 .ghead{background:rgba(243,197,106,.10);font-weight:800}
-.tab{white-space:nowrap;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);
-  border-radius:999px;padding:9px 15px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
-.tab.on{background:linear-gradient(180deg,var(--gold2),#e0a63c);color:#2a1b04;border-color:transparent}
+.tab{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(30,44,72,.85),rgba(12,18,30,.9));color:var(--muted);
+  border-radius:14px;padding:10px 14px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.tab svg{width:16px;height:16px;flex:0 0 16px}
+.tab.on{background:linear-gradient(180deg,var(--gold2),#dfa63c);color:#241703;border-color:transparent;
+  box-shadow:0 8px 18px rgba(243,197,106,.28),inset 0 1px 0 rgba(255,255,255,.6)}
+/* the three numbers, in gold tiles */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.tile{border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;
+  background:linear-gradient(180deg,rgba(28,42,70,.9),rgba(10,16,28,.95));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.tile .n{font-size:24px;font-weight:900;line-height:1.1;
+  background:linear-gradient(180deg,#fff6dc,#e7b659);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile .l{font-size:11px;font-weight:800;color:var(--muted);margin-top:3px}
+.tile.wait .n{background:linear-gradient(180deg,#ffe3a8,#ffc24b);-webkit-background-clip:text;background-clip:text}
+.tile.ok .n{background:linear-gradient(180deg,#b9f5c9,#4fd07a);-webkit-background-clip:text;background-clip:text}
+.tile.no .n{background:linear-gradient(180deg,#ffc4bc,#e2564a);-webkit-background-clip:text;background-clip:text}
 
 /* ---- request card ---- */
 .req{padding:12px;margin-bottom:10px}
@@ -67,15 +98,23 @@ header .grow{flex:1}
 .req .proof{margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line);
   background:#000;display:block;max-height:260px}
 .req .proof img{display:block;width:100%;max-height:260px;object-fit:contain;background:#000}
-.req .acts{display:flex;gap:8px;margin-top:10px}
-.req .acts .btn{flex:1}
+.req .acts{display:flex;gap:10px;margin-top:12px}
+.req .acts .btn{flex:1;padding:15px 10px;font-size:16px;border-radius:14px}
+.req .amt{font-size:23px}
 .btn.ok{background:linear-gradient(180deg,#8ef0a4,#3fb95c);color:#06240f}
 .btn.no{background:linear-gradient(180deg,#ff9d92,#cf3b30);color:#2a0704}
 .empty{padding:26px;text-align:center;color:var(--muted);font-size:14px;font-weight:800}
-.tag{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
-.tag.pending{color:#ffd98a;border-color:rgba(255,217,138,.5)}
-.tag.approved{color:var(--ok);border-color:rgba(95,208,122,.5)}
-.tag.rejected{color:#ff9a8f;border-color:rgba(226,86,74,.5)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;
+  padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.tag svg{width:13px;height:13px}
+.tag.pending{color:var(--wait);border-color:rgba(255,194,75,.55);background:rgba(255,194,75,.12)}
+.tag.approved{color:var(--ok);border-color:rgba(79,208,122,.55);background:rgba(79,208,122,.12)}
+.tag.rejected{color:#ff9a8f;border-color:rgba(226,86,74,.55);background:rgba(226,86,74,.12)}
+/* the ledger table: alternating rows, no hairlines */
+.gtable{border:0;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.02)}
+.gtable .grow{border-top:0;padding:11px 13px;font-size:14px;font-weight:700}
+.gtable .grow:nth-child(even){background:rgba(243,197,106,.07)}
+.gtable .ghead{background:linear-gradient(180deg,rgba(243,197,106,.22),rgba(243,197,106,.10));font-weight:900}
 #viewer{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.94);display:none;
   place-items:center;padding:10px}
 #viewer img{max-width:100%;max-height:100%;object-fit:contain}
@@ -88,8 +127,13 @@ header .grow{flex:1}
 <body>
 <div id="login">
   <div class="card" style="padding:18px">
-    <h1>لوحة الأدمن</h1>
-    <div class="sub">كافيه جيمز · دخول الأدمن بس</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <img src="icon-preview-512.png" alt="" style="width:52px;height:52px;border-radius:15px;object-fit:cover;box-shadow:0 0 0 1px rgba(243,197,106,.45),0 8px 18px rgba(0,0,0,.55)">
+      <div>
+        <div class="tt" style="font-size:19px;font-weight:900;background:linear-gradient(180deg,#fff6dc,#e7b659);-webkit-background-clip:text;background-clip:text;color:transparent">لوحة الأدمن</div>
+        <div class="sub">كافيه جيمز · دخول الأدمن بس</div>
+      </div>
+    </div>
     <label for="em">الإيميل</label>
     <input id="em" type="email" autocomplete="username" inputmode="email" dir="ltr">
     <label for="pw">الباسورد</label>
@@ -102,14 +146,18 @@ header .grow{flex:1}
 <div id="app" hidden>
   <div class="wrap">
     <header>
-      <div class="grow">
-        <h1>لوحة الأدمن <span class="badge" id="pend" hidden>0</span></h1>
-        <div class="sub" id="whoami"></div>
+      <div class="brand">
+        <img src="icon-preview-512.png" alt="">
+        <div style="min-width:0">
+          <div class="tt">لوحة الأدمن <span class="badge" id="pend" hidden>0</span></div>
+          <div class="ss" id="whoami"></div>
+        </div>
       </div>
       <button class="btn ghost" id="refresh" style="padding:9px 13px;font-size:13px">تحديث</button>
       <button class="btn ghost" id="out" style="padding:9px 13px;font-size:13px">خروج</button>
     </header>
     <div class="tabs" id="tabs"></div>
+    <div class="stats" id="stats"></div>
     <div id="list"></div>
   </div>
 </div>
@@ -304,12 +352,44 @@ async function renderGrant(){
   } catch(e){}
 }
 
+/* the same drawn marks the game uses, so a tab reads at a glance instead of
+   asking him to read three labels that start with the same word */
+var ICON = {
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10.5h18"/><circle cx="17" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>',
+  list:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.5" fill="currentColor" stroke="none"/></svg>',
+  gift:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.2" y="9.2" width="17.6" height="11" rx="2.6"/><path d="M3.2 13.4h17.6M12 9.2v11"/><path d="M12 9.2C9.4 9.2 7.8 8.1 7.8 6.6S9.4 4.2 12 9.2c2.6-5 4.2-4.1 4.2-2.6S14.6 9.2 12 9.2z"/></svg>',
+  coins:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><ellipse cx="12" cy="7" rx="7" ry="3.2"/><path d="M5 7v5c0 1.8 3.1 3.2 7 3.2s7-1.4 7-3.2V7"/><path d="M5 12v5c0 1.8 3.1 3.2 7 3.2s7-1.4 7-3.2v-5"/></svg>',
+  send:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 12l16-7-7 16-2.4-6.2z"/></svg>',
+  check:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L20 6.8"/></svg>',
+  x:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  clock:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.1 2"/></svg>'
+};
+var TAB_ICON = { topup:'wallet', coins:'list', granted:'gift', grant:'send', vip:'coins' };
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
-    var b = el('button', 'tab' + (S.tab === t.id ? ' on' : ''), t.name);
+    var b = el('button', 'tab' + (S.tab === t.id ? ' on' : ''));
+    b.innerHTML = (ICON[TAB_ICON[t.id]] || ICON.list) + '<span>' + t.name + '</span>';
     b.addEventListener('click', function(){ S.tab = t.id; paintTabs(); refresh(); });
     box.appendChild(b);
+  });
+}
+
+/* three gold tiles over the list: how many are waiting, done today, turned down */
+function paintStats(rows){
+  var box = $('stats'); if (!box) return;
+  var all = rows || [];
+  var today = new Date(); today.setHours(0,0,0,0);
+  var pend = all.filter(function(r){ return (r.status||'pending') === 'pending'; }).length;
+  var done = all.filter(function(r){ return r.status === 'approved' && r.reviewed_at && new Date(r.reviewed_at) >= today; }).length;
+  var rej  = all.filter(function(r){ return r.status === 'rejected' && r.reviewed_at && new Date(r.reviewed_at) >= today; }).length;
+  box.innerHTML = '';
+  [[pend,'بانتظار','wait'],[done,'تم اليوم','ok'],[rej,'مرفوض اليوم','no']].forEach(function(t){
+    var d = el('div','tile ' + t[2]);
+    d.appendChild(el('div','n', String(t[0])));
+    d.appendChild(el('div','l', t[1]));
+    box.appendChild(d);
   });
 }
 
@@ -349,7 +429,12 @@ function reqCard(r, kind){
   var amt = el('div','amt', fmt(r.amount || r.coins || 0) + unit);
   var who = el('div','who', (r.display_name || r.player_name || 'لاعب') + ' · #' + (r.player_no || r.player_id || ''));
   top.appendChild(amt); top.appendChild(who);
-  if (r.status) top.appendChild(el('span','tag ' + r.status, r.status === 'pending' ? 'بانتظار التأكيد' : r.status === 'approved' ? 'تم' : 'مرفوض'));
+  if (r.status){
+    var tag = el('span','tag ' + r.status);
+    tag.innerHTML = (r.status === 'approved' ? ICON.check : r.status === 'rejected' ? ICON.x : ICON.clock) +
+      '<span>' + (r.status === 'pending' ? 'بانتظار التأكيد' : r.status === 'approved' ? 'تم' : 'مرفوض') + '</span>';
+    top.appendChild(tag);
+  }
   card.appendChild(top);
   var meta = el('div','meta', [ r.method ? ('الطريقة: ' + r.method) : '', r.created_at ? when(r.created_at) : '' ].filter(Boolean).join(' · '));
   card.appendChild(meta);
@@ -412,6 +497,7 @@ function asList(v){
 
 async function refresh(){
   var list = $('list');
+  rpc('admin_list_topups', { p_status: 'all' }).then(function(raw){ paintStats(asList(raw)); }).catch(function(){});
   if (S.tab === 'grant'){ return renderGrant(); }
   try {
     var raw = await loadRows();
