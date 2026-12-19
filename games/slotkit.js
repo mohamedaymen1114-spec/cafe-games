@@ -399,7 +399,8 @@ function create(cfg){
     var ov = el('div','sk-celeb');
     var box = el('div');
     box.appendChild(el('b', null, 'لفات مجانية'));
-    box.appendChild(el('i','sk-celeb-ar', fmt(n) + ' لفة على حساب الكافيه'));
+    var word = (n >= 3 && n <= 10) ? 'لفات' : 'لفة';
+    box.appendChild(el('i','sk-celeb-ar', 'حصلت على ' + fmt(n) + ' ' + word + ' مجانية'));
     ov.appendChild(box); S.el.appendChild(ov);
     coins(10); sfx('win');
     setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, 1900);
