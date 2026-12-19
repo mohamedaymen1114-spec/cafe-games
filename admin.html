@@ -375,9 +375,18 @@ function reqCard(r, kind){
   return card;
 }
 
+/* a rejection has to carry a reason the server will accept, and the player sees it,
+   so the panel asks for one instead of firing an empty note the function refuses */
+function rejectReason(){
+  var n = '';
+  try { n = (window.prompt('سبب الرفض (اللاعب هيشوفه)', '') || '').trim(); } catch(e){}
+  return n || 'مرفوض من الإدارة';
+}
+
 async function review(kind, id, approve){
-  if (kind === 'topup') return rpc('admin_review_topup', { p_id: id, p_approve: approve });
-  return rpc('admin_review_coin_request', { p_id: id, p_approve: approve });
+  var note = approve ? null : rejectReason();
+  if (kind === 'topup') return rpc('admin_review_topup', { p_id: id, p_approve: approve, p_note: note });
+  return rpc('admin_review_coin_request', { p_id: id, p_approve: approve, p_note: note });
 }
 
 async function loadRows(){
