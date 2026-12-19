@@ -2766,7 +2766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '437';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '438';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4573,10 +4573,9 @@ function shellCss(){
 .cafe-lobby .lb-railtab.on{background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-color:transparent;box-shadow:0 0 20px rgba(246,196,90,.4)}
 .cafe-lobby .lb-railtab svg{width:21px;height:21px}
 .cafe-lobby{background:
-  radial-gradient(120% 90% at 72% -12%,rgba(255,196,110,.20),rgba(0,0,0,0) 56%),
-  radial-gradient(80% 70% at 8% 108%,rgba(126,64,180,.26),rgba(0,0,0,0) 62%),
-  radial-gradient(60% 50% at 96% 92%,rgba(240,140,60,.14),rgba(0,0,0,0) 60%),
-  linear-gradient(180deg,#1d1208 0%,#0b0704 100%)}
+  linear-gradient(180deg,rgba(30,12,40,.58) 0%,rgba(14,6,22,.86) 100%),
+  url("assets/hall.webp") center/cover no-repeat}
+.cafe-lobby .lb-rail{display:none !important}
 .cafe-lobby .lb-banners{display:flex;gap:10px;flex:0 0 auto;height:clamp(68px,15vh,104px);padding:2px}
 .cafe-lobby .lb-banner{position:relative;flex:1 1 0;border:0;padding:0;border-radius:16px;overflow:hidden;
   background-size:cover;background-position:50% 42%;box-shadow:0 0 0 2px rgba(255,236,180,.66),0 0 0 5px rgba(96,62,18,.8),0 12px 24px rgba(0,0,0,.55)}
