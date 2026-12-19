@@ -46,7 +46,7 @@ var CSS = `
   filter:brightness(.96);}
 .cafe-plate::after{content:"";}
 .cafe-home,.cafe-host{position:relative;z-index:1;}
-.cafe-root.cafe-bg .cafe-home{background:transparent !important;}
+.cafe-root.cafe-bg .cafe-home:not(.cafe-lobby){background:transparent !important;}
 .lb-coin{width:18px;height:18px;object-fit:contain;flex:0 0 auto;display:block;}
 .lb-fbtn{display:flex;align-items:center;justify-content:center;gap:8px;}
 .lb-fico{width:20px;height:20px;object-fit:contain;flex:0 0 auto;display:block;}
@@ -2766,7 +2766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '438';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '439';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
