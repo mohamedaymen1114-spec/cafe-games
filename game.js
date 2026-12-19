@@ -3272,7 +3272,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '491';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '492';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5653,7 +5653,6 @@ function playAgain(){
 }
 
 window.CafeGames = window.CafeGames || {};
-try { window.CafeGames.openVip = showVipShelf; } catch(e){}
 
 /* the film that runs between the tap and the game. five seconds, the bar fills as it
    plays, and there is no way past it until it is full */
@@ -6019,8 +6018,6 @@ if (typeof window !== 'undefined'){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 }
-})(typeof window !== 'undefined' ? window : this);
-
 /* a link can open a screen directly: ?screen=vip&level=6. it exists so a screen can be
    reached without hunting for a button, and it is how the page is checked */
 (function deepLink(){
@@ -6041,9 +6038,11 @@ if (typeof window !== 'undefined'){
       var timer2 = setInterval(function(){
         tries2++;
         if (document.querySelector('.vp-card') || tries2 > 12){ clearInterval(timer2); return; }
-        try { if (want === 'vip' && window.CafeGames && window.CafeGames.openVip) window.CafeGames.openVip(lv); }
+        try { if (want === 'vip') showVipShelf(lv); }
         catch(e){ try { (window.__errs = window.__errs || []).push('VIPOPEN ' + (e && e.message) + ' | ' + (e && e.stack ? String(e.stack).split('\n')[1] : '')); } catch(x){} }
       }, 1200);
     }, 400);
   } catch(e){}
 })();
+})(typeof window !== 'undefined' ? window : this);
+
