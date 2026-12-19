@@ -2766,7 +2766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '443';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '444';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4585,17 +4585,21 @@ function shellCss(){
 .cafe-lobby .lb-coins b{color:#FFF3D0 !important;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .cafe-lobby .lb-plus{background:linear-gradient(180deg,#FBF085,#E7C04D 55%,#A9761B) !important;color:#2A1B04 !important}
 .cafe-lobby .lb-promo{display:flex;gap:10px;flex:0 0 auto;padding:2px 2px 0}
-.cafe-lobby .lb-promo-card{flex:1 1 0;display:flex;align-items:center;gap:10px;min-height:46px;
+.cafe-lobby .lb-promo-card{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:38px;
   border-radius:14px;padding:6px 10px;cursor:pointer;border:1px solid rgba(243,197,106,.5);
   background:linear-gradient(180deg,rgba(60,26,90,.55),rgba(12,6,20,.72));backdrop-filter:blur(8px);
   box-shadow:inset 0 1px 0 rgba(255,236,180,.35),0 8px 18px rgba(0,0,0,.45);color:#FFF3D0}
 .cafe-lobby .lb-promo-card:active{transform:translateY(1px)}
-.lb-promo-art{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.lb-promo-art{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 .lb-promo-tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
 .lb-promo-tx b{font-size:12.5px;font-weight:900}
 .lb-promo-tx i{font-size:10.5px;font-style:normal;color:#D9C6A4}
 .cafe-lobby .lb-foot{background:rgba(6,4,10,.5) !important;border:1px solid rgba(243,197,106,.35);
-  border-radius:16px;padding:6px}
+  border-radius:16px;padding:6px 10px}
+/* the cards give up height before the strip pushes them out of the screen */
+.cafe-lobby .lb-row{min-height:0;overflow:hidden}
+.cafe-lobby .lb-card{min-height:0}
+.cafe-lobby .lb-card-image{min-height:0}
 .cafe-lobby .lb-card{transition:transform .16s ease,box-shadow .2s ease,filter .2s ease}
 .cafe-lobby .lb-card:active{transform:scale(.985);filter:brightness(1.12)}
 .cafe-lobby .lb-title,.cafe-lobby .lb-card-label{text-shadow:0 2px 10px rgba(255,196,90,.35),0 1px 2px rgba(0,0,0,.8)}
