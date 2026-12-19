@@ -406,18 +406,16 @@ async function renderHome(){
     var r = await rpc('admin_stats', {});
     var st = (r && r.stats) || {};
     list.appendChild(tileGrid([
-      [fmt(st.players_real), 'لاعب حقيقي', 'ok'],
-      [fmt(st.players_test), 'حساب تجربة', ''],
-      [fmt(st.coins_real), 'كوينز اللاعبين', 'ok'],
-      [fmt(st.coins_test), 'كوينز حسابات التجربة', ''],
+      [fmt(st.players), 'حساب متسجل', ''],
+      [fmt(st.coins_total), 'إجمالي الكوينز', ''],
       [fmt(st.pending), 'طلب مستني', 'wait'],
       [fmt(st.sales_today) + ' ج', 'مبيعات النهاردة', 'ok'],
       [fmt(st.sales_total) + ' ج', 'إجمالي المبيعات', 'ok'],
       [fmt(st.requests_today), 'طلبات النهاردة', '']
     ], 2));
-    var note = el('div','sechead','اللاعبون الحقيقيون اللي لعبوا فعلاً: ' + fmt(st.played_real) +
-      ' · حسابات التجربة اللي لعبت: ' + fmt(st.played_test) +
-      ' · إجمالي كل الحسابات على السيرفر: ' + fmt(st.players));
+    var note = el('div','sechead','منهم ' + fmt(st.players_real) + ' حساب حقيقي و' + fmt(st.players_test) +
+      ' حساب تجربة بتاعنا · كوينز الحسابات الحقيقية ' + fmt(st.coins_real) +
+      ' · كوينز حسابات التجربة ' + fmt(st.coins_test) + ' · اللي لعبوا فعلاً: ' + fmt(st.played_real) + ' حقيقي');
     list.appendChild(note);
   } catch(e){
     list.appendChild(el('div','card empty','مش قادر أقرأ الأرقام: ' + e.message));
@@ -436,6 +434,11 @@ async function renderHome(){
 
 function playerCard(p){
   var card = el('div','card req');
+  card.style.cursor = 'pointer';
+  card.addEventListener('click', function(e){
+    if (e.target && e.target.tagName === 'BUTTON') return;
+    renderPlayerDetail(p.player_no);
+  });
   var top = el('div','top');
   top.appendChild(el('div','amt', fmt(p.coins) + ' كوينز'));
   top.appendChild(el('div','who', (p.display_name || 'لاعب') + ' · #' + p.player_no));
@@ -590,6 +593,149 @@ async function renderGifts(){
     });
   } catch(e){
     list.appendChild(el('div','card empty','مش قادر أقرأ هدايا النشر: ' + e.message));
+  }
+}
+
+
+/* the account page: everything the server knows about one player, opened by tapping
+   the card or by searching the number. read-only except the two keys it already had */
+async function renderPlayerDetail(no){
+  var list = $('list'); list.innerHTML = '';
+  var back = el('button','btn ghost','رجوع للاعبين');
+  back.style.marginBottom = '10px';
+  back.addEventListener('click', function(){ renderPlayers(S.pq); });
+  list.appendChild(back);
+  var loading = el('div','card empty','بفتح الحساب…'); list.appendChild(loading);
+  var r;
+  try { r = await rpc('admin_player_profile', { p_player_no: no }); }
+  catch(e){ list.innerHTML = ''; list.appendChild(back); list.appendChild(el('div','card empty','مش قادر أفتح الحساب: ' + e.message)); return; }
+  if (!r || r.ok === false){ list.innerHTML = ''; list.appendChild(back); list.appendChild(el('div','card empty', (r && r.error) || 'مفيش لاعب')); return; }
+  list.innerHTML = ''; list.appendChild(back);
+  var p = r.player || {}, g = r.games || {};
+
+  var head = el('div','card req');
+  var t = el('div','top');
+  t.appendChild(el('div','amt', fmt(p.coins) + ' كوينز'));
+  t.appendChild(el('div','who', (p.display_name || 'لاعب') + ' · #' + p.player_no));
+  if (p.vip_level){
+    var tv = el('span','tag approved'); tv.innerHTML = ICON.check + '<span>VIP ' + p.vip_level + '</span>'; t.appendChild(tv);
+  }
+  if (p.banned_at){ var tb = el('span','tag rejected'); tb.innerHTML = ICON.x + '<span>محظور</span>'; t.appendChild(tb); }
+  head.appendChild(t);
+  var meta = [];
+  if (p.email) meta.push(p.email);
+  if (p.created_at) meta.push('مسجل من ' + when(p.created_at));
+  if (p.last_seen) meta.push('آخر دخول ' + when(p.last_seen));
+  if (p.is_test) meta.push('حساب تجربة');
+  head.appendChild(el('div','meta', meta.join(' · ')));
+  var acts = el('div','acts');
+  var b1 = el('button','btn','كوينز');
+  b1.addEventListener('click', async function(){
+    var amt = window.prompt('كام كوينز؟ (بالسالب للخصم)', '1000'); if (amt === null) return;
+    var n = parseInt(String(amt).replace(/[^\d-]/g,''), 10); if (!n){ toast('رقم غير صحيح'); return; }
+    var why = window.prompt('السبب (هيوصل للاعب)', 'من الإدارة') || 'من الإدارة';
+    try { await rpc('admin_grant_coins', { p_player_no: p.player_no, p_amount: n, p_reason: why }); toast('تم'); renderPlayerDetail(p.player_no); }
+    catch(e){ toast('ماحصلش: ' + e.message); }
+  });
+  var b2 = el('button','btn ' + (p.banned_at ? 'ok' : 'no'), p.banned_at ? 'فك الحظر' : 'حظر');
+  b2.addEventListener('click', async function(){
+    try {
+      if (p.banned_at) await rpc('admin_unban', { p_player_no: p.player_no });
+      else { var why = window.prompt('سبب الحظر', 'مخالفة قواعد اللعب') || 'مخالفة قواعد اللعب';
+             await rpc('admin_ban', { p_player_no: p.player_no, p_reason: why }); }
+      toast('تم'); renderPlayerDetail(p.player_no);
+    } catch(e){ toast('ماحصلش: ' + e.message); }
+  });
+  acts.appendChild(b1); acts.appendChild(b2); head.appendChild(acts);
+  list.appendChild(head);
+
+  list.appendChild(tileGrid([
+    [fmt(g.spins || 0), 'لفة سلوت', ''],
+    [fmt(g.staked || 0), 'اتلعب بيها', ''],
+    [fmt(g.won || 0), 'اتكسب', 'ok'],
+    [fmt(g.wins || 0), 'مرة كسب', 'ok']
+  ], 2));
+
+  function section(title, node){
+    var h = el('div','sechead', title); list.appendChild(h);
+    list.appendChild(node);
+  }
+
+  var ups = r.topups || [];
+  if (ups.length){
+    var box = el('div');
+    ups.forEach(function(u){
+      var c = el('div','card req');
+      var tt = el('div','top');
+      tt.appendChild(el('div','amt', fmt(u.amount) + ' جنيه'));
+      tt.appendChild(el('div','who', u.method || ''));
+      var tg = el('span','tag ' + (u.status === 'approved' ? 'approved' : u.status === 'rejected' ? 'rejected' : 'pending'));
+      tg.innerHTML = (u.status === 'approved' ? ICON.check : u.status === 'rejected' ? ICON.x : ICON.clock) +
+        '<span>' + (u.status === 'approved' ? 'تم' : u.status === 'rejected' ? 'مرفوض' : 'بانتظار') + '</span>';
+      tt.appendChild(tg); c.appendChild(tt);
+      if (u.created_at) c.appendChild(el('div','meta', when(u.created_at)));
+      if (u.note) c.appendChild(el('div','meta','ملاحظة: ' + u.note));
+      if (u.proof_path){
+        var pb = el('div','proof'); c.appendChild(pb);
+        proofUrl(u.proof_path).then(function(url){
+          if (!url){ pb.appendChild(el('div','empty','مفيش صورة')); return; }
+          var img = document.createElement('img'); img.src = url; img.alt = 'الإيصال';
+          img.style.cursor = 'zoom-in';
+          img.addEventListener('click', function(){ openImage(url); });
+          pb.appendChild(img);
+        }).catch(function(){});
+      }
+      box.appendChild(c);
+    });
+    section('طلبات الشحن', box);
+  }
+
+  var gs = r.gifts || [];
+  if (gs.length){
+    var gb = el('div');
+    gs.forEach(function(x){
+      var c = el('div','card req');
+      var tt = el('div','top');
+      tt.appendChild(el('div','amt', fmt(x.coins) + ' كوينز'));
+      tt.appendChild(el('div','who', x.kind === 'post' ? 'منشور' : 'لايكات'));
+      var tg = el('span','tag ' + (x.status === 'approved' ? 'approved' : x.status === 'rejected' ? 'rejected' : 'pending'));
+      tg.innerHTML = (x.status === 'approved' ? ICON.check : x.status === 'rejected' ? ICON.x : ICON.clock) +
+        '<span>' + (x.status === 'approved' ? 'تم' : x.status === 'rejected' ? 'مرفوض' : 'بانتظار') + '</span>';
+      tt.appendChild(tg); c.appendChild(tt);
+      gb.appendChild(c);
+    });
+    section('هدايا النشر', gb);
+  }
+
+  var to = r.transfers_out || {}, ti = r.transfers_in || {};
+  var tr = el('div','card');
+  var tbl = el('div','gtable');
+  [['حوّل لغيره', fmt(to.count || 0) + ' مرة · ' + fmt(to.sum || 0) + ' كوينز'],
+   ['استلم من غيره', fmt(ti.count || 0) + ' مرة · ' + fmt(ti.sum || 0) + ' كوينز'],
+   ['رسايل في صندوقه', fmt(r.inbox || 0)]].forEach(function(row){
+    var rr = el('div','grow');
+    rr.appendChild(el('span','', row[0])); rr.appendChild(el('span','', row[1]));
+    tbl.appendChild(rr);
+  });
+  tr.appendChild(tbl);
+  section('التحويلات والصندوق', tr);
+
+  var led = r.ledger || [];
+  if (led.length){
+    var lb = el('div');
+    led.forEach(function(l){
+      var c = el('div','card req');
+      var line = el('div'); line.style.display = 'flex'; line.style.gap = '12px'; line.style.alignItems = 'baseline';
+      var d = el('span','', (l.delta > 0 ? '+' : '') + fmt(l.delta));
+      d.style.color = l.delta > 0 ? 'var(--ok)' : 'var(--no)'; d.style.fontWeight = '900'; d.style.fontSize = '18px';
+      var b = el('span','', 'الرصيد ' + fmt(l.balance_after));
+      b.style.color = 'var(--muted)'; b.style.fontSize = '12.5px';
+      line.appendChild(d); line.appendChild(b); c.appendChild(line);
+      if (l.reason) c.appendChild(el('div','meta', String(l.reason).slice(0, 60)));
+      if (l.ts) c.appendChild(el('div','meta', when(l.ts)));
+      lb.appendChild(c);
+    });
+    section('آخر الحركات', lb);
   }
 }
 
