@@ -3275,7 +3275,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '497';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '498';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6021,6 +6021,22 @@ if (typeof window !== 'undefined'){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 }
+/* the app is a landscape app: ask the device to hold it that way. browsers only allow
+   the lock after a gesture, so the first touch asks, and a refusal is not an error */
+(function lockLandscape(){
+  function ask(){
+    try {
+      var so = screen.orientation;
+      if (so && so.lock) so.lock('landscape').catch(function(){});
+    } catch(e){}
+  }
+  try {
+    if (screen.orientation && screen.orientation.lock) ask();
+    document.addEventListener('pointerdown', function once(){ ask(); document.removeEventListener('pointerdown', once); }, { once: true });
+    document.addEventListener('touchstart', function once2(){ ask(); document.removeEventListener('touchstart', once2); }, { once: true });
+  } catch(e){}
+})();
+
 /* a link can open a screen directly: ?screen=vip&level=6. it exists so a screen can be
    reached without hunting for a button, and it is how the page is checked */
 (function deepLink(){
