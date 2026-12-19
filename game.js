@@ -256,9 +256,11 @@ var CSS = `
              0 8px 18px rgba(224,172,66,.32),0 0 22px rgba(255,196,90,.18);
   margin-top:10px;text-align:center;text-decoration:none;transition:transform .12s ease,box-shadow .18s ease;}
 .cafe-btn:active{transform:translateY(1px) scale(.99);box-shadow:none;}
-.cafe-btn.cafe-ghost{background:var(--card2);color:var(--ink);box-shadow:none;border:1px solid var(--line);}
+.cafe-btn.cafe-ghost{background:linear-gradient(180deg,rgba(58,30,86,.42),rgba(12,6,20,.62));
+  color:#FFE9BE;border:1px solid rgba(243,197,106,.42);box-shadow:inset 0 1px 0 rgba(255,236,180,.26);}
 .cafe-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:15px;
-  background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:700;margin-bottom:10px;}
+  background:linear-gradient(180deg,rgba(58,30,86,.42),rgba(12,6,20,.62));
+  border:1px solid rgba(243,197,106,.38);font-size:14px;font-weight:700;margin-bottom:10px;color:#FFE9BE;}
 .cafe-switch{width:50px;height:29px;border-radius:999px;background:rgba(8,12,9,.85);position:relative;cursor:pointer;flex:0 0 auto;
   border:1px solid rgba(243,197,106,.35);transition:background .2s ease,border-color .2s ease;}
 .cafe-switch::after{content:"";position:absolute;top:3px;right:3px;width:23px;height:23px;border-radius:50%;background:#fff;
@@ -2791,7 +2793,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '453';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '454';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
