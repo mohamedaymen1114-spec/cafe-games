@@ -404,6 +404,16 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   .cv-rowbtn{padding:9px 12px;}
   .cv-foot{margin-top:6px;padding-top:4px;font-size:10.5px;}
   .cafe-sheet{max-height:88vh;overflow-y:auto;}
+  /* landscape: the sheet takes the screen it is on. a 440px column in an 844px
+     window cut every card on both sides */
+  @media (orientation:landscape){
+    .cafe-sheet{max-width:none;width:calc(100% - 28px);margin:0 auto;border-radius:24px;
+      padding:10px 20px calc(14px + env(safe-area-inset-bottom));}
+    .cafe-sheet h2{font-size:19px;margin-bottom:8px;}
+    .vp-track{gap:12px;padding:6px 2px 8px;}
+    .vp-card{flex:0 0 min(34%,300px);}
+    .vp-card.vpb2{min-height:0;}
+  }
   .au-wrap{max-width:720px;margin:0 auto;width:100%;}
   .pf-row{padding:8px 4px;}
 }
