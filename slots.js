@@ -84,6 +84,18 @@ var CSS = `
 /* a pale ring on a gold bar disappears, so the rest of the window steps back instead
    and the paid row is the only thing at full brightness */
 .sl-sym.sl-dim{filter:brightness(.45) saturate(.8);opacity:.72;}
+/* the paying symbols break and the pieces fall out of the window: the cell is what
+   the player just won, so it cracks in place and drops rather than blinking out */
+.sl-cell.sl-break img.sl-sym{opacity:0;transition:opacity .1s linear;}
+.sl-shard{position:absolute;pointer-events:none;background-repeat:no-repeat;z-index:3;
+  will-change:transform,opacity;filter:drop-shadow(0 0 6px rgba(255,206,120,.7));
+  animation:slShard .62s cubic-bezier(.3,.05,.6,1) both;}
+@keyframes slShard{
+  0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1;}
+  16%{transform:translate3d(calc(var(--dx) * .3),-12%,0) rotate(calc(var(--dr) * .18));opacity:1;}
+  100%{transform:translate3d(var(--dx),170%,0) rotate(var(--dr));opacity:0;}
+}
+@media(prefers-reduced-motion:reduce){.sl-shard{animation:none;opacity:0;}}
 .sl-line{position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);pointer-events:none;
   background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,225,150,.55) 12%,rgba(255,225,150,.55) 88%,rgba(255,220,140,0));
   box-shadow:0 0 10px rgba(255,205,120,.55);}
@@ -591,6 +603,42 @@ function rand3(m){ return [randSym(m), randSym(m), randSym(m)]; }
 
 function cellH(){ return (S.winEl.getBoundingClientRect().height || 180) / 3; }
 
+/* the winning cells crack into four pieces and the pieces fall down and out */
+function shatterWins(){
+  if (!S.winEl) return;
+  var cells = S.winEl.querySelectorAll('.sl-cell-win');
+  for (var i=0;i<cells.length;i++){
+    (function(cell, idx){
+      var img = cell.querySelector('img');
+      if (!img || !img.getAttribute('src')) return;
+      var src = img.getAttribute('src');
+      var w = cell.offsetWidth || 60, h = cell.offsetHeight || 60;
+      cell.classList.add('sl-break');
+      var quads = [[0,0],[50,0],[0,50],[50,50]];
+      for (var q=0;q<quads.length;q++){
+        var sh = document.createElement('span');
+        sh.className = 'sl-shard';
+        sh.style.backgroundImage = 'url("' + src + '")';
+        sh.style.backgroundSize = w + 'px ' + h + 'px';
+        sh.style.backgroundPosition = (-w*quads[q][0]/100) + 'px ' + (-h*quads[q][1]/100) + 'px';
+        sh.style.width = (w/2) + 'px'; sh.style.height = (h/2) + 'px';
+        sh.style.left = (w*quads[q][0]/100) + 'px'; sh.style.top = (h*quads[q][1]/100) + 'px';
+        sh.style.setProperty('--dx', ((q%2?1:-1) * (5 + Math.random()*16)).toFixed(1) + 'px');
+        sh.style.setProperty('--dr', ((q%2?1:-1) * (20 + Math.random()*45)).toFixed(0) + 'deg');
+        sh.style.animationDelay = (idx*55 + q*24) + 'ms';
+        cell.appendChild(sh);
+      }
+      setTimeout(function(){
+        try {
+          cell.classList.remove('sl-break');
+          var old = cell.querySelectorAll('.sl-shard');
+          for (var k=0;k<old.length;k++) old[k].parentNode.removeChild(old[k]);
+        } catch(e){}
+      }, 1050 + idx*55);
+    })(cells[i], i);
+  }
+}
+
 function paint(board, litCells){
   var m = S.m;
   for (var i=0;i<m.reels;i++){
@@ -755,6 +803,7 @@ function animate(finals, server){
     sfx(n >= 2 ? 'win' : 'lose');
     if (n >= 2) setTimeout(function(){ sfx('coin'); }, 160);
     paint(finals, lit);
+    if (n >= 2) setTimeout(shatterWins, 260);
     S.msg.textContent = server
       /* a 2-match pays 1x, which is exactly the stake back, so the balance does not
          move. saying "كسبت" there tells the player he won while his coins are the

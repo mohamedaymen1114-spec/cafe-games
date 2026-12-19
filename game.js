@@ -486,6 +486,9 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   padding-bottom:calc(20px + env(safe-area-inset-bottom));transition:opacity .26s ease}
 .cg-gintro.cg-gintro-out{opacity:0;pointer-events:none}
 .cg-gintro-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* the app film is 16:9 and the phone is not: show the whole frame rather than crop the wordmark */
+.cg-appintro{background:#000;}
+.cg-appintro .cg-gintro-v{object-fit:contain;}
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
   background:#fff;overflow:hidden;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.55)}
 .cg-gintro-fill{position:absolute;top:0;bottom:0;right:0;width:0%;
@@ -2446,7 +2449,81 @@ function landscapeControl(){
 }
 
 /* One cold-start overlay, shared by the lobby and the sign-in screen. */
+/* the ten seconds before the lobby. the app's own film when one is published at
+   videos/app-intro.mp4, otherwise the brand lockup. one layer, never both. */
+/* the ten seconds before the lobby, with the same bar the games use: the app's own
+   film when one is published at videos/app-intro.mp4, otherwise the brand lockup.
+   exactly one of them runs, and the bar is the clock either way. */
+function showAppIntroFilm(done){
+  var layer = el('div','cg-gintro cg-appintro');
+  layer.setAttribute('dir','rtl');
+  var v = document.createElement('video');
+  v.className = 'cg-gintro-v'; v.src = 'videos/app-intro.mp4'; v.muted = true;
+  v.playsInline = true; v.preload = 'auto';
+  v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+  var bar = el('div','cg-gintro-bar');
+  var fill = el('div','cg-gintro-fill');
+  var pct = el('div','cg-gintro-pct','0%');
+  bar.appendChild(fill); bar.appendChild(pct);
+  var cap = el('div','cg-gintro-cap','جار تحميل اللعبة');
+  layer.appendChild(v); layer.appendChild(bar); layer.appendChild(cap);
+  document.body.appendChild(layer);
+  var DUR = 10, t0 = Date.now(), closed = false;
+  function finish(){
+    if (closed) return; closed = true;
+    try { v.pause(); } catch(e){}
+    layer.classList.add('cg-gintro-out');
+    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); if (done) done(); }, 260);
+  }
+  function tick(){
+    if (closed) return;
+    var t = Math.min(DUR, (Date.now() - t0) / 1000);
+    var pc = Math.round(t / DUR * 100);
+    fill.style.width = pc + '%';
+    pct.textContent = pc + '%';
+    if (pc >= 100){ finish(); return; }
+    setTimeout(tick, 90);
+  }
+  function startFilm(){
+    try {
+      if (v.duration && isFinite(v.duration) && v.duration > 0){
+        v.playbackRate = Math.max(0.4, Math.min(1, v.duration / DUR));
+      }
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function(){});
+    } catch(e){}
+  }
+  if (v.readyState >= 2) startFilm(); else v.addEventListener('loadeddata', startFilm, {once:true});
+  setTimeout(tick, 90);
+  return layer;
+}
+
 function showIntro(){
+  if (S.introShown || S._introBusy) return false;
+  S._introBusy = true;
+  var started = false;
+  var film = null;
+  function fallback(){
+    if (started) return; started = true;
+    if (film && film.parentNode) film.parentNode.removeChild(film);
+    showLockupIntro();
+  }
+  function useFilm(){
+    if (started) return; started = true;
+    S.introShown = true;
+    film = showAppIntroFilm(null);
+    try { if (window.CafeAudio && CafeAudio.sting) CafeAudio.sting(); } catch(e){}
+  }
+  try {
+    var probe = document.createElement('video');
+    probe.src = 'videos/app-intro.mp4'; probe.muted = true; probe.preload = 'auto';
+    probe.addEventListener('loadeddata', useFilm, {once:true});
+    probe.addEventListener('error', fallback, {once:true});
+    setTimeout(fallback, 1500);
+  } catch(e){ fallback(); }
+  return true;
+}
+
+function showLockupIntro(){
   if (S.introShown) return false;
   S.introShown = true;
   var layer=el('div','cg-brand-splash');
@@ -2807,7 +2884,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '476';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '477';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5227,7 +5304,15 @@ function playGameIntro(def, done){
     if (pc >= 100){ finish(); return; }
     setTimeout(tick, 80);
   }
-  try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
+  function startFilm(){
+    try {
+      if (v.duration && isFinite(v.duration) && v.duration > 0){
+        v.playbackRate = Math.max(0.4, Math.min(1, v.duration / DUR));
+      }
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function(){});
+    } catch(e){}
+  }
+  if (v.readyState >= 2) startFilm(); else v.addEventListener('loadeddata', startFilm, {once:true});
   /* the clock is the source of truth: a film that cannot start must not leave him on
      a black screen with a bar that never moves */
   setTimeout(tick, 80);
