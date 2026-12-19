@@ -633,7 +633,7 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
    around it is a lit gold ground, never a black bar */
 /* the whole film stays visible above the bar, wordmark included, and the caption sits
    above the bar where it cannot be mistaken for the film's own line */
-.cg-appintro .cg-gintro-v{object-fit:contain;height:calc(100% - 112px);top:0;bottom:auto}
+.cg-appintro .cg-gintro-v{object-fit:contain;height:calc(100% - 112px);top:0;bottom:auto;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.75),0 0 0 1px rgba(243,197,106,.22)}
 .cg-appintro .cg-gintro-bar,.cg-appintro .cg-gintro-cap{position:relative;z-index:3}
 .cg-appintro .cg-gintro-cap{order:-1;margin:0 0 10px;padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.72);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
@@ -3279,7 +3279,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '503';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '504';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
