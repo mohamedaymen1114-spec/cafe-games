@@ -496,6 +496,10 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .tf-go[disabled]{opacity:.55}
 .tf-msg{margin:12px 4px 0;font:800 13px/1.8 'Tajawal','Cairo',system-ui,sans-serif;text-align:center;color:#9FB2C4}
 .tf-msg.ok{color:#3BD08A}.tf-msg.no{color:#FF7A7A}
+.tf-eq{margin:14px 2px;padding:13px 12px;border-radius:14px;background:rgba(243,197,106,.08);border:1px solid rgba(243,197,106,.22);color:#E7D9B4;font:700 14px/2 'Tajawal','Cairo',system-ui,sans-serif;text-align:right}
+.tf-eq b{color:#F3C56A;font-weight:900;font-size:16px}
+.tf-agree{display:flex;align-items:center;gap:9px;margin:12px 4px 4px;color:#C9D6E2;font:700 13px 'Tajawal','Cairo',system-ui,sans-serif;text-align:right;cursor:pointer}
+.tf-agree input{width:20px;height:20px;accent-color:#3BD08A;margin:0;flex:0 0 auto}
 .sh-transfer{margin-top:8px;padding:9px 14px;border-radius:12px;border:1px solid rgba(243,197,106,.45);background:rgba(243,197,106,.1);color:#F3C56A;font:800 13px 'Tajawal','Cairo',system-ui,sans-serif;cursor:pointer}
 .cg-appintro{background:#000;}
 .cg-appintro .cg-gintro-v{object-fit:contain;}
@@ -1994,9 +1998,18 @@ function showTransfer(){
     prev.setAttribute('id','tf-prev');
     s.appendChild(prev);
 
+    var agree = el('label','tf-agree');
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = !!st.agree;
+    cb.addEventListener('change', function(){ st.agree = cb.checked; paint(); });
+    agree.appendChild(cb);
+    agree.appendChild(el('span', null, 'شفت الحسبة دي وموافق على العمولة ٣٪'));
+    s.appendChild(agree);
+
     var go = el('button','tf-go','تحويل');
     go.type = 'button';
-    go.disabled = st.busy;
+    go.disabled = true;
+    go.setAttribute('id','tf-go');
     go.addEventListener('click', submit);
     s.appendChild(go);
 
@@ -2009,15 +2022,27 @@ function showTransfer(){
   /* the split is shown before anything is sent, so the fee is never a surprise */
   function paint(){
     var box = document.getElementById('tf-prev');
+    var go = document.getElementById('tf-go');
     if (!box) return;
     var amt = digits(amtEl && amtEl.value);
-    if (!amt){ box.textContent = 'العمولة ٣٪ بتظهر هنا قبل ما تحوّل.'; return; }
+    if (!amt){
+      box.className = 'tf-prev';
+      box.textContent = 'العمولة ٣٪ بتظهر هنا قبل ما تحوّل.';
+      if (go) go.disabled = true;
+      return;
+    }
     var fee = feeOf(amt), net = amt - fee;
-    box.textContent = 'المستلم يستلم ' + money(net) + ' كوينز · العمولة ' + money(fee) + ' (٣٪) · هيتخصم منك ' + money(amt);
+    /* the equation is the whole point: what leaves him, what arrives, what the fee is,
+       side by side, before anything is sent */
+    box.className = 'tf-eq';
+    box.innerHTML = 'بتبعت <b>' + money(amt) + '</b> &larr; صاحبك يستلم <b>' + money(net) +
+                    '</b> &larr; العمولة <b>' + money(fee) + '</b>';
+    if (go) go.disabled = !(st.agree && amt >= 50 && amt <= Coins.balance());
   }
 
   function submit(){
     if (st.busy) return;
+    if (!st.agree){ st.msg = 'لازم توافق على العمولة الأول'; st.cls = 'no'; render(); return; }
     var no = digits(toEl && toEl.value);
     var amt = digits(amtEl && amtEl.value);
     st.cls = '';
@@ -2034,6 +2059,7 @@ function showTransfer(){
         try { if (typeof r.balance === 'number' && Coins.sync) Coins.sync(r.balance); } catch(e){}
         st.msg = 'تم · ' + r.to_name + ' استلم ' + money(r.net) + ' كوينز، والعمولة ' + money(r.fee);
         st.cls = 'ok';
+        st.agree = false;
         toEl = null; amtEl = null;
         render();
         st.msg = 'تم · ' + r.to_name + ' استلم ' + money(r.net) + ' كوينز، والعمولة ' + money(r.fee);
@@ -3029,7 +3055,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '479';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '480';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
