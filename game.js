@@ -3272,7 +3272,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '487';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '488';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6034,11 +6034,14 @@ if (typeof window !== 'undefined'){
       if (tries > 120){ clearInterval(timer); return; }
       if (!document.querySelector('.lb-fbtn')) return;
       clearInterval(timer);
-      setTimeout(function(){
-        try {
-          if (want === 'vip') showVipShelf(lv);
-        } catch(e){}
-      }, 700);
+      /* the session is restored a moment after the lobby paints, so keep asking until
+         the screen is actually there */
+      var tries2 = 0;
+      var timer2 = setInterval(function(){
+        tries2++;
+        if (document.querySelector('.vp-card') || tries2 > 12){ clearInterval(timer2); return; }
+        try { if (want === 'vip') showVipShelf(lv); } catch(e){}
+      }, 1200);
     }, 400);
   } catch(e){}
 })();
