@@ -4506,6 +4506,8 @@ function shortDate(iso){
   } catch(e){ return ''; }
 }
 
+window.showTournaments = showTournaments;
+
 function showComplaints(){
   var s = sheet();
   s.appendChild(el('h2', null, 'الشكاوي'));
@@ -6168,7 +6170,7 @@ if (typeof window !== 'undefined'){
     var timer = setInterval(function(){
       tries++;
       if (tries > 120){ clearInterval(timer); return; }
-      if (!document.querySelector('.lb-fbtn')) return;
+      if (!document.querySelector('.lb-fbtn') && !document.querySelector('.cafe-ver')) return;
       clearInterval(timer);
       /* the session is restored a moment after the lobby paints, so keep asking until
          the screen is actually there */
