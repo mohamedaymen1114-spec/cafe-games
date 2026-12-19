@@ -183,6 +183,10 @@ var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null };
 
 function $(id){ return document.getElementById(id); }
 function el(t,c,x){ var n=document.createElement(t); if(c) n.className=c; if(x!=null) n.textContent=x; return n; }
+function money(n){
+  var v = Number(n || 0);
+  return (Math.round(v) === v) ? fmt(Math.round(v)) : fmt(v.toFixed(2));
+}
 function fmt(n){ try { return Number(n||0).toLocaleString('en-US'); } catch(e){ return String(n||0); } }
 function when(iso){
   try {
@@ -251,6 +255,7 @@ var TABS = [
   { id:'coins',    name:'طلبات كوينز' },
   { id:'players',  name:'اللاعبين' },
   { id:'packs',    name:'الباقات' },
+  { id:'gifts',    name:'هدايا النشر' },
   { id:'granted',  name:'الممنوحة' },
   { id:'grant',    name:'إرسال كوينز' },
   { id:'log',      name:'السجل' }
@@ -379,7 +384,7 @@ var ICON = {
   book:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4.5h9a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M17 7.5h2v12h-9"/></svg>'
 };
 var TAB_ICON = { home:'home', topup:'wallet', coins:'list', players:'users', packs:'box',
-                 granted:'gift', grant:'send', log:'book' };
+                 gifts:'gift', granted:'gift', grant:'send', log:'book' };
 
 
 /* ---------- the wider sheet: a home with the numbers, the players, the packs, the log ---------- */
@@ -497,8 +502,8 @@ async function renderPacks(){
     raw.forEach(function(p){
       var r = el('div','grow');
       r.appendChild(el('span','', fmt(p.coins) + ' كوينز' + (p.active === false ? ' · متوقفة' : '')));
-      r.appendChild(el('span','', fmt(p.price_egp) + ' ج'));
-      r.appendChild(el('span','', (p.coins ? (p.price_egp / p.coins * 1000).toFixed(1) : '0') + ' ج'));
+      r.appendChild(el('span','', money(p.price_egp) + ' ج'));
+      r.appendChild(el('span','', money(p.coins ? (p.price_egp / p.coins * 1000) : 0) + ' ج'));
       tbl.appendChild(r);
     });
     card.appendChild(tbl); list.appendChild(card);
@@ -512,22 +517,73 @@ async function renderLog(){
   try {
     var raw = asList(await rpc('admin_list_ledger', { p_limit: 40 }));
     if (!raw.length){ list.appendChild(el('div','card empty','السجل فاضي.')); return; }
-    var card = el('div','card'); var tbl = el('div','gtable');
-    var head = el('div','grow ghead');
-    head.appendChild(el('span','','اللاعب')); head.appendChild(el('span','','الحركة')); head.appendChild(el('span','','الرصيد'));
-    tbl.appendChild(head);
     raw.forEach(function(l){
-      var r = el('div','grow');
-      r.appendChild(el('span','', (l.display_name || '') + ' #' + (l.player_no || '')));
+      var card = el('div','card req');
+      var who = el('div','who', (l.display_name || 'لاعب') + ' · #' + (l.player_no || ''));
+      who.style.fontSize = '14px'; who.style.color = 'var(--ink)';
+      card.appendChild(who);
+      var line = el('div'); line.style.display = 'flex'; line.style.gap = '14px';
+      line.style.marginTop = '8px'; line.style.alignItems = 'baseline'; line.style.flexWrap = 'wrap';
       var d = el('span','', (l.delta > 0 ? '+' : '') + fmt(l.delta));
-      d.style.color = l.delta > 0 ? 'var(--ok)' : 'var(--no)'; d.style.fontWeight = '900';
-      r.appendChild(d);
-      r.appendChild(el('span','', fmt(l.balance_after)));
-      tbl.appendChild(r);
+      d.style.color = l.delta > 0 ? 'var(--ok)' : 'var(--no)';
+      d.style.fontWeight = '900'; d.style.fontSize = '19px';
+      var b = el('span','', 'الرصيد بعدها ' + fmt(l.balance_after));
+      b.style.color = 'var(--muted)'; b.style.fontSize = '13px'; b.style.fontWeight = '700';
+      line.appendChild(d); line.appendChild(b);
+      card.appendChild(line);
+      if (l.reason){
+        var rsn = el('div','meta', String(l.reason).slice(0, 80));
+        rsn.style.marginTop = '4px';
+        card.appendChild(rsn);
+      }
+      list.appendChild(card);
     });
-    card.appendChild(tbl); list.appendChild(card);
   } catch(e){
     list.appendChild(el('div','card empty','مش قادر أقرأ السجل: ' + e.message));
+  }
+}
+
+/* publication gifts: a post with a live link, or a likes milestone */
+async function renderGifts(){
+  var list = $('list'); list.innerHTML = '';
+  try {
+    var raw = asList(await rpc('admin_list_post_gifts', { p_status: 'pending' }));
+    if (!raw.length){ list.appendChild(el('div','card empty','مفيش طلبات هدايا نشر.')); return; }
+    raw.forEach(function(g){
+      var card = el('div','card req');
+      var top = el('div','top');
+      top.appendChild(el('div','amt', fmt(g.coins) + ' كوينز'));
+      top.appendChild(el('div','who', (g.display_name || 'لاعب') + ' · #' + (g.player_no || '')));
+      var tg = el('span','tag pending'); tg.innerHTML = ICON.clock + '<span>بانتظار</span>'; top.appendChild(tg);
+      card.appendChild(top);
+      card.appendChild(el('div','meta', (g.kind === 'post' ? 'منشور' : 'لايكات ' + fmt(g.likes)) +
+        (g.created_at ? ' · ' + when(g.created_at) : '')));
+      if (g.link){
+        var a = document.createElement('a');
+        a.href = g.link; a.textContent = 'فتح اللينك'; a.target = '_blank'; a.rel = 'noopener';
+        a.style.cssText = 'display:inline-block;margin-top:8px;color:#8fd0ff;font-weight:800;font-size:13px';
+        card.appendChild(a);
+      }
+      var acts = el('div','acts');
+      var ok = el('button','btn ok','تأكيد');
+      ok.addEventListener('click', async function(){
+        ok.disabled = true; ok.textContent = '…';
+        try { await rpc('admin_review_post_gift', { p_id: g.id, p_approve: true }); toast('اتأكد ونزلت الكوينز'); refresh(); }
+        catch(e){ toast('ماحصلش: ' + e.message); ok.disabled = false; ok.textContent = 'تأكيد'; }
+      });
+      var no = el('button','btn no','رفض');
+      no.addEventListener('click', async function(){
+        var why = (window.prompt('سبب الرفض (اللاعب هيشوفه)', '') || '').trim() || 'مرفوض من الإدارة';
+        no.disabled = true; no.textContent = '…';
+        try { await rpc('admin_review_post_gift', { p_id: g.id, p_approve: false, p_note: why }); toast('اترفض'); refresh(); }
+        catch(e){ toast('ماحصلش: ' + e.message); no.disabled = false; no.textContent = 'رفض'; }
+      });
+      acts.appendChild(ok); acts.appendChild(no);
+      card.appendChild(acts);
+      list.appendChild(card);
+    });
+  } catch(e){
+    list.appendChild(el('div','card empty','مش قادر أقرأ هدايا النشر: ' + e.message));
   }
 }
 
@@ -669,6 +725,7 @@ async function refresh(){
   if (S.tab === 'home'){ return renderHome(); }
   if (S.tab === 'players'){ return renderPlayers(S.pq); }
   if (S.tab === 'packs'){ return renderPacks(); }
+  if (S.tab === 'gifts'){ return renderGifts(); }
   if (S.tab === 'log'){ return renderLog(); }
   try {
     var raw = await loadRows();
