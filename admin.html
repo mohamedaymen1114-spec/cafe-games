@@ -274,7 +274,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '18';
+var ADMIN_VER = '19';
 
 /* these were sitting inside the <style> block, so every confirmation the panel asked
    for was dead code: buttons that need a confirm did nothing at all. */
@@ -443,12 +443,94 @@ var TABS = [
   { id:'grant',    name:'إرسال كوينز' },
   { id:'setcoins', name:'تعديل رصيد' },
   { id:'vipreq',   name:'طلبات VIP' },
+  { id:'settings', name:'الإعدادات' },
+  { id:'complaints', name:'الشكاوى' },
   { id:'broadcast',name:'رسالة للكل' },
   { id:'log',      name:'السجل' },
   { id:'profit',   name:'أرباح الألعاب' },
   { id:'inactive', name:'الخاملين' },
   { id:'banned',   name:'المحظورين' }
 ];
+
+/* every number the app runs on, in one place, each with its own save */
+async function renderSettingsTab(){
+  var list = $('list'); list.innerHTML = '';
+  list.appendChild(el('div','sechead','الإعدادات — كل رقم بيشتغل عليه التطبيق'));
+  var box = el('div'); box.appendChild(el('div','card empty','بقرأ…'));
+  list.appendChild(box);
+  var r;
+  try { r = await rpc('admin_settings_list', {}); }
+  catch(e){ box.innerHTML=''; box.appendChild(el('div','card empty','مش قادر أقرأ الإعدادات: ' + e.message)); return; }
+  var items = (r && (r.items || r.settings)) || [];
+  box.innerHTML = '';
+  if (!items.length){ box.appendChild(el('div','card empty','مفيش إعدادات محفوظة لسه — أول حفظ هيظهر هنا.')); return; }
+  items.forEach(function(it){
+    var key = it.key || it.name;
+    var val = it.value;
+    var card = el('div','card req');
+    var top = el('div','top');
+    top.appendChild(el('div','amt', SETTING_NAMES[key] || key));
+    card.appendChild(top);
+    var shown = (val && typeof val === 'object') ? JSON.stringify(val) : String(val);
+    if (shown.length > 160) shown = shown.slice(0,160) + '…';
+    var v = el('div','meta', shown); v.style.direction='ltr'; v.style.textAlign='start'; v.style.wordBreak='break-all';
+    card.appendChild(v);
+    if (it.updated_at) card.appendChild(el('div','meta','آخر تعديل ' + when(it.updated_at)));
+    var b = el('button','btn ghost fabtn','تعديل');
+    b.addEventListener('click', async function(e){
+      e.stopPropagation();
+      var nv = await askText('قيمة ' + (SETTING_NAMES[key] || key), shown, 'text');
+      if (nv == null) return;
+      var sure = await confirmSheet('حفظ ' + (SETTING_NAMES[key] || key), 'القيمة الجديدة: ' + nv, 'متأكد');
+      if (!sure){ toast('اتلغى'); return; }
+      var payload;
+      try { payload = JSON.parse(nv); } catch(err){ payload = nv; }
+      try { await rpc('admin_settings_save', { p_key: key, p_value: payload }); toast('اتحفظ'); refresh(); }
+      catch(err){ toast('ماحصلش: ' + err.message); }
+    });
+    card.appendChild(b);
+    box.appendChild(card);
+  });
+}
+
+/* what players send from the app when something goes wrong */
+async function renderComplaintsTab(){
+  var list = $('list'); list.innerHTML = '';
+  var r;
+  try { r = await rpc('admin_list_complaints', { p_status: 'all' }); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الشكاوى: ' + e.message)); return; }
+  var items = (r && (r.items || r.complaints)) || [];
+  if (!items.length){ list.appendChild(el('div','card empty','مفيش شكاوى لسه.')); return; }
+  items.forEach(function(c){
+    var card = el('div','card req');
+    var top = el('div','top');
+    top.appendChild(el('div','amt','#' + (c.player_no || '—')));
+    var tag = el('span','tag ' + (c.status === 'closed' ? 'approved' : c.status === 'replied' ? 'pending' : 'rejected'));
+    tag.textContent = c.status === 'closed' ? 'مقفولة' : c.status === 'replied' ? 'اترد عليها' : 'جديدة';
+    top.appendChild(tag);
+    card.appendChild(top);
+    card.appendChild(el('div','meta',(c.player_name || c.display_name || 'لاعب') + ' · ' + when(c.created_at)));
+    var body = el('div','meta', c.body || c.text || '');
+    body.style.color = '#e8eefb'; body.style.fontSize = '13.5px';
+    card.appendChild(body);
+    if (c.reply) card.appendChild(el('div','meta','الرد: ' + c.reply));
+    if (c.status !== 'closed'){
+      var acts = el('div','acts');
+      var b = el('button','btn','ردّ');
+      b.addEventListener('click', async function(e){
+        e.stopPropagation();
+        var txt = await askText('الرد على الشكوى', c.reply || '', 'text');
+        if (txt == null || !String(txt).trim()) return;
+        b.disabled = true; b.textContent = '…';
+        try { await rpc('admin_reply_complaint', { p_id: c.id, p_reply: String(txt).trim(), p_status: 'replied' }); toast('اترد'); refresh(); }
+        catch(err){ toast('ماحصلش: ' + err.message); b.disabled = false; b.textContent = 'ردّ'; }
+      });
+      acts.appendChild(b);
+      card.appendChild(acts);
+    }
+    list.appendChild(card);
+  });
+}
 
 /* the packages he sells inside the game land here: a level, a price, one decision */
 async function renderVipRequests(){
@@ -2639,6 +2721,8 @@ async function refresh(){
   if (S.tab === 'theme'){ return; }
   if (S.tab === 'setcoins'){ return renderSetCoins(); }
   if (S.tab === 'vipreq'){ return renderVipRequests(); }
+  if (S.tab === 'settings'){ return renderSettingsTab(); }
+  if (S.tab === 'complaints'){ return renderComplaintsTab(); }
   if (S.tab === 'grant'){ return renderGrant(); }
   if (S.tab === 'home'){ return renderHome(); }
   if (S.tab === 'feed'){ return renderFeed(S.feedKind); }
