@@ -194,9 +194,28 @@ textarea:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
 
 .tile .n.long{font-size:clamp(10px,2.5vw,16px);letter-spacing:-.4px;line-height:1.2}
 .tile .sub2{font-size:9.5px;color:var(--muted);margin-top:2px;font-weight:700;word-break:break-all;opacity:.8;line-height:1.25}
+
+/* ---- the café backdrop: two soft lights drifting and a few gold motes.
+   transform-only, so the phone's GPU does the work and the sheet stays quick ---- */
+#bgfx{position:fixed;inset:-14%;z-index:0;pointer-events:none;overflow:hidden}
+#bgfx .glow{position:absolute;width:72vmax;height:72vmax;border-radius:50%;filter:blur(38px);will-change:transform}
+#bgfx .g1{top:-24vmax;right:-20vmax;opacity:.55;
+  background:radial-gradient(circle,rgba(243,197,106,.34),rgba(243,197,106,0) 62%);
+  animation:drift1 54s ease-in-out infinite alternate}
+#bgfx .g2{bottom:-28vmax;left:-22vmax;opacity:.75;
+  background:radial-gradient(circle,rgba(34,62,120,.55),rgba(34,62,120,0) 64%);
+  animation:drift2 72s ease-in-out infinite alternate}
+#bgfx .mote{position:absolute;width:3px;height:3px;border-radius:50%;
+  background:rgba(255,228,176,.9);box-shadow:0 0 9px rgba(243,197,106,.9);
+  animation:rise linear infinite;will-change:transform,opacity}
+@keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-6vmax,6vmax,0) scale(1.14)}}
+@keyframes drift2{from{transform:translate3d(0,0,0) scale(1.08)}to{transform:translate3d(7vmax,-6vmax,0) scale(1)}}
+@keyframes rise{0%{transform:translate3d(0,12vh,0);opacity:0}12%{opacity:.85}85%{opacity:.55}100%{transform:translate3d(4vmax,-98vh,0);opacity:0}}
+@media (prefers-reduced-motion: reduce){#bgfx .glow,#bgfx .mote{animation:none}}
 </style>
 </head>
 <body>
+<div id="bgfx" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="mote" style="left:8%;bottom:-4vh;animation-duration:29s;animation-delay:-3s"></div><div class="mote" style="left:19%;bottom:-4vh;animation-duration:37s;animation-delay:-14s"></div><div class="mote" style="left:33%;bottom:-4vh;animation-duration:24s;animation-delay:-8s"></div><div class="mote" style="left:47%;bottom:-4vh;animation-duration:42s;animation-delay:-20s"></div><div class="mote" style="left:61%;bottom:-4vh;animation-duration:31s;animation-delay:-11s"></div><div class="mote" style="left:73%;bottom:-4vh;animation-duration:38s;animation-delay:-26s"></div><div class="mote" style="left:86%;bottom:-4vh;animation-duration:27s;animation-delay:-17s"></div><div class="mote" style="left:93%;bottom:-4vh;animation-duration:34s;animation-delay:-5s"></div></div>
 <div id="login">
   <div class="card" style="padding:18px">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
