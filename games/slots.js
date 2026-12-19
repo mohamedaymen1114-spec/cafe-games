@@ -222,7 +222,7 @@ var CSS = `
 .sl-full .sl-tblbtn{order:3;}
 .sl-full .sl-name{order:4;margin-inline-start:auto;font-size:12px;white-space:nowrap;}
 .sl-full .sl-back{order:5;}
-.sl-full .sl-msg{bottom:102px;font-size:13px;}
+.sl-full .sl-msg{bottom:136px;font-size:13px;}
 /* a painted background fights any text sitting straight on it, so both bars carry
    a soft vertical scrim rather than a solid block */
 .sl-full .sl-top{background:linear-gradient(180deg,rgba(3,14,20,.86) 0%,rgba(3,14,20,.45) 58%,rgba(3,14,20,0) 100%);
@@ -250,6 +250,25 @@ var CSS = `
   /* its own dark plate, so the button does not sit on lit sand */
   box-shadow:0 0 0 6px rgba(4,14,20,.82),0 12px 26px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,246,214,.7);}
 .sl-spin2[disabled]{opacity:.55;}
+.sl-spin2.stop{background:linear-gradient(180deg,#F0736A,#B22E22) !important;color:#fff;font-size:17px;font-weight:900;
+  border-radius:50%;box-shadow:0 0 0 5px rgba(70,8,4,.5),0 14px 26px rgba(0,0,0,.6) !important}
+.sl-maxbtn{position:absolute;inset-inline-end:-4px;top:-30px;border:1px solid rgba(243,197,106,.55);
+  background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(20,10,4,.94));color:#FFE9BE;border-radius:999px;
+  padding:4px 12px;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.sl-bet{position:relative}
+.sl-autochip{display:flex;align-items:center;gap:5px;border:1px solid rgba(243,197,106,.55);border-radius:999px;
+  background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(20,10,4,.94));color:#FFE9BE;
+  padding:5px 12px;font-size:12px;font-weight:900;white-space:nowrap}
+.sl-autopanel{position:absolute;z-index:40;left:50%;transform:translateX(-50%);bottom:104px;min-width:250px;display:flex;flex-direction:column;gap:8px;
+  padding:12px;border-radius:18px;border:1px solid rgba(243,197,106,.55);
+  background:linear-gradient(180deg,rgba(26,15,38,.97),rgba(8,5,14,.98));box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.sl-autohead{font-size:12.5px;font-weight:900;color:#FFE9BE;text-align:center}
+.sl-autorow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sl-autoopt{border:1px solid rgba(243,197,106,.5);border-radius:12px;background:linear-gradient(180deg,rgba(58,30,86,.6),rgba(12,6,20,.72));color:#FFE9BE;
+  font:inherit;font-size:14px;font-weight:900;padding:9px 0;min-width:46px;cursor:pointer}
+.sl-autoopt:active{transform:translateY(1px)}
+.sl-autostop{border:0;border-radius:12px;background:rgba(255,255,255,.10);color:#F3E7CE;font:inherit;
+  font-size:12px;font-weight:800;padding:7px 0;cursor:pointer}
 .sl-celeb{position:absolute;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;
   background:radial-gradient(60% 50% at 50% 50%,rgba(255,190,80,.30),rgba(0,0,0,.72) 78%);
   animation:slCelebIn .28s ease-out both;}
@@ -441,7 +460,7 @@ function showMachine(key){
   var host = S.host;
   if (S.el && S.el.parentNode) S.el.parentNode.removeChild(S.el);
   var m = MACHINES[key] || MACHINES.fruit;
-  S.m = m; S.busy = false;
+  S.m = m; S.busy = false; S.auto = 0;
   injectCSS('assets/machines/' + m.key + '/' + (m.bg || ('room-' + m.key + '.webp')),
             'assets/machines/' + m.key + '/reel-' + m.key + '.webp');
 
@@ -505,7 +524,23 @@ function showMachine(key){
     stake.appendChild(b);
   });
   var spin = document.createElement('button'); spin.className = 'sl-spin'; spin.textContent = 'لف';
-  spin.addEventListener('click', function(){ doSpin(); });
+  var spinLabel = spin.textContent;   /* put back when a run of spins ends */
+  spin.addEventListener('click', function(){
+    /* while a run of spins is going the same key stops it, and the tap that opened
+       the run panel does not also pull the reels */
+    if (S.suppressClick){ S.suppressClick = false; return; }
+    if (S.auto){ S.auto = 0; if (S.paintAuto) S.paintAuto(); return; }
+    doSpin();
+  });
+  /* press and hold opens the run panel, the way the reference machine does */
+  var pressT = null;
+  spin.addEventListener('pointerdown', function(){
+    if (S.auto) return;
+    pressT = setTimeout(function(){ pressT = null; S.suppressClick = true; if (S.showAuto) S.showAuto(); }, 480);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(evt){
+    spin.addEventListener(evt, function(){ if (pressT){ clearTimeout(pressT); pressT = null; } });
+  });
   if (m.full){
     /* a full-screen game has no cabinet front, so the bet lives on the bar:
        one number between two brass keys, and the wide button on the right */
@@ -547,7 +582,64 @@ function showMachine(key){
     plus.addEventListener('click', function(){ var i = ST.indexOf(S.stake); if (i < 0) i = 0; if (i < ST.length-1) S.stake = ST[i+1]; bval.textContent = String(S.stake); });
     bar.appendChild(bval); bar.appendChild(minus); bar.appendChild(plus);
     betWrap.appendChild(bar);
-    foot.appendChild(spin); foot.appendChild(betWrap);
+    /* the top stake in one tap, and the run counter beside it */
+    var maxBtn = document.createElement('button'); maxBtn.className = 'sl-maxbtn'; maxBtn.type = 'button';
+    maxBtn.textContent = 'أقصى';
+    maxBtn.addEventListener('click', function(){
+      if (S.auto) return;
+      var bal = 0;
+      try { bal = Number(Coins.balance()) || 0; } catch(e){ bal = 0; }
+      var top = ST[0];
+      for (var k = ST.length - 1; k >= 0; k--){ if (!bal || ST[k] <= bal){ top = ST[k]; break; } }
+      S.stake = top; bval.textContent = String(top);
+    });
+    betWrap.appendChild(maxBtn);
+    var autoChip = document.createElement('div'); autoChip.className = 'sl-autochip'; autoChip.style.display = 'none';
+    foot.appendChild(spin); foot.appendChild(autoChip); foot.appendChild(betWrap);
+
+    function paintAuto(){
+      if (S.auto > 0){
+        autoChip.style.display = 'flex';
+        autoChip.textContent = 'باقي ' + S.auto + ' لفات';
+        spin.classList.add('stop');
+        spin.textContent = 'وقف';
+        spin.setAttribute('aria-label', 'وقف');
+        spin.disabled = false;
+      } else {
+        autoChip.style.display = 'none';
+        spin.classList.remove('stop');
+        spin.textContent = spinLabel;
+        spin.setAttribute('aria-label', 'تدوير');
+        spin.disabled = !!S.busy;
+      }
+    }
+    S.paintAuto = paintAuto;
+    function closeAuto(){
+      if (S.autoPanel && S.autoPanel.parentNode) S.autoPanel.parentNode.removeChild(S.autoPanel);
+      S.autoPanel = null;
+    }
+    S.showAuto = function(){
+      closeAuto();
+      var panel = document.createElement('div'); panel.className = 'sl-autopanel';
+      var head = document.createElement('div'); head.className = 'sl-autohead'; head.textContent = 'تشغيل تلقائي';
+      panel.appendChild(head);
+      var row = document.createElement('div'); row.className = 'sl-autorow';
+      [10,25,50,100].forEach(function(n){
+        var b = document.createElement('button'); b.className = 'sl-autoopt'; b.textContent = String(n);
+        b.addEventListener('click', function(){
+          closeAuto();
+          S.auto = n; paintAuto();
+          if (!S.busy) doSpin();
+        });
+        row.appendChild(b);
+      });
+      panel.appendChild(row);
+      var cancel = document.createElement('button'); cancel.className = 'sl-autostop'; cancel.textContent = 'إلغاء';
+      cancel.addEventListener('click', closeAuto);
+      panel.appendChild(cancel);
+      (S.el || document.body).appendChild(panel);
+      S.autoPanel = panel;
+    };
     /* the counter floats over the sand above the bar, so neither the top bar nor the
        bet row changes shape to make room for it */
     freeEl.style.position = 'absolute'; freeEl.style.left = '50%';
@@ -923,7 +1015,7 @@ function freeTier(){
 function doSpin(){
   if (S.busy) return;
   var m = S.m;
-  S.busy = true; S.spinBtn.disabled = true; S.msg.textContent = '...';
+  S.busy = true; S.spinBtn.disabled = !S.auto; S.msg.textContent = '...';
   S.spinSeed = Math.floor(Math.random() * 4);
   sfx('tap');
   /* free spins first: they cost nothing, and the counter is the one on screen */
@@ -941,8 +1033,9 @@ function doSpin(){
     }
   }
   if (!free && stake > 0 && bal < stake){
-    S.busy = false; S.spinBtn.disabled = false;
+    S.busy = false; S.spinBtn.disabled = !!S.auto;
     S.msg.textContent = 'الكوينز مش كافية';
+    S.auto = 0; if (S.paintAuto) S.paintAuto();
     try { showCoins(); } catch(e){}
     return;
   }
@@ -972,7 +1065,8 @@ function doSpin(){
         if (tries < 1){
           return new Promise(function(r){ setTimeout(r, 700); }).then(function(){ return attempt(tries + 1); });
         }
-        S.busy = false; S.spinBtn.disabled = false;
+        S.busy = false; S.spinBtn.disabled = !!S.auto;
+        S.auto = 0; if (S.paintAuto) S.paintAuto();
         if (S.balEl) S.balEl.textContent = fmt(bal);
         S.msg.textContent = 'محتاج إنترنت · جرّب تاني';
         if (window.CafeWarn) CafeWarn('slot call failed', err);
@@ -1137,10 +1231,17 @@ function animate(finals, server){
     if (server && server.free) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     if (!server && freeLeft() > 0) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     if (!server && S.freeStart){ S.freeStart = false; S.msg.textContent = 'لفات مجانية · ' + freeLeft(); }
-    S.busy = false; S.spinBtn.disabled = false;
+    S.busy = false; S.spinBtn.disabled = !!S.auto;
     /* free spins keep going by themselves: the counter is the server's, so the machine
-       only has to pull again while it still has spins */
-    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0 && S.spinBtn) S.spinBtn.click(); }, 950);
+       only has to pull again while it still has spins. the pull is called directly so a
+       running auto panel cannot mistake it for a stop tap */
+    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0) doSpin(); }, 950);
+    /* a run of paid spins continues itself and stops on the last one */
+    if (freeLeft() <= 0 && S.auto > 0){
+      S.auto -= 1;
+      if (S.paintAuto) S.paintAuto();
+      if (S.auto > 0) setTimeout(function(){ if (S.auto > 0 && !S.busy) doSpin(); }, 700);
+    }
     /* the results list is redrawn on its own tick: the spin's own paint runs first,
        and a redraw inside that frame was being dropped */
     /* animate() sits outside mount's closure, so the panel is reached through the
