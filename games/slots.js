@@ -269,6 +269,9 @@ var CSS = `
 .sl-autoopt:active{transform:translateY(1px)}
 .sl-autostop{border:0;border-radius:12px;background:rgba(255,255,255,.10);color:#F3E7CE;font:inherit;
   font-size:12px;font-weight:800;padding:7px 0;cursor:pointer}
+.sl-total-ok{margin-top:12px;border:0;border-radius:14px;padding:11px 26px;font:inherit;font-size:15px;font-weight:900;
+  color:#2A1B04;background:linear-gradient(180deg,#FBF085,#E7C04D 54%,#A9761B);cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 18px rgba(224,172,66,.35)}
 .sl-celeb{position:absolute;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;
   background:radial-gradient(60% 50% at 50% 50%,rgba(255,190,80,.30),rgba(0,0,0,.72) 78%);
   animation:slCelebIn .28s ease-out both;}
@@ -1130,6 +1133,16 @@ function animate(finals, server){
         S.fmult = Number(server.fmult) || 1;
       }
       if (server.free_spins_left != null) paintFree(server.free_spins_left);
+      /* a run of free spins belongs to the server: the machine only totals what it
+         actually paid, and shows the total once when the run ends */
+      if (server.free){
+        S.inFree = true;
+        S.freeTotal = (Number(S.freeTotal) || 0) + (Number(server.payout) || 0);
+      } else if (S.inFree){
+        S.inFree = false;
+        showFreeTotal(Number(S.freeTotal) || 0);
+        S.freeTotal = 0;
+      }
     } else {
       if (S.last){
         S.last.unshift((hits.n >= 2 ? arName(hits.name) + ' × ' + hits.n : 'مفيش'));
@@ -1298,6 +1311,31 @@ function celebrate(mult, coins, band){
   wrap.appendChild(card);
   host.appendChild(wrap);
   setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 2400);
+}
+
+/* the end of a run of free spins: one card with what the run paid, on the same
+   celebration layer the big wins use, and it closes itself */
+function showFreeTotal(total){
+  if (!(total > 0)) return;
+  var host = S.el || document.body;
+  var wrap = document.createElement('div'); wrap.className = 'sl-celeb';
+  var card = document.createElement('div'); card.className = 'sl-celeb-card';
+  /* the same painted frame the win panels use, so the total belongs to the machine */
+  var pk = (S.machine && S.machine.key) || 'bass';
+  if (S.machine && S.machine.celebPad) card.style.padding = S.machine.celebPad;
+  card.style.setProperty('--cs', String((S.machine && S.machine.celebScale) || 1));
+  card.style.backgroundImage = 'url("assets/machines/' + pk + '/ui-winpanel.webp")';
+  var en = document.createElement('div'); en.className = 'sl-celeb-en'; en.textContent = 'FREE SPINS';
+  var ar = document.createElement('div'); ar.className = 'sl-celeb-ar'; ar.textContent = 'إجمالي اللفات المجانية';
+  var co = document.createElement('div'); co.className = 'sl-celeb-coins'; co.textContent = fmt(total) + ' كوينز';
+  var ok = document.createElement('button'); ok.className = 'sl-total-ok'; ok.type = 'button'; ok.textContent = 'تمام';
+  card.appendChild(en); card.appendChild(ar); card.appendChild(co); card.appendChild(ok);
+  wrap.appendChild(card);
+  host.appendChild(wrap);
+  var gone = false;
+  function close(){ if (gone) return; gone = true; if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+  ok.addEventListener('click', close);
+  setTimeout(close, 7000);
 }
 
 function arName(k){
