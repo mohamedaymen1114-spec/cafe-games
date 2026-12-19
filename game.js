@@ -653,7 +653,12 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .vpb2-pbody span{font:700 10.5px/1.4 'Tajawal','Cairo',system-ui,sans-serif;color:#9FB2C4;margin-top:1px}
 .vpb2-swatch{display:block;width:22px;height:22px;border-radius:7px;
   box-shadow:inset 0 1px 2px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.45),0 0 10px rgba(255,255,255,.25)}
-.cg-appintro{background:#05080F url('videos/app-intro-bg.jpg') center/cover no-repeat;}
+.cg-appintro{background:#0a0703 url('videos/app-intro-bg.jpg') center/cover no-repeat;}
+/* the film is portrait and the phone is landscape: the space beside it is lit warm
+   instead of dead black, so the frame reads as a lit stage and not a squeezed strip */
+.cg-appintro::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(60% 90% at 50% 45%,rgba(255,214,143,.18),rgba(0,0,0,0) 70%),
+             radial-gradient(40% 60% at 50% 100%,rgba(243,197,106,.10),rgba(0,0,0,0) 70%)}
 /* the film is 16:9 and the phone is not: the whole frame stays visible and the space
    around it is a lit gold ground, never a black bar */
 /* the whole film stays visible above the bar, wordmark included, and the caption sits
@@ -3416,7 +3421,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '521';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '522';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
