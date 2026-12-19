@@ -241,7 +241,7 @@ var CSS = `
   background:rgba(60,26,6,.88);border:1px solid rgba(243,197,106,.45);
   box-shadow:0 6px 18px rgba(0,0,0,.55);}
 .cafe-sheet{width:100%;max-width:440px;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,#14231B,#0A130F);border:1px solid rgba(243,197,106,.30);border-bottom:0;
+  background:linear-gradient(180deg,rgba(26,15,38,.98),rgba(8,5,14,.99));border:1px solid rgba(243,197,106,.42);border-bottom:0;
   box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:cafe-up .28s cubic-bezier(.22,1,.36,1);}
 @keyframes cafe-up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .cafe-grip{width:44px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);margin:4px auto 14px;}
@@ -665,7 +665,10 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .cn-amt span{font-size:11.5px;color:#9FB0BD;font-weight:700;}
 .cn-price{margin-inline-start:auto;font-size:13px;font-weight:800;color:#EAD7A8;white-space:nowrap;}
 .cn-go{flex:0 0 auto;border:0;border-radius:12px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:900;
-  color:#2A1B04;background:linear-gradient(180deg,#FFD98A,#E0AC42);cursor:pointer;}
+  color:#2A1B04;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 48%),
+             linear-gradient(180deg,#FBF085,#E7C04D 54%,#A9761B);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(92,58,10,.55),0 5px 12px rgba(224,172,66,.32);}
 .cn-go:disabled{opacity:.55;}
 .cn-pend{display:flex;flex-direction:column;gap:4px;padding:9px 12px;border-radius:13px;background:rgba(255,255,255,.05);
   border:1px solid var(--line);font-size:12.5px;color:#C9D6E0;}
@@ -700,8 +703,9 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .cn-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 10px;scrollbar-width:none;}
 .cn-track::-webkit-scrollbar{display:none;}
 .cn-card{flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;
-  padding:12px 10px 10px;border-radius:18px;border:1px solid rgba(243,197,106,.3);
-  background:linear-gradient(180deg,rgba(38,28,15,.98),rgba(20,15,8,.98));cursor:pointer;}
+  padding:12px 10px 10px;border-radius:18px;border:1px solid rgba(243,197,106,.45);cursor:pointer;
+  background:linear-gradient(180deg,rgba(20,14,28,.88),rgba(9,6,16,.94));
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.4),0 10px 22px rgba(0,0,0,.45);}
 .cn-card.cn-on{border-color:#F3C56A;box-shadow:0 0 0 1px rgba(243,197,106,.5),0 10px 22px rgba(0,0,0,.45);}
 .cn-coin{display:block;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));}
 .cn-card .cn-amt{align-items:center;}
@@ -2771,7 +2775,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '447';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '449';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
