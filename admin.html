@@ -258,7 +258,8 @@ var TABS = [
   { id:'gifts',    name:'هدايا النشر' },
   { id:'granted',  name:'الممنوحة' },
   { id:'grant',    name:'إرسال كوينز' },
-  { id:'log',      name:'السجل' }
+  { id:'log',      name:'السجل' },
+  { id:'watch',    name:'الرقابة' }
 ];
 
 /* the owner's own coin door: any player number, any amount, positive to give and
@@ -381,10 +382,11 @@ var ICON = {
   home:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 10v9h11v-9"/></svg>',
   users:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 19c0-2.2-.9-3.9-2.3-4.8"/></svg>',
   box:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M3.5 8.5L6 4.5h12l2.5 4"/><path d="M12 8.5v11"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3.5l7 2.6v6.2c0 4.2-2.9 7.3-7 8.2-4.1-.9-7-4-7-8.2V6.1z"/><path d="M9 12.2l2.2 2.2 4-4.2"/></svg>',
   book:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4.5h9a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M17 7.5h2v12h-9"/></svg>'
 };
 var TAB_ICON = { home:'home', topup:'wallet', coins:'list', players:'users', packs:'box',
-                 gifts:'gift', granted:'gift', grant:'send', log:'book' };
+                 gifts:'gift', granted:'gift', grant:'send', log:'book', watch:'shield' };
 
 
 /* ---------- the wider sheet: a home with the numbers, the players, the packs, the log ---------- */
@@ -421,6 +423,23 @@ async function renderHome(){
     list.appendChild(el('div','card empty','مش قادر أقرأ الأرقام: ' + e.message));
     return;
   }
+  try {
+    var ov = await rpc('admin_oversight', {});
+    var al = ((ov && ov.data) || {}).alerts || [];
+    if (al.length){
+      var warn = el('div','card req');
+      warn.style.borderColor = 'rgba(226,86,74,.55)';
+      var wt = el('div','top');
+      var wtag = el('span','tag rejected'); wtag.innerHTML = ICON.x + '<span>محتاج مراجعة</span>';
+      wt.appendChild(wtag); warn.appendChild(wt);
+      warn.appendChild(el('div','meta', al[0].text || ''));
+      var go = el('button','btn','افتح الرقابة');
+      go.style.marginTop = '10px';
+      go.addEventListener('click', function(){ S.tab = 'watch'; paintTabs(); refresh(); });
+      warn.appendChild(go);
+      list.appendChild(warn);
+    }
+  } catch(e){}
   var head = el('div','sechead','آخر الطلبات');
   list.appendChild(head);
   try {
@@ -739,6 +758,83 @@ async function renderPlayerDetail(no){
   }
 }
 
+
+/* the oversight screen: who is banned, who reached the top tiers, and a log of what
+   actually happened, with the things that look wrong called out first */
+async function renderWatch(){
+  var list = $('list'); list.innerHTML = '';
+  var r;
+  try { r = await rpc('admin_oversight', {}); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الرقابة: ' + e.message)); return; }
+  var d = (r && r.data) || {};
+  var counts = d.counts || {};
+
+  list.appendChild(tileGrid([
+    [fmt(counts.banned || 0), 'محظور', 'no'],
+    [fmt(counts.vip_hi || 0), 'VIP 11 أو 12', 'ok'],
+    [fmt(counts.transfers_24h || 0), 'تحويل في 24 ساعة', '']
+  ], 3));
+
+  var alerts = d.alerts || [];
+  var ah = el('div','sechead', alerts.length ? 'تنبيهات (' + alerts.length + ')' : 'تنبيهات');
+  list.appendChild(ah);
+  if (!alerts.length){
+    list.appendChild(el('div','card empty','مفيش حاجة غريبة في آخر 24 ساعة.'));
+  } else {
+    alerts.forEach(function(a){
+      var c = el('div','card req');
+      var t = el('div','top');
+      var tg = el('span','tag rejected'); tg.innerHTML = ICON.x + '<span>' + (a.kind || 'تنبيه') + '</span>';
+      t.appendChild(tg);
+      c.appendChild(t);
+      c.appendChild(el('div','meta', a.text || ''));
+      if (a.at) c.appendChild(el('div','meta', when(a.at)));
+      list.appendChild(c);
+    });
+  }
+
+  function rows(title, arr, fmtRow, empty){
+    list.appendChild(el('div','sechead', title));
+    if (!arr || !arr.length){ list.appendChild(el('div','card empty', empty || 'مفيش.')); return; }
+    var card = el('div','card'); var tbl = el('div','gtable');
+    arr.forEach(function(x){
+      var rr = el('div','grow');
+      fmtRow(rr, x);
+      tbl.appendChild(rr);
+    });
+    card.appendChild(tbl); list.appendChild(card);
+  }
+
+  rows('المحظورين', d.banned, function(rr, b){
+    rr.appendChild(el('span','', (b.display_name || '') + ' #' + (b.player_no || '')));
+    rr.appendChild(el('span','', b.ban_reason || 'حظر يدوي'));
+    rr.appendChild(el('span','', b.banned_at ? when(b.banned_at) : ''));
+  }, 'مفيش حد محظور.');
+
+  rows('كبار الـVIP (11 و12)', d.vip, function(rr, v){
+    rr.appendChild(el('span','', (v.display_name || '') + ' #' + (v.player_no || '')));
+    rr.appendChild(el('span','', 'VIP ' + (v.vip_level || '')));
+    rr.appendChild(el('span','', fmt(v.coins) + ' كوينز'));
+  }, 'مفيش حد وصل لـ11 أو 12 لسه.');
+
+  rows('آخر دخول', d.logins, function(rr, l){
+    rr.appendChild(el('span','', (l.display_name || '') + ' #' + (l.player_no || '')));
+    rr.appendChild(el('span','', l.last_seen ? when(l.last_seen) : ''));
+  }, 'مفيش دخول مسجل.');
+
+  rows('التحويلات', d.transfers, function(rr, t){
+    rr.appendChild(el('span','', '#' + (t.from_no || '') + ' → #' + (t.to_no || '')));
+    rr.appendChild(el('span','', fmt(t.amount) + ' كوينز'));
+    rr.appendChild(el('span','', t.created_at ? when(t.created_at) : ''));
+  }, 'مفيش تحويلات.');
+
+  rows('طلبات اتحسمت', d.reviews, function(rr, v){
+    rr.appendChild(el('span','', '#' + (v.player_no || '') + ' · ' + fmt(v.amount) + ' جنيه'));
+    rr.appendChild(el('span','', v.status === 'approved' ? 'اتقبل' : 'اترفض'));
+    rr.appendChild(el('span','', v.reviewed_at ? when(v.reviewed_at) : ''));
+  }, 'مفيش طلبات محسومة.');
+}
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
@@ -879,6 +975,7 @@ async function refresh(){
   if (S.tab === 'packs'){ return renderPacks(); }
   if (S.tab === 'gifts'){ return renderGifts(); }
   if (S.tab === 'log'){ return renderLog(); }
+  if (S.tab === 'watch'){ return renderWatch(); }
   try {
     var raw = await loadRows();
     S.rows = asList(raw);
