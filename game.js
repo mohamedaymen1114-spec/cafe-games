@@ -2013,6 +2013,7 @@ function showVipShelf(startLevel){
       /* the level page is a card, not a table: a royal dark ground, a light behind the
          badge, a metal that changes with the tier, and numbers that read from across
          the room. the metal is the tier's, not a colour swap. */
+      var lv = Number(r.level) || 1;
       var TIER = lv <= 2 ? 'bronze' : lv <= 4 ? 'silver' : lv <= 6 ? 'gold'
                : lv <= 8 ? 'platinum' : lv <= 10 ? 'diamond' : lv === 11 ? 'ruby' : 'onyx';
       var card = el('div','vp-card vpb2 mat-' + TIER + (lv >= 8 ? ' vpb2-hi' : '') + (lv >= 12 ? ' vpb2-max' : ''));
@@ -3274,7 +3275,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '494';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '495';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
