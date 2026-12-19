@@ -297,7 +297,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '12';
+var ADMIN_VER = '16';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -438,12 +438,98 @@ var TABS = [
   { id:'gifts',    name:'الهدايا' },
   { id:'granted',  name:'الممنوحة' },
   { id:'grant',    name:'إرسال كوينز' },
+  { id:'setcoins', name:'تعديل رصيد' },
   { id:'broadcast',name:'رسالة للكل' },
   { id:'log',      name:'السجل' },
   { id:'profit',   name:'أرباح الألعاب' },
   { id:'inactive', name:'الخاملين' },
   { id:'banned',   name:'المحظورين' }
 ];
+
+/* set a player's balance to an exact number: zero it, top it up, take some back.
+   two doors before it happens, and a summary after that shows what actually changed. */
+async function renderSetCoins(){
+  var list = $('list'); list.innerHTML = '';
+  var c = el('div','card');
+  c.appendChild(el('div','sechead','تعديل رصيد لاعب بالرقم'));
+  c.appendChild(el('div','sub','اكتب رقم اللاعب والرصيد الجديد بالظبط — صفر أو أي رقم. كل تعديل بيتسجل وممكن ترجعه.'));
+  var no = document.createElement('input'); no.className='gin'; no.setAttribute('inputmode','numeric'); no.setAttribute('dir','ltr');
+  no.setAttribute('placeholder','رقم اللاعب'); no.style.marginTop='10px';
+  var bal = document.createElement('input'); bal.className='gin'; bal.setAttribute('inputmode','numeric'); bal.setAttribute('dir','ltr');
+  bal.setAttribute('placeholder','الرصيد الجديد'); bal.style.marginTop='8px';
+  var go = el('button','btn','افتح الرصيد الحالي');
+  go.style.marginTop='10px'; go.style.width='100%';
+  var out = el('div');
+  c.appendChild(no); c.appendChild(bal); c.appendChild(go); c.appendChild(out);
+  list.appendChild(c);
+
+  go.addEventListener('click', async function(){
+    var n = Number(String(no.value||'').replace(/[^0-9]/g,''));
+    if (!n){ toast('اكتب رقم اللاعب'); return; }
+    go.disabled = true; go.textContent = 'بقرأ…';
+    try {
+      var r = await rpc('admin_player_profile', { p_player_no: n });
+      if (!r || r.ok === false){ out.innerHTML=''; out.appendChild(el('div','card empty',(r&&r.error)||'مفيش لاعب')); return; }
+      var p = r.player || {};
+      out.innerHTML = '';
+      out.appendChild(el('div','meta','الاسم: ' + (p.display_name || 'لاعب') + ' · الرصيد الحالي: ' + fmt(p.coins)));
+      var setBtn = el('button','btn','طبّق الرصيد الجديد');
+      setBtn.style.cssText = 'width:100%;margin-top:10px';
+      setBtn.addEventListener('click', async function(){
+        var nv = Number(String(bal.value||'').replace(/[^0-9]/g,''));
+        if (String(bal.value||'').trim() === '' || isNaN(nv)){ toast('اكتب الرصيد الجديد'); return; }
+        var old = Number(p.coins) || 0;
+        var ok1 = await confirmSheet('تعديل رصيد #' + n,
+          'من ' + fmt(old) + ' لـ ' + fmt(nv) + ' (' + (nv-old >= 0 ? '+' : '') + fmt(nv-old) + ')', 'متأكد');
+        if (!ok1){ toast('اتلغى'); return; }
+        setBtn.disabled = true; setBtn.textContent = '…';
+        try {
+          var res = await rpc('admin_set_coins', { p_player_no: n, p_new_balance: nv, p_reason: 'تعديل يدوي من اللوحة' });
+          if (!res || res.ok === false) throw new Error((res&&res.error)||'ماحصلش');
+          await afterSheet('اتعدّل', 'الرصيد القديم: ' + fmt(res.old) + '\nالرصيد الجديد: ' + fmt(res.new) + '\nالفرق: ' + (res.delta>=0?'+':'') + fmt(res.delta));
+          refresh();
+        } catch(e){ toast('ماحصلش: ' + e.message); }
+        setBtn.disabled = false; setBtn.textContent = 'طبّق الرصيد الجديد';
+      });
+      out.appendChild(setBtn);
+    } catch(e){ out.innerHTML=''; out.appendChild(el('div','card empty','مش قادر أفتح الحساب: ' + e.message)); }
+    go.disabled = false; go.textContent = 'افتح الرصيد الحالي';
+  });
+
+  list.appendChild(el('div','sechead','آخر التعديلات — وكل واحد ممكن يترجع'));
+  var logBox = el('div'); logBox.appendChild(el('div','card empty','بقرأ…'));
+  list.appendChild(logBox);
+  try {
+    var r2 = await rpc('admin_set_coins_log', { p_limit: 30 });
+    var items = (r2 && r2.items) || [];
+    logBox.innerHTML = '';
+    if (!items.length){ logBox.appendChild(el('div','card empty','مفيش تعديلات لسه.')); return; }
+    items.forEach(function(it){
+      var card = el('div','card req');
+      var top = el('div','top');
+      top.appendChild(el('div','amt','#' + it.player_no));
+      var tag = el('span','tag ' + (it.undone ? 'rejected' : 'approved'));
+      tag.textContent = it.undone ? 'مرجوع' : 'ساري';
+      top.appendChild(tag);
+      card.appendChild(top);
+      card.appendChild(el('div','meta','من ' + fmt(it.old) + ' لـ ' + fmt(it.new) + ' · الفرق ' + (it.delta>=0?'+':'') + fmt(it.delta)));
+      card.appendChild(el('div','meta',(it.by||'') + ' · ' + when(it.at)));
+      if (!it.undone){
+        var u = el('button','btn ghost fabtn','رجّع الرصيد القديم');
+        u.addEventListener('click', async function(e){
+          e.stopPropagation();
+          var ok = await confirmSheet('رجوع #' + it.player_no, 'الرصيد هيرجع لـ ' + fmt(it.old), 'متأكد');
+          if (!ok) return;
+          u.disabled = true; u.textContent = '…';
+          try { var z = await rpc('admin_set_coins_undo', { p_id: it.id }); if (!z || z.ok===false) throw new Error((z&&z.error)||'ماحصلش'); toast('رجع لـ ' + fmt(z.back_to)); refresh(); }
+          catch(err){ toast('ماحصلش: ' + err.message); u.disabled = false; u.textContent = 'رجّع الرصيد القديم'; }
+        });
+        card.appendChild(u);
+      }
+      logBox.appendChild(card);
+    });
+  } catch(e){ logBox.innerHTML=''; logBox.appendChild(el('div','card empty','مش قادر أقرأ السجل: ' + e.message)); }
+}
 
 /* the owner's own coin door: any player number, any amount, positive to give and
    negative to take back. no ceiling, because it is his app, but every move lands in
@@ -702,6 +788,11 @@ async function renderHome(){
   try {
     var r = await rpc('admin_stats', {});
     var st = (r && r.stats) || {};
+    /* who is in the app right now: it refreshes with the badge poll */
+    var liveBox = el('div');
+    liveBox.id = 'live-counts';
+    list.appendChild(liveBox);
+    paintLiveCounts();
     list.appendChild(tileGrid([
       [fmt(st.players), 'حساب متسجل', ''],
       [fmt(st.coins_total), 'إجمالي الكوينز', ''],
@@ -2500,6 +2591,7 @@ async function refresh(){
   if (stBox) stBox.style.display = (S.tab === 'home' || S.tab === 'feed' || S.tab === 'broadcast') ? 'none' : '';
   rpc('admin_list_topups', { p_status: 'all' }).then(function(raw){ paintStats(asList(raw)); }).catch(function(){});
   if (S.tab === 'theme'){ return; }
+  if (S.tab === 'setcoins'){ return renderSetCoins(); }
   if (S.tab === 'grant'){ return renderGrant(); }
   if (S.tab === 'home'){ return renderHome(); }
   if (S.tab === 'feed'){ return renderFeed(S.feedKind); }
@@ -2567,15 +2659,37 @@ function notifyNew(rows){
 
 /* new requests show up on their own while the panel is open. the timer stops the
    moment the screen is hidden, so it never runs in his pocket or on a dead tab. */
+/* the poll only touches the two badges. it never repaints the screen he is reading,
+   so nothing jumps while he types and nothing is fetched twice. */
+/* the live counts sit on the home screen and refresh with the same poll as the badge */
+async function paintLiveCounts(){
+  var box = document.getElementById('live-counts');
+  if (!box) return;
+  try {
+    var c = await rpc('admin_live_counts', {});
+    box.innerHTML = '';
+    box.appendChild(tileGrid([
+      [fmt(c.online || 0), 'داخل دلوقتي', 'ok'],
+      [fmt(c.idle || 0), 'فاتح ومش بيلعب', 'wait'],
+      [fmt(c.away || 0), 'برّه', ''],
+      [fmt(c.total || 0), 'كل الحسابات', '']
+    ], 2));
+    box.appendChild(el('div','meta','داخل دلوقتي = اتحرك خلال ٥ دقايق · بيتحدّث لوحده كل ٢٠ ثانية'));
+  } catch(e){
+    box.innerHTML = '';
+    box.appendChild(el('div','card empty','مش قادر أقرأ عدد المتصلين: ' + e.message));
+  }
+}
+
 function pollOnce(){
   if (document.hidden) return;
   refreshPendingBadge().then(function(rows){ notifyNew(rows); }).catch(function(){});
   refreshFeedBadge();
-  if (S.tab === 'feed') renderFeed(S.feedKind);
+  if (S.tab === 'home') paintLiveCounts();
 }
 function startPoll(){
   if (S.timer) clearInterval(S.timer);
-  S.timer = setInterval(pollOnce, 15000);
+  S.timer = setInterval(pollOnce, 20000);
   if (!S.pollWired){
     S.pollWired = true;
     document.addEventListener('visibilitychange', function(){
@@ -2603,11 +2717,27 @@ function showApp(){
   if (!bridge) return;             /* opened in a browser: no shell to update */
   UPD.hidden = false;
   var base = location.href.replace(/[^/]*$/, '');
+  /* the check runs in the page first, with a cache-busting query: if the shell's own
+     bridge cannot reach the file, the page still can, and the answer is the same file */
+  function readVersion(){
+    return fetch(base + 'admin-version.json?cb=' + Date.now(), { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
   UPD.addEventListener('click', function(){
     UPD.disabled = true; UPD.textContent = 'بيدور…';
-    try { bridge.check(base + 'admin-version.json'); }
-    catch(e){ toast('مش قادر أدور على نسخة'); }
-    setTimeout(function(){ UPD.disabled = false; UPD.textContent = 'تحديث التطبيق'; }, 12000);
+    var done = false;
+    function finish(){ if (done) return; done = true; UPD.disabled = false; UPD.textContent = 'تحديث التطبيق'; }
+    readVersion().then(function(j){
+      var cur = 0;
+      try { cur = Number(String(bridge.current() || '').split('|')[1]) || 0; } catch(e){}
+      window.onUpdateCheck({ ok:true, current: (bridge.current() || '').split('|')[0] || '—', currentCode: cur,
+                             latest: j.name, latestCode: j.code, newer: Number(j.code) > cur, apk: j.apk });
+      finish();
+    }).catch(function(){
+      /* the page could not read it either: let the shell try its own http client */
+      try { bridge.check(base + 'admin-version.json'); } catch(e){ toast('مش قادر أدور على نسخة'); }
+      setTimeout(finish, 12000);
+    });
   });
   window.onUpdateCheck = async function(r){
     UPD.disabled = false; UPD.textContent = 'تحديث التطبيق';

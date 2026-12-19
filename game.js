@@ -3367,7 +3367,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '513';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '514';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4830,9 +4830,24 @@ function checkAppUpdate(btn){
   if (!bridge || !btn) return;
   var was = btn.textContent;
   btn.disabled = true; btn.textContent = 'بدور على نسخة…';
-  try { bridge.check(location.href.replace(/[^/]*$/, '') + 'game-version.json'); }
-  catch(e){ btn.disabled = false; btn.textContent = was; }
-  setTimeout(function(){ btn.disabled = false; btn.textContent = was; }, 12000);
+  var base = location.href.replace(/[^/]*$/, '');
+  var done = false;
+  function finish(){ if (done) return; done = true; btn.disabled = false; btn.textContent = was; }
+  /* the page reads the version file itself, with a cache-busting query; only if the
+     page cannot read it does the shell try its own http client */
+  fetch(base + 'game-version.json?cb=' + Date.now(), { cache:'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(j){
+      var cur = 0;
+      try { cur = Number(String(bridge.current() || '').split('|')[1]) || 0; } catch(e){}
+      window.onGameUpdateCheck({ ok:true, current: (bridge.current() || '').split('|')[0] || '—',
+        currentCode: cur, latest: j.name, latestCode: j.code, newer: Number(j.code) > cur, apk: j.apk });
+      finish();
+    })
+    .catch(function(){
+      try { bridge.check(base + 'game-version.json'); } catch(e){ toast('مش قادر أدور على نسخة'); }
+      setTimeout(finish, 12000);
+    });
 }
 window.checkAppUpdate = checkAppUpdate;
 window.onGameUpdateCheck = function(r){
