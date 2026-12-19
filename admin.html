@@ -374,6 +374,7 @@ var TABS = [
   { id:'home',     name:'الرئيسية' },
   { id:'feed',     name:'الإشعارات' },
   { id:'tournaments', name:'البطولات' },
+  { id:'code',     name:'كود' },
   { id:'numbers',  name:'الأرقام' },
   { id:'accounts', name:'الحسابات' },
   { id:'players',  name:'الأعضاء' },
@@ -526,7 +527,7 @@ var ICON = {
 var TAB_ICON = { home:'home', topup:'wallet', coins:'list', players:'users', packs:'box',
                  gifts:'gift', granted:'gift', grant:'send', log:'book', watch:'shield',
                  numbers:'coins', accounts:'chart', viphigh:'crown', alerts:'bell', banned:'lock',
-                 feed:'bell', broadcast:'send', profit:'chart', inactive:'clock', tournaments:'crown' };
+                 feed:'bell', broadcast:'send', profit:'chart', inactive:'clock', tournaments:'crown', code:'book' };
 
 
 /* ---------- the wider sheet: a home with the numbers, the players, the packs, the log ---------- */
@@ -1962,6 +1963,106 @@ function tournamentForm(t){
   list.appendChild(c);
 }
 
+
+/* ================= كود: إعدادات وأرقام اللعبة، مش الكود نفسه ================= */
+var SETTING_NAMES = {
+  app_notice:'إعلان/رسالة في التطبيق', slot_rtp:'نسبة مكسب السلوت', stake_ladder:'درجات الرهان',
+  coin_rate:'سعر الكوينز', transfer:'تحويل الكوينز بين اللاعيبة', daily_gift:'هدية اليوم',
+  support_whatsapp:'رقم الدعم', payments:'طرق الدفع', trial_topup:'تجربة الشحن',
+  vip_benefits:'مزايا VIP', vip_ladder:'درجات VIP', vip_thresholds:'حدود VIP',
+  monthly_plans:'خطط الشهرية', rescue_coins:'كوينز الإنقاذ', autoplay_options:'خيارات التشغيل التلقائي',
+  daily_rank_prizes:'جوايز الترتيب اليومي', coin_admin_code:'كود الأدمن'
+};
+function settingName(k){ return SETTING_NAMES[k] || k; }
+
+async function renderCode(){
+  var list = $('list'); list.innerHTML = '';
+  list.appendChild(el('div','card empty','دي **إعدادات وأرقام** اللعبة، مش كودها. كل حفظ بياخد نسخة من القديم، وفي زر يرجّعها.'));
+  var r;
+  try { r = await rpc('admin_settings_list', {}); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الإعدادات: ' + e.message)); return; }
+  var items = (r && r.items) || [];
+  if (!items.length){ list.appendChild(el('div','card empty','مفيش إعدادات.')); return; }
+  items.forEach(function(it){
+    var c = el('div','card req');
+    var top = el('div','top');
+    top.appendChild(el('div','amt', settingName(it.key)));
+    c.appendChild(top);
+    c.appendChild(el('div','meta', it.key + (it.saved_at ? (' · آخر تعديل ' + when(it.saved_at)) : ' · ما اتعدلش من اللوحة قبل كده')));
+    var b = el('button','btn ghost fabtn','افتح وعدّل');
+    b.addEventListener('click', function(e){ e.stopPropagation(); settingEditor(it); });
+    c.appendChild(b);
+    c.addEventListener('click', function(){ settingEditor(it); });
+    list.appendChild(c);
+  });
+}
+
+async function settingEditor(it){
+  var list = $('list'); list.innerHTML = '';
+  var back = el('button','btn ghost','رجوع');
+  back.style.marginBottom = '10px';
+  back.addEventListener('click', renderCode);
+  list.appendChild(back);
+
+  var c = el('div','card');
+  c.appendChild(el('div','sechead', settingName(it.key)));
+  c.appendChild(el('div','sub', it.key + ' · عدّل القيم بس، ولو الملف مش JSON صحيح مش هينفع يتحفظ.'));
+  var ta = document.createElement('textarea');
+  ta.dir = 'ltr'; ta.style.minHeight = '220px'; ta.style.fontFamily = 'monospace'; ta.style.fontSize = '12.5px';
+  ta.value = JSON.stringify(it.value, null, 2);
+  var w = el('div','gfield'); w.appendChild(ta); c.appendChild(w);
+
+  var out = el('div','err');
+  var save = el('button','btn','حفظ');
+  save.style.width = '100%';
+  var revert = el('button','btn ghost','رجّع النسخة اللي قبلها');
+  revert.style.cssText = 'width:100%;margin-top:8px;padding:11px;font-size:13px';
+
+  var hist = el('div','sub','…');
+  c.appendChild(save);
+  c.appendChild(revert);
+  c.appendChild(out);
+  c.appendChild(hist);
+  list.appendChild(c);
+
+  async function loadHist(){
+    try {
+      var h = await rpc('admin_settings_history', { p_key: it.key });
+      var n = ((h && h.items) || []).length;
+      hist.textContent = n ? ('محفوظ ' + n + ' نسخة قديمة — الرجوع بيرجّع أحدثها.') : 'مفيش نسخة قديمة لسه.';
+      revert.disabled = !n;
+    } catch(e){ hist.textContent = ''; }
+  }
+  save.addEventListener('click', async function(){
+    out.style.color = '#FF8A8A'; out.textContent = '';
+    var val;
+    try { val = JSON.parse(ta.value); }
+    catch(e){ out.textContent = 'مش JSON صحيح: ' + e.message; return; }
+    save.disabled = true; save.textContent = '…';
+    try {
+      var r = await rpc('admin_settings_save', { p_key: it.key, p_value: val });
+      if (r && r.ok){ out.style.color = '#7EE0A6'; out.textContent = 'اتحفظ. اللعبة بتقراه على طول.'; refreshFeedBadge(); loadHist(); }
+      else { out.textContent = (r && r.error) || 'مش قادر أحفظ'; }
+    } catch(e){ out.textContent = 'مش قادر أحفظ: ' + e.message; }
+    save.disabled = false; save.textContent = 'حفظ';
+  });
+  revert.addEventListener('click', async function(){
+    var ok = await askText('ترجع النسخة اللي قبلها؟ اكتب "نعم"', '');
+    if (!ok || ok.trim() !== 'نعم'){ toast('اتلغى'); return; }
+    revert.disabled = true; revert.textContent = '…';
+    try {
+      var r = await rpc('admin_settings_revert', { p_key: it.key });
+      if (r && r.ok){
+        ta.value = JSON.stringify(r.value, null, 2);
+        out.style.color = '#7EE0A6'; out.textContent = 'رجعت النسخة القديمة.';
+        loadHist();
+      } else { out.style.color = '#FF8A8A'; out.textContent = (r && r.error) || 'ماحصلش'; }
+    } catch(e){ out.style.color = '#FF8A8A'; out.textContent = 'ماحصلش: ' + e.message; }
+    revert.disabled = false; revert.textContent = 'رجّع النسخة اللي قبلها';
+  });
+  loadHist();
+}
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
@@ -2118,6 +2219,7 @@ async function refresh(){
   if (S.tab === 'profit'){ return renderProfit(S.period); }
   if (S.tab === 'inactive'){ return renderInactive(); }
   if (S.tab === 'tournaments'){ return renderTournaments(); }
+  if (S.tab === 'code'){ return renderCode(); }
   if (S.tab === 'players'){ return renderPlayers(S.pq); }
   if (S.tab === 'packs'){ return renderPacks(); }
   if (S.tab === 'gifts'){ return renderGifts(); }
