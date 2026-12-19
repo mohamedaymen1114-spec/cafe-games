@@ -1555,7 +1555,7 @@ function showStore(){
     head.appendChild(el('h2', null, t('store.title')));
     var bal = el('div','sh-bal');
     var sbc = document.createElement('img'); sbc.className = 'sh-bal-coin'; sbc.alt = '';
-    sbc.src = 'assets/coin-brass.png'; bal.appendChild(sbc);
+    sbc.src = 'assets/art/coins/coin_front_512.png'; bal.appendChild(sbc);
     bal.appendChild(el('b', null, money(Coins.balance())));
     head.appendChild(bal);
     s.appendChild(head);
@@ -1902,7 +1902,7 @@ function showCoins(){
     head.appendChild(el('h2', null, 'محفظة الكوينز'));
     var bal = el('div','sh-bal');
     var ic = document.createElement('img'); ic.className = 'sh-bal-coin'; ic.alt = '';
-    ic.src = 'assets/coin-brass.png';
+    ic.src = 'assets/art/coins/coin_front_512.png';
     bal.appendChild(ic);
     bal.appendChild(el('b', null, money(Coins.balance())));
     head.appendChild(bal);
@@ -1995,7 +1995,10 @@ function showCoins(){
           var size = p.coins >= 500000 ? 84 : (p.coins >= 50000 ? 70 : (p.coins >= 5000 ? 54 : 38));
           var coin = document.createElement('img');
           coin.className = 'cn-coin'; coin.alt = '';
-          coin.src = 'assets/coin-brass.png';
+          coin.src = p.coins >= 500000 ? 'assets/art/coins/coins_bank_512.png'
+                   : (p.coins >= 50000 ? 'assets/art/coins/coins_box_512.png'
+                   : (p.coins >= 5000 ? 'assets/art/coins/coins_few_512.png'
+                   : 'assets/art/coins/coin_front_512.png'));
           coin.style.width = size + 'px'; coin.style.height = size + 'px';
           card.appendChild(coin);
           var amt = el('div','cn-amt');
@@ -2763,7 +2766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '435';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '436';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

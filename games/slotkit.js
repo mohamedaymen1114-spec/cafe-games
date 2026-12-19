@@ -415,12 +415,12 @@ function create(cfg){
     var box = document.createElement('div');
     box.className = 'sk-art';
     var shape = cfg.symbol(v);
-    var file = cfg.symImg && cfg.symImg[shape];
+    var file = (cfg.imgFor && cfg.imgFor(v)) || (cfg.symImg && cfg.symImg[shape]);
     if (file){
       var im = document.createElement('img');
       im.className = 'sk-img'; im.src = file; im.alt = ''; im.draggable = false;
       box.appendChild(im);
-      if (shape === cfg.scatterShape){
+      if (shape === cfg.scatterShape || (cfg.isScatter && cfg.isScatter(v))){
         var tag = document.createElement('span');
         tag.className = 'sk-scat'; tag.textContent = 'SCATTER';
         box.appendChild(tag);

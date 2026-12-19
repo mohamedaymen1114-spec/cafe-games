@@ -283,7 +283,7 @@ function showMachine(key){
   var bal = document.createElement('div'); bal.className = 'sl-bal';
   var balNum = document.createElement('b');
   var balCoin = document.createElement('img'); balCoin.className = 'sl-bal-coin'; balCoin.alt = '';
-  balCoin.src = 'assets/coin-brass.png';
+  balCoin.src = 'assets/art/coins/coin_front_512.png';
   var balTxt = document.createTextNode('الرصيد');
   bal.appendChild(balCoin); bal.appendChild(balTxt); bal.appendChild(balNum);
   /* the badge says which machine this is: coins when the reels are decided on the

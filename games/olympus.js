@@ -20,6 +20,23 @@ var GAME = window.SlotKit.create({
   roll: [2,3,4,5,6,7,8,1],
   symbol: function(v){ return SYM[v] || 'gemRed'; },
   freeField: 'free_left',
+  /* the painted set the art agent drew for this game, one file per symbol */
+  imgFor: function(v){
+    var A = 'assets/art/sets/olympus/';
+    return {
+      1: A + 'olympus_zeus_256.png',
+      2: A + 'olympus_lightning_256.png',
+      3: A + 'olympus_ring_256.png',
+      4: A + 'olympus_kylix_256.png',
+      5: A + 'olympus_gem_256.png',
+      6: A + 'olympus_helmet_256.png',
+      7: A + 'olympus_lyre_256.png',
+      8: A + 'olympus_coin_256.png',
+      9: A + 'olympus_scatter_256.png'
+    }[v] || null;
+  },
+  isScatter: function(v){ return Number(v) === 9; },
+  scatterShape: 'scatter',
   tiers: [[10,'كسب كبير'],[25,'كسب ضخم'],[50,'كسب خارق'],[100,'كسب ملحمي'],[500,'كسب أسطوري']],
   /* the opening: a storm over the mountain, two strikes, then the god appears */
   introScene: function(scene){
