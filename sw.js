@@ -1,4 +1,8 @@
-var CACHE = 'domino-cafe-v507';
+var SHELL = 'domino-cafe-shell-v508';
+/* pictures, sounds and fonts never change name, so they are cached once and kept
+   across every version. only the shell (html/js) is versioned. */
+var MEDIA = 'domino-cafe-media-v1';
+var CACHE = SHELL;
 var META = 'domino-cafe-meta-v172';
 
 /* what a cold open truly needs: the shell, the fonts, the lobby pictures.
@@ -42,22 +46,14 @@ var WARM = [
 
 self.addEventListener('install', function(e){
   e.waitUntil(
-    caches.open(CACHE).then(async function(c){
-      /* the manifest is built from the whole tree, so every machine, every symbol and
-         every chip is on the phone even if this player never opened that screen */
-      var list = CORE;
-      try {
-        var res = await fetch(new Request('./asset-manifest.json?cb=' + CACHE, { cache: 'reload' }));
-        if (res && res.ok) {
-          var all = await res.json();
-          if (Array.isArray(all) && all.length > 10) list = all;
-        }
-      } catch(err){}
-      var jobs = list.map(function(u){
+    caches.open(SHELL).then(function(c){
+      /* the shell only: html, the scripts and the manifest. the 35 MB of pictures and
+         sounds are fetched the first time a screen asks for them, so a new version
+         costs a megabyte, not the whole game */
+      return Promise.allSettled(CORE.map(function(u){
         return c.match(u).then(function(hit){ if (hit) return null;
           return c.add(new Request(u, { cache: 'reload' })); });
-      });
-      await Promise.allSettled(jobs);
+      }));
     }).then(function(){ return self.skipWaiting(); })
   );
 });
@@ -65,7 +61,11 @@ self.addEventListener('install', function(e){
 self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
-      return Promise.all(keys.filter(function(k){ return k !== CACHE; }).map(function(k){ return caches.delete(k); }));
+      return Promise.all(keys.filter(function(k){
+        if (k === SHELL || k === MEDIA || k === META) return false;
+        /* old shells and the pre-split versioned caches go; the media cache stays */
+        return k.indexOf('domino-cafe-shell') === 0 || k.indexOf('domino-cafe-v') === 0;
+      }).map(function(k){ return caches.delete(k); }));
     }).then(function(){ return self.clients.claim(); })
       .then(function(){
         /* background warm of the sound files, off the critical path */
@@ -89,7 +89,7 @@ self.addEventListener('fetch', function(e){
       fetch(e.request, { cache: 'no-store' }).then(function(res){
         if (res && res.status === 200){
           var copy = res.clone();
-          caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+          caches.open(SHELL).then(function(c){ c.put(e.request, copy); });
         }
         return res;
       }).catch(function(){ return caches.match(e.request).then(function(hit){ return hit || caches.match('./index.html'); }); })
@@ -102,12 +102,17 @@ self.addEventListener('fetch', function(e){
   e.respondWith(
     caches.match(e.request).then(function(hit){
       if (hit) return hit;
-      return fetch(e.request).then(function(res){
-        if (res && res.status === 200 && res.type === 'basic'){
-          var copy = res.clone();
-          caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
-        }
-        return res;
+      return caches.match(e.request, { cacheName: MEDIA }).then(function(media){
+        if (media) return media;
+        return fetch(e.request).then(function(res){
+          if (res && res.status === 200 && res.type === 'basic'){
+            var copy = res.clone();
+            var path = url.pathname;
+            var isMedia = /\.(png|jpe?g|webp|gif|svg|mp3|wav|ogg|m4a|woff2?|ttf|otf|mp4)$/i.test(path);
+            caches.open(isMedia ? MEDIA : SHELL).then(function(c){ c.put(e.request, copy); });
+          }
+          return res;
+        });
       });
     })
   );
