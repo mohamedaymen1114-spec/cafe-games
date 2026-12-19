@@ -501,6 +501,21 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .tf-agree{display:flex;align-items:center;gap:9px;margin:12px 4px 4px;color:#C9D6E2;font:700 13px 'Tajawal','Cairo',system-ui,sans-serif;text-align:right;cursor:pointer}
 .tf-agree input{width:20px;height:20px;accent-color:#3BD08A;margin:0;flex:0 0 auto}
 .sh-transfer{margin-top:8px;padding:9px 14px;border-radius:12px;border:1px solid rgba(243,197,106,.45);background:rgba(243,197,106,.1);color:#F3C56A;font:800 13px 'Tajawal','Cairo',system-ui,sans-serif;cursor:pointer}
+.vpb-badge{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0 10px}
+.vpb-badge-n{font:900 30px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE2A8;letter-spacing:.5px;text-shadow:0 0 18px rgba(243,197,106,.55)}
+.vpb-badge-s{font:700 11.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#9FB2C4}
+.vpb-art{position:relative;width:118px;height:118px;margin:0 auto 12px;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,#2A3B52,#101823 70%);
+  box-shadow:0 0 0 2px rgba(243,197,106,.75),0 0 0 7px rgba(243,197,106,.12),0 10px 26px rgba(0,0,0,.5);
+  display:grid;place-items:center;overflow:hidden}
+.vpb-av{width:100%;height:100%;object-fit:cover;display:block}
+.vpb-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0 10px}
+.vpb-tile{background:rgba(255,255,255,.04);border:1px solid rgba(243,197,106,.22);border-radius:12px;padding:9px 6px;text-align:center}
+.vpb-tile b{display:block;font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A}
+.vpb-tile span{display:block;margin-top:3px;font:700 10.5px/1.45 'Tajawal','Cairo',system-ui,sans-serif;color:#9FB2C4}
+.vpb-perk{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:12px;background:rgba(243,197,106,.07);border:1px solid rgba(243,197,106,.2);margin-bottom:10px;color:#E7D9B4;font:700 12.5px 'Tajawal','Cairo',system-ui,sans-serif}
+.vpb-perk-ico{width:18px;height:18px;color:#F3C56A;flex:0 0 auto}
+.vpb-perk-ico svg{width:100%;height:100%;display:block}
 .cg-appintro{background:#000;}
 .cg-appintro .cg-gintro-v{object-fit:contain;}
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
@@ -1800,6 +1815,18 @@ function coinErr(e){
 var VIP_RULES = { pointsPerEGP: 1 };
 /* what each level unlocks, in the order the owner listed it: the frame first, then
    the badge, the stats, no ads, the exclusive skins and the mic */
+/* the owner's ladder lives on the server (settings.vip_benefits); this is the last
+   copy the app read, so a level page never shows numbers of its own invention */
+var VIP_BENEFITS = null;
+function loadVipBenefits(cb){
+  if (VIP_BENEFITS){ if (cb) cb(VIP_BENEFITS); return; }
+  try {
+    CafeBackend.rpc('vip_benefits_get', {}).then(function(r){
+      VIP_BENEFITS = r || null;
+      if (cb) cb(VIP_BENEFITS);
+    }).catch(function(){ if (cb) cb(null); });
+  } catch(e){ if (cb) cb(null); }
+}
 var VIP_PERKS = {
   1: ['إطار واسم بلون دهبي مخصص'],
   2: ['بادج VIP في البروفايل'],
@@ -1851,34 +1878,54 @@ function showVipShelf(){
     var track = el('div','vp-track');
     var dots = el('div','vp-dots');
     VIP_LEVELS.forEach(function(r, i){
-      var card = el('div','vp-card');
-      var crown = el('div','vp-crown');
-      crown.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 8.4l4.6 3.1L12 5l4.8 6.5 4.6-3.1-1.9 11.2H4.5L2.6 8.4z" fill="currentColor"/></svg>';
-      card.appendChild(crown);
-      card.appendChild(el('div','vp-name', 'VIP' + r.level));
-      var pts = el('div','vp-line');
-      pts.appendChild(el('span','vp-ico vp-ico-star'));
-      pts.appendChild(el('span', null, r.points == null ? 'لسه' : fmtNum(r.points) + ' نقطة'));
-      card.appendChild(pts);
-      var gift = el('div','vp-line');
-      gift.appendChild(el('span','vp-ico vp-ico-gift'));
-      gift.appendChild(el('span', null, r.gift == null ? 'الهدية لسه' : fmtNum(r.gift) + ' كوين هدية'));
-      card.appendChild(gift);
-      var perks = el('div','vp-perks');
-      (VIP_PERKS[r.level] || []).forEach(function(txt){
-        var row = el('div','vp-perk');
-        row.appendChild(el('span','vp-perk-ico','✓'));
-        row.appendChild(el('span', null, txt));
-        perks.appendChild(row);
-      });
-      if (perks.children.length) card.appendChild(perks);
-      card.appendChild(el('div','vp-note', 'الهدية بتنزل مرة واحدة عند الوصول للمستوى'));
-      var buy = el('button','vp-buy','شراء VIP ' + r.level);
+      var ben = null;
+      if (VIP_BENEFITS && VIP_BENEFITS.levels){
+        for (var bi = 0; bi < VIP_BENEFITS.levels.length; bi++)
+          if (Number(VIP_BENEFITS.levels[bi].level) === r.level) ben = VIP_BENEFITS.levels[bi];
+      }
+      var card = el('div','vp-card vpb');
+      /* the badge is the level itself, big, because that is the thing he is buying */
+      var badge = el('div','vpb-badge');
+      badge.appendChild(el('span','vpb-badge-n','VIP' + r.level));
+      badge.appendChild(el('span','vpb-badge-s','المستوى ' + r.level + ' من ١٢'));
+      card.appendChild(badge);
+      /* the player as he looks at this level: his avatar inside the level's ring */
+      var art = el('div','vpb-art');
+      var av = document.createElement('img');
+      av.className = 'vpb-av';
+      av.alt = '';
+      try { av.src = (S.player && S.player.avatar_url) || ('avatars/a0' + ((r.level % 8) + 1) + '.jpg'); }
+      catch(e){ av.src = 'avatars/a01.jpg'; }
+      art.appendChild(av);
+      card.appendChild(art);
+      if (ben){
+        var nums = el('div','vpb-nums');
+        function tile(label, value){
+          var t = el('div','vpb-tile');
+          t.appendChild(el('b', null, value));
+          t.appendChild(el('span', null, label));
+          return t;
+        }
+        nums.appendChild(tile('التحويل في اليوم', fmtNum(ben.transfer_limit || 0)));
+        nums.appendChild(tile('زيادة الهدية اليومية', '+' + fmtNum(ben.gift_bonus_pct || 0) + '٪'));
+        nums.appendChild(tile('بونص الشحن', '+' + fmtNum(ben.topup_bonus_pct || 0) + '٪'));
+        card.appendChild(nums);
+        if (ben.perk){
+          var prow = el('div','vpb-perk');
+          var pico = el('span','vpb-perk-ico');
+          pico.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 8.4l4.6 3.1L12 5l4.8 6.5 4.6-3.1-1.9 11.2H4.5L2.6 8.4z" fill="currentColor"/></svg>';
+          prow.appendChild(pico);
+          prow.appendChild(el('span', null, ben.perk));
+          card.appendChild(prow);
+        }
+      } else {
+        card.appendChild(el('div','vp-note','بنجهّز أرقام الدرجة…'));
+      }
+      var buy = el('button','vp-buy','اشتري الدرجة');
       buy.addEventListener('click', function(){
         try { CafeAudio.sfx('tap'); } catch(e){}
         closeOverlay();
         setTimeout(function(){ showCoins(); }, 90);
-        setTimeout(function(){ notice('كل 1 جنيه = نقطة VIP. اشحن اللي يوصلك لـ VIP' + r.level + '.'); }, 300);
       });
       card.appendChild(buy);
       track.appendChild(card);
@@ -1898,6 +1945,9 @@ function showVipShelf(){
     }
     prev.addEventListener('click', function(){ step(-1); });
     next.addEventListener('click', function(){ step(1); });
+    if (!VIP_BENEFITS){
+      loadVipBenefits(function(b){ if (b && !opened){ opened = true; render(); } });
+    }
     track.addEventListener('scroll', function(){
       var card = track.querySelector('.vp-card');
       var w = card ? card.getBoundingClientRect().width + 12 : 280;
@@ -3063,7 +3113,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '481';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '482';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
