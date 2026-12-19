@@ -506,8 +506,28 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .vpb-badge-s{font:700 11.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#9FB2C4}
 .vpb-art{position:relative;width:118px;height:118px;margin:0 auto 12px;border-radius:50%;
   background:radial-gradient(circle at 50% 35%,#2A3B52,#101823 70%);
-  box-shadow:0 0 0 2px rgba(243,197,106,.75),0 0 0 7px rgba(243,197,106,.12),0 10px 26px rgba(0,0,0,.5);
-  display:grid;place-items:center;overflow:hidden}
+  box-shadow:0 0 0 var(--ring,2px) rgba(243,197,106,.85),
+             0 0 0 calc(var(--ring,2px) + 6px) rgba(243,197,106,var(--glowA,.12)),
+             0 0 var(--glow,8px) rgba(243,197,106,.5),
+             0 10px 26px rgba(0,0,0,.5);
+  display:grid;place-items:center;overflow:visible}
+.vpb-art .vpb-av{border-radius:50%}
+/* a level is not a number on a label: the ring itself carries it */
+.vpb-art.t4::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(243,197,106,.4);pointer-events:none}
+.vpb-art.t8::after{content:"";position:absolute;inset:-13px;border-radius:50%;border:2px dashed rgba(243,197,106,.5);
+  animation:vpbSpin 22s linear infinite;pointer-events:none}
+.vpb-art.t12::before{content:"";position:absolute;inset:-17px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(243,197,106,0) 0deg,rgba(255,226,168,.95) 40deg,rgba(243,197,106,.1) 90deg,
+             rgba(243,197,106,0) 180deg,rgba(255,226,168,.95) 220deg,rgba(243,197,106,.1) 270deg,rgba(243,197,106,0) 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 62%,#000 64% 100%);
+  mask:radial-gradient(circle,transparent 0 62%,#000 64% 100%);
+  animation:vpbSpin 6s linear infinite}
+.vpb-art.t12{animation:vpbPulse 2.6s ease-in-out infinite}
+@keyframes vpbSpin{to{transform:rotate(360deg)}}
+@keyframes vpbPulse{0%,100%{box-shadow:0 0 0 var(--ring) rgba(243,197,106,.95),0 0 0 calc(var(--ring) + 6px) rgba(243,197,106,var(--glowA)),
+  0 0 var(--glow) rgba(243,197,106,.5),0 10px 26px rgba(0,0,0,.5)}
+  50%{box-shadow:0 0 0 var(--ring) rgba(255,232,180,1),0 0 0 calc(var(--ring) + 8px) rgba(243,197,106,.34),
+  0 0 calc(var(--glow) * 1.9) rgba(255,214,130,.8),0 10px 26px rgba(0,0,0,.5)}}
 .vpb-av{width:100%;height:100%;object-fit:cover;display:block}
 .vpb-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0 10px}
 .vpb-tile{background:rgba(255,255,255,.04);border:1px solid rgba(243,197,106,.22);border-radius:12px;padding:9px 6px;text-align:center}
@@ -1902,6 +1922,13 @@ function showVipShelf(){
       card.appendChild(badge);
       /* the player as he looks at this level: his avatar inside the level's ring */
       var art = el('div','vpb-art');
+      var lv = Number(r.level) || 1;
+      art.style.setProperty('--ring', (1.6 + lv * 0.32).toFixed(1) + 'px');
+      art.style.setProperty('--glow', (8 + lv * 2.4).toFixed(0) + 'px');
+      art.style.setProperty('--glowA', (0.10 + lv * 0.028).toFixed(2));
+      if (lv >= 4) art.classList.add('t4');
+      if (lv >= 8) art.classList.add('t8');
+      if (lv >= 12) art.classList.add('t12');
       var av = document.createElement('img');
       av.className = 'vpb-av';
       av.alt = '';
@@ -3124,7 +3151,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '483';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '484';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
