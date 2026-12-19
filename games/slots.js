@@ -1471,9 +1471,11 @@ function animate(finals, server){
     showRespin(rightmost);
     var skip = [];
     for (var k=0;k<=rightmost;k++) skip.push(k);
+    /* a real beat between the two: the player has to see the scatters he caught
+       before the reels past them turn again */
     setTimeout(function(){
       animateLand(finals, server, skip, false, null);
-    }, 620);
+    }, 950);
   });
 }
 
@@ -1498,7 +1500,7 @@ function showRespin(rightmost){
   t.className = 'sl-respin';
   t.innerHTML = '<b>إعادة لف</b><span>سكاترين</span>';
   (S.el || document.body).appendChild(t);
-  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 1500);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 1900);
 }
 
 /* one celebration layer for every machine: the tier is decided by how many times
