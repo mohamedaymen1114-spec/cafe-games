@@ -4667,6 +4667,26 @@ function shortDate(iso){
   } catch(e){ return ''; }
 }
 
+
+/* the owner's announcement: one line under the header, on or off from the panel */
+function showAppNotice(){
+  var be = window.CafeBackend;
+  if (!be || !be.notice) return;
+  be.notice().then(function(n){
+    if (!n || !n.enabled || !n.text) return;
+    var old = document.getElementById('cafe-notice');
+    if (old) old.remove();
+    var bar = document.createElement('div');
+    bar.id = 'cafe-notice';
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:60;padding:10px 14px;'
+      + 'background:linear-gradient(180deg,#ffd79a,#e0a63c);color:#2a1b04;font-weight:900;font-size:12.5px;'
+      + 'text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)';
+    bar.textContent = n.text;
+    document.body.appendChild(bar);
+  });
+}
+window.showAppNotice = showAppNotice;
+
 window.showTournaments = showTournaments;
 window.showLeaderboard = showLeaderboard;
 
@@ -6359,11 +6379,14 @@ if (typeof window !== 'undefined'){
       var timer2 = setInterval(function(){
         tries2++;
         if (document.querySelector('.vp-card') || tries2 > 12){ clearInterval(timer2); return; }
+        try { showAppNotice(); } catch(e){}
         try { if (want === 'vip') showVipShelf(lv); else if (want === 'tournaments') showTournaments(); else if (want === 'board') showLeaderboard('coins'); }
         catch(e){ try { (window.__errs = window.__errs || []).push('VIPOPEN ' + (e && e.message) + ' | ' + (e && e.stack ? String(e.stack).split('\n')[1] : '')); } catch(x){} }
       }, 1200);
     }, 400);
   } catch(e){}
 })();
+  /* the owner's notice is read on every open, not only from a link */
+  setTimeout(function(){ try { showAppNotice(); } catch(e){} }, 2200);
 })(typeof window !== 'undefined' ? window : this);
 

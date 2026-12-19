@@ -582,6 +582,55 @@ async function backupCard(){
   return c;
 }
 
+
+/* إعلان الصيانة: سطر واحد يظهر فوق اللعبة لكل اللاعبين */
+async function noticeCard(){
+  var c = el('div','card');
+  c.style.padding = '14px';
+  c.appendChild(el('div','sechead','إعلان في اللعبة'));
+  var line = el('div','sub','…');
+  c.appendChild(line);
+  var inp = document.createElement('input');
+  inp.className = 'gin'; inp.placeholder = 'مثال: صيانة الليلة من ١٢ لـ٢ — هنرجع أحسن';
+  inp.maxLength = 120;
+  c.appendChild(inp);
+  var row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+  var on = el('button','btn','انشر الإعلان'); on.style.flex = '1';
+  var off = el('button','btn ghost','اقفله'); off.style.flex = '1';
+  row.appendChild(on); row.appendChild(off);
+  c.appendChild(row);
+  var out = el('div','err');
+  c.appendChild(out);
+
+  var cur = null;
+  try { cur = await rpc('admin_settings_list', {}); } catch(e){}
+  var v = null;
+  ((cur && cur.items) || []).forEach(function(it){ if (it.key === 'app_notice') v = it.value; });
+  if (v && v.text) inp.value = v.text;
+  line.textContent = (v && v.enabled && v.text) ? ('شغال دلوقتي: ' + v.text) : 'مقفول — مفيش إعلان ظاهر للاعيبة.';
+
+  on.addEventListener('click', async function(){
+    out.style.color = '#FF8A8A'; out.textContent = '';
+    if (!inp.value.trim()){ out.textContent = 'اكتب نص الإعلان الأول'; return; }
+    on.disabled = true; on.textContent = '…';
+    try {
+      var r = await rpc('admin_set_notice', { p_text: inp.value.trim(), p_enabled: true });
+      if (r && r.ok){ out.style.color = '#7EE0A6'; out.textContent = 'اتنشر — اللاعيبة هتشوفه أول ما تفتح اللعبة.'; refreshFeedBadge(); }
+      else out.textContent = 'ماحصلش';
+    } catch(e){ out.textContent = 'ماحصلش: ' + e.message; }
+    on.disabled = false; on.textContent = 'انشر الإعلان';
+  });
+  off.addEventListener('click', async function(){
+    off.disabled = true; off.textContent = '…';
+    try {
+      await rpc('admin_set_notice', { p_text: inp.value.trim(), p_enabled: false });
+      out.style.color = '#7EE0A6'; out.textContent = 'اتقفل.'; refreshFeedBadge();
+    } catch(e){ out.style.color = '#FF8A8A'; out.textContent = 'ماحصلش: ' + e.message; }
+    off.disabled = false; off.textContent = 'اقفله';
+  });
+  return c;
+}
+
 function shortcutsGrid(){
   var g = el('div','scuts');
   TABS.filter(function(t){ return t.id !== 'home'; }).forEach(function(t){
@@ -635,6 +684,7 @@ async function renderHome(){
       list.appendChild(warn);
     }
   } catch(e){}
+  try { list.appendChild(await noticeCard()); } catch(e){}
   try { list.appendChild(await backupCard()); } catch(e){}
   var head = el('div','sechead','آخر الطلبات');
   list.appendChild(head);

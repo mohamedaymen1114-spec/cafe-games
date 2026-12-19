@@ -473,6 +473,12 @@
   }
 
 
+
+  async function notice() {
+    try { return await req('/rest/v1/rpc/notice_public', { method: 'POST', body: {} }); }
+    catch (e) { return null; }
+  }
+
   // ---------- public board + player card (names, avatars, hidden coins) ----------
   async function leaderboard(kind, limit) {
     try {
@@ -736,7 +742,7 @@
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,
     findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
     recordGame: recordGame, flushPending: flushPending, myResults: myResults,
-    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead, tournaments: tournaments, leaderboard: leaderboard, playerCard: playerCard, setHideCoins: setHideCoins,
+    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead, tournaments: tournaments, leaderboard: leaderboard, playerCard: playerCard, setHideCoins: setHideCoins, notice: notice,
     inviteInfo: inviteInfo,
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,
