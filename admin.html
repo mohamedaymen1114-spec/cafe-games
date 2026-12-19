@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1208">
+<title>لوحة الأدمن · كافيه جيمز</title>
+<link rel="manifest" href="admin.webmanifest">
+<style>
+:root{
+  --bg:#120c06; --bg2:#1d1409; --gold:#f3c56a; --gold2:#ffe1a6; --ink:#fff3d0;
+  --muted:#c9b48a; --line:rgba(243,197,106,.28); --ok:#5fd07a; --no:#e2564a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:radial-gradient(120% 90% at 50% -10%,#2a1c0c,#120c06 60%) fixed;
+  color:var(--ink);font-family:'Tajawal','Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:19px;margin:0;font-weight:900;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+
+/* ---- login ---- */
+#login{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:12vh auto 0;padding:0 18px}
+#login .card{padding:18px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px;font-weight:800}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(0,0,0,.35);color:var(--ink);font:inherit;font-size:15px}
+input:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
+.btn{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:900;font-size:15px;
+  cursor:pointer;background:linear-gradient(180deg,var(--gold2),#e0a63c);color:#2a1b04;
+  box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.err{color:#ff9a8f;font-size:13px;min-height:18px;font-weight:800}
+
+/* ---- shell ---- */
+.card{background:linear-gradient(180deg,rgba(52,34,12,.92),rgba(20,13,6,.96));
+  border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 26px rgba(0,0,0,.45)}
+header{display:flex;align-items:center;gap:10px;padding:10px 0 12px}
+header .grow{flex:1}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
+  padding:0 6px;border-radius:999px;background:var(--no);color:#fff;font-size:12px;font-weight:900}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);
+  border-radius:999px;padding:9px 15px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.tab.on{background:linear-gradient(180deg,var(--gold2),#e0a63c);color:#2a1b04;border-color:transparent}
+
+/* ---- request card ---- */
+.req{padding:12px;margin-bottom:10px}
+.req .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.req .amt{font-size:20px;font-weight:900;color:var(--gold2)}
+.req .who{font-size:13px;color:var(--muted);font-weight:800}
+.req .meta{font-size:12px;color:var(--muted);margin-top:4px;font-weight:700}
+.req .proof{margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+  background:#000;display:block;max-height:260px}
+.req .proof img{display:block;width:100%;max-height:260px;object-fit:contain;background:#000}
+.req .acts{display:flex;gap:8px;margin-top:10px}
+.req .acts .btn{flex:1}
+.btn.ok{background:linear-gradient(180deg,#8ef0a4,#3fb95c);color:#06240f}
+.btn.no{background:linear-gradient(180deg,#ff9d92,#cf3b30);color:#2a0704}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:14px;font-weight:800}
+.tag{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.tag.pending{color:#ffd98a;border-color:rgba(255,217,138,.5)}
+.tag.approved{color:var(--ok);border-color:rgba(95,208,122,.5)}
+.tag.rejected{color:#ff9a8f;border-color:rgba(226,86,74,.5)}
+#viewer{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.94);display:none;
+  place-items:center;padding:10px}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+#viewer .close{position:absolute;top:14px;left:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:120;
+  padding:11px 20px;border-radius:999px;background:rgba(20,13,6,.96);border:1px solid var(--line);
+  font-size:13px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="card" style="padding:18px">
+    <h1>لوحة الأدمن</h1>
+    <div class="sub">كافيه جيمز · دخول الأدمن بس</div>
+    <label for="em">الإيميل</label>
+    <input id="em" type="email" autocomplete="username" inputmode="email" dir="ltr">
+    <label for="pw">الباسورد</label>
+    <input id="pw" type="password" autocomplete="current-password" dir="ltr">
+    <div class="err" id="lerr"></div>
+    <button class="btn" id="lgo" style="width:100%;margin-top:6px">دخول</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header>
+      <div class="grow">
+        <h1>لوحة الأدمن <span class="badge" id="pend" hidden>0</span></h1>
+        <div class="sub" id="whoami"></div>
+      </div>
+      <button class="btn ghost" id="refresh" style="padding:9px 13px;font-size:13px">تحديث</button>
+      <button class="btn ghost" id="out" style="padding:9px 13px;font-size:13px">خروج</button>
+    </header>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div id="viewer"><button class="btn ghost close" id="vclose">إغلاق</button><img id="vimg" alt=""></div>
+
+<script>
+(function(){
+'use strict';
+var SB = {
+  url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
+};
+var S = { session:null, tab:'topup', rows:[], seen:{}, timer:null };
+
+function $(id){ return document.getElementById(id); }
+function el(t,c,x){ var n=document.createElement(t); if(c) n.className=c; if(x!=null) n.textContent=x; return n; }
+function fmt(n){ try { return Number(n||0).toLocaleString('en-US'); } catch(e){ return String(n||0); } }
+function when(iso){
+  try {
+    var d = new Date(iso), ms = Date.now() - d.getTime();
+    if (ms < 60000) return 'دلوقتي';
+    if (ms < 3600000) return 'قبل ' + Math.round(ms/60000) + ' دقيقة';
+    if (ms < 86400000) return 'قبل ' + Math.round(ms/3600000) + ' ساعة';
+    return d.toLocaleDateString('ar-EG') + ' · ' + d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  } catch(e){ return ''; }
+}
+function toast(msg){
+  var t = el('div','toast',msg); document.body.appendChild(t);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
+}
+function save(){
+  try { localStorage.setItem('cg.admin.session', JSON.stringify(S.session)); } catch(e){}
+}
+function load(){
+  try { var v = localStorage.getItem('cg.admin.session'); S.session = v ? JSON.parse(v) : null; } catch(e){ S.session = null; }
+}
+
+async function api(path, opts){
+  opts = opts || {};
+  var h = { 'apikey': SB.key, 'Content-Type': 'application/json' };
+  if (S.session && S.session.access_token) h['Authorization'] = 'Bearer ' + S.session.access_token;
+  if (opts.headers) for (var k in opts.headers) h[k] = opts.headers[k];
+  var res = await fetch(SB.url + path, { method: opts.method || 'GET', headers: h, body: opts.body });
+  var txt = await res.text(), data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch(e){ data = txt; }
+  if (!res.ok) throw new Error((data && (data.message || data.error_description || data.msg)) || ('HTTP ' + res.status));
+  return data;
+}
+function rpc(name, body){ return api('/rest/v1/rpc/' + name, { method:'POST', body: JSON.stringify(body || {}) }); }
+
+async function signIn(email, pw){
+  var data = await api('/auth/v1/token?grant_type=password', {
+    method:'POST', body: JSON.stringify({ email: email, password: pw })
+  });
+  S.session = data; save();
+}
+
+async function amAdmin(){
+  try {
+    var uid = S.session && S.session.user && S.session.user.id;
+    if (!uid) return false;
+    var v = await rpc('is_admin', { p_user: uid });
+    return v === true;
+  } catch(e){ return false; }
+}
+
+/* a proof lives in a private bucket: it is read through a short signed link */
+async function proofUrl(path){
+  if (!path) return null;
+  try {
+    var d = await api('/storage/v1/object/sign/topup-proofs/' + path, {
+      method:'POST', body: JSON.stringify({ expiresIn: 3600 })
+    });
+    if (!d || !d.signedURL) return null;
+    return SB.url + '/storage/v1' + d.signedURL;
+  } catch(e){ return null; }
+}
+
+var TABS = [
+  { id:'topup',    name:'شحن الكوينز' },
+  { id:'coins',    name:'طلبات كوينز' },
+  { id:'granted',  name:'الكوينز الممنوحة' },
+  { id:'subs',     name:'الاشتراكات' },
+  { id:'vip',      name:'VIP' }
+];
+
+function paintTabs(){
+  var box = $('tabs'); box.innerHTML = '';
+  TABS.forEach(function(t){
+    var b = el('button', 'tab' + (S.tab === t.id ? ' on' : ''), t.name);
+    b.addEventListener('click', function(){ S.tab = t.id; paintTabs(); refresh(); });
+    box.appendChild(b);
+  });
+}
+
+function openImage(url){
+  $('vimg').src = url; $('viewer').style.display = 'grid';
+}
+$('vclose').addEventListener('click', function(){ $('viewer').style.display = 'none'; });
+$('viewer').addEventListener('click', function(e){ if (e.target.id === 'viewer') $('viewer').style.display = 'none'; });
+
+function reqCard(r, kind){
+  var card = el('div','card req');
+  var top = el('div','top');
+  var amt = el('div','amt', fmt(r.amount || r.coins || 0) + ' كوينز');
+  var who = el('div','who', (r.display_name || r.player_name || 'لاعب') + ' · #' + (r.player_no || r.player_id || ''));
+  top.appendChild(amt); top.appendChild(who);
+  if (r.status) top.appendChild(el('span','tag ' + r.status, r.status === 'pending' ? 'بانتظار التأكيد' : r.status === 'approved' ? 'تم' : 'مرفوض'));
+  card.appendChild(top);
+  var meta = el('div','meta', [ r.method ? ('الطريقة: ' + r.method) : '', r.created_at ? when(r.created_at) : '' ].filter(Boolean).join(' · '));
+  card.appendChild(meta);
+  if (r.note) card.appendChild(el('div','meta','ملاحظة: ' + r.note));
+
+  var path = r.proof_path || r.proof || null;
+  if (path){
+    var box = el('div','proof'); box.id = 'pf-' + r.id;
+    var ph = el('div','empty','بتحميل صورة التحويل…'); box.appendChild(ph);
+    card.appendChild(box);
+    proofUrl(path).then(function(u){
+      box.innerHTML = '';
+      if (!u){ box.appendChild(el('div','empty','الصورة مش متاحة')); return; }
+      var img = document.createElement('img'); img.src = u; img.alt = 'صورة التحويل'; img.loading = 'lazy';
+      img.addEventListener('click', function(){ openImage(u); });
+      box.appendChild(img);
+    });
+  }
+
+  if (r.status === 'pending' || !r.status){
+    var acts = el('div','acts');
+    var ok = el('button','btn ok','تأكيد');
+    var no = el('button','btn no','رفض');
+    var busy = false;
+    ok.addEventListener('click', async function(){
+      if (busy) return; busy = true; ok.textContent = '…';
+      try { await review(kind, r.id, true); toast('تم التأكيد ونزلت الكوينز'); refresh(); }
+      catch(e){ toast('ماحصلش: ' + e.message); ok.textContent = 'تأكيد'; busy = false; }
+    });
+    no.addEventListener('click', async function(){
+      if (busy) return; busy = true; no.textContent = '…';
+      try { await review(kind, r.id, false); toast('اترفض'); refresh(); }
+      catch(e){ toast('ماحصلش: ' + e.message); no.textContent = 'رفض'; busy = false; }
+    });
+    acts.appendChild(ok); acts.appendChild(no);
+    card.appendChild(acts);
+  }
+  return card;
+}
+
+async function review(kind, id, approve){
+  if (kind === 'topup') return rpc('admin_review_topup', { p_id: id, p_approve: approve });
+  return rpc('admin_review_coin_request', { p_id: id, p_approve: approve });
+}
+
+async function loadRows(){
+  if (S.tab === 'topup')    return await rpc('admin_list_topups', { p_status: 'pending' });
+  if (S.tab === 'coins')    return await rpc('admin_list_coin_requests', { p_status: 'open' });
+  if (S.tab === 'granted')  return await rpc('admin_list_topups', { p_status: 'approved' });
+  return [];
+}
+
+function asList(v){
+  if (Array.isArray(v)) return v;
+  if (v && Array.isArray(v.rows)) return v.rows;
+  if (v && Array.isArray(v.items)) return v.items;
+  if (v && Array.isArray(v.data)) return v.data;
+  return [];
+}
+
+async function refresh(){
+  var list = $('list');
+  try {
+    var raw = await loadRows();
+    S.rows = asList(raw);
+    list.innerHTML = '';
+    if (!S.rows.length){
+      var msg = S.tab === 'subs' ? 'الاشتراكات لسه مش مربوطة بمحمد — هتتفعّل مع مسار جوجل بلاي.'
+              : S.tab === 'vip' ? 'جدول الـVIP مستني أرقام محمد.'
+              : 'مفيش طلبات هنا دلوقتي.';
+      list.appendChild(el('div','card empty', msg));
+      return;
+    }
+    var kind = (S.tab === 'coins') ? 'coins' : 'topup';
+    S.rows.forEach(function(r){ list.appendChild(reqCard(r, kind)); });
+  } catch(e){
+    list.innerHTML = '';
+    list.appendChild(el('div','card empty','مش قادر أقرأ الطلبات: ' + e.message));
+  }
+}
+
+async function refreshPendingBadge(){
+  try {
+    var raw = asList(await rpc('admin_list_topups', { p_status: 'pending' }));
+    var n = raw.length;
+    var b = $('pend');
+    if (n > 0){ b.hidden = false; b.textContent = String(n); } else { b.hidden = true; }
+    return raw;
+  } catch(e){ return null; }
+}
+
+/* a new request has to reach him even when this screen is not the one he is looking at */
+function notifyNew(rows){
+  if (!rows || !rows.length) return;
+  var fresh = rows.filter(function(r){ return !S.seen[r.id]; });
+  rows.forEach(function(r){ S.seen[r.id] = 1; });
+  if (!fresh.length) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  fresh.forEach(function(r){
+    try {
+      var n = new Notification('طلب شحن جديد', {
+        body: fmt(r.amount || 0) + ' كوينز · ' + (r.display_name || r.player_no || 'لاعب'),
+        tag: 'topup-' + r.id
+      });
+      n.onclick = function(){ try { window.focus(); } catch(e){} refresh(); };
+    } catch(e){}
+  });
+}
+
+function startPoll(){
+  if (S.timer) clearInterval(S.timer);
+  S.timer = setInterval(async function(){
+    var rows = await refreshPendingBadge();
+    notifyNew(rows);
+  }, 45000);
+}
+
+function showApp(){
+  $('login').hidden = true;
+  $('app').hidden = false;
+  var u = S.session && S.session.user;
+  $('whoami').textContent = (u && u.email) ? u.email : '';
+  paintTabs();
+  refresh();
+  refreshPendingBadge().then(function(rows){ if (rows) notifyNew(rows); });
+  startPoll();
+}
+
+$('lgo').addEventListener('click', async function(){
+  var em = $('em').value.trim(), pw = $('pw').value;
+  if (!em || !pw){ $('lerr').textContent = 'اكتب الإيميل والباسورد'; return; }
+  $('lerr').textContent = '';
+  $('lgo').textContent = '…';
+  try {
+    await signIn(em, pw);
+    if (!(await amAdmin())){
+      S.session = null; save();
+      $('lerr').textContent = 'الحساب ده مش أدمن.';
+      return;
+    }
+    if ('Notification' in window && Notification.permission === 'default'){
+      try { await Notification.requestPermission(); } catch(e){}
+    }
+    showApp();
+  } catch(e){
+    $('lerr').textContent = 'الدخول فشل: ' + e.message;
+  } finally {
+    $('lgo').textContent = 'دخول';
+  }
+});
+$('pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('lgo').click(); });
+$('refresh').addEventListener('click', function(){ refresh(); refreshPendingBadge(); });
+$('out').addEventListener('click', function(){
+  S.session = null; save();
+  if (S.timer) clearInterval(S.timer);
+  $('app').hidden = true; $('login').hidden = false;
+});
+
+/* resume from a stored session */
+(async function(){
+  load();
+  if (S.session && S.session.access_token && await amAdmin()){ showApp(); }
+})();
+})();
+</script>
+</body>
+</html>

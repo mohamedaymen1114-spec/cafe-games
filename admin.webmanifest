@@ -1,0 +1,15 @@
+{
+  "name": "لوحة الأدمن · كافيه جيمز",
+  "short_name": "أدمن كافيه",
+  "start_url": "admin.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120c06",
+  "theme_color": "#1a1208",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    { "src": "icon-preview-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
