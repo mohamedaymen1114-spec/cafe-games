@@ -1155,6 +1155,49 @@ async function renderBanned(){
 }
 
 
+
+/* the two coin figures he asked for, and the detail behind each one */
+function periodLabel(p){
+  return p === 'today' ? 'النهاردة' : p === 'week' ? 'الأسبوع' : p === 'all' ? 'من الأول' : 'الشهر';
+}
+function breakdownScreen(title, head, rows){
+  var list = $('list'); list.innerHTML = '';
+  var back = el('button','btn ghost','رجوع للحسابات');
+  back.style.marginBottom = '10px';
+  back.addEventListener('click', function(){ renderAccounts(S.period); });
+  list.appendChild(back);
+  list.appendChild(el('div','sechead', title));
+  var tbl = el('div','gtable');
+  var h = el('div','grow ghead');
+  head.forEach(function(x){ h.appendChild(el('span',null,x)); });
+  tbl.appendChild(h);
+  rows.forEach(function(r){
+    var row = el('div','grow');
+    r.forEach(function(c, i){
+      var sp = el('span', null, c);
+      if (i === r.length - 1 && r.length > 1) sp.style.fontWeight = '900';
+      row.appendChild(sp);
+    });
+    tbl.appendChild(row);
+  });
+  var card = el('div','card'); card.appendChild(tbl); list.appendChild(card);
+}
+function showBetsBreakdown(flow, period){
+  var rows = (flow.by_game || []).map(function(g){
+    return [g.game, fmt(g.rounds), fmt(g.bets), fmt(g.payouts)];
+  });
+  rows.push(['الإجمالي', fmt(flow.rounds), fmt(flow.bets), fmt(flow.payouts)]);
+  breakdownScreen('الكوينز اللي اتراهنت في اللعب — ' + periodLabel(period),
+    ['اللعبة','لفّات','اتراهن','مكسب'], rows);
+}
+function showHeldBreakdown(flow){
+  var rows = (flow.held_by_player || []).map(function(p){
+    return ['#' + p.player_no, p.name || 'لاعب', fmt(p.coins)];
+  });
+  rows.push(['', 'الإجمالي مع ' + fmt(flow.held_players) + ' لاعب', fmt(flow.held_total)]);
+  breakdownScreen('صافي الكوينز مع اللاعيبة دلوقتي', ['الرقم','اللاعب','الكوينز'], rows);
+}
+
 /* the money screen: what came in, what Google takes, what was given away free */
 async function renderAccounts(period){
   var list = $('list'); list.innerHTML = '';
@@ -1184,6 +1227,27 @@ async function renderAccounts(period){
   var note = el('div','sechead',
     'المبيعات الحقيقية بس هي اللي بتتحسب في العمولة والربح. مبيعات حسابات التجربة بتظهر لوحدها ومش بتتحسب فلوس.');
   list.appendChild(note);
+  try {
+    var flow = await rpc('admin_coins_flow', { p_period: cur });
+    if (flow){
+      var g2 = el('div','stats two');
+      function flowTile(value, label, cls, onTap){
+        var d = el('div','tile ' + cls);
+        var v = String(value == null ? '' : value);
+        d.appendChild(el('div','n' + (v.length > 12 ? ' long' : ''), v));
+        d.appendChild(el('div','l', label));
+        d.style.cursor = 'pointer';
+        d.addEventListener('click', onTap);
+        g2.appendChild(d);
+      }
+      flowTile(fmt(flow.bets), 'كوينز اتراهنت في اللعب — ' + periodLabel(cur), 'wait',
+        function(){ showBetsBreakdown(flow, cur); });
+      flowTile(fmt(flow.held_total), 'صافي الكوينز مع اللاعيبة دلوقتي', 'ok',
+        function(){ showHeldBreakdown(flow); });
+      list.appendChild(g2);
+      list.appendChild(el('div','sub','دوس على أي رقم من الاتنين تشوف تفاصيله — مين لعب وبكام، والكوينز واقفة مع مين.'));
+    }
+  } catch(e){}
   try {
     var wc = await rpc('admin_week_compare', {});
     var tw = (wc && wc.this_week) || {}, lw = (wc && wc.last_week) || {};
