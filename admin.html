@@ -1977,7 +1977,15 @@ function settingName(k){ return SETTING_NAMES[k] || k; }
 
 async function renderCode(){
   var list = $('list'); list.innerHTML = '';
-  list.appendChild(el('div','card empty','دي **إعدادات وأرقام** اللعبة، مش كودها. كل حفظ بياخد نسخة من القديم، وفي زر يرجّعها.'));
+  var intro = el('div','card');
+  intro.style.padding = '14px';
+  intro.style.marginBottom = '10px';
+  var l1 = el('div');
+  l1.style.cssText = 'font-size:13.5px;font-weight:900;color:var(--gold2);margin-bottom:4px';
+  l1.textContent = 'إعدادات وأرقام اللعبة — مش كودها';
+  intro.appendChild(l1);
+  intro.appendChild(el('div','sub','كل حفظ بياخد نسخة من القيمة القديمة الأول، وفيه زر يرجّعها.')); 
+  list.appendChild(intro);
   var r;
   try { r = await rpc('admin_settings_list', {}); }
   catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الإعدادات: ' + e.message)); return; }
