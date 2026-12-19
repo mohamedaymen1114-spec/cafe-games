@@ -631,7 +631,8 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cg-appintro{background:#05080F url('videos/app-intro-bg.jpg') center/cover no-repeat;}
 /* the film is 16:9 and the phone is not: the whole frame stays visible and the space
    around it is a lit gold ground, never a black bar */
-.cg-appintro .cg-gintro-v{object-fit:contain}
+/* the film keeps the top of the screen and the bar and its caption get their own strip */
+.cg-appintro .cg-gintro-v{object-fit:contain;bottom:64px}
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
   background:#fff;overflow:hidden;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.55)}
 .cg-gintro-fill{position:absolute;top:0;bottom:0;right:0;width:0%;
@@ -3275,7 +3276,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '498';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '499';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
