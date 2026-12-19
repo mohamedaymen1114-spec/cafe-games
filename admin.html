@@ -537,6 +537,42 @@ function tileGrid(items, cols){
   return g;
 }
 
+
+/* النسخة الاحتياطية: السيرفر بياخد واحدة كل يوم 3 الفجر، وده زر ياخدها بإيده */
+async function backupCard(){
+  var c = el('div','card');
+  c.appendChild(el('div','sechead','النسخة الاحتياطية'));
+  var line = el('div','sub','…');
+  c.appendChild(line);
+  var b = el('button','btn ghost','نزّل آخر نسخة');
+  b.style.marginTop = '10px'; b.style.width = '100%'; b.style.padding = '11px'; b.style.fontSize = '13px';
+  b.addEventListener('click', async function(){
+    b.disabled = true; b.textContent = '…';
+    try {
+      var r = await rpc('admin_backup_latest', {});
+      if (!r || !r.ok) throw new Error((r && r.error) || 'مفيش نسخة');
+      var blob = new Blob([JSON.stringify(r.payload)], { type:'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cafe-backup-' + String(r.taken_at || '').slice(0,10) + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try { URL.revokeObjectURL(a.href); a.remove(); } catch(e){} }, 2000);
+      toast('اتنزلت نسخة ' + Math.round((r.bytes || 0)/1024) + ' كيلوبايت');
+    } catch(e){ toast('ماحصلش: ' + e.message); }
+    b.disabled = false; b.textContent = 'نزّل آخر نسخة';
+  });
+  c.appendChild(b);
+  try {
+    var l = await rpc('admin_backup_list', {});
+    var it = (l && l.items) || [];
+    line.textContent = it.length
+      ? ('آخر نسخة ' + when(it[0].taken_at) + ' · ' + Math.round((it[0].bytes || 0)/1024) +
+         ' كيلوبايت · محفوظ ' + it.length + ' نسخة · بتتعمل لوحدها كل يوم 3 الفجر')
+      : 'مفيش نسخة محفوظة لسه — أول واحدة هتتعمل 3 الفجر.';
+  } catch(e){ line.textContent = 'مش قادر أقرأ النسخ: ' + e.message; }
+  return c;
+}
+
 function shortcutsGrid(){
   var g = el('div','scuts');
   TABS.filter(function(t){ return t.id !== 'home'; }).forEach(function(t){
@@ -590,6 +626,7 @@ async function renderHome(){
       list.appendChild(warn);
     }
   } catch(e){}
+  try { list.appendChild(await backupCard()); } catch(e){}
   var head = el('div','sechead','آخر الطلبات');
   list.appendChild(head);
   try {
