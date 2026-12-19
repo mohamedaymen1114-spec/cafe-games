@@ -274,7 +274,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '20';
+var ADMIN_VER = '21';
 
 /* these were sitting inside the <style> block, so every confirmation the panel asked
    for was dead code: buttons that need a confirm did nothing at all. */
@@ -2450,15 +2450,15 @@ async function renderOdds(){
     b.addEventListener('click', async function(e){
       e.stopPropagation();
       var v = await askText('النسبة الجديدة لـ ' + g.label + ' (10 لـ 100)', String(g.pct), 'numeric');
-      if (v === null) return;
+      if (v === null){ toast('اتلغى — مفيش تغيير'); return; }
       var n = Number(String(v).replace(/[^0-9.]/g,''));
-      if (!n){ toast('رقم غير صحيح'); return; }
-      /* two doors before a number that moves money: confirm, then confirm again */
-      var ok1 = await confirmSheet('تغيير نسبة ' + g.label,
-        'من ' + g.pct + '% لـ ' + n + '% · هترجع لوحدها بعد 24 ساعة.', 'تأكيد');
-      if (!ok1){ toast('اتلغى'); return; }
-      var ok2 = await confirmSheet('تأكيد تاني — ' + g.label, 'انت متأكد؟ النسبة دي بتأثر على اللعب كله.', 'متأكد');
-      if (!ok2){ toast('اتلغى'); return; }
+      if (!n){ toast('رقم غير صحيح — اكتب رقم من 10 لـ 100'); return; }
+      if (n === Number(g.pct)){ toast('نفس الرقم — مفيش تغيير'); return; }
+      /* one door, and it says the exact word it wants. a wrong word is not a cancel:
+         it says so, so he can tell us what actually happened. */
+      var typed = await askText('تأكيد تغيير ' + g.label + '\nمن ' + g.pct + '% لـ ' + n + '%\nاكتب: متأكد', '', 'text');
+      if (typed === null){ toast('اتلغى — مفيش تغيير'); return; }
+      if (String(typed).trim() !== 'متأكد'){ toast('الكلمة مش مطابقة — لازم تكتب: متأكد'); return; }
       try {
         var res = await rpc('admin_set_game_odds', { p_game: g.game, p_pct: n });
         if (res && res.ok){
