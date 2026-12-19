@@ -70,6 +70,10 @@ function svgFor(shape, arg){
 }
 
 var CSS = `
+.sk-art{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.sk-img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.sk-scat{position:absolute;bottom:-2px;left:0;right:0;text-align:center;font:900 9px/1 Tajawal,system-ui,sans-serif;
+  letter-spacing:.08em;color:#FFF3C9;text-shadow:0 1px 3px #000,0 0 8px rgba(255,190,70,.8)}
 .sk-room{position:absolute;inset:0;display:flex;flex-direction:column;color:#F6EEDC;
   font-family:Tajawal,system-ui,sans-serif;overflow:hidden;background:#0b0710 center/cover no-repeat}
 .sk-room::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,rgba(0,0,0,.08),rgba(0,0,0,.78) 78%);pointer-events:none}
@@ -79,6 +83,24 @@ var CSS = `
 .sk-title{font-weight:900;font-size:15px;letter-spacing:.04em;text-shadow:0 2px 8px #000}
 .sk-bal{margin-inline-start:auto;font-weight:900;font-size:13px;background:rgba(0,0,0,.5);
   border:1px solid rgba(243,197,106,.45);border-radius:10px;padding:5px 12px}
+.sk-info{width:30px;height:30px;border-radius:50%;border:1px solid rgba(243,197,106,.6);
+  background:rgba(0,0,0,.45);color:#FFE2A8;font:900 14px Tajawal,system-ui,sans-serif;cursor:pointer;flex:0 0 auto}
+.sk-max{flex:0 0 auto;border:1px solid rgba(243,197,106,.5);border-radius:12px;padding:9px 12px;
+  background:rgba(0,0,0,.4);color:#FFE2A8;font:900 12px Tajawal,system-ui,sans-serif;cursor:pointer}
+.sk-spin{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:0;border-radius:16px;padding:8px 22px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 46%),linear-gradient(180deg,#7BE05A,#3E9A2A 62%,#2C6E1D);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(20,60,12,.6),0 6px 16px rgba(60,160,50,.35)}
+.sk-spin-t{font:900 18px Tajawal,system-ui,sans-serif;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+.sk-spin-s{font:800 8.5px Tajawal,system-ui,sans-serif;color:rgba(255,255,255,.92);letter-spacing:0}
+.sk-spin.sk-stop{background:linear-gradient(180deg,#FF8A7A,#D33A2A 62%,#A12418);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(90,12,6,.6),0 6px 16px rgba(200,50,40,.4)}
+.sk-auto{padding:14px 18px;border-radius:20px;text-align:center;border:2px solid #E7C04D;
+  background:linear-gradient(180deg,#2A1030,#170a1c);box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.sk-auto b{display:block;font:900 18px Tajawal,system-ui,sans-serif;color:#FFE2A8;margin-bottom:10px}
+.sk-auto-n{margin:0 4px;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;
+  background:linear-gradient(180deg,#FBF085,#E7C04D 55%,#A9761B);color:#2A1B04;font:900 15px Tajawal,system-ui,sans-serif}
+.sk-auto-x{display:block;margin:12px auto 0;border:0;background:transparent;color:#C9B48A;font:800 12px Tajawal,system-ui,sans-serif;cursor:pointer}
 .sk-buy{margin-inline-start:8px;border:1px solid rgba(243,197,106,.55);border-radius:11px;padding:7px 11px;
   background:linear-gradient(180deg,rgba(243,197,106,.9),rgba(200,150,40,.9));color:#2A1B04;
   font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;}
@@ -181,6 +203,8 @@ var CSS = `
   background:linear-gradient(180deg,#FFF6CF,#FFD964 45%,#C98A18);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #5b3304);
   animation:skSlam .4s cubic-bezier(.2,1.6,.4,1) both}
+.sk-celeb-wish{display:block;margin-top:6px;font-style:normal;font-size:clamp(12px,2.2vw,18px);
+  font-weight:800;color:#FFD98A;text-align:center;opacity:.95}
 .sk-celeb-ar{display:block;margin-top:2px;font-style:normal;font-size:clamp(16px,3.4vw,30px);
   font-weight:900;color:#FFE2A8;text-align:center;letter-spacing:0;}
 .sk-celeb span{display:block;margin-top:8px;font-size:clamp(22px,5vw,44px);font-weight:900;color:#FFEFC9;text-align:center}
@@ -280,6 +304,14 @@ function create(cfg){
 
     var bar = el('div','sk-bar');
     var steps = cfg.stakes || [10,20,30,50,75,100,150,200,300,500,1000];
+    var info = el('button','sk-info','i');
+    info.addEventListener('click', function(){
+      try {
+        if (cfg.onInfo) { cfg.onInfo(S); return; }
+        if (window.CafeGames && CafeGames.showGameOptions) CafeGames.showGameOptions({ id: cfg.id || '', name: cfg.name });
+      } catch(e){}
+    });
+    bar.appendChild(info);
     var stakeBox = el('div','sk-stake');
     var minus = el('button','sk-step','-');
     var val = el('div','sk-val');
@@ -305,8 +337,35 @@ function create(cfg){
     var msgVal = el('span','sk-msg-val','دوس لف');
     msg.appendChild(msgLab); msg.appendChild(msgVal);
     bar.appendChild(msg);
-    var spin = el('button','sk-spin','لف');
-    spin.addEventListener('click', doSpin);
+    var maxBtn = el('button','sk-max','أقصى');
+    maxBtn.addEventListener('click', function(){
+      var afford = steps.filter(function(v){ return v <= bal(); });
+      S.stake = afford.length ? afford[afford.length - 1] : steps[0];
+      valNum.textContent = fmt(S.stake);
+      minus.disabled = steps.indexOf(S.stake) === 0;
+      plus.disabled = steps.indexOf(S.stake) === steps.length - 1;
+    });
+    bar.appendChild(maxBtn);
+
+    var spin = el('button','sk-spin');
+    spin.appendChild(el('span','sk-spin-t','لفّ'));
+    spin.appendChild(el('small','sk-spin-s','اضغط مطوّل للتشغيل التلقائي'));
+    var holdTimer = null, held = false;
+    spin.addEventListener('pointerdown', function(){
+      held = false;
+      holdTimer = setTimeout(function(){
+        held = true;
+        autoPanel();
+      }, 550);
+    });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+      spin.addEventListener(ev, function(){ if (holdTimer){ clearTimeout(holdTimer); holdTimer = null; } });
+    });
+    spin.addEventListener('click', function(){
+      if (held){ held = false; return; }
+      if (S.auto > 0){ S.auto = 0; S.stop = true; setMsg('التشغيل التلقائي وقف','lose'); paintSpin(); return; }
+      doSpin();
+    });
     bar.appendChild(spin);
 
     root.appendChild(top); root.appendChild(stage); root.appendChild(bar);
@@ -349,10 +408,25 @@ function create(cfg){
 
   function idx(c, r){ return r*cfg.cols + c; }
 
+  /* a painted symbol wins over the drawn one: the game names the file, and the
+     word SCATTER sits under the one symbol that opens the free spins */
   function cellArt(v){
     var box = document.createElement('div');
     box.className = 'sk-art';
-    box.innerHTML = svgFor(cfg.symbol(v), cfg.label ? cfg.label(v) : null);
+    var shape = cfg.symbol(v);
+    var file = cfg.symImg && cfg.symImg[shape];
+    if (file){
+      var im = document.createElement('img');
+      im.className = 'sk-img'; im.src = file; im.alt = ''; im.draggable = false;
+      box.appendChild(im);
+      if (shape === cfg.scatterShape){
+        var tag = document.createElement('span');
+        tag.className = 'sk-scat'; tag.textContent = 'SCATTER';
+        box.appendChild(tag);
+      }
+    } else {
+      box.innerHTML = svgFor(shape, cfg.label ? cfg.label(v) : null);
+    }
     return box;
   }
 
@@ -412,7 +486,7 @@ function create(cfg){
     if (S.free > 0){
       S.freeEl.style.display='';
       var extra = cfg.freeExtra ? cfg.freeExtra(S) : '';
-      S.freeEl.textContent = 'لفات مجانية ' + fmt(S.free) + extra;
+      S.freeEl.textContent = fmt(S.free) + ' / ' + fmt(S.freeTotal || S.free) + ' لفات مجانية' + extra;
     } else S.freeEl.style.display='none';
   }
 
@@ -435,7 +509,7 @@ function create(cfg){
   function celebrate(win, stake){
     clearCeleb();
     var mult = stake > 0 ? win/stake : 0;
-    var bands = cfg.tiers || [[10,'BIG WIN'],[25,'MEGA WIN'],[50,'SUPER WIN'],[100,'EPIC WIN'],[500,'LEGENDARY']];
+    var bands = cfg.tiers || [[10,'BIG WIN'],[25,'SUPER WIN'],[50,'EPIC WIN'],[100,'MEGA WIN'],[500,'MEGA WIN']];
     var label = null;
     for (var i=0;i<bands.length;i++) if (mult >= bands[i][0]) label = bands[i][1];
     if (!label) return;
@@ -447,6 +521,7 @@ function create(cfg){
     if (arLab) box.appendChild(el('i', 'sk-celeb-ar', arLab));
     var amount = el('span', null, fmt(win));
     box.appendChild(amount);
+    box.appendChild(el('i','sk-celeb-wish','نتمنى لك التوفيق'));
     ov.appendChild(box);
     S.el.appendChild(ov);
     coins(14);
@@ -460,13 +535,45 @@ function create(cfg){
     sfx('win');
   }
 
+  function autoPanel(){
+    if (S.busy) return;
+    var ov = el('div','sk-celeb');
+    var box = el('div','sk-auto');
+    box.appendChild(el('b', null, 'تشغيل تلقائي'));
+    [10,25,50,100].forEach(function(n){
+      var b = el('button','sk-auto-n', String(n));
+      b.addEventListener('click', function(){
+        S.auto = n; S.stop = false;
+        if (ov.parentNode) ov.parentNode.removeChild(ov);
+        paintSpin(); doSpin();
+      });
+      box.appendChild(b);
+    });
+    var off = el('button','sk-auto-x','إلغاء');
+    off.addEventListener('click', function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); });
+    box.appendChild(off);
+    ov.appendChild(box); S.el.appendChild(ov);
+  }
+
+  function paintSpin(){
+    if (!S.spinBtn) return;
+    var t = S.spinBtn.querySelector('.sk-spin-t');
+    var sub = S.spinBtn.querySelector('.sk-spin-s');
+    if (S.busy){ S.spinBtn.classList.add('sk-stop'); if (t) t.textContent = 'وقف'; if (sub) sub.textContent = ''; }
+    else {
+      S.spinBtn.classList.remove('sk-stop');
+      if (t) t.textContent = 'لفّ';
+      if (sub) sub.textContent = S.auto > 0 ? ('متبقي ' + fmt(S.auto) + ' لفة') : 'اضغط مطوّل للتشغيل التلقائي';
+    }
+  }
+
   function doSpin(){
     if (S.busy || S.introOpen) return;
     if (!window.CafeBackend || !CafeBackend.signedIn || !CafeBackend.signedIn()){ setMsg(navigator.onLine === false ? 'محتاج إنترنت' : 'سجّل دخول تاني عشان تلعب','lose'); return; }
     var stake = Number(S.stake) || 0;
     var free = S.free > 0;
     if (!free && bal() < stake){ setMsg('الكوينز مش كافية','lose'); try { showCoins(); } catch(e){} return; }
-    S.busy = true; S.spinBtn.disabled = true; setMsg('بندور...','wait');
+    S.busy = true; setMsg('بندور...','wait'); paintSpin();
     if (!free && S.balEl) S.balEl.textContent = 'الرصيد ' + fmt(Math.max(0, bal() - stake));
     sfx('tap');
     startRoll();
@@ -478,6 +585,7 @@ function create(cfg){
       var fl = cfg.freeField || 'free_left';
       var hadFree = S.free;
       S.free = Number(res[fl]) || 0;
+      if (S.free > hadFree) S.freeTotal = S.free;
       if (S.free > 0 && hadFree <= 0) setTimeout(function(){ try { freeBanner(S.free); } catch(e){} }, 60);
       if (cfg.onResult) cfg.onResult(res, S);
       refreshFree();
@@ -485,7 +593,7 @@ function create(cfg){
       playSteps(res, stake);
     }).catch(function(err){
       stopRoll();
-      S.busy = false; S.spinBtn.disabled = false;
+      S.busy = false; S.auto = 0; paintSpin();
       setMsg(navigator.onLine === false ? 'محتاج إنترنت · جرّب تاني' : 'الجلسة انتهت · سجّل دخول تاني','lose');
       if (S.balEl) S.balEl.textContent = 'الرصيد ' + fmt(bal());
       try { if (window.CafeWarn) CafeWarn(cfg.id + ' call failed', err); } catch(e){}
@@ -504,8 +612,12 @@ function create(cfg){
         if (win > 0){ setMsg('كسبت ' + fmt(win) + ' كوين','win'); celebrate(win, stake); }
         else { setMsg(S.free > 0 ? 'لفة مجانية · كمّل' : 'حظ أوفر في المرة الجاية','lose'); sfx('lose'); }
         S.busy = false; S.spinBtn.disabled = false;
-        /* free spins run themselves: the player is told, then the machine keeps going */
-        if (S.free > 0) setTimeout(function(){ if (!S.busy && S.free > 0) doSpin(); }, 900);
+        if (S.auto > 0 && !S.stop) S.auto--;
+        paintSpin();
+        /* free spins run themselves, and an auto run keeps pulling until it is spent
+           or the player stops it */
+        if ((S.free > 0 && !S.stop) || (S.auto > 0 && !S.stop))
+          setTimeout(function(){ if (!S.busy) doSpin(); }, 900);
         return;
       }
       var step = steps[i++];
