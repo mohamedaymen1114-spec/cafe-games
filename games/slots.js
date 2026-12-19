@@ -1575,9 +1575,6 @@ function celebrate(mult, coins, band){
     if (vid) playWinVideo(vid, card); else card();
   });
 }
-/* QA only: lets the win presentation be looked at without waiting for a 35x spin.
-   it paints nothing and moves no coins */
-try { window.__cafeWinPreview = function(mult, coins, band){ celebrate(mult || 35, coins || 5000, band || 'mega'); }; } catch(e){}
 
 function showWinCard(mult, coins, tier){
   var host = S.el || document.body;
