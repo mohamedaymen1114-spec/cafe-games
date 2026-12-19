@@ -24,6 +24,7 @@ h1{font-size:19px;margin:0;font-weight:900;letter-spacing:.3px}
 
 /* ---- login ---- */
 #login{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:12vh auto 0;padding:0 18px}
+#login[hidden]{display:none}
 #login .card{padding:18px}
 label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px;font-weight:800}
 input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
@@ -203,10 +204,34 @@ function openImage(url){
 $('vclose').addEventListener('click', function(){ $('viewer').style.display = 'none'; });
 $('viewer').addEventListener('click', function(e){ if (e.target.id === 'viewer') $('viewer').style.display = 'none'; });
 
+/* the two keys. the request id is the guard on the server, so a double tap cannot
+   credit twice */
+function actsRow(r, kind){
+  var acts = el('div','acts');
+  var ok = el('button','btn ok','تأكيد');
+  var no = el('button','btn no','رفض');
+  var busy = false;
+  ok.addEventListener('click', async function(){
+    if (busy) return; busy = true; ok.textContent = '…';
+    try { await review(kind, r.id, true); toast('تم التأكيد ونزلت الكوينز'); refresh(); }
+    catch(e){ toast('ماحصلش: ' + e.message); ok.textContent = 'تأكيد'; busy = false; }
+  });
+  no.addEventListener('click', async function(){
+    if (busy) return; busy = true; no.textContent = '…';
+    try { await review(kind, r.id, false); toast('اترفض'); refresh(); }
+    catch(e){ toast('ماحصلش: ' + e.message); no.textContent = 'رفض'; busy = false; }
+  });
+  acts.appendChild(ok); acts.appendChild(no);
+  return acts;
+}
+
 function reqCard(r, kind){
   var card = el('div','card req');
   var top = el('div','top');
-  var amt = el('div','amt', fmt(r.amount || r.coins || 0) + ' كوينز');
+  /* a top-up request carries an amount in EGP, a coin request carries coins: saying
+     "coins" over a pound figure is the kind of line he would catch straight away */
+  var unit = (kind === 'coins') ? ' كوينز' : ' جنيه';
+  var amt = el('div','amt', fmt(r.amount || r.coins || 0) + unit);
   var who = el('div','who', (r.display_name || r.player_name || 'لاعب') + ' · #' + (r.player_no || r.player_id || ''));
   top.appendChild(amt); top.appendChild(who);
   if (r.status) top.appendChild(el('span','tag ' + r.status, r.status === 'pending' ? 'بانتظار التأكيد' : r.status === 'approved' ? 'تم' : 'مرفوض'));
@@ -215,7 +240,10 @@ function reqCard(r, kind){
   card.appendChild(meta);
   if (r.note) card.appendChild(el('div','meta','ملاحظة: ' + r.note));
 
+  /* the two keys come before the picture: one tap has to be reachable without
+     scrolling past a full-page transfer photo */
   var path = r.proof_path || r.proof || null;
+  if (r.status === 'pending' || !r.status) card.appendChild(actsRow(r, kind));
   if (path){
     var box = el('div','proof'); box.id = 'pf-' + r.id;
     var ph = el('div','empty','بتحميل صورة التحويل…'); box.appendChild(ph);
@@ -229,24 +257,6 @@ function reqCard(r, kind){
     });
   }
 
-  if (r.status === 'pending' || !r.status){
-    var acts = el('div','acts');
-    var ok = el('button','btn ok','تأكيد');
-    var no = el('button','btn no','رفض');
-    var busy = false;
-    ok.addEventListener('click', async function(){
-      if (busy) return; busy = true; ok.textContent = '…';
-      try { await review(kind, r.id, true); toast('تم التأكيد ونزلت الكوينز'); refresh(); }
-      catch(e){ toast('ماحصلش: ' + e.message); ok.textContent = 'تأكيد'; busy = false; }
-    });
-    no.addEventListener('click', async function(){
-      if (busy) return; busy = true; no.textContent = '…';
-      try { await review(kind, r.id, false); toast('اترفض'); refresh(); }
-      catch(e){ toast('ماحصلش: ' + e.message); no.textContent = 'رفض'; busy = false; }
-    });
-    acts.appendChild(ok); acts.appendChild(no);
-    card.appendChild(acts);
-  }
   return card;
 }
 
