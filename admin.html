@@ -294,7 +294,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '4';
+var ADMIN_VER = '5';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -1893,6 +1893,7 @@ function tournamentCard(t){
   c.appendChild(top);
   c.appendChild(el('div','meta', gameName(t.game) + ' · من ' + when(t.starts_at) + ' لـ ' + when(t.ends_at)));
   c.appendChild(el('div','meta', 'الجوايز: ' + prizeText(t.prizes) + ' · إجمالي ' + fmt(t.prize_total) + ' كوينز'));
+  c.appendChild(el('div','meta', 'داخلين البطولة: ' + fmt(t.players_count || 0) + ' لاعب · الدخول تلقائي لكل من يلعب'));
   var b = el('button','btn ghost fabtn','افتح الترتيب');
   b.addEventListener('click', function(e){ e.stopPropagation(); tournamentDetail(t); });
   c.appendChild(b);

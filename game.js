@@ -3300,7 +3300,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '508';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '509';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4594,6 +4594,10 @@ function tfCard(tn){
   var when = el('div', null, 'من ' + shortDate(tn.starts_at) + ' لـ ' + shortDate(tn.ends_at));
   when.style.cssText = 'font-size:11.5px;color:#b9c4d6;margin-top:6px;font-weight:700';
   card.appendChild(when);
+  /* everybody who plays during the window is in it: say how many that is */
+  var cnt = el('div', null, (Number(tn.players_count) || 0) + ' لاعب داخلين · من غير تسجيل، أي حد يلعب بيتحسب');
+  cnt.style.cssText = 'font-size:11.5px;color:#ffd07a;margin-top:4px;font-weight:800';
+  card.appendChild(cnt);
 
   var pr = (tn.prizes || []).slice(0, 3).map(function(x){ return 'المركز ' + x.place + ': ' + fmtNum(x.coins); }).join(' · ');
   var pz = el('div', null, pr ? ('الجوايز — ' + pr) : '');
@@ -4613,8 +4617,12 @@ function showTournamentDetail(tn){
   when.style.cssText = 'font-size:12px;color:#b9c4d6;font-weight:700;margin-bottom:8px';
   body.appendChild(when);
   var metric = el('div', null, tn.metric === 'coins' ? 'الترتيب بالكوينز اللي كسبها' : 'الترتيب بعدد المرات اللي كسب');
-  metric.style.cssText = 'font-size:11.5px;color:#9fb0c9;font-weight:800;margin-bottom:10px';
+  metric.style.cssText = 'font-size:11.5px;color:#9fb0c9;font-weight:800;margin-bottom:6px';
   body.appendChild(metric);
+  var pcount = el('div', null, (Number(tn.players_count) || 0) + ' لاعب داخلين البطولة');
+  pcount.style.cssText = 'font-size:12.5px;color:#ffd07a;font-weight:900;margin-bottom:4px';
+  body.appendChild(pcount);
+  body.appendChild(el('div','cafe-note','مفيش تسجيل: كل لاعب يلعب خلال وقت البطولة بيدخل لوحده.'));
 
   var prizes = tn.prizes || [];
   if (prizes.length){
