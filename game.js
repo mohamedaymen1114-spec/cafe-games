@@ -536,6 +536,82 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .vpb-perk{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:12px;background:rgba(243,197,106,.07);border:1px solid rgba(243,197,106,.2);margin-bottom:10px;color:#E7D9B4;font:700 12.5px 'Tajawal','Cairo',system-ui,sans-serif}
 .vpb-perk-ico{width:18px;height:18px;color:#F3C56A;flex:0 0 auto}
 .vpb-perk-ico svg{width:100%;height:100%;display:block}
+
+/* ---- the level card: royal ground, light behind the badge, a metal per tier ---- */
+.vpb2{position:relative;overflow:hidden;border-radius:22px;padding:16px 14px 14px;
+  background:radial-gradient(120% 70% at 50% 0%,#152441 0%,#0B1424 45%,#05080F 100%);
+  border:1px solid rgba(243,197,106,.28);
+  box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.vpb2::before{content:"";position:absolute;inset:7px;border-radius:16px;pointer-events:none;
+  border:1px solid rgba(243,197,106,.16)}
+.vpb2-rays{position:absolute;left:50%;top:-40px;width:340px;height:340px;transform:translateX(-50%);
+  pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(from 0deg at 50% 30%,rgba(243,197,106,.20) 0deg 3deg,rgba(243,197,106,0) 3deg 11deg);
+  -webkit-mask:radial-gradient(circle at 50% 30%,#000 0 42%,transparent 72%);
+  mask:radial-gradient(circle at 50% 30%,#000 0 42%,transparent 72%)}
+.vpb2-sheen{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:22px}
+.vpb2-sheen::after{content:"";position:absolute;top:-60%;left:-40%;width:60%;height:220%;transform:rotate(18deg);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16),rgba(255,255,255,0));
+  animation:vpb2Sheen 5.5s ease-in-out infinite}
+@keyframes vpb2Sheen{0%{left:-55%}45%{left:115%}100%{left:115%}}
+.vpb2-badge{position:relative;width:104px;height:104px;margin:2px auto 8px;border-radius:50%;
+  display:grid;place-items:center;
+  background:conic-gradient(from 210deg,var(--m1),var(--m2) 22%,var(--m1) 42%,var(--m3) 62%,var(--m1) 82%,var(--m2));
+  box-shadow:inset 0 3px 6px rgba(255,255,255,.55),inset 0 -5px 10px rgba(0,0,0,.55),
+             0 0 0 3px rgba(6,10,18,.9),0 10px 26px rgba(0,0,0,.6),0 0 26px var(--glowc,rgba(243,197,106,.45))}
+.vpb2-badge::after{content:"";position:absolute;inset:9px;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#1A2740,#0A1120 75%);
+  box-shadow:inset 0 0 12px rgba(0,0,0,.9),inset 0 2px 3px rgba(255,255,255,.12)}
+.vpb2-badge-n{position:relative;z-index:2;font:900 27px 'Tajawal','Cairo',system-ui,sans-serif;letter-spacing:.5px;
+  background:linear-gradient(180deg,#FFF4D6,var(--m2) 55%,var(--m1));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 0 8px var(--glowc,rgba(243,197,106,.5)))}
+.vpb2-sub{text-align:center;font:700 11.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#93A6BA;margin-bottom:2px}
+.vpb2-metalname{text-align:center;font:900 13px 'Tajawal','Cairo',system-ui,sans-serif;letter-spacing:1px;margin-bottom:12px;
+  color:var(--m2);text-shadow:0 0 10px var(--glowc,rgba(243,197,106,.35))}
+.vpb2-frame{position:relative;width:132px;height:132px;margin:0 auto 14px;border-radius:50%;padding:6px;
+  background:conic-gradient(from 200deg,var(--m1),var(--m2) 20%,var(--m1) 40%,var(--m3) 58%,var(--m1) 78%,var(--m2));
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.5),inset 0 -4px 9px rgba(0,0,0,.6),
+             0 0 0 2px rgba(6,10,18,.85),0 12px 26px rgba(0,0,0,.6),0 0 22px var(--glowc,rgba(243,197,106,.4))}
+.vpb2-frame::after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+  border:1px solid var(--m2);opacity:.45}
+.vpb2-hi .vpb2-frame::after{inset:-11px;border-style:dashed;opacity:.6;animation:vpbSpin 26s linear infinite}
+.vpb2-max .vpb2-frame{box-shadow:inset 0 2px 6px rgba(255,255,255,.6),inset 0 -4px 10px rgba(0,0,0,.65),
+  0 0 0 2px rgba(6,10,18,.9),0 12px 28px rgba(0,0,0,.65),0 0 34px var(--glowc,rgba(243,197,106,.6))}
+.vpb2-av{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;
+  box-shadow:inset 0 0 14px rgba(0,0,0,.8)}
+.vpb2-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.vpb2-num{position:relative;padding:11px 6px 9px;text-align:center;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(243,197,106,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 6px rgba(0,0,0,.45),0 6px 14px rgba(0,0,0,.35)}
+.vpb2-num b{display:block;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;
+  background:linear-gradient(180deg,#FFF6DE,#F3C56A 60%,#D9A03C);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 7px rgba(243,197,106,.5))}
+.vpb2-num span{display:block;margin-top:4px;font:700 10px/1.4 'Tajawal','Cairo',system-ui,sans-serif;color:#9FB2C4}
+.vpb2-feats{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.vpb2-feat{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  border:1px solid rgba(243,197,106,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 10px rgba(0,0,0,.28);
+  color:#E9DFC6;font:700 12.5px/1.55 'Tajawal','Cairo',system-ui,sans-serif}
+.vpb2-feat:nth-child(odd){border-color:rgba(243,197,106,.36)}
+.vpb2-ico{width:22px;height:22px;flex:0 0 auto;color:#F3C56A;filter:drop-shadow(0 0 6px rgba(243,197,106,.45))}
+.vpb2-ico svg{width:100%;height:100%;display:block}
+.vpb2-buy{width:100%;padding:14px;border:0;border-radius:14px;cursor:pointer;
+  font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#20140A;
+  background:linear-gradient(180deg,var(--m2),var(--m1));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 8px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.45)}
+/* six metals, six tempers */
+.mat-bronze{--m1:#8A5A32;--m2:#D9A472;--m3:#F0C79A;--glowc:rgba(217,164,114,.42)}
+.mat-silver{--m1:#7C8794;--m2:#D7DEE7;--m3:#FFFFFF;--glowc:rgba(215,222,231,.42)}
+.mat-gold{--m1:#A8791F;--m2:#F3C56A;--m3:#FFEFC0;--glowc:rgba(243,197,106,.5)}
+.mat-platinum{--m1:#8E9AA8;--m2:#E8EFF7;--m3:#FFFFFF;--glowc:rgba(232,239,247,.55)}
+.mat-diamond{--m1:#6FA8C9;--m2:#CFEFFF;--m3:#FFFFFF;--glowc:rgba(160,225,255,.6)}
+.mat-ruby{--m1:#8C1F2F;--m2:#E35C6B;--m3:#FFB3BC;--glowc:rgba(227,92,107,.55)}
+.mat-onyx{--m1:#1B1B22;--m2:#C9A227;--m3:#FFE9A8;--glowc:rgba(255,214,120,.55)}
+.mat-diamond .vpb2-badge,.mat-diamond .vpb2-frame{filter:saturate(1.05) brightness(1.04)}
+.mat-onyx .vpb2-badge,.mat-onyx .vpb2-frame{filter:contrast(1.08)}
 .cg-appintro{background:#000;}
 .cg-appintro .cg-gintro-v{object-fit:contain;}
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
@@ -1914,52 +1990,57 @@ function showVipShelf(){
         for (var bi = 0; bi < VIP_BENEFITS.levels.length; bi++)
           if (Number(VIP_BENEFITS.levels[bi].level) === r.level) ben = VIP_BENEFITS.levels[bi];
       }
-      var card = el('div','vp-card vpb');
-      /* the badge is the level itself, big, because that is the thing he is buying */
-      var badge = el('div','vpb-badge');
-      badge.appendChild(el('span','vpb-badge-n','VIP' + r.level));
-      badge.appendChild(el('span','vpb-badge-s','المستوى ' + r.level + ' من ١٢'));
+      /* the level page is a card, not a table: a royal dark ground, a light behind the
+         badge, a metal that changes with the tier, and numbers that read from across
+         the room. the metal is the tier's, not a colour swap. */
+      var TIER = lv <= 2 ? 'bronze' : lv <= 4 ? 'silver' : lv <= 6 ? 'gold'
+               : lv <= 8 ? 'platinum' : lv <= 10 ? 'diamond' : lv === 11 ? 'ruby' : 'onyx';
+      var card = el('div','vp-card vpb2 mat-' + TIER + (lv >= 8 ? ' vpb2-hi' : '') + (lv >= 12 ? ' vpb2-max' : ''));
+      var rays = el('div','vpb2-rays'); card.appendChild(rays);
+      var sheen = el('div','vpb2-sheen'); card.appendChild(sheen);
+
+      var badge = el('div','vpb2-badge');
+      badge.appendChild(el('span','vpb2-badge-n','VIP' + lv));
       card.appendChild(badge);
-      /* the player as he looks at this level: his avatar inside the level's ring */
-      var art = el('div','vpb-art');
-      var lv = Number(r.level) || 1;
-      art.style.setProperty('--ring', (1.6 + lv * 0.32).toFixed(1) + 'px');
-      art.style.setProperty('--glow', (8 + lv * 2.4).toFixed(0) + 'px');
-      art.style.setProperty('--glowA', (0.10 + lv * 0.028).toFixed(2));
-      if (lv >= 4) art.classList.add('t4');
-      if (lv >= 8) art.classList.add('t8');
-      if (lv >= 12) art.classList.add('t12');
+      card.appendChild(el('div','vpb2-sub','المستوى ' + lv + ' من ١٢'));
+      card.appendChild(el('div','vpb2-metalname', TIER === 'bronze' ? 'برونز' : TIER === 'silver' ? 'فضة'
+        : TIER === 'gold' ? 'ذهبي' : TIER === 'platinum' ? 'بلاتين' : TIER === 'diamond' ? 'ماس'
+        : TIER === 'ruby' ? 'ياقوت' : 'أونيكس'));
+
+      var frame = el('div','vpb2-frame');
       var av = document.createElement('img');
-      av.className = 'vpb-av';
-      av.alt = '';
-      try { av.src = (S.player && S.player.avatar_url) || ('avatars/a0' + ((r.level % 8) + 1) + '.jpg'); }
+      av.className = 'vpb2-av'; av.alt = '';
+      try { av.src = (S.player && S.player.avatar_url) || ('avatars/a0' + ((lv % 8) + 1) + '.jpg'); }
       catch(e){ av.src = 'avatars/a01.jpg'; }
-      art.appendChild(av);
-      card.appendChild(art);
+      frame.appendChild(av);
+      card.appendChild(frame);
+
       if (ben){
-        var nums = el('div','vpb-nums');
-        function tile(label, value){
-          var t = el('div','vpb-tile');
+        var nums = el('div','vpb2-nums');
+        function num(label, value){
+          var t = el('div','vpb2-num');
           t.appendChild(el('b', null, value));
           t.appendChild(el('span', null, label));
           return t;
         }
-        nums.appendChild(tile('التحويل في اليوم', fmtNum(ben.transfer_limit || 0)));
-        nums.appendChild(tile('زيادة الهدية اليومية', '+' + fmtNum(ben.gift_bonus_pct || 0) + '٪'));
-        nums.appendChild(tile('بونص الشحن', '+' + fmtNum(ben.topup_bonus_pct || 0) + '٪'));
+        nums.appendChild(num('التحويل في اليوم', fmtNum(ben.transfer_limit || 0)));
+        nums.appendChild(num('زيادة الهدية', '+' + fmtNum(ben.gift_bonus_pct || 0) + '٪'));
+        nums.appendChild(num('بونص الشحن', '+' + fmtNum(ben.topup_bonus_pct || 0) + '٪'));
         card.appendChild(nums);
+        var feats = el('div','vpb2-feats');
         (ben.features || []).forEach(function(f){
-          var prow = el('div','vpb-perk' + (VIP_ICONS[f.icon] ? '' : ''));
-          var pico = el('span','vpb-perk-ico');
-          pico.innerHTML = VIP_ICONS[f.icon] || VIP_ICONS.frame;
-          prow.appendChild(pico);
-          prow.appendChild(el('span', null, f.text));
-          card.appendChild(prow);
+          var row = el('div','vpb2-feat');
+          var ico = el('span','vpb2-ico');
+          ico.innerHTML = VIP_ICONS[f.icon] || VIP_ICONS.frame;
+          row.appendChild(ico);
+          row.appendChild(el('span', null, f.text));
+          feats.appendChild(row);
         });
+        card.appendChild(feats);
       } else {
         card.appendChild(el('div','vp-note','بنجهّز أرقام الدرجة…'));
       }
-      var buy = el('button','vp-buy','اشتري الدرجة');
+      var buy = el('button','vpb2-buy','اشتري الدرجة');
       buy.addEventListener('click', function(){
         try { CafeAudio.sfx('tap'); } catch(e){}
         closeOverlay();
@@ -3151,7 +3232,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '484';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '485';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
