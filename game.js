@@ -2766,7 +2766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '439';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '440';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4576,6 +4576,16 @@ function shellCss(){
   linear-gradient(180deg,rgba(30,12,40,.58) 0%,rgba(14,6,22,.86) 100%),
   url("assets/hall.webp") center/cover no-repeat}
 .cafe-lobby .lb-rail{display:none !important}
+/* every panel on the home screen is glass: the hall has to read through it */
+.cafe-lobby .lb-id,.cafe-lobby .lb-coins,.cafe-lobby .lb-foot,.cafe-lobby .lb-fbtn,
+.cafe-lobby .lb-tab:not(.on){
+  background:rgba(8,6,14,.44) !important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  border-color:rgba(243,197,106,.42) !important}
+.cafe-lobby .lb-foot{background:rgba(6,4,10,.5) !important;border:1px solid rgba(243,197,106,.35);
+  border-radius:16px;padding:6px}
+.cafe-lobby .lb-card{transition:transform .16s ease,box-shadow .2s ease,filter .2s ease}
+.cafe-lobby .lb-card:active{transform:scale(.985);filter:brightness(1.12)}
+.cafe-lobby .lb-title,.cafe-lobby .lb-card-label{text-shadow:0 2px 10px rgba(255,196,90,.35),0 1px 2px rgba(0,0,0,.8)}
 .cafe-lobby .lb-banners{display:flex;gap:10px;flex:0 0 auto;height:clamp(68px,15vh,104px);padding:2px}
 .cafe-lobby .lb-banner{position:relative;flex:1 1 0;border:0;padding:0;border-radius:16px;overflow:hidden;
   background-size:cover;background-position:50% 42%;box-shadow:0 0 0 2px rgba(255,236,180,.66),0 0 0 5px rgba(96,62,18,.8),0 12px 24px rgba(0,0,0,.55)}
@@ -4589,7 +4599,9 @@ function shellCss(){
   background:rgba(42,27,4,.9);color:#ffd76a;font-size:14px;font-weight:900;line-height:1}
 .cafe-lobby .lb-more{background:linear-gradient(180deg,rgba(246,214,138,.20),rgba(96,62,18,.35)),radial-gradient(70% 60% at 50% 40%,rgba(255,196,90,.22),rgba(0,0,0,0) 70%);
   border:2px solid rgba(246,214,138,.4)}
-.cafe-lobby .lb-card{border-radius:18px;box-shadow:0 0 0 2px rgba(255,236,180,.78),0 0 0 5px rgba(96,62,18,.85),0 0 0 6px rgba(255,214,120,.32),0 16px 30px rgba(0,0,0,.6),0 0 26px rgba(255,196,90,.16)}
+.cafe-lobby .lb-card{border-radius:20px;
+  box-shadow:0 0 0 2px rgba(255,246,207,.92),0 0 0 6px rgba(169,118,27,.95),0 0 0 7px rgba(255,214,120,.45),
+             0 18px 34px rgba(0,0,0,.62),0 0 30px rgba(255,196,90,.22)}
 .cafe-lobby .lb-shade{background:linear-gradient(180deg,rgba(0,0,0,.06) 0%,rgba(0,0,0,0) 32%,rgba(0,0,0,.42) 62%,rgba(0,0,0,.86) 100%)}
 .cafe-lobby .lb-plate{position:absolute;left:0;right:0;bottom:44px;top:auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 8px;z-index:2;pointer-events:none}
 .cafe-lobby .lb-en{font-weight:900;font-size:clamp(13px,1.5vw,17px);letter-spacing:.4px;color:#ffeec2;text-shadow:0 2px 0 rgba(90,50,8,.92),0 3px 8px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

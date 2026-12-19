@@ -199,7 +199,10 @@ var CSS = `
 @keyframes skCeleb{0%{opacity:0}10%{opacity:1}82%{opacity:1}100%{opacity:0;visibility:hidden}}
 .sk-celeb>div{padding:16px 40px;border-radius:22px;text-align:center;
   background:radial-gradient(circle at 50% 40%,rgba(60,30,90,.92),rgba(10,5,18,.96));
-  box-shadow:0 0 0 2px rgba(243,197,106,.55),0 0 40px rgba(255,196,90,.25),0 22px 60px rgba(0,0,0,.75)}
+  box-shadow:0 0 0 3px #FBF085,0 0 0 8px #A9761B,0 0 0 9px rgba(255,236,180,.5),
+             0 0 70px rgba(255,196,90,.5),0 22px 60px rgba(0,0,0,.8);
+  animation:skCelebIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes skCelebIn{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
 .sk-celeb b{display:block;font-size:clamp(30px,7vw,74px);font-weight:900;text-align:center;
   background:linear-gradient(180deg,#FFF6CF,#FFD964 45%,#C98A18);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #5b3304);
