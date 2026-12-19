@@ -1135,7 +1135,22 @@ function recordResult(game, outcome){
 }
 
 /* ---------------- entry stake (coins are server-owned) ---------------- */
-var STAKE_KEY = 'cg.stake.v1', STAKE_OPTIONS = [50, 75, 100], BONUS_PCT = 50;
+/* the entry ladder is the server's own list (settings.stake_ladder). it used to be
+   three rungs with a 75 in it that the server has never accepted, so the bar offered
+   a stake the match would then refuse. */
+var STAKE_KEY = 'cg.stake.v1', BONUS_PCT = 50;
+var STAKE_OPTIONS = (function(){
+  var d = [50,100,200,300,500,1000,2000,3000,5000,10000,20000,30000,50000,100000];
+  try {
+    var l = window.CAFE_STAKE_LADDER;
+    if (Array.isArray(l) && l.length > 2){
+      var a = l.map(Number).filter(function(x){ return isFinite(x) && x > 0; });
+      a.sort(function(x,y){ return x - y; });
+      if (a.length > 2) return a;
+    }
+  } catch(e){}
+  return d;
+})();
 function stakeCurrent(){ var v = Number(store(STAKE_KEY)); return STAKE_OPTIONS.indexOf(v) >= 0 ? v : 50; }
 function stakePayout(stake){ return stake + Math.floor(stake * BONUS_PCT / 100); }
 
@@ -2884,7 +2899,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '477';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '476';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
