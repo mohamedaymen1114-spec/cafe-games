@@ -2766,7 +2766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '442';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '443';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4764,8 +4764,8 @@ function renderLobbyHome(){
   var CARDS = [
     { id:'domino', name:'دومينو', en:'DOMINO', art:'assets/cards/card-domino.webp', ribbon:'Hot' },
     { id:'ludo',   name:'لودو',   en:'LUDO',   art:'assets/cards/card-ludo.webp' },
-    { id:'xo',     name:'إكس أو', en:'TIC TAC TOE', art:'assets/cards/card-xo.webp' },
-    { id:'memory', name:'الذاكرة', en:'MEMORY', art:'assets/cards/card-memory.webp', ribbon:'New' },
+    { id:'xo',     name:'إكس أو', en:'TIC TAC TOE', art:'assets/cards/card-xo-3d.png' },
+    { id:'memory', name:'الذاكرة', en:'MEMORY', art:'assets/cards/card-memory-3d.png', ribbon:'New' },
     { id:'fishing', name:'صيد السمك', en:'FISHING', art:'assets/cards/card-fishing.webp', ribbon:'Hot' }
   ];
   /* two sections, one row each: the tables he plays sitting down, and the machines
