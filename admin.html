@@ -270,6 +270,7 @@ function afterSheet(title, body){
           <div class="ss" id="whoami"></div>
         </div>
       </div>
+      <button class="btn ghost" id="thm" style="padding:9px 13px;font-size:13px">الشكل</button>
       <button class="btn ghost" id="csv" style="padding:9px 13px;font-size:13px">تصدير</button>
       <button class="btn ghost" id="refresh" style="padding:9px 13px;font-size:13px">تحديث</button>
       <button class="btn ghost" id="out" style="padding:9px 13px;font-size:13px">خروج</button>
@@ -2225,6 +2226,87 @@ async function renderOdds(){
   });
 }
 
+
+/* ================= شكل اللوحة: خمس ألوان، كلها بذهبي ================= */
+var A_THEMES = {
+  default:  { bg:'#070c16', bg2:'#0d1626', card:'linear-gradient(180deg,rgba(22,34,58,.94),rgba(9,14,24,.97))',
+              tile:'linear-gradient(180deg,rgba(28,42,70,.9),rgba(10,16,28,.95))', ink:'#f4f7ff', muted:'#9fb0c9',
+              gold:'#f3c56a', gold2:'#ffe1a6', line:'rgba(243,197,106,.30)',
+              page:'radial-gradient(90% 60% at 50% -12%,rgba(243,197,106,.22),transparent 70%),radial-gradient(70% 50% at 12% 8%,rgba(37,64,120,.55),transparent 70%),linear-gradient(180deg,#0a1120,#070c16 55%,#050810)' },
+  light:    { bg:'#fbf6ec', bg2:'#f3e7d2', card:'linear-gradient(180deg,rgba(255,255,255,.97),rgba(252,246,236,.97))',
+              tile:'linear-gradient(180deg,#ffffff,#f7eddc)', ink:'#2e2317', muted:'#7c6a54',
+              gold:'#b8842a', gold2:'#8a5f14', line:'rgba(160,120,60,.32)',
+              page:'radial-gradient(90% 60% at 50% -12%,rgba(255,214,150,.55),transparent 70%),radial-gradient(70% 50% at 12% 8%,rgba(255,236,200,.6),transparent 70%),linear-gradient(180deg,#fff8ec,#f6e9d4 55%,#efdfc4)' },
+  dark:     { bg:'#0b0b0d', bg2:'#151518', card:'linear-gradient(180deg,rgba(30,30,35,.96),rgba(16,16,19,.98))',
+              tile:'linear-gradient(180deg,#1d1d22,#141417)', ink:'#f2f2f5', muted:'#9a9aa5',
+              gold:'#f3c56a', gold2:'#ffe1a6', line:'rgba(255,255,255,.16)',
+              page:'radial-gradient(90% 60% at 50% -12%,rgba(243,197,106,.14),transparent 70%),linear-gradient(180deg,#161619,#0b0b0d 55%,#060608)' },
+  emerald:  { bg:'#032019', bg2:'#064035', card:'linear-gradient(180deg,rgba(10,78,63,.96),rgba(4,42,34,.98))',
+              tile:'linear-gradient(180deg,rgba(13,99,80,.95),rgba(5,52,42,.97))', ink:'#eafff7', muted:'#9fd9c7',
+              gold:'#ffd98f', gold2:'#ffe9c2', line:'rgba(255,214,143,.34)',
+              page:'radial-gradient(90% 60% at 50% -12%,rgba(255,214,143,.20),transparent 70%),radial-gradient(70% 50% at 12% 8%,rgba(12,122,96,.55),transparent 70%),linear-gradient(180deg,#074c3c,#032a22 55%,#021712)' },
+  burgundy: { bg:'#24040d', bg2:'#43081a', card:'linear-gradient(180deg,rgba(90,13,34,.96),rgba(43,5,16,.98))',
+              tile:'linear-gradient(180deg,rgba(110,18,43,.95),rgba(52,6,18,.97))', ink:'#fff0f3', muted:'#e0aeb8',
+              gold:'#ffd08a', gold2:'#ffe6c2', line:'rgba(255,208,140,.34)',
+              page:'radial-gradient(90% 60% at 50% -12%,rgba(255,208,140,.18),transparent 70%),radial-gradient(70% 50% at 12% 8%,rgba(126,18,48,.6),transparent 70%),linear-gradient(180deg,#4e0b1d,#2b0510 55%,#17030a)' },
+  teal:     { bg:'#021c23', bg2:'#053a45', card:'linear-gradient(180deg,rgba(7,77,92,.96),rgba(3,38,46,.98))',
+              tile:'linear-gradient(180deg,rgba(10,99,116,.95),rgba(4,48,58,.97))', ink:'#e8fbff', muted:'#9bd3de',
+              gold:'#ffd98f', gold2:'#ffe9c2', line:'rgba(255,214,143,.34)',
+              page:'radial-gradient(90% 60% at 50% -12%,rgba(255,214,143,.18),transparent 70%),radial-gradient(70% 50% at 12% 8%,rgba(11,122,144,.55),transparent 70%),linear-gradient(180deg,#064855,#032a33 55%,#01171c)' }
+};
+function applyAdminTheme(name){
+  var t = A_THEMES[name] || A_THEMES['default'];
+  var r = document.documentElement;
+  r.style.setProperty('--bg', t.bg); r.style.setProperty('--bg2', t.bg2);
+  r.style.setProperty('--ink', t.ink); r.style.setProperty('--muted', t.muted);
+  r.style.setProperty('--gold', t.gold); r.style.setProperty('--gold2', t.gold2);
+  r.style.setProperty('--line', t.line);
+  var st = document.getElementById('a-theme-css');
+  if (!st){ st = document.createElement('style'); st.id = 'a-theme-css'; document.head.appendChild(st); }
+  st.textContent =
+      'body{background:' + t.page + ' fixed !important}'
+    + '.card{background:' + t.card + ' !important}'
+    + '.tile{background:' + t.tile + ' !important}'
+    + '.tab{background:' + t.tile + ' !important;color:' + t.muted + ' !important}'
+    + '.tab.on{background:linear-gradient(180deg,' + t.gold2 + ',' + t.gold + ') !important;color:#241703 !important}'
+    + '.gtable .grow{background:transparent !important}'
+    + '.gtable{background:rgba(255,255,255,.03) !important}'
+    + 'input,textarea,.gin{background:rgba(0,0,0,.18) !important;color:' + t.ink + ' !important;border-color:' + t.line + ' !important}';
+  document.body.setAttribute('data-theme', name || 'default');
+  try { localStorage.setItem('cg.admin.theme', name || 'default'); } catch(e){}
+}
+
+function showThemePicker(){
+  var list = $('list'); list.innerHTML = '';
+  var back = el('button','btn ghost','رجوع للرئيسية');
+  back.style.marginBottom = '10px';
+  back.addEventListener('click', function(){ S.tab = 'home'; paintTabs(); refresh(); });
+  list.appendChild(back);
+  list.appendChild(el('div','sechead','شكل اللوحة — بيتحفظ على حسابك'));
+  var cur = null;
+  try { cur = localStorage.getItem('cg.admin.theme') || 'default'; } catch(e){ cur = 'default'; }
+  var grid = el('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px';
+  [['default','كافيه','#0d1626','#f3c56a'],['light','فاتح','#f7eddc','#b8842a'],
+   ['dark','ليلي','#1a1a1f','#f3c56a'],['emerald','زمردي','#0a4e3f','#ffd98f'],
+   ['burgundy','نبيتي','#5a0d22','#ffd08a'],['teal','تركواز','#074d5c','#ffd98f']].forEach(function(t){
+    var c = el('div');
+    c.style.cssText = 'border-radius:16px;padding:14px;text-align:center;cursor:pointer;background:' + t[2]
+      + ';border:2px solid ' + (cur === t[0] ? t[3] : 'rgba(255,255,255,.2)');
+    var dot = el('div'); dot.style.cssText = 'width:32px;height:32px;border-radius:50%;margin:0 auto 8px;background:' + t[3];
+    c.appendChild(dot);
+    var nm = el('div', null, t[1]); nm.style.cssText = 'font-size:13px;font-weight:900;color:' + t[3];
+    c.appendChild(nm);
+    c.addEventListener('click', async function(){
+      applyAdminTheme(t[0]);
+      try { await rpc('admin_theme_set', { p_theme: t[0] }); toast('اتحفظ — هيفضل كده على أي جهاز'); } catch(e){ toast('اتطبق، بس ماحصلش حفظ'); }
+      showThemePicker();
+    });
+    grid.appendChild(c);
+  });
+  list.appendChild(grid);
+}
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
@@ -2456,6 +2538,8 @@ function showApp(){
   $('whoami').textContent = ((u && u.email) ? u.email : '') + ' · لوحة v' + ADMIN_VER;
   paintTabs();
   wireSearch();
+  try { var _t = localStorage.getItem('cg.admin.theme'); if (_t) applyAdminTheme(_t); } catch(e){}
+  rpc('admin_theme_get', {}).then(function(t){ if (t) applyAdminTheme(t); }).catch(function(){});
   refresh();
   refreshFeedBadge();
   refreshPendingBadge().then(function(rows){ if (rows) notifyNew(rows); });
@@ -2487,6 +2571,7 @@ $('lgo').addEventListener('click', async function(){
 $('pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('lgo').click(); });
 $('refresh').addEventListener('click', function(){ refresh(); refreshPendingBadge(); refreshFeedBadge(); });
 $('csv').addEventListener('click', function(){ exportCsv(); });
+$('thm').addEventListener('click', function(){ S.tab = 'theme'; paintTabs(); showThemePicker(); });
 $('out').addEventListener('click', function(){
   S.session = null; save();
   if (S.timer) clearInterval(S.timer);
