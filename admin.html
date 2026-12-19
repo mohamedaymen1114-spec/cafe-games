@@ -270,6 +270,7 @@ function afterSheet(title, body){
           <div class="ss" id="whoami"></div>
         </div>
       </div>
+      <button class="btn ghost" id="upd" hidden style="padding:9px 13px;font-size:13px">تحديث التطبيق</button>
       <button class="btn ghost" id="thm" style="padding:9px 13px;font-size:13px">الشكل</button>
       <button class="btn ghost" id="csv" style="padding:9px 13px;font-size:13px">تصدير</button>
       <button class="btn ghost" id="refresh" style="padding:9px 13px;font-size:13px">تحديث</button>
@@ -294,7 +295,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '5';
+var ADMIN_VER = '6';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -2541,6 +2542,39 @@ function showApp(){
   try { $('whoami').setAttribute('dir','ltr'); } catch(e){}
   paintTabs();
   wireSearch();
+/* ---------------- updating the shell from inside the shell ---------------- */
+/* the panel is a live page, so nothing here is needed for panel changes. this is only
+   for the wrapper app: it asks the native side what is installed and what is published,
+   then hands the new apk to Android's installer. */
+(function(){
+  var UPD = document.getElementById('upd');
+  if (!UPD) return;
+  var bridge = window.AdminUpdate;
+  if (!bridge) return;             /* opened in a browser: no shell to update */
+  UPD.hidden = false;
+  var base = location.href.replace(/[^/]*$/, '');
+  UPD.addEventListener('click', function(){
+    UPD.disabled = true; UPD.textContent = 'بيدور…';
+    try { bridge.check(base + 'admin-version.json'); }
+    catch(e){ toast('مش قادر أدور على نسخة'); }
+    setTimeout(function(){ UPD.disabled = false; UPD.textContent = 'تحديث التطبيق'; }, 12000);
+  });
+  window.onUpdateCheck = async function(r){
+    UPD.disabled = false; UPD.textContent = 'تحديث التطبيق';
+    if (!r || !r.ok){ toast('مش قادر أقرأ النسخة الجديدة'); return; }
+    if (!r.newer){ toast('انت على آخر نسخة (' + r.current + ')'); return; }
+    var ok = await confirmSheet('نسخة جديدة ' + r.latest,
+      'انت على ' + r.current + ' والجديد ' + r.latest + '. هنزّل التطبيق وأفتحه لك تحدّثه؟', 'نزّل وحدّث');
+    if (!ok){ toast('اتلغى'); return; }
+    UPD.disabled = true; UPD.textContent = 'بينزّل…';
+    try { bridge.install(base + r.apk); } catch(e){ toast('مش قادر أنزّل'); UPD.disabled = false; }
+  };
+  window.onUpdateInstall = function(r){
+    UPD.disabled = false; UPD.textContent = 'تحديث التطبيق';
+    if (r && r.ok) toast('التطبيق نزل — كمّل التحديث من الشاشة اللي هتفتح');
+    else toast('التنزيل ماحصلش' + (r && r.error ? ': ' + r.error : ''));
+  };
+})();
   try { var _t = localStorage.getItem('cg.admin.theme'); if (_t) applyAdminTheme(_t); } catch(e){}
   rpc('admin_theme_get', {}).then(function(t){ if (t) applyAdminTheme(t); }).catch(function(){});
   refresh();
