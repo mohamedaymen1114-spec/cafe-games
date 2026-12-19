@@ -2766,7 +2766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '441';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '442';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4491,7 +4491,7 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-plus{width:40px;height:40px;border-radius:12px;background:rgba(246,214,138,.18);display:grid;place-items:center;font-size:22px;color:#f6d68a}
 .cafe-lobby .lb-foot{display:flex;gap:8px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
 .cafe-lobby .lb-foot::-webkit-scrollbar{display:none}
-.cafe-lobby .lb-fbtn{flex:0 0 auto;min-width:82px;padding:9px 12px;
+.cafe-lobby .lb-fbtn{flex:0 0 auto;min-width:72px;padding:8px 10px;
   background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
   border:1px solid rgba(243,197,106,.35);color:#FFE9BE;border-radius:12px}
 .cafe-lobby .lb-fbtn:active{transform:translateY(1px)}
@@ -4584,6 +4584,16 @@ function shellCss(){
 .cafe-lobby .lb-coins{color:#FFE9BE !important}
 .cafe-lobby .lb-coins b{color:#FFF3D0 !important;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .cafe-lobby .lb-plus{background:linear-gradient(180deg,#FBF085,#E7C04D 55%,#A9761B) !important;color:#2A1B04 !important}
+.cafe-lobby .lb-promo{display:flex;gap:10px;flex:0 0 auto;padding:2px 2px 0}
+.cafe-lobby .lb-promo-card{flex:1 1 0;display:flex;align-items:center;gap:10px;min-height:46px;
+  border-radius:14px;padding:6px 10px;cursor:pointer;border:1px solid rgba(243,197,106,.5);
+  background:linear-gradient(180deg,rgba(60,26,90,.55),rgba(12,6,20,.72));backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.35),0 8px 18px rgba(0,0,0,.45);color:#FFF3D0}
+.cafe-lobby .lb-promo-card:active{transform:translateY(1px)}
+.lb-promo-art{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.lb-promo-tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.lb-promo-tx b{font-size:12.5px;font-weight:900}
+.lb-promo-tx i{font-size:10.5px;font-style:normal;color:#D9C6A4}
 .cafe-lobby .lb-foot{background:rgba(6,4,10,.5) !important;border:1px solid rgba(243,197,106,.35);
   border-radius:16px;padding:6px}
 .cafe-lobby .lb-card{transition:transform .16s ease,box-shadow .2s ease,filter .2s ease}
@@ -4864,6 +4874,26 @@ function renderLobbyHome(){
   paintSection();
   h.appendChild(stage);
   setTimeout(updateArrows, 30);
+
+  /* the strip under the cards: the two doors that need a picture to be noticed */
+  var promo = el('div','lb-promo');
+  [{ lab:'الصندوق اليومي', sub:'كوينز كل يوم', art:'assets/art/coins/coins_box_512.png',
+     go:function(){ CafeAudio.sfx('tap'); try { showDaily(1); } catch(e){ try { Coins.claimDaily(); } catch(e2){} } } },
+   { lab:'عجلة الحظ', sub:'لفّة كل يوم', art:'assets/cards/card-roulette.webp',
+     go:function(){ CafeAudio.sfx('tap'); notice('عجلة الحظ قريباً جداً.'); } }]
+  .forEach(function(it){
+    var b = el('button','lb-promo-card');
+    var im = document.createElement('img');
+    im.src = it.art; im.alt = ''; im.className = 'lb-promo-art';
+    b.appendChild(im);
+    var tx = el('span','lb-promo-tx');
+    tx.appendChild(el('b', null, it.lab));
+    tx.appendChild(el('i', null, it.sub));
+    b.appendChild(tx);
+    b.addEventListener('click', it.go);
+    promo.appendChild(b);
+  });
+  h.appendChild(promo);
 
   var FOOT_ICON = { 'الإعدادات':'settings', 'المتجر':'store', 'الشكوى':'complaint', 'دعوة صديق':'invite' };
   var soon = function(what){ return function(){ notice(what + ' قريباً جداً.'); }; };
