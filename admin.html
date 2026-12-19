@@ -1614,7 +1614,9 @@ async function renderProfit(period){
   var r;
   try { r = await rpc('admin_game_profit', { p_period: cur }); }
   catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الأرباح: ' + e.message)); return; }
-  var items = (r && r.items) || [];
+  var AR = { domino:'دومينو', ludo:'لودو', xo:'إكس أو', memory:'ميموري', snake:'سناك',
+             bass:'السلوت', olympus:'أوليمبوس', roulette:'الروليت', cups:'الكوبايات' };
+  var items = ((r && r.items) || []).filter(function(g){ return Number(g.rounds) > 0; });
   if (!items.length){ list.appendChild(el('div','card empty','مفيش لعب في الفترة دي.')); return; }
 
   var tbl = el('div','gtable');
@@ -1623,7 +1625,7 @@ async function renderProfit(period){
   tbl.appendChild(h);
   items.forEach(function(g){
     var row = el('div','grow');
-    row.appendChild(el('span',null, g.game));
+    row.appendChild(el('span',null, AR[g.game] || g.game));
     row.appendChild(el('span',null, fmt(g.rounds)));
     row.appendChild(el('span',null, fmt(g.bets)));
     row.appendChild(el('span',null, fmt(g.payouts)));
