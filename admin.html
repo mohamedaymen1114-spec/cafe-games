@@ -189,6 +189,8 @@ textarea:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
 .scut:active{transform:translateY(1px)}
 .gtable .up{color:#8ef0a4;font-weight:900}
 .gtable .down{color:#ff9a8f;font-weight:900}
+
+.tile .sub2{font-size:9.5px;color:var(--muted);margin-top:2px;font-weight:700;word-break:break-all;opacity:.8;line-height:1.25}
 </style>
 </head>
 <body>
@@ -257,6 +259,20 @@ function money(n){
   return (Math.round(v) === v) ? fmt(Math.round(v)) : fmt(v.toFixed(2));
 }
 function fmt(n){ try { return Number(n||0).toLocaleString('en-US'); } catch(e){ return String(n||0); } }
+/* big coin numbers get a short form so the tile never overflows, with the exact
+   figure kept in small text underneath */
+function km(n){
+  var v = Number(n || 0);
+  if (!isFinite(v)) return '0';
+  var a = Math.abs(v), sign = v < 0 ? '-' : '';
+  function cut(x, u){ var r = x >= 100 ? x.toFixed(0) : x.toFixed(1); return sign + r.replace(/\.0$/,'') + u; }
+  if (a >= 1e15) return cut(a / 1e15, 'Q');
+  if (a >= 1e12) return cut(a / 1e12, 'T');
+  if (a >= 1e9)  return cut(a / 1e9,  'B');
+  if (a >= 1e6)  return cut(a / 1e6,  'M');
+  if (a >= 1e3)  return cut(a / 1e3,  'K');
+  return fmt(v);
+}
 function when(iso){
   try {
     var d = new Date(iso), ms = Date.now() - d.getTime();
@@ -512,6 +528,7 @@ function tileGrid(items, cols){
     var d = el('div','tile ' + (t[2] || ''));
     d.appendChild(el('div','n', t[0]));
     d.appendChild(el('div','l', t[1]));
+    if (t[3] != null && t[3] !== '') d.appendChild(el('div','sub2', t[3]));
     g.appendChild(d);
   });
   return g;
@@ -539,7 +556,7 @@ async function renderHome(){
     var st = (r && r.stats) || {};
     list.appendChild(tileGrid([
       [fmt(st.players), 'حساب متسجل', ''],
-      [fmt(st.coins_total), 'إجمالي الكوينز', ''],
+      [km(st.coins_total), 'إجمالي الكوينز', '', fmt(st.coins_total)],
       [fmt(st.pending), 'طلب مستني', 'wait'],
       [fmt(st.sales_today) + ' ج', 'مبيعات النهاردة', 'ok'],
       [fmt(st.sales_total) + ' ج', 'إجمالي المبيعات', 'ok'],
@@ -1008,9 +1025,9 @@ async function renderNumbers(){
       [fmt(st.players), 'حساب متسجل', ''],
       [fmt(st.players_real), 'حساب حقيقي', 'ok'],
       [fmt(st.players_test), 'حساب تجربة', ''],
-      [fmt(st.coins_total), 'إجمالي الكوينز', ''],
-      [fmt(st.coins_real), 'كوينز الحقيقيين', 'ok'],
-      [fmt(st.coins_test), 'كوينز التجربة', ''],
+      [km(st.coins_total), 'إجمالي الكوينز', '', fmt(st.coins_total)],
+      [km(st.coins_real), 'كوينز الحقيقيين', 'ok', fmt(st.coins_real)],
+      [km(st.coins_test), 'كوينز التجربة', '', fmt(st.coins_test)],
       [fmt(st.sales_today) + ' ج', 'مبيعات النهاردة', 'ok'],
       [fmt(st.sales_total) + ' ج', 'إجمالي المبيعات', 'ok'],
       [fmt(st.pending), 'طلب مستني', 'wait'],
