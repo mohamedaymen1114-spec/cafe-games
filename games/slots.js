@@ -740,6 +740,21 @@ function showMachine(key){
     freeEl.style.position = 'absolute'; freeEl.style.left = '50%';
     freeEl.style.transform = 'translateX(-50%)'; freeEl.style.bottom = '152px'; freeEl.style.zIndex = '6';
     stage.appendChild(freeEl);
+    /* he wants the counter over the reels, not under them: anchor it to the top edge
+       of the reel window so it never lands on the symbols or the bet row */
+    var placeFree = function(){
+      try {
+        var w = stage.querySelector('.sl-window');
+        if (!w) return;
+        var sr = stage.getBoundingClientRect(), wr = w.getBoundingClientRect();
+        var top = Math.round(wr.top - sr.top) - 40;
+        if (top > 0){ freeEl.style.bottom = 'auto'; freeEl.style.top = top + 'px'; }
+      } catch(e){}
+    };
+    placeFree();
+    setTimeout(placeFree, 350);
+    setTimeout(placeFree, 1200);
+    window.addEventListener('resize', placeFree);
   } else {
     foot.appendChild(stake); foot.appendChild(spin);
   }
