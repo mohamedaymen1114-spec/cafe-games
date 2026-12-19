@@ -900,10 +900,31 @@ async function renderAlerts(){
     al.forEach(function(a){
       var c = el('div','card req');
       var t = el('div','top');
+      t.appendChild(el('div','amt', a.name || ('#' + (a.player_no || ''))));
+      if (a.player_no) t.appendChild(el('div','who', '#' + a.player_no));
       var tg = el('span','tag rejected'); tg.innerHTML = ICON.x + '<span>' + (a.kind || 'تنبيه') + '</span>';
       t.appendChild(tg); c.appendChild(t);
       c.appendChild(el('div','meta', a.text || ''));
       if (a.at) c.appendChild(el('div','meta', when(a.at)));
+      var acts = el('div','acts');
+      if (a.player_no){
+        var open = el('button','btn','افتح حسابه');
+        open.addEventListener('click', function(e){ e.stopPropagation(); renderPlayerDetail(a.player_no); });
+        var ban = el('button','btn no','حظر');
+        ban.addEventListener('click', async function(e){
+          e.stopPropagation();
+          var why = window.prompt('سبب الحظر (هيوصل للاعب)', 'نشاط مش طبيعي — ' + (a.kind || 'تنبيه'));
+          if (why === null) return;
+          ban.disabled = true; ban.textContent = '…';
+          try { await rpc('admin_ban', { p_player_no: a.player_no, p_reason: why || 'نشاط مش طبيعي' });
+            toast('اتحظر — موجود في تاب المحظورين'); renderAlerts(); }
+          catch(err){ toast('ماحصلش: ' + err.message); ban.disabled = false; ban.textContent = 'حظر'; }
+        });
+        acts.appendChild(open); acts.appendChild(ban);
+        c.appendChild(acts);
+        c.style.cursor = 'pointer';
+        c.addEventListener('click', function(){ renderPlayerDetail(a.player_no); });
+      }
       list.appendChild(c);
     });
   } catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ التنبيهات: ' + e.message)); }
@@ -1037,6 +1058,16 @@ function reqCard(r, kind){
      scrolling past a full-page transfer photo */
   var path = r.proof_path || r.proof || null;
   if (r.status === 'pending' || !r.status) card.appendChild(actsRow(r, kind));
+  else if (r.id && kind === 'topup'){
+    var clr = el('div','acts');
+    var cb = el('button','btn ghost','مسح من القايمة');
+    cb.addEventListener('click', async function(){
+      cb.disabled = true; cb.textContent = '…';
+      try { await rpc('admin_hide_topup', { p_id: r.id }); toast('اتشال من القايمة — السجل محفوظ'); refresh(); }
+      catch(e){ toast('ماحصلش: ' + e.message); cb.disabled = false; cb.textContent = 'مسح من القايمة'; }
+    });
+    clr.appendChild(cb); card.appendChild(clr);
+  }
   if (path){
     var box = el('div','proof'); box.id = 'pf-' + r.id;
     var ph = el('div','empty','بتحميل صورة التحويل…'); box.appendChild(ph);
