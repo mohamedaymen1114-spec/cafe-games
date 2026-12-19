@@ -1581,12 +1581,12 @@ async function renderBroadcast(){
 }
 
 
-/* أرباح كل لعبة لوحدها: اللي دخل واللي طلع، والفرق */
+/* أرباح كل لعبة لوحدها: اللي اتصرف عليها، اللي اتكسب منها، وصافيها */
 async function renderProfit(period){
   var list = $('list'); list.innerHTML = '';
-  var cur = period || 'month'; S.period = cur;
+  var cur = period || S.period || 'month'; S.period = cur;
   var chips = el('div','tabs');
-  [['today','النهاردة'],['week','الأسبوع'],['month','الشهر'],['all','الكل']].forEach(function(c){
+  [['today','النهاردة'],['week','الأسبوع'],['month','الشهر'],['year','السنة'],['all','الكل']].forEach(function(c){
     var b = el('button','tab' + (cur === c[0] ? ' on' : ''), c[1]);
     b.addEventListener('click', function(){ renderProfit(c[0]); });
     chips.appendChild(b);
@@ -1597,24 +1597,34 @@ async function renderProfit(period){
   catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الأرباح: ' + e.message)); return; }
   var items = (r && r.items) || [];
   if (!items.length){ list.appendChild(el('div','card empty','مفيش لعب في الفترة دي.')); return; }
+
   var tbl = el('div','gtable');
   var h = el('div','grow ghead');
-  ['اللعبة','لفّات','دخل','طلع','صافي'].forEach(function(x){ h.appendChild(el('span',null,x)); });
+  ['اللعبة','لفّات','اتصرف عليها','اتكسب منها','الصافي'].forEach(function(x){ h.appendChild(el('span',null,x)); });
   tbl.appendChild(h);
-  var total = 0;
   items.forEach(function(g){
     var row = el('div','grow');
     row.appendChild(el('span',null, g.game));
     row.appendChild(el('span',null, fmt(g.rounds)));
     row.appendChild(el('span',null, fmt(g.bets)));
     row.appendChild(el('span',null, fmt(g.payouts)));
-    var net = Number(g.net || 0); total += net;
+    var net = Number(g.net || 0);
     row.appendChild(el('span', net >= 0 ? 'up' : 'down', fmt(net)));
     tbl.appendChild(row);
   });
+  var tot = el('div','grow');
+  tot.style.background = 'linear-gradient(180deg,rgba(243,197,106,.22),rgba(243,197,106,.10))';
+  tot.appendChild(el('span',null,'الإجمالي'));
+  tot.appendChild(el('span',null, fmt(r.total_rounds)));
+  tot.appendChild(el('span',null, fmt(r.total_bets)));
+  tot.appendChild(el('span',null, fmt(r.total_payouts)));
+  var tn = Number(r.total_net || 0);
+  tot.appendChild(el('span', tn >= 0 ? 'up' : 'down', fmt(tn)));
+  tbl.appendChild(tot);
+
   var card = el('div','card'); card.appendChild(tbl); list.appendChild(card);
-  list.appendChild(tileGrid([[fmt(total), 'صافي اللعب في الفترة', total >= 0 ? 'ok' : 'no']], 2));
-  list.appendChild(el('div','sub','الدخل = اللي اللاعيبة دفعته في اللعبة. الطلع = اللي كسبوه. الصافي بالموجب يعني اللعبة كسبانة.'));
+  list.appendChild(el('div','sub',
+    'اتصرف عليها = الكوينز اللي اللاعيبة حطتها في اللعبة · اتكسب منها = اللي طلع لهم · الصافي بالموجب يعني اللعبة كسبانة.'));
 }
 
 /* اللاعبين اللي بقالهم فترة مش دخلوا */
