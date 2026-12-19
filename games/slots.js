@@ -281,6 +281,9 @@ var CSS = `
 .sl-spin2[disabled]{opacity:.55;}
 .sl-spin2.stop{background:linear-gradient(180deg,#F0736A,#B22E22) !important;color:#fff;font-size:17px;font-weight:900;
   border-radius:50%;box-shadow:0 0 0 5px rgba(70,8,4,.5),0 14px 26px rgba(0,0,0,.6) !important}
+.sl-msg-bar{position:static !important;transform:none !important;bottom:auto !important;left:auto !important;
+  flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
+  font-size:15px;font-weight:900;color:#FFE9BE;text-shadow:0 2px 6px rgba(0,0,0,.9)}
 .sl-maxbtn{flex:0 0 auto;border:1px solid rgba(243,197,106,.55);
   background:linear-gradient(180deg,rgba(70,36,12,.95),rgba(22,11,4,.96));color:#FFE9BE;border-radius:14px;
   padding:11px 20px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;
@@ -709,7 +712,14 @@ function showMachine(key){
       localStorage.setItem('cafe-slot-hint','1');
     }
   } catch(e){}
-  stage.appendChild(msg);
+  /* on a full-screen machine the bar has a gap between the stake and the spin, and
+     that is where the result line belongs: over the reels it covered the symbols */
+  if (m.full){
+    msg.classList.add('sl-msg-bar');
+    foot.insertBefore(msg, foot.children[2] || null);
+  } else {
+    stage.appendChild(msg);
+  }
 
   var col = document.createElement('div'); col.className = 'sl-side';
   stage.appendChild(col);
