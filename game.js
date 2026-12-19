@@ -249,7 +249,11 @@ var CSS = `
 .cafe-sheet p{margin:0 0 12px;font-size:13px;line-height:1.85;color:#B9C8D4;}
 .cafe-big{font-size:40px;font-weight:800;text-align:center;color:#FFE2A8;margin:6px 0 12px;letter-spacing:.5px;}
 .cafe-btn{display:block;width:100%;border:0;border-radius:15px;padding:14px 16px;font-family:inherit;font-size:15px;font-weight:800;
-  cursor:pointer;background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;box-shadow:0 6px 16px rgba(224,172,66,.3);
+  cursor:pointer;color:#2A1B04;
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 48%),
+             linear-gradient(180deg,#FBF085 0%,#E7C04D 54%,#A9761B 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(92,58,10,.55),
+             0 8px 18px rgba(224,172,66,.32),0 0 22px rgba(255,196,90,.18);
   margin-top:10px;text-align:center;text-decoration:none;transition:transform .12s ease,box-shadow .18s ease;}
 .cafe-btn:active{transform:translateY(1px) scale(.99);box-shadow:none;}
 .cafe-btn.cafe-ghost{background:var(--card2);color:var(--ink);box-shadow:none;border:1px solid var(--line);}
@@ -2759,7 +2763,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '430';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '431';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4467,7 +4471,8 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-nav{display:flex;gap:8px;margin-inline-start:auto;overflow-x:auto;min-width:0}
 .cafe-lobby .lb-tab{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;
   border-radius:12px;padding:9px 18px;font-weight:800;font-size:13px;white-space:nowrap}
-.cafe-lobby .lb-tab.on{background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border-color:transparent}
+.cafe-lobby .lb-tab.on{background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 48%),linear-gradient(180deg,#FBF085,#E7C04D 54%,#A9761B);color:#2a1b04;border-color:transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(92,58,10,.45),0 0 18px rgba(255,196,90,.22)}
 .cafe-lobby .lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}
 .cafe-lobby .lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-color:#0c1710;background-size:cover;background-position:center;
   overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}
