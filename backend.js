@@ -338,6 +338,22 @@
     });
   }
 
+  /* the whole request in one call: coins, the amount he sent, the two numbers and the
+     picture. it lands as pending and can never credit a coin by itself. */
+  async function submitTopupFull(coins, amount, method, proofPath, fromNumber, toNumber) {
+    return req('/rest/v1/rpc/submit_topup_v2', {
+      method: 'POST',
+      body: { p_coins: Number(coins), p_amount: Number(amount), p_method: method || 'cash',
+              p_proof_path: proofPath, p_from_number: String(fromNumber || ''),
+              p_to_number: String(toNumber || '') }
+    });
+  }
+
+  async function myTopups() {
+    var r = await req('/rest/v1/rpc/my_topups', { method: 'POST', body: {} });
+    return (r && r.items) || [];
+  }
+
   // proof goes to the private topup-proofs bucket, under the player's own uid
   async function uploadProof(file) {
     if (!session || !session.access_token) throw err('not signed in');
@@ -744,7 +760,7 @@
     onChange: onChange,
     signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh, setBalance: setBalance,
     googleSignIn: googleSignIn, consumeOAuthRedirect: consumeOAuthRedirect, oauthRedirectUrl: oauthRedirectUrl,
-    getSettings: getSettings, submitTopup: submitTopup, uploadProof: uploadProof,
+    getSettings: getSettings, submitTopup: submitTopup, submitTopupFull: submitTopupFull, myTopups: myTopups, uploadProof: uploadProof,
     currentEmail: currentEmail, signedIn: function () { return !!(session && session.access_token); },
     me: me, displayId: displayId, updateProfile: updateProfile, heartbeat: heartbeat, rooms: Rooms,
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,

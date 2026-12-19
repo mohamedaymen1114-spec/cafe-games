@@ -295,7 +295,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '9';
+var ADMIN_VER = '10';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -406,7 +406,7 @@ var TABS = [
   { id:'players',  name:'الأعضاء' },
   { id:'viphigh',  name:'VIP 11-12' },
   { id:'alerts',   name:'التنبيهات' },
-  { id:'coins',    name:'طلبات الشحن' },
+  { id:'topup',    name:'طلبات الشحن' },
   { id:'packs',    name:'الباقات' },
   { id:'gifts',    name:'الهدايا' },
   { id:'granted',  name:'الممنوحة' },
@@ -2385,6 +2385,21 @@ function reqCard(r, kind){
   var meta = el('div','meta', [ r.method ? ('الطريقة: ' + r.method) : '', r.created_at ? when(r.created_at) : '' ].filter(Boolean).join(' · '));
   card.appendChild(meta);
   if (r.note) card.appendChild(el('div','meta','ملاحظة: ' + r.note));
+  /* the three things he checks before approving: from, to, and the picture below */
+  if (r.from_number || r.to_number){
+    var nums = el('div');
+    nums.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin:8px 0 4px';
+    [['حوّل من', r.from_number], ['حوّل له', r.to_number]].forEach(function(pair){
+      if (!pair[1]) return;
+      var row = el('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;'
+        + 'padding:9px 12px;border-radius:12px;background:rgba(243,197,106,.10);border:1px solid rgba(243,197,106,.28)';
+      var k = el('span', null, pair[0]); k.style.cssText = 'font-size:12px;color:var(--muted);font-weight:800';
+      var v = el('b', null, String(pair[1])); v.style.cssText = 'font-size:16px;color:var(--gold2);font-weight:900;direction:ltr';
+      row.appendChild(k); row.appendChild(v); nums.appendChild(row);
+    });
+    card.appendChild(nums);
+  }
 
   /* the two keys come before the picture: one tap has to be reachable without
      scrolling past a full-page transfer photo */

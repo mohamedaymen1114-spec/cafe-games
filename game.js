@@ -2543,18 +2543,74 @@ function showCoins(){
     if (!opened){ opened = true; openOverlay(s); }
   }
 
+  /* the three things he checks before he approves: the number the money came from,
+     the number it went to, and the picture of the transfer. the coins are not touched
+     here: the row lands as pending and only the admin's approval moves a coin. */
   function send(p){
-    st.busy = p.coins; render();
-    window.CafePurchase.send(p.coins).then(function(){
-      st.busy = null; st.pick = null;
-      st.msg = 'الطلب وصل. الكوينز تنزل أول ما نتأكد إن التحويل وصلك.';
-      try { CafeAudio.sfx('win'); } catch(e){}
-      loadMine(); render(); s.scrollTop = 0;
-    }).catch(function(e){
-      st.busy = null;
-      st.msg = coinErr(e);
-      render();
+    var f = sheet();
+    f.appendChild(el('h2', null, 'تأكيد التحويل'));
+    f.appendChild(el('p','cafe-note','حوّل ' + money(p.price_egp) + ' جنيه على الرقم اللي فوق، وبعدها اكتب بياناتك هنا وارفع صورة التحويل.'));
+
+    function field(label, attrs, value){
+      var w = el('div');
+      w.style.cssText = 'margin-bottom:10px';
+      var l = el('div', null, label);
+      l.style.cssText = 'font-size:12px;font-weight:800;color:#b9c4d6;margin-bottom:6px';
+      var i = document.createElement('input');
+      i.className = 'cafe-area';
+      i.style.cssText = 'width:100%;height:44px;padding:10px 12px;border-radius:12px;font-family:inherit;font-size:15px';
+      Object.keys(attrs || {}).forEach(function(k){ i.setAttribute(k, attrs[k]); });
+      if (value) i.value = value;
+      w.appendChild(l); w.appendChild(i); f.appendChild(w);
+      return i;
+    }
+    var from = field('الرقم اللي حوّلت منه', { inputmode:'tel', dir:'ltr', placeholder:'01xxxxxxxxx' });
+    var to = field('الرقم اللي حوّلت له', { inputmode:'tel', dir:'ltr', placeholder:'01xxxxxxxxx' }, (st.pay && (st.pay.vodafone || st.pay.instapay)) || '');
+    var amount = field('المبلغ اللي حوّلته (جنيه)', { inputmode:'numeric', dir:'ltr' }, String(p.price_egp || ''));
+
+    var fw = el('div'); fw.style.cssText = 'margin-bottom:10px';
+    var fl = el('div', null, 'صورة التحويل');
+    fl.style.cssText = 'font-size:12px;font-weight:800;color:#b9c4d6;margin-bottom:6px';
+    var file = document.createElement('input');
+    file.type = 'file'; file.accept = 'image/*,application/pdf';
+    file.style.cssText = 'width:100%;font-family:inherit;font-size:13px;color:#e8eefb';
+    fw.appendChild(fl); fw.appendChild(file); f.appendChild(fw);
+
+    var msg = el('p','sc-err','');
+    msg.style.cssText = 'color:#ff9a9a;font-size:12.5px;font-weight:800;margin:4px 0';
+    f.appendChild(msg);
+
+    var go = el('button','cafe-btn','ابعت الطلب');
+    var busy = false;
+    go.addEventListener('click', async function(){
+      if (busy) return;
+      msg.textContent = '';
+      var fromV = String(from.value || '').replace(/[^0-9+]/g,'');
+      var toV = String(to.value || '').replace(/[^0-9+]/g,'');
+      var amtV = Number(String(amount.value || '').replace(/[^0-9.]/g,''));
+      if (fromV.length < 8){ msg.textContent = 'اكتب الرقم اللي حوّلت منه صح'; return; }
+      if (toV.length < 8){ msg.textContent = 'اكتب الرقم اللي حوّلت له صح'; return; }
+      if (!amtV){ msg.textContent = 'اكتب المبلغ اللي حوّلته'; return; }
+      if (!file.files || !file.files[0]){ msg.textContent = 'ارفع صورة التحويل'; return; }
+      busy = true; go.disabled = true; go.textContent = 'بيرفع الصورة…';
+      try {
+        var path = await CafeBackend.uploadProof(file.files[0]);
+        go.textContent = 'بيبعت الطلب…';
+        var r = await CafeBackend.submitTopupFull(p.coins, amtV, st.method, path, fromV, toV);
+        if (!r || r.ok === false) throw new Error((r && r.error) || 'الطلب ماحصلش');
+        st.msg = 'الطلب وصل. الكوينز تنزل أول ما نتأكد إن التحويل وصلك.';
+        try { CafeAudio.sfx('win'); } catch(e){}
+        closeOverlay(); loadMine(); render(); s.scrollTop = 0;
+      } catch(e){
+        msg.textContent = (e && e.message) ? e.message : 'الطلب ماحصلش — جرب تاني';
+        go.disabled = false; go.textContent = 'ابعت الطلب';
+      } finally { busy = false; }
     });
+    f.appendChild(go);
+    var cancel = el('button','cafe-btn cafe-ghost','إلغاء');
+    cancel.addEventListener('click', function(){ closeOverlay(); render(); });
+    f.appendChild(cancel);
+    openOverlay(f);
   }
 
   function loadMine(){
@@ -3300,7 +3356,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '511';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '512';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
