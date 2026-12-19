@@ -297,6 +297,10 @@ var CSS = `
 .sl-full .sl-top{background:linear-gradient(180deg,rgba(3,14,20,.86) 0%,rgba(3,14,20,.45) 58%,rgba(3,14,20,0) 100%);
   padding-bottom:10px;}
 .sl-full .sl-foot{gap:14px;justify-content:space-between;padding:6px 10px 10px 16px;box-sizing:border-box;align-items:center;
+  /* portrait phones: the three controls have to share the width, so nothing may
+     refuse to shrink except the spin disc, which keeps its own fixed size */
+  min-width:0;}
+.sl-full .sl-foot > *{min-width:0}
   background:linear-gradient(180deg,rgba(3,14,20,0) 0%,rgba(3,14,20,.78) 42%,rgba(2,10,16,.96) 100%);
   border-top:0;}
 /* the bet bar is one painted piece: the minus and plus are drawn into the art,
@@ -305,7 +309,7 @@ var CSS = `
 .sl-free{font-size:12px;font-weight:900;color:#2a1b04;background:linear-gradient(180deg,#FFE1A6,#E8A63C);
   border-radius:999px;padding:6px 11px;white-space:nowrap;box-shadow:0 0 0 4px rgba(4,14,20,.7);}
 .sl-bet{display:flex;align-items:center;}
-.sl-betbar{position:relative;width:330px;max-width:47vw;aspect-ratio:1024/225;
+.sl-betbar{position:relative;width:330px;max-width:min(330px,38vw);min-width:0;aspect-ratio:1024/225;
   background:transparent center/100% 100% no-repeat;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));}
 .sl-betwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:50%;
   text-align:center;font-size:20px;font-weight:900;color:#FFE7B8;direction:ltr;
