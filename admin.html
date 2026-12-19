@@ -173,29 +173,6 @@ textarea:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
 .pvhint{font-size:11.5px;color:var(--muted);margin:10px 2px 0;font-weight:800}
 
 
-/* a strong confirm (type the word) and a "what just happened" sheet */
-function confirmSheet(title, body, word){
-  return askText(title + '\n' + body + '\n\nاكتب "' + word + '" للتأكيد', '').then(function(v){
-    if (v == null) return false;
-    return String(v).trim() === word;
-  });
-}
-function afterSheet(title, body){
-  return new Promise(function(resolve){
-    var back = el('div','sheet');
-    var box = el('div','sheetbox');
-    box.appendChild(el('div','sheettitle', title));
-    var b = el('div','sub', body); b.style.marginBottom = '10px';
-    box.appendChild(b);
-    var ok = el('button','btn','تمام');
-    ok.addEventListener('click', function(){ if (back.parentNode) back.parentNode.removeChild(back); resolve(true); });
-    box.appendChild(ok);
-    back.appendChild(box);
-    document.body.appendChild(back);
-  });
-}
-
-/* the phone's webview has no browser prompt, so every ask is a sheet of our own */
 .sheet{position:fixed;inset:0;z-index:130;background:rgba(4,7,14,.78);display:grid;place-items:center;padding:18px}
 .sheetbox{width:100%;max-width:420px;padding:16px;border-radius:18px;
   background:linear-gradient(180deg,#16233c,#0a1220);border:1px solid var(--line);
@@ -297,7 +274,33 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '17';
+var ADMIN_VER = '18';
+
+/* these were sitting inside the <style> block, so every confirmation the panel asked
+   for was dead code: buttons that need a confirm did nothing at all. */
+/* a strong confirm (type the word) and a "what just happened" sheet */
+function confirmSheet(title, body, word){
+  return askText(title + '\n' + body + '\n\nاكتب "' + word + '" للتأكيد', '').then(function(v){
+    if (v == null) return false;
+    return String(v).trim() === word;
+  });
+}
+function afterSheet(title, body){
+  return new Promise(function(resolve){
+    var back = el('div','sheet');
+    var box = el('div','sheetbox');
+    box.appendChild(el('div','sheettitle', title));
+    var b = el('div','sub', body); b.style.marginBottom = '10px';
+    box.appendChild(b);
+    var ok = el('button','btn','تمام');
+    ok.addEventListener('click', function(){ if (back.parentNode) back.parentNode.removeChild(back); resolve(true); });
+    box.appendChild(ok);
+    back.appendChild(box);
+    document.body.appendChild(back);
+  });
+}
+
+/* the phone's webview has no browser prompt, so every ask is a sheet of our own */
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
