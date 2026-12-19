@@ -294,7 +294,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '3';
+var ADMIN_VER = '4';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -2456,6 +2456,7 @@ async function refresh(){
   var stBox = $('stats');
   if (stBox) stBox.style.display = (S.tab === 'home' || S.tab === 'feed' || S.tab === 'broadcast') ? 'none' : '';
   rpc('admin_list_topups', { p_status: 'all' }).then(function(raw){ paintStats(asList(raw)); }).catch(function(){});
+  if (S.tab === 'theme'){ return; }
   if (S.tab === 'grant'){ return renderGrant(); }
   if (S.tab === 'home'){ return renderHome(); }
   if (S.tab === 'feed'){ return renderFeed(S.feedKind); }
@@ -2535,7 +2536,8 @@ function showApp(){
   $('login').hidden = true;
   $('app').hidden = false;
   var u = S.session && S.session.user;
-  $('whoami').textContent = ((u && u.email) ? u.email : '') + ' · لوحة v' + ADMIN_VER;
+  $('whoami').textContent = 'لوحة v' + ADMIN_VER + ((u && u.email) ? (' · ' + u.email) : '');
+  try { $('whoami').setAttribute('dir','ltr'); } catch(e){}
   paintTabs();
   wireSearch();
   try { var _t = localStorage.getItem('cg.admin.theme'); if (_t) applyAdminTheme(_t); } catch(e){}

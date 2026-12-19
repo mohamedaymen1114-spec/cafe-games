@@ -250,6 +250,7 @@ var CSS = `
   background:linear-gradient(180deg,#150d24,#08050f 55%,#05030a);animation:cafe-fade .2s ease-out;}
 @keyframes cafe-fade{from{opacity:.45}to{opacity:1}}
 .cafe-full .tf-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+body.has-notice .cafe-full{padding-top:calc(var(--notice-h,42px) + 10px + env(safe-area-inset-top));}
 .cafe-full .tf-head h2{margin:0;font-size:19px;font-weight:900;color:#ffe1a6;text-align:start;}
 .cafe-full .tf-x{margin-inline-start:auto;width:40px;height:40px;border-radius:13px;border:1px solid rgba(243,197,106,.42);
   background:rgba(0,0,0,.38);color:#ffe1a6;font-size:17px;font-weight:900;}
@@ -3299,7 +3300,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '505';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '506';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4708,7 +4709,11 @@ function applyTheme(name){
   var st = document.getElementById('cafe-theme-css');
   if (!st){ st = document.createElement('style'); st.id = 'cafe-theme-css'; document.head.appendChild(st); }
   st.textContent = '.cafe-root{background:' + t.root + ' !important}'
-                 + '.cafe-lobby{background:' + t.lobby + ' !important}';
+                 + '.cafe-lobby{background:' + t.lobby + ' !important}'
+                 + '.cafe-full{background:linear-gradient(180deg,' + t.bg2 + ',' + t.bg1 + ' 55%,' + t.bg1 + ') !important}'
+                 + '.cafe-sheet{background:linear-gradient(180deg,' + t.card + ',' + t.bg1 + ') !important}'
+                 + '.cafe-full .tf-head h2{color:' + t.gold + ' !important}'
+                 + '.cafe-full .tf-x{color:' + t.gold + ' !important;border-color:' + t.line + ' !important}';
   document.body.setAttribute('data-theme', name || 'default');
   try { localStorage.setItem('cafe.theme', name || 'default'); } catch(e){}
 }
@@ -4720,18 +4725,18 @@ function showThemes(){
   try { cur = localStorage.getItem('cafe.theme') || 'default'; } catch(e){ cur = 'default'; }
   body.appendChild(el('p','cafe-note','اختار الشكل اللي يعجبك — بيتحفظ على حسابك، وهتلاقيه زي ما هو على أي تليفون.'));
   var grid = el('div');
-  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px';
   [['default','كافيه','#33241A','#F3C56A'],['light','فاتح','#F7EDDC','#B8842A'],
    ['dark','ليلي','#1A1A1F','#F3C56A'],['emerald','زمردي','#0A4E3F','#FFD98F'],
    ['burgundy','نبيتي','#5A0D22','#FFD08A'],['teal','تركواز','#074D5C','#FFD98F']].forEach(function(t){
     var card = el('div');
-    card.style.cssText = 'border-radius:16px;padding:12px;cursor:pointer;text-align:center;'
+    card.style.cssText = 'border-radius:14px;padding:9px 6px;cursor:pointer;text-align:center;'
       + 'background:' + t[2] + ';border:2px solid ' + (cur === t[0] ? '#FFD98F' : 'rgba(255,255,255,.18)');
     var dot = el('div');
-    dot.style.cssText = 'width:34px;height:34px;border-radius:50%;margin:0 auto 8px;background:' + t[3];
+    dot.style.cssText = 'width:26px;height:26px;border-radius:50%;margin:0 auto 6px;background:' + t[3];
     card.appendChild(dot);
     var nm = el('div', null, t[1]);
-    nm.style.cssText = 'font-size:13px;font-weight:900;color:' + t[3];
+    nm.style.cssText = 'font-size:12.5px;font-weight:900;color:' + t[3];
     card.appendChild(nm);
     card.addEventListener('click', function(){
       applyTheme(t[0]);
@@ -4759,6 +4764,12 @@ function showAppNotice(){
       + 'text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)';
     bar.textContent = n.text;
     document.body.appendChild(bar);
+    try {
+      document.body.classList.add('has-notice');
+      requestAnimationFrame(function(){
+        document.documentElement.style.setProperty('--notice-h', (bar.offsetHeight || 40) + 'px');
+      });
+    } catch(e){}
   });
 }
 window.showAppNotice = showAppNotice;
