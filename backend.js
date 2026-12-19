@@ -471,6 +471,15 @@
       return Number(n) || 0;
     } catch (e) { return 0; }
   }
+
+  // ---------- tournaments (read from the server, no build needed) ----------
+  async function tournaments() {
+    try {
+      var r = await req('/rest/v1/rpc/tournaments_public', { method: 'POST', body: {} });
+      return (r && r.items) || [];
+    } catch (e) { return []; }
+  }
+
   function markRead(id) {
     return req('/rest/v1/rpc/mark_notification_read', { method: 'POST', body: { p_id: id } });
   }
@@ -711,7 +720,7 @@
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,
     findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
     recordGame: recordGame, flushPending: flushPending, myResults: myResults,
-    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead,
+    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead, tournaments: tournaments,
     inviteInfo: inviteInfo,
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,
