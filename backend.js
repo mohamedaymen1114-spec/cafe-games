@@ -237,7 +237,13 @@
     if (!session || !session.access_token) return null;
     if (!online() && cache) return cache.player;
     try {
-      var rows = await req('/rest/v1/players?select=' + PLAYER_COLS + '&limit=1');
+      /* the row must belong to the signed-in account. without the filter an admin
+         account (whose read policy covers every player) got whichever row the table
+         returned first, so the wallet showed someone else's coins and a new account
+         appeared to inherit them. */
+      var uid = (session && session.user && session.user.id) || null;
+      if (!uid) return null;
+      var rows = await req('/rest/v1/players?select=' + PLAYER_COLS + '&auth_user_id=eq.' + encodeURIComponent(uid) + '&limit=1');
       var p = Array.isArray(rows) ? rows[0] : rows;
       if (!p) return null;
       cache = cache || {}; cache.player = p; cache.stale = false;
