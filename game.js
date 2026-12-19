@@ -1817,6 +1817,17 @@ var VIP_RULES = { pointsPerEGP: 1 };
    the badge, the stats, no ads, the exclusive skins and the mic */
 /* the owner's ladder lives on the server (settings.vip_benefits); this is the last
    copy the app read, so a level page never shows numbers of its own invention */
+/* one icon per kind of perk, so a level page reads at a glance */
+var VIP_ICONS = {
+  frame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><rect x="7.5" y="7.5" width="9" height="9" rx="2.4"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M2.6 9h18.8M12 9v11"/><path d="M12 9C10 9 7.6 8 8.2 6.2 8.8 4.6 11.4 5.6 12 9zM12 9c2 0 4.4-1 3.8-2.8C15.2 4.6 12.6 5.6 12 9z"/></svg>',
+  color:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3.5c4.7 0 8.5 3.6 8.5 8 0 2.6-2 4.4-4.6 4.4h-1.4c-1.4 0-2.3 1-2.3 2.2 0 1.5-1.1 2.4-2.6 2.4-4.4 0-8.1-3.9-8.1-8.5S7.3 3.5 12 3.5z"/><circle cx="8.6" cy="9.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  transfer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h15l-3.2-3.2M20 15.5H5l3.2 3.2"/></svg>',
+  room:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 20V9.5L12 4l8 5.5V20z"/><path d="M9.5 20v-5.5h5V20"/></svg>',
+  holiday:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.2l2.3 4.9 5.3.7-3.9 3.7 1 5.3L12 15.3l-4.7 2.5 1-5.3L4.4 8.8l5.3-.7z"/></svg>',
+  priority:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v10"/><circle cx="12" cy="18.4" r="1.5" fill="currentColor" stroke="none"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.5V7A3 3 0 0 0 8 10M16 5.5h2.5V7a3 3 0 0 1-2.5 3"/><path d="M12 12.5V16M9 20h6M10 20l.6-4h2.8l.6 4"/></svg>'
+};
 var VIP_BENEFITS = null;
 function loadVipBenefits(cb){
   if (VIP_BENEFITS){ if (cb) cb(VIP_BENEFITS); return; }
@@ -1910,14 +1921,14 @@ function showVipShelf(){
         nums.appendChild(tile('زيادة الهدية اليومية', '+' + fmtNum(ben.gift_bonus_pct || 0) + '٪'));
         nums.appendChild(tile('بونص الشحن', '+' + fmtNum(ben.topup_bonus_pct || 0) + '٪'));
         card.appendChild(nums);
-        if (ben.perk){
-          var prow = el('div','vpb-perk');
+        (ben.features || []).forEach(function(f){
+          var prow = el('div','vpb-perk' + (VIP_ICONS[f.icon] ? '' : ''));
           var pico = el('span','vpb-perk-ico');
-          pico.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 8.4l4.6 3.1L12 5l4.8 6.5 4.6-3.1-1.9 11.2H4.5L2.6 8.4z" fill="currentColor"/></svg>';
+          pico.innerHTML = VIP_ICONS[f.icon] || VIP_ICONS.frame;
           prow.appendChild(pico);
-          prow.appendChild(el('span', null, ben.perk));
+          prow.appendChild(el('span', null, f.text));
           card.appendChild(prow);
-        }
+        });
       } else {
         card.appendChild(el('div','vp-note','بنجهّز أرقام الدرجة…'));
       }
@@ -3113,7 +3124,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '482';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '483';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
