@@ -3412,7 +3412,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '517';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '518';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6259,7 +6259,8 @@ function playGameIntro(def, done){
   var cap = el('div','cg-gintro-cap','جار تحميل اللعبة');
   layer.appendChild(v); layer.appendChild(bar); layer.appendChild(cap);
   document.body.appendChild(layer);
-  var DUR = 5, t0 = Date.now(), closed = false;
+  var DUR = 2.2, t0 = Date.now(), closed = false;
+  setTimeout(function(){ finish(); }, 4000);   /* a stuck video can never hold the game */
   function finish(){
     if (closed) return; closed = true;
     try { v.pause(); } catch(e){}
@@ -6290,10 +6291,19 @@ function playGameIntro(def, done){
   setTimeout(function(){ try { if (v.paused) v.style.opacity = '0'; } catch(e){} }, 700);
 }
 
+/* the intro plays once per game per session. five seconds on every tap made a correct
+   button feel like it opened nothing, so a repeat tap goes straight in. */
 function openGame(def){
+  try {
+    if (def && S.seenIntro && S.seenIntro[def.id]){ openGameNow(def); return; }
+  } catch(e){}
   if (def && GAME_INTRO[def.id] && !def._introBusy){
     def._introBusy = true;
-    playGameIntro(def, function(){ def._introBusy = false; openGameNow(def); });
+    playGameIntro(def, function(){
+      def._introBusy = false;
+      try { S.seenIntro = S.seenIntro || {}; S.seenIntro[def.id] = true; } catch(e){}
+      openGameNow(def);
+    });
     return;
   }
   openGameNow(def);
