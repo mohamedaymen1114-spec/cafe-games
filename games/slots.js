@@ -193,6 +193,15 @@ var CSS = `
 .sl-free b{font-size:17px;font-weight:900;color:#FFF3D0;line-height:1}
 .sl-free span{font-size:11px;font-weight:800;color:#C9B48A}
 .sl-free em{font-style:normal;font-size:10.5px;font-weight:800;color:#9FE7B0;margin-inline-start:3px}
+.sl-edgeflash{position:fixed;inset:0;z-index:70;pointer-events:none;
+  box-shadow:inset 0 0 0 5px rgba(255,214,110,.95),inset 0 0 70px 22px rgba(255,190,60,.55);
+  animation:sl-edge .38s ease-in-out 2}
+@keyframes sl-edge{0%,100%{opacity:0}45%{opacity:1}}
+.sl-bigvid{position:fixed;inset:0;z-index:80;background:#000;display:grid;place-items:center;cursor:pointer}
+.sl-bigvid-v{width:100%;height:100%;object-fit:cover;display:block}
+.sl-bigvid-skip{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  padding:9px 22px;border-radius:999px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.55);
+  color:#fff;font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;letter-spacing:.5px}
 .sl-respin{position:absolute;left:50%;top:auto;bottom:21%;transform:translate(-50%,50%);z-index:45;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 30px;border-radius:16px;
   background:radial-gradient(120% 120% at 50% 0%,rgba(180,230,255,.4),rgba(4,16,26,1) 58%);
@@ -1505,14 +1514,68 @@ function showRespin(rightmost){
 
 /* one celebration layer for every machine: the tier is decided by how many times
    the stake the spin paid, so the same four bands serve all the games */
+/* the band comes from the server when the spin was decided there; the thresholds
+   here are only the fallback for a training spin, which pays nothing */
+var WIN_TIERS = { epic:['EPIC WIN','فوز أسطوري'], mega:['MEGA WIN','فوز ميجا'],
+                  super:['SUPER WIN','فوز سوبر'], big:['BIG WIN','فوز كبير'] };
+/* the big-win film, per machine. the ones without a film get the edge flash and their
+   own panel, so the moment is never silent and never borrowed from another machine */
+var WIN_VIDEO = { bass:'videos/bigbass.mp4', fish:'videos/fishing.mp4', sweets:'videos/fruits.mp4' };
+
+function tierOf(mult, band){
+  if (band && WIN_TIERS[band]) return band;
+  return mult >= 45 ? 'epic' : mult >= 35 ? 'mega' : mult >= 20 ? 'super' : 'big';
+}
+
+/* the edges go first: the screen has to say something is coming before the panel does */
+function flashEdges(done){
+  var f = document.createElement('div');
+  f.className = 'sl-edgeflash';
+  document.body.appendChild(f);
+  setTimeout(function(){
+    if (f.parentNode) f.parentNode.removeChild(f);
+    if (done) done();
+  }, 760);
+}
+
+/* the film is fifteen seconds of intro, so only the first beat of it is the win:
+   it is cut at 2.6s, and a tap anywhere or on «تخطّي» ends it at once */
+function playWinVideo(src, done){
+  var wrap = document.createElement('div'); wrap.className = 'sl-bigvid';
+  var v = document.createElement('video');
+  v.className = 'sl-bigvid-v'; v.src = src; v.playsInline = true;
+  v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+  var skip = document.createElement('div'); skip.className = 'sl-bigvid-skip'; skip.textContent = 'تخطّي';
+  wrap.appendChild(v); wrap.appendChild(skip);
+  document.body.appendChild(wrap);
+  var ended = false;
+  var finish = function(){
+    if (ended) return; ended = true;
+    try { v.pause(); } catch(e){}
+    if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    if (done) done();
+  };
+  wrap.addEventListener('click', finish);
+  skip.addEventListener('click', function(ev){ ev.stopPropagation(); finish(); });
+  v.addEventListener('error', finish);
+  try { var pr = v.play(); if (pr && pr.catch) pr.catch(finish); } catch(e){ finish(); }
+  setTimeout(finish, 2600);
+}
+
 function celebrate(mult, coins, band){
-  /* the band comes from the server when the spin was decided there; the thresholds
-     here are only the fallback for a training spin, which pays nothing */
-  var TIERS = { epic:['EPIC WIN','فوز أسطوري'], mega:['MEGA WIN','فوز ميجا'],
-                super:['SUPER WIN','فوز سوبر'], big:['BIG WIN','فوز كبير'] };
-  var tier = (band && TIERS[band]) ? TIERS[band]
-           : mult >= 45 ? TIERS.epic : mult >= 35 ? TIERS.mega
-           : mult >= 20 ? TIERS.super : TIERS.big;
+  var tier = WIN_TIERS[tierOf(mult, band)];
+  var pk = (S.machine && S.machine.key) || 'bass';
+  var card = function(){ showWinCard(mult, coins, tier); };
+  flashEdges(function(){
+    var vid = WIN_VIDEO[pk];
+    if (vid) playWinVideo(vid, card); else card();
+  });
+}
+/* QA only: lets the win presentation be looked at without waiting for a 35x spin.
+   it paints nothing and moves no coins */
+try { window.__cafeWinPreview = function(mult, coins, band){ celebrate(mult || 35, coins || 5000, band || 'mega'); }; } catch(e){}
+
+function showWinCard(mult, coins, tier){
   var host = S.el || document.body;
   var wrap = document.createElement('div'); wrap.className = 'sl-celeb';
   var card = document.createElement('div'); card.className = 'sl-celeb-card';
