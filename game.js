@@ -2614,6 +2614,17 @@ function showCoins(){
   }
 
   function loadMine(){
+    var be = window.CafeBackend;
+    if (be && be.myTopups){
+      be.myTopups().then(function(items){
+        st.mine = (items || []).map(function(r){
+          return { coins: Number(r.coins) || 0, amount: r.amount, status: r.status, created_at: r.created_at,
+                   method: r.method, note: r.note };
+        });
+        render();
+      }).catch(function(){});
+      return;
+    }
     window.CafePurchase.mine().then(function(r){
       st.mine = Array.isArray(r) ? r : [];
       render();
@@ -3356,7 +3367,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '512';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '513';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
