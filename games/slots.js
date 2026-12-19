@@ -167,9 +167,6 @@ var CSS = `
 .sl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
 .sl-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;}
-/* while the free counter is on, the cabinet steps down by the pill's height so the
-   pill always has clean space above the reels, on a phone and on a wide screen alike */
-.sl-stage.sl-free-live .sl-unit{margin-top:34px;transition:margin-top .2s ease}
 .sl-unit{position:absolute;left:50%;transform:translateX(-50%);}
 .sl-unit img.sl-cabimg{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
 .sl-window{position:absolute;overflow:hidden;display:flex;direction:ltr;background:#0a0603;
@@ -756,10 +753,11 @@ function showMachine(key){
         var sr = stage.getBoundingClientRect(), wr = w.getBoundingClientRect();
         /* on a phone held upright the reels leave sand at the top; on a wide screen
            they fill it, so the stage gives up the pill's height while it is showing */
-        if (freeEl.style.display === 'none' || !freeEl.style.display){
-          stage.classList.remove('sl-free-live');
-        } else {
-          stage.classList.add('sl-free-live');
+        var live = !(freeEl.style.display === 'none' || !freeEl.style.display);
+        if (live !== stage.classList.contains('sl-free-live')){
+          if (live) stage.classList.add('sl-free-live'); else stage.classList.remove('sl-free-live');
+          try { layout(); } catch(e2){}
+          sr = stage.getBoundingClientRect(); wr = w.getBoundingClientRect();
         }
         var top = Math.round(wr.top - sr.top) - 40;
         freeEl.style.bottom = 'auto';
@@ -916,9 +914,12 @@ function showMachine(key){
       var fBar = Math.min(136, Math.round(stageH * 0.33));
       var fH = stageH - fBar, fW = stageW;
       var winW = fW * 0.93;
-      var cellH = Math.max(1, Math.min(winW / 5, (fH - 16) / 3));
+      /* the free counter needs a clean band above the reels, so the reels give up
+         that height rather than the cabinet sliding out of the bottom of the stage */
+      var reserve = stage.classList.contains('sl-free-live') ? 38 : 0;
+      var cellH = Math.max(1, Math.min(winW / 5, (fH - 16 - reserve) / 3));
       var winH = cellH * 3;
-      var topY = Math.max(6, Math.min(fH * (m.bandTop || 0.30), fH - winH - 10));
+      var topY = Math.max(6 + reserve, Math.min(fH * (m.bandTop || 0.30), fH - winH - 10));
       unit.style.width = fW + 'px'; unit.style.height = fH + 'px';
       unit.style.top = '0px'; unit.style.left = '0px'; unit.style.transform = 'none';
       winEl.style.left = ((fW - winW) / 2) + 'px';
