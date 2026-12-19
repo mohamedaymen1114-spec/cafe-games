@@ -92,7 +92,7 @@ var CSS = `
   background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 46%),linear-gradient(180deg,#7BE05A,#3E9A2A 62%,#2C6E1D);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(20,60,12,.6),0 6px 16px rgba(60,160,50,.35)}
 .sk-spin-t{font:900 18px Tajawal,system-ui,sans-serif;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45)}
-.sk-spin-s{font:800 8.5px Tajawal,system-ui,sans-serif;color:rgba(255,255,255,.92);letter-spacing:0}
+.sk-spin-s{font:800 8px Tajawal,system-ui,sans-serif;color:rgba(255,255,255,.92);letter-spacing:0;white-space:nowrap}
 .sk-spin.sk-stop{background:linear-gradient(180deg,#FF8A7A,#D33A2A 62%,#A12418);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(90,12,6,.6),0 6px 16px rgba(200,50,40,.4)}
 .sk-auto{padding:14px 18px;border-radius:20px;text-align:center;border:2px solid #E7C04D;
@@ -160,9 +160,10 @@ var CSS = `
 .sk-msg.sk-wait .sk-msg-val{color:#FFE7B6;}
 .sk-chip{font:900 13px Tajawal,system-ui,sans-serif;color:#F3E7CE;border:1px solid rgba(243,197,106,.45);
   background:rgba(0,0,0,.45);border-radius:11px;padding:8px 14px}
-.sk-spin{margin-inline-start:auto;width:74px;height:74px;border-radius:50%;border:0;color:#2a1b04;
-  font:900 15px Tajawal,system-ui,sans-serif;background:radial-gradient(circle at 40% 30%,#FFE9A8,#E0A93E 70%);
-  box-shadow:0 6px 0 #7A5312,0 0 22px rgba(255,214,120,.35)}
+.sk-spin{margin-inline-start:auto;min-width:104px;height:56px;border-radius:16px;border:0;color:#fff;
+  font:900 15px Tajawal,system-ui,sans-serif;padding:6px 14px;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 46%),linear-gradient(180deg,#7BE05A,#3E9A2A 62%,#2C6E1D);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(20,60,12,.6),0 6px 16px rgba(60,160,50,.35)}
 .sk-spin:disabled{opacity:.6}
 .sk-msg{font-weight:900;font-size:13px;min-height:18px;color:#FFEFC9}
 .sk-intro{position:absolute;inset:0;z-index:9;display:grid;place-items:center;overflow:hidden;
