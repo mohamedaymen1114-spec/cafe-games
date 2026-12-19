@@ -2179,9 +2179,7 @@ function showVipShelf(startLevel){
       [].forEach.call(dots.children, function(d, i){ d.classList.toggle('on', i === idx); });
     });
     s.appendChild(el('p','cafe-note','كل ' + fmtNum(VIP_RULES.pointsPerEGP) + ' جنيه تتحوّل لنقطة VIP واحدة. الهدية تنزل مرة واحدة أول ما توصل المستوى.'));
-    var w = el('button','cafe-btn','محفظة الكوينز');
-    w.addEventListener('click', function(){ closeOverlay(); setTimeout(showCoins, 80); });
-    s.appendChild(w);
+    /* the shelf sells levels now: it does not send anyone to the coin screen */
     var b = el('button','cafe-btn cafe-ghost','تمام');
     b.addEventListener('click', closeOverlay);
     s.appendChild(b);
@@ -3404,7 +3402,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '515';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '516';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
