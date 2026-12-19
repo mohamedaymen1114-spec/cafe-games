@@ -266,6 +266,7 @@ function km(n){
   if (!isFinite(v)) return '0';
   var a = Math.abs(v), sign = v < 0 ? '-' : '';
   function cut(x, u){ var r = x >= 100 ? x.toFixed(0) : x.toFixed(1); return sign + r.replace(/\.0$/,'') + u; }
+  if (a >= 1e18) return cut(a / 1e18, 'E');
   if (a >= 1e15) return cut(a / 1e15, 'Q');
   if (a >= 1e12) return cut(a / 1e12, 'T');
   if (a >= 1e9)  return cut(a / 1e9,  'B');
