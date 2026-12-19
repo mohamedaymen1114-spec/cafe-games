@@ -2791,7 +2791,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '452';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '453';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4694,6 +4694,12 @@ function shellCss(){
 .cafe-lobby .lb-brand img{display:block;width:100%;height:auto;}
 @media (orientation:portrait){
   .cafe-lobby .lb-row,.cafe-lobby .lb-row-many{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* twelve doors do not fit one portrait row: the last one was cut at the edge, so
+     they sit in two even rows instead of scrolling sideways */
+  .cafe-lobby .lb-foot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;
+    overflow:visible;padding:5px 6px}
+  .cafe-lobby .lb-fbtn{flex:none;min-width:0;padding:6px 2px;border-radius:10px}
+  .cafe-lobby .lb-flab{font-size:9.5px;line-height:1.15;white-space:normal;text-align:center}
 }
 `;
   document.head.appendChild(st);
