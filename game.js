@@ -486,6 +486,17 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   padding-bottom:calc(20px + env(safe-area-inset-bottom));transition:opacity .26s ease}
 .cg-gintro.cg-gintro-out{opacity:0;pointer-events:none}
 .cg-gintro-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* the game films: the whole frame sits above the bar on a blurred ground taken from
+   the same game, and the bar is the machine's gold rather than the app's red */
+.cg-gameintro .cg-gintro-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  filter:blur(22px) brightness(.42) saturate(1.1);transform:scale(1.18)}
+.cg-gameintro .cg-gintro-v{object-fit:contain;height:calc(100% - 96px);top:0;bottom:auto;z-index:1;
+  border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.7),0 0 0 1px rgba(243,197,106,.25)}
+.cg-gameintro .cg-gintro-bar{z-index:2;height:18px;background:rgba(18,12,6,.9);
+  box-shadow:inset 0 0 0 1px rgba(243,197,106,.55),0 6px 16px rgba(0,0,0,.55)}
+.cg-gameintro .cg-gintro-fill{background:linear-gradient(180deg,#ffe1a6,#d9a02c)}
+.cg-gameintro .cg-gintro-pct{color:#1a1206;text-shadow:0 0 6px rgba(255,255,255,.55);z-index:3}
+.cg-gameintro .cg-gintro-cap{z-index:2;color:#F3C56A}
 /* the app film is 16:9 and the phone is not: show the whole frame rather than crop the wordmark */
 .tf-note{margin:2px 4px 12px;color:#9FB2C4;font:600 12.5px/1.75 'Tajawal','Cairo',system-ui,sans-serif;text-align:right}
 .tf-lbl{display:block;margin:12px 4px 6px;color:#C9D6E2;font:700 12.5px 'Tajawal','Cairo',system-ui,sans-serif;text-align:right}
@@ -4839,7 +4850,7 @@ function renderHomeGrid(h){
     /* the machines sit in the same lobby as the table games: a game nobody can see
        from the home screen does not exist for the player */
     {id:'slots',  machine:'bass', art:'assets/machines/bass/bg-fish.webp', name:'BIG BASS', sub:'الصياد · ٥ بكرات', pill:'ماكينة', bright:true},
-    {id:'olympus', art:'assets/machines/olympus/room-olympus.webp', name:'OLYMPUS', sub:'ملك أوليمبوس · ٦×٥', pill:'ماكينة'},
+    {id:'slots', machine:'olympus', art:'assets/machines/olympus/room-olympus.webp', name:'OLYMPUS', sub:'ملك أوليمبوس · ٦×٥', pill:'ماكينة'},
     {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين', bright:true},
     {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين', tiles:true},
     {id:'xo',     art:'assets/xo-board.webp',       name:'إكس أو',  sub:'ثلاثة على التوالي',      pill:'3×3'},
@@ -5371,7 +5382,11 @@ function renderLobbyHome(){
       row.classList.add('lb-row-many');
       MACHINES.forEach(function(m){
         row.appendChild(card(m, function(){
-          if (m.id === 'olympus'){ if (window.CafeGames && CafeGames.openGameById) CafeGames.openGameById('olympus'); return; }
+          if (m.id === 'olympus'){
+            var sg = GAMES.filter(function(x){ return x.id === 'slots'; })[0];
+            if (sg && window.SlotsGame){ window.SlotsGame.pick('olympus'); openGame(sg); return; }
+            notice('الماكينة دي لسه بتتحمّل'); return;
+          }
           var g = GAMES.filter(function(x){ return x.id === m.id; })[0] || null;
           if (!g){ notice('الماكينة دي لسه بتتحمّل'); return; }
           if (m.cab && window.SlotsGame) window.SlotsGame.pick(m.cab);
@@ -5668,11 +5683,23 @@ var GAME_INTRO = {
   memory:'videos/memory.mp4', slots:'videos/fruits.mp4', olympus:'videos/olympus.mp4',
   roulette:'videos/roulette.mp4', cups:'videos/cups.mp4', apples:'videos/apples.mp4'
 };
+/* the still behind the film: the game's own art, so the space around the frame is
+   the machine the player tapped and never a black bar */
+var GAME_INTRO_ART = {
+  domino:'assets/domino-surface.webp', ludo:'assets/ludo-board.webp', xo:'assets/xo-board.webp',
+  memory:'assets/bg-b.jpg', slots:'assets/machines/bass/bg-fish.webp',
+  olympus:'assets/machines/olympus/room-olympus.webp',
+  roulette:'assets/cards/card-roulette.webp', cups:'assets/cards/card-cups.webp',
+  apples:'assets/cards/card-apples.webp'
+};
 function playGameIntro(def, done){
   var src = GAME_INTRO[def && def.id];
   if (!src){ done(); return; }
-  var layer = el('div','cg-gintro');
+  var layer = el('div','cg-gintro cg-gameintro');
   layer.setAttribute('dir','rtl');
+  var bg = el('img','cg-gintro-bg'); bg.alt = '';
+  bg.src = (GAME_INTRO_ART[def && def.id]) || src;
+  layer.appendChild(bg);
   var v = document.createElement('video');
   v.className = 'cg-gintro-v'; v.src = src; v.muted = true; v.playsInline = true;
   v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload = 'auto';
