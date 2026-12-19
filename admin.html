@@ -83,6 +83,10 @@ header .grow{flex:1}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
 .stats.two{grid-template-columns:repeat(2,1fr)}
 .sechead{margin:6px 2px 8px;font-size:13px;font-weight:900;color:var(--gold2)}
+.pfind{display:flex;gap:8px;margin:0 0 10px}
+.pfind input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(0,0,0,.35);color:var(--ink);font:inherit;font-size:15px;font-weight:800;text-align:center}
+.pfind .btn{padding:12px 16px;font-size:14px;white-space:nowrap}
 .tile{border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;
   background:linear-gradient(180deg,rgba(28,42,70,.9),rgba(10,16,28,.95));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
@@ -165,6 +169,10 @@ header .grow{flex:1}
       <button class="btn ghost" id="out" style="padding:9px 13px;font-size:13px">خروج</button>
     </header>
     <div class="tabs" id="tabs"></div>
+    <div class="pfind">
+      <input id="pid" inputmode="numeric" placeholder="رقم اللاعب — اكتبه وافتح حسابه" dir="ltr">
+      <button class="btn" id="pgo">فتح الحساب</button>
+    </div>
     <div class="stats" id="stats"></div>
     <div id="list"></div>
   </div>
@@ -496,6 +504,20 @@ function playerCard(p){
   return card;
 }
 
+/* the number is the door on every screen: type it anywhere and his account opens */
+function wireSearch(){
+  var inp = $('pid'), go = $('pgo');
+  if (!inp || !go) return;
+  function open(){
+    var v = parseInt(String(inp.value || '').replace(/[^\d]/g, ''), 10);
+    if (!v){ toast('اكتب رقم اللاعب'); return; }
+    S.pq = String(v);
+    renderPlayerDetail(v);
+  }
+  go.addEventListener('click', open);
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') open(); });
+}
+
 async function renderPlayers(q){
   var list = $('list'); list.innerHTML = '';
   var box = el('div','card');
@@ -809,12 +831,16 @@ async function renderWatch(){
     rr.appendChild(el('span','', (b.display_name || '') + ' #' + (b.player_no || '')));
     rr.appendChild(el('span','', b.ban_reason || 'حظر يدوي'));
     rr.appendChild(el('span','', b.banned_at ? when(b.banned_at) : ''));
+    rr.style.cursor = 'pointer';
+    rr.addEventListener('click', function(){ renderPlayerDetail(b.player_no); });
   }, 'مفيش حد محظور.');
 
   rows('كبار الـVIP (11 و12)', d.vip, function(rr, v){
     rr.appendChild(el('span','', (v.display_name || '') + ' #' + (v.player_no || '')));
     rr.appendChild(el('span','', 'VIP ' + (v.vip_level || '')));
     rr.appendChild(el('span','', fmt(v.coins) + ' كوينز'));
+    rr.style.cursor = 'pointer';
+    rr.addEventListener('click', function(){ renderPlayerDetail(v.player_no); });
   }, 'مفيش حد وصل لـ11 أو 12 لسه.');
 
   rows('آخر دخول', d.logins, function(rr, l){
@@ -1037,6 +1063,7 @@ function showApp(){
   var u = S.session && S.session.user;
   $('whoami').textContent = (u && u.email) ? u.email : '';
   paintTabs();
+  wireSearch();
   refresh();
   refreshPendingBadge().then(function(rows){ if (rows) notifyNew(rows); });
   startPoll();
