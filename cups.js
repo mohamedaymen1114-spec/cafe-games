@@ -342,8 +342,10 @@ function reveal(idx, ballAt, res){
   sfx(win ? 'win' : 'lose');
   if (win) setTimeout(function(){ sfx('coin'); }, 180);
   setTimeout(function(){
+    /* the payout alone reads as profit; the net is what he actually gained */
+    var net = res ? (Number(res.payout || 0) - Number(S.stake || 0)) : (S.stake * 2);
     S.msg.textContent = res
-      ? (win ? ('الكوباية الصح · كسبت ' + res.payout) : 'الكورة كانت في كوباية تانية')
+      ? (win ? ('الكوباية الصح · صافي +' + net + ' (رجعلك ' + res.payout + ' من ' + S.stake + ')') : ('الكورة كانت في كوباية تانية · صافي -' + S.stake))
       : (win ? ('الكوباية الصح · كسبت ' + (S.stake*3) + ' (تدريب)') : 'الكورة كانت في كوباية تانية (تدريب)');
     S.go.textContent = 'تاني'; S.go.disabled = false; S.busy = false;
     S.go.onclick = null;

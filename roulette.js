@@ -285,7 +285,10 @@ function finish(n, res){
   if (res){
     /* what the server decided is what is shown */
     if (res.balance != null){ S.balEl.textContent = String(res.balance); }
-    S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win ? ('كسبت ' + res.payout) : 'خسرت');
+    var rnet = Number(res.payout || 0) - Number(S.stake || 0);
+    S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win
+      ? ('صافي +' + rnet + ' (رجعلك ' + res.payout + ' من ' + S.stake + ')')
+      : ('صافي -' + S.stake));
     sfx(res.win ? 'win' : 'lose');
     if (res.win) setTimeout(function(){ sfx('coin'); }, 170);
     S.busy = false; S.spinBtn.disabled = false;
