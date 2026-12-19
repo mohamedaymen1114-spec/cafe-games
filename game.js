@@ -4891,6 +4891,22 @@ function showProfile(){
   boardBtn.addEventListener('click', function(){ closeOverlay(); showLeaderboard('coins'); });
   s.appendChild(boardBtn);
 
+  var hideBtn = el('button','cafe-btn cafe-ghost','اخفاء كوينزي من الترتيب');
+  hideBtn.addEventListener('click', function(){
+    var be = window.CafeBackend;
+    if (!be || !be.setHideCoins){ hideBtn.textContent = 'محتاج نت'; return; }
+    hideBtn.disabled = true;
+    be.playerCard(p.id).then(function(c){
+      var next = !(c && c.hidden);
+      return be.setHideCoins(next).then(function(r){
+        hideBtn.disabled = false;
+        if (r && r.ok) hideBtn.textContent = next ? 'كوينزي مخفية — دوس تظهرها' : 'اخفاء كوينزي من الترتيب';
+        else hideBtn.textContent = 'ماحصلش، جرب تاني';
+      });
+    }).catch(function(){ hideBtn.disabled = false; hideBtn.textContent = 'ماحصلش، جرب تاني'; });
+  });
+  s.appendChild(hideBtn);
+
   var inviteBox = el('div');
   s.appendChild(inviteBox);
   if (window.CafeBackend && window.CafeBackend.inviteInfo){
@@ -6342,7 +6358,7 @@ if (typeof window !== 'undefined'){
       var timer2 = setInterval(function(){
         tries2++;
         if (document.querySelector('.vp-card') || tries2 > 12){ clearInterval(timer2); return; }
-        try { if (want === 'vip') showVipShelf(lv); else if (want === 'tournaments') showTournaments(); }
+        try { if (want === 'vip') showVipShelf(lv); else if (want === 'tournaments') showTournaments(); else if (want === 'board') showLeaderboard('coins'); }
         catch(e){ try { (window.__errs = window.__errs || []).push('VIPOPEN ' + (e && e.message) + ' | ' + (e && e.stack ? String(e.stack).split('\n')[1] : '')); } catch(x){} }
       }, 1200);
     }, 400);
