@@ -373,6 +373,7 @@ async function proofUrl(path){
 var TABS = [
   { id:'home',     name:'الرئيسية' },
   { id:'feed',     name:'الإشعارات' },
+  { id:'tournaments', name:'البطولات' },
   { id:'numbers',  name:'الأرقام' },
   { id:'accounts', name:'الحسابات' },
   { id:'players',  name:'الأعضاء' },
@@ -525,7 +526,7 @@ var ICON = {
 var TAB_ICON = { home:'home', topup:'wallet', coins:'list', players:'users', packs:'box',
                  gifts:'gift', granted:'gift', grant:'send', log:'book', watch:'shield',
                  numbers:'coins', accounts:'chart', viphigh:'crown', alerts:'bell', banned:'lock',
-                 feed:'bell', broadcast:'send', profit:'chart', inactive:'clock' };
+                 feed:'bell', broadcast:'send', profit:'chart', inactive:'clock', tournaments:'crown' };
 
 
 /* ---------- the wider sheet: a home with the numbers, the players, the packs, the log ---------- */
@@ -1753,6 +1754,214 @@ async function exportCsv(){
   } catch(e){ toast('مش قادر أصدّر: ' + e.message); }
 }
 
+
+/* ================= البطولات: بتتحدد من نتايج اللعب على السيرفر، والجوايز بتتدفع لوحدها ================= */
+var GAME_NAMES = { all:'كل الألعاب', domino:'دومينو', ludo:'لودو', xo:'إكس أو',
+                   slot:'السلوت', olympus:'أوليمبوس', roulette:'الروليت', cups:'الكوبايات' };
+function gameName(g){ return GAME_NAMES[g] || g; }
+function prizeText(prizes){
+  var p = prizes || [];
+  if (!p.length) return 'مفيش';
+  return p.slice(0,3).map(function(x){ return 'المركز ' + x.place + ': ' + fmt(x.coins); }).join(' · ') +
+         (p.length > 3 ? (' · +' + (p.length-3)) : '');
+}
+function localInput(iso){
+  if (!iso) return '';
+  var d = new Date(iso);
+  function two(n){ return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '-' + two(d.getMonth()+1) + '-' + two(d.getDate()) + 'T' + two(d.getHours()) + ':' + two(d.getMinutes());
+}
+
+async function renderTournaments(){
+  var list = $('list'); list.innerHTML = '';
+  var add = el('button','btn','بطولة جديدة');
+  add.style.width = '100%'; add.style.marginBottom = '10px';
+  add.addEventListener('click', function(){ tournamentForm(null); });
+  list.appendChild(add);
+  var r;
+  try { r = await rpc('admin_tournament_list', {}); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ البطولات: ' + e.message)); return; }
+  var items = (r && r.items) || [];
+  if (!items.length){
+    list.appendChild(el('div','card empty','مفيش بطولات لسه. دوس «بطولة جديدة» وحدد اللعبة والوقت والجوايز.'));
+    return;
+  }
+  items.forEach(function(t){ list.appendChild(tournamentCard(t)); });
+}
+
+function tournamentCard(t){
+  var c = el('div','card req');
+  var top = el('div','top');
+  top.appendChild(el('div','amt', t.name));
+  var tag = el('span','tag ' + (t.status === 'running' ? 'pending' : t.status === 'paid' ? 'approved' : 'rejected'));
+  tag.innerHTML = (t.status === 'running' ? ICON.clock : t.status === 'paid' ? ICON.check : ICON.x) +
+    '<span>' + (t.status === 'running' ? 'شغالة' : t.status === 'paid' ? 'اتدفعت' : 'ملغية') + '</span>';
+  top.appendChild(tag);
+  c.appendChild(top);
+  c.appendChild(el('div','meta', gameName(t.game) + ' · من ' + when(t.starts_at) + ' لـ ' + when(t.ends_at)));
+  c.appendChild(el('div','meta', 'الجوايز: ' + prizeText(t.prizes) + ' · إجمالي ' + fmt(t.prize_total) + ' كوينز'));
+  var b = el('button','btn ghost fabtn','افتح الترتيب');
+  b.addEventListener('click', function(e){ e.stopPropagation(); tournamentDetail(t); });
+  c.appendChild(b);
+  c.addEventListener('click', function(){ tournamentDetail(t); });
+  return c;
+}
+
+async function tournamentDetail(t){
+  var list = $('list'); list.innerHTML = '';
+  var back = el('button','btn ghost','رجوع للبطولات');
+  back.style.marginBottom = '10px';
+  back.addEventListener('click', function(){ renderTournaments(); });
+  list.appendChild(back);
+
+  var head = el('div','card req');
+  head.appendChild(el('div','amt', t.name));
+  head.appendChild(el('div','meta', gameName(t.game) + ' · ' + (t.metric === 'coins' ? 'الترتيب بالكوينز اللي كسبها' : 'الترتيب بعدد المرات اللي كسب'))); 
+  head.appendChild(el('div','meta', 'من ' + when(t.starts_at) + ' لـ ' + when(t.ends_at)));
+  head.appendChild(el('div','meta', 'الجوايز: ' + prizeText(t.prizes)));
+  var acts = el('div','acts');
+  if (t.status === 'running'){
+    var ed = el('button','btn ghost','تعديل');
+    ed.addEventListener('click', function(){ tournamentForm(t); });
+    var cn = el('button','btn no','إلغاء البطولة');
+    cn.addEventListener('click', async function(){
+      var ok = await askText('تلغي البطولة؟ اكتب "الغاء" للتأكيد', '');
+      if (!ok || ok.trim() !== 'الغاء'){ toast('اتلغى'); return; }
+      cn.disabled = true; cn.textContent = '…';
+      try { await rpc('admin_tournament_cancel', { p_id: t.id }); toast('اتلغت'); renderTournaments(); }
+      catch(e){ toast('ماحصلش: ' + e.message); cn.disabled = false; cn.textContent = 'إلغاء البطولة'; }
+    });
+    acts.appendChild(ed); acts.appendChild(cn);
+  }
+  head.appendChild(acts);
+  list.appendChild(head);
+
+  var st;
+  try { st = await rpc('admin_tournament_standings', { p_id: t.id }); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الترتيب: ' + e.message)); return; }
+  var items = (st && st.items) || [];
+  list.appendChild(el('div','sechead','الترتيب دلوقتي'));
+  if (!items.length){
+    list.appendChild(el('div','card empty','مفيش نتايج في الفترة دي لسه.'));
+    return;
+  }
+  var tbl = el('div','gtable');
+  var h = el('div','grow ghead');
+  ['المركز','اللاعب','النقاط','الجايزة'].forEach(function(x){ h.appendChild(el('span',null,x)); });
+  tbl.appendChild(h);
+  var byPlace = {};
+  (t.prizes || []).forEach(function(x){ byPlace[x.place] = x.coins; });
+  items.forEach(function(r){
+    var row = el('div','grow');
+    row.appendChild(el('span',null, String(r.place)));
+    row.appendChild(el('span',null, (r.name || 'لاعب') + ' · #' + r.player_no));
+    row.appendChild(el('span',null, fmt(r.score)));
+    row.appendChild(el('span', byPlace[r.place] ? 'up' : '', byPlace[r.place] ? fmt(byPlace[r.place]) : '—'));
+    tbl.appendChild(row);
+  });
+  var card = el('div','card'); card.appendChild(tbl); list.appendChild(card);
+  if (t.status === 'running' && new Date(t.ends_at) < new Date()){
+    list.appendChild(el('div','sub','البطولة خلصت — الجوايز بتتدفع لوحدها في أقرب دقيقة.'));
+  }
+}
+
+function tournamentForm(t){
+  var list = $('list'); list.innerHTML = '';
+  var back = el('button','btn ghost','رجوع');
+  back.style.marginBottom = '10px';
+  back.addEventListener('click', function(){ t ? tournamentDetail(t) : renderTournaments(); });
+  list.appendChild(back);
+
+  var c = el('div','card');
+  c.appendChild(el('div','sechead', t ? 'تعديل البطولة' : 'بطولة جديدة'));
+
+  function field(label, node){
+    var w = el('div','gfield'); w.appendChild(el('label','glbl',label)); w.appendChild(node); c.appendChild(w); return node;
+  }
+  var name = field('اسم البطولة', (function(){ var i = document.createElement('input'); i.className='gin'; i.placeholder='مثال: بطولة دومينو الأسبوع'; i.value = t ? t.name : ''; return i; })());
+
+  var game = document.createElement('select'); game.className = 'gin';
+  Object.keys(GAME_NAMES).forEach(function(k){
+    var o = document.createElement('option'); o.value = k; o.textContent = GAME_NAMES[k];
+    if (t && t.game === k) o.selected = true;
+    game.appendChild(o);
+  });
+  field('اللعبة', game);
+
+  var metric = document.createElement('select'); metric.className = 'gin';
+  [['wins','عدد المرات اللي كسب'],['coins','الكوينز اللي كسبها']].forEach(function(m){
+    var o = document.createElement('option'); o.value = m[0]; o.textContent = m[1];
+    if (t && t.metric === m[0]) o.selected = true;
+    metric.appendChild(o);
+  });
+  field('الترتيب بيتحسب إزاي', metric);
+
+  var st = document.createElement('input'); st.type = 'datetime-local'; st.className = 'gin';
+  st.value = t ? localInput(t.starts_at) : localInput(new Date().toISOString());
+  field('وقت البداية', st);
+
+  var en = document.createElement('input'); en.type = 'datetime-local'; en.className = 'gin';
+  en.value = t ? localInput(t.ends_at) : localInput(new Date(Date.now() + 7*86400000).toISOString());
+  field('وقت النهاية', en);
+
+  c.appendChild(el('div','pvhint','الجوايز — كل مركز وكم كوينز'));
+  var prizeBox = el('div');
+  c.appendChild(prizeBox);
+  var rows = (t && t.prizes && t.prizes.length) ? t.prizes.map(function(x){ return { place: x.place, coins: x.coins }; })
+                                                : [{place:1,coins:10000},{place:2,coins:5000},{place:3,coins:2500}];
+  function paintPrizes(){
+    prizeBox.innerHTML = '';
+    rows.forEach(function(r, idx){
+      var row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;align-items:center';
+      var lab = el('span','glbl', 'المركز ' + (idx+1));
+      lab.style.cssText = 'min-width:64px;margin:0;font-weight:900;color:var(--gold2)';
+      var inp = document.createElement('input');
+      inp.className = 'gin'; inp.setAttribute('inputmode','numeric'); inp.setAttribute('dir','ltr');
+      inp.style.flex = '1'; inp.value = String(r.coins == null ? '' : r.coins);
+      inp.addEventListener('input', function(){ rows[idx].coins = Number(String(inp.value).replace(/[^0-9]/g,'')) || 0; });
+      var del = el('button','btn ghost','✕'); del.style.padding = '10px 12px';
+      del.addEventListener('click', function(){ rows.splice(idx,1); paintPrizes(); });
+      row.appendChild(lab); row.appendChild(inp); row.appendChild(del);
+      prizeBox.appendChild(row);
+    });
+    var add = el('button','btn ghost','+ مركز كمان');
+    add.style.width = '100%'; add.style.marginBottom = '6px';
+    add.addEventListener('click', function(){ rows.push({place: rows.length+1, coins: 0}); paintPrizes(); });
+    prizeBox.appendChild(add);
+  }
+  paintPrizes();
+
+  var out = el('div','err');
+  var save = el('button','btn', t ? 'حفظ التعديل' : 'اعمل البطولة');
+  save.style.width = '100%'; save.style.marginTop = '12px';
+  save.addEventListener('click', async function(){
+    out.style.color = '#FF8A8A'; out.textContent = '';
+    var prizes = rows.map(function(r, i){ return { place: i+1, coins: Number(r.coins) || 0 }; })
+                     .filter(function(r){ return r.coins > 0; });
+    if (!name.value.trim()){ out.textContent = 'اكتب اسم البطولة'; return; }
+    if (!st.value || !en.value){ out.textContent = 'حدد وقت البداية والنهاية'; return; }
+    if (!prizes.length){ out.textContent = 'حدد جايزة لمركز واحد على الأقل'; return; }
+    save.disabled = true; save.textContent = '…';
+    try {
+      var r = await rpc('admin_tournament_save', {
+        p_id: t ? t.id : null,
+        p_name: name.value.trim(),
+        p_game: game.value,
+        p_starts: new Date(st.value).toISOString(),
+        p_ends: new Date(en.value).toISOString(),
+        p_prizes: prizes,
+        p_metric: metric.value
+      });
+      if (r && r.ok){ toast(t ? 'اتحفظ' : 'اتعملت البطولة'); refreshFeedBadge(); renderTournaments(); }
+      else { out.textContent = (r && r.error) || 'مش قادر أحفظ'; }
+    } catch(e){ out.textContent = 'مش قادر أحفظ: ' + e.message; }
+    save.disabled = false; save.textContent = t ? 'حفظ التعديل' : 'اعمل البطولة';
+  });
+  c.appendChild(save);
+  c.appendChild(out);
+  list.appendChild(c);
+}
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
@@ -1908,6 +2117,7 @@ async function refresh(){
   if (S.tab === 'broadcast'){ return renderBroadcast(); }
   if (S.tab === 'profit'){ return renderProfit(S.period); }
   if (S.tab === 'inactive'){ return renderInactive(); }
+  if (S.tab === 'tournaments'){ return renderTournaments(); }
   if (S.tab === 'players'){ return renderPlayers(S.pq); }
   if (S.tab === 'packs'){ return renderPacks(); }
   if (S.tab === 'gifts'){ return renderGifts(); }
