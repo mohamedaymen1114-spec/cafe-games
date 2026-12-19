@@ -1,130 +1,132 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <style>
+@font-face{font-family:'TajawalLocal';src:url('../fonts/tajawal-800.woff2') format('woff2');font-weight:800}
+@font-face{font-family:'TajawalLocal';src:url('../fonts/tajawal-700.woff2') format('woff2');font-weight:700}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Tajawal','Cairo',system-ui,sans-serif;background:#111;display:flex;gap:22px;padding:22px;justify-content:center}
-.phone{width:390px;height:820px;border-radius:34px;overflow:hidden;position:relative;flex:0 0 auto;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+body{align-items:center;font-family:'TajawalLocal','Tajawal','Cairo',system-ui,sans-serif;background:#0b0b0b;display:flex;gap:20px;padding:20px;align-items:flex-start;justify-content:center}
+.phone{border-radius:30px;overflow:hidden;position:relative;flex:0 0 auto;box-shadow:0 26px 60px rgba(0,0,0,.65)}
+.phone.game{width:760px;height:420px}
+.phone.adm{width:360px;height:790px}
 .screen{position:absolute;inset:0;overflow:hidden}
-.bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:saturate(1.05)}
-.scrim{position:absolute;inset:0}
-.wrap{position:relative;height:100%;overflow:auto;padding:14px}
-.label{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.4px;opacity:.75;z-index:5}
+.bg{position:absolute;inset:-6%;background-size:cover;background-position:center}
+.scrim{position:absolute;inset:0;background-size:cover;background-blend-mode:multiply}
+.wrap{position:relative;height:100%;overflow:hidden;padding:10px}
+.tag{position:absolute;top:7px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.5px;opacity:.8;z-index:6}
 
-/* ---------- A: café daylight ---------- */
-.a .bg{background-image:url('../assets/art/bg_cafe.jpg');filter:blur(2px) saturate(1.15) brightness(1.12)}
-.a .scrim{background:linear-gradient(180deg,rgba(255,249,238,.86),rgba(255,243,225,.94))}
-.a{color:#3a2a16}
-.a .card{background:rgba(255,255,255,.9);border:1px solid rgba(196,150,80,.35);border-radius:18px;box-shadow:0 12px 26px rgba(150,110,50,.14)}
-.a .gold{color:#b5791f}
-.a .tab{background:rgba(255,255,255,.85);border:1px solid rgba(196,150,80,.35);color:#6d5735}
-.a .tab.on{background:linear-gradient(180deg,#ffdf9f,#e8ae45);color:#3a2404;border-color:transparent}
-.a .tile{background:rgba(255,255,255,.92);border:1px solid rgba(196,150,80,.28);box-shadow:0 8px 18px rgba(150,110,50,.10)}
+/* emerald */
+.a .bg{background-image:url('../assets/art/bg_cafe.jpg');filter:saturate(1.25) brightness(.95)}
+.a .scrim{background-image:linear-gradient(180deg,rgba(6,72,56,.88),rgba(3,42,33,.95)),url('../assets/art/bg_cafe.jpg')}
+.a{color:#eafff6}
+.a .card{background:linear-gradient(180deg,rgba(14,104,80,.93),rgba(6,58,45,.96));border:1px solid rgba(255,206,122,.45);border-radius:16px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.a .gold{color:#ffd98f}
+.a .tab{background:rgba(8,72,58,.85);border:1px solid rgba(255,206,122,.35);color:#cfeade}
+.a .tab.on{background:linear-gradient(180deg,#ffe1a6,#d99a34);color:#0a3328;border-color:transparent}
+.a .tile{background:linear-gradient(180deg,rgba(18,116,90,.92),rgba(7,66,52,.96));border:1px solid rgba(255,206,122,.32)}
 
-/* ---------- B: bright gold and wood ---------- */
-.b .bg{background-image:url('../assets/art/dm-table.jpg');filter:saturate(1.2) brightness(1.25)}
-.b .scrim{background:linear-gradient(180deg,rgba(255,246,232,.80),rgba(255,238,214,.90))}
-.b{color:#4a3312}
-.b .card{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,247,236,.95));border:1px solid rgba(214,166,88,.45);border-radius:18px;box-shadow:0 12px 26px rgba(160,120,60,.16)}
-.b .gold{color:#c07d16}
-.b .tab{background:rgba(255,252,246,.92);border:1px solid rgba(214,166,88,.42);color:#7a5f2f}
-.b .tab.on{background:linear-gradient(180deg,#ffe3ab,#e9b44c);color:#3a2404}
-.b .tile{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,246,232,.96));border:1px solid rgba(214,166,88,.32);box-shadow:0 8px 18px rgba(160,120,60,.12)}
+/* burgundy */
+.b .bg{background-image:url('../assets/art/dm-table.jpg');filter:saturate(1.2) brightness(.9)}
+.b .scrim{background-image:linear-gradient(180deg,rgba(96,12,32,.87),rgba(52,6,18,.94)),url('../assets/art/dm-table.jpg')}
+.b{color:#fff0f2}
+.b .card{background:linear-gradient(180deg,rgba(140,26,46,.93),rgba(74,10,24,.96));border:1px solid rgba(255,208,140,.45);border-radius:16px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.b .gold{color:#ffd08a}
+.b .tab{background:rgba(96,16,32,.85);border:1px solid rgba(255,208,140,.38);color:#f3d3d8}
+.b .tab.on{background:linear-gradient(180deg,#ffd79a,#c9873a);color:#3a0610;border-color:transparent}
+.b .tile{background:linear-gradient(180deg,rgba(150,30,50,.92),rgba(80,12,26,.96));border:1px solid rgba(255,208,140,.34)}
 
-/* ---------- C: vivid modern ---------- */
-.c .bg{background-image:url('../assets/art/hero_domino.jpg');filter:saturate(1.25) brightness(1.3)}
-.c .scrim{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(245,250,255,.93))}
-.c{color:#1f2a37}
-.c .card{background:rgba(255,255,255,.95);border:1px solid rgba(120,160,200,.35);border-radius:18px;box-shadow:0 12px 28px rgba(60,110,160,.14)}
-.c .gold{color:#0f7f8f}
-.c .tab{background:#fff;border:1px solid rgba(120,160,200,.35);color:#456}
-.c .tab.on{background:linear-gradient(180deg,#7fe3d4,#12a3a3);color:#04302f;border-color:transparent}
-.c .tile{background:#fff;border:1px solid rgba(120,160,200,.28);box-shadow:0 8px 18px rgba(60,110,160,.10)}
+/* teal */
+.c .bg{background-image:url('../assets/art/hero_domino.jpg');filter:saturate(1.3) brightness(.95)}
+.c .scrim{background-image:linear-gradient(180deg,rgba(6,66,78,.88),rgba(3,38,46,.94)),url('../assets/art/hero_domino.jpg')}
+.c{color:#e8fbff}
+.c .card{background:linear-gradient(180deg,rgba(12,104,120,.93),rgba(5,58,68,.96));border:1px solid rgba(255,206,122,.45);border-radius:16px;box-shadow:0 14px 30px rgba(0,0,0,.42)}
+.c .gold{color:#ffd98f}
+.c .tab{background:rgba(8,70,84,.85);border:1px solid rgba(255,206,122,.35);color:#cdeef5}
+.c .tab.on{background:linear-gradient(180deg,#ffe1a6,#d99a34);color:#04303a;border-color:transparent}
+.c .tile{background:linear-gradient(180deg,rgba(16,116,134,.92),rgba(6,66,78,.96));border:1px solid rgba(255,206,122,.32)}
 
-/* shared bits */
-.hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,#f7d089,#b8792a);display:grid;place-items:center;font-weight:900;color:#2a1a05;font-size:16px}
-.ttl{font-size:16px;font-weight:900}
-.sub{font-size:11px;opacity:.7;font-weight:700}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tab{font-size:11px;font-weight:900;padding:7px 10px;border-radius:12px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.tile{border-radius:14px;padding:10px 6px;text-align:center}
-.tile .n{font-size:15px;font-weight:900}
-.tile .l{font-size:9.5px;opacity:.72;font-weight:800;margin-top:3px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.stats .tile .n{font-size:17px}
-.card{padding:12px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;padding:6px 0}
-.hero{height:130px;border-radius:18px;margin-bottom:12px;position:relative;overflow:hidden;
-  background:linear-gradient(120deg,rgba(255,210,140,.55),rgba(150,90,30,.55)),url('../assets/art/hero_domino.jpg');background-size:cover;background-position:center}
-.hero b{position:absolute;bottom:0;right:0;left:0;padding:10px 12px;font-size:14px;color:#fff;
-  background:linear-gradient(0deg,rgba(0,0,0,.72),transparent)}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.gcard{border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 18px rgba(90,60,20,.16);border-radius:16px;overflow:hidden;position:relative;height:120px}
+/* shared */
+.hd{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#f7d089,#b8792a);display:grid;place-items:center;font-weight:800;color:#2a1a05;font-size:15px}
+.ttl{font-size:15px;font-weight:800}
+.sub{font-size:10.5px;opacity:.75;font-weight:700}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.tab{font-size:10.5px;font-weight:800;padding:6px 9px;border-radius:11px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.tile{border-radius:12px;padding:8px 5px;text-align:center}
+.tile .n{font-size:14px;font-weight:800}
+.tile .l{font-size:9px;opacity:.8;font-weight:700;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.stats .tile .n{font-size:15px}
+.card{padding:10px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding:5px 0}
+/* landscape game home */
+.gtop{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.pill{font-size:11px;font-weight:800;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.3)}
+.gbody{display:flex;gap:8px;height:calc(100% - 96px)}
+.gleft{flex:1.15;display:flex;flex-direction:column;gap:9px}
+.gright{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hero{border-radius:16px;position:relative;overflow:hidden;flex:1;
+  background:linear-gradient(120deg,rgba(0,0,0,.15),rgba(0,0,0,.45)),url('../assets/art/hero_domino.jpg');background-size:cover;background-position:center}
+.hero b{position:absolute;bottom:0;right:0;left:0;padding:7px 10px;font-size:12px;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+.gcard{border-radius:14px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.14)}
 .gcard .im{position:absolute;inset:0;background-size:cover;background-position:center}
-.gcard .cap{position:absolute;inset:auto 0 0 0;padding:8px;font-size:12px;font-weight:900;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent)}
-.nav{position:sticky;bottom:0;display:flex;gap:8px;padding:8px;border-radius:16px;margin-top:6px}
-.nav div{flex:1;text-align:center;font-size:10px;font-weight:900;opacity:.85;padding:6px 0}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.pill{font-size:11.5px;font-weight:900;padding:6px 12px;border-radius:999px}
+.gcard .cap{position:absolute;inset:auto 0 0 0;padding:6px 8px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent)}
+.gstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.nav{display:flex;gap:6px;padding:6px;border-radius:13px;background:rgba(0,0,0,.3);margin-top:8px}
+.nav div{flex:1;text-align:center;font-size:9.5px;font-weight:800}
 </style></head><body>
-<div class="phone"><div class="screen" id="adm"></div></div>
-<div class="phone"><div class="screen" id="game"></div></div>
+<div class="phone game"><div class="screen" id="game"></div></div>
+<div class="phone adm"><div class="screen" id="adm"></div></div>
 <script>
-var q = location.hash.replace('#','') || 'a';
-document.body.className = q;
-function adminHome(){
-  return `
-  <div class="bg"></div><div class="scrim"></div>
-  <div class="wrap">
-    <div class="label">ADMIN HOME</div>
-    <div class="hd">
-      <div class="logo">CG</div>
-      <div><div class="ttl">لوحة الأدمن</div><div class="sub">mohamedaymen1114@gmail.com · لوحة v3</div></div>
+document.body.className = location.hash.replace('#','') || 'a';
+var A = ['assets/art/card_domino.jpg','assets/art/card_ludo.jpg','assets/art/card_xo.jpg','assets/art/card_memory.jpg'];
+function gameHome(){ return `
+ <div class="bg"></div><div class="scrim"></div>
+ <div class="wrap">
+  
+  <div class="gtop">
+    <div class="logo">CG</div>
+    <div style="flex:1"><div class="ttl">كافيه جيمز</div><div class="sub">mohamedaymen1114 · v505</div></div>
+    <div class="pill gold">100,100 كوينز</div>
+  </div>
+  <div class="gbody">
+    <div class="gleft">
+      <div class="hero"><b>الصندوق اليومي — 100 كوينز</b></div>
+      <div class="gstats">
+        <div class="tile"><div class="n gold">12</div><div class="l">لفّات النهاردة</div></div>
+        <div class="tile"><div class="n gold">#7</div><div class="l">ترتيبك</div></div>
+      </div>
     </div>
-    <div class="tabs">
-      <div class="tab on">الرئيسية</div><div class="tab">الإشعارات</div><div class="tab">البطولات</div>
-      <div class="tab">الأرقام</div><div class="tab">الحسابات</div><div class="tab">الأعضاء</div>
-      <div class="tab">طلبات الشحن</div><div class="tab">الباقات</div><div class="tab">السجل</div>
+    <div class="gright">
+      ${['دومينو','لودو','إكس أو','الذاكرة'].map((n,i)=>`
+        <div class="gcard"><div class="im" style="background-image:url('../${A[i]}')"></div><div class="cap">${n} · العب</div></div>`).join('')}
     </div>
-    <div class="grid">
-      ${['الإشعارات','البطولات','الأرقام','الحسابات','الأعضاء','الطلبات','الباقات','الرسائل','السجل'].map(x=>`<div class="tile"><div class="n" style="font-size:18px">◆</div><div class="l">${x}</div></div>`).join('')}
-    </div>
-    <div class="stats">
-      <div class="tile"><div class="n gold">3</div><div class="l">حساب متسجل</div></div>
-      <div class="tile"><div class="n gold">1,000,000,010,000,304,500</div><div class="l">إجمالي الكوينز</div></div>
-      <div class="tile"><div class="n gold">11,780</div><div class="l">كوينز اتراهنت — الشهر</div></div>
-      <div class="tile"><div class="n gold">0 ج</div><div class="l">مبيعات النهاردة</div></div>
-    </div>
-    <div class="card" style="margin-top:10px">
-      <div class="row"><span>آخر نسخة احتياطية</span><span class="gold">قبل 3 دقيقة</span></div>
-      <div class="row"><span>طلبات مستنية</span><span class="gold">0</span></div>
-    </div>
-  </div>`;
-}
-function gameHome(){
-  return `
-  <div class="bg"></div><div class="scrim"></div>
-  <div class="wrap">
-    <div class="label">GAME HOME</div>
-    <div class="top">
-      <div class="logo">CG</div>
-      <div style="flex:1"><div class="ttl">كافيه جيمز</div><div class="sub">mohamedaymen1114 · v505</div></div>
-      <div class="pill gold" style="background:rgba(0,0,0,.35)">100,100 🪙</div>
-    </div>
-    <div class="hero"><b>الصندوق اليومي — 100 كوينز</b></div>
-    <div class="cards">
-      ${[['دومينو','card_domino.jpg'],['لودو','card_ludo.jpg'],['إكس أو','card_xo.jpg'],['الذاكرة','card_memory.jpg'],['السلوت','hero_domino.jpg'],['أوليمبوس','card_domino.jpg']].map(g=>`
-        <div class="gcard"><div class="im" style="background-image:url('../assets/art/${g[1]}')"></div><div class="cap">${g[0]} · العب</div></div>`).join('')}
-    </div>
-    <div class="stats" style="margin-top:12px">
-      <div class="tile"><div class="n gold">12</div><div class="l">لفّات النهاردة</div></div>
-      <div class="tile"><div class="n gold">#7</div><div class="l">ترتيبك</div></div>
-    </div>
-    <div class="nav" style="background:rgba(0,0,0,.06);margin-top:12px">
-      <div>الألعاب</div><div>الماكينات</div><div>الترتيب</div><div>المتجر</div><div>حسابي</div>
-    </div>
-  </div>`;
-}
-document.getElementById('adm').innerHTML = adminHome();
+  </div>
+  <div class="nav"><div>الألعاب</div><div>الماكينات</div><div>البطولات</div><div>الترتيب</div><div>المتجر</div><div>حسابي</div></div>
+ </div>`;}
+function adminHome(){ return `
+ <div class="bg"></div><div class="scrim"></div>
+ <div class="wrap">
+  
+  <div class="hd"><div class="logo">CG</div><div><div class="ttl">لوحة الأدمن</div><div class="sub">mohamedaymen1114@gmail.com · v3</div></div></div>
+  <div class="tabs">
+    <div class="tab on">الرئيسية</div><div class="tab">الإشعارات</div><div class="tab">البطولات</div>
+    <div class="tab">الأرقام</div><div class="tab">الحسابات</div><div class="tab">الأعضاء</div>
+    <div class="tab">نسب الحظ</div><div class="tab">الباقات</div><div class="tab">السجل</div>
+  </div>
+  <div class="grid">
+    ${['الإشعارات','البطولات','الأرقام','الحسابات','الأعضاء','الطلبات','الباقات','الرسائل','السجل'].map(x=>`<div class="tile"><div class="n">◆</div><div class="l">${x}</div></div>`).join('')}
+  </div>
+  <div class="stats">
+    <div class="tile"><div class="n gold">3</div><div class="l">حساب متسجل</div></div>
+    <div class="tile"><div class="n gold" style="font-size:12px">1,000,000,010,000,304,500</div><div class="l">إجمالي الكوينز</div></div>
+    <div class="tile"><div class="n gold">11,780</div><div class="l">كوينز اتراهنت — الشهر</div></div>
+    <div class="tile"><div class="n gold">0 ج</div><div class="l">مبيعات النهاردة</div></div>
+  </div>
+  <div class="card" style="margin-top:9px">
+    <div class="row"><span>آخر نسخة احتياطية</span><span class="gold">قبل 3 دقيقة</span></div>
+    <div class="row"><span>طلبات مستنية</span><span class="gold">0</span></div>
+  </div>
+ </div>`;}
 document.getElementById('game').innerHTML = gameHome();
+document.getElementById('adm').innerHTML = adminHome();
 </script></body></html>

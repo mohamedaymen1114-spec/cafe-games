@@ -474,6 +474,14 @@
 
 
 
+
+  async function myTheme() {
+    try { return await req('/rest/v1/rpc/my_theme', { method: 'POST', body: {} }); } catch (e) { return null; }
+  }
+  function setTheme(t) {
+    return req('/rest/v1/rpc/set_theme', { method: 'POST', body: { p_theme: String(t || 'default') } });
+  }
+
   async function notice() {
     try { return await req('/rest/v1/rpc/notice_public', { method: 'POST', body: {} }); }
     catch (e) { return null; }
@@ -742,7 +750,7 @@
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,
     findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
     recordGame: recordGame, flushPending: flushPending, myResults: myResults,
-    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead, tournaments: tournaments, leaderboard: leaderboard, playerCard: playerCard, setHideCoins: setHideCoins, notice: notice,
+    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead, tournaments: tournaments, leaderboard: leaderboard, playerCard: playerCard, setHideCoins: setHideCoins, notice: notice, myTheme: myTheme, setTheme: setTheme,
     inviteInfo: inviteInfo,
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,

@@ -4669,6 +4669,82 @@ function shortDate(iso){
 
 
 /* the owner's announcement: one line under the header, on or off from the panel */
+
+/* ---------------- the player's own theme: five palettes, gold on all of them ---------------- */
+var THEMES = {
+  default: { bg1:'#191108', bg2:'#2A1C10', card:'#33241A', card2:'#412F21', line:'rgba(255,226,186,.16)',
+             ink:'#EEF3F7', muted:'#8FA0AE', gold:'#F3C56A', gold2:'#D8A43A',
+             root:'radial-gradient(120% 80% at 50% -10%,#6B4726 0%,#402A18 38%,#191108 100%)',
+             lobby:'radial-gradient(120% 90% at 70% 0%,rgba(255,196,110,.12),rgba(0,0,0,0) 60%),linear-gradient(180deg,#1b1207 0%,#0d0a06 100%)' },
+  light:   { bg1:'#FBF6EC', bg2:'#F3E7D2', card:'#FFFDF8', card2:'#F7EDDC', line:'rgba(160,120,60,.28)',
+             ink:'#2E2317', muted:'#7C6A54', gold:'#B8842A', gold2:'#D8A43A',
+             root:'radial-gradient(120% 80% at 50% -10%,#FFF3DA 0%,#F6E7CC 45%,#EFDFC4 100%)',
+             lobby:'radial-gradient(120% 90% at 70% 0%,rgba(255,214,150,.5),rgba(255,255,255,0) 60%),linear-gradient(180deg,#FFF8EC 0%,#F2E4CC 100%)' },
+  dark:    { bg1:'#0B0B0D', bg2:'#151518', card:'#1A1A1F', card2:'#232329', line:'rgba(255,255,255,.14)',
+             ink:'#F2F2F5', muted:'#9A9AA5', gold:'#F3C56A', gold2:'#D8A43A',
+             root:'radial-gradient(120% 80% at 50% -10%,#242428 0%,#141417 45%,#0B0B0D 100%)',
+             lobby:'radial-gradient(120% 90% at 70% 0%,rgba(243,197,106,.12),rgba(0,0,0,0) 60%),linear-gradient(180deg,#121214 0%,#08080A 100%)' },
+  emerald: { bg1:'#042A22', bg2:'#064035', card:'#0A4E3F', card2:'#0D6350', line:'rgba(255,214,143,.28)',
+             ink:'#EAFFF7', muted:'#9FD9C7', gold:'#FFD98F', gold2:'#E0AE4C',
+             root:'radial-gradient(120% 80% at 50% -10%,#0C7A60 0%,#064737 45%,#032019 100%)',
+             lobby:'radial-gradient(120% 90% at 70% 0%,rgba(255,214,143,.18),rgba(0,0,0,0) 60%),linear-gradient(180deg,#074C3C 0%,#03251D 100%)' },
+  burgundy:{ bg1:'#2B0510', bg2:'#43081A', card:'#5A0D22', card2:'#6E122B', line:'rgba(255,208,140,.28)',
+             ink:'#FFF0F3', muted:'#E0AEB8', gold:'#FFD08A', gold2:'#D89A44',
+             root:'radial-gradient(120% 80% at 50% -10%,#7E1230 0%,#4A0A1B 45%,#24040D 100%)',
+             lobby:'radial-gradient(120% 90% at 70% 0%,rgba(255,208,140,.16),rgba(0,0,0,0) 60%),linear-gradient(180deg,#4E0B1D 0%,#22040C 100%)' },
+  teal:    { bg1:'#03262E', bg2:'#053A45', card:'#074D5C', card2:'#0A6374', line:'rgba(255,214,143,.28)',
+             ink:'#E8FBFF', muted:'#9BD3DE', gold:'#FFD98F', gold2:'#E0AE4C',
+             root:'radial-gradient(120% 80% at 50% -10%,#0B7A90 0%,#05414F 45%,#021C23 100%)',
+             lobby:'radial-gradient(120% 90% at 70% 0%,rgba(255,214,143,.18),rgba(0,0,0,0) 60%),linear-gradient(180deg,#064855 0%,#021A21 100%)' }
+};
+function applyTheme(name){
+  var t = THEMES[name] || THEMES['default'];
+  var r = document.documentElement;
+  r.style.setProperty('--bg1', t.bg1); r.style.setProperty('--bg2', t.bg2);
+  r.style.setProperty('--card', t.card); r.style.setProperty('--card2', t.card2);
+  r.style.setProperty('--line', t.line); r.style.setProperty('--ink', t.ink);
+  r.style.setProperty('--muted', t.muted); r.style.setProperty('--gold', t.gold);
+  r.style.setProperty('--gold2', t.gold2);
+  var st = document.getElementById('cafe-theme-css');
+  if (!st){ st = document.createElement('style'); st.id = 'cafe-theme-css'; document.head.appendChild(st); }
+  st.textContent = '.cafe-root{background:' + t.root + ' !important}'
+                 + '.cafe-lobby{background:' + t.lobby + ' !important}';
+  document.body.setAttribute('data-theme', name || 'default');
+  try { localStorage.setItem('cafe.theme', name || 'default'); } catch(e){}
+}
+window.applyTheme = applyTheme;
+
+function showThemes(){
+  var body = tfScreen('شكل التطبيق');
+  var cur = null;
+  try { cur = localStorage.getItem('cafe.theme') || 'default'; } catch(e){ cur = 'default'; }
+  body.appendChild(el('p','cafe-note','اختار الشكل اللي يعجبك — بيتحفظ على حسابك، وهتلاقيه زي ما هو على أي تليفون.'));
+  var grid = el('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  [['default','كافيه','#33241A','#F3C56A'],['light','فاتح','#F7EDDC','#B8842A'],
+   ['dark','ليلي','#1A1A1F','#F3C56A'],['emerald','زمردي','#0A4E3F','#FFD98F'],
+   ['burgundy','نبيتي','#5A0D22','#FFD08A'],['teal','تركواز','#074D5C','#FFD98F']].forEach(function(t){
+    var card = el('div');
+    card.style.cssText = 'border-radius:16px;padding:12px;cursor:pointer;text-align:center;'
+      + 'background:' + t[2] + ';border:2px solid ' + (cur === t[0] ? '#FFD98F' : 'rgba(255,255,255,.18)');
+    var dot = el('div');
+    dot.style.cssText = 'width:34px;height:34px;border-radius:50%;margin:0 auto 8px;background:' + t[3];
+    card.appendChild(dot);
+    var nm = el('div', null, t[1]);
+    nm.style.cssText = 'font-size:13px;font-weight:900;color:' + t[3];
+    card.appendChild(nm);
+    card.addEventListener('click', function(){
+      applyTheme(t[0]);
+      var be = window.CafeBackend;
+      if (be && be.setTheme) be.setTheme(t[0]).catch(function(){});
+      closeOverlay(); showThemes();
+    });
+    grid.appendChild(card);
+  });
+  body.appendChild(grid);
+}
+window.showThemes = showThemes;
+
 function showAppNotice(){
   var be = window.CafeBackend;
   if (!be || !be.notice) return;
@@ -4911,6 +4987,10 @@ function showProfile(){
   var boardBtn = el('button','cafe-btn cafe-ghost','الترتيب');
   boardBtn.addEventListener('click', function(){ closeOverlay(); showLeaderboard('coins'); });
   s.appendChild(boardBtn);
+
+  var themeBtn = el('button','cafe-btn cafe-ghost','شكل التطبيق');
+  themeBtn.addEventListener('click', function(){ closeOverlay(); showThemes(); });
+  s.appendChild(themeBtn);
 
   var hideBtn = el('button','cafe-btn cafe-ghost','اخفاء كوينزي من الترتيب');
   hideBtn.addEventListener('click', function(){
@@ -6387,6 +6467,13 @@ if (typeof window !== 'undefined'){
   } catch(e){}
 })();
   /* the owner's notice is read on every open, not only from a link */
+  try { var _t = localStorage.getItem('cafe.theme'); if (_t) applyTheme(_t); } catch(e){}
   setTimeout(function(){ try { showAppNotice(); } catch(e){} }, 2200);
+  setTimeout(function(){
+    try {
+      var be = window.CafeBackend;
+      if (be && be.myTheme) be.myTheme().then(function(t){ if (t) applyTheme(t); }).catch(function(){});
+    } catch(e){}
+  }, 1200);
 })(typeof window !== 'undefined' ? window : this);
 
