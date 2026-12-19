@@ -170,6 +170,29 @@ textarea:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
 .pv .pvtime{font-size:11px;color:var(--muted);margin-top:8px;font-weight:800}
 .pvhint{font-size:11.5px;color:var(--muted);margin:10px 2px 0;font-weight:800}
 
+
+/* a strong confirm (type the word) and a "what just happened" sheet */
+function confirmSheet(title, body, word){
+  return askText(title + '\n' + body + '\n\nاكتب "' + word + '" للتأكيد', '').then(function(v){
+    if (v == null) return false;
+    return String(v).trim() === word;
+  });
+}
+function afterSheet(title, body){
+  return new Promise(function(resolve){
+    var back = el('div','sheet');
+    var box = el('div','sheetbox');
+    box.appendChild(el('div','sheettitle', title));
+    var b = el('div','sub', body); b.style.marginBottom = '10px';
+    box.appendChild(b);
+    var ok = el('button','btn','تمام');
+    ok.addEventListener('click', function(){ if (back.parentNode) back.parentNode.removeChild(back); resolve(true); });
+    box.appendChild(ok);
+    back.appendChild(box);
+    document.body.appendChild(back);
+  });
+}
+
 /* the phone's webview has no browser prompt, so every ask is a sheet of our own */
 .sheet{position:fixed;inset:0;z-index:130;background:rgba(4,7,14,.78);display:grid;place-items:center;padding:18px}
 .sheetbox{width:100%;max-width:420px;padding:16px;border-radius:18px;
@@ -1617,6 +1640,8 @@ async function renderBroadcast(){
       return;
     }
     if (armTimer) clearTimeout(armTimer);
+    var okc = await confirmSheet('رسالة للكل', 'هتوصل لـ ' + fmt(n) + ' لاعب · "' + title + '"', 'تأكيد');
+    if (!okc){ disarm(); toast('اتلغى'); return; }
     disarm();
     go.disabled = true; go.textContent = '…';
     try {
@@ -1625,6 +1650,7 @@ async function renderBroadcast(){
         out.style.color = '#7EE0A6';
         out.textContent = 'اتبعتت لـ ' + fmt(r.delivered) + ' من ' + fmt(r.recipients) + ' (' + (r.label || '') + ')' +
           (r.failed ? (' · فشل ' + fmt(r.failed)) : ' · مفيش فشل');
+        await afterSheet('اتبعتت', 'وصلت لـ ' + fmt(r.delivered) + ' من ' + fmt(r.recipients) + (r.failed ? (' · فشل ' + fmt(r.failed)) : ''));
         ti.value = ''; bi.value = ''; refreshPreview();
         refreshFeedBadge(); loadHistory();
       } else {
@@ -2154,8 +2180,17 @@ async function renderOdds(){
   try { r = await rpc('admin_game_odds', {}); }
   catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ النسب: ' + e.message)); return; }
   var items = (r && r.items) || [];
+  var PIC = { domino:'assets/art/card_domino.jpg', ludo:'assets/art/card_ludo.jpg', xo:'assets/art/card_xo.jpg',
+              slot:'assets/art/hero_domino.jpg', olympus:'assets/art/dm-table.jpg',
+              roulette:'assets/art/bg_cafe.jpg', cups:'assets/art/card_memory.jpg' };
   items.forEach(function(g){
     var c = el('div','card req');
+    if (PIC[g.game]){
+      var im = document.createElement('img');
+      im.src = PIC[g.game]; im.alt = '';
+      im.style.cssText = 'width:100%;height:92px;object-fit:cover;border-radius:12px;margin-bottom:9px;display:block';
+      c.appendChild(im);
+    }
     var top = el('div','top');
     top.appendChild(el('div','amt', g.label));
     var tag = el('span','tag ' + (g.changed ? 'pending' : 'approved'));
@@ -2171,10 +2206,18 @@ async function renderOdds(){
       if (v === null) return;
       var n = Number(String(v).replace(/[^0-9.]/g,''));
       if (!n){ toast('رقم غير صحيح'); return; }
+      /* two doors before a number that moves money: confirm, then confirm again */
+      var ok1 = await confirmSheet('تغيير نسبة ' + g.label,
+        'من ' + g.pct + '% لـ ' + n + '% · هترجع لوحدها بعد 24 ساعة.', 'تأكيد');
+      if (!ok1){ toast('اتلغى'); return; }
+      var ok2 = await confirmSheet('تأكيد تاني — ' + g.label, 'انت متأكد؟ النسبة دي بتأثر على اللعب كله.', 'متأكد');
+      if (!ok2){ toast('اتلغى'); return; }
       try {
         var res = await rpc('admin_set_game_odds', { p_game: g.game, p_pct: n });
-        if (res && res.ok){ toast('اتغيرت لـ ' + n + '% وترجع لوحدها بعد 24 ساعة'); refreshFeedBadge(); renderOdds(); }
-        else toast((res && res.error) || 'ماحصلش');
+        if (res && res.ok){
+          await afterSheet('اتغيرت', g.label + ' بقت ' + n + '% وترجع لوحدها بعد 24 ساعة.');
+          refreshFeedBadge(); renderOdds();
+        } else toast((res && res.error) || 'ماحصلش');
       } catch(err){ toast('ماحصلش: ' + err.message); }
     });
     c.appendChild(b);
