@@ -274,7 +274,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '21';
+var ADMIN_VER = '22';
 
 /* these were sitting inside the <style> block, so every confirmation the panel asked
    for was dead code: buttons that need a confirm did nothing at all. */
@@ -2427,9 +2427,13 @@ async function renderOdds(){
   try { r = await rpc('admin_game_odds', {}); }
   catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ النسب: ' + e.message)); return; }
   var items = (r && r.items) || [];
-  var PIC = { domino:'assets/art/card_domino.jpg', ludo:'assets/art/card_ludo.jpg', xo:'assets/art/card_xo.jpg',
-              slot:'assets/art/hero_domino.jpg', olympus:'assets/art/dm-table.jpg',
-              roulette:'assets/art/bg_cafe.jpg', cups:'assets/art/card_memory.jpg' };
+  /* each card shows its own game's artwork. the old map pointed olympus and roulette at
+     a felt table and a café wall, which read as a blank picture. */
+  var PIC = { domino:'assets/cards/card-domino.webp', ludo:'assets/cards/card-ludo.webp',
+              xo:'assets/cards/card-xo-3d.png', slot:'assets/cards/card-fruits.webp',
+              bass:'assets/cards/card-fishing.webp', olympus:'assets/cards/card-olympus.webp',
+              roulette:'assets/cards/card-roulette.webp', cups:'assets/cards/card-cups.webp',
+              apples:'assets/cards/card-apples.webp', memory:'assets/cards/card-memory-3d.png' };
   items.forEach(function(g){
     var c = el('div','card req');
     if (PIC[g.game]){
