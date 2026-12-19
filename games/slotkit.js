@@ -396,6 +396,7 @@ function create(cfg){
   }
 
   function freeBanner(n){
+    clearCeleb();
     var ov = el('div','sk-celeb');
     var box = el('div');
     box.appendChild(el('b', null, 'لفات مجانية'));
@@ -427,7 +428,12 @@ function create(cfg){
     }
   }
 
+  function clearCeleb(){
+    try { var old = S.el.querySelectorAll('.sk-celeb'); for (var i=0;i<old.length;i++) old[i].parentNode.removeChild(old[i]); } catch(e){}
+  }
+
   function celebrate(win, stake){
+    clearCeleb();
     var mult = stake > 0 ? win/stake : 0;
     var bands = cfg.tiers || [[10,'BIG WIN'],[25,'MEGA WIN'],[50,'SUPER WIN'],[100,'EPIC WIN'],[500,'LEGENDARY']];
     var label = null;
