@@ -167,6 +167,15 @@ textarea:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
 .pv .pvbody{font-size:13px;color:#cdd8ea;margin-top:8px;line-height:1.6;font-weight:700;white-space:pre-wrap;word-break:break-word}
 .pv .pvtime{font-size:11px;color:var(--muted);margin-top:8px;font-weight:800}
 .pvhint{font-size:11.5px;color:var(--muted);margin:10px 2px 0;font-weight:800}
+
+/* the phone's webview has no browser prompt, so every ask is a sheet of our own */
+.sheet{position:fixed;inset:0;z-index:130;background:rgba(4,7,14,.78);display:grid;place-items:center;padding:18px}
+.sheetbox{width:100%;max-width:420px;padding:16px;border-radius:18px;
+  background:linear-gradient(180deg,#16233c,#0a1220);border:1px solid var(--line);
+  box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+.sheettitle{font-size:14px;font-weight:900;color:var(--gold2);margin-bottom:10px}
+.sheetrow{display:flex;gap:9px;margin-top:12px}
+.sheetrow .btn{flex:1;padding:12px}
 </style>
 </head>
 <body>
@@ -246,6 +255,34 @@ function when(iso){
 function toast(msg){
   var t = el('div','toast',msg); document.body.appendChild(t);
   setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
+}
+/* one ask sheet for the whole panel: works the same in the browser and inside the APK */
+function askText(title, def, mode){
+  return new Promise(function(resolve){
+    var back = el('div','sheet');
+    var box = el('div','sheetbox');
+    box.appendChild(el('div','sheettitle', title));
+    var inp = document.createElement('input');
+    inp.className = 'gin'; inp.value = (def == null ? '' : def);
+    if (mode === 'numeric'){ inp.setAttribute('inputmode','numeric'); inp.setAttribute('dir','ltr'); }
+    box.appendChild(inp);
+    var row = el('div','sheetrow');
+    var ok = el('button','btn','تأكيد');
+    var no = el('button','btn ghost','إلغاء');
+    row.appendChild(ok); row.appendChild(no);
+    box.appendChild(row);
+    back.appendChild(box);
+    document.body.appendChild(back);
+    setTimeout(function(){ try { inp.focus(); inp.select(); } catch(e){} }, 40);
+    function done(v){ if (back.parentNode) back.parentNode.removeChild(back); resolve(v); }
+    ok.addEventListener('click', function(){ done(inp.value); });
+    no.addEventListener('click', function(){ done(null); });
+    inp.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') done(inp.value);
+      if (e.key === 'Escape') done(null);
+    });
+    back.addEventListener('click', function(e){ if (e.target === back) done(null); });
+  });
 }
 function save(){
   try { localStorage.setItem('cg.admin.session', JSON.stringify(S.session)); } catch(e){}
@@ -532,11 +569,11 @@ function playerCard(p){
   var acts = el('div','acts');
   var b1 = el('button','btn','كوينز');
   b1.addEventListener('click', async function(){
-    var amt = window.prompt('كام كوينز؟ (رقم بالسالب للخصم)', '1000');
+    var amt = await askText('كام كوينز؟ (رقم بالسالب للخصم)', '1000', 'numeric');
     if (amt === null) return;
     var n = parseInt(String(amt).replace(/[^\d-]/g,''), 10);
     if (!n){ toast('رقم غير صحيح'); return; }
-    var why = window.prompt('السبب (هيوصل للاعب)', 'هدية من الإدارة') || 'من الإدارة';
+    var why = (await askText('السبب (هيوصل للاعب)', 'هدية من الإدارة')) || 'من الإدارة';
     b1.disabled = true; b1.textContent = '…';
     try { var r = await rpc('admin_grant_coins', { p_player_no: p.player_no, p_amount: n, p_reason: why });
       toast(r && r.ok === false ? (r.error || 'ماحصلش') : 'تم'); refresh();
@@ -544,7 +581,7 @@ function playerCard(p){
   });
   var b2 = el('button', 'btn ' + (p.banned_at ? 'ok' : 'no'), p.banned_at ? 'فك الحظر' : 'حظر');
   b2.addEventListener('click', async function(){
-    var why = p.banned_at ? null : (window.prompt('سبب الحظر', 'مخالفة قواعد اللعب') || 'مخالفة قواعد اللعب');
+    var why = p.banned_at ? null : ((await askText('سبب الحظر', 'مخالفة قواعد اللعب')) || 'مخالفة قواعد اللعب');
     if (!p.banned_at && why === null) return;
     b2.disabled = true; b2.textContent = '…';
     try {
@@ -677,7 +714,7 @@ async function renderGifts(){
       });
       var no = el('button','btn no','رفض');
       no.addEventListener('click', async function(){
-        var why = (window.prompt('سبب الرفض (اللاعب هيشوفه)', '') || '').trim() || 'مرفوض من الإدارة';
+        var why = ((await askText('سبب الرفض (اللاعب هيشوفه)', '')) || '').trim() || 'مرفوض من الإدارة';
         no.disabled = true; no.textContent = '…';
         try { await rpc('admin_review_post_gift', { p_id: g.id, p_approve: false, p_note: why }); toast('اترفض'); refresh(); }
         catch(e){ toast('ماحصلش: ' + e.message); no.disabled = false; no.textContent = 'رفض'; }
@@ -726,9 +763,9 @@ async function renderPlayerDetail(no){
   var acts = el('div','acts');
   var b1 = el('button','btn','كوينز');
   b1.addEventListener('click', async function(){
-    var amt = window.prompt('كام كوينز؟ (بالسالب للخصم)', '1000'); if (amt === null) return;
+    var amt = await askText('كام كوينز؟ (بالسالب للخصم)', '1000', 'numeric'); if (amt === null) return;
     var n = parseInt(String(amt).replace(/[^\d-]/g,''), 10); if (!n){ toast('رقم غير صحيح'); return; }
-    var why = window.prompt('السبب (هيوصل للاعب)', 'من الإدارة') || 'من الإدارة';
+    var why = (await askText('السبب (هيوصل للاعب)', 'من الإدارة')) || 'من الإدارة';
     try { await rpc('admin_grant_coins', { p_player_no: p.player_no, p_amount: n, p_reason: why }); toast('تم'); renderPlayerDetail(p.player_no); }
     catch(e){ toast('ماحصلش: ' + e.message); }
   });
@@ -736,7 +773,7 @@ async function renderPlayerDetail(no){
   b2.addEventListener('click', async function(){
     try {
       if (p.banned_at) await rpc('admin_unban', { p_player_no: p.player_no });
-      else { var why = window.prompt('سبب الحظر', 'مخالفة قواعد اللعب') || 'مخالفة قواعد اللعب';
+      else { var why = (await askText('سبب الحظر', 'مخالفة قواعد اللعب')) || 'مخالفة قواعد اللعب';
              await rpc('admin_ban', { p_player_no: p.player_no, p_reason: why }); }
       toast('تم'); renderPlayerDetail(p.player_no);
     } catch(e){ toast('ماحصلش: ' + e.message); }
@@ -960,7 +997,7 @@ async function renderAlerts(){
         var ban = el('button','btn no','حظر');
         ban.addEventListener('click', async function(e){
           e.stopPropagation();
-          var why = window.prompt('سبب الحظر (هيوصل للاعب)', 'نشاط مش طبيعي — ' + (a.kind || 'تنبيه'));
+          var why = await askText('سبب الحظر (هيوصل للاعب)', 'نشاط مش طبيعي — ' + (a.kind || 'تنبيه'));
           if (why === null) return;
           ban.disabled = true; ban.textContent = '…';
           try { await rpc('admin_ban', { p_player_no: a.player_no, p_reason: why || 'نشاط مش طبيعي' });
@@ -1479,21 +1516,22 @@ function reqCard(r, kind){
 
 /* a rejection has to carry a reason the server will accept, and the player sees it,
    so the panel asks for one instead of firing an empty note the function refuses */
-function rejectReason(){
+async function rejectReason(){
   var n = '';
-  try { n = (window.prompt('سبب الرفض (اللاعب هيشوفه)', '') || '').trim(); } catch(e){}
+  try { n = ((await askText('سبب الرفض (اللاعب هيشوفه)', '')) || '').trim(); } catch(e){}
   return n || 'مرفوض من الإدارة';
 }
 
 async function review(kind, id, approve){
-  var note = approve ? null : rejectReason();
+  var note = approve ? null : await rejectReason();
   if (kind === 'topup') return rpc('admin_review_topup', { p_id: id, p_approve: approve, p_note: note });
-  return rpc('admin_review_coin_request', { p_id: id, p_approve: approve, p_note: note });
+  /* the coin requests use the same door the game itself uses */
+  return rpc('confirm_coin_request', { p_id: id, p_approve: approve, p_admin_note: note });
 }
 
 async function loadRows(){
   if (S.tab === 'topup')    return await rpc('admin_list_topups', { p_status: 'pending' });
-  if (S.tab === 'coins')    return await rpc('admin_list_coin_requests', { p_status: 'open' });
+  if (S.tab === 'coins')    return await rpc('admin_list_coin_requests', { p_status: 'pending' });
   if (S.tab === 'granted')  return await rpc('admin_list_topups', { p_status: 'approved' });
   return [];
 }
