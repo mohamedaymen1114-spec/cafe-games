@@ -2005,6 +2005,7 @@ async function settingEditor(it){
   list.appendChild(back);
 
   var c = el('div','card');
+  c.style.padding = '14px';
   c.appendChild(el('div','sechead', settingName(it.key)));
   c.appendChild(el('div','sub', it.key + ' · عدّل القيم بس، ولو الملف مش JSON صحيح مش هينفع يتحفظ.'));
   var ta = document.createElement('textarea');
