@@ -2793,7 +2793,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '458';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '459';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3541,6 +3541,13 @@ window.CafeOnApiError = function(kind, msg){
       notice('انتهت جلستك، سجّل دخول تاني');
       try { window.CafeBackend.signOut(); } catch(e){}
       if (S.homeEl){ renderAuth(); }
+      return;
+    }
+    if (kind === 'timeout'){
+      /* the server did not answer in time: say it, and never leave the screen waiting */
+      if (S.timeoutShown && Date.now() - S.timeoutShown < 8000) return;
+      S.timeoutShown = Date.now();
+      notice('السيرفر مش بيرد دلوقتي، جرّب تاني بعد شوية');
       return;
     }
     if (kind === 'stale'){
@@ -4703,6 +4710,44 @@ function shellCss(){
   .cafe-lobby .lb-fbtn{flex:none;min-width:0;padding:6px 2px;border-radius:10px}
   .cafe-lobby .lb-flab{font-size:9.5px;line-height:1.15;white-space:normal;text-align:center}
 }
+/* ---- the bottom strip: a row of shaped tiles, each with its own mark inside it ---- */
+.cafe-lobby .lb-foot{gap:6px;padding:7px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(34,21,8,.86),rgba(10,6,2,.9));
+  border:1px solid rgba(246,214,138,.34);
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.22),0 -6px 22px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.5)}
+.cafe-lobby .lb-fbtn{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;padding:7px 4px 6px;border-radius:13px;
+  border:1px solid rgba(246,214,138,.42);
+  background:
+    radial-gradient(120% 90% at 50% 0%,rgba(255,232,178,.20),rgba(255,232,178,0) 62%),
+    linear-gradient(180deg,rgba(255,240,205,.13),rgba(150,96,26,.14) 58%,rgba(26,15,5,.5));
+  box-shadow:inset 0 1px 0 rgba(255,244,214,.42),inset 0 -6px 12px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.38);
+  color:#FFEBC0;overflow:hidden}
+.cafe-lobby .lb-fbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 42%)}
+.cafe-lobby .lb-fbtn:active{transform:translateY(1px);filter:brightness(1.12)}
+.cafe-lobby .lb-fbtn.on{border-color:rgba(255,246,207,.95);
+  background:linear-gradient(180deg,#FFE7A6,#E8B44A 58%,#B57C22);color:#2A1B04;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 12px rgba(0,0,0,.4),0 0 14px rgba(255,196,90,.35)}
+.cafe-lobby .lb-fico{width:19px;height:19px;flex:0 0 auto;display:block;color:#FFD98A;
+  fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.cafe-lobby .lb-fbtn.on .lb-fico{color:#4A2C05}
+.cafe-lobby .lb-flab{font-size:10.5px;font-weight:900;white-space:nowrap;line-height:1.1;
+  text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.cafe-lobby .lb-fbtn.on .lb-flab{text-shadow:none}
+/* a 360 wide screen: twelve tiles in two rows of six, each still big enough to read */
+@media (max-width:400px){
+  .cafe-lobby .lb-foot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:6px}
+  .cafe-lobby .lb-fbtn{flex:none;min-width:0;padding:6px 2px 5px;gap:2px;border-radius:11px}
+  .cafe-lobby .lb-fico{width:17px;height:17px}
+  .cafe-lobby .lb-flab{font-size:9px}
+}
+@media (orientation:landscape) and (max-height:430px){
+  .cafe-lobby .lb-fbtn{padding:5px 3px 4px;gap:2px}
+  .cafe-lobby .lb-fico{width:16px;height:16px}
+  .cafe-lobby .lb-flab{font-size:9px}
+}
 `;
   document.head.appendChild(st);
 }
@@ -4935,23 +4980,47 @@ function renderLobbyHome(){
   });
   h.appendChild(promo);
 
-  var FOOT_ICON = { 'الإعدادات':'settings', 'المتجر':'store', 'الشكوى':'complaint', 'دعوة صديق':'invite' };
+  /* the bottom strip is drawn, not typed: each door is a tile with its own mark
+     inside it, so the word sits in the shape instead of floating on the bar */
+  var FOOT_SVG = {
+    settings:'<circle cx="12" cy="12" r="3.1"/><path d="M19.1 13.6a7.6 7.6 0 0 0 0-3.2l1.9-1.4-1.9-3.2-2.2.9a7.4 7.4 0 0 0-2.8-1.6L13.8 3h-3.6l-.3 2.1a7.4 7.4 0 0 0-2.8 1.6l-2.2-.9L3 9l1.9 1.4a7.6 7.6 0 0 0 0 3.2L3 15l1.9 3.2 2.2-.9a7.4 7.4 0 0 0 2.8 1.6l.3 2.1h3.6l.3-2.1a7.4 7.4 0 0 0 2.8-1.6l2.2.9L21 15l-1.9-1.4Z"/>',
+    store:'<path d="M4 9h16l-1.2-4.2a1 1 0 0 0-1-.8H6.2a1 1 0 0 0-1 .8L4 9Z"/><path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M9.5 19v-5h5v5"/>',
+    coin:'<ellipse cx="12" cy="7.6" rx="6.4" ry="2.7"/><path d="M5.6 7.6v3.9c0 1.5 2.9 2.7 6.4 2.7s6.4-1.2 6.4-2.7V7.6"/><path d="M5.6 11.5v3.9c0 1.5 2.9 2.7 6.4 2.7s6.4-1.2 6.4-2.7v-3.9"/>',
+    crown:'<path d="M4 17.5h16"/><path d="M4.6 17.5 3 7.4l4.9 3.3L12 4.8l4.1 5.9L21 7.4l-1.6 10.1"/>',
+    mail:'<rect x="3.4" y="5.6" width="17.2" height="12.8" rx="2.2"/><path d="m4 7.2 8 5.8 8-5.8"/>',
+    daily:'<rect x="3.6" y="8.4" width="16.8" height="11.6" rx="2"/><path d="M3.6 12.2h16.8"/><path d="M12 8.4V20"/><path d="M12 8.4S10.7 4.6 8.6 4.6a1.9 1.9 0 0 0 0 3.8H12Zm0 0s1.3-3.8 3.4-3.8a1.9 1.9 0 0 1 0 3.8H12Z"/>',
+    trophy:'<path d="M8.2 4h7.6v3.6a3.8 3.8 0 0 1-7.6 0V4Z"/><path d="M8.2 5.6H5.6V7a2.9 2.9 0 0 0 2.9 2.9"/><path d="M15.8 5.6h2.6V7a2.9 2.9 0 0 1-2.9 2.9"/><path d="M12 11.4v4.1"/><path d="M10 15.5h4l.6 4.5h-5.2l.6-4.5Z"/><path d="M8.4 20h7.2"/>',
+    friends:'<circle cx="9.2" cy="9" r="3"/><path d="M3.7 19a5.5 5.5 0 0 1 11 0"/><path d="M16.2 6.3a3 3 0 0 1 0 5.5"/><path d="M17.7 19a5.5 5.5 0 0 0-2.1-4.3"/>',
+    gift:'<path d="M4.2 12.2h15.6v6.9a1.2 1.2 0 0 1-1.2 1.2H5.4a1.2 1.2 0 0 1-1.2-1.2v-6.9Z"/><path d="M2.8 8.6h18.4v3.6H2.8z"/><path d="M12 8.6v11.7"/><path d="M12 8.6S10.8 4.7 8.8 4.7a1.9 1.9 0 0 0 0 3.9H12Zm0 0s1.2-3.9 3.2-3.9a1.9 1.9 0 0 1 0 3.9H12Z"/>',
+    wheel:'<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8M6.1 6.1l11.8 11.8M17.9 6.1 6.1 17.9"/><circle cx="12" cy="12" r="2.3"/>',
+    globe:'<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.4 2.4 3.6 5.3 3.6 8.4s-1.2 6-3.6 8.4c-2.4-2.4-3.6-5.3-3.6-8.4S9.6 6 12 3.6Z"/>',
+    complaint:'<path d="M20.4 12.2a7.6 7.6 0 0 1-8.1 7.5 8.3 8.3 0 0 1-3.1-.8L4.1 20.4l1.5-4.4a7.4 7.4 0 0 1-1-3.8A7.6 7.6 0 0 1 12.4 4.6a7.6 7.6 0 0 1 8 7.6Z"/><path d="M12.4 8.7v3.9"/><path d="M12.4 15.4h.01"/>'
+  };
+  function footIcon(key){
+    var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    g.setAttribute('viewBox','0 0 24 24');
+    g.setAttribute('class','lb-fico');
+    g.setAttribute('aria-hidden','true');
+    g.innerHTML = FOOT_SVG[key] || FOOT_SVG.coin;
+    return g;
+  }
   var soon = function(what){ return function(){ notice(what + ' قريباً جداً.'); }; };
   var foot = el('div','lb-foot');
   [['الإعدادات', function(){ showGameOptions({}); }, 'settings'],
    ['المتجر', function(){ showStore(); }, 'store'],
-   ['شراء كوينز', function(){ showCoins(); }, '🪙'],
-   ['العضوية', function(){ showVipShelf(); }, '👑'],
-   ['الرسائل', function(){ showInbox(); }, '✉'],
-   ['الصندوق اليومي', function(){ try { showDaily(1); } catch(e){ Coins.claimDaily(); } }, '🎁'],
-   ['البطولات', soon('البطولات'), '🏆'],
-   ['الأصدقاء', function(){ showProfile(); }, 'invite'],
-   ['الهدايا', soon('الهدايا'), '🤝'],
-   ['عجلة الحظ', soon('عجلة الحظ'), '🎡'],
-   ['اللغة', function(){ setLang(LANG === 'ar' ? 'en' : 'ar'); }, '🌐'],
+   ['شراء كوينز', function(){ showCoins(); }, 'coin'],
+   ['العضوية', function(){ showVipShelf(); }, 'crown'],
+   ['الرسائل', function(){ showInbox(); }, 'mail'],
+   ['الصندوق اليومي', function(){ try { showDaily(1); } catch(e){ Coins.claimDaily(); } }, 'daily'],
+   ['البطولات', soon('البطولات'), 'trophy'],
+   ['الأصدقاء', function(){ showProfile(); }, 'friends'],
+   ['الهدايا', soon('الهدايا'), 'gift'],
+   ['عجلة الحظ', soon('عجلة الحظ'), 'wheel'],
+   ['اللغة', function(){ setLang(LANG === 'ar' ? 'en' : 'ar'); }, 'globe'],
    ['الشكوى', function(){ showComplaints(); }, 'complaint']]
   .forEach(function(row3){
     var b = el('button','lb-fbtn');
+    b.appendChild(footIcon(row3[2]));
     b.appendChild(el('span','lb-flab', row3[0]));
     if (!foot.children.length) b.classList.add('on');
     b.addEventListener('click', function(){ CafeAudio.sfx('tap'); row3[1](); });
@@ -5077,6 +5146,8 @@ function backHome(){
   } catch(e){}
   if (S.current && S.current.destroy) { try { S.current.destroy(); } catch(e){} }
   S.current = null;
+  clearTimeout(S.gameDog);
+  dropExitButton();
   closeOverlay();
   S.hostEl.innerHTML = '';
   S.hostEl.style.display = 'none';
@@ -5119,13 +5190,98 @@ function openGame(def){
     onExit: backHome,
     openCoins: showCoins
   };
-  S.current = def.mount(S.hostEl, ctx) || {};
+  /* a game that throws must never leave a dead screen: say it in Arabic and go home */
+  try {
+    S.current = def.mount(S.hostEl, ctx) || {};
+  } catch (e) {
+    try { console.error('game mount failed', def && def.id, e); } catch(x){}
+    showGameError(def, e);
+    return;
+  }
   screenIn(S.hostEl);
   refreshPracticeBadge();
+  mountExitButton(def);
+  gameWatchdog(def);
+}
+
+/* the one way out of every game: the same button, the same corner, always visible */
+function mountExitButton(def){
+  var old = document.getElementById('cafe-exit-btn');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var b = el('button','cafe-exit');
+  b.id = 'cafe-exit-btn';
+  b.setAttribute('aria-label','خروج للقاعة');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11A2.5 2.5 0 0 1 17.5 20H14"/><path d="M9.5 8 5.5 12l4 4"/><path d="M5.5 12H15"/></svg><span>خروج</span>';
+  b.addEventListener('click', function(){
+    try { CafeAudio.sfx('tap'); } catch(e){}
+    backHome();
+  });
+  document.body.appendChild(b);
+  S.exitBtn = b;
+}
+function dropExitButton(){
+  var old = document.getElementById('cafe-exit-btn');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  S.exitBtn = null;
+}
+/* if a game paints nothing for twelve seconds, it is stuck: say it instead of freezing */
+function gameWatchdog(def){
+  clearTimeout(S.gameDog);
+  S.gameDog = setTimeout(function(){
+    try {
+      if (!S.gameId) return;
+      var host = S.hostEl;
+      var painted = host && host.querySelector('*');
+      var visible = painted && painted.getBoundingClientRect().height > 40;
+      if (!visible) showGameError(def, { message: 'مفيش رد من اللعبة' });
+    } catch(e){}
+  }, 12000);
+}
+function showGameError(def, e){
+  clearTimeout(S.gameDog);
+  var name = (def && def.name) || 'اللعبة';
+  var why = (e && (e.message || e.error)) ? String(e.message || e.error) : '';
+  S.hostEl.innerHTML = '';
+  S.hostEl.style.display = 'flex';
+  var box = el('div','cafe-game-error');
+  box.appendChild(el('b', null, 'مش قادرين نفتح ' + name));
+  box.appendChild(el('p', null, /timeout|مفيش رد/i.test(why)
+    ? 'السيرفر اتأخر في الرد. اتأكد من النت وجرّب تاني.'
+    : 'حصلت مشكلة وقت التحميل. جرّب تفتحها تاني، ولو كررت معاك قولنا.'));
+  var back = el('button','cafe-btn','رجوع للقاعة');
+  back.addEventListener('click', function(){ backHome(); });
+  box.appendChild(back);
+  S.hostEl.appendChild(box);
+  mountExitButton(def);
+}
+
+var SHELL_CSS = `
+.cafe-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:900;
+  display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(246,214,138,.62);background:linear-gradient(180deg,rgba(32,20,8,.96),rgba(10,6,2,.97));
+  color:#FFE9BE;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13px;line-height:1;
+  box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,236,180,.28)}
+.cafe-exit:active{transform:translateY(1px);filter:brightness(1.15)}
+.cafe-exit svg{display:block;flex:0 0 auto;color:#FFD98A}
+.cafe-game-error{margin:auto;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:22px 18px;border-radius:18px;text-align:center;direction:rtl;
+  background:linear-gradient(180deg,rgba(30,19,7,.94),rgba(10,6,2,.96));border:1px solid rgba(246,214,138,.35);
+  box-shadow:0 16px 34px rgba(0,0,0,.55);color:#FFE9BE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
+.cafe-game-error b{font-size:16px}
+.cafe-game-error p{margin:0;font-size:13px;line-height:1.9;color:#D9C6A4}
+@media (max-height:430px){ .cafe-exit{padding:6px 10px;font-size:12px} }
+`;
+function injectShellCSS(){
+  if (document.getElementById('cafe-shell-css')) return;
+  var st = document.createElement('style');
+  st.id = 'cafe-shell-css';
+  st.textContent = SHELL_CSS;
+  document.head.appendChild(st);
 }
 
 function mount(root){
   injectStyles();
+  injectShellCSS();
   try { applyVividBackdrop(gopts('domino').table); } catch(e){}
   S.root = root;
   root.classList.add('cafe-root');
@@ -5157,6 +5313,20 @@ function mount(root){
   applyLang();
   try { CafeAudio.unlock(); } catch(e){}
   showIntro(root);
+  /* the balance is the server's: re-read it whenever the app comes back to the screen */
+  try {
+    if (!window.__cafeVisHook){
+      window.__cafeVisHook = true;
+      document.addEventListener('visibilitychange', function(){
+        if (document.hidden) return;
+        try {
+          if (window.CafeBackend && CafeBackend.signedIn()){
+            CafeBackend.me(true).then(function(){ try { refreshWallet(); } catch(e){} }).catch(function(){});
+          }
+        } catch(e){}
+      });
+    }
+  } catch(e){}
   if (!Profile.current()){
     renderAuth();
   } else {

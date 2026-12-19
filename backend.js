@@ -78,15 +78,26 @@
   async function req(path, opts) {
     opts = opts || {};
     var res, body = null;
+    /* no request may hang the screen: every call gives up after 15s and says so */
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tid = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, opts.timeout || 15000) : null;
     try {
       res = await fetch(CFG.url + path, {
         method: opts.method || 'GET',
         headers: Object.assign(authHeaders(), opts.headers || {}),
-        body: opts.body ? JSON.stringify(opts.body) : undefined
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: ctrl ? ctrl.signal : undefined
       });
     } catch (e) {
+      if (tid) clearTimeout(tid);
+      if (e && (e.name === 'AbortError' || /abort/i.test(String(e.message || '')))){
+        var te = err('timeout'); te.kind = 'timeout';
+        try { if (window.CafeOnApiError) window.CafeOnApiError('timeout', 'timeout'); } catch (x) {}
+        throw te;
+      }
       throw err('offline');
     }
+    if (tid) clearTimeout(tid);
     var text = await res.text();
     try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
     if (!res.ok) {
