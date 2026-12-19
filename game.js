@@ -612,6 +612,22 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .mat-onyx{--m1:#1B1B22;--m2:#C9A227;--m3:#FFE9A8;--glowc:rgba(255,214,120,.55)}
 .mat-diamond .vpb2-badge,.mat-diamond .vpb2-frame{filter:saturate(1.05) brightness(1.04)}
 .mat-onyx .vpb2-badge,.mat-onyx .vpb2-frame{filter:contrast(1.08)}
+
+.vpb2-feats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.vpb2-perk{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+  border:1px solid rgba(243,197,106,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 10px rgba(0,0,0,.28)}
+.vpb2-perk:nth-child(odd){border-color:rgba(243,197,106,.38)}
+.vpb2-pico{width:24px;height:24px;flex:0 0 auto;display:grid;place-items:center;filter:drop-shadow(0 0 6px rgba(243,197,106,.45))}
+.vpb2-pico svg{width:100%;height:100%;display:block}
+.vpb2-pbody{min-width:0;display:flex;flex-direction:column}
+.vpb2-pbody b{font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;
+  background:linear-gradient(180deg,#FFF6DE,#F3C56A 60%,#D9A03C);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 6px rgba(243,197,106,.45))}
+.vpb2-pbody span{font:700 10.5px/1.4 'Tajawal','Cairo',system-ui,sans-serif;color:#9FB2C4;margin-top:1px}
+.vpb2-swatch{display:block;width:22px;height:22px;border-radius:7px;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.45),0 0 10px rgba(255,255,255,.25)}
 .cg-appintro{background:#000;}
 .cg-appintro .cg-gintro-v{object-fit:contain;}
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
@@ -1924,6 +1940,8 @@ var VIP_ICONS = {
   priority:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v10"/><circle cx="12" cy="18.4" r="1.5" fill="currentColor" stroke="none"/></svg>',
   trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.5V7A3 3 0 0 0 8 10M16 5.5h2.5V7a3 3 0 0 1-2.5 3"/><path d="M12 12.5V16M9 20h6M10 20l.6-4h2.8l.6 4"/></svg>'
 };
+var VIP_COLOR_NAMES = ['أزرق فاتح','أزرق سماوي','أزرق ملكي','أزرق غامق','ذهبي','ذهبي دافئ','عنبري','برتقالي',
+  'برتقالي غامق','نحاسي','نحاسي محروق','أحمر فاخر'];
 var VIP_BENEFITS = null;
 function loadVipBenefits(cb){
   if (VIP_BENEFITS){ if (cb) cb(VIP_BENEFITS); return; }
@@ -2027,15 +2045,32 @@ function showVipShelf(){
         nums.appendChild(num('زيادة الهدية', '+' + fmtNum(ben.gift_bonus_pct || 0) + '٪'));
         nums.appendChild(num('بونص الشحن', '+' + fmtNum(ben.topup_bonus_pct || 0) + '٪'));
         card.appendChild(nums);
+        /* every perk shows itself: a coin with its number, the colour itself, the
+           frame itself. nothing on this card is a sentence about a perk */
         var feats = el('div','vpb2-feats');
-        (ben.features || []).forEach(function(f){
-          var row = el('div','vpb2-feat');
-          var ico = el('span','vpb2-ico');
-          ico.innerHTML = VIP_ICONS[f.icon] || VIP_ICONS.frame;
-          row.appendChild(ico);
-          row.appendChild(el('span', null, f.text));
-          feats.appendChild(row);
-        });
+        function perk(iconHtml, value, label, extraCls){
+          var t = el('div','vpb2-perk' + (extraCls ? ' ' + extraCls : ''));
+          var ic = el('span','vpb2-pico'); ic.innerHTML = iconHtml;
+          t.appendChild(ic);
+          var body = el('div','vpb2-pbody');
+          if (value != null) body.appendChild(el('b', null, value));
+          body.appendChild(el('span', null, label));
+          t.appendChild(body);
+          feats.appendChild(t);
+          return t;
+        }
+        var COINI = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="#F3C56A"/><circle cx="12" cy="12" r="7" fill="#D9A03C"/><text x="12" y="16" text-anchor="middle" font-size="9" font-weight="900" fill="#3A2708">C</text></svg>';
+        perk('<svg viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><rect x="8" y="8" width="8" height="8" rx="2.4"/></svg>', null, 'إطار الدرجة');
+        if (ben.weekly_gift) perk(COINI, fmtNum(ben.weekly_gift), 'هدية أسبوعية');
+        if (ben.name_color) {
+          var ct = perk('<span class="vpb2-swatch" style="background:' + ben.name_color + '"></span>', null, VIP_COLOR_NAMES[lv] || 'لون الاسم');
+          ct.classList.add('vpb2-color');
+        }
+        if (ben.transfer_limit) perk(COINI, fmtNum(ben.transfer_limit), 'تحويل يومي');
+        if (ben.vip_room_stake) perk('<svg viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20V9.5L12 4l8 5.5V20z"/><path d="M9.5 20v-5.5h5V20"/></svg>', fmtNum(ben.vip_room_stake), 'غرف VIP');
+        if (lv >= 6) perk('<svg viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="2" stroke-linecap="round"><path d="M12 4v10"/><circle cx="12" cy="18.4" r="1.6" fill="#F3C56A" stroke="none"/></svg>', null, 'أولوية الشكاوى');
+        if (lv >= 6) perk('<svg viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.8" stroke-linejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0z"/><path d="M12 12.5V16M9 20h6"/></svg>', null, 'البطولات');
+        if (lv >= 6) perk('<svg viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2l2.3 4.9 5.3.7-3.9 3.7 1 5.3L12 15.3l-4.7 2.5 1-5.3L4.4 8.8l5.3-.7z"/></svg>', null, 'هدايا المناسبات');
         card.appendChild(feats);
       } else {
         card.appendChild(el('div','vp-note','بنجهّز أرقام الدرجة…'));
@@ -3232,7 +3267,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '485';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '486';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
