@@ -193,6 +193,16 @@ var CSS = `
 .sl-free b{font-size:17px;font-weight:900;color:#FFF3D0;line-height:1}
 .sl-free span{font-size:11px;font-weight:800;color:#C9B48A}
 .sl-free em{font-style:normal;font-size:10.5px;font-weight:800;color:#9FE7B0;margin-inline-start:3px}
+.sl-respin{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:45;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 30px;border-radius:16px;
+  background:radial-gradient(120% 120% at 50% 0%,rgba(180,230,255,.35),rgba(4,16,26,.94) 62%);
+  border:1px solid rgba(170,225,255,.9);box-shadow:0 0 30px rgba(90,190,255,.6),0 14px 30px rgba(0,0,0,.6);
+  font-family:'Tajawal','Cairo',system-ui,sans-serif;animation:sl-rsp .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes sl-rsp{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.sl-respin b{font-size:26px;font-weight:900;color:#E8F7FF;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.sl-respin span{font-size:12px;font-weight:900;color:#9FDCFF}
+.sl-respin-out{filter:brightness(.32) saturate(.45);transition:filter .22s ease}
+.sl-respin-keep{filter:brightness(1.18) drop-shadow(0 0 8px rgba(255,220,120,.7))}
 .sl-freetoast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 26px;border-radius:16px;
   background:radial-gradient(120% 120% at 50% 0%,rgba(255,226,150,.35),rgba(20,12,4,.92) 60%);
@@ -1248,10 +1258,13 @@ function doSpin(){
 }
 
 
-function animate(finals, server){
+function animateLand(finals, server, skipCols, quiet, done){
   var m = S.m, ch = cellH();
   var longest = 0;
   S.cols.forEach(function(col, i){
+    /* a respin turns only the reels past the rightmost scatter: the ones before it
+       stay exactly where they stopped */
+    if (skipCols && skipCols.indexOf(i) >= 0) return;
     var seq = [];
     for (var k=0;k<9;k++) seq.push(randSym(m));
     seq.push(finals[i][0]); seq.push(finals[i][1]); seq.push(finals[i][2]);
@@ -1273,6 +1286,9 @@ function animate(finals, server){
     });
   });
   setTimeout(function(){
+    /* the first half of a respin only needs the reels to stop: nothing is paid and
+       nothing is announced until the second half lands */
+    if (quiet){ if (done) done(); return; }
     var hits = winRows(finals, m);
     var lit = {};
     var n = hits.n, name = hits.name;
@@ -1436,6 +1452,48 @@ function animate(finals, server){
       try { if (S.renderCol) S.renderCol(); } catch(e){ if (window.CafeWarn) CafeWarn('results list', e); }
     }, 60);
   }, (longest + 0.15) * 1000);
+}
+
+/* two scatters stop the reels and the reels past the rightmost one turn again.
+   the server hands back the board as it stood before that turn, so what the player
+   sees is the board the server actually rolled, not a reconstruction */
+function animate(finals, server){
+  var m = S.m;
+  var g0 = null;
+  if (server && server.respin && server.grid0 && server.grid0.length === 3){
+    g0 = [];
+    for (var ci=0; ci<5; ci++) g0.push([server.grid0[0][ci], server.grid0[1][ci], server.grid0[2][ci]]);
+  }
+  if (!g0) return animateLand(finals, server, null, false, null);
+  animateLand(g0, null, null, true, function(){
+    var rightmost = -1;
+    for (var c=0;c<5;c++){ for (var r=0;r<3;r++){ if (g0[c][r] === m.scatter && c > rightmost) rightmost = c; } }
+    showRespin(rightmost);
+    var skip = [];
+    for (var k=0;k<=rightmost;k++) skip.push(k);
+    setTimeout(function(){
+      animateLand(finals, server, skip, false, null);
+    }, 620);
+  });
+}
+
+/* the banner and the light on the reels that are about to turn again */
+function showRespin(rightmost){
+  try { sfx('shuffle'); } catch(e){}
+  try {
+    S.cols.forEach(function(col, i){
+      if (i > rightmost) col.classList.add('sl-respin-out');
+      else col.classList.add('sl-respin-keep');
+    });
+    setTimeout(function(){
+      S.cols.forEach(function(col){ col.classList.remove('sl-respin-out'); col.classList.remove('sl-respin-keep'); });
+    }, 1400);
+  } catch(e){}
+  var t = document.createElement('div');
+  t.className = 'sl-respin';
+  t.innerHTML = '<b>إعادة لف</b><span>سكاترين</span>';
+  (S.el || document.body).appendChild(t);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 1500);
 }
 
 /* one celebration layer for every machine: the tier is decided by how many times
