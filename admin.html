@@ -51,7 +51,8 @@ input:focus{outline:2px solid rgba(243,197,106,.5);outline-offset:1px}
 .card{background:linear-gradient(180deg,rgba(22,34,58,.94),rgba(9,14,24,.97));
   border:1px solid var(--line);border-radius:18px;
   box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
-header{display:flex;align-items:center;gap:10px;padding:8px 0 12px}
+header{display:flex;align-items:center;gap:10px;padding:8px 0 12px;flex-wrap:wrap;row-gap:8px}
+.brand .ss{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .brand img{width:46px;height:46px;border-radius:14px;object-fit:cover;
   box-shadow:0 0 0 1px rgba(243,197,106,.45),0 8px 18px rgba(0,0,0,.55)}
@@ -1171,8 +1172,9 @@ async function renderAccounts(period){
       var r = el('div','grow');
       r.appendChild(el('span',null,row[0]));
       var a = Number(tw[row[1]]||0), b = Number(lw[row[1]]||0);
-      var c1 = el('span', a >= b ? 'up' : 'down', fmt(a));
-      var c2 = el('span',null, fmt(b));
+      function big(x){ return Math.abs(x) >= 1000000 ? km(x) : fmt(x); }
+      var c1 = el('span', a >= b ? 'up' : 'down', big(a));
+      var c2 = el('span',null, big(b));
       r.appendChild(c1); r.appendChild(c2);
       tbl.appendChild(r);
     });
