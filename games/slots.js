@@ -312,7 +312,7 @@ var CSS = `
 .sl-betbar{position:relative;width:330px;max-width:min(330px,38vw);min-width:0;aspect-ratio:1024/225;
   background:transparent center/100% 100% no-repeat;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));}
 .sl-betwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:50%;
-  text-align:center;font-size:20px;font-weight:900;color:#FFE7B8;direction:ltr;
+  text-align:center;font-size:clamp(14px,4.6vw,20px);font-weight:900;color:#FFE7B8;direction:ltr;
   text-shadow:0 1px 0 rgba(0,0,0,.55);pointer-events:none;}
 .sl-bethit{position:absolute;top:4%;bottom:4%;width:19%;border:0;padding:0;margin:0;
   background:transparent;cursor:pointer;border-radius:50%;}
