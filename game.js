@@ -743,6 +743,11 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .vp-ico-star{background:radial-gradient(circle at 40% 35%,#FFF0BC,#E0AC42 70%);box-shadow:inset 0 0 0 2px #8a5f12;}
 .vp-ico-gift{background:linear-gradient(180deg,#FF9A8B,#D8453A);border-radius:4px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);}
 .vp-feats{display:flex;flex-direction:column;gap:5px;margin-top:2px;}
+.vp-perks{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.vp-perk{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#FFE7B6}
+.vp-perk-ico{width:14px;height:14px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  font-size:9px;font-weight:900;color:#2A1B04;
+  background:radial-gradient(circle at 40% 35%,#FFF0BC,#E0AC42 72%);box-shadow:inset 0 0 0 1px #8a5f12}
 .vp-note{font-size:10.5px;color:#B9A98C;text-align:center;line-height:1.5;margin-top:2px}
 .vp-feat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:10px;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-size:12px;}
@@ -1745,6 +1750,18 @@ function coinErr(e){
    gift = the coin present on arriving. level 9 is blank because he did not give it:
    a blank row shows as "لسه" rather than an invented number. */
 var VIP_RULES = { pointsPerEGP: 1 };
+/* what each level unlocks, in the order the owner listed it: the frame first, then
+   the badge, the stats, no ads, the exclusive skins and the mic */
+var VIP_PERKS = {
+  1: ['إطار واسم بلون دهبي مخصص'],
+  2: ['بادج VIP في البروفايل'],
+  3: ['إحصائيات متقدمة أكتر من العادي'],
+  4: ['من غير إعلانات'],
+  5: ['سكينات وأفاتار حصرية'],
+  6: ['المايك في الألعاب الأونلاين'],
+  7: ['زيادة في الهدية اليومية'],
+  8: ['زيادة أكبر في الهدية اليومية']
+};
 var VIP_LEVELS = [
   { level:1,  points:50,      gift:200 },
   { level:2,  points:100,     gift:300 },
@@ -1799,8 +1816,14 @@ function showVipShelf(){
       gift.appendChild(el('span','vp-ico vp-ico-gift'));
       gift.appendChild(el('span', null, r.gift == null ? 'الهدية لسه' : fmtNum(r.gift) + ' كوين هدية'));
       card.appendChild(gift);
-      /* the two lines above already say the points and the gift: a third copy in
-         rows pushed the buy button out of the card */
+      var perks = el('div','vp-perks');
+      (VIP_PERKS[r.level] || []).forEach(function(txt){
+        var row = el('div','vp-perk');
+        row.appendChild(el('span','vp-perk-ico','✓'));
+        row.appendChild(el('span', null, txt));
+        perks.appendChild(row);
+      });
+      if (perks.children.length) card.appendChild(perks);
       card.appendChild(el('div','vp-note', 'الهدية بتنزل مرة واحدة عند الوصول للمستوى'));
       var buy = el('button','vp-buy','شراء VIP ' + r.level);
       buy.addEventListener('click', function(){
@@ -2768,7 +2791,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '451';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '452';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
