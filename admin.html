@@ -259,15 +259,18 @@ async function proofUrl(path){
 
 var TABS = [
   { id:'home',     name:'الرئيسية' },
+  { id:'numbers',  name:'الأرقام' },
+  { id:'players',  name:'الأعضاء' },
+  { id:'viphigh',  name:'VIP 11-12' },
+  { id:'alerts',   name:'التنبيهات' },
   { id:'topup',    name:'طلبات الشحن' },
   { id:'coins',    name:'طلبات كوينز' },
-  { id:'players',  name:'اللاعبين' },
   { id:'packs',    name:'الباقات' },
-  { id:'gifts',    name:'هدايا النشر' },
+  { id:'gifts',    name:'الهدايا' },
   { id:'granted',  name:'الممنوحة' },
   { id:'grant',    name:'إرسال كوينز' },
   { id:'log',      name:'السجل' },
-  { id:'watch',    name:'الرقابة' }
+  { id:'banned',   name:'المحظورين' }
 ];
 
 /* the owner's own coin door: any player number, any amount, positive to give and
@@ -390,11 +393,15 @@ var ICON = {
   home:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 10v9h11v-9"/></svg>',
   users:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 19c0-2.2-.9-3.9-2.3-4.8"/></svg>',
   box:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M3.5 8.5L6 4.5h12l2.5 4"/><path d="M12 8.5v11"/></svg>',
+  crown:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5z"/></svg>',
+  bell:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2.5h-15z"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg>',
+  lock:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3.5l7 2.6v6.2c0 4.2-2.9 7.3-7 8.2-4.1-.9-7-4-7-8.2V6.1z"/><path d="M9 12.2l2.2 2.2 4-4.2"/></svg>',
   book:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4.5h9a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M17 7.5h2v12h-9"/></svg>'
 };
 var TAB_ICON = { home:'home', topup:'wallet', coins:'list', players:'users', packs:'box',
-                 gifts:'gift', granted:'gift', grant:'send', log:'book', watch:'shield' };
+                 gifts:'gift', granted:'gift', grant:'send', log:'book', watch:'shield',
+                 numbers:'coins', viphigh:'crown', alerts:'bell', banned:'lock' };
 
 
 /* ---------- the wider sheet: a home with the numbers, the players, the packs, the log ---------- */
@@ -861,6 +868,97 @@ async function renderWatch(){
   }, 'مفيش طلبات محسومة.');
 }
 
+
+async function renderNumbers(){
+  var list = $('list'); list.innerHTML = '';
+  try {
+    var r = await rpc('admin_stats', {});
+    var st = (r && r.stats) || {};
+    list.appendChild(tileGrid([
+      [fmt(st.players), 'حساب متسجل', ''],
+      [fmt(st.players_real), 'حساب حقيقي', 'ok'],
+      [fmt(st.players_test), 'حساب تجربة', ''],
+      [fmt(st.coins_total), 'إجمالي الكوينز', ''],
+      [fmt(st.coins_real), 'كوينز الحقيقيين', 'ok'],
+      [fmt(st.coins_test), 'كوينز التجربة', ''],
+      [fmt(st.sales_today) + ' ج', 'مبيعات النهاردة', 'ok'],
+      [fmt(st.sales_total) + ' ج', 'إجمالي المبيعات', 'ok'],
+      [fmt(st.pending), 'طلب مستني', 'wait'],
+      [fmt(st.requests_today), 'طلبات النهاردة', ''],
+      [fmt(st.played_real), 'لاعب حقيقي لعب', 'ok'],
+      [fmt(st.played_test), 'حساب تجربة لعب', '']
+    ], 2));
+  } catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الأرقام: ' + e.message)); }
+}
+
+async function renderAlerts(){
+  var list = $('list'); list.innerHTML = '';
+  try {
+    var r = await rpc('admin_oversight', {});
+    var al = ((r && r.data) || {}).alerts || [];
+    if (!al.length){ list.appendChild(el('div','card empty','مفيش تنبيهات في آخر 24 ساعة.')); return; }
+    al.forEach(function(a){
+      var c = el('div','card req');
+      var t = el('div','top');
+      var tg = el('span','tag rejected'); tg.innerHTML = ICON.x + '<span>' + (a.kind || 'تنبيه') + '</span>';
+      t.appendChild(tg); c.appendChild(t);
+      c.appendChild(el('div','meta', a.text || ''));
+      if (a.at) c.appendChild(el('div','meta', when(a.at)));
+      list.appendChild(c);
+    });
+  } catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ التنبيهات: ' + e.message)); }
+}
+
+async function renderVipHigh(){
+  var list = $('list'); list.innerHTML = '';
+  try {
+    var r = await rpc('admin_oversight', {});
+    var d = (r && r.data) || {};
+    var v = d.vip || [];
+    var counts = d.vip_counts || {};
+    var cg = el('div','card'); var tbl = el('div','gtable');
+    Object.keys(counts).sort(function(a,b){ return Number(b) - Number(a); }).forEach(function(k){
+      var rr = el('div','grow');
+      rr.appendChild(el('span','', 'درجة ' + k));
+      rr.appendChild(el('span','', fmt(counts[k]) + ' حساب'));
+      tbl.appendChild(rr);
+    });
+    cg.appendChild(tbl); list.appendChild(cg);
+    list.appendChild(el('div','sechead','كبار الـVIP (11 و12)'));
+    if (!v.length){ list.appendChild(el('div','card empty','مفيش حد وصل لـ11 أو 12 لسه.')); return; }
+    v.forEach(function(x){
+      var c = el('div','card req'); c.style.cursor = 'pointer';
+      var t = el('div','top');
+      t.appendChild(el('div','amt', 'VIP ' + (x.vip_level || '')));
+      t.appendChild(el('div','who', (x.display_name || '') + ' · #' + (x.player_no || '')));
+      c.appendChild(t);
+      c.appendChild(el('div','meta', fmt(x.coins) + ' كوينز'));
+      c.addEventListener('click', function(){ renderPlayerDetail(x.player_no); });
+      list.appendChild(c);
+    });
+  } catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الـVIP: ' + e.message)); }
+}
+
+async function renderBanned(){
+  var list = $('list'); list.innerHTML = '';
+  try {
+    var r = await rpc('admin_oversight', {});
+    var b = ((r && r.data) || {}).banned || [];
+    if (!b.length){ list.appendChild(el('div','card empty','مفيش حد محظور.')); return; }
+    b.forEach(function(x){
+      var c = el('div','card req'); c.style.cursor = 'pointer';
+      var t = el('div','top');
+      t.appendChild(el('div','amt', fmt(x.coins) + ' كوينز'));
+      t.appendChild(el('div','who', (x.display_name || '') + ' · #' + (x.player_no || '')));
+      var tg = el('span','tag rejected'); tg.innerHTML = ICON.x + '<span>محظور</span>'; t.appendChild(tg);
+      c.appendChild(t);
+      c.appendChild(el('div','meta', (x.ban_reason || 'حظر يدوي') + (x.banned_at ? ' · ' + when(x.banned_at) : '')));
+      c.addEventListener('click', function(){ renderPlayerDetail(x.player_no); });
+      list.appendChild(c);
+    });
+  } catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ المحظورين: ' + e.message)); }
+}
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
@@ -1001,7 +1099,10 @@ async function refresh(){
   if (S.tab === 'packs'){ return renderPacks(); }
   if (S.tab === 'gifts'){ return renderGifts(); }
   if (S.tab === 'log'){ return renderLog(); }
-  if (S.tab === 'watch'){ return renderWatch(); }
+  if (S.tab === 'numbers'){ return renderNumbers(); }
+  if (S.tab === 'alerts'){ return renderAlerts(); }
+  if (S.tab === 'viphigh'){ return renderVipHigh(); }
+  if (S.tab === 'banned'){ return renderBanned(); }
   try {
     var raw = await loadRows();
     S.rows = asList(raw);
