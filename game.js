@@ -1989,7 +1989,7 @@ function vipLevelFor(points){
 var VIP_LOCAL = VIP_LEVELS.filter(function(r){ return r.points != null; }).map(function(r){
   return { label: 'VIP' + r.level, perks: 'الهدية ' + fmtNum(r.gift) + ' كوين', price: r.points, currency: 'نقطة', period: 'lifetime', level: r.level };
 });
-function showVipShelf(){
+function showVipShelf(startLevel){
   /* the shelf opens for everyone: it is a price list, not an account feature */
   if (guestMode()){ notice('الباقات محتاجة حساب. سجّل دخول الأول.'); return; }
   var s = sheet();
@@ -2087,6 +2087,11 @@ function showVipShelf(){
       dots.appendChild(dot);
     });
     s.appendChild(track);
+    /* a level can be asked for by name: ?screen=vip&level=6 lands on that card */
+    if (startLevel){
+      var target = track.children[Math.max(0, Math.min(11, Number(startLevel) - 1))];
+      if (target) setTimeout(function(){ try { target.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch(e){} }, 80);
+    }
     var nav = el('div','vp-nav');
     var prev = el('button','vp-arrow','‹');
     var next = el('button','vp-arrow','›');
@@ -3267,7 +3272,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '486';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '487';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6014,3 +6019,26 @@ if (typeof window !== 'undefined'){
   else boot();
 }
 })(typeof window !== 'undefined' ? window : this);
+
+/* a link can open a screen directly: ?screen=vip&level=6. it exists so a screen can be
+   reached without hunting for a button, and it is how the page is checked */
+(function deepLink(){
+  try {
+    var q = new URLSearchParams(location.search || '');
+    var want = q.get('screen');
+    if (!want) return;
+    var lv = Number(q.get('level')) || 1;
+    var tries = 0;
+    var timer = setInterval(function(){
+      tries++;
+      if (tries > 120){ clearInterval(timer); return; }
+      if (!document.querySelector('.lb-fbtn')) return;
+      clearInterval(timer);
+      setTimeout(function(){
+        try {
+          if (want === 'vip') showVipShelf(lv);
+        } catch(e){}
+      }, 700);
+    }, 400);
+  } catch(e){}
+})();
