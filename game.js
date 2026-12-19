@@ -657,14 +657,16 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cg-appintro .cg-gintro-v{object-fit:contain;height:calc(100% - 112px);top:0;bottom:auto;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.75),0 0 0 1px rgba(243,197,106,.22)}
 .cg-appintro .cg-gintro-bar,.cg-appintro .cg-gintro-cap{position:relative;z-index:3}
 .cg-appintro .cg-gintro-cap{order:-1;margin:0 0 10px;padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.72);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
-.cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
-  background:#fff;overflow:hidden;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.55)}
+/* the loading bar is gold on a dark ground like everything else: no white plate,
+   no red fill */
+.cg-gintro-bar{position:relative;width:86%;max-width:760px;height:14px;border-radius:999px;
+  background:rgba(14,10,6,.92);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(243,197,106,.5),0 6px 16px rgba(0,0,0,.55)}
 .cg-gintro-fill{position:absolute;top:0;bottom:0;right:0;width:0%;
-  background:linear-gradient(180deg,#ff5a4d,#c8102e);transition:width .1s linear}
+  background:linear-gradient(180deg,#ffe1a6,#d9a02c);transition:width .1s linear;
+  box-shadow:0 0 12px rgba(255,214,143,.55)}
 .cg-gintro-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#111;
-  text-shadow:0 0 4px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.95)}
-.cg-gintro-cap{margin-top:10px;color:#fff;font:900 13.5px 'Tajawal','Cairo',system-ui,sans-serif;
+  font:900 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#ffe9c2;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.cg-gintro-cap{margin-top:10px;color:#F3C56A;font:900 13.5px 'Tajawal','Cairo',system-ui,sans-serif;
   letter-spacing:.4px;text-shadow:0 2px 8px rgba(0,0,0,.95)}
 .cafe-intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#000;
   transition:opacity .30s ease;}
@@ -3410,7 +3412,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '519';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '520';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
