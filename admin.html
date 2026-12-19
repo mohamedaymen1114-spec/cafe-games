@@ -262,11 +262,17 @@ async function loadRows(){
   return [];
 }
 
+/* the server wraps its lists in an object (the list arrives under a named key), so
+   the first array found is the list whatever it is called */
 function asList(v){
   if (Array.isArray(v)) return v;
-  if (v && Array.isArray(v.rows)) return v.rows;
-  if (v && Array.isArray(v.items)) return v.items;
-  if (v && Array.isArray(v.data)) return v.data;
+  if (v && typeof v === 'object'){
+    if (Array.isArray(v.requests)) return v.requests;
+    if (Array.isArray(v.rows)) return v.rows;
+    if (Array.isArray(v.items)) return v.items;
+    if (Array.isArray(v.data)) return v.data;
+    for (var k in v){ if (Array.isArray(v[k])) return v[k]; }
+  }
   return [];
 }
 
