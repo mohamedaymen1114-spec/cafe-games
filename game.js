@@ -2771,7 +2771,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '445';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '447';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4496,11 +4496,11 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-plus{width:40px;height:40px;border-radius:12px;background:rgba(246,214,138,.18);display:grid;place-items:center;font-size:22px;color:#f6d68a}
 .cafe-lobby .lb-foot{display:flex;gap:8px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
 .cafe-lobby .lb-foot::-webkit-scrollbar{display:none}
-.cafe-lobby .lb-fbtn{flex:0 0 auto;min-width:72px;padding:8px 10px;
+.cafe-lobby .lb-fbtn{flex:0 0 auto;min-width:58px;padding:6px 8px;
   background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
   border:1px solid rgba(243,197,106,.35);color:#FFE9BE;border-radius:12px}
 .cafe-lobby .lb-fbtn:active{transform:translateY(1px)}
-.lb-flab{font-size:12.5px;font-weight:900;white-space:nowrap}
+.lb-flab{font-size:11px;font-weight:900;white-space:nowrap}
 .lb-fglyph{font-size:17px;line-height:1}
 .cafe-lobby .lb-fbtn{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;
   border-radius:12px;padding:10px 8px;font-weight:800;font-size:12px}
@@ -4603,6 +4603,9 @@ function shellCss(){
   border-radius:16px;padding:6px 10px}
 /* the cards give up height before the strip pushes them out of the screen */
 .cafe-lobby .lb-row{min-height:0;overflow:hidden}
+/* a short phone cannot hold banners, cards, a promo strip and the doors: the strip
+   is the one that goes, so the card captions are never cut */
+@media (max-height:440px){ .cafe-lobby .lb-promo-card{min-height:32px} .lb-promo-art{width:22px;height:22px} }
 .cafe-lobby .lb-card{min-height:0}
 .cafe-lobby .lb-card-image{min-height:0}
 .cafe-lobby .lb-card{transition:transform .16s ease,box-shadow .2s ease,filter .2s ease}
