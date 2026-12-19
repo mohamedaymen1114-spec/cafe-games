@@ -726,7 +726,9 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .vp-track::-webkit-scrollbar{display:none;}
 .vp-card{flex:0 0 min(80%,330px);scroll-snap-align:center;display:flex;flex-direction:column;gap:9px;
   padding:14px 15px 12px;border-radius:20px;border:1px solid rgba(243,197,106,.45);
-  background:linear-gradient(180deg,rgba(46,34,15,.98),rgba(20,15,8,.98));box-shadow:0 12px 26px rgba(0,0,0,.45);}
+  background:linear-gradient(180deg,rgba(18,12,26,.86),rgba(8,5,14,.92));
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.5),inset 0 -2px 0 rgba(90,58,10,.5),
+             0 12px 26px rgba(0,0,0,.5),0 0 26px rgba(255,196,90,.14);}
 .vp-crown{width:34px;height:34px;color:#F3C56A;align-self:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));}
 .vp-crown svg{width:100%;height:100%;display:block;}
 .vp-name{text-align:center;font-family:var(--f-d);font-size:24px;letter-spacing:.5px;
@@ -742,7 +744,10 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .vp-feat b{color:#C9D6E0;font-weight:800;}
 .vp-feat span{color:#FFE7B6;font-weight:900;}
 .vp-buy{margin-top:auto;border:0;border-radius:14px;padding:12px;font-family:inherit;font-size:14px;font-weight:900;
-  color:#2A1B04;background:linear-gradient(180deg,#FFE9A8,#E0A93E 70%);box-shadow:0 4px 0 #7A5312;cursor:pointer;}
+  color:#2A1B04;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 48%),
+             linear-gradient(180deg,#FBF085,#E7C04D 54%,#A9761B);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(92,58,10,.55),0 6px 14px rgba(224,172,66,.35);}
 .vp-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 2px;}
 .vp-arrow{width:36px;height:36px;border-radius:50%;border:1px solid rgba(243,197,106,.5);background:rgba(0,0,0,.4);
   color:#F3C56A;font-size:20px;font-weight:900;line-height:1;cursor:pointer;}
@@ -2766,7 +2771,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '444';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '445';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
