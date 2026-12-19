@@ -2103,11 +2103,48 @@ function showVipShelf(startLevel){
       } else {
         card.appendChild(el('div','vp-note','بنجهّز أرقام الدرجة…'));
       }
+      /* buying a level is its own purchase: it asks the server for that level and the
+         owner approves it. it no longer jumps to the coin screen. */
       var buy = el('button','vpb2-buy','اشتري الدرجة');
       buy.addEventListener('click', function(){
         try { CafeAudio.sfx('tap'); } catch(e){}
-        closeOverlay();
-        setTimeout(function(){ showCoins(); }, 90);
+        var price = null;
+        try {
+          var tiers = (typeof VIP_TIERS !== 'undefined' && VIP_TIERS) ? VIP_TIERS : null;
+          if (tiers && tiers.length){
+            for (var ti = 0; ti < tiers.length; ti++)
+              if (String(tiers[ti].label || '').indexOf('VIP' + lv) === 0) price = tiers[ti].price;
+          }
+        } catch(e){}
+        var pay = (typeof st === 'object' && st && st.plans && st.plans.vodafone) || '';
+        var f = sheet();
+        f.appendChild(el('h2', null, 'باقة VIP' + lv));
+        f.appendChild(el('p','cafe-note','الطلب بيتبعت لصاحب التطبيق، وبيفعّل الدرجة أول ما يتأكد الدفع. الكوينز مش بتتخصم من هنا.'));
+        if (pay) f.appendChild(el('p','cafe-note','حوّل على: ' + pay));
+        var msg = el('p','sc-err',''); msg.style.cssText='color:#ff9a9a;font-size:12.5px;font-weight:800;min-height:16px';
+        f.appendChild(msg);
+        var go = el('button','cafe-btn','ابعت طلب الباقة');
+        var busy = false;
+        go.addEventListener('click', async function(){
+          if (busy) return;
+          busy = true; go.disabled = true; go.textContent = 'بيبعت…';
+          try {
+            var be = window.CafeBackend;
+            if (!be || !be.requestVip) throw new Error('محتاج نت');
+            var r = await be.requestVip(lv, price);
+            if (!r || r.ok === false) throw new Error((r && r.error) || 'الطلب ماحصلش');
+            closeOverlay();
+            notice('طلب باقة VIP' + lv + ' وصل — هيتفعّل بعد تأكيد الدفع');
+          } catch(e){
+            msg.textContent = (e && e.message) ? e.message : 'الطلب ماحصلش';
+            go.disabled = false; go.textContent = 'ابعت طلب الباقة'; busy = false;
+          }
+        });
+        f.appendChild(go);
+        var cancel = el('button','cafe-btn cafe-ghost','إلغاء');
+        cancel.addEventListener('click', function(){ closeOverlay(); showVipShelf(startLevel); });
+        f.appendChild(cancel);
+        openOverlay(f);
       });
       card.appendChild(buy);
       track.appendChild(card);
@@ -3367,7 +3404,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '514';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '515';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

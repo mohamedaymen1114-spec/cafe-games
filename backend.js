@@ -349,6 +349,10 @@
     });
   }
 
+  async function requestVip(level, price) {
+    return req('/rest/v1/rpc/request_vip', { method:'POST', body: { p_level: Number(level), p_price: (price == null ? null : Number(price)) } });
+  }
+
   async function myTopups() {
     var r = await req('/rest/v1/rpc/my_topups', { method: 'POST', body: {} });
     return (r && r.items) || [];
@@ -760,7 +764,7 @@
     onChange: onChange,
     signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh, setBalance: setBalance,
     googleSignIn: googleSignIn, consumeOAuthRedirect: consumeOAuthRedirect, oauthRedirectUrl: oauthRedirectUrl,
-    getSettings: getSettings, submitTopup: submitTopup, submitTopupFull: submitTopupFull, myTopups: myTopups, uploadProof: uploadProof,
+    getSettings: getSettings, submitTopup: submitTopup, submitTopupFull: submitTopupFull, myTopups: myTopups, requestVip: requestVip, uploadProof: uploadProof,
     currentEmail: currentEmail, signedIn: function () { return !!(session && session.access_token); },
     me: me, displayId: displayId, updateProfile: updateProfile, heartbeat: heartbeat, rooms: Rooms,
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,

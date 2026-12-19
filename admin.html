@@ -297,7 +297,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '16';
+var ADMIN_VER = '17';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -439,12 +439,54 @@ var TABS = [
   { id:'granted',  name:'الممنوحة' },
   { id:'grant',    name:'إرسال كوينز' },
   { id:'setcoins', name:'تعديل رصيد' },
+  { id:'vipreq',   name:'طلبات VIP' },
   { id:'broadcast',name:'رسالة للكل' },
   { id:'log',      name:'السجل' },
   { id:'profit',   name:'أرباح الألعاب' },
   { id:'inactive', name:'الخاملين' },
   { id:'banned',   name:'المحظورين' }
 ];
+
+/* the packages he sells inside the game land here: a level, a price, one decision */
+async function renderVipRequests(){
+  var list = $('list'); list.innerHTML = '';
+  var r;
+  try { r = await rpc('admin_list_vip_requests', { p_status: 'all' }); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ طلبات الباقات: ' + e.message)); return; }
+  var items = (r && r.items) || [];
+  if (!items.length){ list.appendChild(el('div','card empty','مفيش طلبات باقات لسه.')); return; }
+  items.forEach(function(v){
+    var c = el('div','card req');
+    var top = el('div','top');
+    top.appendChild(el('div','amt','VIP' + v.level));
+    var tag = el('span','tag ' + (v.status === 'approved' ? 'approved' : v.status === 'rejected' ? 'rejected' : 'pending'));
+    tag.innerHTML = (v.status === 'approved' ? ICON.check : v.status === 'rejected' ? ICON.x : ICON.clock) +
+      '<span>' + (v.status === 'pending' ? 'بانتظار' : v.status === 'approved' ? 'متفعّلة' : 'مرفوضة') + '</span>';
+    top.appendChild(tag);
+    c.appendChild(top);
+    c.appendChild(el('div','meta', (v.name || 'لاعب') + ' · #' + v.player_no + (v.price ? (' · ' + fmt(v.price) + ' جنيه') : '') + ' · ' + when(v.created_at)));
+    if (v.status === 'pending'){
+      var acts = el('div','acts');
+      var ok = el('button','btn','فعّل الدرجة');
+      ok.addEventListener('click', async function(){
+        var sure = await confirmSheet('تفعيل VIP' + v.level, 'اللاعب #' + v.player_no + ' هيبقى VIP' + v.level, 'متأكد');
+        if (!sure) return;
+        ok.disabled = true; ok.textContent = '…';
+        try { await rpc('admin_review_vip_request', { p_id: v.id, p_approve: true, p_note: null }); toast('اتفعّلت'); refresh(); }
+        catch(e){ toast('ماحصلش: ' + e.message); ok.disabled = false; ok.textContent = 'فعّل الدرجة'; }
+      });
+      var no = el('button','btn no','رفض');
+      no.addEventListener('click', async function(){
+        no.disabled = true; no.textContent = '…';
+        try { await rpc('admin_review_vip_request', { p_id: v.id, p_approve: false, p_note: 'مرفوض من الإدارة' }); toast('اترفض'); refresh(); }
+        catch(e){ toast('ماحصلش: ' + e.message); no.disabled = false; no.textContent = 'رفض'; }
+      });
+      acts.appendChild(ok); acts.appendChild(no);
+      c.appendChild(acts);
+    }
+    list.appendChild(c);
+  });
+}
 
 /* set a player's balance to an exact number: zero it, top it up, take some back.
    two doors before it happens, and a summary after that shows what actually changed. */
@@ -2566,6 +2608,7 @@ async function review(kind, id, approve){
 
 async function loadRows(){
   if (S.tab === 'topup')    return await rpc('admin_list_topups', { p_status: 'pending' });
+  if (S.tab === 'vipreq')   return await rpc('admin_list_vip_requests', { p_status: 'pending' });
   if (S.tab === 'coins')    return await rpc('admin_list_coin_requests', { p_status: 'pending' });
   if (S.tab === 'granted')  return await rpc('admin_list_topups', { p_status: 'approved' });
   return [];
@@ -2592,6 +2635,7 @@ async function refresh(){
   rpc('admin_list_topups', { p_status: 'all' }).then(function(raw){ paintStats(asList(raw)); }).catch(function(){});
   if (S.tab === 'theme'){ return; }
   if (S.tab === 'setcoins'){ return renderSetCoins(); }
+  if (S.tab === 'vipreq'){ return renderVipRequests(); }
   if (S.tab === 'grant'){ return renderGrant(); }
   if (S.tab === 'home'){ return renderHome(); }
   if (S.tab === 'feed'){ return renderFeed(S.feedKind); }
