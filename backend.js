@@ -472,6 +472,22 @@
     } catch (e) { return 0; }
   }
 
+
+  // ---------- public board + player card (names, avatars, hidden coins) ----------
+  async function leaderboard(kind, limit) {
+    try {
+      var r = await req('/rest/v1/rpc/leaderboard_public', { method: 'POST', body: { p_kind: kind || 'coins', p_limit: limit || 20 } });
+      return (r && r.items) || [];
+    } catch (e) { return []; }
+  }
+  async function playerCard(no) {
+    try { return await req('/rest/v1/rpc/player_public_card', { method: 'POST', body: { p_player_no: Number(no) } }); }
+    catch (e) { return null; }
+  }
+  function setHideCoins(hide) {
+    return req('/rest/v1/rpc/set_hide_coins', { method: 'POST', body: { p_hide: !!hide } });
+  }
+
   // ---------- tournaments (read from the server, no build needed) ----------
   async function tournaments() {
     try {
@@ -720,7 +736,7 @@
     ledger: ledger, isAdmin: isAdmin, grantByNumber: grantByNumber,
     findPlayerByNumber: findPlayerByNumber, grantByCode: grantByCode, grantById: grantById, findPlayer: findPlayer,
     recordGame: recordGame, flushPending: flushPending, myResults: myResults,
-    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead, tournaments: tournaments,
+    inbox: inbox, unreadCount: unreadCount, markRead: markRead, markAllRead: markAllRead, tournaments: tournaments, leaderboard: leaderboard, playerCard: playerCard, setHideCoins: setHideCoins,
     inviteInfo: inviteInfo,
     setAvatarUrl: setAvatarUrl, googlePhoto: googlePhoto, uploadAvatar: uploadAvatar, playerPhoto: playerPhoto,
     shopItems: shopItems, myItems: myItems, buyItem: buyItem, equipItem: equipItem, previewUrl: previewUrl,

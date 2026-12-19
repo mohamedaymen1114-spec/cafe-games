@@ -4452,6 +4452,110 @@ function tfScreen(title, onBack){
   return body;
 }
 
+
+/* ---------------- the board: names, avatars, and a card behind every name ---------------- */
+function avatarDot(url, name, size){
+  var d = el('div');
+  d.style.cssText = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;flex:0 0 ' + size + 'px;overflow:hidden;'
+    + 'border:1px solid rgba(243,197,106,.5);background:linear-gradient(180deg,#3a2a12,#1a1207);'
+    + 'display:flex;align-items:center;justify-content:center;color:#ffe1a6;font-weight:900;font-size:' + Math.round(size*0.42) + 'px';
+  if (url){
+    var im = document.createElement('img');
+    im.src = url; im.alt = '';
+    im.style.cssText = 'width:100%;height:100%;object-fit:cover';
+    im.addEventListener('error', function(){ im.remove(); d.textContent = (name || '؟').trim().charAt(0); });
+    d.appendChild(im);
+  } else {
+    d.textContent = (name || '؟').trim().charAt(0);
+  }
+  return d;
+}
+
+function showLeaderboard(kind){
+  var cur = kind || 'coins';
+  var body = tfScreen('الترتيب');
+  var chips = el('div');
+  chips.style.cssText = 'display:flex;gap:8px;margin-bottom:12px';
+  [['coins','بالكوينز'],['profit','أكبر ربح النهاردة']].forEach(function(c){
+    var b = el('button', null, c[1]);
+    b.style.cssText = 'flex:1;padding:10px;border-radius:13px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;'
+      + (cur === c[0]
+         ? 'background:linear-gradient(180deg,#ffe1a6,#dfa63c);color:#241703;border:0'
+         : 'background:rgba(0,0,0,.35);color:#b9c4d6;border:1px solid rgba(243,197,106,.3)');
+    b.addEventListener('click', function(){ closeOverlay(); showLeaderboard(c[0]); });
+    chips.appendChild(b);
+  });
+  body.appendChild(chips);
+  var listBox = el('div');
+  listBox.appendChild(el('p','cafe-note','بنجيب الترتيب...'));
+  body.appendChild(listBox);
+
+  var be = window.CafeBackend;
+  if (!be || !be.leaderboard){ listBox.innerHTML = ''; listBox.appendChild(el('p','cafe-note','الترتيب محتاج نت.')); return; }
+  be.leaderboard(cur, 30).then(function(items){
+    listBox.innerHTML = '';
+    if (!items.length){ listBox.appendChild(el('p','cafe-note','مفيش حد في الترتيب لسه — العب وانت أول واحد.')); return; }
+    items.forEach(function(r){ listBox.appendChild(boardRow(r, cur)); });
+  });
+}
+
+function boardRow(r, kind){
+  var row = el('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin-bottom:7px;cursor:pointer;'
+    + 'background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)';
+  var place = el('b', null, String(r.place));
+  place.style.cssText = 'min-width:22px;color:' + (r.place <= 3 ? '#ffe1a6' : '#9fb0c9') + ';font-size:13px';
+  row.appendChild(place);
+  row.appendChild(avatarDot(r.avatar, r.name, 34));
+  var mid = el('div');
+  mid.style.cssText = 'flex:1;min-width:0';
+  var nm = el('div', null, r.name || 'لاعب');
+  nm.style.cssText = 'font-size:13.5px;font-weight:900;color:#f4f7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  mid.appendChild(nm);
+  var sub = el('div', null, '#' + r.player_no + (Number(r.vip) > 0 ? (' · VIP ' + r.vip) : ''));
+  sub.style.cssText = 'font-size:11px;color:#9fb0c9;font-weight:700';
+  mid.appendChild(sub);
+  row.appendChild(mid);
+  var val = el('b', null, r.hidden ? 'مخفية' : fmtNum(r.value));
+  val.style.cssText = 'font-size:13px;color:' + (r.hidden ? '#9fb0c9' : '#ffd07a');
+  row.appendChild(val);
+  row.addEventListener('click', function(){ showPlayerCard(r.player_no); });
+  return row;
+}
+
+function showPlayerCard(no){
+  var body = tfScreen('بطاقة اللاعب', function(){ closeOverlay(); showLeaderboard('coins'); });
+  body.appendChild(el('p','cafe-note','بنجيب البيانات...'));
+  var be = window.CafeBackend;
+  if (!be || !be.playerCard){ body.innerHTML = ''; body.appendChild(el('p','cafe-note','محتاج نت.')); return; }
+  be.playerCard(no).then(function(c){
+    body.innerHTML = '';
+    if (!c || !c.ok){ body.appendChild(el('p','cafe-note','مش لاقي اللاعب ده.')); return; }
+    var head = el('div');
+    head.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 18px';
+    head.appendChild(avatarDot(c.avatar, c.name, 76));
+    var nm = el('div', null, c.name || 'لاعب');
+    nm.style.cssText = 'font-size:18px;font-weight:900;color:#ffe1a6';
+    head.appendChild(nm);
+    body.appendChild(head);
+
+    function line(label, value, gold){
+      var row = el('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;padding:12px 14px;border-radius:14px;margin-bottom:8px;'
+        + 'background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);font-size:13.5px;color:#e8eefb';
+      row.appendChild(el('span', null, label));
+      var v = el('b', null, value);
+      v.style.color = gold ? '#ffd07a' : '#f4f7ff';
+      row.appendChild(v);
+      body.appendChild(row);
+    }
+    line('رقم اللاعب', '#' + c.player_no, false);
+    line('درجة VIP', Number(c.vip) > 0 ? ('VIP ' + c.vip) : 'عادي', true);
+    line('الكوينز', c.hidden ? 'مخفية' : fmtNum(c.coins), !c.hidden);
+    if (c.banned) line('الحالة', 'موقوف', false);
+  });
+}
+
 function showTournaments(){
   var body = tfScreen('البطولات');
   body.appendChild(el('p','cafe-note','بنجيب البطولات...'));
@@ -4563,6 +4667,7 @@ function shortDate(iso){
 }
 
 window.showTournaments = showTournaments;
+window.showLeaderboard = showLeaderboard;
 
 function showComplaints(){
   var s = sheet();
@@ -4782,6 +4887,9 @@ function showProfile(){
   var tourBtn = el('button','cafe-btn cafe-ghost','البطولات');
   tourBtn.addEventListener('click', function(){ closeOverlay(); showTournaments(); });
   s.appendChild(tourBtn);
+  var boardBtn = el('button','cafe-btn cafe-ghost','الترتيب');
+  boardBtn.addEventListener('click', function(){ closeOverlay(); showLeaderboard('coins'); });
+  s.appendChild(boardBtn);
 
   var inviteBox = el('div');
   s.appendChild(inviteBox);
