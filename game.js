@@ -3300,7 +3300,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '509';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '510';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4756,6 +4756,31 @@ function showThemes(){
   });
   body.appendChild(grid);
 }
+/* ---------------- updating the shell from inside the shell ---------------- */
+/* the pages themselves arrive on every open; this is only for the phone wrapper */
+function checkAppUpdate(btn){
+  var bridge = window.AppUpdate;
+  if (!bridge || !btn) return;
+  var was = btn.textContent;
+  btn.disabled = true; btn.textContent = 'بدور على نسخة…';
+  try { bridge.check(location.href.replace(/[^/]*$/, '') + 'game-version.json'); }
+  catch(e){ btn.disabled = false; btn.textContent = was; }
+  setTimeout(function(){ btn.disabled = false; btn.textContent = was; }, 12000);
+}
+window.checkAppUpdate = checkAppUpdate;
+window.onGameUpdateCheck = function(r){
+  var btn = document.querySelector('.cafe-btn'); /* reset any button that is still spinning */
+  var bridge = window.AppUpdate;
+  if (!r || !r.ok){ toast('مش قادر أقرأ النسخة الجديدة'); return; }
+  if (!r.newer){ toast('انت على آخر نسخة (' + r.current + ')'); return; }
+  if (confirm('نسخة جديدة ' + r.latest + '\nانت على ' + r.current + '. أنزّلها دلوقتي؟')){
+    try { bridge.install(location.href.replace(/[^/]*$/, '') + r.apk); } catch(e){ toast('مش قادر أنزّل'); }
+  }
+};
+window.onGameUpdateInstall = function(r){
+  if (r && r.ok) toast('نزلت — كمّل التحديث من الشاشة اللي هتفتح');
+  else toast('التنزيل ماحصلش');
+};
 window.showThemes = showThemes;
 
 function showAppNotice(){
@@ -5007,6 +5032,12 @@ function showProfile(){
   boardBtn.addEventListener('click', function(){ closeOverlay(); showLeaderboard('coins'); });
   s.appendChild(boardBtn);
 
+  /* only inside the phone app: the web version updates itself on every open */
+  if (window.AppUpdate){
+    var updBtn = el('button','cafe-btn cafe-ghost','تحديث التطبيق');
+    updBtn.addEventListener('click', function(){ checkAppUpdate(updBtn); });
+    s.appendChild(updBtn);
+  }
   var themeBtn = el('button','cafe-btn cafe-ghost','شكل التطبيق');
   themeBtn.addEventListener('click', function(){ closeOverlay(); showThemes(); });
   s.appendChild(themeBtn);

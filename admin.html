@@ -273,7 +273,7 @@ function afterSheet(title, body){
       <button class="btn ghost" id="upd" hidden style="padding:9px 13px;font-size:13px">تحديث التطبيق</button>
       <button class="btn ghost" id="thm" style="padding:9px 13px;font-size:13px">الشكل</button>
       <button class="btn ghost" id="csv" style="padding:9px 13px;font-size:13px">تصدير</button>
-      <button class="btn ghost" id="refresh" style="padding:9px 13px;font-size:13px">تحديث</button>
+      <button class="btn ghost" id="refresh" style="padding:9px 13px;font-size:13px">تحديث البيانات</button>
       <button class="btn ghost" id="out" style="padding:9px 13px;font-size:13px">خروج</button>
     </header>
     <div class="tabs" id="tabs"></div>
@@ -295,7 +295,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '6';
+var ADMIN_VER = '7';
 var S = { session:null, tab:'home', rows:[], seen:{}, timer:null, pq:null,
           feedUnread:0, feedKind:'all', period:null };
 
@@ -2524,14 +2524,23 @@ function notifyNew(rows){
   });
 }
 
+/* new requests show up on their own while the panel is open. the timer stops the
+   moment the screen is hidden, so it never runs in his pocket or on a dead tab. */
+function pollOnce(){
+  if (document.hidden) return;
+  refreshPendingBadge().then(function(rows){ notifyNew(rows); }).catch(function(){});
+  refreshFeedBadge();
+  if (S.tab === 'feed') renderFeed(S.feedKind);
+}
 function startPoll(){
   if (S.timer) clearInterval(S.timer);
-  S.timer = setInterval(async function(){
-    var rows = await refreshPendingBadge();
-    notifyNew(rows);
-    refreshFeedBadge();
-    if (S.tab === 'feed') renderFeed(S.feedKind);
-  }, 45000);
+  S.timer = setInterval(pollOnce, 15000);
+  if (!S.pollWired){
+    S.pollWired = true;
+    document.addEventListener('visibilitychange', function(){
+      if (!document.hidden){ pollOnce(); }
+    });
+  }
 }
 
 function showApp(){
@@ -2606,7 +2615,17 @@ $('lgo').addEventListener('click', async function(){
   }
 });
 $('pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('lgo').click(); });
-$('refresh').addEventListener('click', function(){ refresh(); refreshPendingBadge(); refreshFeedBadge(); });
+$('refresh').addEventListener('click', async function(){
+  var b = $('refresh'), was = b.textContent;
+  b.disabled = true; b.textContent = 'بيحدّث…';
+  try {
+    await refresh();
+    var rows = await refreshPendingBadge();
+    refreshFeedBadge();
+    toast('اتحدّث' + (rows && rows.length ? (' — عندك ' + rows.length + ' طلب جديد') : ''));
+  } catch(e){ toast('التحديث ماحصلش: ' + e.message); }
+  b.disabled = false; b.textContent = was;
+});
 $('csv').addEventListener('click', function(){ exportCsv(); });
 $('thm').addEventListener('click', function(){ S.tab = 'theme'; paintTabs(); showThemePicker(); });
 $('out').addEventListener('click', function(){
