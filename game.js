@@ -487,6 +487,16 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cg-gintro.cg-gintro-out{opacity:0;pointer-events:none}
 .cg-gintro-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* the app film is 16:9 and the phone is not: show the whole frame rather than crop the wordmark */
+.tf-note{margin:2px 4px 12px;color:#9FB2C4;font:600 12.5px/1.75 'Tajawal','Cairo',system-ui,sans-serif;text-align:right}
+.tf-lbl{display:block;margin:12px 4px 6px;color:#C9D6E2;font:700 12.5px 'Tajawal','Cairo',system-ui,sans-serif;text-align:right}
+.tf-in{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(243,197,106,.28);background:#131A24;color:#F3F7FB;font:800 17px 'Tajawal','Cairo',system-ui,sans-serif;text-align:center;outline:none}
+.tf-in:focus{border-color:rgba(243,197,106,.7);box-shadow:0 0 0 3px rgba(243,197,106,.12)}
+.tf-prev{margin:14px 2px;padding:11px 12px;border-radius:12px;background:rgba(243,197,106,.08);border:1px solid rgba(243,197,106,.22);color:#F3C56A;font:700 13px/1.8 'Tajawal','Cairo',system-ui,sans-serif;text-align:right}
+.tf-go{width:100%;margin-top:6px;padding:15px;border:0;border-radius:16px;background:linear-gradient(180deg,#3BD08A,#1FA86A);color:#04140C;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;cursor:pointer}
+.tf-go[disabled]{opacity:.55}
+.tf-msg{margin:12px 4px 0;font:800 13px/1.8 'Tajawal','Cairo',system-ui,sans-serif;text-align:center;color:#9FB2C4}
+.tf-msg.ok{color:#3BD08A}.tf-msg.no{color:#FF7A7A}
+.sh-transfer{margin-top:8px;padding:9px 14px;border-radius:12px;border:1px solid rgba(243,197,106,.45);background:rgba(243,197,106,.1);color:#F3C56A;font:800 13px 'Tajawal','Cairo',system-ui,sans-serif;cursor:pointer}
 .cg-appintro{background:#000;}
 .cg-appintro .cg-gintro-v{object-fit:contain;}
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
@@ -1937,6 +1947,118 @@ var PAY_METHODS = [
   { id:'instapay', name:'إنستاباي',    short:'IP' }
 ];
 
+/* ---------------- transferring coins between two accounts ---------------- */
+/* the player writes the receiver's number and the amount: the receiver gets 97%, the
+   cafe keeps 3%, and the whole amount leaves the sender. the server owns every number
+   here, so this screen only shows the arithmetic and reports what came back */
+function showTransfer(){
+  if (guestMode()){ notice('التحويل محتاج حساب. سجّل دخول الأول.'); return; }
+  var s = sheet();
+  var st = { busy:false, msg:'', cls:'' };
+  var toEl = null, amtEl = null;
+
+  function money(n){ return fmtNum(Number(n) || 0); }
+  function digits(v){ return Number(String(v == null ? '' : v).replace(/[^0-9]/g, '')) || 0; }
+  function feeOf(v){ return Math.floor(v * 3 / 100); }
+
+  function render(){
+    var toVal = toEl ? toEl.value : '';
+    var amtVal = amtEl ? amtEl.value : '';
+    s.innerHTML = '';
+    s.appendChild(el('div','cafe-grip'));
+    var head = el('div','sh-head');
+    head.appendChild(el('h2', null, 'تحويل كوينز'));
+    var bal = el('div','sh-bal');
+    bal.appendChild(el('b', null, money(Coins.balance())));
+    bal.appendChild(el('span', null, 'كوينز'));
+    head.appendChild(bal);
+    s.appendChild(head);
+
+    s.appendChild(el('div','tf-note','اكتب رقم اللاعب اللي هيستلم والمبلغ. المستلم بياخد ٩٧٪، والكافيه بياخد ٣٪ عمولة، والكامل بيتخصم منك. مفيش تحويل لنفسك ومفيش تحويل أكتر من رصيدك.'));
+
+    s.appendChild(el('label','tf-lbl','رقم اللاعب المستلم'));
+    toEl = document.createElement('input');
+    toEl.className = 'tf-in'; toEl.type = 'tel'; toEl.inputMode = 'numeric';
+    toEl.placeholder = 'مثال 10000154'; toEl.value = toVal;
+    toEl.addEventListener('input', paint);
+    s.appendChild(toEl);
+
+    s.appendChild(el('label','tf-lbl','المبلغ'));
+    amtEl = document.createElement('input');
+    amtEl.className = 'tf-in'; amtEl.type = 'tel'; amtEl.inputMode = 'numeric';
+    amtEl.placeholder = 'أقل مبلغ ٥٠ كوينز'; amtEl.value = amtVal;
+    amtEl.addEventListener('input', paint);
+    s.appendChild(amtEl);
+
+    var prev = el('div','tf-prev');
+    prev.setAttribute('id','tf-prev');
+    s.appendChild(prev);
+
+    var go = el('button','tf-go','تحويل');
+    go.type = 'button';
+    go.disabled = st.busy;
+    go.addEventListener('click', submit);
+    s.appendChild(go);
+
+    var msg = el('div','tf-msg' + (st.cls ? ' ' + st.cls : ''), st.msg);
+    s.appendChild(msg);
+
+    paint();
+  }
+
+  /* the split is shown before anything is sent, so the fee is never a surprise */
+  function paint(){
+    var box = document.getElementById('tf-prev');
+    if (!box) return;
+    var amt = digits(amtEl && amtEl.value);
+    if (!amt){ box.textContent = 'العمولة ٣٪ بتظهر هنا قبل ما تحوّل.'; return; }
+    var fee = feeOf(amt), net = amt - fee;
+    box.textContent = 'المستلم يستلم ' + money(net) + ' كوينز · العمولة ' + money(fee) + ' (٣٪) · هيتخصم منك ' + money(amt);
+  }
+
+  function submit(){
+    if (st.busy) return;
+    var no = digits(toEl && toEl.value);
+    var amt = digits(amtEl && amtEl.value);
+    st.cls = '';
+    if (!no){ st.msg = 'اكتب رقم اللاعب المستلم'; st.cls = 'no'; render(); return; }
+    if (!amt){ st.msg = 'اكتب المبلغ'; st.cls = 'no'; render(); return; }
+    if (amt < 50){ st.msg = 'أقل مبلغ ٥٠ كوينز'; st.cls = 'no'; render(); return; }
+    if (amt > Coins.balance()){ st.msg = 'مش كفاية: رصيدك ' + money(Coins.balance()); st.cls = 'no'; render(); return; }
+    var rid = 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    st.busy = true; st.msg = 'بنتحقق...'; render();
+    CafeBackend.rpc('transfer_coins', { p_to_player_no: no, p_amount: amt, p_request_id: rid })
+      .then(function(r){
+        st.busy = false;
+        if (!r || r.ok === false){ st.msg = 'التحويل ماتمّش، جرّب تاني'; st.cls = 'no'; render(); return; }
+        try { if (typeof r.balance === 'number' && Coins.sync) Coins.sync(r.balance); } catch(e){}
+        st.msg = 'تم · ' + r.to_name + ' استلم ' + money(r.net) + ' كوينز، والعمولة ' + money(r.fee);
+        st.cls = 'ok';
+        toEl = null; amtEl = null;
+        render();
+        st.msg = 'تم · ' + r.to_name + ' استلم ' + money(r.net) + ' كوينز، والعمولة ' + money(r.fee);
+        var m = s.querySelector('.tf-msg'); if (m){ m.textContent = st.msg; m.className = 'tf-msg ok'; }
+        var pr = s.querySelector('#tf-prev'); if (pr) pr.textContent = 'رصيدك دلوقتي ' + money(r.balance) + ' كوينز';
+      }, function(e){
+        st.busy = false;
+        var m = String((e && e.message) || '');
+        if (/daily send limit/i.test(m)) st.msg = 'عديت حد التحويل اليومي بتاعك';
+        else if (/cannot receive more/i.test(m)) st.msg = 'المستلم عدّى حد الاستلام النهاردة';
+        else if (/not enough coins/i.test(m)) st.msg = 'مش كفاية: رصيدك ' + money(Coins.balance());
+        else if (/yourself/i.test(m)) st.msg = 'مش ممكن تحوّل لنفسك';
+        else if (/no player/i.test(m)) st.msg = 'مفيش لاعب بالرقم ده';
+        else if (/smallest transfer/i.test(m)) st.msg = 'أقل مبلغ ٥٠ كوينز';
+        else if (/signed in/i.test(m)) st.msg = 'سجّل دخول الأول';
+        else st.msg = 'التحويل ماتمّش، جرّب تاني';
+        st.cls = 'no';
+        render();
+      });
+  }
+
+  render();
+  openOverlay(s);
+}
+
 function showCoins(){
   if (guestMode()){ notice('المتجر والكوينز محتاجين حساب. سجّل دخول الأول.'); return; }
   var s = sheet();
@@ -1965,6 +2087,14 @@ function showCoins(){
     bal.appendChild(ic);
     bal.appendChild(el('b', null, money(Coins.balance())));
     head.appendChild(bal);
+    var trBtn = el('button','sh-transfer','تحويل كوينز');
+    trBtn.type = 'button';
+    trBtn.addEventListener('click', function(){
+      try { CafeAudio.sfx('tap'); } catch(e){}
+      closeOverlay();
+      showTransfer();
+    });
+    head.appendChild(trBtn);
     s.appendChild(head);
 
     var pick = null;
@@ -2899,7 +3029,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '478';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '479';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
