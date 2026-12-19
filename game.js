@@ -725,17 +725,17 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .vs-head{background:transparent;border:0;padding:0 12px 2px;color:#B9C8D4;font-size:11.5px;font-weight:900;}
 .vs-head b{text-align:center;font-size:11.5px;color:#B9C8D4;}
 .vs-head b:first-child{text-align:start;}
-.vp-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 6px;
+.vp-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 6px 6px;scroll-padding-inline-start:6px;
   -webkit-overflow-scrolling:touch;scrollbar-width:none;}
 .vp-track::-webkit-scrollbar{display:none;}
-.vp-card{flex:0 0 min(80%,330px);scroll-snap-align:center;display:flex;flex-direction:column;gap:9px;
-  padding:14px 15px 12px;border-radius:20px;border:1px solid rgba(243,197,106,.45);
+.vp-card{flex:0 0 min(64%,300px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;
+  padding:11px 12px 10px;border-radius:20px;border:1px solid rgba(243,197,106,.45);
   background:linear-gradient(180deg,rgba(18,12,26,.86),rgba(8,5,14,.92));
   box-shadow:inset 0 1px 0 rgba(255,236,180,.5),inset 0 -2px 0 rgba(90,58,10,.5),
              0 12px 26px rgba(0,0,0,.5),0 0 26px rgba(255,196,90,.14);}
 .vp-crown{width:34px;height:34px;color:#F3C56A;align-self:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));}
 .vp-crown svg{width:100%;height:100%;display:block;}
-.vp-name{text-align:center;font-family:var(--f-d);font-size:24px;letter-spacing:.5px;
+.vp-name{text-align:center;font-family:var(--f-d);font-size:20px;letter-spacing:.5px;
   background:linear-gradient(180deg,#FFF3C9,#FFD964 55%,#C98A18);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #5b3304);}
 .vp-line{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13.5px;font-weight:900;color:#FFE2A8;}
@@ -743,11 +743,12 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .vp-ico-star{background:radial-gradient(circle at 40% 35%,#FFF0BC,#E0AC42 70%);box-shadow:inset 0 0 0 2px #8a5f12;}
 .vp-ico-gift{background:linear-gradient(180deg,#FF9A8B,#D8453A);border-radius:4px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);}
 .vp-feats{display:flex;flex-direction:column;gap:5px;margin-top:2px;}
-.vp-feat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:11px;
+.vp-note{font-size:10.5px;color:#B9A98C;text-align:center;line-height:1.5;margin-top:2px}
+.vp-feat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:10px;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-size:12px;}
 .vp-feat b{color:#C9D6E0;font-weight:800;}
 .vp-feat span{color:#FFE7B6;font-weight:900;}
-.vp-buy{margin-top:auto;border:0;border-radius:14px;padding:12px;font-family:inherit;font-size:14px;font-weight:900;
+.vp-buy{margin-top:auto;border:0;border-radius:14px;padding:9px;font-family:inherit;font-size:14px;font-weight:900;
   color:#2A1B04;cursor:pointer;
   background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 48%),
              linear-gradient(180deg,#FBF085,#E7C04D 54%,#A9761B);
@@ -1798,17 +1799,9 @@ function showVipShelf(){
       gift.appendChild(el('span','vp-ico vp-ico-gift'));
       gift.appendChild(el('span', null, r.gift == null ? 'الهدية لسه' : fmtNum(r.gift) + ' كوين هدية'));
       card.appendChild(gift);
-      var feats = el('div','vp-feats');
-      [['النقاط المطلوبة', r.points == null ? 'لسه' : fmtNum(r.points) + ' نقطة'],
-       ['الهدية', r.gift == null ? 'لسه' : fmtNum(r.gift) + ' كوين'],
-       ['بتنزل', 'مرة واحدة عند الوصول']
-      ].forEach(function(f){
-        var li = el('div','vp-feat');
-        li.appendChild(el('b', null, f[0]));
-        li.appendChild(el('span', null, f[1]));
-        feats.appendChild(li);
-      });
-      card.appendChild(feats);
+      /* the two lines above already say the points and the gift: a third copy in
+         rows pushed the buy button out of the card */
+      card.appendChild(el('div','vp-note', 'الهدية بتنزل مرة واحدة عند الوصول للمستوى'));
       var buy = el('button','vp-buy','شراء VIP ' + r.level);
       buy.addEventListener('click', function(){
         try { CafeAudio.sfx('tap'); } catch(e){}
@@ -2775,7 +2768,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '449';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '451';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
