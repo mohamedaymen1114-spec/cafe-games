@@ -4551,6 +4551,7 @@ function showPlayerCard(no){
     }
     line('رقم اللاعب', '#' + c.player_no, false);
     line('درجة VIP', Number(c.vip) > 0 ? ('VIP ' + c.vip) : 'عادي', true);
+    line('المستوى', String(c.level == null ? 0 : c.level) + ' من 1000', true);
     line('الكوينز', c.hidden ? 'مخفية' : fmtNum(c.coins), !c.hidden);
     if (c.banned) line('الحالة', 'موقوف', false);
   });

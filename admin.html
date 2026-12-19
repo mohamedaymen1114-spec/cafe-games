@@ -375,6 +375,7 @@ var TABS = [
   { id:'feed',     name:'الإشعارات' },
   { id:'tournaments', name:'البطولات' },
   { id:'code',     name:'كود' },
+  { id:'odds',     name:'نسب الحظ' },
   { id:'numbers',  name:'الأرقام' },
   { id:'accounts', name:'الحسابات' },
   { id:'players',  name:'الأعضاء' },
@@ -527,7 +528,7 @@ var ICON = {
 var TAB_ICON = { home:'home', topup:'wallet', coins:'list', players:'users', packs:'box',
                  gifts:'gift', granted:'gift', grant:'send', log:'book', watch:'shield',
                  numbers:'coins', accounts:'chart', viphigh:'crown', alerts:'bell', banned:'lock',
-                 feed:'bell', broadcast:'send', profit:'chart', inactive:'clock', tournaments:'crown', code:'book' };
+                 feed:'bell', broadcast:'send', profit:'chart', inactive:'clock', tournaments:'crown', code:'book', odds:'chart' };
 
 
 /* ---------- the wider sheet: a home with the numbers, the players, the packs, the log ---------- */
@@ -2072,6 +2073,51 @@ async function settingEditor(it){
   loadHist();
 }
 
+
+/* ================= نسب الحظ لكل لعبة: تتعدل من هنا وترجع لوحدها بعد 24 ساعة ================= */
+async function renderOdds(){
+  var list = $('list'); list.innerHTML = '';
+  var intro = el('div','card');
+  intro.style.padding = '14px'; intro.style.marginBottom = '10px';
+  var t1 = el('div');
+  t1.style.cssText = 'font-size:13.5px;font-weight:900;color:var(--gold2);margin-bottom:4px';
+  t1.textContent = 'نسبة الحظ/الربح لكل لعبة';
+  intro.appendChild(t1);
+  intro.appendChild(el('div','sub','أي تغيير بيرجع لأصله لوحده بعد 24 ساعة، وكل تغيير وكل رجوع بيتسجلوا في الإشعارات.'));
+  list.appendChild(intro);
+
+  var r;
+  try { r = await rpc('admin_game_odds', {}); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ النسب: ' + e.message)); return; }
+  var items = (r && r.items) || [];
+  items.forEach(function(g){
+    var c = el('div','card req');
+    var top = el('div','top');
+    top.appendChild(el('div','amt', g.label));
+    var tag = el('span','tag ' + (g.changed ? 'pending' : 'approved'));
+    tag.innerHTML = (g.changed ? ICON.clock : ICON.check) + '<span>' + (g.changed ? 'متغيرة' : 'أصلية') + '</span>';
+    top.appendChild(tag);
+    c.appendChild(top);
+    c.appendChild(el('div','meta', 'النسبة الحالية ' + fmt(g.pct) + '% · الأصل ' + fmt(g.default_pct) + '%'));
+    if (g.changed && g.revert_at) c.appendChild(el('div','meta', 'هترجع لوحدها ' + when(g.revert_at)));
+    var b = el('button','btn ghost fabtn','غيّر النسبة');
+    b.addEventListener('click', async function(e){
+      e.stopPropagation();
+      var v = await askText('النسبة الجديدة لـ ' + g.label + ' (10 لـ 100)', String(g.pct), 'numeric');
+      if (v === null) return;
+      var n = Number(String(v).replace(/[^0-9.]/g,''));
+      if (!n){ toast('رقم غير صحيح'); return; }
+      try {
+        var res = await rpc('admin_set_game_odds', { p_game: g.game, p_pct: n });
+        if (res && res.ok){ toast('اتغيرت لـ ' + n + '% وترجع لوحدها بعد 24 ساعة'); refreshFeedBadge(); renderOdds(); }
+        else toast((res && res.error) || 'ماحصلش');
+      } catch(err){ toast('ماحصلش: ' + err.message); }
+    });
+    c.appendChild(b);
+    list.appendChild(c);
+  });
+}
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
@@ -2229,6 +2275,7 @@ async function refresh(){
   if (S.tab === 'inactive'){ return renderInactive(); }
   if (S.tab === 'tournaments'){ return renderTournaments(); }
   if (S.tab === 'code'){ return renderCode(); }
+  if (S.tab === 'odds'){ return renderOdds(); }
   if (S.tab === 'players'){ return renderPlayers(S.pq); }
   if (S.tab === 'packs'){ return renderPacks(); }
   if (S.tab === 'gifts'){ return renderGifts(); }
