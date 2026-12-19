@@ -662,6 +662,8 @@ function asList(v){
 
 async function refresh(){
   var list = $('list');
+  var stBox = $('stats');
+  if (stBox) stBox.style.display = (S.tab === 'home') ? 'none' : '';
   rpc('admin_list_topups', { p_status: 'all' }).then(function(raw){ paintStats(asList(raw)); }).catch(function(){});
   if (S.tab === 'grant'){ return renderGrant(); }
   if (S.tab === 'home'){ return renderHome(); }
