@@ -940,7 +940,21 @@ async function renderPlayerDetail(no){
       toast('تم'); renderPlayerDetail(p.player_no);
     } catch(e){ toast('ماحصلش: ' + e.message); }
   });
-  acts.appendChild(b1); acts.appendChild(b2); head.appendChild(acts);
+  var b3 = el('button','btn ghost','حد الشحن اليومي');
+  b3.addEventListener('click', async function(){
+    var v = await askText('حد الشحن اليومي بالجنيه (سيبه فاضي = من غير حد)', '', 'numeric');
+    if (v === null) return;
+    var lim = v.trim() === '' ? null : Number(v.replace(/[^0-9.]/g,''));
+    b3.disabled = true; b3.textContent = '…';
+    try {
+      var r = await rpc('admin_set_topup_limit', { p_player_no: p.player_no, p_limit: lim });
+      if (r && r.ok){ toast(lim === null ? 'بقى من غير حد' : ('الحد بقى ' + lim + ' جنيه في اليوم')); renderPlayerDetail(p.player_no); }
+      else toast((r && r.error) || 'ماحصلش');
+    } catch(e){ toast('ماحصلش: ' + e.message); }
+    b3.disabled = false; b3.textContent = 'حد الشحن اليومي';
+  });
+  acts.appendChild(b1); acts.appendChild(b2); acts.appendChild(b3); head.appendChild(acts);
+  if (p.daily_topup_limit != null) head.appendChild(el('div','meta','حد الشحن اليومي: ' + fmt(p.daily_topup_limit) + ' جنيه'));
   list.appendChild(head);
 
   list.appendChild(tileGrid([
