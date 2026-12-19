@@ -89,7 +89,7 @@ var CSS = `
 .sl-cell.sl-break img.sl-sym{opacity:0;transition:opacity .1s linear;}
 .sl-shard{position:absolute;pointer-events:none;background-repeat:no-repeat;z-index:3;
   will-change:transform,opacity;filter:drop-shadow(0 0 6px rgba(255,206,120,.7));
-  animation:slShard .62s cubic-bezier(.3,.05,.6,1) both;}
+  animation:slShard .95s cubic-bezier(.3,.05,.6,1) both;}
 @keyframes slShard{
   0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1;}
   16%{transform:translate3d(calc(var(--dx) * .3),-12%,0) rotate(calc(var(--dr) * .18));opacity:1;}
@@ -190,6 +190,32 @@ var CSS = `
   padding:22px 34px;border-radius:22px;text-align:center;
   background:linear-gradient(180deg,rgba(46,24,6,.96),rgba(18,10,3,.96));
   box-shadow:0 0 0 2px rgba(255,236,180,.85),0 0 0 6px rgba(120,70,14,.9),0 0 60px 18px rgba(255,180,70,.45);}
+
+/* the win card: a lit gold plate, the net profit in the middle, coins in the air */
+.sl-celeb-glow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,rgba(255,206,120,.28) 0%,rgba(255,206,120,.08) 38%,rgba(0,0,0,0) 68%);
+  animation:slCelebGlow 1.1s ease-in-out infinite alternate}
+@keyframes slCelebGlow{from{opacity:.55}to{opacity:1}}
+.sl-celeb-coinsfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sl-celeb-coin{position:absolute;bottom:18%;width:var(--sz,14px);height:var(--sz,14px);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFF2C8,#F3C56A 45%,#B9822A 100%);
+  box-shadow:0 0 10px rgba(243,197,106,.75);
+  animation:slCoinUp 1.25s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes slCoinUp{0%{transform:translate(0,0) scale(.6);opacity:0}
+  15%{opacity:1}
+  100%{transform:translate(var(--dx,0),-58vh) scale(1);opacity:0}}
+.sl-celeb-box{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px;
+  padding:10px 22px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(243,197,106,.20),rgba(243,197,106,.06));
+  border:1px solid rgba(243,197,106,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.45),0 0 24px rgba(243,197,106,.35)}
+.sl-celeb-lbl{font-size:clamp(10px,2.6vw,13px);font-weight:800;color:#E7D9B4;letter-spacing:.3px}
+.sl-celeb-net{font-size:clamp(30px,9vw,54px);font-weight:900;line-height:1.1;
+  background:linear-gradient(180deg,#FFF6DE,#F3C56A 55%,#D9A03C);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 12px rgba(243,197,106,.75));animation:slCelebPop .45s ease-out}
+@keyframes slCelebPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.sl-celeb-bal{margin-top:6px;font-size:clamp(11px,2.9vw,14px);font-weight:800;color:#B9C7D6}
 .sl-celeb-en{font-size:clamp(24px,7vw,44px);font-weight:900;letter-spacing:1px;
   background:linear-gradient(180deg,#FFF4CF,#FFC24A 55%,#E08A16);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 0 rgba(80,40,0,.55));}
@@ -634,7 +660,7 @@ function shatterWins(){
           var old = cell.querySelectorAll('.sl-shard');
           for (var k=0;k<old.length;k++) old[k].parentNode.removeChild(old[k]);
         } catch(e){}
-      }, 1050 + idx*55);
+      }, 1500 + idx*55);
     })(cells[i], i);
   }
 }
@@ -799,11 +825,11 @@ function animate(finals, server){
     var paid = server ? (server.payout || 0)
       : (hits.n >= 3 && m.pays[hits.n] ? Math.round(m.pays[hits.n] * (S.stake || 0)) : 0);
     var stakeNow = (server && server.stake) || S.stake || 0;
-    if (paid > 0 && stakeNow > 0 && paid >= stakeNow * 10) celebrate(paid / stakeNow, paid);
+    if (paid > 0 && stakeNow > 0 && paid >= stakeNow * 10) celebrate(paid / stakeNow, paid, stakeNow, (S.balEl ? S.balEl.textContent : ''));
     sfx(n >= 2 ? 'win' : 'lose');
     if (n >= 2) setTimeout(function(){ sfx('coin'); }, 160);
     paint(finals, lit);
-    if (n >= 2) setTimeout(shatterWins, 260);
+    if (n >= 2) setTimeout(shatterWins, 520);
     S.msg.textContent = server
       /* a 2-match pays 1x, which is exactly the stake back, so the balance does not
          move. saying "كسبت" there tells the player he won while his coins are the
@@ -827,20 +853,48 @@ function animate(finals, server){
 
 /* one celebration layer for every machine: the tier is decided by how many times
    the stake the spin paid, so the same four bands serve all the games */
-function celebrate(mult, coins){
+/* the win has to say one thing plainly: how much he actually made, not how much moved.
+   net = what came back minus what he staked. the balance is a smaller line under it. */
+function celebrate(mult, coins, stake, balanceText){
   var tier = mult >= 45 ? ['EPIC WIN','فوز أسطوري'] : mult >= 35 ? ['MEGA WIN','فوز ميجا']
            : mult >= 20 ? ['SUPER WIN','فوز سوبر'] : ['BIG WIN','فوز كبير'];
   var host = S.el || document.body;
+  var net = Math.max(0, (Number(coins) || 0) - (Number(stake) || 0));
   var wrap = document.createElement('div'); wrap.className = 'sl-celeb';
+  var glow = document.createElement('div'); glow.className = 'sl-celeb-glow';
   var card = document.createElement('div'); card.className = 'sl-celeb-card';
   var en = document.createElement('div'); en.className = 'sl-celeb-en'; en.textContent = tier[0];
   var ar = document.createElement('div'); ar.className = 'sl-celeb-ar'; ar.textContent = tier[1];
   var mu = document.createElement('div'); mu.className = 'sl-celeb-mult'; mu.textContent = '× ' + Math.round(mult);
-  var co = document.createElement('div'); co.className = 'sl-celeb-coins'; co.textContent = 'كسبت ' + coins;
-  card.appendChild(en); card.appendChild(ar); card.appendChild(mu); card.appendChild(co);
-  wrap.appendChild(card);
+  var box = document.createElement('div'); box.className = 'sl-celeb-box';
+  var lbl = document.createElement('span'); lbl.className = 'sl-celeb-lbl'; lbl.textContent = 'صافي اللي كسبته';
+  var big = document.createElement('b'); big.className = 'sl-celeb-net'; big.textContent = '0';
+  box.appendChild(lbl); box.appendChild(big);
+  var bal = document.createElement('div'); bal.className = 'sl-celeb-bal';
+  bal.textContent = 'رصيدك الجديد ' + (balanceText || '');
+  card.appendChild(en); card.appendChild(ar); card.appendChild(mu); card.appendChild(box); card.appendChild(bal);
+  /* coins thrown up behind the number */
+  var coinsWrap = document.createElement('div'); coinsWrap.className = 'sl-celeb-coinsfx';
+  for (var i=0;i<14;i++){
+    var c = document.createElement('i');
+    c.className = 'sl-celeb-coin';
+    c.style.left = (12 + Math.random()*76) + '%';
+    c.style.animationDelay = (Math.random()*0.5).toFixed(2) + 's';
+    c.style.setProperty('--dx', ((Math.random()*2-1)*70).toFixed(0) + 'px');
+    c.style.setProperty('--sz', (10 + Math.random()*12).toFixed(0) + 'px');
+    coinsWrap.appendChild(c);
+  }
+  wrap.appendChild(glow); wrap.appendChild(coinsWrap); wrap.appendChild(card);
   host.appendChild(wrap);
-  setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 2400);
+  /* the number climbs to its value: a win he watches land is a win he remembers */
+  var t0 = Date.now(), DUR = 900;
+  (function climb(){
+    var p = Math.min(1, (Date.now() - t0) / DUR);
+    var eased = 1 - Math.pow(1 - p, 3);
+    big.textContent = '+' + Math.round(net * eased);
+    if (p < 1) setTimeout(climb, 40);
+  })();
+  setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 3200);
 }
 
 function arName(k){ return AR[k] || 'رمز'; }
