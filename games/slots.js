@@ -341,6 +341,7 @@ var CSS = `
 .sl-autoopt{border:1px solid rgba(243,197,106,.5);border-radius:12px;background:linear-gradient(180deg,rgba(58,30,86,.6),rgba(12,6,20,.72));color:#FFE9BE;
   font:inherit;font-size:14px;font-weight:900;padding:9px 0;min-width:46px;cursor:pointer}
 .sl-autoopt:active{transform:translateY(1px)}
+.sl-autoopt-inf{flex:1 1 100%;color:#9FE7B0;border-color:rgba(159,231,176,.55)}
 .sl-autostop{border:0;border-radius:12px;background:rgba(255,255,255,.10);color:#F3E7CE;font:inherit;
   font-size:12px;font-weight:800;padding:7px 0;cursor:pointer}
 .sl-total-ok{margin-top:12px;border:0;border-radius:14px;padding:11px 26px;font:inherit;font-size:15px;font-weight:900;
@@ -653,7 +654,7 @@ function showMachine(key){
     }
     /* eleven steps: the plus and minus walk the whole range, the engraved chip row
        below stays for the three the art carries */
-    var ST = [10,20,30,50,75,100,150,200,300,500,1000];
+    var ST = window.CAFE_STAKES || [10,20,30,50,100,200,300,500,1000];
     /* the counter sits on the bar, between the spin face and the bet, so the top bar
        keeps the exact shape it was approved with */
     var freeEl = document.createElement('div'); freeEl.className = 'sl-free'; freeEl.style.display = 'none';
@@ -690,7 +691,7 @@ function showMachine(key){
     function paintAuto(){
       if (S.auto > 0){
         autoChip.style.display = 'flex';
-        autoChip.textContent = 'باقي ' + S.auto + ' لفات';
+        autoChip.textContent = (S.auto === Infinity) ? 'تلقائي بلا نهاية' : ('باقي ' + S.auto + ' لفات');
         spin.classList.add('stop');
         spin.textContent = 'وقف';
         spin.setAttribute('aria-label', 'وقف');
@@ -714,8 +715,12 @@ function showMachine(key){
       var head = document.createElement('div'); head.className = 'sl-autohead'; head.textContent = 'تشغيل تلقائي';
       panel.appendChild(head);
       var row = document.createElement('div'); row.className = 'sl-autorow';
-      [10,25,50,100].forEach(function(n){
-        var b = document.createElement('button'); b.className = 'sl-autoopt'; b.textContent = String(n);
+      /* 10 / 20 / 30 / 50 / endless, the five he set. endless is Infinity so every
+         "S.auto > 0" test in the run loop keeps working without a second flag */
+      [[10,'10'],[20,'20'],[30,'30'],[50,'50'],[Infinity,'بلا نهاية']].forEach(function(pair){
+        var n = pair[0];
+        var b = document.createElement('button'); b.className = 'sl-autoopt'; b.textContent = pair[1];
+        if (n === Infinity) b.classList.add('sl-autoopt-inf');
         b.addEventListener('click', function(){
           closeAuto();
           S.auto = n; paintAuto();
@@ -1151,7 +1156,7 @@ function doSpin(){
   try { bal = Coins.balance(); } catch(e){ bal = 0; }
   /* never sit on a stake the wallet cannot cover: step down to the biggest one it can */
   if (!free && stake > 0 && bal < stake){
-    var STEPS = [1000,500,300,200,150,100,75,50,30,20,10], pickStake = 0;
+    var STEPS = (window.CAFE_STAKES || [10,20,30,50,100,200,300,500,1000]).slice().reverse(), pickStake = 0;
     for (var si=0; si<STEPS.length; si++){ if (STEPS[si] <= bal){ pickStake = STEPS[si]; break; } }
     if (pickStake){
       S.stake = pickStake; stake = pickStake;
@@ -1160,9 +1165,11 @@ function doSpin(){
   }
   if (!free && stake > 0 && bal < stake){
     S.busy = false; S.spinBtn.disabled = !!S.auto;
-    S.msg.textContent = 'الكوينز مش كافية';
     S.auto = 0; if (S.paintAuto) S.paintAuto();
-    try { showCoins(); } catch(e){}
+    /* a player who cannot cover the stake goes straight to the coin screen: a message
+       saying "no coins" leaves him sitting on a dead machine */
+    try { if (window.showStore) { showStore(); } else { showCoins(); } }
+    catch(e){ S.msg.textContent = 'محتاج كوينز'; }
     return;
   }
   /* every pull is decided on the server. there is no local result and no local

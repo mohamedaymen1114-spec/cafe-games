@@ -6,6 +6,11 @@
 (function(){
 'use strict';
 
+/* the one value-of-play ladder. both slot shells read this, so the +/- buttons and the
+   stake he lands on always walk the same list the server accepts */
+var CAFE_STAKES = [10,20,30,50,100,200,300,500,1000,2000,3000,5000,10000,20000,30000,50000,100000];
+try { window.CAFE_STAKES = CAFE_STAKES; } catch(e){}
+
 var NS = 'http://www.w3.org/2000/svg';
 
 function el(t, c, txt){ var n=document.createElement(t); if (c) n.className=c; if (txt!=null) n.textContent=txt; return n; }
@@ -116,7 +121,7 @@ var CSS = `
 .sk-cell{position:relative;border-radius:9px;background:linear-gradient(180deg,rgba(255,246,220,.1),rgba(0,0,0,.4));
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.16);display:grid;place-items:center;overflow:hidden;
   transition:box-shadow .16s ease}
-.sk-art{width:88%;height:88%;min-width:0;min-height:0;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
+.sk-art{width:96%;height:96%;min-width:0;min-height:0;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
 .sk-art svg{width:100%;height:100%;min-width:0;min-height:0;display:block}
 .sk-grid.sk-rolling .sk-cell{filter:blur(.6px)}
 .sk-cell.sk-drop{animation:skDrop .34s cubic-bezier(.2,1.35,.4,1) both}
@@ -307,7 +312,7 @@ function create(cfg){
     stage.appendChild(panel);
 
     var bar = el('div','sk-bar');
-    var steps = cfg.stakes || [10,20,30,50,75,100,150,200,300,500,1000];
+    var steps = cfg.stakes || CAFE_STAKES;
     var info = el('button','sk-info','i');
     info.addEventListener('click', function(){
       try {
