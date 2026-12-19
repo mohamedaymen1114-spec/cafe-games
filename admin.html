@@ -274,7 +274,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '19';
+var ADMIN_VER = '20';
 
 /* these were sitting inside the <style> block, so every confirmation the panel asked
    for was dead code: buttons that need a confirm did nothing at all. */
@@ -497,7 +497,7 @@ async function renderSettingsTab(){
 async function renderComplaintsTab(){
   var list = $('list'); list.innerHTML = '';
   var r;
-  try { r = await rpc('admin_list_complaints', { p_status: 'all' }); }
+  try { r = await rpc('admin_list_complaints', { p_status: null }); }
   catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الشكاوى: ' + e.message)); return; }
   var items = (r && (r.items || r.complaints)) || [];
   if (!items.length){ list.appendChild(el('div','card empty','مفيش شكاوى لسه.')); return; }
