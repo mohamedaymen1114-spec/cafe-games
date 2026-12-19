@@ -2763,7 +2763,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '431';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '432';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4485,7 +4485,10 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-more{flex:0 0 16%;border:1.5px dashed rgba(246,231,200,.35);border-radius:16px;background:rgba(30,20,10,.4);
   color:#f6e7c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:12px;padding:8px}
 .cafe-lobby .lb-plus{width:40px;height:40px;border-radius:12px;background:rgba(246,214,138,.18);display:grid;place-items:center;font-size:22px;color:#f6d68a}
-.cafe-lobby .lb-foot{display:flex;gap:8px;flex:0 0 auto}
+.cafe-lobby .lb-foot{display:flex;gap:8px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
+.cafe-lobby .lb-foot::-webkit-scrollbar{display:none}
+.cafe-lobby .lb-fbtn{flex:0 0 auto;min-width:86px}
+.lb-fglyph{font-size:17px;line-height:1}
 .cafe-lobby .lb-fbtn{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;
   border-radius:12px;padding:10px 8px;font-weight:800;font-size:12px}
 @media (orientation:portrait){
@@ -4711,7 +4714,7 @@ function renderLobbyHome(){
      the reference lobby opens with art before the cards */
   var banners = el('div','lb-banners');
   [
-    { art:'assets/lobby/banner-fishing.webp', lab:'صيد السمك', tag:'جديد',
+    { art:'assets/machines/bass/bg-fish.webp', lab:'صيد السمك', tag:'جديد',
       go:function(){ CafeAudio.sfx('tap'); openFishSlot(); } },
     { art:'assets/lobby/banner-hall.webp', lab:'قاعة الماكينات', tag:'',
       go:function(){ CafeAudio.sfx('tap'); setSection('machines'); } }
@@ -4843,20 +4846,34 @@ function renderLobbyHome(){
   setTimeout(updateArrows, 30);
 
   var FOOT_ICON = { 'الإعدادات':'settings', 'المتجر':'store', 'الشكوى':'complaint', 'دعوة صديق':'invite' };
+  var soon = function(what){ return function(){ notice(what + ' قريباً جداً.'); }; };
   var foot = el('div','lb-foot');
-  [['الإعدادات', function(){ showGameOptions({}); }], ['المتجر', function(){ showStore(); }],
-   ['الشكوى', function(){ showComplaints(); }],
-   ['دعوة صديق', function(){ showProfile(); }]]
-  .forEach(function(pair){
+  [['الإعدادات', function(){ showGameOptions({}); }, 'settings'],
+   ['المتجر', function(){ showStore(); }, 'store'],
+   ['شراء كوينز', function(){ showCoins(); }, '🪙'],
+   ['العضوية', function(){ showVipShelf(); }, '👑'],
+   ['الرسائل', function(){ showInbox(); }, '✉'],
+   ['الصندوق اليومي', function(){ try { showDaily(1); } catch(e){ Coins.claimDaily(); } }, '🎁'],
+   ['البطولات', soon('البطولات'), '🏆'],
+   ['الأصدقاء', function(){ showProfile(); }, 'invite'],
+   ['الهدايا', soon('الهدايا'), '🤝'],
+   ['عجلة الحظ', soon('عجلة الحظ'), '🎡'],
+   ['اللغة', function(){ setLang(LANG === 'ar' ? 'en' : 'ar'); }, '🌐'],
+   ['الشكوى', function(){ showComplaints(); }, 'complaint']]
+  .forEach(function(row3){
     var b = el('button','lb-fbtn');
-    var ico = document.createElement('img');
-    ico.className = 'lb-fico';
-    ico.setAttribute('alt','');
-    ico.setAttribute('src','assets/icons/' + FOOT_ICON[pair[0]] + '.png');
-    b.appendChild(ico);
-    b.appendChild(el('span', null, pair[0]));
+    if (FOOT_ICON[row3[2]]){
+      var ico = document.createElement('img');
+      ico.className = 'lb-fico';
+      ico.setAttribute('alt','');
+      ico.setAttribute('src','assets/icons/' + FOOT_ICON[row3[2]] + '.png');
+      b.appendChild(ico);
+    } else {
+      b.appendChild(el('span','lb-fglyph', row3[2]));
+    }
+    b.appendChild(el('span', null, row3[0]));
     if (!foot.children.length) b.classList.add('on');
-    b.addEventListener('click', function(){ CafeAudio.sfx('tap'); pair[1](); });
+    b.addEventListener('click', function(){ CafeAudio.sfx('tap'); row3[1](); });
     foot.appendChild(b);
   });
   h.appendChild(foot);
