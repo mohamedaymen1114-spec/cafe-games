@@ -58,9 +58,11 @@ header{display:flex;align-items:center;gap:10px;padding:8px 0 12px}
   background:linear-gradient(180deg,#fff6dc,#e7b659);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand .ss{font-size:11.5px;color:var(--muted);margin-top:1px;font-weight:700}
 header .grow{flex:1}
-.badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
-  padding:0 6px;border-radius:999px;background:var(--no);color:#fff;font-size:12px;font-weight:900}
-.tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;
+  padding:0 7px;border-radius:999px;background:linear-gradient(180deg,#ff8f83,#cf3b30);color:#fff;
+  font-size:12.5px;font-weight:900;-webkit-text-fill-color:#fff;
+  box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 10px}
 .tabs::-webkit-scrollbar{display:none}
 .gfield{margin:10px 0}
 .glbl{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
@@ -96,8 +98,8 @@ header .grow{flex:1}
 .req .who{font-size:13px;color:var(--muted);font-weight:800}
 .req .meta{font-size:12px;color:var(--muted);margin-top:4px;font-weight:700}
 .req .proof{margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--line);
-  background:#0b1220;display:block;max-height:320px}
-.req .proof img{display:block;width:100%;max-height:320px;object-fit:contain;background:#0b1220}
+  background:#fff;display:block;max-height:320px}
+.req .proof img{display:block;width:100%;max-height:320px;object-fit:contain;background:#fff}
 .req .acts{display:flex;gap:10px;margin-top:12px}
 .req .acts .btn{flex:1;padding:15px 10px;font-size:16px;border-radius:14px}
 .req .amt{font-size:23px}
@@ -118,7 +120,8 @@ header .grow{flex:1}
 #viewer{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.94);display:none;
   place-items:center;padding:10px}
 #viewer img{max-width:100%;max-height:100%;object-fit:contain}
-#viewer .close{position:absolute;top:14px;left:14px}
+#viewer .close{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:6px;
+  padding:10px 16px;font-size:14px;background:rgba(10,16,28,.92);border:1px solid var(--line);color:var(--ink)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:120;
   padding:11px 20px;border-radius:999px;background:rgba(20,13,6,.96);border:1px solid var(--line);
   font-size:13px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.5)}
@@ -149,7 +152,10 @@ header .grow{flex:1}
       <div class="brand">
         <img src="icon-preview-512.png" alt="">
         <div style="min-width:0">
-          <div class="tt">لوحة الأدمن <span class="badge" id="pend" hidden>0</span></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="tt">لوحة الأدمن</span>
+            <span class="badge" id="pend" hidden>0</span>
+          </div>
           <div class="ss" id="whoami"></div>
         </div>
       </div>
@@ -162,7 +168,7 @@ header .grow{flex:1}
   </div>
 </div>
 
-<div id="viewer"><button class="btn ghost close" id="vclose">إغلاق</button><img id="vimg" alt=""></div>
+<div id="viewer"><button class="btn ghost close" id="vclose">✕ إغلاق</button><img id="vimg" alt=""></div>
 
 <script>
 (function(){
