@@ -4741,7 +4741,7 @@ function shellCss(){
   .cafe-lobby .lb-foot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:6px}
   .cafe-lobby .lb-fbtn{flex:none;min-width:0;padding:6px 2px 5px;gap:2px;border-radius:11px}
   .cafe-lobby .lb-fico{width:17px;height:17px}
-  .cafe-lobby .lb-flab{font-size:9px}
+  .cafe-lobby .lb-flab{font-size:9px;white-space:normal;line-height:1.1;text-align:center}
 }
 @media (orientation:landscape) and (max-height:430px){
   .cafe-lobby .lb-fbtn{padding:5px 3px 4px;gap:2px}
@@ -5022,7 +5022,6 @@ function renderLobbyHome(){
     var b = el('button','lb-fbtn');
     b.appendChild(footIcon(row3[2]));
     b.appendChild(el('span','lb-flab', row3[0]));
-    if (!foot.children.length) b.classList.add('on');
     b.addEventListener('click', function(){ CafeAudio.sfx('tap'); row3[1](); });
     foot.appendChild(b);
   });
