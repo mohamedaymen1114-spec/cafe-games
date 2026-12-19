@@ -481,6 +481,20 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 /* Fade up from black on the untouched plate, a slow push toward the door, the brass
    wordmark resolving over the push, then a cut to the lobby. 2.6 s, any tap skips,
    once per page load. The lobby is already mounted underneath, so nothing waits. */
+.cg-gintro{position:fixed;inset:0;z-index:9500;background:#000;display:flex;
+  flex-direction:column;justify-content:flex-end;align-items:center;
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));transition:opacity .26s ease}
+.cg-gintro.cg-gintro-out{opacity:0;pointer-events:none}
+.cg-gintro-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cg-gintro-bar{position:relative;width:86%;max-width:760px;height:20px;border-radius:999px;
+  background:#fff;overflow:hidden;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.55)}
+.cg-gintro-fill{position:absolute;top:0;bottom:0;right:0;width:0%;
+  background:linear-gradient(180deg,#ff5a4d,#c8102e);transition:width .1s linear}
+.cg-gintro-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#111;
+  text-shadow:0 0 4px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.95)}
+.cg-gintro-cap{margin-top:10px;color:#fff;font:900 13.5px 'Tajawal','Cairo',system-ui,sans-serif;
+  letter-spacing:.4px;text-shadow:0 2px 8px rgba(0,0,0,.95)}
 .cafe-intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#000;
   transition:opacity .30s ease;}
 .cafe-intro.cafe-intro-out{opacity:0;pointer-events:none;}
@@ -2793,7 +2807,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '475';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '476';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5175,7 +5189,60 @@ function playAgain(){
 
 window.CafeGames = window.CafeGames || {};
 
+/* the film that runs between the tap and the game. five seconds, the bar fills as it
+   plays, and there is no way past it until it is full */
+var GAME_INTRO = {
+  domino:'videos/domino.mp4', ludo:'videos/ludo.mp4', xo:'videos/xo.mp4',
+  memory:'videos/memory.mp4', slots:'videos/fruits.mp4', olympus:'videos/olympus.mp4',
+  roulette:'videos/roulette.mp4', cups:'videos/cups.mp4', apples:'videos/apples.mp4'
+};
+function playGameIntro(def, done){
+  var src = GAME_INTRO[def && def.id];
+  if (!src){ done(); return; }
+  var layer = el('div','cg-gintro');
+  layer.setAttribute('dir','rtl');
+  var v = document.createElement('video');
+  v.className = 'cg-gintro-v'; v.src = src; v.muted = true; v.playsInline = true;
+  v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload = 'auto';
+  var bar = el('div','cg-gintro-bar');
+  var fill = el('div','cg-gintro-fill');
+  var pct = el('div','cg-gintro-pct','0%');
+  bar.appendChild(fill); bar.appendChild(pct);
+  var cap = el('div','cg-gintro-cap','جار تحميل اللعبة');
+  layer.appendChild(v); layer.appendChild(bar); layer.appendChild(cap);
+  document.body.appendChild(layer);
+  var DUR = 5, t0 = Date.now(), closed = false;
+  function finish(){
+    if (closed) return; closed = true;
+    try { v.pause(); } catch(e){}
+    layer.classList.add('cg-gintro-out');
+    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); done(); }, 260);
+  }
+  function tick(){
+    if (closed) return;
+    var t = Math.min(DUR, (Date.now() - t0) / 1000);
+    var pc = Math.round(t / DUR * 100);
+    fill.style.width = pc + '%';
+    pct.textContent = pc + '%';
+    if (pc >= 100){ finish(); return; }
+    setTimeout(tick, 80);
+  }
+  try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
+  /* the clock is the source of truth: a film that cannot start must not leave him on
+     a black screen with a bar that never moves */
+  setTimeout(tick, 80);
+  setTimeout(function(){ try { if (v.paused) v.style.opacity = '0'; } catch(e){} }, 700);
+}
+
 function openGame(def){
+  if (def && GAME_INTRO[def.id] && !def._introBusy){
+    def._introBusy = true;
+    playGameIntro(def, function(){ def._introBusy = false; openGameNow(def); });
+    return;
+  }
+  openGameNow(def);
+}
+function openGameNow(def){
   try { CafeAudio.stopMusic(); } catch(e){}
   S.homeEl.style.display = 'none';
   S.hostEl.style.display = 'flex';
