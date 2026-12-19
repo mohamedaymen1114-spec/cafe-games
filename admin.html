@@ -406,13 +406,19 @@ async function renderHome(){
     var r = await rpc('admin_stats', {});
     var st = (r && r.stats) || {};
     list.appendChild(tileGrid([
-      [fmt(st.players), 'لاعب', ''],
-      [fmt(st.coins_total), 'إجمالي الكوينز', ''],
+      [fmt(st.players_real), 'لاعب حقيقي', 'ok'],
+      [fmt(st.players_test), 'حساب تجربة', ''],
+      [fmt(st.coins_real), 'كوينز اللاعبين', 'ok'],
+      [fmt(st.coins_test), 'كوينز حسابات التجربة', ''],
       [fmt(st.pending), 'طلب مستني', 'wait'],
       [fmt(st.sales_today) + ' ج', 'مبيعات النهاردة', 'ok'],
       [fmt(st.sales_total) + ' ج', 'إجمالي المبيعات', 'ok'],
       [fmt(st.requests_today), 'طلبات النهاردة', '']
     ], 2));
+    var note = el('div','sechead','اللاعبون الحقيقيون اللي لعبوا فعلاً: ' + fmt(st.played_real) +
+      ' · حسابات التجربة اللي لعبت: ' + fmt(st.played_test) +
+      ' · إجمالي كل الحسابات على السيرفر: ' + fmt(st.players));
+    list.appendChild(note);
   } catch(e){
     list.appendChild(el('div','card empty','مش قادر أقرأ الأرقام: ' + e.message));
     return;
