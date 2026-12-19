@@ -2766,7 +2766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '436';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '437';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4262,7 +4262,8 @@ function ensureHome2Css(){
       stay visible instead of shrinking to fit */
    '@media (orientation:landscape) and (min-width:700px){ .h2-grid{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:14px} .h2card{height:200px !important;aspect-ratio:auto !important} .h2card .h2cabbox{height:104px !important;flex-basis:104px !important} .cafe-head{padding-bottom:4px} .cafe-wallet{padding:8px 12px} .cafe-practice{padding:8px 12px} }',
    '@media (orientation:landscape) and (min-width:700px){ .cafe-home{overflow-y:auto !important;-webkit-overflow-scrolling:touch} }',
-   '.cafe-lobby{padding:10px 12px 12px;gap:10px;display:flex;flex-direction:column;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 70% 0%,rgba(255,196,110,.12),rgba(0,0,0,0) 60%),linear-gradient(180deg,#1b1207 0%,#0d0a06 100%)}',
+   '.cafe-lobby{padding:10px 12px 12px;gap:10px;display:flex;flex-direction:column;height:100%;overflow:hidden;'
+     + 'background:linear-gradient(180deg,rgba(28,10,38,.62) 0%,rgba(12,5,20,.86) 100%),url("assets/hall.webp") center/cover no-repeat}',
    '.lb-top{display:flex;align-items:center;gap:10px;flex:0 0 auto}',
    '.lb-id{display:flex;align-items:center;gap:8px;background:rgba(30,20,10,.72);border:1px solid rgba(246,231,200,.22);border-radius:14px;padding:4px 12px 4px 4px;color:#fff}',
    '.lb-ava{width:42px;height:42px;border-radius:12px;overflow:hidden;background:#20160a;display:grid;place-items:center;flex:0 0 auto}',
@@ -4613,7 +4614,7 @@ function shellCss(){
 .cafe-lobby .lb-fbtn{flex-direction:column;gap:3px;padding:8px 4px;border-radius:12px;background:transparent;border:0;font-size:11px}
 .cafe-lobby .lb-fbtn.on{background:linear-gradient(180deg,rgba(246,214,138,.22),rgba(226,180,89,.10));color:#ffe9b8}
 .cafe-lobby .lb-fico{width:22px;height:22px}
-@media (orientation:landscape){ .cafe-lobby .lb-nav{display:none} }
+@media (orientation:landscape){ .cafe-lobby .lb-nav{display:flex;flex:0 0 auto} }
 @media (orientation:portrait){ .cafe-lobby .lb-rail{display:none} }
 /* Match the art's aspect ratio. Use only as many rows as there are real cards. */
 .cafe-lobby .lb-rail{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9c7438 transparent}
@@ -4704,9 +4705,7 @@ function renderLobbyHome(){
 
   var nav = el('nav','lb-nav');
   [['الألعاب', function(){ CafeAudio.sfx('tap'); setSection('tables'); }],
-   ['الماكينات', function(){ CafeAudio.sfx('tap'); setSection('machines'); }],
-   ['الباقات', function(){ CafeAudio.sfx('tap'); showVipShelf(); }],
-   ['العضوية', function(){ CafeAudio.sfx('tap'); showMyItems(); }]]
+   ['الماكينات', function(){ CafeAudio.sfx('tap'); setSection('machines'); }]]
   .forEach(function(pair, i){
     var b = el('button','lb-tab' + (i === 0 ? ' on' : '') + (i < 2 ? ' lb-sect' : ''), pair[0]);
     if (i < 2) b.setAttribute('data-sect', i === 0 ? 'tables' : 'machines');
