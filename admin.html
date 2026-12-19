@@ -46,6 +46,14 @@ header .grow{flex:1}
   padding:0 6px;border-radius:999px;background:var(--no);color:#fff;font-size:12px;font-weight:900}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
+.gfield{margin:10px 0}
+.glbl{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.gin{width:100%;box-sizing:border-box;padding:12px 13px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(0,0,0,.35);color:var(--fg);font:inherit;font-size:15px}
+.gtable{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grow{display:flex;justify-content:space-between;padding:9px 12px;border-top:1px solid var(--line);font-size:13.5px}
+.grow:first-child{border-top:0}
+.ghead{background:rgba(243,197,106,.10);font-weight:800}
 .tab{white-space:nowrap;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);
   border-radius:999px;padding:9px 15px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
 .tab.on{background:linear-gradient(180deg,var(--gold2),#e0a63c);color:#2a1b04;border-color:transparent}
@@ -186,8 +194,114 @@ var TABS = [
   { id:'coins',    name:'طلبات كوينز' },
   { id:'granted',  name:'الكوينز الممنوحة' },
   { id:'subs',     name:'الاشتراكات' },
-  { id:'vip',      name:'VIP' }
+  { id:'vip',      name:'VIP' },
+  { id:'grant',    name:'إرسال كوينز' }
 ];
+
+/* the owner's own coin door: any player number, any amount, positive to give and
+   negative to take back. no ceiling, because it is his app, but every move lands in
+   admin_grants and in that player's own ledger. */
+function grantCard(){
+  var c = el('div','card');
+  c.appendChild(el('div','sub','إرسال كوينز لأي ID — بالموجب بيدي، وبالسالب بيخصم. مفيش حد أقصى.'));
+
+  function field(label, ph, inputmode){
+    var w = el('div','gfield');
+    w.appendChild(el('label','glbl',label));
+    var i = document.createElement('input');
+    i.className = 'gin'; i.placeholder = ph; i.setAttribute('inputmode', inputmode || 'text');
+    if (inputmode === 'numeric') i.setAttribute('dir','ltr');
+    w.appendChild(i); c.appendChild(w);
+    return i;
+  }
+  var no = field('رقم اللاعب (ID)','مثال 10000154','numeric');
+  var amt = field('عدد الكوينز','1000 أو ‎-1000','numeric');
+  var why = field('السبب (اختياري)','مثال: تعويض عن مشكلة','text');
+
+  var out = el('div','err');
+  var go = el('button','btn','إرسال');
+  go.addEventListener('click', async function(){
+    var pno = Number(String(no.value).replace(/[^0-9]/g,''));
+    var a = Number(String(amt.value).replace(/[^0-9-]/g,''));
+    out.textContent = '';
+    if (!pno){ out.textContent = 'اكتب رقم اللاعب'; return; }
+    if (!a){ out.textContent = 'اكتب عدد كوينز غير الصفر'; return; }
+    go.disabled = true; go.textContent = '…';
+    try {
+      var r = await rpc('admin_grant_coins', { p_player_no: pno, p_amount: a, p_reason: why.value || null });
+      if (r && r.ok){
+        out.style.color = '#7EE0A6';
+        out.textContent = (a > 0 ? 'اتبعت ' : 'اتخصم ') + Math.abs(a) + ' لـ ' + (r.name || pno) +
+                          ' · رصيده دلوقتي ' + fmt(r.balance || 0);
+        amt.value = ''; why.value = '';
+        loadGrantList();
+      } else {
+        out.style.color = '#FF8A8A';
+        out.textContent = (r && r.error) || 'مش قادر أرسل';
+      }
+    } catch(e){ out.style.color = '#FF8A8A'; out.textContent = 'مش قادر أرسل: ' + e.message; }
+    go.disabled = false; go.textContent = 'إرسال';
+  });
+  c.appendChild(go);
+  c.appendChild(out);
+  return c;
+}
+
+function limitsCard(t){
+  var c = el('div','card');
+  c.appendChild(el('div','sub','حد التحويل اليومي لكل درجة VIP (من السيرفر)'));
+  var map = (t && t.send_by_level) || {};
+  var rows = ['0','1','2','3','4','5','6','7','8','9','10','11','12'];
+  var tb = document.createElement('div'); tb.className = 'gtable';
+  var head = document.createElement('div'); head.className = 'grow ghead';
+  head.appendChild(el('span',null,'الدرجة')); head.appendChild(el('span',null,'التحويل في اليوم'));
+  tb.appendChild(head);
+  rows.forEach(function(k){
+    if (map[k] == null) return;
+    var r = document.createElement('div'); r.className = 'grow';
+    r.appendChild(el('span',null, k === '0' ? 'بدون VIP' : 'VIP' + k));
+    r.appendChild(el('span',null, fmt(map[k])));
+    tb.appendChild(r);
+  });
+  c.appendChild(tb);
+  c.appendChild(el('div','sub','حد الاستلام = ٥ أضعاف نفس الدرجة.'));
+  return c;
+}
+
+function loadGrantList(){
+  var box = $('grantlist');
+  if (!box) return;
+  rpc('admin_list_grants', { p_limit: 50 }).then(function(r){
+    box.innerHTML = '';
+    var rows = asList(r && r.grants);
+    if (!rows.length){ box.appendChild(el('div','card empty','مفيش عمليات لسه.')); return; }
+    rows.forEach(function(g){
+      var c = el('div','card');
+      var top = el('div','row');
+      top.appendChild(el('b', null, (g.name || '') + ' · #' + (g.player_no || '')));
+      var amt = el('b', null, (g.amount > 0 ? '+' : '') + fmt(g.amount || 0));
+      amt.style.color = g.amount > 0 ? '#7EE0A6' : '#FF8A8A';
+      top.appendChild(amt);
+      c.appendChild(top);
+      if (g.reason) c.appendChild(el('div','sub', g.reason));
+      c.appendChild(el('div','sub', new Date(g.at).toLocaleString('ar-EG')));
+      box.appendChild(c);
+    });
+  }).catch(function(e){ box.innerHTML = ''; box.appendChild(el('div','card empty','مش قادر أقرأ السجل: ' + e.message)); });
+}
+
+async function renderGrant(){
+  var list = $('list');
+  list.innerHTML = '';
+  list.appendChild(grantCard());
+  var limits = el('div'); limits.setAttribute('id','grantlimits'); list.appendChild(limits);
+  var hist = el('div'); hist.setAttribute('id','grantlist'); list.appendChild(hist);
+  loadGrantList();
+  try {
+    var r = await rpc('admin_transfer_limits', {});
+    if (r && r.ok) limits.appendChild(limitsCard(r.transfer));
+  } catch(e){}
+}
 
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
@@ -288,6 +402,7 @@ function asList(v){
 
 async function refresh(){
   var list = $('list');
+  if (S.tab === 'grant'){ return renderGrant(); }
   try {
     var raw = await loadRows();
     S.rows = asList(raw);
