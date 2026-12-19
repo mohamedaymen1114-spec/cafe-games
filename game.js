@@ -2763,7 +2763,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '432';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '433';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4487,7 +4487,11 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-plus{width:40px;height:40px;border-radius:12px;background:rgba(246,214,138,.18);display:grid;place-items:center;font-size:22px;color:#f6d68a}
 .cafe-lobby .lb-foot{display:flex;gap:8px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
 .cafe-lobby .lb-foot::-webkit-scrollbar{display:none}
-.cafe-lobby .lb-fbtn{flex:0 0 auto;min-width:86px}
+.cafe-lobby .lb-fbtn{flex:0 0 auto;min-width:82px;padding:9px 12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+  border:1px solid rgba(243,197,106,.35);color:#FFE9BE;border-radius:12px}
+.cafe-lobby .lb-fbtn:active{transform:translateY(1px)}
+.lb-flab{font-size:12.5px;font-weight:900;white-space:nowrap}
 .lb-fglyph{font-size:17px;line-height:1}
 .cafe-lobby .lb-fbtn{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6e7c8;
   border-radius:12px;padding:10px 8px;font-weight:800;font-size:12px}
@@ -4862,16 +4866,7 @@ function renderLobbyHome(){
    ['الشكوى', function(){ showComplaints(); }, 'complaint']]
   .forEach(function(row3){
     var b = el('button','lb-fbtn');
-    if (FOOT_ICON[row3[2]]){
-      var ico = document.createElement('img');
-      ico.className = 'lb-fico';
-      ico.setAttribute('alt','');
-      ico.setAttribute('src','assets/icons/' + FOOT_ICON[row3[2]] + '.png');
-      b.appendChild(ico);
-    } else {
-      b.appendChild(el('span','lb-fglyph', row3[2]));
-    }
-    b.appendChild(el('span', null, row3[0]));
+    b.appendChild(el('span','lb-flab', row3[0]));
     if (!foot.children.length) b.classList.add('on');
     b.addEventListener('click', function(){ CafeAudio.sfx('tap'); row3[1](); });
     foot.appendChild(b);
