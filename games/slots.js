@@ -167,6 +167,9 @@ var CSS = `
 .sl-back{background:rgba(20,14,8,.72);border:1px solid rgba(243,197,106,.4);color:#F3E7CE;border-radius:10px;
   padding:6px 12px;font:inherit;font-size:12px;font-weight:800;}
 .sl-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;}
+/* while the free counter is on, the cabinet steps down by the pill's height so the
+   pill always has clean space above the reels, on a phone and on a wide screen alike */
+.sl-stage.sl-free-live .sl-unit{margin-top:34px;transition:margin-top .2s ease}
 .sl-unit{position:absolute;left:50%;transform:translateX(-50%);}
 .sl-unit img.sl-cabimg{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8));}
 .sl-window{position:absolute;overflow:hidden;display:flex;direction:ltr;background:#0a0603;
@@ -751,10 +754,19 @@ function showMachine(key){
         var w = stage.querySelector('.sl-window');
         if (!w) return;
         var sr = stage.getBoundingClientRect(), wr = w.getBoundingClientRect();
+        /* on a phone held upright the reels leave sand at the top; on a wide screen
+           they fill it, so the stage gives up the pill's height while it is showing */
+        if (freeEl.style.display === 'none' || !freeEl.style.display){
+          stage.classList.remove('sl-free-live');
+        } else {
+          stage.classList.add('sl-free-live');
+        }
         var top = Math.round(wr.top - sr.top) - 40;
-        if (top > 0){ freeEl.style.bottom = 'auto'; freeEl.style.top = top + 'px'; }
+        freeEl.style.bottom = 'auto';
+        freeEl.style.top = Math.max(2, top) + 'px';
       } catch(e){}
     };
+    S.placeFree = placeFree;
     placeFree();
     setTimeout(placeFree, 350);
     setTimeout(placeFree, 1200);
@@ -873,7 +885,7 @@ function showMachine(key){
 
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
-  S.machine = m; S.el = root; S.unit = unit; S.balEl = balNum; S.freeEl = (typeof freeEl !== 'undefined' ? freeEl : null); S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
+  S.machine = m; S.el = root; S.stageEl = stage; S.unit = unit; S.balEl = balNum; S.freeEl = (typeof freeEl !== 'undefined' ? freeEl : null); S.badge = badge; S.winEl = winEl; S.cols = cols; S.msg = msg; S.spinBtn = spin; S.stakeEl = stake; S.footEl = foot;
 
   openMachine(root, m);
   layout();
@@ -987,7 +999,12 @@ function fmt(n){
 function paintFree(n){
   var el = S.freeEl; if (!el) return;
   var v = Number(n) || 0;
-  if (v <= 0){ el.style.display = 'none'; el.textContent = ''; S.freeTotal = 0; return; }
+  if (v <= 0){
+    el.style.display = 'none'; el.textContent = ''; S.freeTotal = 0;
+    if (S.stageEl) S.stageEl.classList.remove('sl-free-live');
+    if (S.placeFree) S.placeFree();
+    return;
+  }
   /* the round remembers how it started, so the counter reads (left / total) */
   if (!(S.freeTotal > 0) || v > S.freeTotal) S.freeTotal = v;
   var total = Math.max(Number(S.freeTotal) || v, v);
@@ -996,6 +1013,7 @@ function paintFree(n){
   if (S.fisher > 0) extra = '<em>صياد ' + fmt(S.fisher) + (S.fmult > 1 ? ' ×' + fmt(S.fmult) : '') + '</em>';
   el.innerHTML = '<i>لفات مجانية</i><b>' + fmt(v) + '</b><span>من ' + fmt(total) + '</span>' + extra;
   el.classList.add('sl-free-on');
+  if (S.placeFree) S.placeFree();
 }
 
 function celebrateFree(n){
