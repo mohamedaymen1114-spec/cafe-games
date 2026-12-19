@@ -450,7 +450,7 @@ function reqCard(r, kind){
     card.appendChild(box);
     proofUrl(path).then(function(u){
       box.innerHTML = '';
-      if (!u){ box.appendChild(el('div','empty','الصورة مش متاحة')); return; }
+      if (!u){ box.appendChild(el('div','empty','مفيش صورة تحويل مرفوعة')); return; }
       var img = document.createElement('img'); img.src = u; img.alt = 'صورة التحويل'; img.loading = 'lazy';
       img.addEventListener('click', function(){ openImage(u); });
       box.appendChild(img);
