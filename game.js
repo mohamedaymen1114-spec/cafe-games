@@ -288,7 +288,7 @@ var CSS = `
 .cv-title{margin:2px 0 0;font-size:30px;font-weight:800;text-align:center;letter-spacing:.3px;
   background:linear-gradient(180deg,#FFFFFF,color-mix(in srgb,var(--acc,#F3C56A) 86%,#fff) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .cv-tag{margin:0;font-size:13.2px;color:#8FA0AE;text-align:center;font-weight:600;line-height:1.7;}
-.cv-cover{position:relative;overflow:hidden;}
+.cv-cover{position:relative;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;min-height:0;}
 .cv-cover::before{content:"";position:absolute;left:0;right:0;top:0;height:42%;pointer-events:none;
   background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 34%,transparent) 0%,color-mix(in srgb,var(--acc,#F3C56A) 8%,transparent) 55%,transparent 100%);}
 .cv-cover > *{position:relative;z-index:1;}
@@ -2793,7 +2793,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '460';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '461';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
