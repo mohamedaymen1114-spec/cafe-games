@@ -1544,6 +1544,9 @@ function playWinVideo(src, done){
   var wrap = document.createElement('div'); wrap.className = 'sl-bigvid';
   var v = document.createElement('video');
   v.className = 'sl-bigvid-v'; v.src = src; v.playsInline = true;
+  /* muted, or the browser refuses to start it without a fresh gesture and the film
+     never shows at all. the win sting carries the sound instead */
+  v.muted = true; v.volume = 0;
   v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
   var skip = document.createElement('div'); skip.className = 'sl-bigvid-skip'; skip.textContent = 'تخطّي';
   wrap.appendChild(v); wrap.appendChild(skip);
@@ -1558,6 +1561,7 @@ function playWinVideo(src, done){
   wrap.addEventListener('click', finish);
   skip.addEventListener('click', function(ev){ ev.stopPropagation(); finish(); });
   v.addEventListener('error', finish);
+  try { sfx('win'); } catch(e){}
   try { var pr = v.play(); if (pr && pr.catch) pr.catch(finish); } catch(e){ finish(); }
   setTimeout(finish, 2600);
 }
