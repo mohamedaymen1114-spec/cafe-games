@@ -38,7 +38,7 @@ var CSS = `
 }
 .dm-root>*,.ld-root>*,.xo-root>*{position:relative;z-index:1;}
 
-.ld-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;overflow-y:auto;
+.ld-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:14px;padding:18px 18px 34px;overflow-y:auto;-webkit-overflow-scrolling:touch;
   animation:ld-in .3s cubic-bezier(.22,1,.36,1);}
 @keyframes ld-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 .ld-top{display:flex;align-items:center;gap:10px;width:100%;}

@@ -40,7 +40,7 @@ var CSS = `
 .dm-root.dm-theme-night{background:radial-gradient(120% 80% at 50% -10%,#1B2740,#101827 55%,#080B10 100%);}
 
 /* ---------- lobby ---------- */
-.dm-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px 18px 26px;overflow-y:auto;
+.dm-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:16px;padding:18px 18px 34px;overflow-y:auto;-webkit-overflow-scrolling:touch;
   animation:dm-in .32s cubic-bezier(.22,1,.36,1);}
 @keyframes dm-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 .dm-lobby-top{display:flex;align-items:center;gap:10px;width:100%;}

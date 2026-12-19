@@ -24,6 +24,12 @@ function paysRows(key){
 
 var CAB_AR = 1086/1448;   /* every cabinet is 1086x1448 with transparent corners */
 
+/* every machine prints SCATTER in its own colour: the plate is the machine's tile,
+   the word is always the same so it is learned once */
+var SCAT_TINT = { fruit:'#7A2B4E', five:'#3B2A78', vip:'#6B4A12', bass:'#0E5A78',
+                  kora:'#1D5B34', pharaoh:'#7A5A18', warrior:'#5A2A1A', olympus:'#2A4A78',
+                  dragon:'#1F6B4A', sweets:'#A63A6A', fish:'#0E6B7A' };
+
 var MACHINES = {
   fruit: { key:'fruit', name:'فواكه كلاسيك', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['cherry','lemon','bell','bar','seven','grapes','watermelon','scatter'], wild:'seven', pays:{2:1, 3:6.5} },
@@ -177,6 +183,40 @@ var CSS = `
   border-radius:999px;padding:2px 6px;border:1px solid rgba(243,197,106,.75);pointer-events:none;}
 /* the same idea as the selected chip: one brass ring around the thing that is live,
    plus the brighter art, so a paying cell reads as won at the size it is played */
+.sl-free{display:none;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(44,28,9,.96),rgba(12,7,2,.97));
+  border:1px solid rgba(246,214,138,.8);color:#FFE9BE;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,236,180,.4),0 0 18px rgba(255,196,90,.4);}
+.sl-free.sl-free-on{display:flex;animation:sl-free-pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes sl-free-pop{0%{transform:translateX(-50%) scale(.7);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.sl-free i{font-style:normal;font-size:11px;font-weight:800;color:#D9C6A4}
+.sl-free b{font-size:17px;font-weight:900;color:#FFF3D0;line-height:1}
+.sl-free span{font-size:11px;font-weight:800;color:#C9B48A}
+.sl-free em{font-style:normal;font-size:10.5px;font-weight:800;color:#9FE7B0;margin-inline-start:3px}
+.sl-freetoast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 26px;border-radius:16px;
+  background:radial-gradient(120% 120% at 50% 0%,rgba(255,226,150,.35),rgba(20,12,4,.92) 60%);
+  border:1px solid rgba(255,232,170,.85);box-shadow:0 0 34px rgba(255,196,90,.55),0 16px 34px rgba(0,0,0,.6);
+  font-family:'Tajawal','Cairo',system-ui,sans-serif;animation:sl-ft .5s cubic-bezier(.2,1.5,.4,1)}
+.sl-freetoast b{font-size:30px;font-weight:900;color:#FFF3D0;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.sl-freetoast span{font-size:13px;font-weight:900;color:#FFD98A}
+@keyframes sl-ft{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.sl-cell.sl-scat{display:flex;align-items:center;justify-content:center;}
+.sl-scat-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:78%;height:88%;border-radius:7px;overflow:hidden;box-sizing:border-box;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 40%),
+    radial-gradient(120% 90% at 50% 0%,rgba(255,236,196,.42),rgba(255,236,196,0) 64%),
+    var(--scat,#6B4A12);
+  border:1.5px solid rgba(255,232,170,.92);
+  box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 12px rgba(255,205,120,.5),
+             inset 0 1px 0 rgba(255,255,255,.55),inset 0 -9px 16px rgba(0,0,0,.5);}
+.sl-scat-plate::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14) 100%);}
+.sl-scat-plate img.sl-sym{height:52%!important;width:auto;max-width:90%;padding:0;object-fit:contain}
+.sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.09em;
+  font-size:clamp(6.5px,1.05vh,10.5px);line-height:1;color:#FFF6DC;margin-top:1px;
+  text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 6px rgba(255,200,110,.65);}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
@@ -923,11 +963,25 @@ function fmt(n){
 function paintFree(n){
   var el = S.freeEl; if (!el) return;
   var v = Number(n) || 0;
-  el.style.display = v > 0 ? '' : 'none';
-  if (v <= 0){ el.textContent = ''; return; }
+  if (v <= 0){ el.style.display = 'none'; el.textContent = ''; S.freeTotal = 0; return; }
+  /* the round remembers how it started, so the counter reads (left / total) */
+  if (!(S.freeTotal > 0) || v > S.freeTotal) S.freeTotal = v;
+  var total = Math.max(Number(S.freeTotal) || v, v);
+  el.style.display = 'flex';
   var extra = '';
-  if (S.fisher > 0) extra = ' · صياد ' + fmt(S.fisher) + (S.fmult > 1 ? ' · ×' + fmt(S.fmult) : '');
-  el.textContent = 'لفات مجانية ' + fmt(v) + extra;
+  if (S.fisher > 0) extra = '<em>صياد ' + fmt(S.fisher) + (S.fmult > 1 ? ' ×' + fmt(S.fmult) : '') + '</em>';
+  el.innerHTML = '<i>لفات مجانية</i><b>' + fmt(v) + '</b><span>من ' + fmt(total) + '</span>' + extra;
+  el.classList.add('sl-free-on');
+}
+
+function celebrateFree(n){
+  if (!n) return;
+  try { CafeAudio.sfx('win'); } catch(e){}
+  var t = document.createElement('div');
+  t.className = 'sl-freetoast';
+  t.innerHTML = '<b>' + fmt(n) + '</b><span>لفة مجانية</span>';
+  (S.el || document.body).appendChild(t);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
 }
 
 function paintBalance(el){
@@ -982,7 +1036,22 @@ function paint(board, litCells){
         if (v > 1) src = src.replace('money', 'money' + v);
       }
       img.src = src;
-      cell.appendChild(img);
+      /* the scatter is a plate, not a symbol: the art on top and SCATTER printed on it,
+         in the machine's own colour, so it reads as the key to the free round */
+      if (nm === m.scatter){
+        cell.className += ' sl-scat';
+        var plate = document.createElement('span');
+        plate.className = 'sl-scat-plate';
+        plate.style.setProperty('--scat', SCAT_TINT[m.key] || '#6B4A12');
+        var word = document.createElement('b');
+        word.className = 'sl-scat-word';
+        word.textContent = 'SCATTER';
+        plate.appendChild(img);
+        plate.appendChild(word);
+        cell.appendChild(plate);
+      } else {
+        cell.appendChild(img);
+      }
       col.appendChild(cell);
     }
   }
@@ -1186,6 +1255,10 @@ function animate(finals, server){
       if (server.fisher != null && server.free_spins_left > 0){
         S.fisher = Number(server.fisher) || 0;
         S.fmult = Number(server.fmult) || 1;
+      }
+      if (server.free_awarded > 0){
+        S.freeTotal = Number(server.free_spins_left) || 0;
+        try { celebrateFree(Number(server.free_awarded)); } catch(e){}
       }
       if (server.free_spins_left != null) paintFree(server.free_spins_left);
       /* a run of free spins belongs to the server: the machine only totals what it

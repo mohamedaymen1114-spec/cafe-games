@@ -2793,7 +2793,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '459';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '460';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5217,11 +5217,26 @@ function mountExitButton(def){
   });
   document.body.appendChild(b);
   S.exitBtn = b;
+  /* online is its own door: it sits beside the exit on the games that have it */
+  if (def && def.id === 'xo' && window.CafeOnline){
+    var on = el('button','cafe-online-btn');
+    on.id = 'cafe-online-btn';
+    on.innerHTML = '<span class="cafe-on-dot"></span><span>أونلاين</span>';
+    on.addEventListener('click', function(){
+      try { CafeAudio.sfx('tap'); } catch(e){}
+      try { window.CafeOnline.open(); } catch(e){}
+    });
+    document.body.appendChild(on);
+    S.onlineBtn = on;
+  }
 }
 function dropExitButton(){
   var old = document.getElementById('cafe-exit-btn');
   if (old && old.parentNode) old.parentNode.removeChild(old);
   S.exitBtn = null;
+  var on = document.getElementById('cafe-online-btn');
+  if (on && on.parentNode) on.parentNode.removeChild(on);
+  S.onlineBtn = null;
 }
 /* if a game paints nothing for twelve seconds, it is stuck: say it instead of freezing */
 function gameWatchdog(def){
@@ -5262,6 +5277,14 @@ var SHELL_CSS = `
   box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,236,180,.28)}
 .cafe-exit:active{transform:translateY(1px);filter:brightness(1.15)}
 .cafe-exit svg{display:block;flex:0 0 auto;color:#FFD98A}
+.cafe-online-btn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right) + 78px);z-index:900;
+  display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(120,230,160,.7);background:linear-gradient(180deg,rgba(12,44,26,.96),rgba(4,18,10,.97));
+  color:#C8F7D6;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13px;line-height:1;
+  box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 1px 0 rgba(200,255,220,.3),0 0 14px rgba(80,220,130,.35)}
+.cafe-online-btn:active{transform:translateY(1px);filter:brightness(1.15)}
+.cafe-on-dot{width:8px;height:8px;border-radius:50%;background:#6EF08F;box-shadow:0 0 8px rgba(110,240,143,.95);animation:cafe-on-pulse 1.6s ease-in-out infinite}
+@keyframes cafe-on-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
 .cafe-game-error{margin:auto;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:10px;
   padding:22px 18px;border-radius:18px;text-align:center;direction:rtl;
   background:linear-gradient(180deg,rgba(30,19,7,.94),rgba(10,6,2,.96));border:1px solid rgba(246,214,138,.35);
