@@ -245,6 +245,15 @@ var CSS = `
   box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:cafe-up .28s cubic-bezier(.22,1,.36,1);}
 @keyframes cafe-up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .cafe-grip{width:44px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);margin:4px auto 14px;}
+.cafe-full{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0;border:0;display:flex;flex-direction:column;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#150d24,#08050f 55%,#05030a);animation:cafe-fade .2s ease-out;}
+@keyframes cafe-fade{from{opacity:.45}to{opacity:1}}
+.cafe-full .tf-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.cafe-full .tf-head h2{margin:0;font-size:19px;font-weight:900;color:#ffe1a6;text-align:start;}
+.cafe-full .tf-x{margin-inline-start:auto;width:40px;height:40px;border-radius:13px;border:1px solid rgba(243,197,106,.42);
+  background:rgba(0,0,0,.38);color:#ffe1a6;font-size:17px;font-weight:900;}
+.cafe-full .tf-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .cafe-sheet h2{margin:0 0 6px;font-size:20px;font-weight:800;text-align:center;}
 .cafe-sheet p{margin:0 0 12px;font-size:13px;line-height:1.85;color:#B9C8D4;}
 .cafe-big{font-size:40px;font-weight:800;text-align:center;color:#FFE2A8;margin:6px 0 12px;letter-spacing:.5px;}
@@ -4422,78 +4431,125 @@ function refreshMailBadge(){
 
 
 
-/* ---------------- tournaments: read live from the server ---------------- */
-function showTournaments(){
-  var s = sheet();
-  s.appendChild(el('h2', null, 'البطولات'));
-  var list = el('div');
-  var loading = el('p','cafe-note','بنجيب البطولات...');
-  list.appendChild(loading);
-  s.appendChild(list);
-  var close = el('button','cafe-btn', t('ok'));
-  close.addEventListener('click', closeOverlay);
-  s.appendChild(close);
-  openOverlay(s);
+/* ---------------- tournaments: a full screen, read live from the server ---------------- */
+function tfScreen(title, onBack){
+  var box = el('div','cafe-full');
+  var head = el('div','tf-head');
+  if (onBack){
+    var bk = el('button','tf-x','‹');
+    bk.style.marginInlineStart = '0';
+    bk.addEventListener('click', onBack);
+    head.appendChild(bk);
+  }
+  head.appendChild(el('h2', null, title));
+  var x = el('button','tf-x','✕');
+  x.addEventListener('click', closeOverlay);
+  head.appendChild(x);
+  box.appendChild(head);
+  var body = el('div','tf-body');
+  box.appendChild(body);
+  openOverlay(box);
+  return body;
+}
 
+function showTournaments(){
+  var body = tfScreen('البطولات');
+  body.appendChild(el('p','cafe-note','بنجيب البطولات...'));
   var box = window.CafeBackend;
-  if (!box || !box.tournaments){ loading.textContent = 'البطولات محتاجة نت.'; return; }
+  if (!box || !box.tournaments){ body.innerHTML = ''; body.appendChild(el('p','cafe-note','البطولات محتاجة نت.')); return; }
   box.tournaments().then(function(items){
-    list.innerHTML = '';
+    body.innerHTML = '';
     if (!items || !items.length){
-      list.appendChild(el('p','cafe-note','مفيش بطولات شغالة دلوقتي. أول ما تنزل بطولة هتلاقيها هنا بالجوايز والترتيب.'));
+      body.appendChild(el('p','cafe-note','مفيش بطولات شغالة دلوقتي. أول ما تنزل بطولة هتلاقيها هنا بالجوايز والترتيب.'));
       return;
     }
-    items.forEach(function(tn){
-      var card = el('div');
-      card.style.cssText = 'margin:10px 0;padding:12px;border-radius:16px;'
-        + 'border:1px solid rgba(243,197,106,.35);background:linear-gradient(180deg,rgba(32,24,12,.92),rgba(14,10,6,.95))';
-      var top = el('div');
-      top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
-      var nm = el('b', null, tn.name || 'بطولة');
-      nm.style.cssText = 'font-size:15px;color:#ffe1a6';
-      top.appendChild(nm);
-      var live = tn.status === 'running';
-      var tag = el('span', null, live ? 'شغالة' : 'خلصت');
-      tag.style.cssText = 'font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;'
-        + (live ? 'background:rgba(79,208,122,.16);color:#8ef0a4;border:1px solid rgba(79,208,122,.45)'
-                : 'background:rgba(243,197,106,.14);color:#f3c56a;border:1px solid rgba(243,197,106,.4)');
-      top.appendChild(tag);
-      card.appendChild(top);
-
-      var when = el('div', null, 'من ' + shortDate(tn.starts_at) + ' لـ ' + shortDate(tn.ends_at));
-      when.style.cssText = 'font-size:11.5px;color:#b9c4d6;margin-top:6px;font-weight:700';
-      card.appendChild(when);
-
-      var pr = (tn.prizes || []).slice(0, 3).map(function(x){
-        return 'المركز ' + x.place + ': ' + fmtNum(x.coins);
-      }).join(' · ');
-      var pz = el('div', null, pr ? ('الجوايز — ' + pr) : '');
-      pz.style.cssText = 'font-size:12px;color:#ffd07a;margin-top:6px;font-weight:800';
-      card.appendChild(pz);
-
-      var st = tn.standings || [];
-      if (st.length){
-        var head = el('div', null, 'الترتيب');
-        head.style.cssText = 'font-size:11.5px;color:#9fb0c9;margin:9px 0 4px;font-weight:900';
-        card.appendChild(head);
-        st.slice(0, 5).forEach(function(r){
-          var row = el('div');
-          row.style.cssText = 'display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:3px 0;color:#e8eefb';
-          row.appendChild(el('span', null, r.place + '. ' + (r.name || 'لاعب') + ' · #' + r.player_no));
-          var sc = el('b', null, tn.metric === 'coins' ? fmtNum(r.score) : (fmtNum(r.score) + ' فوز'));
-          sc.style.color = '#ffe1a6';
-          row.appendChild(sc);
-          card.appendChild(row);
-        });
-      } else {
-        var none = el('div', null, 'مفيش نتايج في البطولة دي لسه — العب وانت أول واحد.');
-        none.style.cssText = 'font-size:12px;color:#9fb0c9;margin-top:8px;font-weight:700';
-        card.appendChild(none);
-      }
-      list.appendChild(card);
-    });
+    items.forEach(function(tn){ body.appendChild(tfCard(tn)); });
   });
 }
+
+function tfCard(tn){
+  var card = el('div');
+  card.style.cssText = 'margin:0 0 10px;padding:13px;border-radius:16px;cursor:pointer;'
+    + 'border:1px solid rgba(243,197,106,.34);background:linear-gradient(180deg,rgba(33,24,12,.94),rgba(12,8,5,.96));'
+    + 'box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)';
+  var top = el('div');
+  top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
+  var nm = el('b', null, tn.name || 'بطولة');
+  nm.style.cssText = 'font-size:15px;color:#ffe1a6';
+  top.appendChild(nm);
+  var live = tn.status === 'running';
+  var tag = el('span', null, live ? 'شغالة' : 'خلصت');
+  tag.style.cssText = 'font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;'
+    + (live ? 'background:rgba(79,208,122,.16);color:#8ef0a4;border:1px solid rgba(79,208,122,.45)'
+            : 'background:rgba(243,197,106,.14);color:#f3c56a;border:1px solid rgba(243,197,106,.4)');
+  top.appendChild(tag);
+  card.appendChild(top);
+
+  var when = el('div', null, 'من ' + shortDate(tn.starts_at) + ' لـ ' + shortDate(tn.ends_at));
+  when.style.cssText = 'font-size:11.5px;color:#b9c4d6;margin-top:6px;font-weight:700';
+  card.appendChild(when);
+
+  var pr = (tn.prizes || []).slice(0, 3).map(function(x){ return 'المركز ' + x.place + ': ' + fmtNum(x.coins); }).join(' · ');
+  var pz = el('div', null, pr ? ('الجوايز — ' + pr) : '');
+  pz.style.cssText = 'font-size:12px;color:#ffd07a;margin-top:6px;font-weight:800';
+  card.appendChild(pz);
+
+  var go = el('div', null, 'افتح الترتيب ›');
+  go.style.cssText = 'font-size:12px;color:#8fd0ff;margin-top:8px;font-weight:900';
+  card.appendChild(go);
+  card.addEventListener('click', function(){ showTournamentDetail(tn); });
+  return card;
+}
+
+function showTournamentDetail(tn){
+  var body = tfScreen(tn.name || 'بطولة', showTournaments);
+  var when = el('div', null, 'من ' + shortDate(tn.starts_at) + ' لـ ' + shortDate(tn.ends_at));
+  when.style.cssText = 'font-size:12px;color:#b9c4d6;font-weight:700;margin-bottom:8px';
+  body.appendChild(when);
+  var metric = el('div', null, tn.metric === 'coins' ? 'الترتيب بالكوينز اللي كسبها' : 'الترتيب بعدد المرات اللي كسب');
+  metric.style.cssText = 'font-size:11.5px;color:#9fb0c9;font-weight:800;margin-bottom:10px';
+  body.appendChild(metric);
+
+  var prizes = tn.prizes || [];
+  if (prizes.length){
+    var phead = el('div', null, 'الجوايز');
+    phead.style.cssText = 'font-size:12.5px;color:#ffe1a6;font-weight:900;margin:6px 0';
+    body.appendChild(phead);
+    prizes.forEach(function(x){
+      var row = el('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;'
+        + 'background:rgba(243,197,106,.08);border:1px solid rgba(243,197,106,.22);margin-bottom:6px;font-size:13px;color:#f4f7ff';
+      row.appendChild(el('span', null, 'المركز ' + x.place));
+      var c = el('b', null, fmtNum(x.coins) + ' كوينز'); c.style.color = '#ffd07a';
+      row.appendChild(c);
+      body.appendChild(row);
+    });
+  }
+
+  var shead = el('div', null, 'الترتيب');
+  shead.style.cssText = 'font-size:12.5px;color:#ffe1a6;font-weight:900;margin:14px 0 8px';
+  body.appendChild(shead);
+
+  var st = tn.standings || [];
+  if (!st.length){
+    body.appendChild(el('p','cafe-note','مفيش نتايج في البطولة دي لسه — العب وانت أول واحد.'));
+    return;
+  }
+  st.forEach(function(r){
+    var row = el('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;'
+      + 'background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);margin-bottom:6px;font-size:13px;color:#e8eefb';
+    var place = el('b', null, String(r.place));
+    place.style.cssText = 'min-width:20px;color:#ffe1a6';
+    row.appendChild(place);
+    row.appendChild(el('span', null, (r.name || 'لاعب') + ' · #' + r.player_no));
+    var sc = el('b', null, tn.metric === 'coins' ? fmtNum(r.score) : (fmtNum(r.score) + ' فوز'));
+    sc.style.cssText = 'margin-inline-start:auto;color:#ffd07a';
+    row.appendChild(sc);
+    body.appendChild(row);
+  });
+}
+
 function shortDate(iso){
   try {
     var d = new Date(iso);
