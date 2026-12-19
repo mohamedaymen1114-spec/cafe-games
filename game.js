@@ -2055,7 +2055,15 @@ function showTransfer(){
     CafeBackend.rpc('transfer_coins', { p_to_player_no: no, p_amount: amt, p_request_id: rid })
       .then(function(r){
         st.busy = false;
-        if (!r || r.ok === false){ st.msg = 'التحويل ماتمّش، جرّب تاني'; st.cls = 'no'; render(); return; }
+        if (!r || r.ok === false){
+          /* the server refuses by returning, not by throwing, so the refusal and the
+             record behind it both survive */
+          var em = String((r && r.error) || '');
+          if (/on hold/i.test(em)) st.msg = 'الحساب موقوف. كلّم الإدارة.';
+          else if (/cannot receive|receive more/i.test(em)) st.msg = 'المستلم عدّى حد الاستلام النهاردة';
+          else st.msg = 'التحويل ماتمّش، جرّب تاني';
+          st.cls = 'no'; render(); return;
+        }
         try { if (typeof r.balance === 'number' && Coins.sync) Coins.sync(r.balance); } catch(e){}
         st.msg = 'تم · ' + r.to_name + ' استلم ' + money(r.net) + ' كوينز، والعمولة ' + money(r.fee);
         st.cls = 'ok';
@@ -3055,7 +3063,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '480';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '481';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
