@@ -500,8 +500,12 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
    the same game, and the bar is the machine's gold rather than the app's red */
 .cg-gameintro .cg-gintro-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   filter:blur(22px) brightness(.42) saturate(1.1);transform:scale(1.18)}
-.cg-gameintro .cg-gintro-v{object-fit:contain;height:calc(100% - 96px);top:0;bottom:auto;z-index:1;
-  border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.7),0 0 0 1px rgba(243,197,106,.25)}
+/* the film fills the screen it is played on: a 16:9 frame inside a phone-sized box
+   left black columns on both sides and read as a squeezed picture */
+.cg-gameintro .cg-gintro-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;
+  border-radius:0;box-shadow:none}
+.cg-gameintro .cg-gintro-bar{position:absolute;left:7%;right:7%;bottom:calc(34px + env(safe-area-inset-bottom));z-index:4}
+.cg-gameintro .cg-gintro-cap{position:absolute;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:4;text-align:center}
 .cg-gameintro .cg-gintro-bar{z-index:2;height:18px;background:rgba(18,12,6,.9);
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.55),0 6px 16px rgba(0,0,0,.55)}
 .cg-gameintro .cg-gintro-fill{background:linear-gradient(180deg,#ffe1a6,#d9a02c)}
@@ -3412,7 +3416,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '520';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '521';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
