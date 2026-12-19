@@ -260,6 +260,7 @@ async function proofUrl(path){
 var TABS = [
   { id:'home',     name:'الرئيسية' },
   { id:'numbers',  name:'الأرقام' },
+  { id:'accounts', name:'الحسابات' },
   { id:'players',  name:'الأعضاء' },
   { id:'viphigh',  name:'VIP 11-12' },
   { id:'alerts',   name:'التنبيهات' },
@@ -393,6 +394,7 @@ var ICON = {
   home:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 10v9h11v-9"/></svg>',
   users:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 19c0-2.2-.9-3.9-2.3-4.8"/></svg>',
   box:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M3.5 8.5L6 4.5h12l2.5 4"/><path d="M12 8.5v11"/></svg>',
+  chart:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>',
   crown:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5z"/></svg>',
   bell:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2.5h-15z"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg>',
   lock:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>',
@@ -401,7 +403,7 @@ var ICON = {
 };
 var TAB_ICON = { home:'home', topup:'wallet', coins:'list', players:'users', packs:'box',
                  gifts:'gift', granted:'gift', grant:'send', log:'book', watch:'shield',
-                 numbers:'coins', viphigh:'crown', alerts:'bell', banned:'lock' };
+                 numbers:'coins', accounts:'chart', viphigh:'crown', alerts:'bell', banned:'lock' };
 
 
 /* ---------- the wider sheet: a home with the numbers, the players, the packs, the log ---------- */
@@ -980,6 +982,38 @@ async function renderBanned(){
   } catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ المحظورين: ' + e.message)); }
 }
 
+
+/* the money screen: what came in, what Google takes, what was given away free */
+async function renderAccounts(period){
+  var list = $('list'); list.innerHTML = '';
+  var cur = period || 'month';
+  var chips = el('div','tabs');
+  [['today','النهاردة'],['week','الأسبوع'],['month','الشهر'],['all','الكل']].forEach(function(c){
+    var b = el('button','tab' + (cur === c[0] ? ' on' : ''), c[1]);
+    b.addEventListener('click', function(){ renderAccounts(c[0]); });
+    chips.appendChild(b);
+  });
+  list.appendChild(chips);
+  var r;
+  try { r = await rpc('admin_accounts', { p_period: cur }); }
+  catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الحسابات: ' + e.message)); return; }
+  var a = (r && r.accounts) || {};
+  list.appendChild(tileGrid([
+    [fmt(a.sales_real) + ' ج', 'مبيعات حقيقية', 'ok'],
+    [fmt(a.sales_test) + ' ج', 'مبيعات تجربة (مش فلوس)', ''],
+    [fmt(a.orders_real), 'طلب حقيقي', 'ok'],
+    [fmt(a.orders_test), 'طلب تجربة', ''],
+    [fmt(a.fee_real) + ' ج', 'عمولة جوجل ' + fmt(a.fee_pct) + '٪', 'no'],
+    [fmt(a.net_after_fee) + ' ج', 'الصافي بعد العمولة', 'ok'],
+    [fmt(a.coins_free), 'كوينز اتوزعت ببلاش', ''],
+    [fmt(a.coins_free_egp) + ' ج', 'قيمتها بالجنيه', ''],
+    [fmt(a.net_profit) + ' ج', 'صافي الربح', a.net_profit >= 0 ? 'ok' : 'no']
+  ], 2));
+  var note = el('div','sechead',
+    'المبيعات الحقيقية بس هي اللي بتتحسب في العمولة والربح. مبيعات حسابات التجربة بتظهر لوحدها ومش بتتحسب فلوس.');
+  list.appendChild(note);
+}
+
 function paintTabs(){
   var box = $('tabs'); box.innerHTML = '';
   TABS.forEach(function(t){
@@ -1131,6 +1165,7 @@ async function refresh(){
   if (S.tab === 'gifts'){ return renderGifts(); }
   if (S.tab === 'log'){ return renderLog(); }
   if (S.tab === 'numbers'){ return renderNumbers(); }
+  if (S.tab === 'accounts'){ return renderAccounts(S.period); }
   if (S.tab === 'alerts'){ return renderAlerts(); }
   if (S.tab === 'viphigh'){ return renderVipHigh(); }
   if (S.tab === 'banned'){ return renderBanned(); }
