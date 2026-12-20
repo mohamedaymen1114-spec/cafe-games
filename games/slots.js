@@ -290,32 +290,70 @@ var CSS = `
 .sl-coin{position:fixed;z-index:80;width:18px;height:18px;margin:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 34% 30%,#FFF6CF,#FFC93C 48%,#B57A11 100%);
   box-shadow:0 0 12px rgba(255,200,70,.9),inset 0 0 0 1px rgba(120,80,10,.5);transform:translate(-50%,-50%)}
-/* ---- the four win tiers: one layer, four looks. no borrowed film, no fish logo ---- */
-.sl-tier{position:fixed;inset:0;z-index:76;display:grid;place-items:center;pointer-events:none;overflow:hidden;
-  background:radial-gradient(62% 62% at 50% 46%,rgba(0,0,0,.45),rgba(0,0,0,.84));animation:sl-tier-in .3s ease-out both}
+/* ---- the four win tiers: one layer, four looks. no borrowed film, no fish logo ----
+   each tier owns a colour, a frame and a word move, so the screen says which tier it is
+   before a single number is read. the Arabic word carries the moment; the English name
+   rides above it as a badge, because the audience is Egyptian. */
+.sl-tier{position:fixed;inset:0;z-index:78;display:grid;place-items:center;pointer-events:none;overflow:hidden;
+  background:radial-gradient(62% 62% at 50% 46%,rgba(0,0,0,.42),rgba(0,0,0,.86));animation:sl-tier-in .22s ease-out both}
 @keyframes sl-tier-in{from{opacity:0}to{opacity:1}}
-.sl-tier-rays{position:absolute;inset:-45%;opacity:.34;animation:sl-rays 7s linear infinite;
-  background:conic-gradient(from 0deg,transparent 0 5deg,var(--c1) 5deg 7deg,transparent 7deg 14deg)}
+.sl-tier-rays{position:absolute;inset:-45%;opacity:.30;animation:sl-rays 8s linear infinite;
+  background:conic-gradient(from 0deg,transparent 0 6deg,var(--c1) 6deg 8deg,transparent 8deg 16deg)}
 @keyframes sl-rays{to{transform:rotate(360deg)}}
-.sl-tier-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:24px 52px;
-  border-radius:24px;background:linear-gradient(180deg,rgba(10,7,3,.9),rgba(3,2,0,.95));
-  border:2px solid var(--c1);box-shadow:0 0 46px var(--c2),inset 0 1px 0 rgba(255,255,255,.35);
-  animation:sl-tier-pop .5s cubic-bezier(.2,1.6,.35,1) both}
-@keyframes sl-tier-pop{from{transform:scale(.55) rotate(-3deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
-.sl-tier-en{font:900 clamp(28px,7vw,62px)/1 'Tajawal','Cairo',sans-serif;letter-spacing:2px;
-  background:linear-gradient(180deg,#FFFBE6,#FFD35E 40%,#A96C10 58%,#FFEAB0 100%);
+.sl-tier-card{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:0;padding:26px 58px 24px;
+  border-radius:26px;background:linear-gradient(180deg,rgba(12,8,4,.94),rgba(3,2,0,.97));
+  border:2px solid var(--c1);box-shadow:0 0 52px var(--c2),inset 0 1px 0 rgba(255,255,255,.3);
+  animation:sl-tier-pop .46s cubic-bezier(.16,1.5,.4,1) both}
+@keyframes sl-tier-pop{0%{transform:scale(.62);opacity:0}62%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+/* a second frame inside the first, so the card reads as struck metal, not a flat panel */
+.sl-tier-card::before{content:'';position:absolute;inset:7px;border-radius:20px;pointer-events:none;
+  border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 0 22px rgba(255,255,255,.14)}
+.sl-tier-badge{font:800 clamp(11px,2.3vw,15px)/1 'Tajawal','Cairo',sans-serif;letter-spacing:5px;text-transform:uppercase;
+  color:var(--c1);opacity:.92;margin-bottom:8px;direction:ltr}
+.sl-tier-word{max-width:100%;padding:0 10px;box-sizing:border-box;
+  font:900 clamp(30px,8.4vw,70px)/1.06 'Tajawal','Cairo',sans-serif;
+  background:linear-gradient(180deg,#FFFDF2,var(--c1) 46%,#7d4a05 60%,var(--c1) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 18px var(--c2))}
-.sl-tier-ar{font:900 clamp(14px,3.2vw,20px)/1 'Tajawal','Cairo',sans-serif;color:#FFE9BE;letter-spacing:2px}
-.sl-tier-amt{font:900 clamp(30px,8vw,70px)/1 'Tajawal','Cairo',sans-serif;color:#FFF6D8;direction:ltr;
-  margin-top:6px;text-shadow:0 0 26px var(--c2),0 4px 0 rgba(0,0,0,.55)}
-.sl-tier-mult{font:900 clamp(14px,3.4vw,22px)/1 'Tajawal','Cairo',sans-serif;color:#8CF08A;direction:ltr}
-.sl-tier-big{--c1:#FFD98A;--c2:rgba(255,190,70,.75)}
-.sl-tier-super{--c1:#9BDCFF;--c2:rgba(90,175,255,.8)}
-.sl-tier-mega{--c1:#FFA9E8;--c2:rgba(230,90,255,.75)}
-.sl-tier-epic{--c1:#FFF1B8;--c2:rgba(255,140,40,.9)}
-.sl-tier-epic .sl-tier-en{animation:sl-epic-shine 1.1s ease-in-out infinite alternate}
-@keyframes sl-epic-shine{from{filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 14px var(--c2))}to{filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 30px #FFF)}}
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.65)) drop-shadow(0 0 20px var(--c2))}
+.sl-tier-amt{font:900 clamp(30px,8.2vw,72px)/1 'Tajawal','Cairo',sans-serif;color:#FFF8E4;direction:ltr;
+  margin-top:10px;text-shadow:0 0 26px var(--c2),0 4px 0 rgba(0,0,0,.55)}
+.sl-tier-mult{font:900 clamp(14px,3.4vw,22px)/1 'Tajawal','Cairo',sans-serif;color:#9CF29A;direction:ltr;margin-top:6px}
+/* the amount and the multiplier sit on their own plate, so nothing flying can hide them */
+.sl-tier-plate{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;
+  padding:10px 22px 8px;margin-top:12px;border-radius:16px;background:rgba(0,0,0,.55);
+  border:1px solid rgba(255,255,255,.16)}
+.sl-tier-big{--c1:#FFD98A;--c2:rgba(255,190,70,.78)}
+.sl-tier-big .sl-tier-word{animation:sl-w-pop .5s cubic-bezier(.16,1.5,.4,1) both}
+@keyframes sl-w-pop{0%{transform:scale(.7)}60%{transform:scale(1.09)}100%{transform:scale(1)}}
+.sl-tier-super{--c1:#CFE8FF;--c2:rgba(120,185,255,.85)}
+.sl-tier-super .sl-tier-card{border-color:#CFE8FF;box-shadow:0 0 54px rgba(120,185,255,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+.sl-tier-super .sl-tier-word{background:linear-gradient(180deg,#FFFFFF,#BFDCFF 44%,#5d7fa8 60%,#EAF4FF 100%);
+  -webkit-background-clip:text;background-clip:text;
+  animation:sl-w-rise .55s cubic-bezier(.2,1.3,.35,1) both}
+@keyframes sl-w-rise{0%{transform:translateY(26px) scale(.86);opacity:0}100%{transform:none;opacity:1}}
+.sl-tier-mega{--c1:#D9A6FF;--c2:rgba(165,70,255,.9)}
+.sl-tier-mega .sl-tier-card{border-color:#D9A6FF;box-shadow:0 0 58px rgba(165,70,255,.95),inset 0 0 26px rgba(200,130,255,.25)}
+.sl-tier-mega .sl-tier-word{background:linear-gradient(180deg,#FFF0FF,#D9A6FF 46%,#5c1a8a 60%,#F3D6FF 100%);
+  -webkit-background-clip:text;background-clip:text;
+  animation:sl-w-punch .7s cubic-bezier(.16,1.5,.4,1) both}
+@keyframes sl-w-punch{0%{transform:scale(.6)}45%{transform:scale(1.14)}70%{transform:scale(.98)}100%{transform:scale(1)}}
+.sl-tier-epic{--c1:#FF7A45;--c2:rgba(255,90,40,.95)}
+.sl-tier-epic .sl-tier-card{border:2px solid transparent;
+  background:linear-gradient(180deg,rgba(14,4,2,.95),rgba(4,1,0,.97)) padding-box,
+             conic-gradient(from 0deg,#FF3D2E,#FFB020,#FFE96B,#FF5FA2,#FF3D2E) border-box;
+  box-shadow:0 0 62px rgba(255,90,40,.95),inset 0 0 30px rgba(255,120,60,.22)}
+.sl-tier-epic .sl-tier-word{background:linear-gradient(180deg,#FFF6E8,#FFD24A 34%,#FF6A3D 58%,#FFE9A8 100%);
+  -webkit-background-clip:text;background-clip:text;
+  animation:sl-w-burst .8s cubic-bezier(.14,1.6,.35,1) both}
+@keyframes sl-w-burst{0%{transform:scale(.5) rotate(-4deg);opacity:0}40%{transform:scale(1.2) rotate(1.5deg)}70%{transform:scale(.97)}100%{transform:scale(1) rotate(0);opacity:1}}
+/* one strong flash at the entrance instead of a long scatter of coins */
+.sl-tier-flash{position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.95),rgba(255,255,255,0) 42%);
+  animation:sl-flash .42s ease-out forwards}
+@keyframes sl-flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+.sl-tier-shock{position:absolute;left:50%;top:46%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
+  border:3px solid var(--c1);opacity:0;z-index:3;animation:sl-shock .62s ease-out .06s forwards}
+@keyframes sl-shock{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(9)}}
 /* the moment the scatters land and the tail reels turn: a screen-wide strike, six
    bolts across the board, a shockwave ring and a short shake, so it reads as an event
    and not as a small effect */
@@ -2193,40 +2231,54 @@ function playWinVideo(src, done){
    the work and the artwork never hides them */
 var TIER_LOOK = {
   big:  { en:'BIG WIN',   ar:'فوز كبير',   cls:'sl-tier-big',   ms:3000 },
-  super:{ en:'SUPER WIN', ar:'فوز سوبر',   cls:'sl-tier-super', ms:3400 },
+  super:{ en:'SUPER WIN', ar:'فوز جامد',   cls:'sl-tier-super', ms:3400 },
   mega: { en:'MEGA WIN',  ar:'فوز ميجا',   cls:'sl-tier-mega',  ms:3800 },
   epic: { en:'EPIC WIN',  ar:'فوز أسطوري', cls:'sl-tier-epic',  ms:4400 }
 };
 function celebrate(mult, coins, band){
   var key = tierOf(mult, band);
   var t = TIER_LOOK[key] || TIER_LOOK.big;
+  /* the owner picks which word leads: Arabic (default, his audience) or the English
+     word as the big one. TIER_VARIANT='en' flips it for the comparison screenshots */
+  var enBig = (window.TIER_VARIANT === 'en');
   try { flashEdges(function(){}); } catch(e){}
   try { sfx(key === 'epic' || key === 'mega' ? 'thunder' : 'win'); } catch(e){}
   var wrap = document.createElement('div'); wrap.className = 'sl-tier ' + t.cls;
   var rays = document.createElement('i'); rays.className = 'sl-tier-rays';
+  var flash = document.createElement('i'); flash.className = 'sl-tier-flash';
+  var shock = document.createElement('i'); shock.className = 'sl-tier-shock';
   var card = document.createElement('div'); card.className = 'sl-tier-card';
-  var en = document.createElement('div'); en.className = 'sl-tier-en'; en.textContent = t.en;
-  var ar = document.createElement('div'); ar.className = 'sl-tier-ar'; ar.textContent = t.ar;
-  var amt = document.createElement('div'); amt.className = 'sl-tier-amt'; amt.textContent = fmt(coins);
+  var badge = document.createElement('div'); badge.className = 'sl-tier-badge';
+  var word = document.createElement('div'); word.className = 'sl-tier-word';
+  var plate = document.createElement('div'); plate.className = 'sl-tier-plate';
+  var amt = document.createElement('div'); amt.className = 'sl-tier-amt';
   var mu = document.createElement('div'); mu.className = 'sl-tier-mult';
+  badge.textContent = enBig ? t.ar : t.en;
+  badge.dir = enBig ? 'rtl' : 'ltr';
+  word.textContent = enBig ? t.en : t.ar;
+  word.dir = enBig ? 'ltr' : 'rtl';
+  amt.textContent = fmt(coins);
   mu.textContent = '× ' + (Math.round(mult * 100) / 100).toFixed(2);
-  card.appendChild(en); card.appendChild(ar); card.appendChild(amt); card.appendChild(mu);
-  wrap.appendChild(rays); wrap.appendChild(card);
+  plate.appendChild(amt); plate.appendChild(mu);
+  card.appendChild(badge); card.appendChild(word); card.appendChild(plate);
+  wrap.appendChild(rays); wrap.appendChild(flash); wrap.appendChild(shock); wrap.appendChild(card);
   document.body.appendChild(wrap);
-  /* the tier keeps its own coins rain: more and wider as the tier climbs */
-  var drops = key === 'epic' ? 26 : key === 'mega' ? 18 : key === 'super' ? 12 : 8;
+  /* a few coins, but only down the two side lanes: the amount and the word stay clear,
+     which is what the owner asked for after the coins sat on «فوز أسطوري» */
+  var drops = key === 'epic' ? 10 : key === 'mega' ? 8 : key === 'super' ? 6 : 4;
   for (var i = 0; i < drops; i++){
     (function(i){
       var c = document.createElement('i'); c.className = 'sl-coin';
-      c.style.left = (8 + Math.random() * 84) + '%';
+      var lane = i % 2 ? (4 + Math.random() * 12) : (84 + Math.random() * 12);
+      c.style.left = lane + '%';
       c.style.top = '-6%';
       document.body.appendChild(c);
-      var fall = 60 + Math.random() * 50;
+      var fall = 55 + Math.random() * 40;
       var a = c.animate([
         { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 0 },
-        { transform: 'translate(-50%,' + (fall * 0.5) + 'vh) rotate(220deg)', opacity: 1, offset: .35 },
+        { transform: 'translate(-50%,' + (fall * 0.45) + 'vh) rotate(200deg)', opacity: 1, offset: .3 },
         { transform: 'translate(-50%,' + fall + 'vh) rotate(520deg)', opacity: 0 }
-      ], { duration: 1500 + Math.random() * 900, delay: Math.random() * 900, easing: 'cubic-bezier(.35,.1,.7,1)', fill: 'forwards' });
+      ], { duration: 1400 + Math.random() * 700, delay: 120 + Math.random() * 700, easing: 'cubic-bezier(.35,.1,.7,1)', fill: 'forwards' });
       a.onfinish = function(){ if (c.parentNode) c.parentNode.removeChild(c); };
     })(i);
   }
