@@ -1671,6 +1671,7 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
     var hits = winRows(finals, m);
     var lit = {};
     var freeAward = 0;
+    var firstFree = false;
     var n = hits.n, name = hits.name;
     if (server){
       /* what the server decided is what is shown, never a second opinion */
@@ -1713,6 +1714,14 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
       /* a run of free spins belongs to the server: the machine only totals what it
          actually paid, and shows the total once when the run ends */
       if (server.free){
+        /* the first free spin of a run opens it with the storm, even when the run came
+           from a stored counter rather than a fresh award, so the player always sees the
+           round begin instead of finding himself inside it */
+        firstFree = !S.inFree;
+        if (firstFree){
+          S.inFree = true;
+          setTimeout(function(){ try { freeIntro(Number(server.free_spins_left) + 1); } catch(e){} }, 520);
+        }
         S.inFree = true;
         S.runTotal = (Number(S.runTotal) || 0) + (Number(server.payout) || 0);
         paintRun(S.runTotal);
@@ -1833,7 +1842,7 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
     /* free spins keep going by themselves: the counter is the server's, so the machine
        only has to pull again while it still has spins. the pull is called directly so a
        running auto panel cannot mistake it for a stop tap */
-    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0) doSpin(); }, freeAward ? 3900 : 1700);
+    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0) doSpin(); }, freeAward ? 3900 : (firstFree ? 4400 : 1700));
     /* a run of paid spins continues itself and stops on the last one */
     if (freeLeft() <= 0 && S.auto > 0){
       S.auto -= 1;
