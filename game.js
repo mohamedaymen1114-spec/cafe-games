@@ -2023,6 +2023,18 @@ var VIP_LEVELS = [
 ];
 /* the frames are one per level: the badge beside the name is the level, the frame is
    the ring around the avatar. nothing here is for sale; the level is what unlocks it */
+/* the account's level is whatever the owner granted OR whatever the points earn,
+   whichever is higher. reading only the points meant an approved VIP purchase showed
+   nothing: the approval writes players.vip_level, and the badge ignored it */
+function myVipLevel(){
+  try {
+    var stt = (window.CafeBackend && CafeBackend.state) ? CafeBackend.state() : null;
+    var p = (stt && stt.player) || {};
+    var byPts = vipLevelFor(Number(p.vip_points || p.vip_pts) || 0);
+    var byLvl = Number(p.vip_level) || 0;
+    return Math.max(byPts, byLvl);
+  } catch(e){ return 0; }
+}
 function vipLevelFor(points){
   var lv = 0;
   for (var i=0;i<VIP_LEVELS.length;i++){
@@ -3434,7 +3446,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '531';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '532';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5376,6 +5388,13 @@ function ensureHome2Css(){
    '@keyframes cgSplashIn{from{opacity:0;transform:perspective(400px) rotateX(10deg) scale(.86)}to{opacity:1;transform:perspective(400px) rotateX(10deg) scale(1)}}',
    '@keyframes cgSplashOut{to{opacity:0;visibility:hidden}}',
    '.lb-vip{font-size:9.5px;font-weight:900;color:#2a1b04;background:linear-gradient(180deg,#FFE08A,#D9A23C);border-radius:6px;padding:1px 5px}',
+   '.lb-ava-vip{border-radius:50%;box-shadow:0 0 0 2px var(--vf,#FFD98A),0 0 14px var(--vg,rgba(255,200,90,.85))}',
+   '.vf-1,.vf-2{--vf:#C8A15A;--vg:rgba(200,161,90,.7)}',
+   '.vf-3,.vf-4{--vf:#D8DEE8;--vg:rgba(216,222,232,.75)}',
+   '.vf-5,.vf-6{--vf:#FFD98A;--vg:rgba(255,200,90,.9)}',
+   '.vf-7,.vf-8{--vf:#FFB84D;--vg:rgba(255,150,40,.9)}',
+   '.vf-9,.vf-10{--vf:#FF8A5C;--vg:rgba(255,90,50,.9)}',
+   '.vf-11,.vf-12{--vf:#FF6FB5;--vg:rgba(255,60,160,.9)}',
    '.lb-who span{font-size:10px;color:rgba(255,255,255,.55);font-weight:700}',
    '.lb-coins{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;border:0;border-radius:12px;padding:8px 14px;font-weight:900;flex:0 0 auto}',
    '.lb-coins b{font-size:15px}',
@@ -5858,13 +5877,14 @@ function renderLobbyHome(){
   nameLine.appendChild(el('b', null, prof.name));
   /* the level badge sits beside the name, so a level is seen before it is read */
   try {
-    var myPts = 0;
-    if (window.CafeBackend && CafeBackend.state) {
-      var stt = CafeBackend.state();
-      myPts = Number((stt && stt.player && (stt.player.vip_points || stt.player.vip_pts)) || 0) || 0;
+    var lv = myVipLevel();
+    if (lv > 0){
+      nameLine.appendChild(el('span','lb-vip', 'VIP' + lv));
+      /* the frame is the level made visible: a metal ring round the avatar, one colour
+         per tier, so a VIP is seen before the name is read */
+      ava.className += ' lb-ava-vip vf-' + Math.min(lv, 12);
+      ava.setAttribute('title', 'VIP' + lv);
     }
-    var lv = vipLevelFor(myPts);
-    if (lv > 0) nameLine.appendChild(el('span','lb-vip', 'VIP' + lv));
   } catch(e){}
   who.appendChild(nameLine);
   who.appendChild(el('span', null, String(prof.id)));
