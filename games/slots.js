@@ -1542,6 +1542,66 @@ function symCell(m, name, opts){
   return cell;
 }
 
+/* every machine turns its own way: the pace of the drum, how far apart the reels stop,
+   and the little weather that passes over a reel while it is running. the engine is
+   shared, the feel is not */
+var SPIN_STYLE = {
+  fruit:  { fast: 58, slow: [185, 245, 305], stagger: 155, fx: null },
+  five:   { fast: 38, slow: [130, 170, 220], stagger: 90,  fx: 'neon' },
+  vip:    { fast: 52, slow: [200, 265, 330], stagger: 140, fx: 'gold' },
+  bass:   { fast: 46, slow: [150, 200, 260], stagger: 110, fx: 'bubble' },
+  dragon: { fast: 42, slow: [160, 210, 270], stagger: 105, fx: 'ember' },
+  sweets: { fast: 34, slow: [120, 160, 210], stagger: 85,  fx: 'sprinkle' },
+  kora:   { fast: 44, slow: [150, 200, 255], stagger: 100, fx: 'pitch' },
+  pharaoh:{ fast: 56, slow: [210, 275, 340], stagger: 150, fx: 'sand' },
+  warrior:{ fast: 40, slow: [140, 180, 230], stagger: 95,  fx: 'spark' },
+  olympus:{ fast: 46, slow: [150, 200, 260], stagger: 110, fx: 'bolt' }
+};
+function spinStyle(m){
+  return SPIN_STYLE[(m && m.key) || ''] || { fast: 46, slow: [150, 200, 260], stagger: 110, fx: null };
+}
+/* the weather over one reel: a handful of particles that belong to that machine's
+   world, moving the way that world moves */
+var SPIN_FX = {
+  bubble:  { color:'rgba(190,235,255,.85)', n:7, up:true,  size:7,  life:1100 },
+  ember:   { color:'rgba(255,150,50,.9)',   n:8, up:true,  size:4,  life:900  },
+  gold:    { color:'rgba(255,215,120,.95)', n:9, up:false, size:5,  life:1000 },
+  sprinkle:{ color:'rgba(255,170,220,.9)',  n:10,up:false, size:4,  life:900  },
+  sand:    { color:'rgba(240,220,170,.8)',  n:9, up:false, size:3,  life:1200 },
+  spark:   { color:'rgba(255,240,180,1)',   n:8, up:true,  size:3,  life:600  },
+  neon:    { color:'rgba(140,220,255,.9)',  n:6, up:true,  size:5,  life:900  },
+  pitch:   { color:'rgba(180,255,200,.75)', n:6, up:false, size:4,  life:800  },
+  bolt:    { color:'rgba(200,235,255,1)',   n:7, up:true,  size:3,  life:500  }
+};
+function spinFx(col, kind, ms){
+  var cfg = SPIN_FX[kind];
+  var host = col && (col.parentNode || col);
+  if (!cfg || !host) return;
+  host.style.position = host.style.position || 'relative';
+  var made = [];
+  for (var i = 0; i < cfg.n; i++){
+    (function(i){
+      var p = document.createElement('i');
+      var x = 8 + Math.random() * 84;
+      p.style.cssText = 'position:absolute;z-index:8;pointer-events:none;border-radius:50%;'
+        + 'left:' + x + '%;' + (cfg.up ? 'bottom:2%;' : 'top:2%;')
+        + 'width:' + cfg.size + 'px;height:' + cfg.size + 'px;background:' + cfg.color
+        + ';box-shadow:0 0 8px ' + cfg.color + ';opacity:0';
+      host.appendChild(p); made.push(p);
+      var dist = 60 + Math.random() * 60;
+      var a = p.animate([
+        { transform:'translateY(0) scale(.6)', opacity:0 },
+        { transform:'translateY(' + (cfg.up ? -dist : dist) * 0.4 + '%) scale(1)', opacity:1, offset:.35 },
+        { transform:'translateY(' + (cfg.up ? -dist : dist) + '%) scale(.8)', opacity:0 }
+      ], { duration: cfg.life + Math.random() * 500, delay: Math.random() * (ms || 900), easing:'ease-out', fill:'backwards' });
+      a.onfinish = function(){ if (p.parentNode) p.parentNode.removeChild(p); };
+    })(i);
+  }
+  setTimeout(function(){
+    made.forEach(function(p){ if (p && p.parentNode) p.parentNode.removeChild(p); });
+  }, (ms || 900) + 1400);
+}
+
 /* the drum comes down one row at a time: a whole cell per tick while it is running,
    then the last three rows land one after another, slower each time, with a small
    settle on the stop. that is the «تكسير»: not one long slide and a thud */
@@ -1663,8 +1723,11 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
     for (var k=0;k<9;k++) seq.push(randSym(m));
     seq.push(finals[i][0]); seq.push(finals[i][1]); seq.push(finals[i][2]);
     var burning = !!(fireAll && rightmost >= 0 && i > rightmost);
+    var prof = spinStyle(m);
     if (burning) fireReel(col, 2400);
-    var t = landStrip(col, seq, { delay: i * 110, fast: burning ? 32 : 46 });
+    else if (prof.fx) spinFx(col, prof.fx, 900);
+    var t = landStrip(col, seq, { delay: i * prof.stagger, fast: burning ? 32 : prof.fast,
+                                  slow: burning ? [170, 230, 300] : prof.slow });
     if (t > longest) longest = t;
   });
   var settle = function(){
