@@ -1628,7 +1628,7 @@ function periodLabel(p){ return p === 'monthly' ? 'شهري' : (p === 'seasonal'
 function shopGlyph(kind){ return SHOP_ICONS[kind] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4.6 8h14.8l-1.2 11.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9L4.6 8Z"/><path d="M8.6 8V6.7a3.4 3.4 0 0 1 6.8 0V8"/></svg>'; }
 /* the filter row and the item list both need this; without it the store threw a
    ReferenceError right after the header, so no item and no buy button ever rendered */
-var SHOP_KINDS = ['dice','piece_set','table','theme','sticker_pack','emoji_pack'];
+var SHOP_KINDS = ['coins','piece_set','table','theme','cafe'];
 function kindName(k){ return t('store.k.' + k); }
 function shopErrText(e){
   var m = String((e && e.message) || '');
@@ -3536,7 +3536,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '590';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '591';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3912,7 +3912,7 @@ var STRINGS = {
     'store.empty': 'المتجر لسه بيتجهز. أول ما تتحط حاجات جديدة هتلاقيها هنا.',
     'store.emptyKind': 'مفيش حاجات في القسم ده دلوقتي.',
     'store.all': 'الكل',
-    'store.k.table': 'طاولات', 'store.k.piece_set': 'قطع', 'store.k.dice': 'زهر',
+    'store.k.table': 'طاولات', 'store.k.piece_set': 'قطع', 'store.k.coins': 'كوينز', 'store.k.cafe': 'كافيه', 'store.k.dice': 'زهر',
     'store.k.sticker_pack': 'استيكرات', 'store.k.emoji_pack': 'ايموجي', 'store.k.theme': 'ثيمات',
     'store.buy': 'اشتري', 'store.confirmYes': 'اشتري', 'store.cancel': 'إلغاء', 'store.buying': 'بشتري...',
     'store.equip': 'استخدم', 'store.equipped': 'مستخدم ✓', 'store.owned': 'عندك',
@@ -3980,7 +3980,7 @@ var STRINGS = {
     'store.empty': 'The shop is still being stocked. New items show up here.',
     'store.emptyKind': 'Nothing in this section yet.',
     'store.all': 'All',
-    'store.k.table': 'Tables', 'store.k.piece_set': 'Pieces', 'store.k.dice': 'Dice',
+    'store.k.table': 'Tables', 'store.k.piece_set': 'Pieces', 'store.k.coins': 'Coins', 'store.k.cafe': 'Cafe', 'store.k.dice': 'Dice',
     'store.k.sticker_pack': 'Stickers', 'store.k.emoji_pack': 'Emoji', 'store.k.theme': 'Themes',
     'store.buy': 'Buy', 'store.confirmYes': 'Buy', 'store.cancel': 'Cancel', 'store.buying': 'Buying...',
     'store.equip': 'Use', 'store.equipped': 'In use ✓', 'store.owned': 'Owned',
