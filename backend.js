@@ -621,8 +621,13 @@
     find:   function (game, stake) { return rpc('find_match', { p_game: game, p_stake: Number(stake) || 50 }); },
     cancelMatch: function () { return rpc('cancel_match', {}); },
     get: function (roomId) {
-      return req('/rest/v1/rooms?select=*&id=eq.' + encodeURIComponent(roomId) + '&limit=1')
-        .then(function (r) { return Array.isArray(r) ? r[0] : r; });
+      /* room_view carries each seat's player name and level with the room row, which the
+         players table cannot give the client directly: its read policy is own-row only */
+      return rpc('room_view', { p_room_id: roomId }).then(function (r) {
+        if (r) return r;
+        return req('/rest/v1/rooms?select=*&id=eq.' + encodeURIComponent(roomId) + '&limit=1')
+          .then(function (x) { return Array.isArray(x) ? x[0] : x; });
+      });
     },
     byCode: function (code) {
       return req('/rest/v1/rooms?select=*&code=eq.' + encodeURIComponent(String(code || '').toUpperCase()) + '&limit=1')

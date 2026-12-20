@@ -51,6 +51,8 @@ var CSS = `
 .on-seat span.on-dot{width:9px;height:9px;border-radius:50%;background:#5A6B79;flex:0 0 auto;}
 .on-seat.on-full span.on-dot{background:#8FE7B0;box-shadow:0 0 8px rgba(143,231,176,.8);}
 .on-seat em{margin-inline-start:auto;font-style:normal;font-size:12px;color:#9FB0BE;font-weight:700;}
+.on-seat .on-pname{font-weight:800;color:#EAF3FB;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.on-seat.on-vip .on-pname{color:#FFD98A;text-shadow:0 0 12px rgba(255,200,90,.45);}
 .on-row{display:flex;gap:8px;}
 .on-row .on-btn{flex:1;}
 .on-in{width:100%;flex:0 0 auto;min-width:0;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(6,9,13,.7);color:#EEF3F7;
@@ -448,14 +450,26 @@ function showRoom(){
   var seats = el('div','on-seats');
   var hostSeat = el('div','on-seat');
   hostSeat.appendChild(el('span','on-dot'));
-  hostSeat.appendChild(el('span', null, 'المضيف'));
+  var hostName = el('span','on-pname', (R.host_name || 'المضيف'));
+  hostSeat.appendChild(hostName);
   var hostTag = el('em', null, St.seat === 'host' ? 'انت' : '');
   hostSeat.appendChild(hostTag);
   var guestSeat = el('div','on-seat');
   guestSeat.appendChild(el('span','on-dot'));
-  guestSeat.appendChild(el('span', null, 'الضيف'));
+  var guestName = el('span','on-pname', (R.guest_name || 'الضيف'));
+  guestSeat.appendChild(guestName);
   var guestTag = el('em', null, St.seat === 'guest' ? 'انت' : 'مستني');
   guestSeat.appendChild(guestTag);
+  /* a VIP seat is gold and carries the player's number under the name, so two players
+     with the same display name are still told apart */
+  function seatLook(seat, nameEl, nm, no, vip){
+    if (nm) nameEl.textContent = nm;
+    seat.classList.toggle('on-vip', !!vip && Number(vip) > 0);
+    nameEl.title = no ? ('#' + no) : '';
+    nameEl.dataset.no = no ? String(no) : '';
+  }
+  seatLook(hostSeat, hostName, R.host_name, R.host_no, R.host_vip);
+  seatLook(guestSeat, guestName, R.guest_name, R.guest_no, R.guest_vip);
   seats.appendChild(hostSeat); seats.appendChild(guestSeat);
   sheet.appendChild(seats);
 
@@ -687,6 +701,8 @@ function showRoom(){
     var hostFull = !!room.host_id, guestFull = !!room.guest_id;
     hostSeat.classList.toggle('on-full', hostFull);
     guestSeat.classList.toggle('on-full', guestFull);
+    seatLook(hostSeat, hostName, room.host_name, room.host_no, room.host_vip);
+    seatLook(guestSeat, guestName, room.guest_name, room.guest_no, room.guest_vip);
     hostTag.textContent = St.seat === 'host' ? 'انت' : (hostFull ? 'خصمك' : '');
     guestTag.textContent = St.seat === 'guest' ? 'انت' : (guestFull ? 'خصمك' : 'مستني');
     if (room.status === 'waiting'){
