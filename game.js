@@ -2678,7 +2678,12 @@ function showCoins(){
         try { notice('الطلب وصل — الكوينز تنزل أول ما نتأكد إن التحويل وصلك', true); } catch(e){}
         closeOverlay(); loadMine(); render(); s.scrollTop = 0;
       } catch(e){
-        msg.textContent = (e && e.message) ? e.message : 'الطلب ماحصلش — جرب تاني';
+        var raw = (e && e.message) ? String(e.message) : '';
+        if (raw.indexOf('topup_one_pending_per_player') >= 0 || raw.indexOf('duplicate key') >= 0){
+          msg.textContent = 'عندك طلب شحن لسه مستني المراجعة — استنى ما يتراجع الأول';
+        } else {
+          msg.textContent = raw || 'الطلب ماحصلش — جرب تاني';
+        }
         go.disabled = false; go.textContent = 'ابعت الطلب';
       } finally { busy = false; }
     });
@@ -3447,7 +3452,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '545';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '546';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
