@@ -235,8 +235,8 @@ var CSS = `
   animation:sl-freespin .9s ease-in-out infinite alternate}
 @keyframes sl-freespin{0%{opacity:.7;transform:scale(.996)}100%{opacity:1;transform:scale(1.01)}}
 .sl-firefx{position:absolute;inset:-2%;z-index:9;pointer-events:none;border-radius:8px;
-  background:linear-gradient(0deg,rgba(255,52,0,.92) 0%,rgba(255,120,10,.86) 26%,rgba(255,196,40,.66) 55%,rgba(255,240,150,.22) 78%,rgba(255,255,220,0) 100%),
-             radial-gradient(48% 40% at 50% 92%,rgba(255,255,235,.95),rgba(255,190,70,.5) 55%,rgba(255,120,20,0) 80%);
+  background:linear-gradient(0deg,var(--fa,rgba(255,52,0,.92)) 0%,var(--fb,rgba(255,120,10,.86)) 30%,var(--fb,rgba(255,196,40,.42)) 62%,rgba(255,255,220,0) 100%),
+             radial-gradient(48% 40% at 50% 92%,rgba(255,255,235,.95),var(--fb,rgba(255,190,70,.5)) 55%,rgba(255,120,20,0) 80%);
   filter:blur(.4px) saturate(1.25);animation:sl-fire .18s steps(2,end) infinite;}
 @keyframes sl-fire{0%{opacity:.8;transform:scaleY(.9) translateY(4%)}45%{opacity:1;transform:scaleY(1.08) translateY(-3%)}100%{opacity:.9;transform:scaleY(.96) translateY(1%)}}
 /* the strike that opens the waterfall: one white-hot flash across the reels that are
@@ -1711,6 +1711,10 @@ function fireReel(col, ms){
   var reel = col.parentNode || col;
   if (!reel || reel.__fire) return;
   reel.__fire = true;
+  /* the burn belongs to the machine: its own two colours, not the same orange on every
+     cabinet */
+  var tone = SPIN_TONE[(S.m && S.m.key) || ''] || null;
+  if (tone){ reel.style.setProperty('--fa', tone[0]); reel.style.setProperty('--fb', tone[1]); }
   var fx = document.createElement('i'); fx.className = 'sl-firefx';
   var b1 = document.createElement('i'); b1.className = 'sl-bolt'; b1.style.left = '24%';
   var b2 = document.createElement('i'); b2.className = 'sl-bolt'; b2.style.left = '70%'; b2.style.animationDelay = '.07s';
