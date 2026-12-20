@@ -243,6 +243,68 @@ var CSS = `
   box-shadow:0 0 0 2px rgba(255,236,180,.95),0 0 26px 10px rgba(255,198,90,.8);
   animation:sl-scatpop .75s ease-out 2 both;}
 @keyframes sl-scatpop{0%{opacity:0;transform:scale(.55)}28%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}
+/* ---- the free round: a storm intro, a running total under the reels, and the
+   coins that only land when the run is over ---- */
+.sl-storm{position:fixed;inset:0;z-index:74;display:grid;place-items:center;pointer-events:none;overflow:hidden;
+  background:radial-gradient(70% 70% at 50% 40%,rgba(14,26,46,.86),rgba(2,4,10,.96));
+  animation:sl-storm-in .3s ease-out both}
+@keyframes sl-storm-in{from{opacity:0}to{opacity:1}}
+.sl-storm-rain{position:absolute;inset:-20%;opacity:.5;
+  background:repeating-linear-gradient(104deg,rgba(190,225,255,.55) 0 1px,rgba(190,225,255,0) 1px 9px);
+  animation:sl-rain .55s linear infinite}
+@keyframes sl-rain{to{transform:translate(-26px,70px)}}
+.sl-storm-bolt{position:absolute;top:-10%;width:5px;height:120%;z-index:2;
+  background:linear-gradient(180deg,rgba(255,255,255,0),#FFFFFF 22%,#B9E4FF 52%,#FFFFFF 78%,rgba(255,255,255,0));
+  box-shadow:0 0 22px 8px rgba(200,235,255,.95),0 0 60px 24px rgba(90,165,255,.6);
+  transform:rotate(7deg);animation:sl-sbolt .42s steps(3,end) both}
+@keyframes sl-sbolt{0%{opacity:0}12%{opacity:1}40%{opacity:.15}55%{opacity:1}100%{opacity:0}}
+.sl-storm-card{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:22px 46px;border-radius:20px;background:linear-gradient(180deg,rgba(8,16,30,.9),rgba(2,5,12,.94));
+  border:2px solid rgba(190,225,255,.85);box-shadow:0 0 44px rgba(110,190,255,.55),inset 0 1px 0 rgba(255,255,255,.35);
+  animation:sl-storm-pop .5s cubic-bezier(.2,1.5,.35,1) both}
+@keyframes sl-storm-pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.sl-storm-en{font:900 clamp(24px,5.6vw,46px)/1 'Tajawal','Cairo',sans-serif;letter-spacing:3px;color:#EAF6FF;
+  text-shadow:0 0 18px rgba(140,205,255,.9),0 3px 0 rgba(0,0,0,.6)}
+.sl-storm-n{font:900 clamp(40px,10vw,86px)/1 'Tajawal','Cairo',sans-serif;color:#FFE9A8;direction:ltr;
+  text-shadow:0 0 26px rgba(255,205,110,.9),0 4px 0 rgba(0,0,0,.55)}
+.sl-storm-ar{font:900 clamp(13px,3vw,18px)/1 'Tajawal','Cairo',sans-serif;color:#BFDDF7;letter-spacing:1px}
+/* the running total of the free round, under the reels, in the size he asked for */
+.sl-run{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:36;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 20px;border-radius:14px;
+  background:radial-gradient(120% 130% at 50% 0%,rgba(255,220,140,.22),rgba(6,10,18,.86) 62%);
+  border:1.5px solid rgba(255,215,140,.85);box-shadow:0 0 26px rgba(255,190,80,.45),0 10px 24px rgba(0,0,0,.55)}
+.sl-run i{font-style:normal;font:800 clamp(10px,2.2vw,13px)/1 'Tajawal','Cairo',sans-serif;color:#FFD98A;letter-spacing:1px}
+.sl-run b{font:900 clamp(28px,7vw,56px)/1 'Tajawal','Cairo',sans-serif;color:#FFF0C0;direction:ltr;
+  text-shadow:0 0 20px rgba(255,190,70,.85),0 3px 0 rgba(0,0,0,.5)}
+.sl-coin{position:fixed;z-index:80;width:18px;height:18px;margin:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 34% 30%,#FFF6CF,#FFC93C 48%,#B57A11 100%);
+  box-shadow:0 0 12px rgba(255,200,70,.9),inset 0 0 0 1px rgba(120,80,10,.5);transform:translate(-50%,-50%)}
+/* ---- the four win tiers: one layer, four looks. no borrowed film, no fish logo ---- */
+.sl-tier{position:fixed;inset:0;z-index:76;display:grid;place-items:center;pointer-events:none;overflow:hidden;
+  background:radial-gradient(62% 62% at 50% 46%,rgba(0,0,0,.45),rgba(0,0,0,.84));animation:sl-tier-in .3s ease-out both}
+@keyframes sl-tier-in{from{opacity:0}to{opacity:1}}
+.sl-tier-rays{position:absolute;inset:-45%;opacity:.34;animation:sl-rays 7s linear infinite;
+  background:conic-gradient(from 0deg,transparent 0 5deg,var(--c1) 5deg 7deg,transparent 7deg 14deg)}
+@keyframes sl-rays{to{transform:rotate(360deg)}}
+.sl-tier-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:24px 52px;
+  border-radius:24px;background:linear-gradient(180deg,rgba(10,7,3,.9),rgba(3,2,0,.95));
+  border:2px solid var(--c1);box-shadow:0 0 46px var(--c2),inset 0 1px 0 rgba(255,255,255,.35);
+  animation:sl-tier-pop .5s cubic-bezier(.2,1.6,.35,1) both}
+@keyframes sl-tier-pop{from{transform:scale(.55) rotate(-3deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.sl-tier-en{font:900 clamp(28px,7vw,62px)/1 'Tajawal','Cairo',sans-serif;letter-spacing:2px;
+  background:linear-gradient(180deg,#FFFBE6,#FFD35E 40%,#A96C10 58%,#FFEAB0 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 18px var(--c2))}
+.sl-tier-ar{font:900 clamp(14px,3.2vw,20px)/1 'Tajawal','Cairo',sans-serif;color:#FFE9BE;letter-spacing:2px}
+.sl-tier-amt{font:900 clamp(30px,8vw,70px)/1 'Tajawal','Cairo',sans-serif;color:#FFF6D8;direction:ltr;
+  margin-top:6px;text-shadow:0 0 26px var(--c2),0 4px 0 rgba(0,0,0,.55)}
+.sl-tier-mult{font:900 clamp(14px,3.4vw,22px)/1 'Tajawal','Cairo',sans-serif;color:#8CF08A;direction:ltr}
+.sl-tier-big{--c1:#FFD98A;--c2:rgba(255,190,70,.75)}
+.sl-tier-super{--c1:#9BDCFF;--c2:rgba(90,175,255,.8)}
+.sl-tier-mega{--c1:#FFA9E8;--c2:rgba(230,90,255,.75)}
+.sl-tier-epic{--c1:#FFF1B8;--c2:rgba(255,140,40,.9)}
+.sl-tier-epic .sl-tier-en{animation:sl-epic-shine 1.1s ease-in-out infinite alternate}
+@keyframes sl-epic-shine{from{filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 14px var(--c2))}to{filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 30px #FFF)}}
 .sl-cell.sl-scat{display:flex;align-items:center;justify-content:center;}
 .sl-scat-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
   width:84%;height:92%;border-radius:9px;overflow:hidden;box-sizing:border-box;
@@ -1075,6 +1137,103 @@ function celebrateFree(n){
   setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
 }
 
+/* the free round opens with a storm: rain, bolts, the number of spins, and thunder
+   under it. a tap anywhere closes it early, so it never holds a player hostage */
+function freeIntro(n){
+  if (!n) return;
+  var host = document.body;
+  var wrap = document.createElement('div'); wrap.className = 'sl-storm';
+  var rain = document.createElement('i'); rain.className = 'sl-storm-rain';
+  wrap.appendChild(rain);
+  var card = document.createElement('div'); card.className = 'sl-storm-card';
+  var en = document.createElement('div'); en.className = 'sl-storm-en'; en.textContent = 'FREE SPINS';
+  var num = document.createElement('div'); num.className = 'sl-storm-n'; num.textContent = fmt(n);
+  var ar = document.createElement('div'); ar.className = 'sl-storm-ar'; ar.textContent = 'لفة مجانية';
+  card.appendChild(en); card.appendChild(num); card.appendChild(ar);
+  wrap.appendChild(card);
+  host.appendChild(wrap);
+  var shots = 0;
+  var strike = function(){
+    if (shots >= 5) return;
+    shots++;
+    var b = document.createElement('i'); b.className = 'sl-storm-bolt';
+    b.style.left = (12 + Math.random() * 76) + '%';
+    b.style.animationDelay = '0s';
+    wrap.appendChild(b);
+    setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 500);
+    try { sfx(shots === 1 ? 'thunder' : 'bolt'); } catch(e){}
+    setTimeout(strike, 320 + Math.random() * 260);
+  };
+  setTimeout(strike, 60);
+  var gone = false;
+  var close = function(){
+    if (gone) return; gone = true;
+    if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+  };
+  wrap.addEventListener('click', close);
+  wrap.style.pointerEvents = 'auto';
+  setTimeout(close, 2500);
+}
+
+/* the running total of the free round, in the size he asked for, under the reels */
+function paintRun(v){
+  var host = S.el || document.body;
+  if (!(v > 0)){
+    if (S.runEl && S.runEl.parentNode) S.runEl.parentNode.removeChild(S.runEl);
+    S.runEl = null; return;
+  }
+  if (!S.runEl || !S.runEl.parentNode){
+    S.runEl = document.createElement('div'); S.runEl.className = 'sl-run';
+    host.appendChild(S.runEl);
+  }
+  S.runEl.innerHTML = '<i>إجمالي الفوز</i><b>' + fmt(v) + '</b>';
+}
+
+/* the coins of the whole run leave the total and land on the balance in one go */
+function flyCoins(fromEl){
+  try {
+    var bal = S.balEl, src = fromEl || S.runEl;
+    if (!bal || !src) return;
+    var r = bal.getBoundingClientRect(), sr = src.getBoundingClientRect();
+    var x0 = sr.left + sr.width / 2, y0 = sr.top + sr.height / 2;
+    var x1 = r.left + r.width / 2, y1 = r.top + r.height / 2;
+    for (var i = 0; i < 16; i++){
+      (function(i){
+        var c = document.createElement('i'); c.className = 'sl-coin';
+        c.style.left = x0 + 'px'; c.style.top = y0 + 'px';
+        document.body.appendChild(c);
+        var dx = (x1 - x0) + (Math.random() * 26 - 13);
+        var dy = (y1 - y0) + (Math.random() * 18 - 9);
+        var a = c.animate([
+          { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+          { transform: 'translate(calc(-50% + ' + dx * 0.5 + 'px), calc(-50% + ' + (dy * 0.5 - 60) + 'px)) scale(1.05)', opacity: 1, offset: .55 },
+          { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.4)', opacity: .2 }
+        ], { duration: 700 + i * 30, delay: i * 42, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+        a.onfinish = function(){ if (c.parentNode) c.parentNode.removeChild(c); };
+      })(i);
+    }
+    setTimeout(function(){ try { sfx('coin'); } catch(e){} }, 300);
+  } catch(e){}
+}
+
+/* the run is over: the total is announced once, the coins fly, and only then does the
+   bar move to the balance the server already holds */
+function endFreeRun(balance){
+  var tot = Number(S.runTotal) || 0;
+  S.inFree = false; S.runTotal = 0;
+  var runEl = S.runEl;
+  paintRun(0);
+  if (tot > 0) showFreeTotal(tot);
+  setTimeout(function(){ flyCoins(runEl); }, 260);
+  setTimeout(function(){
+    if (balance != null){
+      S.balance = balance;
+      if (S.balEl) S.balEl.textContent = fmt(balance);
+      try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(balance); } catch(e){}
+    }
+  }, 1150);
+}
+
 function paintBalance(el){
   /* offline the balance is unknown, not zero: a zero he cannot check reads as coins
      taken away */
@@ -1462,8 +1621,14 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
       }
       if (server.balance != null){
         S.balance = server.balance;
-        if (S.balEl) S.balEl.textContent = fmt(server.balance);
-        try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(server.balance); } catch(e){}
+        /* inside a run of free spins the bar stays where it was: the coins are already
+           the player's on the server, but they land on the bar once, at the end, so he
+           sees one number instead of ten small ones */
+        var inRun = !!(server.free && Number(server.free_spins_left) > 0);
+        if (!inRun){
+          if (S.balEl) S.balEl.textContent = fmt(server.balance);
+          try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(server.balance); } catch(e){}
+        }
       }
       /* the fisherman ladder is shown while it matters: how many have landed and what
          they lift the collect by */
@@ -1482,11 +1647,13 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
          actually paid, and shows the total once when the run ends */
       if (server.free){
         S.inFree = true;
-        S.freeTotal = (Number(S.freeTotal) || 0) + (Number(server.payout) || 0);
+        S.runTotal = (Number(S.runTotal) || 0) + (Number(server.payout) || 0);
+        paintRun(S.runTotal);
+        /* the last free spin closes the run: waiting for the next paid spin to close it
+           meant the total could sit on screen until he pulled again */
+        if (Number(server.free_spins_left) === 0) endFreeRun(server.balance);
       } else if (S.inFree){
-        S.inFree = false;
-        showFreeTotal(Number(S.freeTotal) || 0);
-        S.freeTotal = 0;
+        endFreeRun(server.balance);
       }
     } else {
       if (S.last){
@@ -1569,7 +1736,7 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
       var scatCells = S.winEl ? S.winEl.querySelectorAll('.sl-cell.sl-scat') : [];
       for (var sq=0; sq<scatCells.length; sq++) scatCells[sq].className += ' sl-scat-land';
     } catch(e){}
-    if (freeAward) setTimeout(function(){ try { celebrateFree(freeAward); } catch(e){} }, 820);
+    if (freeAward) setTimeout(function(){ try { freeIntro(freeAward); } catch(e){} }, 780);
     paintMoney(server);
     S.msg.textContent = server
       /* a 2-match pays 1x, which is exactly the stake back, so the balance does not
@@ -1600,7 +1767,7 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
     /* free spins keep going by themselves: the counter is the server's, so the machine
        only has to pull again while it still has spins. the pull is called directly so a
        running auto panel cannot mistake it for a stop tap */
-    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0) doSpin(); }, freeAward ? 2600 : 950);
+    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0) doSpin(); }, freeAward ? 3900 : 1700);
     /* a run of paid spins continues itself and stops on the last one */
     if (freeLeft() <= 0 && S.auto > 0){
       S.auto -= 1;
@@ -1731,14 +1898,49 @@ function playWinVideo(src, done){
   setTimeout(finish, 2600);
 }
 
+/* four tiers, four looks. the machine's own panel is not used here: the tier has to be
+   readable at a glance from across the room, so the word, the colour and the amount do
+   the work and the artwork never hides them */
+var TIER_LOOK = {
+  big:  { en:'BIG WIN',   ar:'فوز كبير',   cls:'sl-tier-big',   ms:3000 },
+  super:{ en:'SUPER WIN', ar:'فوز سوبر',   cls:'sl-tier-super', ms:3400 },
+  mega: { en:'MEGA WIN',  ar:'فوز ميجا',   cls:'sl-tier-mega',  ms:3800 },
+  epic: { en:'EPIC WIN',  ar:'فوز أسطوري', cls:'sl-tier-epic',  ms:4400 }
+};
 function celebrate(mult, coins, band){
-  var tier = WIN_TIERS[tierOf(mult, band)];
-  var pk = (S.machine && S.machine.key) || 'bass';
-  var card = function(){ showWinCard(mult, coins, tier); };
-  flashEdges(function(){
-    var vid = WIN_VIDEO[pk];
-    if (vid) playWinVideo(vid, card); else card();
-  });
+  var key = tierOf(mult, band);
+  var t = TIER_LOOK[key] || TIER_LOOK.big;
+  try { flashEdges(function(){}); } catch(e){}
+  try { sfx(key === 'epic' || key === 'mega' ? 'thunder' : 'win'); } catch(e){}
+  var wrap = document.createElement('div'); wrap.className = 'sl-tier ' + t.cls;
+  var rays = document.createElement('i'); rays.className = 'sl-tier-rays';
+  var card = document.createElement('div'); card.className = 'sl-tier-card';
+  var en = document.createElement('div'); en.className = 'sl-tier-en'; en.textContent = t.en;
+  var ar = document.createElement('div'); ar.className = 'sl-tier-ar'; ar.textContent = t.ar;
+  var amt = document.createElement('div'); amt.className = 'sl-tier-amt'; amt.textContent = fmt(coins);
+  var mu = document.createElement('div'); mu.className = 'sl-tier-mult';
+  mu.textContent = '× ' + (Math.round(mult * 100) / 100).toFixed(2);
+  card.appendChild(en); card.appendChild(ar); card.appendChild(amt); card.appendChild(mu);
+  wrap.appendChild(rays); wrap.appendChild(card);
+  document.body.appendChild(wrap);
+  /* the tier keeps its own coins rain: more and wider as the tier climbs */
+  var drops = key === 'epic' ? 26 : key === 'mega' ? 18 : key === 'super' ? 12 : 8;
+  for (var i = 0; i < drops; i++){
+    (function(i){
+      var c = document.createElement('i'); c.className = 'sl-coin';
+      c.style.left = (8 + Math.random() * 84) + '%';
+      c.style.top = '-6%';
+      document.body.appendChild(c);
+      var fall = 60 + Math.random() * 50;
+      var a = c.animate([
+        { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 0 },
+        { transform: 'translate(-50%,' + (fall * 0.5) + 'vh) rotate(220deg)', opacity: 1, offset: .35 },
+        { transform: 'translate(-50%,' + fall + 'vh) rotate(520deg)', opacity: 0 }
+      ], { duration: 1500 + Math.random() * 900, delay: Math.random() * 900, easing: 'cubic-bezier(.35,.1,.7,1)', fill: 'forwards' });
+      a.onfinish = function(){ if (c.parentNode) c.parentNode.removeChild(c); };
+    })(i);
+  }
+  setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, t.ms);
 }
 
 function showWinCard(mult, coins, tier){
