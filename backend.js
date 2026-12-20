@@ -659,6 +659,9 @@
     var s = String(p || '').trim();
     if (!s) return '';
     if (/^https?:\/\//i.test(s)) return s;
+    /* art that ships with the build is served from the app itself, so a store
+       preview can never depend on a file someone has to upload by hand */
+    if (/^assets\//i.test(s)) return s;
     return CFG.url + '/storage/v1/object/public/shop-previews/' + s.replace(/^\/+/, '');
   }
 
