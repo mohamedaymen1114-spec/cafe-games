@@ -62,6 +62,14 @@ var CSS = `
 .on-chip.on-me{border-color:rgba(143,231,176,.5)}
 .on-chip.on-foe{border-color:rgba(255,150,120,.45)}
 .on-chip.on-vip{color:#FFD98A;border-color:rgba(255,200,90,.55);box-shadow:0 0 12px rgba(255,200,90,.25)}
+.on-chip .on-av,.on-seat .on-av{position:relative;width:22px;height:22px;border-radius:50%;overflow:hidden;
+  display:grid;place-items:center;flex:0 0 auto;background:var(--ava-tint,#F3C56A)}
+.on-seat .on-av{width:26px;height:26px}
+.on-av .ava-glyph{display:flex}
+.on-av .ava-glyph svg{width:14px;height:14px;color:#2A1B04}
+.on-av .ava-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0}
+.on-av.has-img .ava-img{opacity:1}
+.on-av.has-img .ava-glyph{display:none}
 .on-chip b.on-lv{font-size:10.5px;font-weight:900;color:#FFE7A8;background:rgba(255,200,90,.16);
   border-radius:999px;padding:1px 7px;line-height:1.35}
 .on-row{display:flex;gap:8px;}
@@ -474,14 +482,17 @@ function showRoom(){
   guestSeat.appendChild(guestTag);
   /* a VIP seat is gold and carries the player's number under the name, so two players
      with the same display name are still told apart */
-  function seatLook(seat, nameEl, nm, no, vip){
+  function seatLook(seat, nameEl, nm, no, vip, av){
     if (nm) nameEl.textContent = nm;
+    var old = seat.querySelector('.on-av');
+    if (old) old.parentNode.removeChild(old);
+    if (window.CafeGames && CafeGames.avatarNode) seat.insertBefore(CafeGames.avatarNode(av || 'cup','on-av'), seat.firstChild);
     seat.classList.toggle('on-vip', !!vip && Number(vip) > 0);
     nameEl.title = no ? ('#' + no) : '';
     nameEl.dataset.no = no ? String(no) : '';
   }
-  seatLook(hostSeat, hostName, R.host_name, R.host_no, R.host_vip);
-  seatLook(guestSeat, guestName, R.guest_name, R.guest_no, R.guest_vip);
+  seatLook(hostSeat, hostName, R.host_name, R.host_no, R.host_vip, R.host_avatar);
+  seatLook(guestSeat, guestName, R.guest_name, R.guest_no, R.guest_vip, R.guest_avatar);
   seats.appendChild(hostSeat); seats.appendChild(guestSeat);
   sheet.appendChild(seats);
 
@@ -672,9 +683,12 @@ function showRoom(){
     var meVip = hostIsMe ? R.host_vip : R.guest_vip;
     var foeVip = hostIsMe ? R.guest_vip : R.host_vip;
     var meNo = hostIsMe ? R.host_no : R.guest_no;
+    var meAv = hostIsMe ? R.host_avatar : R.guest_avatar;
+    var foeAv = hostIsMe ? R.guest_avatar : R.host_avatar;
     var foeNo = hostIsMe ? R.guest_no : R.host_no;
     if (meChip){
       meChip.textContent = '';
+      if (window.CafeGames && CafeGames.avatarNode) meChip.appendChild(CafeGames.avatarNode(meAv || 'cup', 'on-av'));
       meChip.appendChild(document.createTextNode(meName || 'انت'));
       if (meNo) meChip.appendChild(el('i', null, '#' + meNo));
       if (meVip && Number(meVip) > 0) meChip.appendChild(el('b','on-lv', '★ ' + Number(meVip)));
@@ -682,6 +696,7 @@ function showRoom(){
     }
     if (foeChip){
       foeChip.textContent = '';
+      if (window.CafeGames && CafeGames.avatarNode) foeChip.appendChild(CafeGames.avatarNode(foeAv || 'cup', 'on-av'));
       foeChip.appendChild(document.createTextNode(foeName || 'الخصم'));
       if (foeNo) foeChip.appendChild(el('i', null, '#' + foeNo));
       if (foeVip && Number(foeVip) > 0) foeChip.appendChild(el('b','on-lv', '★ ' + Number(foeVip)));
@@ -758,8 +773,8 @@ function showRoom(){
     hostSeat.classList.toggle('on-full', hostFull);
     guestSeat.classList.toggle('on-full', guestFull);
     if (typeof paintVs === 'function') paintVs();
-    seatLook(hostSeat, hostName, room.host_name, room.host_no, room.host_vip);
-    seatLook(guestSeat, guestName, room.guest_name, room.guest_no, room.guest_vip);
+    seatLook(hostSeat, hostName, room.host_name, room.host_no, room.host_vip, room.host_avatar);
+    seatLook(guestSeat, guestName, room.guest_name, room.guest_no, room.guest_vip, room.guest_avatar);
     hostTag.textContent = St.seat === 'host' ? 'انت' : (hostFull ? 'خصمك' : '');
     guestTag.textContent = St.seat === 'guest' ? 'انت' : (guestFull ? 'خصمك' : 'مستني');
     if (room.status === 'waiting'){
