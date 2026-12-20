@@ -124,7 +124,13 @@ var MACHINES = {
            syms:['sword','shield','helmet','axe','gauntlet','banner','horn','crossbow','arrows',
                  'j10','jj','jq','jk','ja'],
            wild:'sword', scatter:'banner', pays:{3:1.5,4:6,5:25} },
-  olympus:{ key:'olympus', name:'ملك أوليمبوس', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
+  /* olympus is a full-screen temple, not a cabinet: the reels sit in the gold trough
+     cut into the marble, the pediment and the columns are the frame, the sky is the
+     room. three reels and the same pays as before, so the odds are untouched. */
+  olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:3,
+           win:{x0:.140,x1:.860,y0:.235,y1:.665},
+           bg:'bg-olympus.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
+           collectLabel:'جمع', celebPad:'27% 21% 17%', celebScale:0.82,
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
 };
 
