@@ -62,6 +62,8 @@ var CSS = `
 .on-chip.on-me{border-color:rgba(143,231,176,.5)}
 .on-chip.on-foe{border-color:rgba(255,150,120,.45)}
 .on-chip.on-vip{color:#FFD98A;border-color:rgba(255,200,90,.55);box-shadow:0 0 12px rgba(255,200,90,.25)}
+.on-chip b.on-lv{font-size:10.5px;font-weight:900;color:#FFE7A8;background:rgba(255,200,90,.16);
+  border-radius:999px;padding:1px 7px;line-height:1.35}
 .on-row{display:flex;gap:8px;}
 .on-row .on-btn{flex:1;}
 .on-in{width:100%;flex:0 0 auto;min-width:0;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(6,9,13,.7);color:#EEF3F7;
@@ -663,12 +665,14 @@ function showRoom(){
       meChip.textContent = '';
       meChip.appendChild(document.createTextNode(meName || 'انت'));
       if (meNo) meChip.appendChild(el('i', null, '#' + meNo));
+      if (meVip && Number(meVip) > 0) meChip.appendChild(el('b','on-lv', '★ ' + Number(meVip)));
       meChip.classList.toggle('on-vip', !!meVip && Number(meVip) > 0);
     }
     if (foeChip){
       foeChip.textContent = '';
       foeChip.appendChild(document.createTextNode(foeName || 'الخصم'));
       if (foeNo) foeChip.appendChild(el('i', null, '#' + foeNo));
+      if (foeVip && Number(foeVip) > 0) foeChip.appendChild(el('b','on-lv', '★ ' + Number(foeVip)));
       foeChip.classList.toggle('on-vip', !!foeVip && Number(foeVip) > 0);
     }
   }
