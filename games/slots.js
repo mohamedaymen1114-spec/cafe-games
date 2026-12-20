@@ -1245,6 +1245,14 @@ function paintBalance(el){
   el.textContent = v;
 }
 
+/* how many scatters open the free round on this machine. the fish set needs four, the
+   rest three; a machine that ever needs another number says it in its own entry */
+function scatterNeed(m){
+  if (m && m.scatterNeed) return Number(m.scatterNeed);
+  if (m && m.key === 'fish') return 4;
+  return 3;
+}
+
 function randSym(m){ return m.syms[Math.floor(Math.random()*m.syms.length)]; }
 
 /* the window is a strip, not one symbol drawn three times: the result the server paid
@@ -1705,11 +1713,10 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
         if (S.freeLeft <= 0) S.freeLeft = 0;
       } else {
         S.sinceTrig = (Number(S.sinceTrig) || 0) + 1;
-        if ((S.scatters || 0) === 2){
-          S.freeLeft = freeLeft() + 2;
-          S.freeStart = true;
-        }
-        if ((S.scatters || 0) >= 3 || S.sinceTrig >= (Number(S.nextTrig) || nextTrigger())){
+        /* the round opens on the machine's own scatter count, never on two: two
+           scatters are the respin, three or more (four on the fish set) are the free
+           round. this is the rule for every machine, and a machine states its own */
+        if ((S.scatters || 0) >= scatterNeed(m) || S.sinceTrig >= (Number(S.nextTrig) || nextTrigger())){
           S.sinceTrig = 0; S.nextTrig = nextTrigger();
           S.freeLeft = 10 + Math.floor(Math.random() * 6);   /* 10-15 */
           S.freeStart = true;
