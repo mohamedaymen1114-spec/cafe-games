@@ -2652,8 +2652,19 @@ function showCoins(){
     fl.style.cssText = 'font-size:12px;font-weight:800;color:#b9c4d6;margin-bottom:6px';
     var file = document.createElement('input');
     file.type = 'file'; file.accept = 'image/*,application/pdf';
-    file.style.cssText = 'width:100%;font-family:inherit;font-size:13px;color:#e8eefb';
-    fw.appendChild(fl); fw.appendChild(file); f.appendChild(fw);
+    /* the browser paints its own "Choose File" button in English: hide it and give the
+       form an Arabic picker that names the file the player chose */
+    file.style.display = 'none';
+    var pick = el('button','cafe-btn cafe-ghost','اختار صورة التحويل');
+    pick.type = 'button';
+    var pickName = el('span', null, 'مفيش صورة مختارة');
+    pickName.style.cssText = 'font-size:12px;color:#b9c4d6;font-weight:700';
+    pick.addEventListener('click', function(){ try { file.click(); } catch(e){} });
+    file.addEventListener('change', function(){
+      var f0 = file.files && file.files[0];
+      pickName.textContent = f0 ? f0.name : 'مفيش صورة مختارة';
+    });
+    fw.appendChild(fl); fw.appendChild(pick); fw.appendChild(pickName); fw.appendChild(file); f.appendChild(fw);
 
     var msg = el('p','sc-err','');
     msg.style.cssText = 'color:#ff9a9a;font-size:12.5px;font-weight:800;margin:4px 0';
@@ -3498,7 +3509,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '555';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '556';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
