@@ -3509,7 +3509,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '559';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '560';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5832,6 +5832,12 @@ function shellCss(){
 .cafe-lobby .lb-fbtn.on{background:linear-gradient(180deg,rgba(246,214,138,.22),rgba(226,180,89,.10));color:#ffe9b8}
 .cafe-lobby .lb-fico{width:22px;height:22px}
 @media (orientation:landscape){ .cafe-lobby .lb-nav{display:flex;flex:0 0 auto} }
+@media (orientation:landscape){
+  /* five columns left three empty cells at the end of the machine wall: rows flow
+     and grow so the last row fills the width too */
+  .cafe-lobby .lb-row-many{display:flex;flex-wrap:wrap;align-content:stretch;gap:8px}
+  .cafe-lobby .lb-row-many > .lb-card{flex:1 1 calc(25% - 8px);min-width:0}
+}
 @media (orientation:portrait){ .cafe-lobby .lb-rail{display:none} }
 /* Match the art's aspect ratio. Use only as many rows as there are real cards. */
 .cafe-lobby .lb-rail{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9c7438 transparent}
@@ -5846,6 +5852,10 @@ function shellCss(){
 .cafe-lobby .lb-row .lb-illustrated,.cafe-lobby .lb-row-many .lb-illustrated{display:block;
   width:100%;height:auto;min-height:0!important;max-height:none;align-self:start;border-radius:12px}
 .cafe-lobby .lb-card-image{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+/* cards that own a whole row stretch to it: the art crops instead of leaving bands */
+.cafe-lobby .lb-row-many > .lb-card{display:flex;flex-direction:column;overflow:hidden}
+.cafe-lobby .lb-row-many .lb-card-image{flex:1 1 auto;min-height:0;aspect-ratio:auto;object-fit:cover}
+.cafe-lobby .lb-row-many .lb-card-caption{flex:0 0 auto}
 .cafe-lobby .lb-card-caption{display:flex;align-items:center;justify-content:space-between;gap:4px;
   min-height:30px;padding:3px 5px;background:#241707;color:#fff1cd;font:800 11px/1.25 Tajawal,system-ui,sans-serif}
 .cafe-lobby .lb-card-label{flex:1 1 0;text-align:center;min-width:0}
@@ -5855,6 +5865,10 @@ function shellCss(){
 .cafe-lobby .lb-brand img{display:block;width:100%;height:auto;}
 @media (orientation:portrait){
   .cafe-lobby .lb-row,.cafe-lobby .lb-row-many{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* seven machines leave one empty cell in a two-column grid: the odd last card
+     takes the whole row, and every row shares the height so nothing is left dark */
+  .cafe-lobby .lb-row-many{grid-auto-rows:minmax(0,1fr);align-content:stretch}
+  .cafe-lobby .lb-row-many > .lb-card:last-child:nth-child(odd){grid-column:1 / -1}
   /* twelve doors do not fit one portrait row: the last one was cut at the edge, so
      they sit in two even rows instead of scrolling sideways */
   .cafe-lobby .lb-foot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;
