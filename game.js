@@ -937,10 +937,11 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
    screens the card shrinks to fit the window and scrolls inside itself instead of
    running off the bottom of the sheet */
 @media (max-height:480px){
-  .vp-track{height:calc(92vh - 128px);align-items:stretch;padding:6px 6px 4px}
-  .vp-card{flex:0 0 min(54%,268px);overflow-y:auto;padding:10px 10px 12px;gap:4px;
-    -webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .vp-card::-webkit-scrollbar{display:none}
+  /* one column instead of a sideways carousel: a horizontal scroller swallows the
+     vertical swipe, so the sheet could not be scrolled and the card looked cut */
+  .vp-track{flex-direction:column;height:auto;overflow:visible;scroll-snap-type:none;padding:6px 6px 4px;gap:12px}
+  .vp-card{flex:0 0 auto;width:100%;overflow:visible;padding:10px 12px 12px;gap:4px}
+  .vp-dots{display:none}
   .vpb2-badge{width:60px;height:60px;margin:0 auto 3px}
   .vpb2-badge-n{font-size:17px}
   .vpb2-frame{width:72px;height:72px;margin:0 auto 6px;padding:4px}
@@ -3530,7 +3531,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '585';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '586';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
