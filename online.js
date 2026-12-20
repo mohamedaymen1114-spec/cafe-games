@@ -202,8 +202,22 @@ function showOnline(){
   sheet.appendChild(gRow);
 
   var sRow = el('div','on-seg');
-  [50, 75, 100].forEach(function(v){
-    var b = el('button', v === St.stake ? 'on' : '', fmt(v) + ' كوينز');
+  var stakeList = [50, 75, 100];
+  var vipStake = 0;
+  try {
+    var lvNow = (typeof myVipLevel === 'function') ? myVipLevel() : 0;
+    var vmap = window.__VIP_ROOM_STAKES || null;
+    if (!vmap && typeof loadVipBenefits === 'function'){
+      loadVipBenefits(function(){ try { showOnline(); } catch(e){} });
+    } else if (vmap && lvNow && vmap[lvNow]) {
+      vipStake = Number(vmap[lvNow]) || 0;
+      if (vipStake) stakeList.push(vipStake);
+    }
+  } catch(e){}
+  if (vipStake && St.stake !== vipStake && stakeList.indexOf(St.stake) < 0) St.stake = 50;
+  stakeList.forEach(function(v){
+    var isVip = vipStake && v === vipStake;
+    var b = el('button', (v === St.stake ? 'on' : '') + (isVip ? ' on-vip' : ''), fmt(v) + ' كوينز' + (isVip ? ' · VIP' : ''));
     b.addEventListener('click', function(){ St.stake = v; showOnline(); });
     sRow.appendChild(b);
   });

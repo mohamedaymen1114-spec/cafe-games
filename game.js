@@ -1993,6 +1993,14 @@ function loadVipBenefits(cb){
   try {
     CafeBackend.rpc('vip_benefits_get', {}).then(function(r){
       VIP_BENEFITS = r || null;
+      try {
+        var map = {};
+        var lvls = (VIP_BENEFITS && VIP_BENEFITS.levels) || [];
+        for (var i = 0; i < lvls.length; i++){
+          if (lvls[i] && lvls[i].vip_room_stake) map[Number(lvls[i].level)] = Number(lvls[i].vip_room_stake);
+        }
+        window.__VIP_ROOM_STAKES = map;
+      } catch(e){}
       if (cb) cb(VIP_BENEFITS);
     }).catch(function(){ if (cb) cb(null); });
   } catch(e){ if (cb) cb(null); }
@@ -3485,7 +3493,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '550';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '551';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
