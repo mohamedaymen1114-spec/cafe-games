@@ -3498,7 +3498,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '554';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '555';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6173,7 +6173,7 @@ function renderLobbyHome(){
    ['شراء كوينز', function(){ showCoins(); }, 'coin'],
    ['العضوية', function(){ showVipShelf(); }, 'crown'],
    ['الرسائل', function(){ showInbox(); }, 'mail'],
-   ['الصندوق اليومي', function(){ try { showDaily(1); } catch(e){ Coins.claimDaily(); } }, 'daily'],
+   ['الصندوق اليومي', function(){ try { Coins.claimDaily(); } catch(e){ try { Coins.claimDaily(); } catch(e2){} } }, 'daily'],
    ['البطولات', soon('البطولات'), 'trophy'],
    ['الأصدقاء', function(){ showProfile(); }, 'friends'],
    ['الهدايا', soon('الهدايا'), 'gift'],
@@ -6598,7 +6598,7 @@ function mount(root){
     renderAuth();
   } else {
     renderHome();
-    var daily = Coins.claimDaily();
+    var daily = Coins.claimDaily({ quiet: true });
     if (daily) setTimeout(function(){ showDaily(daily); }, 320);
   }
   return api;
