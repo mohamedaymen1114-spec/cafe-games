@@ -3509,7 +3509,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '561';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '562';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5853,8 +5853,8 @@ function shellCss(){
   width:100%;height:auto;min-height:0!important;max-height:none;align-self:start;border-radius:12px}
 .cafe-lobby .lb-card-image{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
 /* cards that own a whole row stretch to it: the art crops instead of leaving bands */
-.cafe-lobby .lb-row > .lb-card,.cafe-lobby .lb-row-many > .lb-card{display:flex;flex-direction:column;overflow:hidden}
-.cafe-lobby .lb-row .lb-card-image,.cafe-lobby .lb-row-many .lb-card-image{flex:1 1 auto;min-height:0;aspect-ratio:auto;object-fit:cover}
+.cafe-lobby .lb-row > .lb-card,.cafe-lobby .lb-row-many > .lb-card{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.cafe-lobby .lb-row .lb-card-image,.cafe-lobby .lb-row-many .lb-card-image{flex:1 1 0;min-height:0;height:auto;aspect-ratio:auto;object-fit:cover}
 .cafe-lobby .lb-row .lb-card-caption,.cafe-lobby .lb-row-many .lb-card-caption{flex:0 0 auto}
 .cafe-lobby .lb-card-caption{display:flex;align-items:center;justify-content:space-between;gap:4px;
   min-height:30px;padding:3px 5px;background:#241707;color:#fff1cd;font:800 11px/1.25 Tajawal,system-ui,sans-serif}
