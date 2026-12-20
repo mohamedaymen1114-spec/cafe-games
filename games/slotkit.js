@@ -609,6 +609,21 @@ function create(cfg){
     });
   }
 
+  /* the multiplier the orbs collected, shown once per spin */
+  function orbBadge(v){
+    var host = document.body;
+    var b = document.createElement('div');
+    b.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:78;pointer-events:none;'
+      + 'display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 26px;border-radius:16px;'
+      + 'background:radial-gradient(120% 130% at 50% 0%,rgba(255,225,150,.35),rgba(24,12,40,.92) 62%);'
+      + 'border:2px solid #FFD98A;box-shadow:0 0 30px rgba(255,190,70,.65),0 12px 26px rgba(0,0,0,.6);'
+      + 'font-family:Tajawal,Cairo,system-ui,sans-serif;animation:skOrb .5s cubic-bezier(.2,1.6,.35,1) both';
+    b.innerHTML = '<i style="font-style:normal;font-size:12px;font-weight:800;color:#FFD98A">مضاعف الأورب</i>'
+      + '<b style="font-size:34px;font-weight:900;color:#FFF3D0;direction:ltr">×' + fmt(v) + '</b>';
+    host.appendChild(b);
+    setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 1900);
+  }
+
   function playSteps(res, stake){
     var steps = res.steps, i = 0;
     function next(){
@@ -618,6 +633,9 @@ function create(cfg){
         }
         if (S.balEl) S.balEl.textContent = 'الرصيد ' + fmt(bal());
         var win = Number(res.win != null ? res.win : res.payout) || 0;
+        /* the orb is a multiplier that lands on the board: it is worth nothing if the
+           player cannot see what it was worth, so the collected total is shown */
+        if (Number(res.orb) > 0) { try { orbBadge(Number(res.orb)); } catch(e){} }
         if (win > 0){ setMsg('كسبت ' + fmt(win) + ' كوين','win'); celebrate(win, stake); }
         else { setMsg(S.free > 0 ? 'لفة مجانية · كمّل' : 'حظ أوفر في المرة الجاية','lose'); sfx('lose'); }
         S.busy = false; S.spinBtn.disabled = false;
@@ -625,8 +643,10 @@ function create(cfg){
         paintSpin();
         /* free spins run themselves, and an auto run keeps pulling until it is spent
            or the player stops it */
+        /* a calm pace: the next free spin starts after the win has been read, not on top
+           of it */
         if ((S.free > 0 && !S.stop) || (S.auto > 0 && !S.stop))
-          setTimeout(function(){ if (!S.busy) doSpin(); }, 900);
+          setTimeout(function(){ if (!S.busy) doSpin(); }, 1600);
         return;
       }
       var step = steps[i++];
