@@ -458,6 +458,13 @@ var CSS = `
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
+/* the scatter is the symbol the eye has to find, so it breathes a slow shine and
+   nothing else on the board does */
+.sl-scat-plate img.sl-sym{animation:slScatShine 2.6s ease-in-out infinite}
+@keyframes slScatShine{
+  0%,100%{filter:drop-shadow(0 0 6px rgba(255,226,160,.55)) brightness(1.02)}
+  50%{filter:drop-shadow(0 0 20px rgba(255,242,200,.98)) drop-shadow(0 0 34px rgba(255,196,90,.55)) brightness(1.14)}
+}
 /* a pale ring on a gold bar disappears, so the rest of the window steps back instead
    and the paid row is the only thing at full brightness */
 .sl-sym.sl-dim{filter:brightness(.45) saturate(.8);opacity:.72;}
