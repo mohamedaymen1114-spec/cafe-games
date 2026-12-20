@@ -225,13 +225,15 @@ var CSS = `
    it and none of them can look like a different game */
 /* a free spin does not turn like a paid one: the whole board is lit from inside and
    the frame breathes gold for as long as the drums are moving */
-.sl-freespin{position:relative}
-.sl-freespin::after{content:'';position:absolute;inset:-6px;border-radius:16px;pointer-events:none;z-index:8;
-  border:2px solid rgba(255,214,120,.85);
-  background:radial-gradient(120% 90% at 50% 0%,rgba(255,214,120,.22),rgba(255,170,40,0) 62%);
-  box-shadow:0 0 34px 8px rgba(255,190,70,.55),inset 0 0 42px 6px rgba(255,190,70,.28);
+.sl-freespin{position:relative;filter:saturate(1.14) brightness(1.06)}
+.sl-freespin::after{content:'';position:absolute;inset:-8px;border-radius:18px;pointer-events:none;z-index:12;
+  border:3px solid rgba(255,214,120,.95);
+  background:
+    linear-gradient(180deg,rgba(255,214,120,.30),rgba(255,170,40,0) 34%,rgba(255,170,40,0) 68%,rgba(255,214,120,.26)),
+    radial-gradient(120% 90% at 50% 0%,rgba(255,214,120,.30),rgba(255,170,40,0) 62%);
+  box-shadow:0 0 46px 12px rgba(255,190,70,.75),inset 0 0 60px 10px rgba(255,190,70,.38);
   animation:sl-freespin .9s ease-in-out infinite alternate}
-@keyframes sl-freespin{0%{opacity:.55;transform:scale(.995)}100%{opacity:1;transform:scale(1.008)}}
+@keyframes sl-freespin{0%{opacity:.7;transform:scale(.996)}100%{opacity:1;transform:scale(1.01)}}
 .sl-firefx{position:absolute;inset:-2%;z-index:9;pointer-events:none;border-radius:8px;
   background:linear-gradient(0deg,rgba(255,52,0,.92) 0%,rgba(255,120,10,.86) 26%,rgba(255,196,40,.66) 55%,rgba(255,240,150,.22) 78%,rgba(255,255,220,0) 100%),
              radial-gradient(48% 40% at 50% 92%,rgba(255,255,235,.95),rgba(255,190,70,.5) 55%,rgba(255,120,20,0) 80%);
