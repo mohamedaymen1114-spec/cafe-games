@@ -1418,7 +1418,13 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
      the tail the waterfall turns, and nothing before it is ever touched */
   var rightmost = -1;
   for (i=0;i<m.reels;i++){
-    if (finals[i] && finals[i][1] === m.scatter && i > rightmost) rightmost = i;
+    /* a scatter counts on any of the three rows, not only the payline: it is the whole
+       cell the player sees, and a scatter on the top row still turns the reels to its
+       right */
+    if (!finals[i]) continue;
+    for (var rr=0; rr<3; rr++){
+      if (finals[i][rr] === m.scatter){ if (i > rightmost) rightmost = i; break; }
+    }
   }
   S.cols.forEach(function(col, i){
     /* a respin turns only the reels past the rightmost scatter: the ones before it
