@@ -34,9 +34,9 @@ var MACHINES = {
   fruit: { key:'fruit', name:'فواكه كلاسيك', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
            syms:['cherry','lemon','bell','bar','seven','grapes','watermelon','scatter'], wild:'seven', pays:{2:1, 3:6.5} },
   five:  { key:'five',  name:'خمس بكرات', reels:5, win:{x0:.212,x1:.828,y0:.178,y1:.442},
-           syms:['amethyst','diamond','emerald','heart','ruby','sapphire','star','topaz'], wild:'star', pays:{2:0.5, 3:2, 4:10, 5:63} },
+           syms:['amethyst','diamond','emerald','heart','ruby','sapphire','star','topaz','scatter'], wild:'star', scatter:'scatter', pays:{2:0.5, 3:2, 4:10, 5:63} },
   vip:   { key:'vip',   name:'VIP ذهبي', reels:3, win:{x0:.318,x1:.792,y0:.128,y1:.545},
-           syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star'], wild:'crown', pays:{2:1, 3:6.5} },
+           syms:['bankroll','bell','chips','crown','diamond','goldbar','spade','star','scatter'], wild:'crown', scatter:'scatter', pays:{2:1, 3:6.5} },
   bass: { key:'bass', name:'الصياد', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
            /* the art side's own file names, so their set drops in without a code change:
               eleven symbols at 512x512 with alpha, one painted background, one spin plate */
