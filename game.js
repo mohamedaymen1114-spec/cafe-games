@@ -3509,7 +3509,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '564';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '565';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5865,8 +5865,12 @@ function shellCss(){
      takes the whole row, and every row shares the height so nothing is left dark */
   .cafe-lobby .lb-row > .lb-card:last-child:nth-child(odd),
   .cafe-lobby .lb-row-many > .lb-card:last-child:nth-child(odd){grid-column:1 / -1}
+  /* four rows have to fit the phone screen without scrolling: cap the art height so
+     the last row keeps its name strip instead of sliding under the daily box */
+  .cafe-lobby .lb-row .lb-card-image,
+  .cafe-lobby .lb-row-many .lb-card-image{max-height:88px}
   .cafe-lobby .lb-row > .lb-card:last-child:nth-child(odd) .lb-card-image,
-  .cafe-lobby .lb-row-many > .lb-card:last-child:nth-child(odd) .lb-card-image{aspect-ratio:3.7/1;object-fit:cover}
+  .cafe-lobby .lb-row-many > .lb-card:last-child:nth-child(odd) .lb-card-image{aspect-ratio:3.7/1;object-fit:cover;max-height:88px}
   .cafe-lobby .lb-row,.cafe-lobby .lb-row-many{padding-bottom:10px}
   /* twelve doors do not fit one portrait row: the last one was cut at the edge, so
      they sit in two even rows instead of scrolling sideways */
