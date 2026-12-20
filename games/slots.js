@@ -2146,7 +2146,7 @@ var WIN_VIDEO = { bass:'videos/bigbass.mp4', fish:'videos/fishing.mp4', sweets:'
 
 function tierOf(mult, band){
   if (band && WIN_TIERS[band]) return band;
-  return mult >= 45 ? 'epic' : mult >= 35 ? 'mega' : mult >= 20 ? 'super' : 'big';
+  return mult >= 35 ? 'epic' : mult >= 25 ? 'mega' : mult >= 20 ? 'super' : 'big';
 }
 
 /* the edges go first: the screen has to say something is coming before the panel does */
