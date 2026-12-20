@@ -132,7 +132,7 @@ var MACHINES = {
      cut into the marble, the pediment and the columns are the frame, the sky is the
      room. three reels and the same pays as before, so the odds are untouched. */
   olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:3,
-           win:{x0:.165,x1:.835,y0:.200,y1:.695},
+           win:{x0:.165,x1:.835,y0:.250,y1:.720},
            bg:'bg-olympus.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            collectLabel:'جمع', celebPad:'27% 21% 17%', celebScale:0.82,
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
@@ -156,8 +156,8 @@ var AR = {
   axe:'فأس', gauntlet:'قفاز حديد', horn:'بوق', crossbow:'قوس', arrows:'سهام'
 };
 
-var CSS = `.sl-m-dragon .sl-cell{background:linear-gradient(180deg,rgba(24,46,36,.94),rgba(10,20,16,.97));
-  box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9);
+var CSS = `.sl-m-dragon .sl-cell{background:linear-gradient(180deg,rgba(24,46,36,.94),rgba(10,20,16,.97)!important;
+  box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
   border-radius:9px;margin:2px;}
 .sl-m-dragon .sl-cell-win{background:linear-gradient(180deg,rgba(52,52,26,.96),rgba(20,20,10,.98));
   box-shadow:inset 0 0 0 2px rgba(255,226,142,.95),0 0 22px rgba(255,204,108,.5);}
@@ -169,8 +169,8 @@ var CSS = `.sl-m-dragon .sl-cell{background:linear-gradient(180deg,rgba(24,46,36
    the machine header down instead of covering it */
 .sl-full.sl-m-olympus{padding-top:var(--notice-h,0);box-sizing:border-box;}
 .sl-m-olympus .sl-window{box-shadow:0 0 0 1px rgba(120,74,12,.95),0 0 0 3px rgba(246,214,138,.9),inset 0 0 34px rgba(0,0,0,.6);}
-.sl-m-olympus .sl-cell{background:linear-gradient(180deg,rgba(30,38,66,.94),rgba(13,17,32,.97));
-  box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9);
+.sl-m-olympus .sl-cell{background:linear-gradient(180deg,rgba(30,38,66,.94),rgba(13,17,32,.97)!important;
+  box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
   border-radius:9px;margin:2px;}
 .sl-m-olympus .sl-cell-win{background:linear-gradient(180deg,rgba(60,52,30,.96),rgba(24,20,12,.98));
   box-shadow:inset 0 0 0 2px rgba(255,226,142,.95),0 0 22px rgba(255,204,108,.5);}
