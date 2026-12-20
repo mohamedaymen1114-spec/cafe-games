@@ -1834,8 +1834,13 @@ function landStrip(col, seq, opts){
   opts = opts || {};
   var m = S.m, ch = cellH();
   var fast = opts.fast || 46;
-  var slow = opts.slow || [150, 200, 260];
+  var slow = (opts.slow || [150, 200, 260]).slice();
   var delay = opts.delay || 0;
+  /* a reel that is carrying a scatter hangs longer before it drops: the pause is the
+     tell that something is coming, and it is the difference between a spin and a moment */
+  var scatName = (m && m.scatter) || 'scatter';
+  var carriesScatter = seq.slice(-3).some(function(x){ return x === scatName; });
+  if (carriesScatter) slow = slow.map(function(v, i){ return Math.round(v * (1.45 + i * 0.30)); });
   col.innerHTML = '';
   col.style.transition = 'none';
   col.style.transform = 'translateY(0)';
