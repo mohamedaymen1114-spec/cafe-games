@@ -212,6 +212,23 @@ var CSS = `
 .sl-respin span{font-size:12px;font-weight:900;color:#9FDCFF}
 .sl-respin-out{filter:brightness(.32) saturate(.45);transition:filter .22s ease}
 .sl-respin-keep{filter:brightness(1.18) drop-shadow(0 0 8px rgba(255,220,120,.7))}
+/* the reels that are about to turn again: a gold frame that breathes, so it is read
+   from across the room. the ones that stay put go dark and lose their colour */
+.sl-reel.sl-respin-hold{filter:brightness(.42) saturate(.25) blur(.3px);transition:filter .2s ease}
+.sl-reel.sl-respin-go{box-shadow:0 0 0 3px rgba(255,214,120,.95),0 0 26px 6px rgba(255,196,80,.65),inset 0 0 22px rgba(255,214,120,.35);
+  animation:slGo .78s ease-in-out infinite;z-index:3}
+@keyframes slGo{
+  0%,100%{box-shadow:0 0 0 3px rgba(255,214,120,.95),0 0 22px 4px rgba(255,196,80,.5),inset 0 0 16px rgba(255,214,120,.28)}
+  50%{box-shadow:0 0 0 4px rgba(255,240,190,1),0 0 40px 12px rgba(255,206,90,.85),inset 0 0 26px rgba(255,214,120,.45)}
+}
+/* the pace control: same brass as the rest of the bar, and the label is the state */
+.sl-speedchip{border:1px solid rgba(243,197,106,.55);border-radius:999px;padding:6px 14px;
+  font:inherit;font-size:12.5px;font-weight:900;color:#FFE9BE;cursor:pointer;white-space:nowrap;
+  background-image:linear-gradient(180deg,rgba(74,46,16,.96),rgba(24,13,4,.97));
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.4),inset 0 -2px 6px rgba(0,0,0,.55),0 5px 12px rgba(0,0,0,.45)}
+.sl-speedchip[data-lv="2"]{color:#FFF3D2;border-color:rgba(255,214,120,.85)}
+.sl-speedchip[data-lv="3"]{color:#12200F;background-image:linear-gradient(180deg,#B9F0A6,#5FAE45);
+  border-color:rgba(210,255,190,.9)}
 .sl-freetoast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 26px;border-radius:16px;
   background:radial-gradient(120% 120% at 50% 0%,rgba(255,226,150,.35),rgba(20,12,4,.92) 60%);
@@ -673,6 +690,15 @@ function symUrl(m, name, lit){
    the wall that the server refuses is worse than a machine that is not there yet */
 var NEW_LIVE = true;
 
+/* the pace the player picked: 1 normal, 2 fast, 3 very fast. it is his choice and it
+   survives a reload, because a slow machine is the first thing he complains about */
+var SPEED_LEVELS = [
+  { id:1, label:'عادي',      k:1.00 },
+  { id:2, label:'سريع',      k:0.70 },
+  { id:3, label:'سريع جداً', k:0.45 }
+];
+function speedId(){ try { var v = Number(localStorage.getItem('cg.sl.speed')); return (v===2||v===3)?v:1; } catch(e){ return 1; } }
+function speedFactor(){ var id = speedId(); for (var i=0;i<SPEED_LEVELS.length;i++) if (SPEED_LEVELS[i].id===id) return SPEED_LEVELS[i].k; return 1; }
 var S = { el:null, host:null, ctx:null, busy:false, stake:50 };
 
 function pick(key){ S.pending = key; }
@@ -844,6 +870,24 @@ function showMachine(key){
     });
     stake.appendChild(b);
   });
+  /* one tap cycles the three paces and the label always says which one is live */
+  var speedChip = document.createElement('button');
+  speedChip.className = 'sl-speedchip';
+  speedChip.type = 'button';
+  function paintSpeed(){
+    var id = speedId(), lv = SPEED_LEVELS[0];
+    for (var i=0;i<SPEED_LEVELS.length;i++) if (SPEED_LEVELS[i].id === id) lv = SPEED_LEVELS[i];
+    speedChip.textContent = lv.label;
+    speedChip.setAttribute('data-lv', String(id));
+  }
+  speedChip.addEventListener('click', function(){
+    var id = speedId();
+    var next = id === 1 ? 2 : (id === 2 ? 3 : 1);
+    try { localStorage.setItem('cg.sl.speed', String(next)); } catch(e){}
+    paintSpeed();
+    try { CafeAudio.sfx('tap'); } catch(e){}
+  });
+  paintSpeed();
   var spin = document.createElement('button'); spin.className = 'sl-spin'; spin.textContent = 'لف';
   var spinLabel = spin.textContent;   /* put back when a run of spins ends */
   spin.addEventListener('click', function(){
@@ -917,7 +961,7 @@ function showMachine(key){
     var autoChip = document.createElement('div'); autoChip.className = 'sl-autochip'; autoChip.style.display = 'none';
     /* the top stake sits in the bar beside the stake value, at the same weight as the
        other machines rather than as a small tag floating above it */
-    foot.appendChild(spin); foot.appendChild(autoChip); foot.appendChild(maxBtn); foot.appendChild(betWrap);
+    foot.appendChild(spin); foot.appendChild(autoChip); foot.appendChild(maxBtn); foot.appendChild(betWrap); foot.appendChild(speedChip);
 
     function paintAuto(){
       if (S.auto > 0){
@@ -997,7 +1041,7 @@ function showMachine(key){
     setTimeout(placeFree, 1200);
     window.addEventListener('resize', placeFree);
   } else {
-    foot.appendChild(stake); foot.appendChild(spin);
+    foot.appendChild(stake); foot.appendChild(spin); foot.appendChild(speedChip);
   }
   stage.appendChild(foot);
   /* the cabinet is centred with left:50% + translateX(-50%), so the foot's own
@@ -1902,6 +1946,13 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
     seq.push(finals[i][0]); seq.push(finals[i][1]); seq.push(finals[i][2]);
     var burning = !!(fireAll && rightmost >= 0 && i > rightmost);
     var prof = freeRun ? freePace(spinStyle(m)) : spinStyle(m);
+    var k = speedFactor();
+    if (k !== 1){
+      prof = { fast: Math.max(18, Math.round(prof.fast * k)),
+               slow: prof.slow.map(function(v){ return Math.max(60, Math.round(v * k)); }),
+               stagger: Math.max(40, Math.round(prof.stagger * k)),
+               fx: prof.fx };
+    }
     if (burning) fireReel(col, 2400);
     else {
       if (prof.fx) spinFx(col, prof.fx, 900);
@@ -2162,15 +2213,15 @@ function showRespin(rightmost){
     /* the reel, not the strip inside it: the strip is the thing being moved */
     S.cols.forEach(function(col, i){
       var reel = col.parentNode || col;
-      if (i > rightmost) reel.classList.add('sl-respin-out');
-      else reel.classList.add('sl-respin-keep');
+      if (i > rightmost){ reel.classList.add('sl-respin-go'); reel.classList.remove('sl-respin-hold'); }
+      else { reel.classList.add('sl-respin-hold'); reel.classList.remove('sl-respin-go'); }
     });
     setTimeout(function(){
       S.cols.forEach(function(col){
         var reel = col.parentNode || col;
-        reel.classList.remove('sl-respin-out'); reel.classList.remove('sl-respin-keep');
+        reel.classList.remove('sl-respin-go'); reel.classList.remove('sl-respin-hold');
       });
-    }, 900);
+    }, 2600);
   } catch(e){}
   var t = document.createElement('div');
   t.className = 'sl-respin';
