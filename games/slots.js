@@ -226,11 +226,17 @@ var CSS = `
 .sl-firefx{position:absolute;inset:-2%;z-index:9;pointer-events:none;border-radius:8px;
   background:radial-gradient(60% 90% at 50% 100%,rgba(255,240,170,.85),rgba(255,140,30,.55) 38%,rgba(255,60,10,.42) 62%,rgba(255,60,10,0) 88%),
              linear-gradient(180deg,rgba(255,255,220,0) 8%,rgba(255,196,80,.5) 46%,rgba(255,90,20,.55) 100%);
-  mix-blend-mode:screen;filter:blur(.6px);animation:sl-fire .22s steps(2,end) infinite;}
-@keyframes sl-fire{0%{opacity:.55;transform:scaleY(.93) translateY(3%)}45%{opacity:1;transform:scaleY(1.05) translateY(-2%)}100%{opacity:.72;transform:scaleY(.98)}}
+  mix-blend-mode:screen;filter:blur(.5px) brightness(1.25) saturate(1.2);animation:sl-fire .22s steps(2,end) infinite;}
+@keyframes sl-fire{0%{opacity:.72;transform:scaleY(.93) translateY(3%)}45%{opacity:1;transform:scaleY(1.06) translateY(-2%)}100%{opacity:.85;transform:scaleY(.98)}}
+/* the strike that opens the waterfall: one white-hot flash across the reels that are
+   about to turn, so the eye goes there before the symbols move */
+.sl-wfflash{position:absolute;inset:-2%;z-index:11;pointer-events:none;border-radius:8px;
+  background:radial-gradient(60% 70% at 50% 45%,rgba(255,255,255,.95),rgba(255,240,190,.5) 40%,rgba(255,220,140,0) 72%);
+  mix-blend-mode:screen;animation:sl-wff .5s ease-out both;}
+@keyframes sl-wff{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 .sl-bolt{position:absolute;z-index:10;pointer-events:none;width:3px;height:72%;top:10%;border-radius:2px;
   background:linear-gradient(180deg,rgba(255,255,255,0),#F2FBFF 16%,#9BDCFF 48%,#FFFFFF 74%,rgba(255,255,255,0));
-  box-shadow:0 0 10px 3px rgba(170,225,255,.95),0 0 24px 9px rgba(80,165,255,.5);
+  width:5px;box-shadow:0 0 14px 5px rgba(190,235,255,1),0 0 30px 12px rgba(90,175,255,.65);
   animation:sl-bolt .15s steps(2,end) infinite;}
 @keyframes sl-bolt{0%{opacity:0;transform:rotate(9deg) scaleY(.88)}35%{opacity:1;transform:rotate(-5deg) scaleY(1.06)}100%{opacity:.18;transform:rotate(6deg) scaleY(.98)}}
 .sl-cell.sl-scat-land::after{content:"";position:absolute;inset:-8%;border-radius:50%;pointer-events:none;z-index:3;
@@ -239,20 +245,26 @@ var CSS = `
 @keyframes sl-scatpop{0%{opacity:0;transform:scale(.55)}28%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}
 .sl-cell.sl-scat{display:flex;align-items:center;justify-content:center;}
 .sl-scat-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  width:78%;height:88%;border-radius:7px;overflow:hidden;box-sizing:border-box;
+  width:84%;height:92%;border-radius:9px;overflow:hidden;box-sizing:border-box;
   background:
-    linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 40%),
-    radial-gradient(120% 90% at 50% 0%,rgba(255,236,196,.42),rgba(255,236,196,0) 64%),
-    var(--scat,#6B4A12);
-  border:1.5px solid rgba(255,232,170,.92);
-  box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 12px rgba(255,205,120,.5),
-             inset 0 1px 0 rgba(255,255,255,.55),inset 0 -9px 16px rgba(0,0,0,.5);}
+    radial-gradient(78% 62% at 50% 40%,rgba(255,247,222,.30),rgba(255,247,222,0) 70%),
+    radial-gradient(120% 110% at 50% 8%,rgba(255,255,255,.22),rgba(255,255,255,0) 46%),
+    linear-gradient(180deg,rgba(8,26,42,.96),rgba(4,14,24,.98));
+  border:2px solid #FFD98A;
+  box-shadow:0 0 0 1px rgba(0,0,0,.85),0 0 14px rgba(255,205,120,.8),0 0 26px rgba(255,170,60,.35),
+             inset 0 0 14px rgba(255,214,140,.32),inset 0 1px 0 rgba(255,255,255,.6);}
+.sl-scat-plate::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:conic-gradient(from 0deg at 50% 42%,rgba(255,226,150,.30),rgba(255,226,150,0) 18%,
+    rgba(255,226,150,.30) 36%,rgba(255,226,150,0) 54%,rgba(255,226,150,.30) 72%,rgba(255,226,150,0) 90%);
+  animation:sl-scat-spin 6s linear infinite;}
+@keyframes sl-scat-spin{to{transform:rotate(360deg)}}
 .sl-scat-plate::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14) 100%);}
-.sl-scat-plate img.sl-sym{height:52%!important;width:auto;max-width:90%;padding:0;object-fit:contain}
-.sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.09em;
-  font-size:clamp(6.5px,1.05vh,10.5px);line-height:1;color:#FFF6DC;margin-top:1px;
-  text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 6px rgba(255,200,110,.65);}
+.sl-scat-plate img.sl-sym{height:70%!important;width:auto;max-width:96%;padding:0;object-fit:contain;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(255,214,140,.55));position:relative;z-index:2}
+.sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.12em;
+  font-size:clamp(6px,1.0vh,10px);line-height:1;color:#FFE9B8;margin-top:1px;position:relative;z-index:2;
+  text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px rgba(255,190,90,.85);}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
@@ -1382,6 +1394,9 @@ function waterfall(rightmost, finals, done){
       var col = S.cols[i];
       if (!col) return;
       fireReel(col, 2100);
+      var fl = document.createElement('i'); fl.className = 'sl-wfflash';
+      var host = col.parentNode || col;
+      if (host){ host.appendChild(fl); setTimeout(function(){ if (fl.parentNode) fl.parentNode.removeChild(fl); }, 560); }
       var seq = [];
       /* the three cells already showing stay on top of the strip, so the reel turns
          from where the player is looking instead of jumping back to the start */
