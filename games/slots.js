@@ -69,7 +69,11 @@ var MACHINES = {
            spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
                       jq:'../../machines/bass/sym-jq.webp', jk:'../../machines/bass/sym-jk.webp',
-                      ja:'../../machines/bass/sym-ja.webp' },
+                      ja:'../../machines/bass/sym-ja.webp',
+                      /* the painted sweets set: the bow lollipop is the wild, the jar is the
+                         scatter, real photographed sweets everywhere else. ids and pays untouched */
+                      candy:'sym-donut.webp', cupcake:'sym-cupcake.webp', heart:'sym-fruit.webp',
+                      lollipop:'sym-wild.webp', scatter:'sym-scatter.webp' },
            celebPad:'27% 21% 17%', celebScale:0.82,
            syms:['j10','jj','jq','jk','ja','candy','cupcake','heart','lollipop','scatter'],
            wild:'lollipop', scatter:'scatter', pays:{3:1, 4:4, 5:14} },
@@ -156,7 +160,14 @@ var AR = {
   axe:'فأس', gauntlet:'قفاز حديد', horn:'بوق', crossbow:'قوس', arrows:'سهام'
 };
 
-var CSS = `.sl-m-dragon .sl-cell{background:linear-gradient(180deg,rgba(24,46,36,.94),rgba(10,20,16,.97)!important;
+var CSS = `.sl-m-sweets .sl-cell{background:linear-gradient(180deg,rgba(64,26,48,.94),rgba(26,10,20,.97)!important;
+  box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
+  border-radius:9px;margin:2px;}
+.sl-m-sweets .sl-cell-win{background:linear-gradient(180deg,rgba(70,48,30,.96),rgba(28,18,10,.98)!important;
+  box-shadow:inset 0 0 0 2px rgba(255,226,142,.95),0 0 22px rgba(255,204,108,.5)!important;}
+.sl-m-sweets .sl-sym{padding:3%;}
+.sl-full.sl-m-sweets{padding-top:var(--notice-h,0);box-sizing:border-box;}
+.sl-m-dragon .sl-cell{background:linear-gradient(180deg,rgba(24,46,36,.94),rgba(10,20,16,.97)!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
   border-radius:9px;margin:2px;}
 .sl-m-dragon .sl-cell-win{background:linear-gradient(180deg,rgba(52,52,26,.96),rgba(20,20,10,.98));
