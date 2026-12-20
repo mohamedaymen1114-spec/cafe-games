@@ -1048,14 +1048,19 @@ function deviceId(){
 /* the balance a new player starts with, on the device and on the server alike */
 var STARTING_COINS = 1000000;
 var Coins = {
-  claimDaily: function(){
+  /* quiet: the launch claim must not open a sheet on top of the lobby — the weekly
+     card belongs to the player tapping the daily box, not to every app open */
+  claimDaily: function(opts){
     if (window.CafeCoins && window.CafeCoins.ready() && window.CafeBackend && window.CafeBackend.signedIn()){
       window.CafeCoins.dailyGift().then(function(r){
         if (r && r.granted) showDaily(r.granted, r.vip_bonus_pct);
         refreshWallet();
       }).catch(function(e){
         var m = String((e && e.message) || '');
-        if (/already_claimed_today/.test(m)) { notice('خدت هدية النهاردة، تعالا بكرة'); try { showWeeklyGift(); } catch(e3){} }
+        if (/already_claimed_today/.test(m)) {
+          notice('خدت هدية النهاردة، تعالا بكرة');
+          if (!(opts && opts.quiet)) { try { showWeeklyGift(); } catch(e3){} }
+        }
         else notice(m || 'مش قادر أخد الهدية دلوقتي');
       });
       return 0;
@@ -3493,7 +3498,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '553';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '554';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4566,7 +4571,7 @@ function enterApp(){
   if (window.CafeBackend && !guestMode()){
     window.CafeBackend.heartbeat();
     window.CafeBackend.ledger().catch(function(){});
-    setTimeout(function(){ Coins.claimDaily(); }, 600);   // 100 free coins once a day
+    setTimeout(function(){ Coins.claimDaily({ quiet: true }); }, 600);   // 100 free coins once a day
   }
 }
 
