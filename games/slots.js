@@ -371,10 +371,8 @@ var CSS = `
   animation:sl-scat-glow 2.4s ease-in-out infinite alternate}
 @keyframes sl-scat-glow{from{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(255,220,150,.7))}
   to{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(255,235,180,1)) drop-shadow(0 0 34px rgba(255,170,60,.7))}}
-.sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.02em;
-  font-size:calc(var(--cellh,60px) * .145);line-height:1;color:#FFF3D6;margin-top:1px;position:relative;z-index:2;
-  max-width:96%;white-space:nowrap;overflow:visible;
-  text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px var(--wa,rgba(255,190,90,.85));}
+.sl-scat-word{display:block;width:88%;height:calc(var(--cellh,60px) * .17);margin-top:1px;
+  position:relative;z-index:2;color:#FFF3D6;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9));}
 /* the wild is its own piece of art, and each machine's is its own: the ring and the
    glow come from that machine's palette, so a wild on the pharaoh does not read as the
    same token as a wild on the bass */
@@ -399,10 +397,8 @@ var CSS = `
   border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 0 12px rgba(255,255,255,.22)}
 .sl-wild-plate img.sl-sym{height:92%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:2;}
-.sl-wild-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.06em;
-  font-size:calc(var(--cellh,60px) * .15);max-width:96%;white-space:nowrap;
-  line-height:1;color:#EAF5FF;margin-top:1px;position:relative;z-index:2;
-  text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px rgba(150,205,255,.9);}
+.sl-wild-word{display:block;width:80%;height:calc(var(--cellh,60px) * .18);margin-top:1px;
+  position:relative;z-index:2;color:#EAF5FF;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9));}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
@@ -1383,11 +1379,8 @@ function paint(board, litCells){
         plate.style.setProperty('--scat', SCAT_TINT[m.key] || '#6B4A12');
         var st2 = WILD_TONE[m.key] || [SCAT_TINT[m.key] || '#6B4A12', '#FFD98A'];
         plate.style.setProperty('--wa', st2[0]); plate.style.setProperty('--wb', st2[1]);
-        var word = document.createElement('b');
-        word.className = 'sl-scat-word';
-        word.textContent = 'SCATTER';
         plate.appendChild(img);
-        plate.appendChild(word);
+        plate.appendChild(plateWord('SCATTER', 'sl-scat-word'));
         cell.appendChild(plate);
       } else if (nm === m.wild){
         /* the wild keeps its own plate on the settled board too: the drum and the board
@@ -1399,11 +1392,8 @@ function paint(board, litCells){
         var wt = WILD_TONE[m.key] || [SCAT_TINT[m.key] || '#12304F', '#D8ECFF'];
         wplate.style.setProperty('--wa', wt[0]);
         wplate.style.setProperty('--wb', wt[1]);
-        var wword = document.createElement('b');
-        wword.className = 'sl-wild-word';
-        wword.textContent = 'WILD';
         wplate.appendChild(img);
-        wplate.appendChild(wword);
+        wplate.appendChild(plateWord('WILD', 'sl-wild-word'));
         cell.appendChild(wplate);
       } else {
         cell.appendChild(img);
@@ -1571,6 +1561,24 @@ function scatFallback(img){
   };
 }
 
+/* a plate word that can never be cut: the text is drawn into a viewBox and stretched
+   to the plate's own width, so SCATTER fits on a phone cell as well as on a tablet */
+function plateWord(text, cls){
+  var ns = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', cls);
+  svg.setAttribute('viewBox', '0 0 100 22');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  var t = document.createElementNS(ns, 'text');
+  t.setAttribute('x', '50'); t.setAttribute('y', '17');
+  t.setAttribute('text-anchor', 'middle');
+  t.setAttribute('textLength', '98'); t.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+  t.setAttribute('font-size', '19'); t.setAttribute('font-weight', '900');
+  t.setAttribute('fill', 'currentColor');
+  t.textContent = text;
+  svg.appendChild(t);
+  return svg;
+}
 /* one cell of a reel. the spin and the settled board both build their cells here, so
    a symbol cannot look one way while it is falling and another way when it stops, and
    the scatter in particular is the same plate with the same picture in both */
@@ -1591,11 +1599,8 @@ function symCell(m, name, opts){
     plate.style.setProperty('--scat', SCAT_TINT[m.key] || '#6B4A12');
     var st = WILD_TONE[m.key] || [SCAT_TINT[m.key] || '#6B4A12', '#FFD98A'];
     plate.style.setProperty('--wa', st[0]); plate.style.setProperty('--wb', st[1]);
-    var word = document.createElement('b');
-    word.className = 'sl-scat-word';
-    word.textContent = 'SCATTER';
     plate.appendChild(img);
-    plate.appendChild(word);
+    plate.appendChild(plateWord('SCATTER', 'sl-scat-word'));
     cell.appendChild(plate);
   } else if (isWild){
     /* the wild gets its own plate and its own word, so a player can see which symbol
@@ -1605,11 +1610,8 @@ function symCell(m, name, opts){
     var wt = WILD_TONE[m.key] || [SCAT_TINT[m.key] || '#12304F', '#D8ECFF'];
     wplate.style.setProperty('--wa', wt[0]);
     wplate.style.setProperty('--wb', wt[1]);
-    var wword = document.createElement('b');
-    wword.className = 'sl-wild-word';
-    wword.textContent = 'WILD';
     wplate.appendChild(img);
-    wplate.appendChild(wword);
+    wplate.appendChild(plateWord('WILD', 'sl-wild-word'));
     cell.appendChild(wplate);
   } else {
     cell.appendChild(img);
