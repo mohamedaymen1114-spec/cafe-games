@@ -1255,6 +1255,9 @@ function flyCoins(fromEl){
 /* the run is over: the total is announced once, the coins fly, and only then does the
    bar move to the balance the server already holds */
 function endFreeRun(balance){
+  /* a new award that lands on the last free spin keeps the run alive: in that case the
+     total is not announced yet, the round simply continues with the new spins */
+  if (Number(S.freeLeft) > 0) return;
   var tot = Number(S.runTotal) || 0;
   S.inFree = false; S.runTotal = 0;
   var runEl = S.runEl;
@@ -1841,7 +1844,9 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
     if (server && server.collect > 0){
       S.msg.textContent = (m.collectLabel || 'جمع') + ' · ' + fmt(server.collect);
     }
-    if (server && server.free) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
+    /* only say «لفة مجانية» while the run still has a spin in it: on the last one the
+       line was reading «لفة مجانية · كسبت …» and then the round was already over */
+    if (server && server.free && Number(server.free_spins_left) > 0) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     if (!server && freeLeft() > 0) S.msg.textContent = 'لفة مجانية · ' + S.msg.textContent;
     if (!server && S.freeStart){ S.freeStart = false; S.msg.textContent = 'لفات مجانية · ' + freeLeft(); }
     S.busy = false; S.spinBtn.disabled = !!S.auto;
