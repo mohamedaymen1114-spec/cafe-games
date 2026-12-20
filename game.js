@@ -941,7 +941,8 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
      vertical swipe, so the sheet could not be scrolled and the card looked cut */
   .vp-track{flex-direction:column;height:auto;overflow:visible;scroll-snap-type:none;padding:6px 6px 4px;gap:12px}
   .vp-card{flex:0 0 auto;width:100%;overflow:visible;padding:10px 12px 12px;gap:4px}
-  .vp-dots{display:none}
+  /* one column, so the sideways arrows and dots would do nothing */
+  .vp-nav{display:none!important}
   .vpb2-badge{width:60px;height:60px;margin:0 auto 3px}
   .vpb2-badge-n{font-size:17px}
   .vpb2-frame{width:72px;height:72px;margin:0 auto 6px;padding:4px}
@@ -3531,7 +3532,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '586';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '587';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
