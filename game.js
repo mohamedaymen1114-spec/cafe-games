@@ -2646,6 +2646,15 @@ function showCoins(){
       if (toV.length < 8){ msg.textContent = 'اكتب الرقم اللي حوّلت له صح'; return; }
       if (!amtV){ msg.textContent = 'اكتب المبلغ اللي حوّلته'; return; }
       if (!file.files || !file.files[0]){ msg.textContent = 'ارفع صورة التحويل'; return; }
+      /* the limits are checked here first, so the message names the real problem
+         instead of a generic failure after a long upload */
+      var pf = file.files[0];
+      if (pf.size > 5 * 1024 * 1024){ msg.textContent = 'الصورة أكبر من 5 ميجا — صوّرها تاني بجودة أقل'; return; }
+      var ptype = String(pf.type || '');
+      if (ptype && !/^image\/(jpeg|png|webp)$/.test(ptype) && ptype !== 'application/pdf'){
+        msg.textContent = 'نوع الملف مش مدعوم — ارفع صورة JPG أو PNG أو PDF';
+        return;
+      }
       busy = true; go.disabled = true; go.textContent = 'بيرفع الصورة…';
       try {
         var path = await CafeBackend.uploadProof(file.files[0]);
@@ -3425,7 +3434,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '530';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '531';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

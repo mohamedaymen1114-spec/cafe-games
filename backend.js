@@ -393,7 +393,15 @@
     } catch (e) { throw err('offline'); }
     if (!res.ok) {
       var t = ''; try { t = await res.text(); } catch (e) {}
-      var er = err('upload failed', t); er.status = res.status; throw er;
+      /* say what actually failed: a bare «فشل» leaves the player with a receipt on his
+         phone and no way to finish the purchase */
+      var why;
+      if (res.status === 413) why = 'الصورة أكبر من 5 ميجا — صوّرها تاني بجودة أقل';
+      else if (res.status === 415) why = 'نوع الملف مش مدعوم — ارفع صورة JPG أو PNG أو PDF';
+      else if (res.status === 401 || res.status === 403) why = 'الرفع مش مسموح — سجّل خروج وادخل تاني';
+      else if (res.status >= 500) why = 'السيرفر مشغول — جرّب تاني بعد شوية';
+      else why = 'الرفع فشل (كود ' + res.status + ')';
+      var er = err(why, t); er.status = res.status; throw er;
     }
     return path;
   }
