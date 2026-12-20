@@ -1055,7 +1055,7 @@ var Coins = {
         refreshWallet();
       }).catch(function(e){
         var m = String((e && e.message) || '');
-        if (/already_claimed_today/.test(m)) notice('خدت هدية النهاردة، تعالا بكرة');
+        if (/already_claimed_today/.test(m)) { notice('خدت هدية النهاردة، تعالا بكرة'); try { showWeeklyGift(); } catch(e3){} }
         else notice(m || 'مش قادر أخد الهدية دلوقتي');
       });
       return 0;
@@ -3143,6 +3143,36 @@ function showDaily(n, vipPct){
   openOverlay(s);
 }
 
+function showWeeklyGift(){
+  var s = sheet();
+  s.appendChild(el('h2', null, 'هدية الأسبوع'));
+  s.appendChild(el('div','cafe-note','بتتقبض مرة واحدة كل أسبوع، والرقم بيزيد مع مستوى VIP.'));
+  var msg = el('div','cafe-note','');
+  var b = el('button','cafe-btn','اقبض هدية الأسبوع');
+  function back(){ b.disabled = false; b.textContent = 'اقبض هدية الأسبوع'; }
+  b.addEventListener('click', function(){
+    try { CafeAudio.sfx('tap'); } catch(e){}
+    b.disabled = true; b.textContent = 'بنقبض…';
+    window.CafeBackend.rpc('claim_weekly_gift', {}).then(function(r){
+      if (r && r.ok){
+        b.textContent = 'اتقبضت';
+        msg.textContent = 'نزل لك ' + fmtNum(r.granted) + ' كوين';
+        try { CafeAudio.sfx('win'); } catch(e){}
+        refreshWallet();
+      } else if (r && r.error === 'already_claimed_this_week'){
+        b.textContent = 'خدتها الأسبوع ده';
+        msg.textContent = 'تعالى الأسبوع الجاي';
+      } else if (r && r.error === 'no_weekly_gift_for_level'){
+        b.textContent = 'مش متاحة لمستواك';
+        msg.textContent = 'هدية الأسبوع بتبدأ من VIP1';
+      } else { back(); msg.textContent = 'مش قادر دلوقتي، جرب تاني'; }
+    }).catch(function(){ back(); msg.textContent = 'مش قادر دلوقتي، جرب تاني'; });
+  });
+  s.appendChild(b);
+  s.appendChild(msg);
+  openOverlay(s);
+}
+
 /* ---------------- shared audio: procedural, no files ---------------- */
 var CafeAudio = (function(){
   var ctx = null, master = null, musicGain = null, sfxGain = null, timer = null, step = 0, last = 0;
@@ -3455,7 +3485,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '548';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '549';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
