@@ -1953,8 +1953,11 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
       /* the grid engine names the lines it paid; light every cell on each of them */
       server.lines.forEach(function(l){
         var L = GRID_LINES[(l.line || 0) - 1];
-        if (!L) return;
-        for (var cc=0; cc<5; cc++){
+        if (!L || !l.n) return;
+        /* only the reels the line actually paid on: a 2-of-a-kind win rings two
+           cells, not the whole row, or the player sees rings on symbols that paid nothing */
+        var cnt = Math.min(l.n, 5);
+        for (var cc=0; cc<cnt; cc++){
           var row = L[cc];
           if (!lit[cc]) lit[cc] = [];
           if (lit[cc].indexOf(row) < 0) lit[cc].push(row);
