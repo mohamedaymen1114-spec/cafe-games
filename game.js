@@ -3446,7 +3446,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '534';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '535';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5891,7 +5891,15 @@ function renderLobbyHome(){
         /* the avatar box clips its photo, and it was clipping the ring with it */
         ava.style.overflow = 'visible';
         var ring = document.createElement('i');
-        ring.className = 'lb-ava-ring vf-' + Math.min(lv, 12);
+        ring.className = 'lb-ava-ring';
+        /* styled here rather than by a class: the lobby header is painted by its own
+           stylesheet, and a rule in the other one silently never applied */
+        var METAL = [['#C8A15A','rgba(200,161,90,.75)'],['#D8DEE8','rgba(216,222,232,.8)'],
+                     ['#FFD98A','rgba(255,200,90,.9)'],['#FFB84D','rgba(255,150,40,.9)'],
+                     ['#FF8A5C','rgba(255,90,50,.9)'],['#FF6FB5','rgba(255,60,160,.9)']];
+        var mm = METAL[Math.min(5, Math.floor((Math.min(lv,12) - 1) / 2))] || METAL[0];
+        ring.style.cssText = 'position:absolute;inset:-4px;border-radius:50%;pointer-events:none;'
+          + 'border:3px solid ' + mm[0] + ';box-shadow:0 0 12px ' + mm[1] + ',inset 0 0 10px rgba(0,0,0,.35)';
         ava.appendChild(ring);
       } catch(e){}
     }
