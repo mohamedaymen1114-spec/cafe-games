@@ -933,6 +933,27 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .vp-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 6px 6px;scroll-padding-inline-start:6px;
   -webkit-overflow-scrolling:touch;scrollbar-width:none;}
 .vp-track::-webkit-scrollbar{display:none;}
+/* a phone on its side is 390px tall: the level card is taller than that, so on short
+   screens the card shrinks to fit the window and scrolls inside itself instead of
+   running off the bottom of the sheet */
+@media (max-height:480px){
+  .vp-track{height:calc(92vh - 128px);align-items:stretch;padding:6px 6px 4px}
+  .vp-card{flex:0 0 min(54%,268px);overflow-y:auto;padding:10px 10px 12px;gap:4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .vp-card::-webkit-scrollbar{display:none}
+  .vpb2-badge{width:60px;height:60px;margin:0 auto 3px}
+  .vpb2-badge-n{font-size:17px}
+  .vpb2-frame{width:72px;height:72px;margin:0 auto 6px;padding:4px}
+  .vpb2-sub{font-size:10px;margin-bottom:1px}
+  .vpb2-metalname{font-size:11px;margin-bottom:6px}
+  .vpb2-nums{gap:5px;margin:2px 0 6px}
+  .vpb2-num{padding:6px 4px 5px;border-radius:10px}
+  .vpb2-num b{font-size:12.5px}
+  .vpb2-num span{font-size:9px;margin-top:2px}
+  .vpb2-feats{gap:5px;margin-bottom:8px}
+  .vpb2-feat{padding:6px 8px;font-size:11px;border-radius:10px}
+  .vpb2-ico{width:17px;height:17px}
+}
 .vp-card{flex:0 0 min(64%,300px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;
   padding:11px 12px 10px;border-radius:20px;border:1px solid rgba(243,197,106,.45);
   background:linear-gradient(180deg,rgba(18,12,26,.86),rgba(8,5,14,.92));
@@ -3509,7 +3530,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '584';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '585';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
