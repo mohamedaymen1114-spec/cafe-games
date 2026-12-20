@@ -3509,7 +3509,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '557';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '558';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5438,7 +5438,7 @@ function ensureHome2Css(){
       stay visible instead of shrinking to fit */
    '@media (orientation:landscape) and (min-width:700px){ .h2-grid{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:14px} .h2card{height:200px !important;aspect-ratio:auto !important} .h2card .h2cabbox{height:104px !important;flex-basis:104px !important} .cafe-head{padding-bottom:4px} .cafe-wallet{padding:8px 12px} .cafe-practice{padding:8px 12px} }',
    '@media (orientation:landscape) and (min-width:700px){ .cafe-home{overflow-y:auto !important;-webkit-overflow-scrolling:touch} }',
-   '.cafe-lobby{padding:10px 12px 12px;gap:10px;display:flex;flex-direction:column;height:100%;overflow:hidden;'
+   '.cafe-lobby{padding:6px 6px 8px;gap:8px;display:flex;flex-direction:column;height:100%;overflow:hidden;'
      + 'background:linear-gradient(180deg,rgba(28,10,38,.62) 0%,rgba(12,5,20,.86) 100%),url("assets/hall.webp") center/cover no-repeat}',
    '.lb-top{display:flex;align-items:center;gap:10px;flex:0 0 auto}',
    '.lb-id{display:flex;align-items:center;gap:8px;background:rgba(30,20,10,.72);border:1px solid rgba(246,231,200,.22);border-radius:14px;padding:4px 12px 4px 4px;color:#fff}',
@@ -5661,11 +5661,11 @@ body.has-notice .cafe-lobby{padding-top:calc(var(--notice-h,42px) + 8px)}
   border-radius:12px;padding:9px 18px;font-weight:800;font-size:13px;white-space:nowrap}
 .cafe-lobby .lb-tab.on{background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 48%),linear-gradient(180deg,#FBF085,#E7C04D 54%,#A9761B);color:#2a1b04;border-color:transparent;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(92,58,10,.45),0 0 18px rgba(255,196,90,.22)}
-.cafe-lobby .lb-row{flex:1 1 auto;display:flex;gap:10px;min-height:0}
+.cafe-lobby .lb-row{flex:1 1 auto;display:flex;gap:8px;min-height:0}
 .cafe-lobby .lb-card{position:relative;flex:1 1 0;border:0;border-radius:16px;background-color:#0c1710;background-size:cover;background-position:center;
   overflow:hidden;padding:0;box-shadow:0 12px 26px rgba(0,0,0,.5)}
 .cafe-lobby .lb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88) 100%)}
-.cafe-lobby .lb-name{position:absolute;bottom:14px;left:12px;right:74px;font-weight:900;font-size:clamp(13px,1.75vw,19px);
+.cafe-lobby .lb-name{position:absolute;bottom:14px;left:12px;right:74px;font-weight:900;font-size:clamp(15px,2.1vw,23px);
   line-height:1.2;color:#fff;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
 .cafe-lobby .lb-play{position:absolute;bottom:12px;right:12px;background:linear-gradient(180deg,#f6d68a,#e2b459);color:#2a1b04;
@@ -5686,7 +5686,7 @@ body.has-notice .cafe-lobby{padding-top:calc(var(--notice-h,42px) + 8px)}
 @media (orientation:portrait){
   .cafe-lobby .lb-row{flex-direction:column}
   .cafe-lobby .lb-more{flex:0 0 auto;min-height:56px;flex-direction:row}
-  .cafe-lobby .lb-card{min-height:16vh}
+  .cafe-lobby .lb-card{min-height:21vh}
   .cafe-lobby .lb-nav{flex:1 1 auto;margin-inline-start:8px}
   .cafe-lobby .lb-tab{padding:8px 12px;font-size:12px}
   .cafe-lobby .lb-coins b{font-size:14px}
@@ -6074,11 +6074,6 @@ function renderLobbyHome(){
           if (g) openGame(g); else notice('اللعبة دي لسه مش جاهزة');
         }));
       });
-      var more = el('button','lb-more');
-      more.appendChild(el('span','lb-plus','+'));
-      more.appendChild(el('span', null, 'المزيد قريباً'));
-      more.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('المزيد من الألعاب قريباً'); });
-      row.appendChild(more);
     }
   }
   function setSection(name){
