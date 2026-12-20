@@ -3446,7 +3446,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '532';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '533';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5388,7 +5388,7 @@ function ensureHome2Css(){
    '@keyframes cgSplashIn{from{opacity:0;transform:perspective(400px) rotateX(10deg) scale(.86)}to{opacity:1;transform:perspective(400px) rotateX(10deg) scale(1)}}',
    '@keyframes cgSplashOut{to{opacity:0;visibility:hidden}}',
    '.lb-vip{font-size:9.5px;font-weight:900;color:#2a1b04;background:linear-gradient(180deg,#FFE08A,#D9A23C);border-radius:6px;padding:1px 5px}',
-   '.lb-ava-vip{border-radius:50%;box-shadow:0 0 0 2px var(--vf,#FFD98A),0 0 14px var(--vg,rgba(255,200,90,.85))}',
+   '.lb-ava-ring{position:absolute;inset:-4px;border-radius:50%;pointer-events:none;border:3px solid var(--vf,#FFD98A);box-shadow:0 0 12px var(--vg,rgba(255,200,90,.85)),inset 0 0 10px rgba(0,0,0,.35)}',
    '.vf-1,.vf-2{--vf:#C8A15A;--vg:rgba(200,161,90,.7)}',
    '.vf-3,.vf-4{--vf:#D8DEE8;--vg:rgba(216,222,232,.75)}',
    '.vf-5,.vf-6{--vf:#FFD98A;--vg:rgba(255,200,90,.9)}',
@@ -5884,6 +5884,14 @@ function renderLobbyHome(){
          per tier, so a VIP is seen before the name is read */
       ava.className += ' lb-ava-vip vf-' + Math.min(lv, 12);
       ava.setAttribute('title', 'VIP' + lv);
+      /* a ring element rather than a shadow on the box: the photo fills the box, so a
+         shadow drawn on it was hidden behind the picture */
+      try {
+        ava.style.position = 'relative';
+        var ring = document.createElement('i');
+        ring.className = 'lb-ava-ring vf-' + Math.min(lv, 12);
+        ava.appendChild(ring);
+      } catch(e){}
     }
   } catch(e){}
   who.appendChild(nameLine);
