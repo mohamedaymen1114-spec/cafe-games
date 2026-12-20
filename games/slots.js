@@ -223,6 +223,15 @@ var CSS = `
 /* the waterfall: the reels past a landed scatter burn and throw light before they
    turn again. it is the same effect on every machine, so no machine can ship without
    it and none of them can look like a different game */
+/* a free spin does not turn like a paid one: the whole board is lit from inside and
+   the frame breathes gold for as long as the drums are moving */
+.sl-freespin{position:relative}
+.sl-freespin::after{content:'';position:absolute;inset:-6px;border-radius:16px;pointer-events:none;z-index:8;
+  border:2px solid rgba(255,214,120,.85);
+  background:radial-gradient(120% 90% at 50% 0%,rgba(255,214,120,.22),rgba(255,170,40,0) 62%);
+  box-shadow:0 0 34px 8px rgba(255,190,70,.55),inset 0 0 42px 6px rgba(255,190,70,.28);
+  animation:sl-freespin .9s ease-in-out infinite alternate}
+@keyframes sl-freespin{0%{opacity:.55;transform:scale(.995)}100%{opacity:1;transform:scale(1.008)}}
 .sl-firefx{position:absolute;inset:-2%;z-index:9;pointer-events:none;border-radius:8px;
   background:linear-gradient(0deg,rgba(255,52,0,.92) 0%,rgba(255,120,10,.86) 26%,rgba(255,196,40,.66) 55%,rgba(255,240,150,.22) 78%,rgba(255,255,220,0) 100%),
              radial-gradient(48% 40% at 50% 92%,rgba(255,255,235,.95),rgba(255,190,70,.5) 55%,rgba(255,120,20,0) 80%);
@@ -311,14 +320,14 @@ var CSS = `
 .sl-strike{position:fixed;inset:0;z-index:73;pointer-events:none;overflow:hidden;animation:sl-strike-in .55s ease-out both}
 @keyframes sl-strike-in{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 .sl-strike-core{position:absolute;inset:0;mix-blend-mode:screen;
-  background:radial-gradient(46% 46% at 50% 46%,rgba(255,255,255,.95),rgba(255,246,210,.6) 34%,rgba(255,210,120,0) 72%)}
+  background:radial-gradient(46% 46% at 50% 46%,rgba(255,255,255,.95),var(--sa,rgba(255,246,210,.6)) 34%,rgba(255,210,120,0) 72%)}
 .sl-strike-bolt{position:absolute;top:-12%;width:6px;height:124%;
   background:linear-gradient(180deg,rgba(255,255,255,0),#FFFFFF 18%,#BCE6FF 48%,#FFFFFF 76%,rgba(255,255,255,0));
-  box-shadow:0 0 26px 10px rgba(210,240,255,1),0 0 70px 26px rgba(90,170,255,.7);
+  box-shadow:0 0 26px 10px var(--sb,rgba(210,240,255,1)),0 0 70px 26px var(--sa,rgba(90,170,255,.7));
   animation:sl-strike-bolt .42s steps(3,end) both}
 @keyframes sl-strike-bolt{0%{opacity:0;transform:rotate(6deg) scaleY(.7)}14%{opacity:1}40%{opacity:.12}56%{opacity:1}100%{opacity:0;transform:rotate(-4deg) scaleY(1.05)}}
 .sl-strike-wave{position:absolute;left:50%;top:48%;width:24vmin;height:24vmin;margin:-12vmin 0 0 -12vmin;border-radius:50%;
-  border:4px solid rgba(255,235,180,.95);box-shadow:0 0 40px 14px rgba(255,190,80,.7);
+  border:4px solid var(--sb,rgba(255,235,180,.95));box-shadow:0 0 40px 14px var(--sa,rgba(255,190,80,.7));
   animation:sl-wave .7s cubic-bezier(.2,.8,.3,1) both}
 @keyframes sl-wave{from{transform:scale(.2);opacity:1}to{transform:scale(3.6);opacity:0}}
 .sl-shake{animation:sl-shake .34s cubic-bezier(.36,.07,.19,.97) both}
@@ -1573,6 +1582,20 @@ function symCell(m, name, opts){
   return cell;
 }
 
+/* the light a machine throws when a scatter opens the waterfall: its own two colours,
+   so the moment belongs to that world instead of looking like the same thunder everywhere */
+var SPIN_TONE = {
+  fruit:  ['rgba(255,210,120,.7)','rgba(255,180,60,.95)'],
+  five:   ['rgba(120,225,255,.7)','rgba(90,190,255,.95)'],
+  vip:    ['rgba(255,215,110,.75)','rgba(255,190,70,.95)'],
+  bass:   ['rgba(150,225,255,.7)','rgba(120,200,255,.95)'],
+  dragon: ['rgba(255,150,60,.75)','rgba(255,110,40,.95)'],
+  sweets: ['rgba(255,160,220,.7)','rgba(255,130,200,.95)'],
+  kora:   ['rgba(150,255,170,.65)','rgba(120,230,140,.95)'],
+  pharaoh:['rgba(255,205,120,.75)','rgba(240,180,90,.95)'],
+  warrior:['rgba(200,225,255,.75)','rgba(160,190,255,.95)'],
+  olympus:['rgba(190,225,255,.8)','rgba(150,200,255,.95)']
+};
 /* every machine turns its own way: the pace of the drum, how far apart the reels stop,
    and the little weather that passes over a reel while it is running. the engine is
    shared, the feel is not */
@@ -1590,6 +1613,16 @@ var SPIN_STYLE = {
 };
 function spinStyle(m){
   return SPIN_STYLE[(m && m.key) || ''] || { fast: 46, slow: [150, 200, 260], stagger: 110, fx: null };
+}
+/* the same machine, turning for free: it launches harder, the reels hang longer before
+   they drop, and the last one takes its time, so the free round never reads as a paid one */
+function freePace(p){
+  return {
+    fast: Math.max(26, Math.round(p.fast * 0.7)),
+    slow: p.slow.map(function(v, i){ return Math.round(v * (1.28 + i * 0.08)); }),
+    stagger: Math.round(p.stagger * 1.2),
+    fx: p.fx
+  };
 }
 /* the weather over one reel: a handful of particles that belong to that machine's
    world, moving the way that world moves. they float above the board (fixed, so no
@@ -1687,9 +1720,11 @@ function fireReel(col, ms){
 }
 
 /* one strike for the whole board: flash, six bolts, a shockwave, a shake and thunder */
-function strikeBoard(){
+function strikeBoard(tone){
   try {
     var wrap = document.createElement('div'); wrap.className = 'sl-strike';
+    if (tone && tone[0]) wrap.style.setProperty('--sa', tone[0]);
+    if (tone && tone[1]) wrap.style.setProperty('--sb', tone[1]);
     var core = document.createElement('i'); core.className = 'sl-strike-core'; wrap.appendChild(core);
     for (var i = 0; i < 6; i++){
       var b = document.createElement('i'); b.className = 'sl-strike-bolt';
@@ -1714,7 +1749,7 @@ function strikeBoard(){
 function waterfall(rightmost, finals, done){
   var m = S.m, wait = 0;
   try { sfx('shuffle'); } catch(e){}
-  strikeBoard();
+  strikeBoard(SPIN_TONE[m.key]);
   for (var i = rightmost + 1; i < m.reels; i++){
     (function(i){
       var col = S.cols[i];
@@ -1740,6 +1775,13 @@ function waterfall(rightmost, finals, done){
 function animateLand(finals, server, skipCols, quiet, done, fireAll){
   var m = S.m;
   var longest = 0, i;
+  /* a free spin is a different spin, not the same one with a badge on it: slower to
+     leave, heavier to land, lit from inside the board while it turns */
+  var freeRun = !!(S.freeLeft > 0) || !!(S.stageEl && S.stageEl.classList.contains('sl-free-live'));
+  if (freeRun && S.stageEl && !skipCols){
+    S.stageEl.classList.add('sl-freespin');
+    setTimeout(function(){ if (S.stageEl) S.stageEl.classList.remove('sl-freespin'); }, 4200);
+  }
   /* where the scatters landed, and the last one of them: everything after that reel is
      the tail the waterfall turns, and nothing before it is ever touched */
   var rightmost = -1;
@@ -1760,9 +1802,14 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
     for (var k=0;k<9;k++) seq.push(randSym(m));
     seq.push(finals[i][0]); seq.push(finals[i][1]); seq.push(finals[i][2]);
     var burning = !!(fireAll && rightmost >= 0 && i > rightmost);
-    var prof = spinStyle(m);
+    var prof = freeRun ? freePace(spinStyle(m)) : spinStyle(m);
     if (burning) fireReel(col, 2400);
-    else if (prof.fx) spinFx(col, prof.fx, 900);
+    else {
+      if (prof.fx) spinFx(col, prof.fx, 900);
+      /* a free spin adds the machine's own colour on top of gold, so the round never
+         turns like a paid spin even on a machine whose weather is quiet */
+      if (freeRun){ spinFx(col, prof.fx || 'gold', 900); spinFx(col, 'gold', 900); }
+    }
     var t = landStrip(col, seq, { delay: i * prof.stagger, fast: burning ? 32 : prof.fast,
                                   slow: burning ? [170, 230, 300] : prof.slow });
     if (t > longest) longest = t;
