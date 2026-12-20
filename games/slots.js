@@ -342,14 +342,14 @@ var CSS = `
     radial-gradient(78% 62% at 50% 40%,rgba(255,247,222,.30),rgba(255,247,222,0) 70%),
     radial-gradient(120% 110% at 50% 8%,rgba(255,255,255,.22),rgba(255,255,255,0) 46%),
     linear-gradient(180deg,rgba(8,26,42,.96),rgba(4,14,24,.98));
-  border:3px solid #FFD98A;
+  border:3px solid var(--wb,#FFD98A);
   box-shadow:
     0 0 0 1px rgba(0,0,0,.9),
-    0 0 0 5px rgba(120,72,16,.55),
-    0 0 18px rgba(255,205,120,.95),
-    0 0 34px rgba(255,160,40,.5),
-    inset 0 0 16px rgba(255,214,140,.42),
-    inset 0 2px 0 rgba(255,255,255,.75),
+    0 0 0 5px rgba(0,0,0,.4),
+    0 0 18px var(--wb,rgba(255,205,120,.95)),
+    0 0 34px var(--wa,rgba(255,160,40,.5)),
+    inset 0 0 16px rgba(255,255,255,.30),
+    inset 0 2px 0 rgba(255,255,255,.7),
     inset 0 -10px 18px rgba(0,0,0,.65);}
 /* four set stones at the corners: the emblem reads as jewellery, not a tile */
 .sl-scat-plate::after{content:"";position:absolute;inset:3px;border-radius:9px;pointer-events:none;z-index:1;
@@ -371,9 +371,10 @@ var CSS = `
   animation:sl-scat-glow 2.4s ease-in-out infinite alternate}
 @keyframes sl-scat-glow{from{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(255,220,150,.7))}
   to{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(255,235,180,1)) drop-shadow(0 0 34px rgba(255,170,60,.7))}}
-.sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.12em;
-  font-size:clamp(6px,1.0vh,10px);line-height:1;color:#FFE9B8;margin-top:1px;position:relative;z-index:2;
-  text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px rgba(255,190,90,.85);}
+.sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.02em;
+  font-size:calc(var(--cellh,60px) * .145);line-height:1;color:#FFF3D6;margin-top:1px;position:relative;z-index:2;
+  max-width:96%;white-space:nowrap;overflow:visible;
+  text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px var(--wa,rgba(255,190,90,.85));}
 /* the wild is its own piece of art, and each machine's is its own: the ring and the
    glow come from that machine's palette, so a wild on the pharaoh does not read as the
    same token as a wild on the bass */
@@ -398,8 +399,9 @@ var CSS = `
   border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 0 12px rgba(255,255,255,.22)}
 .sl-wild-plate img.sl-sym{height:92%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:2;}
-.sl-wild-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.14em;
-  font-size:clamp(6px,1.0vh,10px);line-height:1;color:#EAF5FF;margin-top:1px;position:relative;z-index:2;
+.sl-wild-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.06em;
+  font-size:calc(var(--cellh,60px) * .15);max-width:96%;white-space:nowrap;
+  line-height:1;color:#EAF5FF;margin-top:1px;position:relative;z-index:2;
   text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px rgba(150,205,255,.9);}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
@@ -1379,6 +1381,8 @@ function paint(board, litCells){
         var plate = document.createElement('span');
         plate.className = 'sl-scat-plate';
         plate.style.setProperty('--scat', SCAT_TINT[m.key] || '#6B4A12');
+        var st2 = WILD_TONE[m.key] || [SCAT_TINT[m.key] || '#6B4A12', '#FFD98A'];
+        plate.style.setProperty('--wa', st2[0]); plate.style.setProperty('--wb', st2[1]);
         var word = document.createElement('b');
         word.className = 'sl-scat-word';
         word.textContent = 'SCATTER';
@@ -1585,6 +1589,8 @@ function symCell(m, name, opts){
     var plate = document.createElement('span');
     plate.className = 'sl-scat-plate';
     plate.style.setProperty('--scat', SCAT_TINT[m.key] || '#6B4A12');
+    var st = WILD_TONE[m.key] || [SCAT_TINT[m.key] || '#6B4A12', '#FFD98A'];
+    plate.style.setProperty('--wa', st[0]); plate.style.setProperty('--wb', st[1]);
     var word = document.createElement('b');
     word.className = 'sl-scat-word';
     word.textContent = 'SCATTER';
