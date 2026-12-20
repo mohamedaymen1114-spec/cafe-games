@@ -421,7 +421,7 @@ var CSS = `
 @keyframes sl-scat-spin{to{transform:rotate(360deg)}}
 .sl-scat-plate::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14) 100%);}
-.sl-scat-plate img.sl-sym{height:64%!important;width:auto;max-width:96%;padding:0;object-fit:contain;
+.sl-scat-plate img.sl-sym{height:80%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
   filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(255,220,150,.9))
          drop-shadow(0 0 26px rgba(255,170,60,.55));position:relative;z-index:2;
   animation:sl-scat-glow 2.4s ease-in-out infinite alternate}
@@ -451,7 +451,7 @@ var CSS = `
 @keyframes sl-wildsheen{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .sl-wild-plate::after{content:'';position:absolute;inset:4px;border-radius:6px;pointer-events:none;z-index:1;
   border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 0 12px rgba(255,255,255,.22)}
-.sl-wild-plate img.sl-sym{height:64%!important;width:auto;max-width:96%;padding:0;object-fit:contain;
+.sl-wild-plate img.sl-sym{height:80%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:2;}
 .sl-wild-word{display:block;flex:0 0 auto;width:82%;height:calc(var(--cellh,60px) * .20);margin-top:1px;
   position:relative;z-index:2;color:#EAF5FF;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9));}
