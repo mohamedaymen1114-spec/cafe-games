@@ -461,6 +461,11 @@ var CSS = `
 /* the scatter is the symbol the eye has to find, so it breathes a slow shine and
    nothing else on the board does */
 .sl-scat-plate img.sl-sym{animation:slScatShine 2.6s ease-in-out infinite}
+/* the word under the scatter, on a small plate so it never floats over the art */
+.sl-scat-plate::after{content:"SCATTER";position:absolute;left:50%;bottom:2%;transform:translateX(-50%);
+  font:900 9px/1 'Tajawal','Cairo',system-ui,sans-serif;letter-spacing:.6px;color:#3A2606;
+  background:linear-gradient(180deg,#FFE7AE,#D9A63C);border-radius:999px;padding:2px 7px;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 2px 6px rgba(0,0,0,.55);pointer-events:none;z-index:4}
 @keyframes slScatShine{
   0%,100%{filter:drop-shadow(0 0 6px rgba(255,226,160,.55)) brightness(1.02)}
   50%{filter:drop-shadow(0 0 20px rgba(255,242,200,.98)) drop-shadow(0 0 34px rgba(255,196,90,.55)) brightness(1.14)}
