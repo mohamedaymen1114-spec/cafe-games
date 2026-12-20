@@ -1051,7 +1051,7 @@ var Coins = {
   claimDaily: function(){
     if (window.CafeCoins && window.CafeCoins.ready() && window.CafeBackend && window.CafeBackend.signedIn()){
       window.CafeCoins.dailyGift().then(function(r){
-        if (r && r.granted) showDaily(r.granted);
+        if (r && r.granted) showDaily(r.granted, r.vip_bonus_pct);
         refreshWallet();
       }).catch(function(e){
         var m = String((e && e.message) || '');
@@ -3128,11 +3128,14 @@ function showLockupIntro(){
   return true;
 }
 
-function showDaily(n){
+function showDaily(n, vipPct){
   var s = sheet();
   s.appendChild(el('h2', null, 'هدية اليوم'));
-  s.appendChild(el('div','cafe-big', '+' + n));
-  s.appendChild(el('p', null, 'كل يوم بتفتح التطبيق بتاخد ' + n + ' كوينز مجانًا. الكوينز بتتصفر يوميًا وبتتزود تاني كل يوم.'));
+  s.appendChild(el('div','cafe-big', '+' + fmtNum(n)));
+  if (Number(vipPct) > 0){
+    s.appendChild(el('div','cafe-note', 'منهم زيادة VIP +' + fmtNum(vipPct) + '٪ على هدية اليوم'));
+  }
+  s.appendChild(el('p', null, 'كل يوم بتفتح التطبيق بتاخد ' + fmtNum(n) + ' كوينز مجانًا. الكوينز بتتصفر يوميًا وبتتزود تاني كل يوم.'));
   var b = el('button','cafe-btn','يلا نلعب');
   b.addEventListener('click', closeOverlay);
   s.appendChild(b);
@@ -3452,7 +3455,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '546';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '547';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6079,7 +6082,7 @@ function renderLobbyHome(){
   /* the strip under the cards: the two doors that need a picture to be noticed */
   var promo = el('div','lb-promo');
   [{ lab:'الصندوق اليومي', sub:'كوينز كل يوم', art:'assets/art/coins/coins_box_512.png',
-     go:function(){ CafeAudio.sfx('tap'); try { showDaily(1); } catch(e){ try { Coins.claimDaily(); } catch(e2){} } } },
+     go:function(){ CafeAudio.sfx('tap'); try { Coins.claimDaily(); } catch(e){ try { Coins.claimDaily(); } catch(e2){} } } },
    { lab:'عجلة الحظ', sub:'لفّة كل يوم', art:'assets/cards/card-roulette.webp',
      go:function(){ CafeAudio.sfx('tap'); notice('عجلة الحظ قريباً جداً.'); } }]
   .forEach(function(it){
