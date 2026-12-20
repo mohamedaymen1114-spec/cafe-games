@@ -3446,7 +3446,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '533';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '534';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5888,6 +5888,8 @@ function renderLobbyHome(){
          shadow drawn on it was hidden behind the picture */
       try {
         ava.style.position = 'relative';
+        /* the avatar box clips its photo, and it was clipping the ring with it */
+        ava.style.overflow = 'visible';
         var ring = document.createElement('i');
         ring.className = 'lb-ava-ring vf-' + Math.min(lv, 12);
         ava.appendChild(ring);
