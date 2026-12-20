@@ -2675,6 +2675,7 @@ function showCoins(){
         if (!r || r.ok === false) throw new Error((r && r.error) || 'الطلب ماحصلش');
         st.msg = 'الطلب وصل. الكوينز تنزل أول ما نتأكد إن التحويل وصلك.';
         try { CafeAudio.sfx('win'); } catch(e){}
+        try { notice('الطلب وصل — الكوينز تنزل أول ما نتأكد إن التحويل وصلك', true); } catch(e){}
         closeOverlay(); loadMine(); render(); s.scrollTop = 0;
       } catch(e){
         msg.textContent = (e && e.message) ? e.message : 'الطلب ماحصلش — جرب تاني';
@@ -3446,7 +3447,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '544';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '545';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4162,8 +4163,8 @@ function showGameOptions(cfg){
   openOverlay(s);
 }
 
-function notice(msg){
-  try { CafeAudio.sfx('invalid'); } catch(e){}
+function notice(msg, ok){
+  if (!ok) { try { CafeAudio.sfx('invalid'); } catch(e){} }
   var n = el('div','cafe-toast', msg);
   document.body.appendChild(n);
   /* reserve exactly the space between the card row and the notice's bottom edge,
