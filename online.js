@@ -609,6 +609,18 @@ function showRoom(){
       rows.forEach(function(r){
         chatSeq = Math.max(chatSeq, Number(r.seq) || 0);
         var mv = r.move || {};
+        /* the opponent's marks arrive here, not in the room row: play_move records an xo
+           move in room_moves and only flips the turn, so without this the board stayed
+           empty for the player who was waiting */
+        if (Array.isArray(mv.cells) && r.player_id !== myId() && !done){
+          St.board = { cells: mv.cells, turn: myId() };
+          paint(St.board);
+          var wv = winnerOf(mv.cells);
+          var mineM = St.seat === 'host' ? 'X' : 'O';
+          if (wv){ winLine = wv.line; paint(St.board); if (!done) finish(wv.mark === mineM); }
+          else if (mv.cells.filter(Boolean).length === 9){ winLine = null; if (!done) finish(null); }
+          return;
+        }
         if (!mv.chat || !mv.chat.v) return;
         if (r.player_id === myId()) return;
         if (muted) return;
