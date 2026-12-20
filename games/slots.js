@@ -1710,7 +1710,13 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
            has to see the scatters sitting in their cells first */
         freeAward = Number(server.free_awarded) || 0;
       }
-      if (server.free_spins_left != null) paintFree(server.free_spins_left);
+      if (server.free_spins_left != null){
+        paintFree(server.free_spins_left);
+        /* the auto chain reads freeLeft(), so the server's count has to land there:
+           without this line a run of free spins stopped after the first one and the
+           player had to pull again by hand */
+        S.freeLeft = Number(server.free_spins_left) || 0;
+      }
       /* a run of free spins belongs to the server: the machine only totals what it
          actually paid, and shows the total once when the run ends */
       if (server.free){
