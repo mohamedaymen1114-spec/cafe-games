@@ -53,6 +53,15 @@ var CSS = `
 .on-seat em{margin-inline-start:auto;font-style:normal;font-size:12px;color:#9FB0BE;font-weight:700;}
 .on-seat .on-pname{font-weight:800;color:#EAF3FB;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .on-seat.on-vip .on-pname{color:#FFD98A;text-shadow:0 0 12px rgba(255,200,90,.45);}
+/* the two names stay on screen for the whole round: a player has to know who is across
+   the table, and the seats themselves hide once the board takes the sheet */
+.on-vs{display:flex;gap:8px;justify-content:center;align-items:stretch;margin:0 0 6px;}
+.on-chip{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:12.5px;font-weight:800;color:#E7F1FA}
+.on-chip i{font-style:normal;font-size:10.5px;color:#9FB0BE;font-weight:700}
+.on-chip.on-me{border-color:rgba(143,231,176,.5)}
+.on-chip.on-foe{border-color:rgba(255,150,120,.45)}
+.on-chip.on-vip{color:#FFD98A;border-color:rgba(255,200,90,.55);box-shadow:0 0 12px rgba(255,200,90,.25)}
 .on-row{display:flex;gap:8px;}
 .on-row .on-btn{flex:1;}
 .on-in{width:100%;flex:0 0 auto;min-width:0;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(6,9,13,.7);color:#EEF3F7;
@@ -448,6 +457,7 @@ function showRoom(){
   sheet.appendChild(shareRow);
 
   var seats = el('div','on-seats');
+  var meChip = null, foeChip = null;
   var hostSeat = el('div','on-seat');
   hostSeat.appendChild(el('span','on-dot'));
   var hostName = el('span','on-pname', (R.host_name || 'المضيف'));
@@ -621,6 +631,11 @@ function showRoom(){
     sheet.classList.add('on-live');
     boardWrap.innerHTML = '';
     boardWrap.style.display = '';
+    var vs = el('div','on-vs');
+    vs.appendChild(meChip = el('div','on-chip on-me',''));
+    vs.appendChild(foeChip = el('div','on-chip on-foe',''));
+    boardWrap.appendChild(vs);
+    paintVs();
     var b = el('div','on-board');
     cells = [];
     for (var i=0;i<9;i++){
@@ -631,6 +646,31 @@ function showRoom(){
       })(i);
     }
     boardWrap.appendChild(b);
+  }
+
+  /* the strip is redrawn from the room every poll, so a name that arrives late (the
+     guest joins while the host is already looking) still shows up */
+  function paintVs(){
+    var R = St.room || {};
+    var hostIsMe = St.seat === 'host';
+    var meName = hostIsMe ? R.host_name : R.guest_name;
+    var foeName = hostIsMe ? R.guest_name : R.host_name;
+    var meVip = hostIsMe ? R.host_vip : R.guest_vip;
+    var foeVip = hostIsMe ? R.guest_vip : R.host_vip;
+    var meNo = hostIsMe ? R.host_no : R.guest_no;
+    var foeNo = hostIsMe ? R.guest_no : R.host_no;
+    if (meChip){
+      meChip.textContent = '';
+      meChip.appendChild(document.createTextNode(meName || 'انت'));
+      if (meNo) meChip.appendChild(el('i', null, '#' + meNo));
+      meChip.classList.toggle('on-vip', !!meVip && Number(meVip) > 0);
+    }
+    if (foeChip){
+      foeChip.textContent = '';
+      foeChip.appendChild(document.createTextNode(foeName || 'الخصم'));
+      if (foeNo) foeChip.appendChild(el('i', null, '#' + foeNo));
+      foeChip.classList.toggle('on-vip', !!foeVip && Number(foeVip) > 0);
+    }
   }
 
   function paint(state){
@@ -701,6 +741,7 @@ function showRoom(){
     var hostFull = !!room.host_id, guestFull = !!room.guest_id;
     hostSeat.classList.toggle('on-full', hostFull);
     guestSeat.classList.toggle('on-full', guestFull);
+    if (typeof paintVs === 'function') paintVs();
     seatLook(hostSeat, hostName, room.host_name, room.host_no, room.host_vip);
     seatLook(guestSeat, guestName, room.guest_name, room.guest_no, room.guest_vip);
     hostTag.textContent = St.seat === 'host' ? 'انت' : (hostFull ? 'خصمك' : '');
