@@ -500,15 +500,16 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
    the same game, and the bar is the machine's gold rather than the app's red */
 .cg-gameintro .cg-gintro-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   filter:blur(22px) brightness(.42) saturate(1.1);transform:scale(1.18)}
-/* the film fills the screen it is played on: a 16:9 frame inside a phone-sized box
-   left black columns on both sides and read as a squeezed picture */
-.cg-gameintro .cg-gintro-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;
-  border-radius:0;box-shadow:none}
+/* the whole film is shown, never cropped: it sits above the bar and the space around
+   it is the blurred art of the same game, so nothing is zoomed and nothing is black */
+.cg-gameintro .cg-gintro-v{position:absolute;left:0;right:0;top:0;z-index:1;
+  bottom:calc(96px + env(safe-area-inset-bottom));width:100%;height:auto;
+  object-fit:contain;border-radius:0;box-shadow:none}
 .cg-gameintro .cg-gintro-bar{position:absolute;left:7%;right:7%;bottom:calc(34px + env(safe-area-inset-bottom));z-index:4}
 .cg-gameintro .cg-gintro-cap{position:absolute;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:4;text-align:center}
 .cg-gameintro .cg-gintro-bar{z-index:2;height:18px;background:rgba(18,12,6,.9);
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.55),0 6px 16px rgba(0,0,0,.55)}
-.cg-gameintro .cg-gintro-fill{background:linear-gradient(180deg,#ffe1a6,#d9a02c)}
+.cg-gameintro .cg-gintro-fill{background:linear-gradient(180deg,#ff6a4a,#d81f1f)}
 .cg-gameintro .cg-gintro-pct{color:#1a1206;text-shadow:0 0 6px rgba(255,255,255,.55);z-index:3}
 .cg-gameintro .cg-gintro-cap{z-index:2;color:#F3C56A}
 /* the app film is 16:9 and the phone is not: show the whole frame rather than crop the wordmark */
@@ -666,15 +667,15 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cg-appintro .cg-gintro-v{object-fit:contain;height:calc(100% - 112px);top:0;bottom:auto;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.75),0 0 0 1px rgba(243,197,106,.22)}
 .cg-appintro .cg-gintro-bar,.cg-appintro .cg-gintro-cap{position:relative;z-index:3}
 .cg-appintro .cg-gintro-cap{order:-1;margin:0 0 10px;padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.72);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
-/* the loading bar is gold on a dark ground like everything else: no white plate,
-   no red fill */
+/* the loading bar is red on a dark gold-edged track, the way he asked for it: the
+   white plate it used to sit on read as a browser bar, not part of the app */
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:14px;border-radius:999px;
   background:rgba(14,10,6,.92);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(243,197,106,.5),0 6px 16px rgba(0,0,0,.55)}
 .cg-gintro-fill{position:absolute;top:0;bottom:0;right:0;width:0%;
-  background:linear-gradient(180deg,#ffe1a6,#d9a02c);transition:width .1s linear;
-  box-shadow:0 0 12px rgba(255,214,143,.55)}
+  background:linear-gradient(180deg,#ff6a4a,#d81f1f);transition:width .1s linear;
+  box-shadow:0 0 14px rgba(255,86,60,.65),inset 0 1px 0 rgba(255,255,255,.35)}
 .cg-gintro-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font:900 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#ffe9c2;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+  font:900 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .cg-gintro-cap{margin-top:10px;color:#F3C56A;font:900 13.5px 'Tajawal','Cairo',system-ui,sans-serif;
   letter-spacing:.4px;text-shadow:0 2px 8px rgba(0,0,0,.95)}
 .cafe-intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#000;
@@ -3535,7 +3536,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '589';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '590';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
