@@ -3509,7 +3509,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '558';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '559';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5711,9 +5711,11 @@ body.has-notice .cafe-lobby{padding-top:calc(var(--notice-h,42px) + 8px)}
   .cafe-lobby .lb-more{flex:0 0 14%;font-size:10.5px;padding:6px}
   /* five across, so nine machines read as a row of five and a row of four: bigger
      cards, no sideways scrolling to find the rest */
-  .cafe-lobby .lb-row-many{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
-    overflow:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px;align-content:start}
-  .cafe-lobby .lb-row-many .lb-card{min-width:0;min-height:0;height:100%}
+  /* cards flow in rows that always fill the width: a short last row stretches its
+     cards instead of leaving a hole at the end of the lobby */
+  .cafe-lobby .lb-row-many{display:flex;flex-wrap:wrap;gap:8px;align-content:stretch;
+    overflow:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .cafe-lobby .lb-row-many .lb-card{flex:1 1 calc(20% - 8px);min-width:0;min-height:0}
 
   .cafe-lobby .lb-plus{width:30px;height:30px;font-size:17px}
   .cafe-lobby .lb-fbtn{padding:7px 6px;font-size:10.5px}
@@ -5721,8 +5723,8 @@ body.has-notice .cafe-lobby{padding-top:calc(var(--notice-h,42px) + 8px)}
 @media (orientation:portrait){
   .cafe-lobby .lb-top{flex-wrap:wrap}
   .cafe-lobby .lb-nav{flex:1 0 100%;order:9;margin:6px 0 0;overflow-x:auto}
-  .cafe-lobby .lb-row-many{display:grid;grid-template-columns:1fr 1fr;gap:9px;overflow-x:hidden;overflow-y:auto;align-content:start}
-  .cafe-lobby .lb-row-many .lb-card{flex:none !important;min-width:0;min-height:0 !important;height:172px;
+  .cafe-lobby .lb-row-many{display:flex;flex-wrap:wrap;gap:9px;overflow:hidden;align-content:stretch}
+  .cafe-lobby .lb-row-many .lb-card{flex:1 1 calc(50% - 9px);min-width:0;min-height:20vh;
     background-size:cover !important}
 }
 /* machine cards, both orientations: the play button sits in the top corner so the
