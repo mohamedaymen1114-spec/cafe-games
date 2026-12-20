@@ -1385,6 +1385,22 @@ function paint(board, litCells){
         plate.appendChild(img);
         plate.appendChild(word);
         cell.appendChild(plate);
+      } else if (nm === m.wild){
+        /* the wild keeps its own plate on the settled board too: the drum and the board
+           must show the same piece, or the wild looks like a plain symbol the moment
+           the reels stop */
+        cell.className += ' sl-wildcell';
+        var wplate = document.createElement('span');
+        wplate.className = 'sl-wild-plate';
+        var wt = WILD_TONE[m.key] || [SCAT_TINT[m.key] || '#12304F', '#D8ECFF'];
+        wplate.style.setProperty('--wa', wt[0]);
+        wplate.style.setProperty('--wb', wt[1]);
+        var wword = document.createElement('b');
+        wword.className = 'sl-wild-word';
+        wword.textContent = 'WILD';
+        wplate.appendChild(img);
+        wplate.appendChild(wword);
+        cell.appendChild(wplate);
       } else {
         cell.appendChild(img);
       }
