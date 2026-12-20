@@ -204,16 +204,36 @@ function showOnline(){
   var sRow = el('div','on-seg');
   var stakeList = [50, 75, 100];
   var vipStake = 0;
-  try {
-    var lvNow = (typeof myVipLevel === 'function') ? myVipLevel() : 0;
-    var vmap = window.__VIP_ROOM_STAKES || null;
-    if (!vmap && typeof loadVipBenefits === 'function'){
-      loadVipBenefits(function(){ try { showOnline(); } catch(e){} });
-    } else if (vmap && lvNow && vmap[lvNow]) {
-      vipStake = Number(vmap[lvNow]) || 0;
-      if (vipStake) stakeList.push(vipStake);
-    }
-  } catch(e){}
+  /* the VIP room stake is the player's own level from the owner's table: read the
+     account level here, and ask the server once for the level -> stake map */
+  function onlineMyLevel(){
+    try {
+      var s2 = window.CafeBackend.state();
+      var p2 = (s2 && s2.player) || {};
+      return Math.max(Number(p2.vip_level) || 0, 0);
+    } catch(e){ return 0; }
+  }
+  function loadVipStakeMap(cb){
+    if (window.__VIP_ROOM_STAKES){ cb(); return; }
+    try {
+      window.CafeBackend.rpc('vip_benefits_get', {}).then(function(r){
+        var map = {};
+        var lvls = (r && r.levels) || [];
+        for (var i = 0; i < lvls.length; i++){
+          if (lvls[i] && lvls[i].vip_room_stake) map[Number(lvls[i].level)] = Number(lvls[i].vip_room_stake);
+        }
+        window.__VIP_ROOM_STAKES = map; cb();
+      }).catch(function(){ window.__VIP_ROOM_STAKES = {}; cb(); });
+    } catch(e){ window.__VIP_ROOM_STAKES = {}; cb(); }
+  }
+  var lvNow = onlineMyLevel();
+  var vmap = window.__VIP_ROOM_STAKES;
+  if (vmap && lvNow && vmap[lvNow]) {
+    vipStake = Number(vmap[lvNow]) || 0;
+    if (vipStake) stakeList.push(vipStake);
+  } else if (!vmap && lvNow) {
+    loadVipStakeMap(function(){ try { showOnline(); } catch(e){} });
+  }
   if (vipStake && St.stake !== vipStake && stakeList.indexOf(St.stake) < 0) St.stake = 50;
   stakeList.forEach(function(v){
     var isVip = vipStake && v === vipStake;
