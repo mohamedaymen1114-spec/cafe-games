@@ -363,6 +363,24 @@ var CSS = `
 .sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.12em;
   font-size:clamp(6px,1.0vh,10px);line-height:1;color:#FFE9B8;margin-top:1px;position:relative;z-index:2;
   text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px rgba(255,190,90,.85);}
+.sl-wild-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:84%;height:92%;border-radius:9px;overflow:hidden;box-sizing:border-box;
+  background:
+    radial-gradient(78% 62% at 50% 38%,rgba(230,246,255,.28),rgba(230,246,255,0) 70%),
+    radial-gradient(120% 110% at 50% 8%,rgba(255,255,255,.20),rgba(255,255,255,0) 46%),
+    linear-gradient(180deg,var(--wt,rgba(10,30,52,.96)),rgba(3,12,22,.98));
+  border:3px solid #D8ECFF;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.9),
+    0 0 0 5px rgba(40,86,132,.55),
+    0 0 18px rgba(190,226,255,.9),
+    0 0 30px rgba(90,170,255,.42),
+    inset 0 0 16px rgba(214,236,255,.38);}
+.sl-wild-plate img.sl-sym{height:92%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:2;}
+.sl-wild-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.14em;
+  font-size:clamp(6px,1.0vh,10px);line-height:1;color:#EAF5FF;margin-top:1px;position:relative;z-index:2;
+  text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px rgba(150,205,255,.9);}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
@@ -1520,7 +1538,8 @@ function symCell(m, name, opts){
   opts = opts || {};
   var cell = document.createElement('span');
   var isScat = (name === m.scatter);
-  cell.className = 'sl-cell' + (isScat ? ' sl-scat' : '');
+  var isWild = (name === m.wild);
+  cell.className = 'sl-cell' + (isScat ? ' sl-scat' : '') + (isWild ? ' sl-wildcell' : '');
   var img = document.createElement('img');
   img.className = 'sl-sym';
   img.style.height = 'var(--cellh,60px)';
@@ -1536,6 +1555,18 @@ function symCell(m, name, opts){
     plate.appendChild(img);
     plate.appendChild(word);
     cell.appendChild(plate);
+  } else if (isWild){
+    /* the wild gets its own plate and its own word, so a player can see which symbol
+       stands in for the others without reading the line under the reels */
+    var wplate = document.createElement('span');
+    wplate.className = 'sl-wild-plate';
+    wplate.style.setProperty('--wt', SCAT_TINT[m.key] || '#12304F');
+    var wword = document.createElement('b');
+    wword.className = 'sl-wild-word';
+    wword.textContent = 'WILD';
+    wplate.appendChild(img);
+    wplate.appendChild(wword);
+    cell.appendChild(wplate);
   } else {
     cell.appendChild(img);
   }
