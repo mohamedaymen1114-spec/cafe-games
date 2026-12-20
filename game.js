@@ -3146,7 +3146,7 @@ function showDaily(n, vipPct){
 function showWeeklyGift(){
   var s = sheet();
   s.appendChild(el('h2', null, 'هدية الأسبوع'));
-  s.appendChild(el('div','cafe-note','بتتقبض مرة واحدة كل أسبوع، والرقم بيزيد مع مستوى VIP.'));
+  s.appendChild(el('div','cafe-note','بتتقبض مرة واحدة كل أسبوع، والرقم بيزيد مع مستوى VIP'));
   var msg = el('div','cafe-note','');
   var b = el('button','cafe-btn','اقبض هدية الأسبوع');
   function back(){ b.disabled = false; b.textContent = 'اقبض هدية الأسبوع'; }
@@ -3485,7 +3485,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '549';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '550';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
