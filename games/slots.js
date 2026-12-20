@@ -374,19 +374,28 @@ var CSS = `
 .sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.12em;
   font-size:clamp(6px,1.0vh,10px);line-height:1;color:#FFE9B8;margin-top:1px;position:relative;z-index:2;
   text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px rgba(255,190,90,.85);}
+/* the wild is its own piece of art, and each machine's is its own: the ring and the
+   glow come from that machine's palette, so a wild on the pharaoh does not read as the
+   same token as a wild on the bass */
 .sl-wild-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  width:84%;height:92%;border-radius:9px;overflow:hidden;box-sizing:border-box;
+  width:86%;height:94%;border-radius:10px;overflow:hidden;box-sizing:border-box;
   background:
-    radial-gradient(78% 62% at 50% 38%,rgba(230,246,255,.28),rgba(230,246,255,0) 70%),
-    radial-gradient(120% 110% at 50% 8%,rgba(255,255,255,.20),rgba(255,255,255,0) 46%),
-    linear-gradient(180deg,var(--wt,rgba(10,30,52,.96)),rgba(3,12,22,.98));
-  border:3px solid #D8ECFF;
+    radial-gradient(72% 58% at 50% 32%,rgba(255,255,255,.34),rgba(255,255,255,0) 68%),
+    radial-gradient(120% 110% at 50% 6%,rgba(255,255,255,.22),rgba(255,255,255,0) 44%),
+    linear-gradient(180deg,var(--wa,rgba(14,60,92,.98)),rgba(3,10,18,.99));
+  border:3px solid var(--wb,#D8ECFF);
   box-shadow:
-    0 0 0 1px rgba(0,0,0,.9),
-    0 0 0 5px rgba(40,86,132,.55),
-    0 0 18px rgba(190,226,255,.9),
-    0 0 30px rgba(90,170,255,.42),
-    inset 0 0 16px rgba(214,236,255,.38);}
+    0 0 0 1px rgba(0,0,0,.92),
+    0 0 0 4px rgba(0,0,0,.35),
+    0 0 18px var(--wb,rgba(190,226,255,.9)),
+    0 0 34px var(--wa,rgba(90,170,255,.5)),
+    inset 0 0 18px rgba(255,255,255,.30);}
+.sl-wild-plate::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:linear-gradient(112deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 60%);
+  animation:sl-wildsheen 3.6s linear infinite}
+@keyframes sl-wildsheen{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.sl-wild-plate::after{content:'';position:absolute;inset:4px;border-radius:6px;pointer-events:none;z-index:1;
+  border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 0 12px rgba(255,255,255,.22)}
 .sl-wild-plate img.sl-sym{height:92%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:2;}
 .sl-wild-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.14em;
@@ -1571,7 +1580,9 @@ function symCell(m, name, opts){
        stands in for the others without reading the line under the reels */
     var wplate = document.createElement('span');
     wplate.className = 'sl-wild-plate';
-    wplate.style.setProperty('--wt', SCAT_TINT[m.key] || '#12304F');
+    var wt = WILD_TONE[m.key] || [SCAT_TINT[m.key] || '#12304F', '#D8ECFF'];
+    wplate.style.setProperty('--wa', wt[0]);
+    wplate.style.setProperty('--wb', wt[1]);
     var wword = document.createElement('b');
     wword.className = 'sl-wild-word';
     wword.textContent = 'WILD';
@@ -1584,6 +1595,19 @@ function symCell(m, name, opts){
   return cell;
 }
 
+/* each machine's wild wears that machine's colours: [deep, bright] */
+var WILD_TONE = {
+  fruit:  ['#7A2B4E','#FFC7DE'],
+  five:   ['#2A1E63','#9FD4FF'],
+  vip:    ['#5C3C08','#FFE1A0'],
+  bass:   ['#0B4E6B','#B7F0FF'],
+  dragon: ['#5C1408','#FFB98A'],
+  sweets: ['#5A1C46','#FFC2E8'],
+  kora:   ['#0E4A24','#B8FFC8'],
+  pharaoh:['#5A3C06','#FFE7A8'],
+  warrior:['#22305C','#CFE0FF'],
+  olympus:['#2A2360','#D6CCFF']
+};
 /* the light a machine throws when a scatter opens the waterfall: its own two colours,
    so the moment belongs to that world instead of looking like the same thunder everywhere */
 var SPIN_TONE = {
