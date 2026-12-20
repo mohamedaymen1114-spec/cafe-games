@@ -525,7 +525,13 @@ var CSS = `
 .sl-full .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(243,197,106,.20),inset 0 16px 26px -8px rgba(0,0,0,.75),
   inset 0 -16px 26px -8px rgba(0,0,0,.75),inset 0 0 40px rgba(0,0,0,.45);}
 .sl-full .sl-cell{box-shadow:inset 0 -1px 0 rgba(255,255,255,.045),inset 0 1px 0 rgba(0,0,0,.35);}
-.sl-full .sl-window{box-shadow:inset 0 0 0 2px rgba(243,197,106,.45),0 10px 30px rgba(0,0,0,.55);border-radius:10px;}
+.sl-full .sl-window{box-shadow:0 0 0 3px rgba(118,72,10,.95),0 0 0 5px rgba(246,214,138,.9),
+  0 0 0 7px rgba(66,40,6,.92),inset 0 0 0 2px rgba(243,197,106,.42),0 14px 34px rgba(0,0,0,.62);
+  border-radius:12px;}
+/* a reel in motion is a blur, a reel that has landed is sharp: that contrast is what
+   reads as speed */
+.sl-col.sl-rolling{filter:blur(1.3px) saturate(1.06);}
+.sl-col{transition:filter .12s linear;}
 .sl-full .sl-reel + .sl-reel{box-shadow:inset 1px 0 0 rgba(255,255,255,.13);}
 .sl-full .sl-cell{background:none;box-shadow:none;}
 .sl-full .sl-sym{padding:1%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6));}
@@ -1835,8 +1841,9 @@ function landStrip(col, seq, opts){
   col.style.transform = 'translateY(0)';
   seq.forEach(function(sname){ col.appendChild(symCell(m, sname)); });
   var total = seq.length - 3;               /* the window shows three cells */
-  if (total < 1) return delay;
+  if (total < 1){ try { col.classList.remove('sl-rolling'); } catch(e){} return delay; }
   var p = 0;
+  try { col.classList.add('sl-rolling'); } catch(e){}
   var step = function(){
     p++;
     var left = total - p;                   /* rows still to come after this one */
@@ -1845,6 +1852,7 @@ function landStrip(col, seq, opts){
       (left < 3 ? 'cubic-bezier(.16,.86,.28,1.16)' : 'linear');
     col.style.transform = 'translateY(-' + (p * ch) + 'px)';
     if (p < total) return setTimeout(step, d);
+    try { col.classList.remove('sl-rolling'); } catch(e){}
     try { sfx('flip'); } catch(e){}
     if (opts.done) setTimeout(opts.done, d + 30);
   };
