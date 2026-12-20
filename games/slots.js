@@ -220,6 +220,23 @@ var CSS = `
 .sl-freetoast b{font-size:30px;font-weight:900;color:#FFF3D0;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .sl-freetoast span{font-size:13px;font-weight:900;color:#FFD98A}
 @keyframes sl-ft{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+/* the waterfall: the reels past a landed scatter burn and throw light before they
+   turn again. it is the same effect on every machine, so no machine can ship without
+   it and none of them can look like a different game */
+.sl-firefx{position:absolute;inset:-2%;z-index:9;pointer-events:none;border-radius:8px;
+  background:radial-gradient(60% 90% at 50% 100%,rgba(255,240,170,.85),rgba(255,140,30,.55) 38%,rgba(255,60,10,.42) 62%,rgba(255,60,10,0) 88%),
+             linear-gradient(180deg,rgba(255,255,220,0) 8%,rgba(255,196,80,.5) 46%,rgba(255,90,20,.55) 100%);
+  mix-blend-mode:screen;filter:blur(.6px);animation:sl-fire .22s steps(2,end) infinite;}
+@keyframes sl-fire{0%{opacity:.55;transform:scaleY(.93) translateY(3%)}45%{opacity:1;transform:scaleY(1.05) translateY(-2%)}100%{opacity:.72;transform:scaleY(.98)}}
+.sl-bolt{position:absolute;z-index:10;pointer-events:none;width:3px;height:72%;top:10%;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,0),#F2FBFF 16%,#9BDCFF 48%,#FFFFFF 74%,rgba(255,255,255,0));
+  box-shadow:0 0 10px 3px rgba(170,225,255,.95),0 0 24px 9px rgba(80,165,255,.5);
+  animation:sl-bolt .15s steps(2,end) infinite;}
+@keyframes sl-bolt{0%{opacity:0;transform:rotate(9deg) scaleY(.88)}35%{opacity:1;transform:rotate(-5deg) scaleY(1.06)}100%{opacity:.18;transform:rotate(6deg) scaleY(.98)}}
+.sl-cell.sl-scat-land::after{content:"";position:absolute;inset:-8%;border-radius:50%;pointer-events:none;z-index:3;
+  box-shadow:0 0 0 2px rgba(255,236,180,.95),0 0 26px 10px rgba(255,198,90,.8);
+  animation:sl-scatpop .75s ease-out 2 both;}
+@keyframes sl-scatpop{0%{opacity:0;transform:scale(.55)}28%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}
 .sl-cell.sl-scat{display:flex;align-items:center;justify-content:center;}
 .sl-scat-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
   width:78%;height:88%;border-radius:7px;overflow:hidden;box-sizing:border-box;
@@ -1101,6 +1118,7 @@ function paint(board, litCells){
       /* the scatter is a plate, not a symbol: the art on top and SCATTER printed on it,
          in the machine's own colour, so it reads as the key to the free round */
       if (nm === m.scatter){
+        scatFallback(img);
         cell.className += ' sl-scat';
         var plate = document.createElement('span');
         plate.className = 'sl-scat-plate';
@@ -1267,9 +1285,126 @@ function doSpin(){
 }
 
 
-function animateLand(finals, server, skipCols, quiet, done){
+/* the scatter can never be a symbol with no picture: whatever art a machine names,
+   if that file is missing the shared gold plate is loaded instead. this is the rule for
+   every machine, the ones built later included */
+function scatFallback(img){
+  img.onerror = function(){
+    this.onerror = null;
+    this.src = 'assets/scatter-gem.webp';
+  };
+}
+
+/* one cell of a reel. the spin and the settled board both build their cells here, so
+   a symbol cannot look one way while it is falling and another way when it stops, and
+   the scatter in particular is the same plate with the same picture in both */
+function symCell(m, name, opts){
+  opts = opts || {};
+  var cell = document.createElement('span');
+  var isScat = (name === m.scatter);
+  cell.className = 'sl-cell' + (isScat ? ' sl-scat' : '');
+  var img = document.createElement('img');
+  img.className = 'sl-sym';
+  img.style.height = 'var(--cellh,60px)';
+  img.src = symUrl(m, name, false);
+  if (isScat){
+    scatFallback(img);
+    var plate = document.createElement('span');
+    plate.className = 'sl-scat-plate';
+    plate.style.setProperty('--scat', SCAT_TINT[m.key] || '#6B4A12');
+    var word = document.createElement('b');
+    word.className = 'sl-scat-word';
+    word.textContent = 'SCATTER';
+    plate.appendChild(img);
+    plate.appendChild(word);
+    cell.appendChild(plate);
+  } else {
+    cell.appendChild(img);
+  }
+  return cell;
+}
+
+/* the drum comes down one row at a time: a whole cell per tick while it is running,
+   then the last three rows land one after another, slower each time, with a small
+   settle on the stop. that is the «تكسير»: not one long slide and a thud */
+function landStrip(col, seq, opts){
+  opts = opts || {};
   var m = S.m, ch = cellH();
-  var longest = 0;
+  var fast = opts.fast || 46;
+  var slow = opts.slow || [150, 200, 260];
+  var delay = opts.delay || 0;
+  col.innerHTML = '';
+  col.style.transition = 'none';
+  col.style.transform = 'translateY(0)';
+  seq.forEach(function(sname){ col.appendChild(symCell(m, sname)); });
+  var total = seq.length - 3;               /* the window shows three cells */
+  if (total < 1) return delay;
+  var p = 0;
+  var step = function(){
+    p++;
+    var left = total - p;                   /* rows still to come after this one */
+    var d = (left < 3) ? slow[2 - left] : fast;
+    col.style.transition = 'transform ' + d + 'ms ' +
+      (left < 3 ? 'cubic-bezier(.16,.86,.28,1.16)' : 'linear');
+    col.style.transform = 'translateY(-' + (p * ch) + 'px)';
+    if (p < total) return setTimeout(step, d);
+    try { sfx('flip'); } catch(e){}
+    if (opts.done) setTimeout(opts.done, d + 30);
+  };
+  setTimeout(step, delay);
+  return delay + Math.max(0, total - 3) * fast + slow[0] + slow[1] + slow[2];
+}
+
+/* the burn on a reel that is about to turn again: fire from the floor of the cell and
+   two live bolts, drawn over the strip and taken off when the reel settles */
+function fireReel(col, ms){
+  var reel = col.parentNode || col;
+  if (!reel || reel.__fire) return;
+  reel.__fire = true;
+  var fx = document.createElement('i'); fx.className = 'sl-firefx';
+  var b1 = document.createElement('i'); b1.className = 'sl-bolt'; b1.style.left = '24%';
+  var b2 = document.createElement('i'); b2.className = 'sl-bolt'; b2.style.left = '70%'; b2.style.animationDelay = '.07s';
+  reel.appendChild(fx); reel.appendChild(b1); reel.appendChild(b2);
+  setTimeout(function(){
+    [fx, b1, b2].forEach(function(el){ if (el && el.parentNode) el.parentNode.removeChild(el); });
+    reel.__fire = false;
+  }, Math.max(400, ms || 1600));
+}
+
+/* the waterfall: after the scatters are seen sitting in their cells, every reel to
+   their right turns again, fast and burning, and settles slowly on the symbols the
+   server already decided. the reels at or before the rightmost scatter never move */
+function waterfall(rightmost, finals, done){
+  var m = S.m, wait = 0;
+  try { sfx('shuffle'); } catch(e){}
+  for (var i = rightmost + 1; i < m.reels; i++){
+    (function(i){
+      var col = S.cols[i];
+      if (!col) return;
+      fireReel(col, 2100);
+      var seq = [];
+      /* the three cells already showing stay on top of the strip, so the reel turns
+         from where the player is looking instead of jumping back to the start */
+      seq.push(finals[i][0]); seq.push(finals[i][1]); seq.push(finals[i][2]);
+      for (var k=0;k<8;k++) seq.push(randSym(m));
+      seq.push(finals[i][0]); seq.push(finals[i][1]); seq.push(finals[i][2]);
+      var t = landStrip(col, seq, { delay: 50 + (i - rightmost - 1) * 90,
+                                    fast: 30, slow: [170, 230, 300] });
+      if (t > wait) wait = t;
+    })(i);
+  }
+  setTimeout(function(){ if (done) done(); }, wait + 120);
+}
+
+function animateLand(finals, server, skipCols, quiet, done, fireAll){
+  var m = S.m;
+  var longest = 0, i;
+  /* where the scatters landed, and the last one of them: everything after that reel is
+     the tail the waterfall turns, and nothing before it is ever touched */
+  var rightmost = -1;
+  for (i=0;i<m.reels;i++){
+    if (finals[i] && finals[i][1] === m.scatter && i > rightmost) rightmost = i;
+  }
   S.cols.forEach(function(col, i){
     /* a respin turns only the reels past the rightmost scatter: the ones before it
        stay exactly where they stopped */
@@ -1277,29 +1412,18 @@ function animateLand(finals, server, skipCols, quiet, done){
     var seq = [];
     for (var k=0;k<9;k++) seq.push(randSym(m));
     seq.push(finals[i][0]); seq.push(finals[i][1]); seq.push(finals[i][2]);
-    col.innerHTML = '';
-    col.style.transition = 'none';
-    col.style.transform = 'translateY(0)';
-    seq.forEach(function(sname){
-      var img = document.createElement('img');
-      img.className = 'sl-sym'; img.style.height = 'var(--cellh,60px)'; img.src = symUrl(m, sname, false);
-      col.appendChild(img);
-    });
-    var dur = 1.1 + i * 0.17;
-    if (dur > longest) longest = dur;
-    /* each reel lands with its own click, so the stop is heard as well as seen */
-    setTimeout(function(){ sfx('flip'); }, dur * 1000);
-    requestAnimationFrame(function(){
-      col.style.transition = 'transform ' + dur + 's cubic-bezier(.18,.72,.12,1)';
-      col.style.transform = 'translateY(-' + ((seq.length - 3) * ch) + 'px)';
-    });
+    var burning = !!(fireAll && rightmost >= 0 && i > rightmost);
+    if (burning) fireReel(col, 2400);
+    var t = landStrip(col, seq, { delay: i * 110, fast: burning ? 32 : 46 });
+    if (t > longest) longest = t;
   });
-  setTimeout(function(){
+  var settle = function(){
     /* the first half of a respin only needs the reels to stop: nothing is paid and
        nothing is announced until the second half lands */
     if (quiet){ if (done) done(); return; }
     var hits = winRows(finals, m);
     var lit = {};
+    var freeAward = 0;
     var n = hits.n, name = hits.name;
     if (server){
       /* what the server decided is what is shown, never a second opinion */
@@ -1328,7 +1452,9 @@ function animateLand(finals, server, skipCols, quiet, done){
       }
       if (server.free_awarded > 0){
         S.freeTotal = Number(server.free_spins_left) || 0;
-        try { celebrateFree(Number(server.free_awarded)); } catch(e){}
+        /* the round is announced after the board is painted, never before: the player
+           has to see the scatters sitting in their cells first */
+        freeAward = Number(server.free_awarded) || 0;
       }
       if (server.free_spins_left != null) paintFree(server.free_spins_left);
       /* a run of free spins belongs to the server: the machine only totals what it
@@ -1416,6 +1542,13 @@ function animateLand(finals, server, skipCols, quiet, done){
     sfx(n >= 2 ? 'win' : 'lose');
     if (n >= 2) setTimeout(function(){ sfx('coin'); }, 160);
     paint(finals, lit);
+    /* the scatters that just landed get their own flash, in their own cells, before
+       anything else on the screen moves */
+    try {
+      var scatCells = S.winEl ? S.winEl.querySelectorAll('.sl-cell.sl-scat') : [];
+      for (var sq=0; sq<scatCells.length; sq++) scatCells[sq].className += ' sl-scat-land';
+    } catch(e){}
+    if (freeAward) setTimeout(function(){ try { celebrateFree(freeAward); } catch(e){} }, 820);
     paintMoney(server);
     S.msg.textContent = server
       /* a 2-match pays 1x, which is exactly the stake back, so the balance does not
@@ -1446,7 +1579,7 @@ function animateLand(finals, server, skipCols, quiet, done){
     /* free spins keep going by themselves: the counter is the server's, so the machine
        only has to pull again while it still has spins. the pull is called directly so a
        running auto panel cannot mistake it for a stop tap */
-    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0) doSpin(); }, 950);
+    if (freeLeft() > 0) setTimeout(function(){ if (!S.busy && freeLeft() > 0) doSpin(); }, freeAward ? 2600 : 950);
     /* a run of paid spins continues itself and stops on the last one */
     if (freeLeft() <= 0 && S.auto > 0){
       S.auto -= 1;
@@ -1460,7 +1593,16 @@ function animateLand(finals, server, skipCols, quiet, done){
     setTimeout(function(){
       try { if (S.renderCol) S.renderCol(); } catch(e){ if (window.CafeWarn) CafeWarn('results list', e); }
     }, 60);
-  }, (longest + 0.15) * 1000);
+  };
+  var wait = longest + 150;
+  /* a scatter that landed here and has reels to its right turns them again, on every
+     machine, whether the server called it a respin or not. a respin board arrives in
+     two halves and the second half is already the waterfall, so it is not repeated */
+  if (!quiet && !skipCols && !fireAll && rightmost >= 0 && rightmost < m.reels - 1){
+    setTimeout(function(){ waterfall(rightmost, finals, function(){ setTimeout(settle, 140); }); }, wait);
+    return;
+  }
+  setTimeout(settle, wait);
 }
 
 /* two scatters stop the reels and the reels past the rightmost one turn again.
@@ -1483,8 +1625,10 @@ function animate(finals, server){
     /* a real beat between the two: the player has to see the scatters he caught
        before the reels past them turn again */
     setTimeout(function(){
-      animateLand(finals, server, skip, false, null);
-    }, 950);
+      /* the second half is the waterfall itself: the tail reels burn and turn, then
+         settle slowly on what the server rolled for them */
+      animateLand(finals, server, skip, false, null, true);
+    }, 900);
   });
 }
 
@@ -1503,7 +1647,7 @@ function showRespin(rightmost){
         var reel = col.parentNode || col;
         reel.classList.remove('sl-respin-out'); reel.classList.remove('sl-respin-keep');
       });
-    }, 1500);
+    }, 900);
   } catch(e){}
   var t = document.createElement('div');
   t.className = 'sl-respin';
