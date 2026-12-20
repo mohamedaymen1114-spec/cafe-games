@@ -305,6 +305,25 @@ var CSS = `
 .sl-tier-epic{--c1:#FFF1B8;--c2:rgba(255,140,40,.9)}
 .sl-tier-epic .sl-tier-en{animation:sl-epic-shine 1.1s ease-in-out infinite alternate}
 @keyframes sl-epic-shine{from{filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 14px var(--c2))}to{filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 30px #FFF)}}
+/* the moment the scatters land and the tail reels turn: a screen-wide strike, six
+   bolts across the board, a shockwave ring and a short shake, so it reads as an event
+   and not as a small effect */
+.sl-strike{position:fixed;inset:0;z-index:73;pointer-events:none;overflow:hidden;animation:sl-strike-in .55s ease-out both}
+@keyframes sl-strike-in{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.sl-strike-core{position:absolute;inset:0;mix-blend-mode:screen;
+  background:radial-gradient(46% 46% at 50% 46%,rgba(255,255,255,.95),rgba(255,246,210,.6) 34%,rgba(255,210,120,0) 72%)}
+.sl-strike-bolt{position:absolute;top:-12%;width:6px;height:124%;
+  background:linear-gradient(180deg,rgba(255,255,255,0),#FFFFFF 18%,#BCE6FF 48%,#FFFFFF 76%,rgba(255,255,255,0));
+  box-shadow:0 0 26px 10px rgba(210,240,255,1),0 0 70px 26px rgba(90,170,255,.7);
+  animation:sl-strike-bolt .42s steps(3,end) both}
+@keyframes sl-strike-bolt{0%{opacity:0;transform:rotate(6deg) scaleY(.7)}14%{opacity:1}40%{opacity:.12}56%{opacity:1}100%{opacity:0;transform:rotate(-4deg) scaleY(1.05)}}
+.sl-strike-wave{position:absolute;left:50%;top:48%;width:24vmin;height:24vmin;margin:-12vmin 0 0 -12vmin;border-radius:50%;
+  border:4px solid rgba(255,235,180,.95);box-shadow:0 0 40px 14px rgba(255,190,80,.7);
+  animation:sl-wave .7s cubic-bezier(.2,.8,.3,1) both}
+@keyframes sl-wave{from{transform:scale(.2);opacity:1}to{transform:scale(3.6);opacity:0}}
+.sl-shake{animation:sl-shake .34s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes sl-shake{10%{transform:translate(-5px,2px)}25%{transform:translate(6px,-3px)}40%{transform:translate(-6px,3px)}
+  55%{transform:translate(5px,-2px)}70%{transform:translate(-3px,2px)}85%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}
 .sl-cell.sl-scat{display:flex;align-items:center;justify-content:center;}
 .sl-scat-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
   width:84%;height:92%;border-radius:9px;overflow:hidden;box-sizing:border-box;
@@ -312,9 +331,22 @@ var CSS = `
     radial-gradient(78% 62% at 50% 40%,rgba(255,247,222,.30),rgba(255,247,222,0) 70%),
     radial-gradient(120% 110% at 50% 8%,rgba(255,255,255,.22),rgba(255,255,255,0) 46%),
     linear-gradient(180deg,rgba(8,26,42,.96),rgba(4,14,24,.98));
-  border:2px solid #FFD98A;
-  box-shadow:0 0 0 1px rgba(0,0,0,.85),0 0 14px rgba(255,205,120,.8),0 0 26px rgba(255,170,60,.35),
-             inset 0 0 14px rgba(255,214,140,.32),inset 0 1px 0 rgba(255,255,255,.6);}
+  border:3px solid #FFD98A;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.9),
+    0 0 0 5px rgba(120,72,16,.55),
+    0 0 18px rgba(255,205,120,.95),
+    0 0 34px rgba(255,160,40,.5),
+    inset 0 0 16px rgba(255,214,140,.42),
+    inset 0 2px 0 rgba(255,255,255,.75),
+    inset 0 -10px 18px rgba(0,0,0,.65);}
+/* four set stones at the corners: the emblem reads as jewellery, not a tile */
+.sl-scat-plate::after{content:"";position:absolute;inset:3px;border-radius:9px;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(circle at 5px 5px,#FFF6D8 0 2.2px,#C98A1E 2.6px 3.6px,transparent 4px),
+    radial-gradient(circle at calc(100% - 5px) 5px,#FFF6D8 0 2.2px,#C98A1E 2.6px 3.6px,transparent 4px),
+    radial-gradient(circle at 5px calc(100% - 5px),#FFF6D8 0 2.2px,#C98A1E 2.6px 3.6px,transparent 4px),
+    radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),#FFF6D8 0 2.2px,#C98A1E 2.6px 3.6px,transparent 4px);}
 .sl-scat-plate::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:conic-gradient(from 0deg at 50% 42%,rgba(255,226,150,.30),rgba(255,226,150,0) 18%,
     rgba(255,226,150,.30) 36%,rgba(255,226,150,0) 54%,rgba(255,226,150,.30) 72%,rgba(255,226,150,0) 90%);
@@ -322,8 +354,12 @@ var CSS = `
 @keyframes sl-scat-spin{to{transform:rotate(360deg)}}
 .sl-scat-plate::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14) 100%);}
-.sl-scat-plate img.sl-sym{height:86%!important;width:auto;max-width:96%;padding:0;object-fit:contain;
-  filter:drop-shadow(0 2px 6px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(255,214,140,.55));position:relative;z-index:2}
+.sl-scat-plate img.sl-sym{height:92%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
+  filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(255,220,150,.9))
+         drop-shadow(0 0 26px rgba(255,170,60,.55));position:relative;z-index:2;
+  animation:sl-scat-glow 2.4s ease-in-out infinite alternate}
+@keyframes sl-scat-glow{from{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(255,220,150,.7))}
+  to{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(255,235,180,1)) drop-shadow(0 0 34px rgba(255,170,60,.7))}}
 .sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.12em;
   font-size:clamp(6px,1.0vh,10px);line-height:1;color:#FFE9B8;margin-top:1px;position:relative;z-index:2;
   text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 8px rgba(255,190,90,.85);}
@@ -1550,12 +1586,35 @@ function fireReel(col, ms){
   }, Math.max(400, ms || 1600));
 }
 
+/* one strike for the whole board: flash, six bolts, a shockwave, a shake and thunder */
+function strikeBoard(){
+  try {
+    var wrap = document.createElement('div'); wrap.className = 'sl-strike';
+    var core = document.createElement('i'); core.className = 'sl-strike-core'; wrap.appendChild(core);
+    for (var i = 0; i < 6; i++){
+      var b = document.createElement('i'); b.className = 'sl-strike-bolt';
+      b.style.left = (6 + Math.random() * 88) + '%';
+      b.style.animationDelay = (Math.random() * 0.18).toFixed(2) + 's';
+      wrap.appendChild(b);
+    }
+    var wv = document.createElement('i'); wv.className = 'sl-strike-wave'; wrap.appendChild(wv);
+    document.body.appendChild(wrap);
+    setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 900);
+    var host = S.el || document.body;
+    host.classList.add('sl-shake');
+    setTimeout(function(){ host.classList.remove('sl-shake'); }, 380);
+    try { sfx('thunder'); } catch(e){}
+    setTimeout(function(){ try { sfx('bolt'); } catch(e){} }, 140);
+  } catch(e){}
+}
+
 /* the waterfall: after the scatters are seen sitting in their cells, every reel to
    their right turns again, fast and burning, and settles slowly on the symbols the
    server already decided. the reels at or before the rightmost scatter never move */
 function waterfall(rightmost, finals, done){
   var m = S.m, wait = 0;
   try { sfx('shuffle'); } catch(e){}
+  strikeBoard();
   for (var i = rightmost + 1; i < m.reels; i++){
     (function(i){
       var col = S.cols[i];
