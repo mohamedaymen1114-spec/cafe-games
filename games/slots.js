@@ -56,7 +56,11 @@ var MACHINES = {
            spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
                       jq:'../../machines/bass/sym-jq.webp', jk:'../../machines/bass/sym-jk.webp',
-                      ja:'../../machines/bass/sym-ja.webp' },
+                      ja:'../../machines/bass/sym-ja.webp',
+                      /* the painted dragon set: pearl is the wild, lantern is the scatter,
+                         the head carries the top value. same ids, same pays, art only. */
+                      coin:'sym-coin.webp', jade:'sym-jade.webp', lantern:'sym-head.webp',
+                      dragon:'sym-wild.webp', scatter:'sym-scatter.webp' },
            celebPad:'27% 21% 17%', celebScale:0.82,
            syms:['j10','jq','ja','coin','jade','lantern','dragon','scatter'],
            wild:'dragon', scatter:'scatter', pays:{4:0.6, 5:2, 6:4, 8:12} },
@@ -152,7 +156,14 @@ var AR = {
   axe:'فأس', gauntlet:'قفاز حديد', horn:'بوق', crossbow:'قوس', arrows:'سهام'
 };
 
-var CSS = `
+var CSS = `.sl-m-dragon .sl-cell{background:linear-gradient(180deg,rgba(24,46,36,.94),rgba(10,20,16,.97));
+  box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9);
+  border-radius:9px;margin:2px;}
+.sl-m-dragon .sl-cell-win{background:linear-gradient(180deg,rgba(52,52,26,.96),rgba(20,20,10,.98));
+  box-shadow:inset 0 0 0 2px rgba(255,226,142,.95),0 0 22px rgba(255,204,108,.5);}
+.sl-m-dragon .sl-sym{padding:3%;}
+.sl-full.sl-m-dragon{padding-top:var(--notice-h,0);box-sizing:border-box;}
+
 /* olympus: the symbols sit on plates so the reels read as reels, the frame stays a
    hairline so the pediment and the columns are visible, and the notice bar pushes
    the machine header down instead of covering it */
