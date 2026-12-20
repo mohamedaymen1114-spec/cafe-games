@@ -365,13 +365,13 @@ var CSS = `
 @keyframes sl-scat-spin{to{transform:rotate(360deg)}}
 .sl-scat-plate::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14) 100%);}
-.sl-scat-plate img.sl-sym{height:92%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
+.sl-scat-plate img.sl-sym{height:74%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
   filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(255,220,150,.9))
          drop-shadow(0 0 26px rgba(255,170,60,.55));position:relative;z-index:2;
   animation:sl-scat-glow 2.4s ease-in-out infinite alternate}
 @keyframes sl-scat-glow{from{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(255,220,150,.7))}
   to{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(255,235,180,1)) drop-shadow(0 0 34px rgba(255,170,60,.7))}}
-.sl-scat-word{display:block;width:88%;height:calc(var(--cellh,60px) * .17);margin-top:1px;
+.sl-scat-word{display:block;flex:0 0 auto;width:90%;height:calc(var(--cellh,60px) * .19);margin-top:1px;
   position:relative;z-index:2;color:#FFF3D6;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9));}
 /* the wild is its own piece of art, and each machine's is its own: the ring and the
    glow come from that machine's palette, so a wild on the pharaoh does not read as the
@@ -395,9 +395,9 @@ var CSS = `
 @keyframes sl-wildsheen{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .sl-wild-plate::after{content:'';position:absolute;inset:4px;border-radius:6px;pointer-events:none;z-index:1;
   border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 0 12px rgba(255,255,255,.22)}
-.sl-wild-plate img.sl-sym{height:92%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
+.sl-wild-plate img.sl-sym{height:74%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:2;}
-.sl-wild-word{display:block;width:80%;height:calc(var(--cellh,60px) * .18);margin-top:1px;
+.sl-wild-word{display:block;flex:0 0 auto;width:82%;height:calc(var(--cellh,60px) * .20);margin-top:1px;
   position:relative;z-index:2;color:#EAF5FF;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9));}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
