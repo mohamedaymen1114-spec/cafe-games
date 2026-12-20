@@ -318,6 +318,7 @@ var CSS = `
 .sl-tier-amt{font:900 clamp(30px,8.2vw,72px)/1 'Tajawal','Cairo',sans-serif;color:#FFF8E4;direction:ltr;
   margin-top:10px;text-shadow:0 0 26px var(--c2),0 4px 0 rgba(0,0,0,.55)}
 .sl-tier-mult{font:900 clamp(14px,3.4vw,22px)/1 'Tajawal','Cairo',sans-serif;color:#9CF29A;direction:ltr;margin-top:6px}
+.sl-tier-net{font:800 clamp(12px,2.9vw,18px)/1 'Tajawal','Cairo',sans-serif;direction:rtl;margin-top:5px}
 /* the amount and the multiplier sit on their own plate, so nothing flying can hide them */
 .sl-tier-plate{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;
   padding:10px 22px 8px;margin-top:12px;border-radius:16px;background:rgba(0,0,0,.55);
@@ -2259,7 +2260,12 @@ function celebrate(mult, coins, band){
   word.dir = enBig ? 'ltr' : 'rtl';
   amt.textContent = fmt(coins);
   mu.textContent = '× ' + (Math.round(mult * 100) / 100).toFixed(2);
-  plate.appendChild(amt); plate.appendChild(mu);
+  var stkT = Number(S.stake || 0);
+  var netT = stkT ? coins - stkT : coins;
+  var nt = document.createElement('div'); nt.className = 'sl-tier-net';
+  nt.textContent = 'صافي ' + (netT >= 0 ? '+' : '−') + fmt(Math.abs(netT));
+  nt.style.color = netT >= 0 ? '#9CF29A' : '#FFB3A0';
+  plate.appendChild(amt); plate.appendChild(mu); plate.appendChild(nt);
   card.appendChild(badge); card.appendChild(word); card.appendChild(plate);
   wrap.appendChild(rays); wrap.appendChild(flash); wrap.appendChild(shock); wrap.appendChild(card);
   document.body.appendChild(wrap);
@@ -2316,9 +2322,16 @@ function showWinCard(mult, coins, tier){
      set larger than it: "كسبت" on one line, the grouped number on the next */
   var co = document.createElement('div'); co.className = 'sl-celeb-coins'; co.textContent = 'كسبت';
   var cn = document.createElement('div'); cn.className = 'sl-celeb-amt'; cn.textContent = fmt(coins);
+  /* the payout is what came back, not what he made: the stake is already gone, so the
+     card says what the spin actually left him */
+  var stk = Number(S.stake || 0);
+  var netv = stk ? coins - stk : coins;
+  var nn = document.createElement('div'); nn.className = 'sl-celeb-net';
+  nn.textContent = 'صافي ' + (netv >= 0 ? '+' : '−') + fmt(Math.abs(netv));
+  nn.style.color = netv >= 0 ? '#9CF29A' : '#FFB3A0';
   /* the amount can run to six figures with the separators, so it shrinks by length too */
   cn.style.fontSize = fit(fmt(coins), 30 * cs);
-  card.appendChild(en); card.appendChild(ar); card.appendChild(mu); card.appendChild(co); card.appendChild(cn);
+  card.appendChild(en); card.appendChild(ar); card.appendChild(mu); card.appendChild(co); card.appendChild(cn); card.appendChild(nn);
   wrap.appendChild(card);
   host.appendChild(wrap);
   setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 2400);
