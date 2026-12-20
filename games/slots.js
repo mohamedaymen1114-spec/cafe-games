@@ -224,10 +224,10 @@ var CSS = `
    turn again. it is the same effect on every machine, so no machine can ship without
    it and none of them can look like a different game */
 .sl-firefx{position:absolute;inset:-2%;z-index:9;pointer-events:none;border-radius:8px;
-  background:radial-gradient(60% 90% at 50% 100%,rgba(255,240,170,.85),rgba(255,140,30,.55) 38%,rgba(255,60,10,.42) 62%,rgba(255,60,10,0) 88%),
-             linear-gradient(180deg,rgba(255,255,220,0) 8%,rgba(255,196,80,.5) 46%,rgba(255,90,20,.55) 100%);
-  mix-blend-mode:screen;filter:blur(.5px) brightness(1.25) saturate(1.2);animation:sl-fire .22s steps(2,end) infinite;}
-@keyframes sl-fire{0%{opacity:.72;transform:scaleY(.93) translateY(3%)}45%{opacity:1;transform:scaleY(1.06) translateY(-2%)}100%{opacity:.85;transform:scaleY(.98)}}
+  background:linear-gradient(0deg,rgba(255,52,0,.92) 0%,rgba(255,120,10,.86) 26%,rgba(255,196,40,.66) 55%,rgba(255,240,150,.22) 78%,rgba(255,255,220,0) 100%),
+             radial-gradient(48% 40% at 50% 92%,rgba(255,255,235,.95),rgba(255,190,70,.5) 55%,rgba(255,120,20,0) 80%);
+  filter:blur(.4px) saturate(1.25);animation:sl-fire .18s steps(2,end) infinite;}
+@keyframes sl-fire{0%{opacity:.8;transform:scaleY(.9) translateY(4%)}45%{opacity:1;transform:scaleY(1.08) translateY(-3%)}100%{opacity:.9;transform:scaleY(.96) translateY(1%)}}
 /* the strike that opens the waterfall: one white-hot flash across the reels that are
    about to turn, so the eye goes there before the symbols move */
 .sl-wfflash{position:absolute;inset:-2%;z-index:11;pointer-events:none;border-radius:8px;
@@ -260,7 +260,7 @@ var CSS = `
 @keyframes sl-scat-spin{to{transform:rotate(360deg)}}
 .sl-scat-plate::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14) 100%);}
-.sl-scat-plate img.sl-sym{height:70%!important;width:auto;max-width:96%;padding:0;object-fit:contain;
+.sl-scat-plate img.sl-sym{height:86%!important;width:auto;max-width:96%;padding:0;object-fit:contain;
   filter:drop-shadow(0 2px 6px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(255,214,140,.55));position:relative;z-index:2}
 .sl-scat-word{font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.12em;
   font-size:clamp(6px,1.0vh,10px);line-height:1;color:#FFE9B8;margin-top:1px;position:relative;z-index:2;
