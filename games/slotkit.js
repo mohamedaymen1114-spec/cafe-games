@@ -613,13 +613,13 @@ function create(cfg){
   function orbBadge(v){
     var host = document.body;
     var b = document.createElement('div');
-    b.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:78;pointer-events:none;'
-      + 'display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 26px;border-radius:16px;'
+    b.style.cssText = 'position:fixed;left:50%;top:9%;transform:translate(-50%,-50%);z-index:78;pointer-events:none;'
+      + 'display:flex;flex-direction:row;align-items:center;gap:8px;padding:5px 18px;border-radius:14px;'
       + 'background:radial-gradient(120% 130% at 50% 0%,rgba(255,225,150,.35),rgba(24,12,40,.92) 62%);'
       + 'border:2px solid #FFD98A;box-shadow:0 0 30px rgba(255,190,70,.65),0 12px 26px rgba(0,0,0,.6);'
       + 'font-family:Tajawal,Cairo,system-ui,sans-serif;animation:skOrb .5s cubic-bezier(.2,1.6,.35,1) both';
     b.innerHTML = '<i style="font-style:normal;font-size:12px;font-weight:800;color:#FFD98A">مضاعف الأورب</i>'
-      + '<b style="font-size:34px;font-weight:900;color:#FFF3D0;direction:ltr">×' + fmt(v) + '</b>';
+      + '<b style="font-size:26px;font-weight:900;color:#FFF3D0;direction:ltr">×' + fmt(v) + '</b>';
     host.appendChild(b);
     setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 1900);
   }
