@@ -540,9 +540,14 @@ var CSS = `
 .sl-bethit.minus{left:2%;}
 .sl-bethit.plus{right:2%;}
 .sl-spin2{flex:1 1 auto;max-width:58%;height:58px;border-radius:14px;border:0;font:inherit;font-size:19px;font-weight:900;
-  color:#20140A;background:linear-gradient(180deg,#FFE1A6,#E8A63C);cursor:pointer;
-  /* its own dark plate, so the button does not sit on lit sand */
-  box-shadow:0 0 0 6px rgba(4,14,20,.82),0 12px 26px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,246,214,.7);}
+  color:#20140A;cursor:pointer;
+  /* a material, not a flat fill: specular band at the top, mid gold, dark rolled
+     edge at the bottom, bevelled frame, then its own shadow plate */
+  background-image:linear-gradient(180deg,#FFF6D6 0%,#FFD67E 16%,#EDAE44 58%,#C17D1D 100%);
+  border-top:2px solid rgba(255,252,232,.95);
+  border-bottom:3px solid rgba(112,62,6,.92);
+  box-shadow:0 0 0 6px rgba(4,14,20,.82),0 12px 26px rgba(0,0,0,.6),
+             inset 0 2px 3px rgba(255,255,255,.65),inset 0 -4px 8px rgba(120,64,4,.45);}
 .sl-spin2[disabled]{opacity:.55;}
 .sl-spin2.stop{background:linear-gradient(180deg,#F0736A,#B22E22) !important;color:#fff;font-size:17px;font-weight:900;
   border-radius:50%;box-shadow:0 0 0 5px rgba(70,8,4,.5),0 14px 26px rgba(0,0,0,.6) !important}
@@ -557,7 +562,8 @@ var CSS = `
 .sl-bet{position:relative}
 .sl-autochip{display:flex;align-items:center;gap:5px;border:1px solid rgba(243,197,106,.55);border-radius:999px;
   background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(20,10,4,.94));color:#FFE9BE;
-  padding:5px 12px;font-size:12px;font-weight:900;white-space:nowrap}
+  padding:5px 12px;font-size:12px;font-weight:900;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.35),inset 0 -2px 5px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)}
 .sl-autopanel{position:absolute;z-index:40;left:50%;transform:translateX(-50%);bottom:104px;min-width:250px;display:flex;flex-direction:column;gap:8px;
   padding:12px;border-radius:18px;border:1px solid rgba(243,197,106,.55);
   background:linear-gradient(180deg,rgba(26,15,38,.97),rgba(8,5,14,.98));box-shadow:0 18px 40px rgba(0,0,0,.6)}
