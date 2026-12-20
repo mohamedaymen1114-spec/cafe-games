@@ -1561,45 +1561,51 @@ function spinStyle(m){
   return SPIN_STYLE[(m && m.key) || ''] || { fast: 46, slow: [150, 200, 260], stagger: 110, fx: null };
 }
 /* the weather over one reel: a handful of particles that belong to that machine's
-   world, moving the way that world moves */
+   world, moving the way that world moves. they float above the board (fixed, so no
+   reel edge can clip them) and they clean themselves up */
 var SPIN_FX = {
-  bubble:  { color:'rgba(190,235,255,.85)', n:7, up:true,  size:7,  life:1100 },
-  ember:   { color:'rgba(255,150,50,.9)',   n:8, up:true,  size:4,  life:900  },
-  gold:    { color:'rgba(255,215,120,.95)', n:9, up:false, size:5,  life:1000 },
-  sprinkle:{ color:'rgba(255,170,220,.9)',  n:10,up:false, size:4,  life:900  },
-  sand:    { color:'rgba(240,220,170,.8)',  n:9, up:false, size:3,  life:1200 },
-  spark:   { color:'rgba(255,240,180,1)',   n:8, up:true,  size:3,  life:600  },
-  neon:    { color:'rgba(140,220,255,.9)',  n:6, up:true,  size:5,  life:900  },
-  pitch:   { color:'rgba(180,255,200,.75)', n:6, up:false, size:4,  life:800  },
-  bolt:    { color:'rgba(200,235,255,1)',   n:7, up:true,  size:3,  life:500  }
+  bubble:  { colors:['rgba(215,245,255,.95)','rgba(150,215,255,.9)'], n:9,  up:true,  size:13, life:1200, ring:true },
+  ember:   { colors:['rgba(255,170,60,.95)','rgba(255,110,40,.9)'],   n:11, up:true,  size:7,  life:950  },
+  gold:    { colors:['rgba(255,225,140,.98)','rgba(255,195,80,.9)'],  n:12, up:false, size:8,  life:1100, star:true },
+  sprinkle:{ colors:['rgba(255,150,215,.95)','rgba(150,225,255,.95)','rgba(255,235,140,.95)'], n:13, up:false, size:7, life:950 },
+  sand:    { colors:['rgba(245,225,175,.85)','rgba(225,195,140,.8)'], n:12, up:false, size:5,  life:1300 },
+  spark:   { colors:['rgba(255,245,190,1)','rgba(190,220,255,.95)'],  n:11, up:true,  size:5,  life:650,  star:true },
+  neon:    { colors:['rgba(120,225,255,.95)','rgba(90,150,255,.9)'],  n:8,  up:true,  size:11, life:1000, ring:true },
+  pitch:   { colors:['rgba(190,255,205,.85)','rgba(255,255,255,.8)'], n:8,  up:false, size:7,  life:850  },
+  bolt:    { colors:['rgba(215,240,255,1)','rgba(150,190,255,.95)'],  n:9,  up:true,  size:6,  life:560,  star:true }
 };
 function spinFx(col, kind, ms){
   var cfg = SPIN_FX[kind];
-  var host = col && (col.parentNode || col);
-  if (!cfg || !host) return;
-  host.style.position = host.style.position || 'relative';
+  if (!cfg || !col) return;
+  var r = col.getBoundingClientRect();
+  if (!r || !r.width) return;
   var made = [];
   for (var i = 0; i < cfg.n; i++){
-    (function(i){
+    (function(){
       var p = document.createElement('i');
-      var x = 8 + Math.random() * 84;
-      p.style.cssText = 'position:absolute;z-index:8;pointer-events:none;border-radius:50%;'
-        + 'left:' + x + '%;' + (cfg.up ? 'bottom:2%;' : 'top:2%;')
-        + 'width:' + cfg.size + 'px;height:' + cfg.size + 'px;background:' + cfg.color
-        + ';box-shadow:0 0 8px ' + cfg.color + ';opacity:0';
-      host.appendChild(p); made.push(p);
-      var dist = 60 + Math.random() * 60;
+      var col2 = cfg.colors[(Math.random() * cfg.colors.length) | 0];
+      var x = r.left + Math.random() * r.width;
+      var y = cfg.up ? (r.bottom - 10 - Math.random() * 24) : (r.top + 10 + Math.random() * 24);
+      var bg = cfg.ring ? 'transparent' : col2;
+      var bd = cfg.ring ? 'border:2px solid ' + col2 + ';' : '';
+      p.style.cssText = 'position:fixed;z-index:60;pointer-events:none;border-radius:50%;'
+        + 'left:' + x + 'px;top:' + y + 'px;width:' + cfg.size + 'px;height:' + cfg.size + 'px;'
+        + 'background:' + bg + ';' + bd + 'box-shadow:0 0 10px ' + col2 + ';opacity:0;'
+        + (cfg.star ? 'border-radius:2px;transform:rotate(45deg);' : '');
+      document.body.appendChild(p); made.push(p);
+      var dist = 70 + Math.random() * 90;
       var a = p.animate([
-        { transform:'translateY(0) scale(.6)', opacity:0 },
-        { transform:'translateY(' + (cfg.up ? -dist : dist) * 0.4 + '%) scale(1)', opacity:1, offset:.35 },
-        { transform:'translateY(' + (cfg.up ? -dist : dist) + '%) scale(.8)', opacity:0 }
-      ], { duration: cfg.life + Math.random() * 500, delay: Math.random() * (ms || 900), easing:'ease-out', fill:'backwards' });
+        { transform:'translateY(0) scale(.5)', opacity:0 },
+        { transform:'translateY(' + (cfg.up ? -dist * 0.45 : dist * 0.45) + 'px) scale(1)', opacity:1, offset:.35 },
+        { transform:'translateY(' + (cfg.up ? -dist : dist) + 'px) scale(.7)', opacity:0 }
+      ], { duration: cfg.life + Math.random() * 400, delay: Math.random() * (ms || 800),
+           easing:'ease-out', fill:'backwards' });
       a.onfinish = function(){ if (p.parentNode) p.parentNode.removeChild(p); };
-    })(i);
+    })();
   }
   setTimeout(function(){
     made.forEach(function(p){ if (p && p.parentNode) p.parentNode.removeChild(p); });
-  }, (ms || 900) + 1400);
+  }, (ms || 800) + 1800);
 }
 
 /* the drum comes down one row at a time: a whole cell per tick while it is running,
