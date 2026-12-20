@@ -3455,7 +3455,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '547';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '548';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5077,7 +5077,7 @@ var SEND_ERRORS = [
   [/cannot send coins to yourself/i, 'مش ممكن تبعت كوينز لنفسك'],
   [/no player with number/i, 'مفيش لاعب بالرقم ده. راجع الرقم تاني.'],
   [/not enough coins/i, 'الكوينز مش كفاية'],
-  [/daily send limit/i, 'وصلت لحد الإرسال اليومي: ١٠٠٠ كوينز'],
+  [/daily send limit/i, 'وصلت لحد الإرسال اليومي بتاعك — الحد بيزيد مع مستوى VIP'],
   [/cannot receive more today/i, 'اللاعب ده وصل لحد الاستلام النهاردة: ٢٠٠٠ كوينز']
 ];
 function arabicSendError(msg){
