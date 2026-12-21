@@ -366,7 +366,7 @@ var CSS = `
 @keyframes dm-pulse{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 0 rgba(243,197,106,.55);}50%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 14px rgba(243,197,106,0);}}
 
 /* ---------- overlays ---------- */
-.dm-ov{position:absolute;inset:0;background:rgba(3,6,10,.88);display:flex;align-items:flex-end;
+.dm-ov{position:absolute;inset:0;background:rgba(3,6,10,.92);display:flex;align-items:flex-end;
   justify-content:center;z-index:20;animation:dm-fade .2s ease;}
 @keyframes dm-fade{from{opacity:0;}to{opacity:1;}}
 .dm-card{width:100%;max-width:440px;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;
@@ -790,8 +790,8 @@ function Game(opts){
   this.difficulty = opts.difficulty || 'medium';
   this.players = this.mode === 'teams' ? 4 : (this.mode === 'four' ? 4 : (this.mode === 'trio' ? 3 : (this.mode === 'six' ? 6 : 2)));
   this.suitMax = this.mode === 'six' ? 9 : 6;
-  this.target = this.mode === 'normal' ? 100 : this.mode === 'american' ? 51
-    : (this.mode === 'fast' || this.mode === 'mad') ? 1 : ((Number(opts.target) > 1 ? Number(opts.target) : 0) || (this.mode === 'teams' ? 151 : 100));
+  this.target = this.mode === 'normal' ? 100 : this.mode === 'american' ? 50
+    : (this.mode === 'fast' || this.mode === 'mad') ? 1 : ((Number(opts.target) > 1 ? Number(opts.target) : 0) || (this.mode === 'teams' ? 150 : 100));
   this.scores = (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six') ? new Array(this.players).fill(0) : [0,0];
   this.roundNo = 0;
   this.hands = [[],[],[],[],[],[]];
@@ -1492,7 +1492,7 @@ function renderLobby(){
           difficulties: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
           onDifficulty: function(v){ S.settings.difficulty = v; store('dm-settings', S.settings); },
           choices: { field:'target', label:'طول الماتش',
-            options: [{value:51,label:window.CafeGames.fmtNum(51)},{value:100,label:window.CafeGames.fmtNum(100)},{value:151,label:window.CafeGames.fmtNum(151)}],
+            options: [{value:50,label:window.CafeGames.fmtNum(50)},{value:100,label:window.CafeGames.fmtNum(100)},{value:150,label:window.CafeGames.fmtNum(150)}],
             onChange: function(v){ S.target = Number(v) || 100; } },
           extra: [
             { label: 'الطريق', value: (S.mode === 'duo' ? 'normal' : S.mode),

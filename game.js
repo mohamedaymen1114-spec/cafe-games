@@ -229,7 +229,7 @@ var CSS = `
 
 /* sheets + overlays */
 .cafe-lobby-spacer{flex:1;}
-.cafe-ov{position:absolute;inset:0;background:rgba(3,6,10,.86);display:flex;align-items:flex-end;
+.cafe-ov{position:absolute;inset:0;background:rgba(3,6,10,.92);display:flex;align-items:flex-end;
   justify-content:center;z-index:50;animation:cafe-fade .2s ease;}
 @keyframes cafe-fade{from{opacity:0}to{opacity:1}}
 #cafe-net{position:fixed;left:50%;transform:translateX(-50%);z-index:70;pointer-events:none;
@@ -3602,7 +3602,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '690';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '691';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4185,7 +4185,7 @@ function gopts(game){
   for (k in d) out[k] = (k in got) ? got[k] : d[k];
   /* the match length is 100 points: an older build stored 101, and a saved 101
      would keep printing "up to 101" on the lobby line forever */
-  if (game === 'domino' && Number(out.target) === 101) out.target = 100;
+  if (game === 'domino'){ var tg = Number(out.target); if (tg === 101 || tg === 151) out.target = 100; else if (tg === 51) out.target = 50; }
   return out;
 }
 function setGopts(game, patch){
@@ -5850,9 +5850,17 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-bell-badge.pop{animation:cafeBadgePop .46s cubic-bezier(.2,1.5,.4,1);}
 /* five doors: four sections and everything in one place */
 .lb-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;align-content:start;}
-/* four panels, not five: on a phone held sideways they sit in one row so the
-   whole lobby is visible without scrolling */
-@media (orientation:landscape){ .lb-secs{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-block:auto} .lb-secs .lb-sec{aspect-ratio:1/1} }
+/* the stack: half panels on top, full panels under them, all sharing the height */
+.lb-secs.lb-stack{display:flex;flex-direction:column;gap:9px;height:100%;min-height:0}
+.lb-halfrow{display:flex;gap:9px;flex:1 1 0;min-height:0}
+.lb-stack .lb-sec,.lb-halfrow .lb-sec{flex:1 1 0;min-height:0;aspect-ratio:auto;width:auto}
+/* held sideways there is not enough height for a stack of four, so the same four
+   panels sit two by two and still fill the screen */
+@media (orientation:landscape){
+  .lb-secs.lb-stack{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+  .lb-halfrow{display:contents}
+  .lb-stack .lb-sec{height:auto}
+}
 .lb-sec{position:relative;border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;
   aspect-ratio:4/3;background:#0b1119 center/cover no-repeat;
   box-shadow:0 12px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(243,197,106,.45);}
@@ -5865,7 +5873,7 @@ var LOBBY_CSS = `
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.5),0 6px 16px rgba(0,0,0,.55);text-align:right;}
 .lb-sec-name{flex:1 1 auto;min-width:0;font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;
   text-shadow:0 2px 8px rgba(0,0,0,.85);white-space:normal;line-height:1.32;}
-.lb-sec-count{position:absolute;top:9px;left:9px;z-index:2;font:800 10.5px 'Tajawal','Cairo',system-ui,sans-serif;
+.lb-sec-count{position:absolute;top:9px;right:9px;z-index:2;font:800 10.5px 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:3px 9px;
   box-shadow:0 4px 12px rgba(0,0,0,.5);}
 .lb-sec-go{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
@@ -5903,6 +5911,13 @@ var LOBBY_CSS = `
 .sec-card-go{flex:0 0 auto;font:800 10px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
   background:linear-gradient(180deg,color-mix(in srgb,var(--sacc,#F3C56A) 78%,#fff),var(--sacc,#E2B459));border-radius:999px;padding:3px 8px}
 .sec-card.soon{filter:saturate(.75)}
+.sec-foot{position:relative;z-index:3;padding:0 10px calc(6px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none}
+.sec-foot::-webkit-scrollbar{display:none}
+.sec-foot .lb-fbtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;border-radius:12px;
+  background:rgba(10,7,4,.74);border:1px solid rgba(246,214,138,.3);color:#F6E3B4;
+  font:700 9.5px 'Tajawal','Cairo',system-ui,sans-serif}
+.sec-foot .lb-fbtn svg{width:16px;height:16px}
+.sec-foot .lb-fbtn:active{transform:translateY(2px)}
 /* each section gets its own shape, not one row recoloured: the table games sit in a
    two-column grid so all seven are visible at once, the machines are wide cabinets
    one at a time, the mini games are square tiles, and the paper games read like cards */
@@ -5923,8 +5938,8 @@ var LOBBY_CSS = `
   .sec-screen.sec-slots .sec-body,.sec-screen.sec-cards .sec-body{align-items:stretch}
   .sec-screen.sec-slots .sec-row,.sec-screen.sec-cards .sec-row{align-items:stretch}
   .sec-screen.sec-slots .sec-card,.sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 60px);aspect-ratio:auto;align-self:stretch}
-  .sec-screen.sec-tables .sec-row{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sec-screen.sec-tables .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(4,minmax(0,1fr))}
   .sec-screen.sec-tables .sec-card,.sec-screen.sec-mini .sec-card{aspect-ratio:4/3}
 }
 .sec-screen.sec-slots .sec-card{box-shadow:0 16px 34px rgba(0,0,0,.62),0 0 22px color-mix(in srgb,var(--sacc,#FF7BD5) 28%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--sacc,#FF7BD5) 50%,transparent)}
@@ -6317,10 +6332,12 @@ function renderLobbyHome(){
 
   /* five doors: the four sections and everything in one place. each door carries a
      painted banner of its own, a gold frame, and the section's name on a plate. */
+  /* the lobby is a stack, not a grid of small tiles: two half panels on top, then
+     two full-width panels, so the pictures fill the screen and nothing is left empty */
   var SECTIONS = [
+    { key:'slots',  name:'ألعاب السلوتس', art:'assets/lobby/sections/sec-slots.webp', artP:'assets/lobby/sections/sec-slots-p.webp', half:true },
+    { key:'mini',   name:'الروليت والألعاب المصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
     { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp' },
-    { key:'slots',  name:'ألعاب السلوتس', art:'assets/lobby/sections/sec-slots.webp', artP:'assets/lobby/sections/sec-slots-p.webp' },
-    { key:'mini',   name:'الروليت والألعاب المصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp' },
     { key:'cards',  name:'الألعاب الورقية', art:'assets/lobby/sections/sec-cards.webp', artP:'assets/lobby/sections/sec-cards-p.webp' }
   ];
   /* each section wears its own colour: the lobby header, the card ring and the
@@ -6379,7 +6396,8 @@ function renderLobbyHome(){
 
   function paintSection(){
     row.innerHTML = '';
-    row.className = 'lb-secs';
+    row.className = 'lb-secs lb-stack';
+    var halfRow = el('div','lb-halfrow');
     SECTIONS.forEach(function(sec){
       var b = el('button','lb-sec' + (sec.wide ? ' wide' : ''));
       b.type = 'button';
@@ -6393,8 +6411,9 @@ function renderLobbyHome(){
       plate.appendChild(el('span','lb-sec-go','‹'));
       b.appendChild(plate);
       b.addEventListener('click', function(){ CafeAudio.sfx('tap'); showSectionLobby(sec); });
-      row.appendChild(b);
+      if (sec.half) halfRow.appendChild(b); else row.appendChild(b);
     });
+    row.insertBefore(halfRow, row.firstChild);
   }
 
   /* the five seconds that open a section: its own art, its name, and the same red
@@ -6495,6 +6514,7 @@ function renderLobbyHome(){
       body.appendChild(rowEl);
     }
     scr.appendChild(body);
+    try { if (window.CafeHomeFoot) scr.appendChild(window.CafeHomeFoot(true)); } catch(e){}
     document.body.appendChild(scr);
     requestAnimationFrame(function(){ scr.classList.add('in'); });
   }
@@ -6596,28 +6616,40 @@ function renderLobbyHome(){
     return g;
   }
   var soon = function(what){ return function(){ notice(what + ' قريباً جداً.'); }; };
-  var foot = el('div','lb-foot');
+  h.appendChild(buildHomeFoot());
+}
+
+/* the same gold bar the home carries, so a section lobby is never a dead end */
+function buildHomeFoot(compact){
+  var foot = el('div', compact ? 'lb-foot sec-foot' : 'lb-foot');
+  var fico = function(key){
+    var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    g.setAttribute('viewBox','0 0 24 24'); g.setAttribute('class','lb-fico'); g.setAttribute('aria-hidden','true');
+    g.innerHTML = FOOT_SVG[key] || FOOT_SVG.coin; return g;
+  };
+  var soonF = function(what){ return function(){ notice(what + ' قريباً جداً.'); }; };
   [['الإعدادات', function(){ showGameOptions({}); }, 'settings'],
    ['المتجر', function(){ showStore(); }, 'store'],
    ['شراء كوينز', function(){ showCoins(); }, 'coin'],
    ['العضوية', function(){ showVipShelf(); }, 'crown'],
    ['الرسائل', function(){ showInbox(); }, 'mail'],
    ['الصندوق اليومي', function(){ try { Coins.claimDaily(); } catch(e){ try { Coins.claimDaily(); } catch(e2){} } }, 'daily'],
-   ['البطولات', soon('البطولات'), 'trophy'],
+   ['البطولات', soonF('البطولات'), 'trophy'],
    ['الأصدقاء', function(){ showProfile(); }, 'friends'],
-   ['الهدايا', soon('الهدايا'), 'gift'],
-   ['عجلة الحظ', soon('عجلة الحظ'), 'wheel'],
+   ['الهدايا', soonF('الهدايا'), 'gift'],
+   ['عجلة الحظ', soonF('عجلة الحظ'), 'wheel'],
    ['اللغة', function(){ setLang(LANG === 'ar' ? 'en' : 'ar'); }, 'globe'],
    ['الشكوى', function(){ showComplaints(); }, 'complaint']]
   .forEach(function(row3){
     var b = el('button','lb-fbtn');
-    b.appendChild(footIcon(row3[2]));
+    b.appendChild(fico(row3[2]));
     b.appendChild(el('span','lb-flab', row3[0]));
     b.addEventListener('click', function(){ CafeAudio.sfx('tap'); row3[1](); });
     foot.appendChild(b);
   });
-  h.appendChild(foot);
+  return foot;
 }
+try { window.CafeHomeFoot = buildHomeFoot; } catch(e){}
 
 /* the section a game was opened from: leaving the game goes back there, and only
    the home itself is the root */
