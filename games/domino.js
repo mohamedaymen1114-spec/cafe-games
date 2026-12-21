@@ -116,12 +116,12 @@ var CSS = `
 .dm-root .cv-mode .cv-mode-sub{font-size:10.6px;line-height:1.5;margin-top:2px;}
 .dm-root .cv-mode .cv-mode-ico{width:30px;height:30px;border-radius:10px;}
 .dm-root .cv-mode .cv-mode-ico svg{width:16px;height:16px;}
-.dm-root .cv-record{margin:2px 0 0;padding:3px 9px;font-size:10.5px;}
+.dm-root .cv-record{display:none;}
 .dm-root .cv-record b{font-size:11px;}
-.dm-root .cv-title{font-size:30px;margin-top:6px;}
+.dm-root .cv-title{font-size:25px;margin-top:2px;}
 .dm-root .cv-cover.cv-photo{padding-bottom:6px;}
 .dm-root .cv-cover.cv-photo .cv-foot{display:none;}
-.dm-root .cv-cover.cv-photo .cv-tag{margin-top:2px;}
+.dm-root .cv-cover.cv-photo .cv-tag{margin-top:0;font-size:11.5px;}
 .dm-root .cv-sub{font-size:12px;margin-top:2px;}
 @media (min-width:520px){ .dm-six .dm-tile.dm-hand{width:46px;height:92px;} }
 .dm-seat-top{padding:2px 0 4px;}
