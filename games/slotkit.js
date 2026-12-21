@@ -97,8 +97,8 @@ function svgFor(shape, arg){
 var CSS = `
 .sk-art{position:relative;width:100%;height:100%;display:grid;place-items:center}
 .sk-img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
-.sk-scat{position:absolute;bottom:-2px;left:0;right:0;text-align:center;font:900 9px/1 Tajawal,system-ui,sans-serif;
-  letter-spacing:.08em;color:#FFF3C9;text-shadow:0 1px 3px #000,0 0 8px rgba(255,190,70,.8)}
+.sk-scat{position:absolute;bottom:-1px;left:3px;right:3px;text-align:center;font:900 8px/1 Tajawal,system-ui,sans-serif;
+  letter-spacing:.01em;white-space:nowrap;overflow:hidden;color:#FFF3C9;text-shadow:0 1px 3px #000,0 0 8px rgba(255,190,70,.8)}
 .sk-room{position:absolute;inset:0;display:flex;flex-direction:column;color:#F6EEDC;
   font-family:Tajawal,system-ui,sans-serif;overflow:hidden;background:#0b0710 center/cover no-repeat}
 .sk-room::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,rgba(0,0,0,.08),rgba(0,0,0,.78) 78%);pointer-events:none}
