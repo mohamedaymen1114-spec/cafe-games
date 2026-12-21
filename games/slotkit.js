@@ -337,8 +337,10 @@ function create(cfg){
     if (cfg.orbPanel){
       var row = el('div','sk-orbrow');
       var col = el('div','sk-orbcol');
-      row.appendChild(col);
+      /* the page runs right to left, so the last item in the row sits on the left:
+         that is where the original keeps its orb panel */
       row.appendChild(panel);
+      row.appendChild(col);
       stage.appendChild(row);
       S.orbCol = col;
     } else {
