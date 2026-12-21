@@ -1169,7 +1169,6 @@ function mountModule(host, ctx){
   buildGame();
   if (window.CafeGames && window.CafeGames.presenter && window.CafeGames.flags.presenter) window.CafeGames.presenter.mount(host, { bottom: 208 });
   renderLobby();
-  window.__dm = S;
   return { destroy: function(){ clearTimers(); closeOverlay(); S.g = null; } };
 }
 
