@@ -471,8 +471,8 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
   animation:sl-scat-glow 2.4s ease-in-out infinite alternate}
 @keyframes sl-scat-glow{from{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(255,220,150,.7))}
   to{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(255,235,180,1)) drop-shadow(0 0 34px rgba(255,170,60,.7))}}
-.sl-scat-word{display:block;flex:0 0 auto;width:92%;height:calc(var(--cellh,60px) * .20);margin-top:0;
-  position:relative;z-index:2;color:#FFF3D6;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9));}
+.sl-scat-word{display:block;flex:0 0 auto;width:56%;height:calc(var(--cellh,60px) * .13);margin-top:1px;
+  position:relative;z-index:2;color:#FFF3D6;filter:drop-shadow(0 1px 1px rgba(0,0,0,.95));opacity:.96}
 /* the wild is its own piece of art, and each machine's is its own: the ring and the
    glow come from that machine's palette, so a wild on the pharaoh does not read as the
    same token as a wild on the bass */
@@ -497,8 +497,8 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
   border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 0 12px rgba(255,255,255,.22)}
 .sl-wild-plate img.sl-sym{height:80%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:2;}
-.sl-wild-word{display:block;flex:0 0 auto;width:82%;height:calc(var(--cellh,60px) * .20);margin-top:1px;
-  position:relative;z-index:2;color:#EAF5FF;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9));}
+.sl-wild-word{display:block;flex:0 0 auto;width:48%;height:calc(var(--cellh,60px) * .13);margin-top:1px;
+  position:relative;z-index:2;color:#EAF5FF;filter:drop-shadow(0 1px 1px rgba(0,0,0,.95));opacity:.96}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
