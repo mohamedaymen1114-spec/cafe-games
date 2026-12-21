@@ -539,8 +539,10 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
   box-shadow:0 0 0 1px rgba(0,0,0,.95),0 0 0 4px rgba(0,0,0,.5),
     0 0 26px 7px rgba(255,206,110,1),0 0 60px 18px rgba(255,170,40,.75),
     inset 0 0 26px rgba(255,226,170,.45)!important}
-.sl-wild-plate img.sl-sym{filter:sepia(.92) saturate(2.1) brightness(1.24)
-  drop-shadow(0 0 9px rgba(255,228,160,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.7))!important}
+.sl-wild-plate img.sl-sym{transform:scale(1.42)!important;
+  filter:sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.34) contrast(1.06)
+  drop-shadow(0 0 10px rgba(255,232,170,1)) drop-shadow(0 0 22px rgba(255,190,80,.85))
+  drop-shadow(0 2px 3px rgba(0,0,0,.75))!important}
 .sl-wild-word{background:linear-gradient(180deg,#FFF6DC,#FFD37A 60%,#C98B24)!important;color:#1B1204!important}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
