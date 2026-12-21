@@ -465,6 +465,7 @@ function create(cfg){
   }
 
   function idle(){
+    if (cfg.firstGrid){ paintGrid(cfg.firstGrid, []); return; }
     var pool = cfg.roll || [1,2,3,4,5,6,7,8];
     var cells = S.gridEl.children;
     for (var i=0;i<cells.length;i++) cells[i].appendChild(cellArt(pool[i % pool.length]));
