@@ -170,12 +170,16 @@ function mount(host, ctx){
   function finish(outcome){
     S.over = true;
     var bonus = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
+    var signed = !!(window.CafeBackend && window.CafeBackend.signedIn && window.CafeBackend.signedIn());
     if (S.paidIn && window.CafeGames && CafeGames.settleGame){
       try { if (CafeGames.recordResult) CafeGames.recordResult('goods', 'normal', outcome); } catch(e){}
+      /* the server owns the coins: the ticket is settled there and it pays the win.
+         a local credit on top of that would show the player money the ledger never
+         received, so it is only used when nobody is signed in */
       try { CafeGames.settleGame('goods', 'normal', outcome, S.stake); } catch(e){}
     }
     var wallet = (ctx && ctx.coins) || (window.CafeGames && CafeGames.coins && CafeGames.coins()) || null;
-    if (outcome === 'win' && bonus && wallet && wallet.add){ try { wallet.add(bonus); } catch(e){} }
+    if (!signed && outcome === 'win' && bonus && wallet && wallet.add){ try { wallet.add(bonus); } catch(e){} }
     var over = el('div','gd-over');
     over.appendChild(el('h3', null, outcome === 'win' ? 'الرف خلص' : 'الحركات خلصت'));
     over.appendChild(el('p', null, outcome === 'win'
