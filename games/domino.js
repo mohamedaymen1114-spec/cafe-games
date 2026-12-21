@@ -109,6 +109,17 @@ var CSS = `
 .dm-six .dm-hand{gap:4px;}
 .dm-six .dm-tile.dm-hand{width:34px;height:68px;}
 .dm-six .dm-tile.dm-hand .dm-pip{width:3px;height:3px;}
+/* the four ways to play fit one screen on a phone held sideways: two columns,
+   compact cards, and the rules line still readable */
+.dm-root .cv-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;max-width:100%;}
+.dm-root .cv-mode{padding:8px 10px;border-radius:15px;gap:8px;font-size:14.5px;line-height:1.3;}
+.dm-root .cv-mode .cv-mode-sub{font-size:10.6px;line-height:1.5;margin-top:2px;}
+.dm-root .cv-mode .cv-mode-ico{width:30px;height:30px;border-radius:10px;}
+.dm-root .cv-mode .cv-mode-ico svg{width:16px;height:16px;}
+.dm-root .cv-record{margin:2px 0 0;padding:3px 9px;font-size:10.5px;}
+.dm-root .cv-record b{font-size:11px;}
+.dm-root .cv-title{font-size:30px;}
+.dm-root .cv-sub{font-size:12px;margin-top:2px;}
 @media (min-width:520px){ .dm-six .dm-tile.dm-hand{width:46px;height:92px;} }
 .dm-seat-top{padding:2px 0 4px;}
 .dm-seat-head{display:flex;align-items:center;gap:6px;justify-content:center;}
