@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '614';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '615';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5788,10 +5788,11 @@ var LOBBY_CSS = `
 .lb-sec-plate{position:absolute;left:9px;right:9px;bottom:9px;display:flex;align-items:center;gap:8px;
   padding:8px 11px;border-radius:13px;background:linear-gradient(180deg,rgba(12,9,4,.86),rgba(6,5,3,.94));
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.5),0 6px 16px rgba(0,0,0,.55);text-align:right;}
-.lb-sec-name{flex:1 1 auto;min-width:0;font:900 14.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;
-  text-shadow:0 2px 8px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.lb-sec-count{flex:0 0 auto;font:800 10.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
-  background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:3px 8px;}
+.lb-sec-name{flex:1 1 auto;min-width:0;font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;
+  text-shadow:0 2px 8px rgba(0,0,0,.85);white-space:normal;line-height:1.32;}
+.lb-sec-count{position:absolute;top:9px;left:9px;z-index:2;font:800 10.5px 'Tajawal','Cairo',system-ui,sans-serif;
+  color:#2a1b04;background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:3px 9px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);}
 .lb-sec-go{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
   background:rgba(243,197,106,.16);color:#F3C56A;font-size:15px;font-weight:900;}
 @media (orientation:landscape){ .lb-sec{aspect-ratio:16/9} .lb-sec.wide{aspect-ratio:16/4.2} }
@@ -6286,11 +6287,11 @@ function renderLobbyHome(){
       b.type = 'button';
       b.style.backgroundImage = 'url("' + sec.art + '")';
       b.setAttribute('aria-label', sec.name);
-      var plate = el('span','lb-sec-plate');
-      plate.appendChild(el('span','lb-sec-name', sec.name));
       var list = sectionGames(sec.key);
       var live = list.filter(function(g){ return !g.soon; }).length;
-      plate.appendChild(el('span','lb-sec-count', live ? fmtNum(live) + ' ألعاب' : 'قريباً'));
+      b.appendChild(el('span','lb-sec-count', live ? fmtNum(live) + ' ألعاب' : 'قريباً'));
+      var plate = el('span','lb-sec-plate');
+      plate.appendChild(el('span','lb-sec-name', sec.name));
       plate.appendChild(el('span','lb-sec-go','‹'));
       b.appendChild(plate);
       b.addEventListener('click', function(){ CafeAudio.sfx('tap'); showSectionLobby(sec); });
