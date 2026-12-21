@@ -197,6 +197,23 @@ var CSS = `
   display:flex;flex-direction:column;align-items:center;padding:1px 4px 2px;
   background:linear-gradient(180deg,rgba(14,9,4,0) 0%,rgba(14,9,4,.55) 40%,rgba(14,9,4,.92) 100%);}
 .dm-root .cv-cover.cv-photo .cv-mode .cv-mode-sub{font-size:8.5px;line-height:1.3;margin-top:0;color:#E8D9B8;}
+/* the four bet rooms, as the original lays them out: a green strip with the stake,
+   the number big, and how many players are in that room right now */
+.dm-rooms{width:min(94vw,520px);}
+.dm-rooms h2{margin:0 0 2px;}
+.dm-rooms-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 10px;}
+.dm-room{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(243,197,106,.4);background:linear-gradient(180deg,#F6EEDC,#E7DAC0);
+  box-shadow:0 6px 14px rgba(0,0,0,.42);cursor:pointer;font-family:inherit;}
+.dm-room:active{transform:scale(.985);}
+.dm-room-top{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 6px;
+  background:linear-gradient(180deg,#2FA45E,#1E7B45);color:#EAFFF2;font-size:11.5px;font-weight:900;}
+.dm-room-top svg{width:11px;height:11px;}
+.dm-room-num{display:block;padding:9px 4px 3px;font-size:26px;line-height:1;font-weight:900;color:#D2691E;
+  font-family:var(--f-d);text-align:center;letter-spacing:0;}
+.dm-room-foot{display:flex;align-items:center;justify-content:flex-start;gap:3px;padding:0 7px 5px;
+  font-size:10px;font-weight:800;color:#6B5B45;}
+.dm-room-foot svg{width:9px;height:9px;}
 .dm-root .cv-sub{font-size:12px;margin-top:2px;}
 @media (min-width:520px){ .dm-six .dm-tile.dm-hand{width:46px;height:92px;} }
 .dm-seat-top{padding:2px 0 4px;}
@@ -1684,12 +1701,62 @@ function openOverlay(card){
   return ov;
 }
 
+/* the four rooms: one list, one place to change them */
+var ROOM_STAKES = [100, 1000, 10000, 50000];
+var PERSON_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+
+/* how many players are in each room right now: a real count from the server
+   (players who opened a domino match at that stake in the last hour) */
+function roomCounts(cb){
+  var be = window.CafeBackend;
+  if (!be || !be.rpc || !be.signedIn || !be.signedIn()){ cb({}); return; }
+  be.rpc('room_activity', { p_game: 'domino' }).then(function(rows){
+    var m = {};
+    (rows || []).forEach(function(r){ m[Number(r.stake)] = Number(r.players) || 0; });
+    cb(m);
+  }).catch(function(){ cb({}); });
+}
+
+function showRooms(mode, done){
+  var card = el('div','dm-card dm-rooms');
+  card.appendChild(el('h2', null, 'اختار الرهان المناسب'));
+  card.appendChild(el('div','dm-card-sub','الرهان بيتخصم مرة واحدة عند الدخول. الكسبان بياخد الرهان + مكافأة.'));
+  var grid = el('div','dm-rooms-grid');
+  card.appendChild(grid);
+  var feet = [];
+  ROOM_STAKES.forEach(function(st){
+    var b = el('button','dm-room');
+    var top = el('span','dm-room-top');
+    top.innerHTML = '<span>+' + window.CafeGames.fmtNum(st) + '</span>' + COIN_SVG;
+    b.appendChild(top);
+    b.appendChild(el('b','dm-room-num', window.CafeGames.fmtNum(st)));
+    var foot = el('span','dm-room-foot');
+    foot.innerHTML = '<span>…</span>' + PERSON_SVG;
+    b.appendChild(foot);
+    feet.push({ st: st, foot: foot });
+    b.addEventListener('click', function(){ closeOverlay(); done(st); });
+    grid.appendChild(b);
+  });
+  var back = el('button','dm-btn dm-ghost','رجوع');
+  back.addEventListener('click', closeOverlay);
+  var acts = el('div','dm-card-actions');
+  acts.appendChild(back);
+  card.appendChild(acts);
+  openOverlay(card);
+  roomCounts(function(m){
+    feet.forEach(function(f){
+      var n = m[f.st];
+      f.foot.firstChild.textContent = (typeof n === 'number' ? window.CafeGames.fmtNum(n) : '0');
+    });
+  });
+}
+
 function startMatch(mode){
   clearTimers();
   closeOverlay();
   var m = mode || S.mode, prac = practiceMode();
-  if (!prac && !S.paidIn && window.CafeGames && CafeGames.pickStake){
-    return CafeGames.pickStake('domino', S.settings.difficulty, function(stake){ S.stake = stake; S.paidIn = true; startMatch(mode); });
+  if (!prac && !S.paidIn){
+    return showRooms(mode, function(stake){ S.stake = stake; S.paidIn = true; startMatch(mode); });
   }
   var fee = prac ? 0 : (S.stake || 0);
   S.paidIn = false;
