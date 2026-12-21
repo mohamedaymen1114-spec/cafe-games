@@ -6,9 +6,9 @@
 
 var UNITS = 2;                    /* a tile is 2x2 half-units */
 var LAYERS = [
-  { x0:0, x1:10, y0:0, y1:12 },   /* 6 x 7 = 42 */
-  { x0:1, x1:7,  y0:1, y1:9 },    /* 4 x 5 = 20 */
-  { x0:2, x1:4,  y0:1, y1:5 }     /* 2 x 3 = 6  */
+  { x0:0, x1:8,  y0:0, y1:16 },   /* 5 x 9 = 45 */
+  { x0:1, x1:5,  y0:1, y1:13 },   /* 3 x 7 = 21 */
+  { x0:2, x1:4,  y0:1, y1:7 }     /* 2 x 4 = 8  */
 ];
 var BASE_COLS = (LAYERS[0].x1 - LAYERS[0].x0) / UNITS + 1;
 var BASE_ROWS = (LAYERS[0].y1 - LAYERS[0].y0) / UNITS + 1;
@@ -190,7 +190,7 @@ function mount(host, ctx){
     stage.innerHTML = '';
     stage.appendChild(comboEl);
     var alive = S.tiles.filter(function(t){ return !t.gone; });
-    var PAD = 18;
+    var PAD = 6;
     var aw = (board.clientWidth || 360) - 2 * PAD;
     var ah = (board.clientHeight || 600) - 2 * PAD;
     /* the stage is the base grid plus the layer shift, and it has to fit both ways */
