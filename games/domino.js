@@ -366,7 +366,7 @@ var CSS = `
 @keyframes dm-pulse{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 0 rgba(243,197,106,.55);}50%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 14px rgba(243,197,106,0);}}
 
 /* ---------- overlays ---------- */
-.dm-ov{position:absolute;inset:0;background:rgba(3,6,10,.74);backdrop-filter:blur(7px);display:flex;align-items:flex-end;
+.dm-ov{position:absolute;inset:0;background:rgba(3,6,10,.88);display:flex;align-items:flex-end;
   justify-content:center;z-index:20;animation:dm-fade .2s ease;}
 @keyframes dm-fade{from{opacity:0;}to{opacity:1;}}
 .dm-card{width:100%;max-width:440px;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;
@@ -564,8 +564,8 @@ var CSS = `
 /* 11. the win card: a gilt frame and falling confetti */
 .dm-card{box-shadow:inset 0 0 0 2px rgba(255,214,140,.65),inset 0 1px 0 rgba(255,246,216,.4),0 24px 60px rgba(0,0,0,.65)!important;}
 .dm-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit;}
-.dm-confetti i{position:absolute;top:-14px;width:7px;height:11px;border-radius:2px;opacity:0;
-  animation:dm-fall 1.9s linear infinite;}
+.dm-confetti i{position:absolute;top:-14px;width:7px;height:11px;border-radius:2px;opacity:0;will-change:transform;
+  animation:dm-fall 1.9s linear 2 forwards;}
 @keyframes dm-fall{
   0%{transform:translateY(-16px) rotate(0deg);opacity:0;}
   8%{opacity:1;}
@@ -636,7 +636,7 @@ var CSS = `
   filter:drop-shadow(0 0 6px rgba(255,206,110,.28));}
 @media (orientation: portrait){
   /* the room: dark planks under the mat, so the corners show floor rather than felt */
-  .dm-game{background:url("assets/bg2-green-900x1600.png") center center/cover no-repeat,#0b3b2a;}
+  .dm-game{background:url("assets/bg2-green-900x1600.jpg") center center/cover no-repeat,#0b3b2a;}
   .dm-game::before{display:none;}
   .dm-table{padding:6px 8px 0;}
   /* the mat takes every pixel between the opponent's plate and the hand */
@@ -2323,7 +2323,7 @@ function showMatchOverlay(){
   card.appendChild(el('h2', null, won ? 'انتصار' : 'خسرت الماتش'));
   if (won){
     var cf = el('div','dm-confetti'), ci, cols = ['#FFD97A','#F3C56A','#7FE3B4','#FF9F6B','#FFFFFF'];
-    for (ci=0; ci<34; ci++){
+    for (ci=0; ci<18; ci++){
       var bit = document.createElement('i');
       bit.style.left = (Math.random()*100).toFixed(1) + '%';
       bit.style.background = cols[ci % cols.length];

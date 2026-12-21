@@ -350,7 +350,7 @@ var CSS = `
 /* ---------- portrait: a mat on a wood floor ---------- */
 @media (orientation: portrait){
   /* the room: dark planks under the mat, so the corners show floor rather than felt */
-  .dm-game{background:url("assets/bg2-green-900x1600.png") center center/cover no-repeat,#0b3b2a;}
+  .dm-game{background:url("assets/bg2-green-900x1600.jpg") center center/cover no-repeat,#0b3b2a;}
   .dm-game::before{display:none;}
   .dm-table{padding:6px 8px 0;}
   /* the mat takes every pixel between the opponent's plate and the hand */
@@ -382,7 +382,7 @@ var CSS = `
 @media (orientation: landscape){
   /* their table is three flat layers: a full screen gradient, a gold ring as the
      table edge, and a glow over the felt. no wood floor, no shadow under a mat. */
-  .dm-game{background:url("assets/bg2-green-1600x900.png") center center/cover no-repeat,#0b3b2a !important;}
+  .dm-game{background:url("assets/bg2-green-1600x900.jpg") center center/cover no-repeat,#0b3b2a !important;}
   .dm-game::before{display:none;}
   /* the horizon: a dark silhouette along the bottom, which is what gives the felt
      a distance and a scale instead of reading as a bare green rectangle */

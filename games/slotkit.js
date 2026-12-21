@@ -8,7 +8,7 @@
 
 /* the one value-of-play ladder. both slot shells read this, so the +/- buttons and the
    stake he lands on always walk the same list the server accepts */
-var CAFE_STAKES = [10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000];
+var CAFE_STAKES = [50,100,200,300,500,1000,2000,3000,5000,10000,20000,30000,50000,100000];
 try { window.CAFE_STAKES = CAFE_STAKES; } catch(e){}
 
 var NS = 'http://www.w3.org/2000/svg';
@@ -177,7 +177,7 @@ var CSS = `
 .sk-rotate{display:none;}
 @media (orientation:portrait){
   .sk-rotate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-    position:absolute;inset:auto 0 0 0;top:56px;z-index:8;background:rgba(6,10,14,.86);backdrop-filter:blur(3px);
+    position:absolute;inset:auto 0 0 0;top:56px;z-index:8;background:rgba(6,10,14,.94);
     text-align:center;padding:14px;}
   .sk-rot-ico{font-size:34px;color:#F3C56A;line-height:1;}
   .sk-rot-t{font-size:17px;font-weight:900;color:#FFE2A8;}

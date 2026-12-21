@@ -229,7 +229,7 @@ var CSS = `
 
 /* sheets + overlays */
 .cafe-lobby-spacer{flex:1;}
-.cafe-ov{position:absolute;inset:0;background:rgba(3,6,10,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-end;
+.cafe-ov{position:absolute;inset:0;background:rgba(3,6,10,.86);display:flex;align-items:flex-end;
   justify-content:center;z-index:50;animation:cafe-fade .2s ease;}
 @keyframes cafe-fade{from{opacity:0}to{opacity:1}}
 #cafe-net{position:fixed;left:50%;transform:translateX(-50%);z-index:70;pointer-events:none;
@@ -356,7 +356,7 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cv-foot{margin-top:auto;padding-top:10px;font-size:11.5px;color:#6F8394;text-align:center;line-height:1.9;}
 .cv-record{align-self:center;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;margin:8px 0 0;padding:7px 12px;white-space:nowrap;max-width:100%;
   border-radius:999px;background:rgba(9,13,19,.58);border:1px solid color-mix(in srgb,var(--acc,#F3C56A) 34%,transparent);
-  font-size:12px;font-weight:700;color:#D6E0E8;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  font-size:12px;font-weight:700;color:#D6E0E8;background:rgba(6,10,15,.8);}
 .cv-record b{font-family:var(--f-d);font-size:12px;font-weight:800;color:color-mix(in srgb,var(--acc,#F3C56A) 55%,#fff);}
 .cv-record .cv-record-label{font-size:11px;font-weight:700;color:#93A4B2;}
 .cv-record .cv-record-sep{color:#5A6B79;}
@@ -858,17 +858,17 @@ body.cafe-ov-on .cafe-toast{top:auto;bottom:20px;}
 .cv-cover.cv-photo .cv-title{margin-top:auto;background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:color-mix(in srgb,var(--acc,#F3C56A) 34%,#FFF6E4);color:color-mix(in srgb,var(--acc,#F3C56A) 34%,#FFF6E4);letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.95),0 6px 18px rgba(0,0,0,.9),0 14px 44px rgba(0,0,0,.8);}
 .cv-cover.cv-photo .cv-tag{color:#D9E2EA;text-shadow:0 2px 12px rgba(0,0,0,.85);}
 .cv-cover.cv-photo .cv-mode{background:linear-gradient(160deg,rgba(24,32,43,.88),rgba(11,16,23,.92));
-  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border-color:rgba(255,255,255,.14);
+  border-color:rgba(255,255,255,.14);
   box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);}
 .cv-cover.cv-photo .cv-mode.cv-primary{background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#20140A;
   border-color:color-mix(in srgb,var(--acc,#F3C56A) 62%,#fff);box-shadow:0 16px 34px color-mix(in srgb,var(--acc,#F3C56A) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.5);}
 .cv-cover.cv-photo .cv-mode.cv-primary .cv-mode-ico{background:rgba(42,27,4,.14);color:#2A1B04;}
 .cv-cover.cv-photo .cv-mode.cv-primary .cv-mode-sub{color:#43300F;font-weight:700;}
 .cv-cover.cv-photo .cv-foot{margin-top:12px;color:#AEbcc9;text-shadow:0 2px 10px rgba(0,0,0,.85);}
-.cv-cover.cv-photo .cv-seg{background:rgba(6,9,13,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(255,255,255,.15);}
+.cv-cover.cv-photo .cv-seg{background:rgba(6,9,13,.88);border-color:rgba(255,255,255,.15);}
 .cv-cover.cv-photo .cv-label{color:#C8D3DD;text-shadow:0 2px 10px rgba(0,0,0,.85);}
 .cv-cover.cv-photo .cv-chip,.cv-cover.cv-photo .cafe-icon{background:rgba(9,13,19,.6);
-  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);}
+}
 /* ---------- buying coins ---------- */
 .cn-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px;}
 /* a package row: the coin, the amount, the price, and the ask button on one line */
@@ -3456,7 +3456,7 @@ var CafeAudio = (function(){
     cards: 'assets/music/cards.mp3',
     fish:  'assets/music/fish.mp3'
   };
-  var trackId = null, trackEl = null, lastTrack = null;
+  var trackId = null, trackEl = null, lastTrack = null, trackEls = {};
 
   function fadeTo(node, to, ms){
     if (!node) return;
@@ -3479,8 +3479,11 @@ var CafeAudio = (function(){
     if (trackId === id && trackEl) return;
     var old = trackEl;
     if (old) fadeTo(old, 0, 380);
-    var node = new Audio(TRACKS[id]);
-    node.loop = true; node.volume = 0; node.preload = 'auto';
+    /* one element per track, reused: a fresh Audio on every section change piles
+       up decoders on a weak phone */
+    var node = trackEls[id];
+    if (!node){ node = new Audio(TRACKS[id]); node.loop = true; node.preload = 'auto'; trackEls[id] = node; }
+    node.volume = 0;
     try {
       var pr = node.play();
       if (pr && pr.then) pr.then(function(){ fadeTo(node, Math.min(1, st.music * 1.5), 420); })
@@ -3599,7 +3602,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '688';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '689';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6062,7 +6065,7 @@ function shellCss(){
 /* every panel on the home screen is glass: the hall has to read through it */
 .cafe-lobby .lb-id,.cafe-lobby .lb-coins,.cafe-lobby .lb-foot,.cafe-lobby .lb-fbtn,
 .cafe-lobby .lb-tab:not(.on){
-  background:rgba(8,6,14,.44) !important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  background:rgba(8,6,14,.78) !important;
   border-color:rgba(243,197,106,.42) !important}
 .cafe-lobby .lb-coins{color:#FFE9BE !important}
 .cafe-lobby .lb-coins b{color:#FFF3D0 !important;text-shadow:0 1px 3px rgba(0,0,0,.7)}
@@ -6070,7 +6073,7 @@ function shellCss(){
 .cafe-lobby .lb-promo{display:flex;gap:10px;flex:0 0 auto;padding:2px 2px 0}
 .cafe-lobby .lb-promo-card{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:38px;
   border-radius:14px;padding:6px 10px;cursor:pointer;border:1px solid rgba(243,197,106,.5);
-  background:linear-gradient(180deg,rgba(60,26,90,.55),rgba(12,6,20,.72));backdrop-filter:blur(8px);
+  background:linear-gradient(180deg,rgba(60,26,90,.72),rgba(12,6,20,.88));
   box-shadow:inset 0 1px 0 rgba(255,236,180,.35),0 8px 18px rgba(0,0,0,.45);color:#FFF3D0}
 .cafe-lobby .lb-promo-card:active{transform:translateY(1px)}
 .lb-promo-art{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
@@ -6440,6 +6443,8 @@ function renderLobbyHome(){
   /* the section's own full screen: its art blurred behind, its name above, its games
      paging sideways with real space between them */
   function openSectionScreen(sec){
+    CUR_SECTION = sec;
+    window.CafeOpenSection = openSectionScreen;
     var scr = el('div','sec-screen sec-' + sec.key);
     scr.setAttribute('dir','rtl');
     scr.style.setProperty('--sacc', SECTION_ACCENT[sec.key] || '#F3C56A');
@@ -6452,6 +6457,7 @@ function renderLobbyHome(){
     back.setAttribute('aria-label','رجوع للرئيسية');
     back.addEventListener('click', function(){
       CafeAudio.sfx('tap');
+      CUR_SECTION = null;
       scr.classList.remove('in'); scr.classList.add('out');
       setTimeout(function(){ if (scr.parentNode) scr.parentNode.removeChild(scr); }, 240);
     });
@@ -6613,6 +6619,10 @@ function renderLobbyHome(){
   h.appendChild(foot);
 }
 
+/* the section a game was opened from: leaving the game goes back there, and only
+   the home itself is the root */
+var CUR_SECTION = null;
+
 function renderHome(){
   if (typeof renderLobbyHome === 'function'){ renderLobbyHome(); return; }
   var h = S.homeEl;
@@ -6740,6 +6750,8 @@ function backHome(){
   S.gameId = null;
   if (Profile.current()) renderHome(); else renderAuth();
   screenIn(S.homeEl);
+  /* one step back, not two: the player returns to the section they came through */
+  try { if (CUR_SECTION && window.CafeOpenSection) window.CafeOpenSection(CUR_SECTION); } catch(e){}
 }
 
 var LAST_GAME_KEY = 'cafe-last-game';

@@ -19,6 +19,9 @@ var CSS = `
   background:radial-gradient(120% 80% at 50% -10%,#16202C 0%,#0E141C 45%,#080B10 100%);
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;direction:rtl;}
 .ld-root *{box-sizing:border-box;}
+/* the assistant figure is a floating overlay, not a grid row: as a grid item it was
+   stealing 76px from the bottom of the board and keeping it small */
+.ld-root .pp-wrap{position:absolute !important;}
 /* ---- cafe table: wood surface, warm lamp, contact shadows ---- */
 .dm-root,.ld-root,.xo-root{
   background-color:#3A2415;
@@ -84,6 +87,9 @@ var CSS = `
 .ld-dot{width:9px;height:9px;border-radius:50%;}
 
 .ld-boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 4px 2px;position:relative;}
+/* the die sits on the board, bottom centre, like the café table */
+.ld-boardwrap > .ld-dice{position:absolute;left:50%;bottom:6px;margin-left:-26px;width:52px;height:52px;z-index:6;}
+.ld-boardwrap > .ld-dice::before{display:none;}
 .ld-boardwrap::before{content:none;}
 .ld-board::before{content:"";position:absolute;inset:-16px -14px -18px;border-radius:26px;z-index:-1;
   background:
@@ -171,12 +177,15 @@ var CSS = `
 .ld-board.ld-render .ld-yard::after{content:none;}
 .ld-board.ld-render .ld-cell.ld-hp{opacity:.94;mix-blend-mode:multiply;border:0;border-radius:2px;box-shadow:none;filter:saturate(1.35)}
 .ld-board.ld-render .ld-cell.ld-track.ld-safe{background:none;box-shadow:none;}
-.ld-board.ld-render .ld-cell.ld-safe::after{content:"";position:absolute;inset:27%;border-radius:50%;
-  background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.10),rgba(0,0,0,.12));
-  box-shadow:inset 0 2px 3px rgba(0,0,0,.26),inset 0 -1px 1px rgba(255,255,255,.55);}
-.ld-board.ld-render .ld-center{border:0;border-radius:10px;mix-blend-mode:multiply;
-  background:conic-gradient(from 45deg,rgba(243,197,106,.55) 0 25%,rgba(99,192,138,.55) 0 50%,rgba(90,169,230,.55) 0 75%,rgba(226,104,92,.55) 0 100%);
-  box-shadow:inset 0 2px 9px rgba(0,0,0,.16);}
+.ld-board.ld-render .ld-cell.ld-safe::after{content:"";position:absolute;inset:11%;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 7 61.8 37.6 94.5 38.6 68.8 59.2 78.5 91.4 50 73 21.5 91.4 31.2 59.2 5.5 38.6 38.2 37.6Z' fill='%239B6A2B'/></svg>") center/contain no-repeat;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px 0 rgba(0,0,0,.18));}
+.ld-board.ld-render .ld-cell.ld-block::after{content:"";position:absolute;inset:7%;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='36' fill='%23FBF3DF' stroke='%23AE4736' stroke-width='9'/><path d='M26 74 74 26' stroke='%23AE4736' stroke-width='9' stroke-linecap='round'/></svg>") center/contain no-repeat;}
+.ld-board.ld-render .ld-center{border:0;border-radius:0;mix-blend-mode:normal;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background:conic-gradient(from 0deg,#E3A93C 0 25%,#2F6FC0 25% 50%,#C0392B 50% 75%,#3E9E63 75% 100%);
+  box-shadow:none;}
 .ld-board.ld-render .ld-center::after{content:none;}
 .ld-render .ld-center{background:conic-gradient(from 0deg,rgba(38,132,66,.34) 0 25%,rgba(196,158,34,.34) 25% 50%,rgba(36,78,176,.34) 50% 75%,rgba(186,36,36,.34) 75% 100%);box-shadow:inset 0 0 0 1px rgba(90,64,28,.35),inset 0 6px 14px rgba(60,40,10,.28);border-radius:3px;}
 .ld-board.ld-render .ld-yard.ld-yard-0{right:.7%;top:.7%;}
@@ -219,10 +228,9 @@ var CSS = `
 
 .ld-dice::before{content:"";position:absolute;left:50%;bottom:-12px;width:calc(var(--d) + 8px);height:20px;transform:translateX(-50%);
   border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 72%);z-index:0;}
-.ld-dice{perspective:560px;}
-.ld-cube-tilt{position:absolute;inset:0;transform-style:preserve-3d;z-index:2;transform:rotateX(-11deg) rotateY(15deg);}
-.ld-cube{position:absolute;inset:0;transform-style:preserve-3d;
-  transform:rotateX(0deg) rotateY(0deg);transition:transform .82s cubic-bezier(.18,.9,.18,1);}
+.ld-dice{perspective:none;}
+.ld-cube-tilt{position:absolute;inset:0;z-index:2;transform:none;}
+.ld-cube{position:absolute;inset:0;}
 .ld-cf{position:absolute;inset:0;border-radius:13px;box-sizing:border-box;
   display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:11px;gap:2px;
   background:linear-gradient(155deg,#FFFDF7 0%,#FAF4E6 48%,#EFE5CC 76%,#E2D6B8 100%);
@@ -248,7 +256,7 @@ var CSS = `
   background:linear-gradient(180deg,#FFE08F,#E3AE44);box-shadow:0 5px 12px rgba(0,0,0,.5);}
 .ld-dice.ld-disabled{opacity:.55;pointer-events:none;}
 
-.ld-ov{position:absolute;inset:0;background:rgba(3,6,10,.74);backdrop-filter:blur(7px);display:flex;align-items:flex-end;
+.ld-ov{position:absolute;inset:0;background:rgba(3,6,10,.74);display:flex;align-items:flex-end;
   justify-content:center;z-index:20;animation:ld-fade .2s ease;}
 @keyframes ld-fade{from{opacity:0}to{opacity:1}}
 .ld-card{width:100%;max-width:440px;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;
@@ -265,6 +273,42 @@ var CSS = `
   color:#2A1B04;box-shadow:0 6px 16px color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent);margin-top:10px;transition:transform .12s ease;}
 .ld-btn:active{transform:translateY(1px) scale(.99);box-shadow:none;}
 .ld-btn.ld-ghost{background:#1C2632;color:#EEF3F7;box-shadow:none;border:1px solid rgba(255,255,255,.08);}
+/* the win screen: burst backdrop, gold YOU WIN, the amount, a timer, exit/continue */
+.ld-win{position:absolute;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,#B52711 0%,#82180B 42%,#400D06 100%);animation:ld-fade .22s ease;}
+.ld-win::before{content:"";position:absolute;inset:-40%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,206,110,.20) 0deg 8deg,rgba(255,206,110,0) 8deg 16deg);
+  animation:ld-win-spin 22s linear infinite;}
+.ld-win::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,214,120,.20) 0%,rgba(255,214,120,0) 55%);}
+@keyframes ld-win-spin{to{transform:rotate(360deg);}}
+.ld-win-in{position:relative;z-index:1;width:100%;max-width:420px;padding:18px 20px calc(16px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;text-align:center;}
+.ld-win-time{position:absolute;top:10px;right:18px;font-size:13px;font-weight:900;color:#FFDE9E;letter-spacing:.5px;
+  background:rgba(0,0,0,.30);border:1px solid rgba(255,214,130,.42);border-radius:999px;padding:4px 11px;}
+.ld-win-title{font-size:clamp(30px,10vw,46px);font-weight:900;letter-spacing:2px;line-height:1.05;
+  font-family:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;text-transform:uppercase;
+  background:linear-gradient(180deg,#FFF6CE 0%,#FFD64F 36%,#F0A21C 64%,#FFE58A 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #6E3300;
+  filter:drop-shadow(0 4px 0 #7A3A05) drop-shadow(0 9px 14px rgba(0,0,0,.55));}
+.ld-win-lose .ld-win-title{background:linear-gradient(180deg,#F2F5F8 0%,#C6D2DC 40%,#8B9BA8 70%,#DCE4EA 100%);
+  -webkit-text-stroke:2px #2B3640;filter:drop-shadow(0 4px 0 #2B3640) drop-shadow(0 9px 14px rgba(0,0,0,.5));}
+.ld-win-ava{width:72px;height:72px;border-radius:50%;overflow:hidden;margin:12px 0 0;
+  border:3px solid #FFD24A;box-shadow:0 0 0 4px rgba(0,0,0,.30),0 6px 16px rgba(0,0,0,.5);background:#2A1B04;}
+.ld-win-ava > *{width:100%;height:100%;display:block;}
+.ld-win-lbl{margin-top:12px;font-size:12px;font-weight:800;color:#FFC98A;letter-spacing:1.5px;}
+.ld-win-amt{margin-top:2px;font-size:clamp(36px,12.5vw,56px);font-weight:900;line-height:1.08;
+  font-family:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;
+  background:linear-gradient(180deg,#FFF8D6 0%,#FFD64F 34%,#F5A81B 66%,#FFEC9C 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #6E3300;
+  filter:drop-shadow(0 5px 0 #7A3A05) drop-shadow(0 10px 16px rgba(0,0,0,.5));}
+.ld-win-lose .ld-win-amt{background:linear-gradient(180deg,#F2F5F8 0%,#C6D2DC 40%,#8B9BA8 70%,#DCE4EA 100%);
+  -webkit-text-stroke:2px #2B3640;filter:drop-shadow(0 5px 0 #2B3640) drop-shadow(0 10px 16px rgba(0,0,0,.5));}
+.ld-win-sub{margin-top:10px;font-size:12.5px;font-weight:700;color:#FFD9B0;line-height:1.75;}
+.ld-win-rule{width:78%;height:1px;margin:16px 0 0;background:linear-gradient(90deg,rgba(255,214,130,0),rgba(255,214,130,.65),rgba(255,214,130,0));}
+.ld-win-btns{display:flex;gap:10px;width:100%;margin-top:14px;}
+.ld-win-btns .ld-btn{margin-top:0;}
+.ld-win-btns .ld-btn.ld-ghost{background:rgba(0,0,0,.34);border:1px solid rgba(255,214,130,.45);color:#FFE3B8;}
 .ld-list{margin:8px 0;padding-inline-start:20px;font-size:13px;line-height:2;color:#C6D5E0;font-weight:600;}
 .ld-list li::marker{color:#F3C56A;}
 
@@ -274,20 +318,25 @@ var CSS = `
 @media (orientation:landscape) and (max-height:560px){
   /* wide layout: square board takes the full height on one side, seats stay on top
      and the status + dice move to a side column instead of eating board height */
-  .ld-game{display:grid;grid-template-columns:minmax(0,1fr) 240px;grid-template-rows:auto minmax(0,1fr);
-           grid-template-areas:"hud hud" "board foot";}
+  .ld-game{display:grid;grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto minmax(0,1fr);
+           grid-template-areas:"hud hud" "board foot";height:100%;}
+  /* the dice sits on the board itself, the way the café table shows it */
+  .ld-boardwrap{position:relative;}
+  .ld-dice{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:46px;height:46px;z-index:6;}
+  .ld-dice::before{display:none;}
   .ld-hud{grid-area:hud;padding:6px 12px 4px;}
   .ld-boardwrap{grid-area:board;min-height:0;padding:2px 10px 8px;display:flex;align-items:center;justify-content:center;}
   .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;}
   .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
            padding:8px;border-inline-start:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22);}
-  .ld-dice{width:86px;height:86px;}
+  .ld-dice{width:46px;height:46px;}
   .ld-status{font-size:13.5px;line-height:1.6;text-align:center;max-width:200px;}
 }`;
 
 /* the rendered board surface. Flip to false to fall back to the CSS board. */
 var RENDER_BOARD = true;
-var COLORS = ['#F5B72E', '#E04B3F', '#2F86D8', '#35A85C'];
+/* the café board's order: green top-left, yellow top-right, red bottom-left, blue bottom-right */
+var COLORS = ['#3E9E63', '#E3A93C', '#2F6FC0', '#C0392B'];
 
 function pawnSvg(col, id){
   var light = shade(col, .42), dark = shade(col, -.38), mid = col;
@@ -327,6 +376,9 @@ function el(tag, cls, text){
 }
 
 var ENTRY = 0, SPEED = 1.35;
+/* ?dbg=1 leaves a step-by-step trace of the paid start in window.__log */
+var DBG = (typeof location !== 'undefined') && /[?&]dbg=1/.test(location.search);
+function dbg(){ if (!DBG) return; try { (window.__log = window.__log || []).push(Array.prototype.slice.call(arguments).join(' ')); } catch(e){} }
 function practiceMode(){ return !!(window.CafeGames && CafeGames.practice && CafeGames.practice.on()); }
 
 var ENTRY_FEE = 0;
@@ -415,8 +467,10 @@ function buildBoard(){
     'linear-gradient(' + COLORS[3] + ',' + COLORS[3] + ') right bottom/40% 40% no-repeat';
   b.appendChild(wells);
   var track = global.LudoEngine.TRACK, HOME_COL = global.LudoEngine.HOME_COL, SAFE = global.LudoEngine.SAFE;
+  /* the circled square in front of each player's home entrance: also a protected square */
+  var BLOCK = global.LudoEngine.CIRCLED || global.LudoEngine.START.map(function(st){ return (st + 50) % 52; });
   for (i=0;i<track.length;i++){
-    c = el('div','ld-cell ld-track' + (SAFE.indexOf(i) >= 0 ? ' ld-safe' : ''));
+    c = el('div','ld-cell ld-track' + (SAFE.indexOf(i) >= 0 ? ' ld-safe' : '') + (BLOCK.indexOf(i) >= 0 ? ' ld-block' : ''));
     cellStyle(c, track[i][0], track[i][1]);
     b.appendChild(c);
   }
@@ -494,37 +548,36 @@ function buildDie(node){
   node.innerHTML = '';
   var tilt = el('div','ld-cube-tilt');
   var cube = el('div','ld-cube');
-  for (var f=1; f<=6; f++){
-    var face = el('div','ld-cf');
-    face.style.transform = FACE_TF[f];
-    var on = DIE_PIPS[f] || [];
-    for (var i=0;i<9;i++){
-      var dot = document.createElement('i');
-      if (on.indexOf(i) >= 0) dot.className = 'on';
-      face.appendChild(dot);
-    }
-    cube.appendChild(face);
-  }
+  var face = el('div','ld-cf');
+  for (var i=0;i<9;i++) face.appendChild(document.createElement('i'));
+  cube.appendChild(face);
   tilt.appendChild(cube);
   node.appendChild(tilt);
   node._cube = cube;
+  node._face = face;
   node._spins = 0;
+  setPips(node, 1);
+}
+/* the flat die: the pips of the rolled number are switched on */
+function setPips(node, n){
+  var face = node && node._face; if (!face) return;
+  var on = DIE_PIPS[n] || [], dots = face.children, i;
+  for (i=0;i<dots.length;i++) dots[i].className = (on.indexOf(i) >= 0 ? 'on' : '');
 }
 function renderDice(n){
-  var node = S.els.dice; if (!node || !node._cube) return;
+  var node = S.els.dice; if (!node || !node._face) return;
   node.classList.toggle('ld-six', n === 6);
-  var show = FACE_SHOW[n] || [0,0];
-  node._cube.style.transition = 'transform .45s cubic-bezier(.2,.9,.2,1)';
-  node._cube.style.transform = 'rotateX(' + show[0] + 'deg) rotateY(' + show[1] + 'deg)';
+  setPips(node, n);
 }
+/* the roll: the pips flick through the numbers, then settle on the rolled one */
 function spinCube(node, value, ms){
-  if (!node || !node._cube) return;
-  var show = FACE_SHOW[value] || [0,0];
-  var spins = node._spins = (node._spins || 0) + 1;
-  var rx = show[0] + 360 * (2 + (spins % 2));
-  var ry = show[1] + 360 * (2 + ((spins + 1) % 2));
-  node._cube.style.transition = 'transform ' + ms + 'ms cubic-bezier(.18,.9,.18,1)';
-  node._cube.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+  if (!node || !node._face) return;
+  if (node._spinTimer){ clearInterval(node._spinTimer); node._spinTimer = null; }
+  var t0 = Date.now();
+  node._spinTimer = setInterval(function(){
+    if (Date.now() - t0 >= ms){ clearInterval(node._spinTimer); node._spinTimer = null; setPips(node, value); return; }
+    setPips(node, 1 + Math.floor(Math.random() * 6));
+  }, 70);
 }
 function renderPills(){
   saveBoard();
@@ -622,12 +675,18 @@ var ICO_LUDO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stro
 
 /* ---------------- game ---------------- */
 function startGame(free){
+  dbg('startGame enter free=' + free + ' paidIn=' + S.paidIn + ' stake=' + S.stake + ' practice=' + practiceMode());
   clearTimers();
   closeOverlay();
   if (practiceMode()) free = true;
   if (!free && !S.paidIn && window.CafeGames && CafeGames.pickStake){
-    return CafeGames.pickStake('ludo', S.difficulty, function(stake){ S.stake = stake; S.paidIn = true; startGame(true); });
+    dbg('-> pickStake');
+    return CafeGames.pickStake('ludo', S.difficulty, function(stake){
+      dbg('pickStake cb stake=' + stake);
+      S.stake = stake; S.paidIn = true; startGame(true);
+    });
   }
+  dbg('past pickStake free=' + free);
   if (!free){
     var fee = S.stake || 0;
     S.paidIn = false;
@@ -637,17 +696,26 @@ function startGame(free){
   }
   S.awarded = false;
   WIN_BONUS = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
+  dbg('WIN_BONUS=' + WIN_BONUS);
   S.g = new global.LudoEngine.Ludo({ players:4, difficulty:S.difficulty });
   S.busy = false; S.sel = null; S.moves = [];
   S.homeEl.style.display = 'none';
   S.gameEl.style.display = '';
   Sound.unlock();
+  dbg('engine made tokens=' + JSON.stringify(S.g.tokens[0]));
   mountOpponent();
+  dbg('after mountOpponent');
   renderPills();
+  dbg('after renderPills');
   renderDice(1);
   placeTokens();
+  dbg('after placeTokens board=' + !!S.els.board + ' gameDisplay=' + (S.gameEl && S.gameEl.style.display));
   renderStatus('دورك — ارمي الزهر');
   updateDiceEnabled(true);
+  try { requestAnimationFrame(function(){
+    var b = document.querySelector('.ld-board'); var r = b ? b.getBoundingClientRect() : null;
+    dbg('raf board=' + (r ? [Math.round(r.width), Math.round(r.height), Math.round(r.x), Math.round(r.y)].join(',') : 'none'));
+  }); } catch(e){}
   turnStart();
 }
 
@@ -748,9 +816,11 @@ function clearHighlights(){
 
 function onTokenTap(p, t){
   var g = S.g, i, mv = null;
-  if (!g || S.busy || g.turn !== 0 || p !== 0) return;
+  dbg('tap p=' + p + ' t=' + t + ' busy=' + S.busy + ' turn=' + (g && g.turn) + ' moves=' + S.moves.length + ' winner=' + (g && g.winner));
+  if (!g || S.busy || g.turn !== 0 || p !== 0) { dbg('tap ignored'); return; }
   for (i=0;i<S.moves.length;i++) if (S.moves[i].token === t) mv = S.moves[i];
-  if (!mv) return;
+  if (!mv) { dbg('tap no matching move'); return; }
+  dbg('tap -> playMove token=' + t);
   clearHighlights();
   S.moves = [];
   playMove(mv);
@@ -858,9 +928,15 @@ function openOverlay(card){
   S.root.appendChild(ov);
   S.overlay = ov;
 }
+/* the win screen owns the whole screen: the top bar and the exit button step aside */
+function winChrome(hide){
+  var nodes = document.querySelectorAll('.ld-hud, .cafe-exit');
+  for (var i=0;i<nodes.length;i++) nodes[i].style.visibility = hide ? 'hidden' : '';
+}
 function closeOverlay(){
   if (S.overlay && S.overlay.parentNode) S.overlay.parentNode.removeChild(S.overlay);
   S.overlay = null;
+  winChrome(false);
 }
 
 function showNoCoins(fee){
@@ -925,8 +1001,10 @@ function resumeMatch(){
   startGame(true);
 }
 
+function fmtNum(n){ try { return Number(n || 0).toLocaleString('en-US'); } catch(e){ return String(n || 0); } }
+
 function showWin(){
-  var g = S.g, won = g.winner === 0, card;
+  var g = S.g, won = g.winner === 0;
   S.series[won ? 0 : 1]++;
   var need = Math.ceil((S.rounds || 1) / 2);
   var seriesOver = (S.rounds || 1) <= 1 || S.series[0] >= need || S.series[1] >= need;
@@ -938,21 +1016,53 @@ function showWin(){
       window.CafeGames.settleGame('ludo', S.difficulty, matchWon ? 'win' : 'loss', S.stake); }
     else if (matchWon) coins().add(WIN_BONUS); }
   if (!seriesOver) saveSeries();
-  card = el('div','ld-card');
-  card.appendChild(el('h2', null, won ? 'كسبت الجولة' : 'خسرت الجولة'));
-  card.appendChild(el('p', null, won ? 'وصلت كل حجارتك للبيت الأول.' : 'الفايز: ' + NAMES[g.winner] + '. جرب تاني.'));
-  if (seriesOver){
-    card.appendChild(el('div','ld-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
-      : (matchWon ? 'كسبت ' + WIN_BONUS + ' كوينز (الدخول رجع + المكافأة)' : 'خسرت كوينز الدخول ' + (S.stake || 0)) + ' · رصيدك ' + coins().balance()));
-  } else {
-    card.appendChild(el('div','ld-pts', 'النتيجة ' + S.series[0] + ' — ' + S.series[1] + ' · الجولة ' + (S.series[0] + S.series[1] + 1) + ' من ' + S.rounds));
+
+  var ov = el('div','ld-win' + (won ? '' : ' ld-win-lose'));
+  var inner = el('div','ld-win-in');
+  var clock = el('div','ld-win-time', '8S');
+  inner.appendChild(clock);
+  inner.appendChild(el('div','ld-win-title', won ? 'YOU WIN' : 'GAME OVER'));
+
+  if (won && window.CafeGames && CafeGames.avatarNode){
+    try { var box = el('div','ld-win-ava'); box.appendChild(CafeGames.avatarNode(null,'ava-node')); inner.appendChild(box); } catch(e){}
   }
+
+  var amount = seriesOver ? (practiceMode() ? 0 : (matchWon ? WIN_BONUS : 0)) : 0;
+  inner.appendChild(el('div','ld-win-lbl', practiceMode() ? 'تدريب' : (won ? 'كسبت' : 'خسرت')));
+  inner.appendChild(el('div','ld-win-amt', practiceMode() ? '0' : fmtNum(amount)));
+  var sub = practiceMode()
+    ? 'مفيش كوينز اتحركت · رصيدك ' + fmtNum(coins().balance())
+    : (won ? 'كل حجارك في البيت · رصيدك ' + fmtNum(coins().balance())
+           : 'الفايز: ' + NAMES[g.winner] + ' · رصيدك ' + fmtNum(coins().balance()));
+  if (!seriesOver) sub = 'النتيجة ' + S.series[0] + ' — ' + S.series[1] + ' · الجولة ' + (S.series[0] + S.series[1] + 1) + ' من ' + S.rounds;
+  inner.appendChild(el('div','ld-win-sub', sub));
+  inner.appendChild(el('div','ld-win-rule'));
+
+  var done = false;
+  function leave(){ if (done) return; done = true; if (S.ctx && S.ctx.onExit) S.ctx.onExit(); }
+  var row = el('div','ld-win-btns');
   var again = el('button','ld-btn', seriesOver ? 'لعبة جديدة' : 'الجولة الجاية');
-  again.addEventListener('click', function(){ startGame(!seriesOver); });
-  var home = el('button','ld-btn ld-ghost','الألعاب');
-  home.addEventListener('click', function(){ if (S.ctx && S.ctx.onExit) S.ctx.onExit(); });
-  card.appendChild(again); card.appendChild(home);
-  openOverlay(card);
+  again.addEventListener('click', function(){ if (done) return; done = true; closeOverlay(); startGame(!seriesOver); });
+  var home = el('button','ld-btn ld-ghost','خروج');
+  home.addEventListener('click', function(){ done = true; closeOverlay(); leave(); });
+  row.appendChild(again); row.appendChild(home);
+  inner.appendChild(row);
+  ov.appendChild(inner);
+  closeOverlay();
+  S.root.appendChild(ov);
+  S.overlay = ov;
+  winChrome(true);
+
+  /* the clock on the reference win screen: when it runs out the screen closes back to the games list */
+  var left = 8;
+  (function tick(){
+    if (done) return;
+    if (left <= 0){ clock.textContent = '0S'; done = true; closeOverlay(); leave(); return; }
+    clock.textContent = left + 'S';
+    left--;
+    schedule(tick, 1000);
+  })();
+
   if (won) Sound.win(); else Sound.lose();
   if (window.CafeGames && window.CafeGames.presenter)
     window.CafeGames.presenter.say(won ? 'مبروك! كل حجارتك في البيت' : 'قربت! جرب تاني', won ? 'win' : 'lose');
@@ -1016,7 +1126,7 @@ function mountModule(host, ctx){
   for (var i=0;i<9;i++) S.els.dice.appendChild(el('span'));
   S.els.dice.addEventListener('click', humanRoll);
   foot.appendChild(S.els.status);
-  foot.appendChild(S.els.dice);
+  wrap.appendChild(S.els.dice);
   S.gameEl.appendChild(foot);
 
   host.appendChild(S.homeEl);
