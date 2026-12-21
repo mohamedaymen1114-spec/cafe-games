@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '616';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '617';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5815,7 +5815,7 @@ var LOBBY_CSS = `
 .sec-row{display:flex;gap:16px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
   padding:6px 16px calc(6px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .sec-row::-webkit-scrollbar{display:none}
-.sec-card{position:relative;flex:0 0 min(86%,430px);scroll-snap-align:center;border:0;padding:0;border-radius:18px;
+.sec-card{position:relative;flex:0 0 min(86%,430px);scroll-snap-align:start;border:0;padding:0;border-radius:18px;
   overflow:hidden;background:#0b1119 center/cover no-repeat;cursor:pointer;
   box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(243,197,106,.4);aspect-ratio:16/9;}
 .sec-card::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;
