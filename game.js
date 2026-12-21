@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '700';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '701';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6382,11 +6382,12 @@ function renderLobbyHome(){
       { name:'خمس بكرات', art:'assets/cards/card-five.webp', go:function(){ launch('slots','five'); } },
       { name:'VIP ذهبي', art:'assets/cards/card-vip.webp', go:function(){ launch('slots','vip'); } },
       { name:'فواكه كلاسيك', art:'assets/cards/card-fruits.webp', go:function(){ launch('slots','fruit'); } },
-      { name:'بطل الكورة', soon:true, art:'assets/cards/card-kora.webp', go:function(){ launch('slots','kora'); } },
-      { name:'الفرعون', soon:true, art:'assets/cards/card-pharaoh.webp', go:function(){ launch('slots','pharaoh'); } },
-      { name:'المحارب', soon:true, art:'assets/cards/card-warrior.webp', go:function(){ launch('slots','warrior'); } }
+      { name:'بطل الكورة', art:'assets/cards/card-kora.webp', go:function(){ launch('slots','kora'); } },
+      { name:'الفرعون', art:'assets/cards/card-pharaoh.webp', go:function(){ launch('slots','pharaoh'); } },
+      { name:'المحارب', art:'assets/cards/card-warrior.webp', go:function(){ launch('slots','warrior'); } }
     ];
     var mini = [
+      { name:'ترتيب العناصر', art:'assets/machines/fruit/room-fruit.webp', go:function(){ launch('goods'); } },
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
       { name:'عجلة الحظ', art:'assets/cards/card-roulette-bg.webp', soon:true },
