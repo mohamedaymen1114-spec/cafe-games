@@ -28,7 +28,7 @@ var CAB_AR = 1086/1448;   /* every cabinet is 1086x1448 with transparent corners
    the word is always the same so it is learned once */
 var SCAT_TINT = { fruit:'#7A2B4E', five:'#3B2A78', vip:'#6B4A12', bass:'#0E5A78',
                   kora:'#1D5B34', pharaoh:'#7A5A18', warrior:'#5A2A1A', olympus:'#2A4A78',
-                  dragon:'#1F6B4A', sweets:'#A63A6A', fish:'#0E6B7A' };
+                  dragon:'#1F6B4A', sweets:'#A63A6A', fish:'#0E6B7A', apples:'#4A6B22' };
 
 var MACHINES = {
   fruit: { key:'fruit', name:'فواكه كلاسيك', reels:3, win:{x0:.235,x1:.730,y0:.250,y1:.515},
@@ -64,6 +64,17 @@ var MACHINES = {
            celebPad:'27% 21% 17%', celebScale:0.82,
            syms:['j10','jq','ja','coin','jade','lantern','dragon','scatter'],
            wild:'dragon', scatter:'scatter', pays:{4:0.6, 5:2, 6:4, 8:12} },
+  apples: { key:'apples', bgStorm:'room-apples-free.webp', name:'التفاح', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+           symDir:'apples', moneySym:null, collectLabel:'جمع', bg:'room-apples.webp',
+           spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
+           /* the orchard set the artist sent: eight pieces, the golden apple is the wild,
+              the honeycomb is the scatter. nothing borrowed, every file its own */
+           symFiles:{ red:'sym-red.webp', green:'sym-green.webp', basket:'sym-basket.webp',
+                      leaf:'sym-leaf.webp', honey:'sym-honey.webp', coin:'sym-coin.webp',
+                      wild:'sym-wild.webp', scatter:'sym-scatter.webp' },
+           celebPad:'27% 21% 17%', celebScale:0.82,
+           syms:['green','red','coin','honey','leaf','basket','wild','scatter'],
+           wild:'wild', scatter:'scatter', pays:{3:0.76, 4:3.2, 5:15.2} },
   sweets: { key:'sweets', bgStorm:'room-sweets-free.webp', name:'الحلوى', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
            symDir:'sweets', moneySym:null, collectLabel:'جمع', bg:'room-sweets.webp',
            spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
@@ -157,7 +168,8 @@ var AR = {
   j10:'10', jj:'J', jq:'Q', jk:'K', ja:'A', money:'سمكة ذهبية',
   fish:'سمكة', hook:'صنارة', rod:'قصبة', chest:'صندوق', small:'سمكة صغيرة',
   medium:'سمكة متوسطة', large:'سمكة كبيرة', sword:'سيف', banner:'راية',
-  axe:'فأس', gauntlet:'قفاز حديد', horn:'بوق', crossbow:'قوس', arrows:'سهام'
+  axe:'فأس', gauntlet:'قفاز حديد', horn:'بوق', crossbow:'قوس', arrows:'سهام',
+  red:'تفاحة حمرا', green:'تفاحة خضرا', basket:'سلة', leaf:'ورقة', honey:'عسل', wild:'جامع'
 };
 
 var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;background-position:center!important;}
@@ -909,7 +921,7 @@ function showRoom(){
     { key:'olympus', art:'assets/cards/card-olympus.webp', logo:'OLYMPUS', name:'ملك أوليمبوس', go:function(){ openById('olympus'); } },
     { key:'wheel', art:'assets/cards/card-roulette.webp', logo:'ROULETTE', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
     { key:'cups',  art:'assets/cards/card-cups.webp', logo:'CUPS', name:'الكوبايات',   go:function(){ openById('cups'); } },
-    { key:'apples', art:'assets/cards/card-apples.webp', logo:'APPLES', name:'التفاح',    go:function(){ openById('apples'); } }
+    { key:'apples', art:'assets/cards/card-apples.webp', logo:'APPLES', name:'التفاح',    go:function(){ showMachine('apples'); } }
   ];
   /* the painted sets, live only once the server pays them */
   if (NEW_LIVE){
@@ -1822,8 +1834,8 @@ function doSpin(){
        cols, so a machine can be any shape without the client assuming 3x5. the machines
        whose screen is still drawn for the old engine keep the old call until their
        screen is rebuilt, so no machine is ever shown a shape it cannot draw */
-    var V7 = { bass:1, fish:1, olympus:1, dragon:1 };
-    var GRID = { bass:1, dragon:1, sweets:1, fish:1 };
+    var V7 = { bass:1, fish:1, olympus:1, dragon:1, apples:1 };
+    var GRID = { bass:1, dragon:1, sweets:1, fish:1, apples:1 };
     /* olympus runs on the new engine for the review build only: the flag is set by hand
        in the tester's own browser, so no player reaches it before the numbers are signed */
     var v7on = V7[m.key] || (function(){
@@ -1959,7 +1971,8 @@ var WILD_TONE = {
   kora:   ['#0E4A24','#B8FFC8'],
   pharaoh:['#5A3C06','#FFE7A8'],
   warrior:['#22305C','#CFE0FF'],
-  olympus:['#5A3C06','#F3CE84']
+  olympus:['#5A3C06','#F3CE84'],
+  apples:['#4A3A08','#FFD98A']
 };
 /* the light a machine throws when a scatter opens the waterfall: its own two colours,
    so the moment belongs to that world instead of looking like the same thunder everywhere */
@@ -1973,7 +1986,8 @@ var SPIN_TONE = {
   kora:   ['rgba(150,255,170,.65)','rgba(120,230,140,.95)'],
   pharaoh:['rgba(255,205,120,.75)','rgba(240,180,90,.95)'],
   warrior:['rgba(200,225,255,.75)','rgba(160,190,255,.95)'],
-  olympus:['rgba(190,225,255,.8)','rgba(150,200,255,.95)']
+  olympus:['rgba(190,225,255,.8)','rgba(150,200,255,.95)'],
+  apples:['rgba(255,215,120,.75)','rgba(255,190,70,.95)']
 };
 /* every machine turns its own way: the pace of the drum, how far apart the reels stop,
    and the little weather that passes over a reel while it is running. the engine is
