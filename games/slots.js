@@ -201,6 +201,7 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
    hairline so the pediment and the columns are visible, and the notice bar pushes
    the machine header down instead of covering it */
 .sl-full.sl-m-olympus{padding-top:var(--notice-h,0);box-sizing:border-box;}
+.sl-full.sl-m-apples{padding-top:var(--notice-h,0);box-sizing:border-box;}
 .sl-m-olympus .sl-window{box-shadow:0 0 0 1px rgba(120,74,12,.95),0 0 0 3px rgba(246,214,138,.9),inset 0 0 34px rgba(0,0,0,.6);}
 .sl-m-olympus .sl-cell{background:linear-gradient(180deg,rgba(30,38,66,.94),rgba(13,17,32,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
