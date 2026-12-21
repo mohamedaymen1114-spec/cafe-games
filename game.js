@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '714';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '715';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7245,7 +7245,19 @@ if (typeof document !== 'undefined'){
   if (!st){ st = document.createElement('style'); st.id = 'cafe-presenter-styles'; st.textContent = PRESENTER_CSS; document.head.appendChild(st); }
 }
 
-var api = { mount: mount, register: register, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, openTicket: openMatchTicket, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+/* one seeded generator for every game: the server hands the seed with the ticket and
+   replays the same sequence, so the board is never the client's own choice */
+function gameRng(seed){
+  var s = ((seed | 0) >>> 0) || 1;
+  function step(){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s; }
+  return {
+    seed: s,
+    next: step,
+    int: function(n){ return Math.floor((step() / 4294967296) * n); },
+    shuffle: function(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor((step()/4294967296)*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  };
+}
+var api = { mount: mount, register: register, rng: gameRng, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, openTicket: openMatchTicket, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },

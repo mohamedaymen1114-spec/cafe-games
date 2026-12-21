@@ -11,7 +11,7 @@ var ITEMS = [
   { key:'pickle',  src:'assets/items/pickle.webp',  label:'مخلل' },
   { key:'tea',     src:'assets/items/tea.webp',     label:'شاي' }
 ];
-var MOVES = 10;
+var MOVES = 9, SECONDS = 45;
 
 var CSS = ''
 + '.gd-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:46px 12px 12px;'
@@ -53,6 +53,11 @@ function mount(host, ctx){
     board: [],          /* the items per column, bottom first, so a clear can fall */
     picked: [],
     moves: MOVES,
+    left: SECONDS,
+    timer: null,
+    seed: 0,
+    log: [],            /* every tap with its millisecond, so the server can replay the run */
+    t0: 0,
     over: false,
     busy: false,
     stake: 0,
@@ -67,7 +72,8 @@ function mount(host, ctx){
   var top = el('div','gd-top');
   var title = el('div','gd-title','ترتيب العناصر');
   var moves = el('span','gd-chip','0');
-  top.appendChild(title); top.appendChild(moves);
+  var clock = el('span','gd-chip','0:' + SECONDS);
+  top.appendChild(title); top.appendChild(moves); top.appendChild(clock);
   root.appendChild(top);
 
   var shelf = el('div','gd-shelf');
@@ -92,11 +98,17 @@ function mount(host, ctx){
   setTimeout(hideShellExit, 300);
 
   function deal(){
+    /* a paid round carries the ticket seed; a free round takes a fresh one */
+    S.seed = (ctx && ctx.seed) || Math.floor(Math.random() * 4294967296);
     /* six of each of the four items, shuffled into the four columns: every clear has
        a partner, and the shelf can actually be emptied */
     var pool = [];
     ITEMS.forEach(function(it, i){ for (var n=0;n<6;n++) pool.push(i); });
-    for (var i=pool.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+    /* the board comes from the ticket seed, never from Math.random(): the server
+       rebuilds the same shelf and replays the taps */
+    var rng = (window.CafeGames && CafeGames.rng) ? CafeGames.rng(S.seed) : null;
+    if (rng) rng.shuffle(pool);
+    else for (var i=pool.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
     S.board = [];
     for (var c=0;c<COLS;c++){
       var col = [];
@@ -104,6 +116,9 @@ function mount(host, ctx){
       S.board.push(col);   /* index 0 is the bottom of the column */
     }
     S.picked = []; S.moves = MOVES; S.over = false; S.busy = false;
+    S.left = SECONDS; S.log = []; S.t0 = Date.now();
+    if (S.timer){ clearInterval(S.timer); }
+    S.timer = setInterval(tick, 1000);
     paint(); setMsg('دوس ٣ حاجات متشابهة');
   }
 
@@ -132,10 +147,21 @@ function mount(host, ctx){
 
   function setMsg(t){ msg.textContent = t; }
 
+  function tick(){
+    if (S.over) return;
+    S.left--;
+    var m = Math.floor(Math.max(0,S.left) / 60), ss = Math.max(0,S.left) % 60;
+    clock.textContent = m + ':' + (ss < 10 ? '0' + ss : ss);
+    if (S.left <= 0) finish('lose');
+  }
+
+  function stamp(){ return Date.now() - S.t0; }
+
   function tap(c, r){
     if (S.over || S.busy) return;
     var col = S.board[c]; if (!col || col[r] == null) return;
     var key = c + ':' + r;
+    S.log.push({ a:'t', i:[c, r], t:stamp() });
     var at = S.picked.indexOf(key);
     if (at >= 0){ S.picked.splice(at,1); paint(); return; }
     var v = col[r];
@@ -169,6 +195,7 @@ function mount(host, ctx){
 
   function finish(outcome){
     S.over = true;
+    if (S.timer){ clearInterval(S.timer); S.timer = null; }
     var bonus = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
     var signed = !!(window.CafeBackend && window.CafeBackend.signedIn && window.CafeBackend.signedIn());
     if (S.paidIn && window.CafeGames && CafeGames.settleGame){
@@ -226,6 +253,7 @@ function mount(host, ctx){
   setMsg('لفّة تجريبية · دوس ٣ حاجات متشابهة');
 
   return { destroy: function(){
+    if (S.timer){ clearInterval(S.timer); S.timer = null; }
     if (root.parentNode) root.parentNode.removeChild(root);
     var b = document.getElementById('cafe-exit-btn');
     if (b) b.style.display = '';

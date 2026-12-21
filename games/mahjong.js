@@ -12,7 +12,7 @@ var LAYERS = [
 ];
 var BASE_COLS = (LAYERS[0].x1 - LAYERS[0].x0) / UNITS + 1;
 var BASE_ROWS = (LAYERS[0].y1 - LAYERS[0].y0) / UNITS + 1;
-var SECONDS = 180, COMBO_WINDOW = 5000;
+var SECONDS = 180, COMBO_WINDOW = 5000, SHUFFLES = 3;
 
 var FACES = [];
 ['wan','pin','bam'].forEach(function(kind){
@@ -109,7 +109,8 @@ function faceSvg(f){
 }
 
 function mount(host, ctx){
-  var S = { tiles:[], sel:null, score:0, combo:0, lastMatch:0, left:SECONDS, over:false, timer:null };
+  var S = { tiles:[], sel:null, score:0, combo:0, lastMatch:0, left:SECONDS, over:false, timer:null,
+            seed:0, shuffles:SHUFFLES, log:[] };
 
   var root = el('div','mj-wrap'); root.setAttribute('dir','rtl');
   var style = document.createElement('style'); style.textContent = CSS; root.appendChild(style);
@@ -127,9 +128,10 @@ function mount(host, ctx){
   var comboEl = el('div','mj-combo'); stage.appendChild(comboEl);
 
   var bar = el('div','mj-bar');
+  var shuffleBtn = el('button','mj-btn ghost','خلط · ' + SHUFFLES);
   var again = el('button','mj-btn ghost','من جديد');
   var exit = el('button','mj-btn','خروج');
-  bar.appendChild(again); bar.appendChild(exit); root.appendChild(bar);
+  bar.appendChild(shuffleBtn); bar.appendChild(again); bar.appendChild(exit); root.appendChild(bar);
   host.appendChild(root);
   function hideShellExit(){ var b = document.getElementById('cafe-exit-btn'); if (b) b.style.display = 'none'; }
   hideShellExit(); setTimeout(hideShellExit, 0); setTimeout(hideShellExit, 300);
@@ -165,24 +167,28 @@ function mount(host, ctx){
   /* the board is built backwards: two free tiles are taken off and given the same
      face, so the order they came off is always a way to clear the board */
   function deal(){
+    if (!S.seed) S.seed = (ctx && ctx.seed) || Math.floor(Math.random() * 4294967296);
+    var rng = (window.CafeGames && CafeGames.rng) ? CafeGames.rng(S.seed) : null;
+    var rnd = function(n){ return rng ? rng.int(n) : Math.floor(Math.random() * n); };
     var tiles = positions();
     var pool = tiles.slice();
     var deck = FACES.slice();
-    for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp; }
+    for (var i = deck.length - 1; i > 0; i--){ var j = rnd(i + 1); var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp; }
     var nextFace = 0;
     while (pool.length){
       var freeOnes = pool.filter(function(t){ return isFree(t, pool); });
       if (freeOnes.length < 2){
         freeOnes = pool.slice();                       /* never happens on these layouts */
       }
-      var a = freeOnes.splice(Math.floor(Math.random() * freeOnes.length), 1)[0];
-      var b = freeOnes.splice(Math.floor(Math.random() * freeOnes.length), 1)[0];
+      var a = freeOnes.splice(rnd(freeOnes.length), 1)[0];
+      var b = freeOnes.splice(rnd(freeOnes.length), 1)[0];
       var f = deck[nextFace++ % deck.length];
       a.face = f.id; b.face = f.id;
       pool = pool.filter(function(t){ return t !== a && t !== b; });
     }
     S.tiles = tiles; S.sel = null; S.score = 0; S.combo = 0; S.lastMatch = 0;
-    S.left = SECONDS; S.over = false;
+    S.left = SECONDS; S.over = false; S.shuffles = SHUFFLES; S.log = [];
+    shuffleBtn.textContent = 'خلط · ' + S.shuffles;
     render(); paintStats();
   }
 
@@ -251,6 +257,25 @@ function mount(host, ctx){
     }
   }
 
+  /* three shuffles a round: the faces of the tiles still on the board are dealt again
+     over the same slots, so a board that stalls can be opened up without a new game */
+  function shuffleBoard(){
+    if (S.over || S.shuffles <= 0) return;
+    var alive = S.tiles.filter(function(t){ return !t.gone; });
+    if (alive.length < 2) return;
+    var faces = alive.map(function(t){ return t.face; });
+    var rng = (window.CafeGames && CafeGames.rng) ? CafeGames.rng(S.seed + 7919 * (SHUFFLES - S.shuffles + 1)) : null;
+    if (rng) rng.shuffle(faces);
+    else for (var i = faces.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var tmp = faces[i]; faces[i] = faces[j]; faces[j] = tmp; }
+    alive.forEach(function(t, k){ t.face = faces[k]; });
+    S.sel = null; S.combo = 0;
+    S.shuffles--;
+    S.log.push({ a:'s', t: Date.now() });
+    shuffleBtn.textContent = 'خلط · ' + S.shuffles;
+    if (window.CafeAudio){ try { CafeAudio.sfx('tap'); } catch(e){} }
+    render(); paintStats();
+  }
+
   function burst(n){
     comboEl.textContent = 'كومبو ×' + n;
     comboEl.className = 'mj-combo';
@@ -284,6 +309,7 @@ function mount(host, ctx){
     root.appendChild(over);
   }
 
+  shuffleBtn.addEventListener('click', shuffleBoard);
   again.addEventListener('click', function(){
     if (S.over) return;
     if (window.CafeAudio){ try { CafeAudio.sfx('tap'); } catch(e){} }
