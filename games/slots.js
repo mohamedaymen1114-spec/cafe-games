@@ -172,14 +172,14 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
 .sl-full.sl-storm-bg::before{background-image:var(--storm-img)!important}
 .sl-m-sweets .sl-cell{background:linear-gradient(180deg,rgba(64,26,48,.94),rgba(26,10,20,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
-  border-radius:9px;margin:2px;}
+  border-radius:9px;margin:var(--cellgap,2px);}
 .sl-m-sweets .sl-cell-win{background:linear-gradient(180deg,rgba(70,48,30,.96),rgba(28,18,10,.98))!important;
   box-shadow:inset 0 0 0 2px rgba(255,226,142,.95),0 0 22px rgba(255,204,108,.5)!important;}
 .sl-m-sweets .sl-sym{padding:3%;}
 .sl-full.sl-m-sweets{padding-top:var(--notice-h,0);box-sizing:border-box;}
 .sl-m-dragon .sl-cell{background:linear-gradient(180deg,rgba(24,46,36,.94),rgba(10,20,16,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
-  border-radius:9px;margin:2px;}
+  border-radius:9px;margin:var(--cellgap,2px);}
 .sl-m-dragon .sl-cell-win{background:linear-gradient(180deg,rgba(52,52,26,.96),rgba(20,20,10,.98))!important;
   box-shadow:inset 0 0 0 2px rgba(255,226,142,.95),0 0 22px rgba(255,204,108,.5);}
 .sl-m-dragon .sl-sym{padding:3%;}
@@ -192,10 +192,25 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
 .sl-m-olympus .sl-window{box-shadow:0 0 0 1px rgba(120,74,12,.95),0 0 0 3px rgba(246,214,138,.9),inset 0 0 34px rgba(0,0,0,.6);}
 .sl-m-olympus .sl-cell{background:linear-gradient(180deg,rgba(30,38,66,.94),rgba(13,17,32,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
-  border-radius:9px;margin:2px;}
+  border-radius:9px;margin:var(--cellgap,2px);}
 .sl-m-olympus .sl-cell-win{background:linear-gradient(180deg,rgba(60,52,30,.96),rgba(24,20,12,.98))!important;
   box-shadow:inset 0 0 0 2px rgba(255,226,142,.95),0 0 22px rgba(255,204,108,.5);}
 .sl-m-olympus .sl-sym{padding:0;transform:scale(1.22);}
+/* olympus: the wild is the machine's own gold bolt, and it sits on the same dark plate
+   the rest of the app uses, not on a pale tile: near-black ground, gold frame, a gold
+   halo, the bolt lit inside it, and the WILD tag under. the sweep is off here because a
+   white sheen over a small cell is what made it read as flat grey */
+.sl-m-olympus .sl-wild-plate{background:radial-gradient(70% 60% at 50% 34%,rgba(255,214,130,.26),rgba(0,0,0,0) 70%),
+  linear-gradient(180deg,#0B0F18,#03060B 70%)!important;
+  border-color:#F3CE84!important;
+  box-shadow:0 0 0 1px rgba(0,0,0,.95),0 0 0 4px rgba(0,0,0,.5),0 0 26px 7px rgba(255,206,110,1),
+    0 0 60px 18px rgba(255,170,40,.75),inset 0 0 26px rgba(255,226,170,.45)!important}
+.sl-m-olympus .sl-wild-plate::before{display:none!important}
+.sl-m-olympus .sl-wild-plate::after{border-color:rgba(243,206,132,.55)!important;
+  box-shadow:inset 0 0 14px rgba(255,214,130,.30)!important}
+.sl-m-olympus .sl-wild-plate img.sl-sym{transform:scale(1.30)!important;
+  filter:sepia(1) saturate(3) hue-rotate(-6deg) brightness(1.3) contrast(1.06)
+    drop-shadow(0 0 10px rgba(255,232,170,1)) drop-shadow(0 0 22px rgba(255,190,80,.85))!important}
 
 .sl-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#F3E7CE;font-family:inherit;
   background:radial-gradient(120% 100% at 50% 30%,#2a1c10 0%,#0b0805 70%);}
@@ -1309,8 +1324,15 @@ function showMachine(key){
       /* the free counter needs a clean band above the reels, so the reels give up
          that height rather than the cabinet sliding out of the bottom of the stage */
       var reserve = stage.classList.contains('sl-free-live') ? 38 : 0;
-      var cellH = Math.max(1, Math.min(winW / 5, (fH - 16 - reserve) / 3));
-      var winH = cellH * 3;
+      /* a skinned machine puts a 2px gap around every cell, and that gap is part of the
+         board's height: without it the third row lands 10px under the frame's edge and
+         its tag is cut off. the gap comes from the same variable the cells use, so the
+         board and the frame can never disagree again */
+      var gapC = (m.cellGap != null) ? Number(m.cellGap) : 2;
+      var inner = fH - 16 - reserve;
+      var cellH = Math.max(1, Math.min(winW / 5, (inner - 6 * gapC - 2) / 3));
+      var winH = cellH * 3 + 6 * gapC + 2;
+      winEl.style.setProperty('--cellgap', gapC + 'px');
       var topY = Math.max(6 + reserve, Math.min(fH * (m.bandTop || 0.30), fH - winH - 10));
       unit.style.width = fW + 'px'; unit.style.height = fH + 'px';
       unit.style.top = '0px'; unit.style.left = '0px'; unit.style.transform = 'none';
@@ -1937,7 +1959,7 @@ var WILD_TONE = {
   kora:   ['#0E4A24','#B8FFC8'],
   pharaoh:['#5A3C06','#FFE7A8'],
   warrior:['#22305C','#CFE0FF'],
-  olympus:['#2A2360','#D6CCFF']
+  olympus:['#5A3C06','#F3CE84']
 };
 /* the light a machine throws when a scatter opens the waterfall: its own two colours,
    so the moment belongs to that world instead of looking like the same thunder everywhere */
