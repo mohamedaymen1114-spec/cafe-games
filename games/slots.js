@@ -51,7 +51,7 @@ var MACHINES = {
            wild:'bass', scatter:'scatter', pays:{3:1.5, 4:6, 5:25} },
   /* the three painted sets. they stay out of the hall until play_slot_grid has their
      branches: NEW_LIVE is flipped in the same release that applies the migration */
-  dragon: { key:'dragon', name:'التنين', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+  dragon: { key:'dragon', bgStorm:'room-dragon-free.webp', name:'التنين', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
            symDir:'dragon', moneySym:null, collectLabel:'جمع', bg:'room-dragon.webp',
            spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
@@ -64,7 +64,7 @@ var MACHINES = {
            celebPad:'27% 21% 17%', celebScale:0.82,
            syms:['j10','jq','ja','coin','jade','lantern','dragon','scatter'],
            wild:'dragon', scatter:'scatter', pays:{4:0.6, 5:2, 6:4, 8:12} },
-  sweets: { key:'sweets', name:'الحلوى', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
+  sweets: { key:'sweets', bgStorm:'room-sweets-free.webp', name:'الحلوى', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
            symDir:'sweets', moneySym:null, collectLabel:'جمع', bg:'room-sweets.webp',
            spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
@@ -167,8 +167,9 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
   padding-bottom:8px}
 .sl-full.sl-m-olympus::after{background:linear-gradient(180deg,rgba(4,10,20,.55),rgba(4,10,20,.10) 18%,
   rgba(4,10,20,0) 58%,rgba(4,10,20,.30))}
-/* the storm the painted world turns into when the free round opens */
-.sl-full.sl-m-olympus.sl-storm-bg::before{background-image:url('assets/machines/olympus/room-olympus-free.webp')!important}
+/* the storm the painted world turns into when the free round opens: one rule for every
+   machine, the world it swaps to comes from the machine's own bgStorm */
+.sl-full.sl-storm-bg::before{background-image:var(--storm-img)!important}
 .sl-m-sweets .sl-cell{background:linear-gradient(180deg,rgba(64,26,48,.94),rgba(26,10,20,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
   border-radius:9px;margin:2px;}
@@ -1423,7 +1424,12 @@ function celebrateFree(n){
 function stormWorld(on){
   try {
     var el = S.el; if (!el) return;
-    if (on) el.classList.add('sl-storm-bg'); else el.classList.remove('sl-storm-bg');
+    if (on && S.m && S.m.bgStorm){
+      el.style.setProperty('--storm-img', "url('assets/machines/" + S.m.key + "/" + S.m.bgStorm + "')");
+      el.classList.add('sl-storm-bg');
+    } else if (!on){
+      el.classList.remove('sl-storm-bg');
+    }
   } catch(e){}
 }
 
