@@ -142,7 +142,7 @@ var CSS = `
    fixed column and the board takes the rest, so no reel is ever covered */
 .sk-orbrow{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:0}
 .sk-orbcol{flex:0 0 84px;width:84px;display:flex;flex-direction:column;justify-content:center;align-self:stretch;padding:2px 0}
-.sk-orbrow .sk-panel{flex:1 1 auto;min-width:0}
+.sk-orbrow .sk-panel{flex:0 0 auto;margin:0;width:min(calc(100% - 92px),900px,calc(100cqh * var(--sk-ratio)))}
 .sk-cell{position:relative;border-radius:9px;background:linear-gradient(180deg,rgba(255,246,220,.1),rgba(0,0,0,.4));
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.16);display:grid;place-items:center;overflow:hidden;
   transition:box-shadow .16s ease}
