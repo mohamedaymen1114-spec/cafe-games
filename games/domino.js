@@ -468,11 +468,18 @@ function tileName(t){ return t.a+'|'+t.b; }
 
 function Game(opts){
   opts = opts || {};
-  this.mode = opts.mode === 'teams' ? 'teams' : ((opts.mode === 'trio' || opts.mode === 'four' || opts.mode === 'six') ? opts.mode : 'duo');
+  /* the four ways the café plays domino, as the official rules state them:
+     العادية to 100 · السريع one round · الأمريكي to 51 counting fives ·
+     الجنون one round on the opponent's leftover pips */
+  var OFFICIAL = { normal:1, fast:1, american:1, mad:1 };
+  this.mode = OFFICIAL[opts.mode] ? opts.mode
+    : (opts.mode === 'teams' ? 'teams' : ((opts.mode === 'trio' || opts.mode === 'four' || opts.mode === 'six') ? opts.mode : 'duo'));
+  this.official = !!OFFICIAL[this.mode];
   this.difficulty = opts.difficulty || 'medium';
   this.players = this.mode === 'teams' ? 4 : (this.mode === 'four' ? 4 : (this.mode === 'trio' ? 3 : (this.mode === 'six' ? 6 : 2)));
   this.suitMax = this.mode === 'six' ? 9 : 6;
-  this.target = Number(opts.target) || (this.mode === 'teams' ? 151 : 101);
+  this.target = this.mode === 'normal' ? 100 : this.mode === 'american' ? 51
+    : (this.mode === 'fast' || this.mode === 'mad') ? 1 : (Number(opts.target) || (this.mode === 'teams' ? 151 : 101));
   this.scores = (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six') ? new Array(this.players).fill(0) : [0,0];
   this.roundNo = 0;
   this.hands = [[],[],[],[],[],[]];
@@ -488,6 +495,7 @@ function Game(opts){
   this.roundResult = null;
   this.voids = [{},{},{},{},{},{}];     // inferred: player -> {suit:true} they cannot hold
   this.playLog = [];              // {player, tile, end}
+  this.fivesLog = [];             // american: every open-end total that paid
 }
 Game.prototype.teamOf = function(i){ return this.mode === 'teams' ? (i % 2) : i; };
 Game.prototype.myScore = function(){ return this.scores[0]; };
@@ -590,6 +598,10 @@ Game.prototype.play = function(i, tileId, end){
   this.passCount = 0;
   this.forcedOpen = null;
   this.playLog.push({player:i, tile:t, end:end});
+  if (this.mode === 'american'){
+    var openSum = this.left + this.right;
+    if (openSum % 5 === 0){ this.scores[i] += openSum; this.fivesLog.push({player:i, points:openSum}); }
+  }
   if (hand.length === 0){ this.finishRound('domino', i); return t; }
   this.turn = this.nextPlayer(i);
   return t;
@@ -617,7 +629,20 @@ Game.prototype.finishRound = function(kind, winner){
   var g = this, n = this.players, i, res;
   res = {kind:kind, winner:winner, points:0, rows:[], winnerTeam:-1, tie:false};
   for (i=0;i<n;i++) res.rows.push({player:i, tiles:this.hands[i].length, pips:handPips(this.hands[i])});
-  if (kind === 'domino'){
+  if (this.mode === 'normal' || this.mode === 'mad' || this.mode === 'fast'){
+    if (kind === 'domino'){ res.winner = winner; res.winnerTeam = winner; res.points = handPips(this.hands[1-winner]); }
+    else {
+      var a0 = handPips(this.hands[0]), a1 = handPips(this.hands[1]);
+      if (a0 === a1){ res.tie = true; res.winner = 'tie'; }
+      else { var ww = a0 < a1 ? 0 : 1; res.winner = ww; res.winnerTeam = ww; res.points = Math.abs(a0 - a1); }
+    }
+    if (this.mode === 'mad' || this.mode === 'fast') res.single = true;
+  } else if (this.mode === 'american'){
+    this.scores[0] = Math.max(0, this.scores[0] - handPips(this.hands[0]));
+    this.scores[1] = Math.max(0, this.scores[1] - handPips(this.hands[1]));
+    if (this.scores[0] === this.scores[1]){ res.tie = true; res.winner = 'tie'; }
+    else { var aw = this.scores[0] > this.scores[1] ? 0 : 1; res.winner = aw; res.winnerTeam = aw; res.points = 0; }
+  } else if (kind === 'domino'){
     if (this.mode === 'duo'){
       res.points = handPips(this.hands[1-winner]);
       res.winnerTeam = winner;
@@ -663,7 +688,8 @@ Game.prototype.finishRound = function(kind, winner){
   this.lastWinner = res.tie ? 'tie' : res.winner;
   this.roundOver = true;
   this.roundResult = res;
-  if (!res.tie && this.scores[res.winnerTeam] >= this.target) this.matchOver = true;
+  if (res.single) this.matchOver = true;
+  else if (!res.tie && this.scores[res.winnerTeam] >= this.target) this.matchOver = true;
   return res;
 };
 
@@ -1081,23 +1107,20 @@ function renderLobby(){
   var cv = window.CafeGames.cover({
     photo: 'domino',
     title: 'دومينو',
-    tagline: 'دبل ستة · من اتنين لأربعة',
+    tagline: 'أربع طرق · زي ما القهوة بتلعبها',
     modes: [
-      { label: 'العب اتنين', primary: true, icon: ICON_ONE,
-        sub: 'أنت والكمبيوتر · لحد ' + S.target + ' · كوينز الدخول تختارها قبل الماتش',
-        onClick: function(){ startMatch('duo'); } },
-      { label: 'العب تلاتة', icon: ICON_ONE,
-        sub: 'أنت واتنين كمبيوتر · لحد ' + S.target + ' · كوينز الدخول تختارها قبل الماتش',
-        onClick: function(){ startMatch('trio'); } },
-      { label: 'العب أربعة (كل واحد لوحده)', icon: ICON_TWO,
-        sub: 'أنت وتلاتة كمبيوتر · لحد ' + S.target + ' · كوينز الدخول تختارها قبل الماتش',
-        onClick: function(){ startMatch('four'); } },
-      { label: 'العب ستة (دبل تسعة)', icon: ICON_TWO,
-        sub: 'أنت وخمسة كمبيوتر · دبل تسعة · 9 حجار لكل واحد · كوينز الدخول تختارها قبل الماتش',
-        onClick: function(){ startMatch('six'); } },
-      { label: 'العب أربعة (فرق)', icon: ICON_TWO,
-        sub: 'فريقين والشريك قصادك · لحد ' + (S.target + 50) + ' · كوينز الدخول تختارها قبل الماتش',
-        onClick: function(){ startMatch('teams'); } }
+      { label: 'العادية', primary: true, icon: ICON_ONE,
+        sub: 'اللي معاه أكبر بفة يبدأ · أول واحد يوصل ١٠٠ نقطة يفوز · المكسب = فرق النقاط × رهان الغرفة',
+        onClick: function(){ startMatch('normal'); } },
+      { label: 'السريع', icon: ICON_ONE,
+        sub: 'جولة واحدة بس · اللي يخلّص ورق الأول ياخد رهان الغرفة كامل',
+        onClick: function(){ startMatch('fast'); } },
+      { label: 'الأمريكي', icon: ICON_TWO,
+        sub: 'بتاخد نقاط كل ما الرقم الخارجي يبقى ٥ أو من مضاعفاتها · اللي معاه ورق في الآخر نقاطه تتخصم · أول واحد ٥١ نقطة',
+        onClick: function(){ startMatch('american'); } },
+      { label: 'الجنون', icon: ICON_TWO,
+        sub: 'جولة واحدة · المكسب = نقاط الخصم المتبقية × رهان الغرفة · ولو اللعب اتقفل = فرق النقاط × الرهان',
+        onClick: function(){ startMatch('mad'); } }
     ],
     difficulty: {
       value: S.settings.difficulty,
@@ -1124,7 +1147,7 @@ function renderLobby(){
         });
       }
     },
-    foot: 'الكسبان ياخد مجموع نقط إيد الخصوم · القفلة للأقل نقط · مفيش كوينز ومفيش مضاعفة',
+    foot: 'كل طريقة بقواعدها · رهان الغرفة بيتخصم قبل الماتش والكسبان بياخده',
     onRules: showRules
   });
   h.appendChild(cv);
