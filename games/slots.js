@@ -1777,9 +1777,13 @@ function doSpin(){
     var GRID = { bass:1, dragon:1, sweets:1, fish:1 };
     /* olympus runs on the new engine for the review build only: the flag is set by hand
        in the tester's own browser, so no player reaches it before the numbers are signed */
-    var v7on = V7[m.key] || (m.key === 'olympus' && (function(){
-      try { return localStorage.getItem('__olyPreview') === '1'; } catch(e){ return false; }
-    })());
+    var v7on = V7[m.key] || (function(){
+      try {
+        if (m.key === 'olympus') return localStorage.getItem('__olyPreview') === '1';
+        if (m.key === 'dragon') return localStorage.getItem('__drgPreview') === '1';
+      } catch(e){}
+      return false;
+    })();
     var rpcName = v7on ? 'play_slot_grid_v7' : (GRID[m.key] ? 'play_slot_grid' : 'play_slot');
     return CafeBackend.rpc(rpcName, { p_machine: m.key, p_stake: stake, p_spin_id: spinId })
       .then(function(res){
