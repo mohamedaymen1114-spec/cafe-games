@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '699';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '700';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5902,17 +5902,22 @@ var LOBBY_CSS = `
   padding:6px 6% calc(14px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .sec-row::-webkit-scrollbar{display:none}
 .sec-card{position:relative;flex:0 0 min(40%,290px);scroll-snap-align:center;border:0;padding:0;border-radius:16px;
-  overflow:hidden;background:#0b1119 center/cover no-repeat;cursor:pointer;
+  overflow:hidden;background:#0b1119 center 16%/cover no-repeat;cursor:pointer;
   box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px color-mix(in srgb,var(--sacc,#F3C56A) 45%,transparent);aspect-ratio:16/9;}
 .sec-card::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sacc,#F3C56A) 45%,transparent)}
 .sec-card:active{transform:scale(.985)}
-.sec-card-plate{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:9px 12px;
-  background:linear-gradient(180deg,rgba(6,9,14,0),rgba(6,9,14,.88) 45%)}
+.sec-card-plate{position:absolute;left:0;right:0;bottom:0;height:40%;min-height:44px;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:6px;padding:0 9px 7px;
+  background:linear-gradient(180deg,rgba(6,9,14,0) 0%,rgba(5,7,11,.94) 16%,#04060A 38%)}
 .sec-card-name{flex:1 1 auto;min-width:0;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;text-shadow:0 2px 8px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sec-card-go{flex:0 0 auto;font:800 10px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--sacc,#F3C56A) 78%,#fff),var(--sacc,#E2B459));border-radius:999px;padding:3px 8px}
+.sec-card-go{flex:0 0 auto;min-width:42px;text-align:center;font:800 10px/1 'Tajawal','Cairo',system-ui,sans-serif;
+  color:#2a1b04;background:linear-gradient(180deg,color-mix(in srgb,var(--sacc,#F3C56A) 78%,#fff),var(--sacc,#E2B459));
+  border-radius:999px;padding:5px 8px}
 .sec-card.soon{filter:saturate(.75)}
+/* a card whose art has not arrived is a tile, not a black hole */
+.sec-card.no-art{background:radial-gradient(120% 110% at 50% 0%,#26384c,#0c141d 72%);
+  box-shadow:inset 0 0 0 1px rgba(243,197,106,.28)}
 .sec-foot{position:relative;z-index:3;padding:0 10px calc(6px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none}
 .sec-foot::-webkit-scrollbar{display:none}
 .sec-foot .lb-fbtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;border-radius:12px;
@@ -6377,9 +6382,9 @@ function renderLobbyHome(){
       { name:'خمس بكرات', art:'assets/cards/card-five.webp', go:function(){ launch('slots','five'); } },
       { name:'VIP ذهبي', art:'assets/cards/card-vip.webp', go:function(){ launch('slots','vip'); } },
       { name:'فواكه كلاسيك', art:'assets/cards/card-fruits.webp', go:function(){ launch('slots','fruit'); } },
-      { name:'بطل الكورة', art:'assets/cards/card-kora.webp', go:function(){ launch('slots','kora'); } },
-      { name:'الفرعون', art:'assets/cards/card-pharaoh.webp', go:function(){ launch('slots','pharaoh'); } },
-      { name:'المحارب', art:'assets/cards/card-warrior.webp', go:function(){ launch('slots','warrior'); } }
+      { name:'بطل الكورة', soon:true, art:'assets/cards/card-kora.webp', go:function(){ launch('slots','kora'); } },
+      { name:'الفرعون', soon:true, art:'assets/cards/card-pharaoh.webp', go:function(){ launch('slots','pharaoh'); } },
+      { name:'المحارب', soon:true, art:'assets/cards/card-warrior.webp', go:function(){ launch('slots','warrior'); } }
     ];
     var mini = [
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
@@ -6496,7 +6501,7 @@ function renderLobbyHome(){
     } else {
       var rowEl = el('div','sec-row');
       games.forEach(function(g){
-        var c = el('button','sec-card' + (g.soon ? ' soon' : ''));
+        var c = el('button','sec-card' + (g.soon ? ' soon' : '') + (g.art ? '' : ' no-art'));
         c.type = 'button';
         if (g.art) c.style.backgroundImage = 'url("' + g.art + '")';
         c.setAttribute('aria-label', g.name);
@@ -6618,11 +6623,11 @@ function buildHomeFoot(compact){
      compact bar carries its own geometry so the cascade cannot reshape it */
   if (compact){
     foot.style.cssText = 'display:flex;flex-direction:row;align-items:center;gap:5px;height:56px;'
-      + 'flex:0 0 auto;padding:0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;'
+      + 'flex:0 0 auto;padding:0 24px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;'
       + 'background:linear-gradient(180deg,rgba(20,13,5,.92),rgba(10,6,2,.96));'
       + 'border-top:1px solid rgba(246,214,138,.28);'
-      + '-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);'
-      + 'mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)';
+      + '-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);'
+      + 'mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent)';
   }
   var fico = function(key){
     var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
