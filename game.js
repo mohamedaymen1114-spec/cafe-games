@@ -3599,7 +3599,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '687';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '688';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5910,11 +5910,16 @@ var LOBBY_CSS = `
 .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:4/3}
 .sec-screen.sec-mini .sec-card{flex:none;aspect-ratio:1/1}
-.sec-screen.sec-slots .sec-card{flex:0 0 min(74%,520px);aspect-ratio:16/9}
-.sec-screen.sec-cards .sec-card{flex:0 0 min(48%,300px);aspect-ratio:3/2}
+.sec-screen.sec-slots .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:16/9}
+.sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:3/2}
 /* held sideways there is width but little height, so the grids widen instead of
    stacking two tall cards that get cut */
 @media (orientation:landscape){
+  /* one full card in the frame and only a sliver of the next one, instead of a
+     card cut in half at the edge */
+  .sec-screen.sec-slots .sec-body,.sec-screen.sec-cards .sec-body{align-items:stretch}
+  .sec-screen.sec-slots .sec-row,.sec-screen.sec-cards .sec-row{align-items:stretch}
+  .sec-screen.sec-slots .sec-card,.sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 60px);aspect-ratio:auto;align-self:stretch}
   .sec-screen.sec-tables .sec-row{grid-template-columns:repeat(4,minmax(0,1fr))}
   .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(6,minmax(0,1fr))}
   .sec-screen.sec-tables .sec-card,.sec-screen.sec-mini .sec-card{aspect-ratio:4/3}
