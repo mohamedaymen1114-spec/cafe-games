@@ -142,16 +142,16 @@ var CSS = `
    fixed column and the board takes the rest, so no reel is ever covered */
 /* dragon: the stage counter over the board and the three statues beside it */
 .drg-hud{position:absolute;inset:0;z-index:5;pointer-events:none}
-.drg-count{position:absolute;left:-64px;top:2px;transform:translateX(-50%);display:flex;align-items:baseline;gap:3px;direction:ltr;padding:2px 12px;border-radius:11px;
+.drg-count{position:absolute;left:50%;top:-27px;transform:translateX(-50%);display:flex;align-items:baseline;gap:3px;direction:ltr;padding:2px 12px;border-radius:11px;
   background:linear-gradient(180deg,rgba(38,16,10,.94),rgba(14,6,4,.96));border:2px solid #F3C56A;
   box-shadow:0 0 18px rgba(255,150,60,.5),inset 0 0 14px rgba(255,200,120,.2);font-family:Tajawal,system-ui,sans-serif}
 .drg-count b{font-size:18px;font-weight:900;color:#FFE9B0}
 .drg-count i{font-style:normal;font-size:11px;font-weight:800;color:#E0A63A}
 .drg-statues{position:absolute;right:-42px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
-.drg-statue{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;opacity:.35;
+.drg-statue{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;opacity:.95;
   background:linear-gradient(180deg,rgba(40,18,10,.9),rgba(12,5,3,.94));border:1px solid rgba(243,197,106,.45);transition:all .25s ease}
-.drg-statue img{width:26px;height:26px;object-fit:contain;filter:grayscale(1) brightness(.7)}
-.drg-statue.on{opacity:1;border-color:#FFD98A;box-shadow:0 0 16px rgba(255,170,60,.8)}
+.drg-statue img{width:26px;height:26px;object-fit:contain;filter:brightness(1.25) saturate(1.15) drop-shadow(0 0 5px rgba(255,180,70,.75))}
+.drg-statue.on{opacity:1;border-color:#FFD98A;box-shadow:0 0 18px rgba(255,170,60,.9)}
 .drg-statue.on img{filter:none}
 .drg-fx{position:absolute;left:50%;top:46px;transform:translateX(-50%);padding:5px 16px;border-radius:12px;
   background:linear-gradient(180deg,rgba(60,20,6,.96),rgba(20,6,2,.96));border:2px solid #FFC66A;color:#FFE9B0;

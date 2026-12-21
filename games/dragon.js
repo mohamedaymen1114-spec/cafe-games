@@ -5,6 +5,15 @@
 (function(){
 'use strict';
 
+var WILD = 'data:image/svg+xml;charset=utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+  + '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">'
+  + '<stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#FFD35E"/>'
+  + '<stop offset="1" stop-color="#C8871A"/></linearGradient></defs>'
+  + '<circle cx="50" cy="50" r="44" fill="#2A1030" stroke="url(#g)" stroke-width="5"/>'
+  + '<text x="50" y="70" text-anchor="middle" font-family="Georgia,serif" font-size="58"'
+  + ' font-weight="700" fill="url(#g)" stroke="#7A4A08" stroke-width="1.6">W</text></svg>');
+
 var SYM = {
   1: 'dragonRed', 2: 'dragonGreen', 3: 'dragonBlue',
   4: 'dragonPurple', 5: 'dragonGold', 6: 'dragonEye', 7: 'wild'
@@ -31,7 +40,7 @@ var GAME = window.SlotKit.create({
       4: A + 'sym-scale.webp',
       5: A + 'sym-coin.webp',
       6: A + 'sym-head.webp',
-      7: A + 'sym-wild.webp'
+      7: WILD
     }[v] || null;
   },
   isScatter: function(){ return false; },
@@ -75,13 +84,14 @@ var GAME = window.SlotKit.create({
     }
   },
 
-  firstGrid: (function(){
-    /* the shape of the machine, before the first spin: the W in the four corners */
-    var g = [], c, r;
-    for (c = 0; c < 5; c++){ g[c] = []; for (r = 0; r < 5; r++) g[c][r] = 1 + ((c * 3 + r * 5) % 6); }
-    g[0][0] = 7; g[4][0] = 7; g[0][4] = 7; g[4][4] = 7;
-    return g;
-  })(),
+  firstGrid: [
+    [7, 3, 5, 2, 7],
+    [6, 1, 4, 6, 3],
+    [2, 5, 1, 3, 5],
+    [4, 6, 2, 1, 6],
+    [7, 3, 6, 4, 7]
+  ],
+
 
   introScene: function(scene){
     var f = document.createElement('div');
