@@ -1622,7 +1622,8 @@ function aiTurn(){
   i = g.turn;
   moves = g.legalMoves(i);
   if (!moves.length){
-    if (g.mode === 'duo' && g.boneyard.length){
+    /* the café rule for every way to play: can't play, draw; still can't, pass */
+    if ((g.mode === 'duo' || g.official) && g.boneyard.length){
       g.draw(i);
       Sound.draw();
       renderGame();
