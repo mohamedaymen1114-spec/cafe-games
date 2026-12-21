@@ -651,6 +651,9 @@ function create(cfg){
        its left, sized to what is actually free there, never over a reel */
     /* the board's real box, measured from the cells themselves: the wrapper is wider
        than the board, and the first child is not always the leftmost one */
+    /* the offsets are written in the stage's own coordinates, so the stage has to be
+       the box they resolve against */
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
     var sr = stage.getBoundingClientRect();
     var kids = S.gridEl.children, minL = Infinity, maxB = -Infinity, minT = Infinity;
     for (var qi = 0; qi < kids.length; qi++){
