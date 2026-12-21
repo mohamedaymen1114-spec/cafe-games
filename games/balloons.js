@@ -14,7 +14,7 @@ var COLORS = [
   { key:'purple', img:'assets/balloons/purple.webp' },
   { key:'pink',   img:'assets/balloons/pink.webp' }
 ];
-var COLS = 8, ROWS = 7, SECONDS = 180;
+var COLS = 8, ROWS = 7, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
 
 var CSS = ''
 + '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:40px 10px calc(34px + env(safe-area-inset-bottom,0px));'
@@ -104,7 +104,14 @@ function decor(){
 
 function mount(host, ctx){
   var S = { grid: [], popped: 0, score: 0, combo: 0, left: SECONDS, over: false, busy: false,
-            stake: 0, paidIn: false, timer: null, startedAt: 0 };
+            stake: 0, paidIn: false, timer: null, startedAt: 0, seed: 0, log: [], t0: 0 };
+
+  /* one seeded stream for the whole round: the server replays it and gets the same board */
+  function rngOf(seed){
+    if (window.CafeGames && CafeGames.rng) return CafeGames.rng(seed);
+    return { int: function(n){ return Math.floor(Math.random() * n); } };
+  }
+  var RNG = null;
 
   var root = el('div','bl-wrap'); root.setAttribute('dir','rtl');
   var style = document.createElement('style'); style.textContent = CSS; root.appendChild(style);
@@ -112,8 +119,8 @@ function mount(host, ctx){
   var top = el('div','bl-top');
   top.appendChild(el('div','bl-title','البالونات'));
   var stats = el('div','bl-stats');
-  var timeChip = el('span','bl-chip','3:00');
-  var scoreChip = el('span','bl-chip','0');
+  var timeChip = el('span','bl-chip','1:00');
+  var scoreChip = el('span','bl-chip','0 / ' + TARGET);
   var comboChip = el('span','bl-chip hot','×1');
   stats.appendChild(timeChip); stats.appendChild(scoreChip); stats.appendChild(comboChip);
   top.appendChild(stats); root.appendChild(top);
@@ -130,14 +137,29 @@ function mount(host, ctx){
   hideShellExit(); setTimeout(hideShellExit, 0); setTimeout(hideShellExit, 300);
 
   function deal(){
+    S.seed = (ctx && ctx.seed) || Math.floor(Math.random() * 4294967296);
+    RNG = rngOf(S.seed);
     S.grid = [];
     for (var c=0;c<COLS;c++){
       var col = [];
-      for (var r=0;r<ROWS;r++) col.push(Math.floor(Math.random() * COLORS.length));
+      for (var r=0;r<ROWS;r++) col.push(RNG.int(COLORS.length));
       S.grid.push(col);
     }
     S.popped = 0; S.score = 0; S.combo = 0; S.left = SECONDS; S.over = false; S.busy = false;
+    S.log = []; S.t0 = Date.now();
     paint(); paintStats();
+  }
+
+  /* what falls in after a pop: the survivors drop to the floor of their column and new
+     balloons fill the top, so the board never runs dry and the score keeps coming */
+  function settle(){
+    for (var c=0;c<COLS;c++){
+      var col = S.grid[c], keep = [];
+      for (var r=0;r<ROWS;r++) if (col[r] != null) keep.push(col[r]);
+      var next = [];
+      for (var i=0;i<ROWS-keep.length;i++) next.push(RNG.int(COLORS.length));
+      S.grid[c] = next.concat(keep);
+    }
   }
 
   function paint(){
@@ -179,8 +201,8 @@ function mount(host, ctx){
   function paintStats(){
     var m = Math.floor(S.left / 60), s = S.left % 60;
     timeChip.textContent = m + ':' + (s < 10 ? '0' + s : s);
-    scoreChip.textContent = String(S.score);
-    comboChip.textContent = '×' + Math.max(1, S.combo);
+    scoreChip.textContent = S.score + ' / ' + TARGET;
+    comboChip.textContent = '×' + Math.min(COMBO_CAP, Math.max(1, S.combo));
   }
 
   function group(c, r, seen){
@@ -208,6 +230,7 @@ function mount(host, ctx){
     S.combo++;
     S.busy = true;
     var v = S.grid[c][r];
+    S.log.push({ a:'t', i:[c, r], t: Date.now() - S.t0 });
     cells.forEach(function(p){
       S.grid[p.c][p.r] = null;
       var node = field.children[p.r * COLS + p.c];
@@ -215,14 +238,14 @@ function mount(host, ctx){
       ribbons(p, v);
     });
     S.popped += cells.length;
-    S.score += cells.length * Math.max(1, S.combo);
+    S.score += cells.length * Math.min(COMBO_CAP, Math.max(1, S.combo));
+    settle();
     if (window.CafeAudio){ try { CafeAudio.sfx('pick'); } catch(e){} }
     paintStats();
     setTimeout(paint, 300);
-    var left = S.grid.reduce(function(n, col){ return n + col.filter(function(x){ return x != null; }).length; }, 0);
     setTimeout(function(){
       S.busy = false;
-      if (left === 0) finish('win');
+      if (S.score >= TARGET) finish('win');
     }, 160);
   }
 
@@ -246,8 +269,8 @@ function mount(host, ctx){
     var wallet = (ctx && ctx.coins) || (window.CafeGames && CafeGames.coins && CafeGames.coins()) || null;
     if (!signed && outcome === 'win' && bonus && wallet && wallet.add){ try { wallet.add(bonus); } catch(e){} }
     var over = el('div','bl-over');
-    over.appendChild(el('h3', null, outcome === 'win' ? 'فرّغت البالونات' : 'الوقت خلص'));
-    over.appendChild(el('p', null, 'نقطك ' + S.score + ' · فرّغت ' + S.popped + ' بالونة'
+    over.appendChild(el('h3', null, outcome === 'win' ? 'وصلت للهدف' : 'الوقت خلص'));
+    over.appendChild(el('p', null, 'نقطك ' + S.score + ' من ' + TARGET + ' · فرّغت ' + S.popped + ' بالونة'
       + (outcome === 'win' && bonus ? (' · كسبت ' + bonus + ' كوينز') : '')));
     var b = el('button','bl-btn','العب تاني');
     b.addEventListener('click', function(){ root.removeChild(over); start(false); });
@@ -299,7 +322,7 @@ if (window.CafeGames && window.CafeGames.register){
     id:'balloons',
     name:'البالونات',
     icon:'assets/items/honey.webp',
-    tagline:'٣ دقايق · فجّر نفس اللون وكمّل الكومبو',
+    tagline:'دقيقة · فجّر نفس اللون وكمّل الكومبو لحد الهدف',
     mount: mount
   });
 }
