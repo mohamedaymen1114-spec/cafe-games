@@ -1727,14 +1727,24 @@ function showRooms(mode, done){
   ROOM_STAKES.forEach(function(st){
     var b = el('button','dm-room');
     var top = el('span','dm-room-top');
-    top.innerHTML = '<span>+' + window.CafeGames.fmtNum(st) + '</span>' + COIN_SVG;
+    top.innerHTML = '<span>' + window.CafeGames.fmtNum(st) + '</span>' + COIN_SVG;
     b.appendChild(top);
     b.appendChild(el('b','dm-room-num', window.CafeGames.fmtNum(st)));
     var foot = el('span','dm-room-foot');
     foot.innerHTML = '<span>…</span>' + PERSON_SVG;
     b.appendChild(foot);
     feet.push({ st: st, foot: foot });
-    b.addEventListener('click', function(){ closeOverlay(); done(st); });
+    b.addEventListener('click', function(){
+      closeOverlay();
+      var CG = window.CafeGames;
+      /* the entry ticket has to be opened on the server before the match starts,
+         otherwise the stake is never charged and the win is never paid */
+      var open = (CG && CG.openTicket) ? CG.openTicket('domino', S.settings.difficulty, st) : Promise.resolve(true);
+      open.then(function(ok){
+        if (!ok){ showNoCoins(st); return; }
+        done(st);
+      });
+    });
     grid.appendChild(b);
   });
   var back = el('button','dm-btn dm-ghost','رجوع');
