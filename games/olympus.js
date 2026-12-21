@@ -35,6 +35,9 @@ var GAME = window.SlotKit.create({
       9: A + 'olympus_scatter_256.png'
     }[v] || null;
   },
+  /* olympus is the machine that carries the orb panel: the values land on the left
+     of the board and stay there through the free round */
+  orbPanel: true,
   isScatter: function(v){ return Number(v) === 9; },
   scatterShape: 'scatter',
   tiers: [[10,'كسب كبير'],[25,'كسب ضخم'],[50,'كسب خارق'],[100,'كسب ملحمي'],[500,'كسب أسطوري']],

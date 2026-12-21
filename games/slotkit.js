@@ -66,7 +66,27 @@ var SHAPES = {
     + '<path d="M50 18 59 41 82 50 59 59 50 82 41 59 18 50 41 41Z" fill="#FFF6CF" stroke="#0A4A6A" stroke-width="2"/>'
     + '<circle cx="50" cy="50" r="7" fill="#0A4A6A"/>'
     + '<path d="M50 12v-8M50 88v8M12 50h-8M88 50h8" stroke="#BFEFFF" stroke-width="3" stroke-linecap="round"/>'; },
-  orb:       function(){ return '<circle cx="50" cy="50" r="38" fill="url(#skPurple)" stroke="#F5D27A" stroke-width="4"/><circle cx="50" cy="50" r="26" fill="url(#skGlow)" opacity=".7"/><text x="50" y="60" text-anchor="middle" font-size="28" font-weight="900" fill="#FFF6CF" font-family="Tajawal,system-ui,sans-serif">×</text>'; }
+  /* the orb is the machine's multiplier and the eye has to catch it: a lit glass
+     sphere with a hot core, a gold rim, a specular highlight and a cast shadow, not a
+     flat purple circle */
+  orb:       function(){ return ''
+    + '<defs>'
+    + '<radialGradient id="skOrbCore" cx="38%" cy="32%" r="72%">'
+    +   '<stop offset="0%" stop-color="#FFF6D2"/><stop offset="34%" stop-color="#FFC845"/>'
+    +   '<stop offset="70%" stop-color="#B25E07"/><stop offset="100%" stop-color="#3A1A02"/>'
+    + '</radialGradient>'
+    + '<linearGradient id="skOrbRim" x1="0" y1="0" x2="0" y2="1">'
+    +   '<stop offset="0%" stop-color="#FFF3C8"/><stop offset="45%" stop-color="#E2A63C"/>'
+    +   '<stop offset="100%" stop-color="#7A4A08"/>'
+    + '</linearGradient>'
+    + '</defs>'
+    + '<ellipse cx="50" cy="92" rx="30" ry="6" fill="#000" opacity=".45"/>'
+    + '<circle cx="50" cy="49" r="40" fill="url(#skOrbRim)"/>'
+    + '<circle cx="50" cy="49" r="35" fill="url(#skOrbCore)"/>'
+    + '<ellipse cx="40" cy="34" rx="15" ry="10" fill="#FFFDF0" opacity=".72"/>'
+    + '<ellipse cx="61" cy="66" rx="12" ry="7" fill="#FFE9A8" opacity=".28"/>'
+    + '<circle cx="50" cy="49" r="35" fill="none" stroke="#5A2E02" stroke-width="1.4" opacity=".55"/>'
+    + '<text x="50" y="58" text-anchor="middle" font-size="30" font-weight="900" fill="#3A1A02" font-family="Tajawal,system-ui,sans-serif">×</text>'; }
 };
 
 function svgFor(shape, arg){
@@ -609,6 +629,42 @@ function create(cfg){
     });
   }
 
+  /* the panel the original keeps on the left of the board: every orb that landed,
+     its value, and the multiplier it makes together. it stays open while the free
+     round runs, so the player can see the multiplier he is carrying into the next
+     spin instead of reading one badge that disappears */
+  function orbPanel(values, total, keep){
+    if (!cfg.orbPanel || !values || !values.length) return;
+    var stage = S.gridEl && S.gridEl.parentNode;
+    if (!stage) return;
+    var box = stage.querySelector('.sk-orbpanel');
+    if (!box){
+      box = document.createElement('div'); box.className = 'sk-orbpanel';
+      box.style.cssText = 'position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:6;'
+        + 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 6px;border-radius:12px;'
+        + 'background:linear-gradient(180deg,rgba(30,16,44,.94),rgba(12,6,20,.96));'
+        + 'border:2px solid #F5D27A;box-shadow:0 0 22px rgba(255,190,70,.5),inset 0 0 16px rgba(255,220,140,.18);'
+        + 'font-family:Tajawal,system-ui,sans-serif;pointer-events:none;min-width:52px';
+      stage.appendChild(box);
+    }
+    var chips = values.slice(-6).map(function(v){
+      return '<i style="font-style:normal;display:block;direction:ltr;font-size:12px;font-weight:900;color:#3A1A02;'
+        + 'background:linear-gradient(180deg,#FFE9A8,#E0A63A);border-radius:7px;padding:1px 5px;'
+        + 'box-shadow:inset 0 1px 0 #FFF8DC,0 1px 3px rgba(0,0,0,.5)">×' + fmt(v) + '</i>';
+    }).join('');
+    box.innerHTML = '<b style="font-size:9px;font-weight:800;color:#FFD98A;letter-spacing:.5px">الكرات</b>'
+      + chips
+      + '<span style="display:block;width:80%;height:1px;background:rgba(245,210,122,.5);margin:2px 0"></span>'
+      + '<b style="font-size:16px;font-weight:900;color:#FFF3D0;direction:ltr">×' + fmt(total) + '</b>';
+    box.style.display = 'flex';
+    box.style.animation = 'none'; void box.offsetWidth;
+    box.style.animation = 'skOrb .45s cubic-bezier(.2,1.6,.35,1) both';
+    if (!keep){
+      clearTimeout(orbPanel._t);
+      orbPanel._t = setTimeout(function(){ if (box && box.parentNode) box.style.display = 'none'; }, 2600);
+    }
+  }
+
   /* the multiplier the orbs collected, shown once per spin */
   function orbBadge(v){
     var host = document.body;
@@ -636,6 +692,10 @@ function create(cfg){
         /* the orb is a multiplier that lands on the board: it is worth nothing if the
            player cannot see what it was worth, so the collected total is shown */
         if (Number(res.orb) > 0) { try { orbBadge(Number(res.orb)); } catch(e){} }
+        try {
+          var orbList = Array.isArray(res.orbs) ? res.orbs.map(Number) : [];
+          orbPanel(orbList, Number(res.orb) || 0, Number(res.free_left) > 0);
+        } catch(e){}
         if (win > 0){ setMsg('كسبت ' + fmt(win) + ' كوين','win'); celebrate(win, stake); }
         else { setMsg(S.free > 0 ? 'لفة مجانية · كمّل' : 'حظ أوفر في المرة الجاية','lose'); sfx('lose'); }
         S.busy = false; S.spinBtn.disabled = false;
