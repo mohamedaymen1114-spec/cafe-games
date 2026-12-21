@@ -188,14 +188,16 @@ function mount(host, ctx){
     stage.innerHTML = '';
     stage.appendChild(comboEl);
     var alive = S.tiles.filter(function(t){ return !t.gone; });
-    var bw = (board.clientWidth || 360) - 4;
-    var bh = (board.clientHeight || 600) - 6;
-    var W = Math.floor((bw - 24) / BASE_COLS); if (W < 30) W = 30;
+    var PAD = 18;
+    var aw = (board.clientWidth || 360) - 2 * PAD;
+    var ah = (board.clientHeight || 600) - 2 * PAD;
+    /* the stage is the base grid plus the layer shift, and it has to fit both ways */
+    var W = Math.floor(Math.min(aw / (BASE_COLS + 0.32), ah / (BASE_ROWS * 1.3 + 0.32)));
+    if (W < 26) W = 26;
     var H = Math.round(W * 1.3);
-    if (BASE_ROWS * H + 30 > bh){ H = Math.floor((bh - 30) / BASE_ROWS); W = Math.round(H / 1.3); }
     var off = Math.round(W * 0.16);
     stage.style.width = (BASE_COLS * W + 2 * off) + 'px';
-    stage.style.height = Math.round((BASE_ROWS - 1) * H + H + 2 * off + 10) + 'px';
+    stage.style.height = Math.round((BASE_ROWS - 1) * H + H + 2 * off) + 'px';
     S.tiles.forEach(function(t){
       var b = el('button','mj-tile');
       b.type = 'button';

@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '709';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '710';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5911,6 +5911,8 @@ var LOBBY_CSS = `
   justify-content:space-between;gap:6px;padding:0 9px 7px;
   background:linear-gradient(180deg,rgba(6,9,14,0) 0%,rgba(5,7,11,.94) 16%,#04060A 38%)}
 .sec-card-name{flex:1 1 auto;min-width:0;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;text-shadow:0 2px 8px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-screen.sec-mini .sec-card-name{white-space:normal;line-height:1.18;font-size:10.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
+.sec-screen.sec-mini .sec-card-go{min-width:36px;font-size:9.5px;padding:6px 4px}
 .sec-card-go{flex:0 0 auto;min-width:42px;text-align:center;font:800 10px/1 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,color-mix(in srgb,var(--sacc,#F3C56A) 78%,#fff),var(--sacc,#E2B459));
   border-radius:999px;padding:5px 8px}
@@ -6388,8 +6390,8 @@ function renderLobbyHome(){
     ];
     var mini = [
       { name:'ترتيب العناصر', art:'assets/items/honey.webp', go:function(){ launch('goods'); } },
-      { name:'البالونات', art:'assets/lobby/sections/sec-mini.webp', go:function(){ launch('balloons'); } },
-      /* ما جونغ جاهزة ومخفية لحد ما الأب يشوف الصورة ويقول تظهر */
+      { name:'البالونات', art:'assets/cards/card-balloons.webp', go:function(){ launch('balloons'); } },
+      { name:'ما جونغ', art:'assets/cards/card-mahjong.webp', go:function(){ launch('mahjong'); } },
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
       { name:'عجلة الحظ', art:'assets/cards/card-roulette-bg.webp', soon:true },
