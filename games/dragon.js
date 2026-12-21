@@ -57,6 +57,8 @@ var GAME = window.SlotKit.create({
       + '<span class="drg-statue" data-i="2"><img src="assets/machines/dragon/sym-head.webp" alt=""></span>'
       + '<span class="drg-statue" data-i="3"><img src="assets/machines/dragon/sym-head.webp" alt=""></span>'
       + '</div>';
+    /* the counter lives above the board, so the board steps down to leave it room */
+    if (panel) panel.style.marginTop = '26px';
     (panel || root).appendChild(wrap);
     S.drgWrap = wrap;
     /* the opening board wears the machine's shape: the W in the four corners */
