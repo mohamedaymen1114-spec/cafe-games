@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '698';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '699';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5930,7 +5930,9 @@ var LOBBY_CSS = `
 .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
 .sec-screen.sec-mini .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
-.sec-screen.sec-slots .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:16/9}
+.sec-screen.sec-slots .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow-y:auto;overflow-x:hidden;
+  scroll-snap-type:none;padding:6px 12px calc(14px + env(safe-area-inset-bottom));align-content:start;grid-auto-rows:auto}
+.sec-screen.sec-slots .sec-card{flex:none;aspect-ratio:16/10;height:auto;min-height:0}
 .sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:3/2}
 /* held sideways there is width but little height, so the grids widen instead of
    stacking two tall cards that get cut */
@@ -6615,10 +6617,12 @@ function buildHomeFoot(compact){
      reusing its class inside a section screen stacked the buttons in a column. the
      compact bar carries its own geometry so the cascade cannot reshape it */
   if (compact){
-    foot.style.cssText = 'display:flex;flex-direction:row;align-items:center;gap:6px;height:56px;'
-      + 'flex:0 0 auto;padding:0 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;'
+    foot.style.cssText = 'display:flex;flex-direction:row;align-items:center;gap:5px;height:56px;'
+      + 'flex:0 0 auto;padding:0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;'
       + 'background:linear-gradient(180deg,rgba(20,13,5,.92),rgba(10,6,2,.96));'
-      + 'border-top:1px solid rgba(246,214,138,.28)';
+      + 'border-top:1px solid rgba(246,214,138,.28);'
+      + '-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);'
+      + 'mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)';
   }
   var fico = function(key){
     var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -6640,7 +6644,7 @@ function buildHomeFoot(compact){
    ['الشكوى', function(){ showComplaints(); }, 'complaint']]
   .forEach(function(row3){
     var b = el('button','lb-fbtn');
-    if (compact) b.style.cssText = 'flex:0 0 auto;width:66px;height:48px;display:flex;flex-direction:column;'
+    if (compact) b.style.cssText = 'flex:0 0 auto;width:60px;height:46px;display:flex;flex-direction:column;'
       + 'align-items:center;justify-content:center;gap:2px;padding:2px;border-radius:10px;'
       + 'background:rgba(10,7,4,.74);border:1px solid rgba(246,214,138,.3);color:#F6E3B4';
     var ic = fico(row3[2]);
