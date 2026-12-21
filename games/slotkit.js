@@ -72,7 +72,14 @@ var SHAPES = {
      big ones, and purple for the accumulated multiplier */
   orb:       function(v){
     var n = Number(v) || 0;
-    var tier = !n ? 'gold' : n >= 100 ? 'purple' : n >= 25 ? 'blue' : n >= 8 ? 'magenta' : 'green';
+    /* the tiers follow the deployed value ladder 2,3,10,15,20,25,50,75,100,250,500:
+       green for the small ones, magenta for the middle, royal blue for the big ones
+       (20x keeps the orange flame from the reference), purple for the top */
+    var tier = !n ? 'gold'
+      : n >= 100 ? 'purple'
+      : (n >= 50 || n === 20) ? 'blue'
+      : n >= 15 ? 'magenta'
+      : 'green';
     var C = {
       gold:    ['#FFF6D2','#FFC845','#B25E07','#3A1A02'],
       green:   ['#7BF3A6','#18B45C','#0A5E2E','#05351A'],
@@ -97,6 +104,12 @@ var SHAPES = {
       + '</linearGradient>'
       + '</defs>'
       + '<ellipse cx="50" cy="93" rx="27" ry="5" fill="#000" opacity=".42"/>'
+      /* 20x carries the orange flame from the reference, on top of the royal blue ball */
+      + (n === 20 ? '<defs><linearGradient id="skOrbFlame" x1="0" y1="1" x2="0" y2="0">'
+          + '<stop offset="0%" stop-color="#B2330A"/><stop offset="45%" stop-color="#FF7A18"/>'
+          + '<stop offset="100%" stop-color="#FFD98A"/></linearGradient></defs>'
+          + '<path d="M22 62c-10-10-12-22-6-34 2 8 6 12 11 15-2-9 0-17 6-23 0 12 4 18 9 24 4 5 5 12 2 18-4 8-14 10-22 0Z" fill="url(#skOrbFlame)" opacity=".95"/>'
+          + '<path d="M78 62c10-10 12-22 6-34-2 8-6 12-11 15 2-9 0-17-6-23 0 12-4 18-9 24-4 5-5 12-2 18 4 8 14 10 22 0Z" fill="url(#skOrbFlame)" opacity=".95"/>' : '')
       /* the wings: two gold flame leaves either side of the ball */
       + '<path d="M20 50C10 38 6 30 8 22c8 5 12 12 14 20 2-9 5-16 11-21-1 11-2 20-2 29Z" fill="url(#skOrbRim' + tier + ')" stroke="#6B3F05" stroke-width="1.1"/>'
       + '<path d="M80 50c10-12 14-20 12-28-8 5-12 12-14 20-2-9-5-16-11-21 1 11 2 20 2 29Z" fill="url(#skOrbRim' + tier + ')" stroke="#6B3F05" stroke-width="1.1"/>'
