@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '696';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '697';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5925,7 +5925,7 @@ var LOBBY_CSS = `
    one at a time, the mini games are square tiles, and the paper games read like cards */
 .sec-screen.sec-tables .sec-body,.sec-screen.sec-mini .sec-body{align-items:stretch;padding:6px 12px 12px}
 .sec-screen.sec-tables .sec-row,.sec-screen.sec-mini .sec-row{display:grid;gap:10px;overflow-y:auto;overflow-x:hidden;
-  scroll-snap-type:none;padding:4px 0 calc(8px + env(safe-area-inset-bottom))}
+  scroll-snap-type:none;padding:4px 0 calc(8px + env(safe-area-inset-bottom));align-content:start;grid-auto-rows:min-content}
 .sec-screen.sec-tables .sec-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:4/3}
@@ -6516,7 +6516,8 @@ function renderLobbyHome(){
       body.appendChild(rowEl);
     }
     scr.appendChild(body);
-    try { if (window.CafeHomeFoot) scr.appendChild(window.CafeHomeFoot(true)); } catch(e){}
+    try { if (window.CafeHomeFoot) scr.appendChild(window.CafeHomeFoot(true)); }
+    catch(e){ try { if (window.CafeWarn) CafeWarn('section foot failed', e); } catch(e2){} }
     document.body.appendChild(scr);
     requestAnimationFrame(function(){ scr.classList.add('in'); });
   }
@@ -6595,20 +6596,6 @@ function renderLobbyHome(){
 
   /* the bottom strip is drawn, not typed: each door is a tile with its own mark
      inside it, so the word sits in the shape instead of floating on the bar */
-  var FOOT_SVG = {
-    settings:'<circle cx="12" cy="12" r="3.1"/><path d="M19.1 13.6a7.6 7.6 0 0 0 0-3.2l1.9-1.4-1.9-3.2-2.2.9a7.4 7.4 0 0 0-2.8-1.6L13.8 3h-3.6l-.3 2.1a7.4 7.4 0 0 0-2.8 1.6l-2.2-.9L3 9l1.9 1.4a7.6 7.6 0 0 0 0 3.2L3 15l1.9 3.2 2.2-.9a7.4 7.4 0 0 0 2.8 1.6l.3 2.1h3.6l.3-2.1a7.4 7.4 0 0 0 2.8-1.6l2.2.9L21 15l-1.9-1.4Z"/>',
-    store:'<path d="M4 9h16l-1.2-4.2a1 1 0 0 0-1-.8H6.2a1 1 0 0 0-1 .8L4 9Z"/><path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M9.5 19v-5h5v5"/>',
-    coin:'<ellipse cx="12" cy="7.6" rx="6.4" ry="2.7"/><path d="M5.6 7.6v3.9c0 1.5 2.9 2.7 6.4 2.7s6.4-1.2 6.4-2.7V7.6"/><path d="M5.6 11.5v3.9c0 1.5 2.9 2.7 6.4 2.7s6.4-1.2 6.4-2.7v-3.9"/>',
-    crown:'<path d="M4 17.5h16"/><path d="M4.6 17.5 3 7.4l4.9 3.3L12 4.8l4.1 5.9L21 7.4l-1.6 10.1"/>',
-    mail:'<rect x="3.4" y="5.6" width="17.2" height="12.8" rx="2.2"/><path d="m4 7.2 8 5.8 8-5.8"/>',
-    daily:'<rect x="3.6" y="8.4" width="16.8" height="11.6" rx="2"/><path d="M3.6 12.2h16.8"/><path d="M12 8.4V20"/><path d="M12 8.4S10.7 4.6 8.6 4.6a1.9 1.9 0 0 0 0 3.8H12Zm0 0s1.3-3.8 3.4-3.8a1.9 1.9 0 0 1 0 3.8H12Z"/>',
-    trophy:'<path d="M8.2 4h7.6v3.6a3.8 3.8 0 0 1-7.6 0V4Z"/><path d="M8.2 5.6H5.6V7a2.9 2.9 0 0 0 2.9 2.9"/><path d="M15.8 5.6h2.6V7a2.9 2.9 0 0 1-2.9 2.9"/><path d="M12 11.4v4.1"/><path d="M10 15.5h4l.6 4.5h-5.2l.6-4.5Z"/><path d="M8.4 20h7.2"/>',
-    friends:'<circle cx="9.2" cy="9" r="3"/><path d="M3.7 19a5.5 5.5 0 0 1 11 0"/><path d="M16.2 6.3a3 3 0 0 1 0 5.5"/><path d="M17.7 19a5.5 5.5 0 0 0-2.1-4.3"/>',
-    gift:'<path d="M4.2 12.2h15.6v6.9a1.2 1.2 0 0 1-1.2 1.2H5.4a1.2 1.2 0 0 1-1.2-1.2v-6.9Z"/><path d="M2.8 8.6h18.4v3.6H2.8z"/><path d="M12 8.6v11.7"/><path d="M12 8.6S10.8 4.7 8.8 4.7a1.9 1.9 0 0 0 0 3.9H12Zm0 0s1.2-3.9 3.2-3.9a1.9 1.9 0 0 1 0 3.9H12Z"/>',
-    wheel:'<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8M6.1 6.1l11.8 11.8M17.9 6.1 6.1 17.9"/><circle cx="12" cy="12" r="2.3"/>',
-    globe:'<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.4 2.4 3.6 5.3 3.6 8.4s-1.2 6-3.6 8.4c-2.4-2.4-3.6-5.3-3.6-8.4S9.6 6 12 3.6Z"/>',
-    complaint:'<path d="M20.4 12.2a7.6 7.6 0 0 1-8.1 7.5 8.3 8.3 0 0 1-3.1-.8L4.1 20.4l1.5-4.4a7.4 7.4 0 0 1-1-3.8A7.6 7.6 0 0 1 12.4 4.6a7.6 7.6 0 0 1 8 7.6Z"/><path d="M12.4 8.7v3.9"/><path d="M12.4 15.4h.01"/>'
-  };
   function footIcon(key){
     var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
     g.setAttribute('viewBox','0 0 24 24');
@@ -6624,6 +6611,15 @@ function renderLobbyHome(){
 /* the same gold bar the home carries, so a section lobby is never a dead end */
 function buildHomeFoot(compact){
   var foot = el('div', compact ? 'lb-foot sec-foot' : 'lb-foot');
+  /* the lobby bar is its own row: the home bar is a grid inside the lobby shell, and
+     reusing its class inside a section screen stacked the buttons in a column. the
+     compact bar carries its own geometry so the cascade cannot reshape it */
+  if (compact){
+    foot.style.cssText = 'display:flex;flex-direction:row;align-items:center;gap:6px;height:56px;'
+      + 'flex:0 0 auto;padding:0 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;'
+      + 'background:linear-gradient(180deg,rgba(20,13,5,.92),rgba(10,6,2,.96));'
+      + 'border-top:1px solid rgba(246,214,138,.28)';
+  }
   var fico = function(key){
     var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
     g.setAttribute('viewBox','0 0 24 24'); g.setAttribute('class','lb-fico'); g.setAttribute('aria-hidden','true');
@@ -6644,8 +6640,16 @@ function buildHomeFoot(compact){
    ['الشكوى', function(){ showComplaints(); }, 'complaint']]
   .forEach(function(row3){
     var b = el('button','lb-fbtn');
-    b.appendChild(fico(row3[2]));
-    b.appendChild(el('span','lb-flab', row3[0]));
+    if (compact) b.style.cssText = 'flex:0 0 auto;width:66px;height:48px;display:flex;flex-direction:column;'
+      + 'align-items:center;justify-content:center;gap:2px;padding:2px;border-radius:10px;'
+      + 'background:rgba(10,7,4,.74);border:1px solid rgba(246,214,138,.3);color:#F6E3B4';
+    var ic = fico(row3[2]);
+    if (compact) ic.style.cssText = 'width:16px;height:16px;flex:0 0 auto;fill:none;stroke:#F3C56A;'
+      + 'stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round';
+    b.appendChild(ic);
+    var lab = el('span','lb-flab', row3[0]);
+    if (compact) lab.style.cssText = 'font:800 8.5px/1 Tajawal,Cairo,system-ui,sans-serif;color:#F6E3B4';
+    b.appendChild(lab);
     b.addEventListener('click', function(){ CafeAudio.sfx('tap'); row3[1](); });
     foot.appendChild(b);
   });
@@ -6656,6 +6660,22 @@ try { window.CafeHomeFoot = buildHomeFoot; } catch(e){}
 /* the section a game was opened from: leaving the game goes back there, and only
    the home itself is the root */
 var CUR_SECTION = null;
+
+/* the gold bar icons, at module scope so the section lobbies can build the same bar */
+var FOOT_SVG = {
+  settings:'<circle cx="12" cy="12" r="3.1"/><path d="M19.1 13.6a7.6 7.6 0 0 0 0-3.2l1.9-1.4-1.9-3.2-2.2.9a7.4 7.4 0 0 0-2.8-1.6L13.8 3h-3.6l-.3 2.1a7.4 7.4 0 0 0-2.8 1.6l-2.2-.9L3 9l1.9 1.4a7.6 7.6 0 0 0 0 3.2L3 15l1.9 3.2 2.2-.9a7.4 7.4 0 0 0 2.8 1.6l.3 2.1h3.6l.3-2.1a7.4 7.4 0 0 0 2.8-1.6l2.2.9L21 15l-1.9-1.4Z"/>',
+  store:'<path d="M4 9h16l-1.2-4.2a1 1 0 0 0-1-.8H6.2a1 1 0 0 0-1 .8L4 9Z"/><path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M9.5 19v-5h5v5"/>',
+  coin:'<ellipse cx="12" cy="7.6" rx="6.4" ry="2.7"/><path d="M5.6 7.6v3.9c0 1.5 2.9 2.7 6.4 2.7s6.4-1.2 6.4-2.7V7.6"/><path d="M5.6 11.5v3.9c0 1.5 2.9 2.7 6.4 2.7s6.4-1.2 6.4-2.7v-3.9"/>',
+  crown:'<path d="M4 17.5h16"/><path d="M4.6 17.5 3 7.4l4.9 3.3L12 4.8l4.1 5.9L21 7.4l-1.6 10.1"/>',
+  mail:'<rect x="3.4" y="5.6" width="17.2" height="12.8" rx="2.2"/><path d="m4 7.2 8 5.8 8-5.8"/>',
+  daily:'<rect x="3.6" y="8.4" width="16.8" height="11.6" rx="2"/><path d="M3.6 12.2h16.8"/><path d="M12 8.4V20"/><path d="M12 8.4S10.7 4.6 8.6 4.6a1.9 1.9 0 0 0 0 3.8H12Zm0 0s1.3-3.8 3.4-3.8a1.9 1.9 0 0 1 0 3.8H12Z"/>',
+  trophy:'<path d="M8.2 4h7.6v3.6a3.8 3.8 0 0 1-7.6 0V4Z"/><path d="M8.2 5.6H5.6V7a2.9 2.9 0 0 0 2.9 2.9"/><path d="M15.8 5.6h2.6V7a2.9 2.9 0 0 1-2.9 2.9"/><path d="M12 11.4v4.1"/><path d="M10 15.5h4l.6 4.5h-5.2l.6-4.5Z"/><path d="M8.4 20h7.2"/>',
+  friends:'<circle cx="9.2" cy="9" r="3"/><path d="M3.7 19a5.5 5.5 0 0 1 11 0"/><path d="M16.2 6.3a3 3 0 0 1 0 5.5"/><path d="M17.7 19a5.5 5.5 0 0 0-2.1-4.3"/>',
+  gift:'<path d="M4.2 12.2h15.6v6.9a1.2 1.2 0 0 1-1.2 1.2H5.4a1.2 1.2 0 0 1-1.2-1.2v-6.9Z"/><path d="M2.8 8.6h18.4v3.6H2.8z"/><path d="M12 8.6v11.7"/><path d="M12 8.6S10.8 4.7 8.8 4.7a1.9 1.9 0 0 0 0 3.9H12Zm0 0s1.2-3.9 3.2-3.9a1.9 1.9 0 0 1 0 3.9H12Z"/>',
+  wheel:'<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8M6.1 6.1l11.8 11.8M17.9 6.1 6.1 17.9"/><circle cx="12" cy="12" r="2.3"/>',
+  globe:'<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.4 2.4 3.6 5.3 3.6 8.4s-1.2 6-3.6 8.4c-2.4-2.4-3.6-5.3-3.6-8.4S9.6 6 12 3.6Z"/>',
+  complaint:'<path d="M20.4 12.2a7.6 7.6 0 0 1-8.1 7.5 8.3 8.3 0 0 1-3.1-.8L4.1 20.4l1.5-4.4a7.4 7.4 0 0 1-1-3.8A7.6 7.6 0 0 1 12.4 4.6a7.6 7.6 0 0 1 8 7.6Z"/><path d="M12.4 8.7v3.9"/><path d="M12.4 15.4h.01"/>'
+};
 
 function renderHome(){
   if (typeof renderLobbyHome === 'function'){ renderLobbyHome(); return; }
