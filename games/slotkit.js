@@ -138,6 +138,9 @@ var CSS = `
   box-shadow:0 0 0 2px rgba(243,197,106,.4),0 0 26px rgba(243,197,106,.16),0 20px 44px rgba(0,0,0,.62);
   display:grid;place-items:center}
 .sk-grid{display:grid;gap:4px;width:100%;height:100%;min-height:0;min-width:0}
+/* a machine with an orb panel gives it a column of its own: the board narrows by the
+   panel's width and shifts right, so no reel is ever covered */
+.sk-stage.sk-haspanel .sk-grid{width:calc(100% - 84px);margin-left:84px}
 .sk-cell{position:relative;border-radius:9px;background:linear-gradient(180deg,rgba(255,246,220,.1),rgba(0,0,0,.4));
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.16);display:grid;place-items:center;overflow:hidden;
   transition:box-shadow .16s ease}
@@ -654,6 +657,7 @@ function create(cfg){
     /* the offsets are written in the stage's own coordinates, so the stage has to be
        the box they resolve against */
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    stage.classList.add('sk-haspanel');
     var sr = stage.getBoundingClientRect();
     var kids = S.gridEl.children, minL = Infinity, maxB = -Infinity, minT = Infinity;
     for (var qi = 0; qi < kids.length; qi++){
