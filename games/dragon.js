@@ -50,6 +50,8 @@ var GAME = window.SlotKit.create({
       + '</div>';
     (panel || root).appendChild(wrap);
     S.drgWrap = wrap;
+    /* the opening board wears the machine's shape: the W in the four corners */
+    try { if (cfg.firstGrid) GAME.paint(cfg.firstGrid, []); } catch(e){}
   },
   onResult: function(res, S){
     var n = Number(res.stage) || 0;
