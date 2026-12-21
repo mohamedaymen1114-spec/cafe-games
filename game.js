@@ -333,8 +333,8 @@ html.cafe-nobuild .ap-ver,html.cafe-nobuild .rl-ver,html.cafe-nobuild .cp-ver,ht
 .cv-rowbtn-arrow{color:#6F8394;font-size:18px;line-height:1;}
 .gm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06);}
 .gm-lbl{font-size:13px;font-weight:800;color:#C6D2DC;}
-.gm-seg{display:flex;gap:4px;background:rgba(0,0,0,.32);padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.08);}
-.gm-seg button{border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:9px;cursor:pointer;}
+.gm-seg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;min-width:0;background:rgba(0,0,0,.32);padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.08);}
+.gm-seg button{flex:0 0 auto;border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 10px;border-radius:9px;cursor:pointer;}
 .gm-seg button.gm-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
 .gm-sw{display:flex;gap:8px;}
 .gm-sw-btn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer;padding:0;position:relative;
@@ -3599,7 +3599,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '685';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '684';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4166,7 +4166,7 @@ var TABLES = [
   { id:'night', label:'ليلي' }
 ];
 var GOPTS_DEFAULTS = {
-  domino: { difficulty:'medium', table:'green', target:101 },
+  domino: { difficulty:'medium', table:'green', target:100 },
   ludo:   { difficulty:'medium', table:'green', rounds:1 },
   xo:     { difficulty:'medium', table:'green', rounds:3 },
   memory: { difficulty:'medium', table:'green' }
@@ -4180,6 +4180,9 @@ function gopts(game){
   var all = store(GOPTS_KEY + ':' + playerKey()) || {};
   var d = GOPTS_DEFAULTS[game] || {}, got = all[game] || {}, out = {}, k;
   for (k in d) out[k] = (k in got) ? got[k] : d[k];
+  /* the match length is 100 points: an older build stored 101, and a saved 101
+     would keep printing "up to 101" on the lobby line forever */
+  if (game === 'domino' && Number(out.target) === 101) out.target = 100;
   return out;
 }
 function setGopts(game, patch){
