@@ -3449,7 +3449,55 @@ var CafeAudio = (function(){
     });
   }
 
+  /* ---------- the section music: four loops, one at a time, crossfaded ---------- */
+  var TRACKS = {
+    table: 'assets/music/table.mp3',
+    slots: 'assets/music/slots.mp3',
+    cards: 'assets/music/cards.mp3',
+    fish:  'assets/music/fish.mp3'
+  };
+  var trackId = null, trackEl = null, lastTrack = null;
+
+  function fadeTo(node, to, ms){
+    if (!node) return;
+    var from = node.volume || 0, t0 = Date.now();
+    if (node._fade) clearInterval(node._fade);
+    node._fade = setInterval(function(){
+      var k = Math.min(1, (Date.now() - t0) / ms);
+      try { node.volume = Math.max(0, Math.min(1, from + (to - from) * k)); } catch(e){}
+      if (k >= 1){
+        clearInterval(node._fade); node._fade = null;
+        if (to === 0){ try { node.pause(); } catch(e){} }
+      }
+    }, 40);
+  }
+
+  function playTrack(id){
+    if (!TRACKS[id]) return;
+    lastTrack = id;
+    if (st.muted || st.musicOff) return;
+    if (trackId === id && trackEl) return;
+    var old = trackEl;
+    if (old) fadeTo(old, 0, 380);
+    var node = new Audio(TRACKS[id]);
+    node.loop = true; node.volume = 0; node.preload = 'auto';
+    try {
+      var pr = node.play();
+      if (pr && pr.then) pr.then(function(){ fadeTo(node, Math.min(1, st.music * 1.5), 420); })
+                           .catch(function(){ /* the browser waits for a tap */ });
+      else fadeTo(node, Math.min(1, st.music * 1.5), 420);
+    } catch(e){}
+    trackEl = node; trackId = id;
+  }
+
+  function stopTrack(){
+    var old = trackEl;
+    trackEl = null; trackId = null;
+    if (old) fadeTo(old, 0, 320);
+  }
+
   return {
+    playTrack: playTrack, stopTrack: stopTrack, currentTrack: function(){ return trackId; },
     sfx: function(name){ if (st.muted || st.sfxOff) return; var f = SFX[name]; if (f) { last = Date.now(); f(); } },
     tone: function(f, dur, gain, type, to){ if (st.muted || st.sfxOff) return; tone(f, dur, gain, type, to); },
     noise: function(dur, freq, gain, q){ if (st.muted || st.sfxOff) return; noise(dur, freq, gain, q); },
@@ -3465,12 +3513,12 @@ var CafeAudio = (function(){
          costs battery in a pocket. a browser that refuses to start audio must not
          take the save result down with it, or the sheet cannot report the write */
       try {
-        if (st.muted) stopMusic();
-        else if (!st.musicOff) startMusic();
+        if (st.muted) { stopMusic(); stopTrack(); }
+        else if (!st.musicOff) { startMusic(); if (lastTrack) playTrack(lastTrack); }
       } catch(e){ if (window.CafeWarn) CafeWarn('sound switch', e); }
       return saved;
     },
-    setMusicOff: function(v){ st.musicOff = !!v; save(); if (st.musicOff) stopMusic(); else if (!st.muted) startMusic(); },
+    setMusicOff: function(v){ st.musicOff = !!v; save(); if (st.musicOff) { stopMusic(); stopTrack(); } else if (!st.muted) { startMusic(); if (lastTrack) playTrack(lastTrack); } },
     setSfxOff: function(v){ st.sfxOff = !!v; save(); },
     running: function(){ return !!(ctx && ctx.state === 'running'); },
     lastAt: function(){ return last; },
@@ -3551,7 +3599,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '684';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '685';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4214,6 +4262,24 @@ function showGameOptions(cfg){
     sw.appendChild(b);
   });
   r2.appendChild(sw); s.appendChild(r2);
+
+  /* any number of extra choice rows a game wants to show in this sheet */
+  if (cfg.extra && cfg.extra.length){
+    cfg.extra.forEach(function(row){
+      var re = el('div','gm-row');
+      re.appendChild(el('span','gm-lbl', row.label));
+      var sege = el('div','gm-seg');
+      row.options.forEach(function(c){
+        var be = el('button', String(row.value) === String(c.value) ? 'gm-on' : '', c.label);
+        be.addEventListener('click', function(){
+          if (row.onChange) row.onChange(c.value);
+          CafeAudio.sfx('tap'); again();
+        });
+        sege.appendChild(be);
+      });
+      re.appendChild(sege); s.appendChild(re);
+    });
+  }
 
   if (cfg.choices){
     var r3 = el('div','gm-row');
@@ -6744,8 +6810,12 @@ function openGame(def){
   }
   openGameNow(def);
 }
+/* which section a game belongs to: its own loop, never the same one for everything */
+var SECTION_OF = { domino:'table', ludo:'table', xo:'table', memory:'table', slots:'slots', koutshina:'cards', koushina:'cards' };
+function sectionTrack(id){ return SECTION_OF[id] || null; }
 function openGameNow(def){
   try { CafeAudio.stopMusic(); } catch(e){}
+  try { var tk = sectionTrack(def && def.id); if (tk) CafeAudio.playTrack(tk); } catch(e){}
   S.homeEl.style.display = 'none';
   S.hostEl.style.display = 'flex';
   S.hostEl.innerHTML = '';

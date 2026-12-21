@@ -1451,6 +1451,7 @@ function mountModule(host, ctx){
 }
 
 function renderLobby(){
+  try { if (window.CafeAudio && CafeAudio.playTrack) CafeAudio.playTrack('table'); } catch(e){}
   var h = S.homeEl;
   h.innerHTML = '';
   var bonus = BONUS[S.settings.difficulty] || 15;
@@ -1493,6 +1494,23 @@ function renderLobby(){
           choices: { field:'target', label:'طول الماتش',
             options: [{value:51,label:window.CafeGames.fmtNum(51)},{value:100,label:window.CafeGames.fmtNum(100)},{value:151,label:window.CafeGames.fmtNum(151)}],
             onChange: function(v){ S.target = Number(v) || 100; } },
+          extra: [
+            { label: 'الطريق', value: (S.mode === 'duo' ? 'normal' : S.mode),
+              options: [
+                { value:'normal', label:'DRAW' }, { value:'fast', label:'FAST' },
+                { value:'mad', label:'WILD' }, { value:'american', label:'ALL FIVE' }
+              ],
+              onChange: function(v){ S.mode = v; S.paidIn = false; } },
+            { label: 'عدد اللاعبين', value: (S.mode === 'duo' ? 2 : S.mode === 'trio' ? 3 : S.mode === 'four' ? 4 : S.mode === 'six' ? 6 : 2),
+              options: [
+                { value:2, label:'٢' }, { value:3, label:'٣' },
+                { value:4, label:'٤' }, { value:6, label:'٦' }
+              ],
+              onChange: function(v){ S.mode = Number(v) === 2 ? 'duo' : Number(v) === 3 ? 'trio' : Number(v) === 4 ? 'four' : 'six'; S.paidIn = false; } },
+            { label: 'قيمة اللعب', value: 'rooms',
+              options: [{ value:'rooms', label: S.stake ? (window.CafeGames.fmtNum(S.stake) + ' · غيّر') : 'اختار غرفة' }],
+              onChange: function(){ closeOverlay(); showRooms(S.mode); } }
+          ],
           canResume: canResume, onResume: resumeMatch,
           onClose: renderLobby
         });
@@ -2036,6 +2054,7 @@ function startMatch(mode){
   WIN_BONUS = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
   S.g = new Game({mode:S.mode, difficulty:S.settings.difficulty, target: (S.mode === 'teams' ? S.target + 50 : S.target)});
   S.sel = null; S.lastPlayId = null; S.busy = false;
+  try { if (window.CafeAudio && CafeAudio.stopTrack) CafeAudio.stopTrack(); } catch(e){}
   S.homeEl.style.display = 'none';
   S.gameEl.style.display = '';
   Sound.unlock();
@@ -2443,6 +2462,7 @@ function showRules(){
 }
 
 function goLobby(){
+  try { if (window.CafeAudio && CafeAudio.playTrack) CafeAudio.playTrack('table'); } catch(e){}
   clearTimers();
   closeOverlay();
   S.g = null; S.busy = false; S.sel = null;
