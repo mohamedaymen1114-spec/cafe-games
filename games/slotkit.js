@@ -156,9 +156,10 @@ var CSS = `
 .drg-fx{position:absolute;left:50%;top:46px;transform:translateX(-50%);padding:5px 16px;border-radius:12px;
   background:linear-gradient(180deg,rgba(60,20,6,.96),rgba(20,6,2,.96));border:2px solid #FFC66A;color:#FFE9B0;
   font:900 13px/1.4 Tajawal,system-ui,sans-serif;box-shadow:0 0 24px rgba(255,150,50,.7);animation:skOrb .4s ease both}
-.sk-orbrow{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:0}
-.sk-orbcol{flex:0 0 84px;width:84px;display:flex;flex-direction:column;justify-content:center;align-self:stretch;padding:2px 0}
-.sk-orbrow .sk-panel{flex:0 0 auto;margin:0;width:min(calc(100% - 92px),900px,calc(100cqh * var(--sk-ratio)))}
+.sk-orbbadge{position:absolute;top:8px;left:8px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 7px;border-radius:12px;background:linear-gradient(180deg,rgba(30,16,44,.92),rgba(12,6,20,.95));
+  border:2px solid #F5D27A;box-shadow:0 0 18px rgba(255,190,70,.45),inset 0 0 12px rgba(255,220,140,.16);
+  font-family:Tajawal,system-ui,sans-serif;pointer-events:none}
 .sk-cell{position:relative;border-radius:9px;background:linear-gradient(180deg,rgba(255,246,220,.1),rgba(0,0,0,.4));
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.16);display:grid;place-items:center;overflow:hidden;
   transition:box-shadow .16s ease}
@@ -351,17 +352,14 @@ function create(cfg){
     panel.style.setProperty('--sk-ratio', cfg.cols / cfg.rows);
     panel.appendChild(grid);
     if (cfg.orbPanel){
-      var row = el('div','sk-orbrow');
-      var col = el('div','sk-orbcol');
-      /* the page runs right to left, so the last item in the row sits on the left:
-         that is where the original keeps its orb panel */
-      row.appendChild(panel);
-      row.appendChild(col);
-      stage.appendChild(row);
-      S.orbCol = col;
-    } else {
-      stage.appendChild(panel);
+      /* the 84px column is gone: the multiplier keeps its place in the corner of the
+         board instead, so the reels own the whole width */
+      var ob = el('div','sk-orbbadge');
+      ob.style.display = 'none';
+      panel.appendChild(ob);
+      S.orbBadgeEl = ob;
     }
+    stage.appendChild(panel);
 
     var bar = el('div','sk-bar');
     var steps = cfg.stakes || CAFE_STAKES;
@@ -672,26 +670,16 @@ function create(cfg){
      spin instead of reading one badge that disappears */
   function orbPanel(values, total, keep){
     if (!cfg.orbPanel || !values || !values.length) return;
-    var col = S.orbCol;
-    if (!col) return;
-    var box = col.querySelector('.sk-orbpanel');
-    if (!box){
-      box = document.createElement('div'); box.className = 'sk-orbpanel';
-      box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px;border-radius:12px;'
-        + 'background:linear-gradient(180deg,rgba(30,16,44,.94),rgba(12,6,20,.96));'
-        + 'border:2px solid #F5D27A;box-shadow:0 0 22px rgba(255,190,70,.5),inset 0 0 16px rgba(255,220,140,.18);'
-        + 'font-family:Tajawal,system-ui,sans-serif;pointer-events:none;width:100%;box-sizing:border-box';
-      col.appendChild(box);
-    }
-    var chips = values.slice(-6).map(function(v){
-      return '<i style="font-style:normal;display:block;direction:ltr;font-size:12px;font-weight:900;color:#3A1A02;'
+    var box = S.orbBadgeEl;
+    if (!box) return;
+    var chips = values.slice(-3).map(function(v){
+      return '<i style="font-style:normal;display:block;direction:ltr;font-size:11px;font-weight:900;color:#3A1A02;'
         + 'background:linear-gradient(180deg,#FFE9A8,#E0A63A);border-radius:7px;padding:1px 5px;'
         + 'box-shadow:inset 0 1px 0 #FFF8DC,0 1px 3px rgba(0,0,0,.5)">×' + fmt(v) + '</i>';
     }).join('');
-    box.innerHTML = '<b style="font-size:9px;font-weight:800;color:#FFD98A;letter-spacing:.5px">الكرات</b>'
-      + chips
-      + '<span style="display:block;width:80%;height:1px;background:rgba(245,210,122,.5);margin:2px 0"></span>'
-      + '<b style="font-size:16px;font-weight:900;color:#FFF3D0;direction:ltr">×' + fmt(total) + '</b>';
+    box.innerHTML = '<b style="font-size:9px;font-weight:800;color:#FFD98A;letter-spacing:.4px">الكرات</b>'
+      + '<span style="display:flex;gap:3px">' + chips + '</span>'
+      + '<b style="font-size:15px;font-weight:900;color:#FFF3D0;direction:ltr;line-height:1">×' + fmt(total) + '</b>';
     box.style.display = 'flex';
     box.style.animation = 'none'; void box.offsetWidth;
     box.style.animation = 'skOrb .45s cubic-bezier(.2,1.6,.35,1) both';
