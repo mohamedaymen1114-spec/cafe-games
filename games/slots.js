@@ -2109,6 +2109,8 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
            player had to pull again by hand */
         S.freeLeft = Number(server.free_spins_left) || 0;
       }
+      /* a big win lands in the bell from the server: let it count straight away */
+      try { if (window.__cgRefreshBell && Number(server.payout) >= Number(server.stake || 0) * 20) window.__cgRefreshBell(); } catch(e){}
       /* a run of free spins belongs to the server: the machine only totals what it
          actually paid, and shows the total once when the run ends */
       if (server.free){

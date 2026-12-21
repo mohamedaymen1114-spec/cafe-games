@@ -378,6 +378,21 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .ib-meta{display:block;font-size:10.5px;color:#6F8394;margin-top:5px;font-weight:700;unicode-bidi:isolate;}
 .ib-when{unicode-bidi:isolate;}
 .ib-coin{color:#FFE2A8;}
+.cafe-mail.ring{animation:cafeBellRing 3.2s ease-in-out infinite;}
+@keyframes cafeBellRing{0%,84%,100%{transform:rotate(0)}86%{transform:rotate(-13deg)}89%{transform:rotate(11deg)}92%{transform:rotate(-7deg)}95%{transform:rotate(4deg)}}
+.cafe-mail-badge.pop{animation:cafeBadgePop .46s cubic-bezier(.2,1.5,.4,1);}
+@keyframes cafeBadgePop{0%{transform:scale(.45)}62%{transform:scale(1.3)}100%{transform:scale(1)}}
+.ib-headwrap{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.ib-sub{font-size:11px;font-weight:800;color:#F3C56A;letter-spacing:.2px;}
+.ib-sub.muted{color:#7B8C9A;}
+.ib-list{display:flex;flex-direction:column;}
+.ib-day{align-self:flex-start;font-size:10.5px;font-weight:800;color:#8DA0AE;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.06);border-radius:999px;padding:3px 10px;margin:13px 2px 8px;letter-spacing:.3px;}
+.ib-day:first-child{margin-top:2px;}
+.ib-dot{width:7px;height:7px;border-radius:50%;background:#F3C56A;box-shadow:0 0 8px rgba(243,197,106,.85);flex:0 0 auto;margin-top:6px;}
+.ib-row{position:relative;}
+.ib-row .ib-ico{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);}
+
 .sc-grid{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px;}
 .sc-chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-family:inherit;
   font-size:13px;font-weight:800;padding:9px 15px;border-radius:12px;cursor:pointer;}
@@ -3536,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '611';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '612';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3876,6 +3891,9 @@ var STRINGS = {
     'inbox.title': 'صندوق الرسائل', 'inbox.markAll': 'علّم الكل مقروء', 'inbox.loading': 'بنجيب الرسائل...',
     'inbox.empty': 'مفيش رسائل لسه. أول ما حد يبعتلك كوينز أو تاخد مكافأة هتلاقيها هنا.',
     'inbox.coins': 'كوينز', 'inbox.message': 'رسالة',
+    'notif.title': 'الإشعارات', 'notif.unread': '{n} غير مقروء', 'notif.none': 'كل الإشعارات مقروءة',
+    'notif.today': 'النهاردة', 'notif.yest': 'امبارح', 'notif.week': 'آخر أسبوع', 'notif.old': 'أقدم',
+    'notif.empty': 'مفيش إشعارات لسه. أول ما يوصلك شحن أو هدية أو فوز كبير هتلاقيه هنا.',
     'when.now': 'دلوقتي', 'when.min': 'منذ {n} دقيقة', 'when.hour': 'منذ {n} ساعة', 'when.day': 'منذ {n} يوم',
     'send.title': 'ابعت كوينز لصاحبك', 'send.sub': 'اكتب رقم اللاعب اللي في ملفه الشخصي، واختار المبلغ.',
     'send.number': 'رقم اللاعب', 'send.amount': 'المبلغ بالكوينز', 'send.send': 'ابعت', 'send.sending': 'بيبعت...',
@@ -3944,6 +3962,9 @@ var STRINGS = {
     'inbox.title': 'Inbox', 'inbox.markAll': 'Mark all read', 'inbox.loading': 'Loading messages...',
     'inbox.empty': 'No messages yet. When someone sends you coins or you earn a reward it shows up here.',
     'inbox.coins': 'coins', 'inbox.message': 'Message',
+    'notif.title': 'Notifications', 'notif.unread': '{n} unread', 'notif.none': 'All caught up',
+    'notif.today': 'Today', 'notif.yest': 'Yesterday', 'notif.week': 'This week', 'notif.old': 'Older',
+    'notif.empty': 'No notifications yet. Top-ups, gifts and big wins show up here.',
     'when.now': 'just now', 'when.min': '{n} min ago', 'when.hour': '{n} h ago', 'when.day': '{n} d ago',
     'send.title': 'Send coins to a friend', 'send.sub': 'Type the player number from their profile and pick an amount.',
     'send.number': 'Player number', 'send.amount': 'Amount in coins', 'send.send': 'Send', 'send.sending': 'Sending...',
@@ -4640,9 +4661,26 @@ function fmtWhen(ts){
   } catch(e){ return ''; }
 }
 var KIND_SVG = {
-  gift: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7"><rect x="3" y="9" width="18" height="12" rx="2.4"/><path d="M3 13h18M12 9v12"/><path d="M12 9S9.6 4 7.4 5.2C5.6 6.2 7 9 12 9zM12 9s2.4-5 4.6-3.8C18.4 6.2 17 9 12 9z"/></svg>',
-  app_update: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8FD3FF" stroke-width="1.7"><path d="M4 9.5v8A2.5 2.5 0 0 0 6.5 20h11A2.5 2.5 0 0 0 20 17.5v-8"/><path d="M3 9.5 12 4l9 5.5-9 5z"/><path d="M12 9v9"/></svg>',
-  message: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9FE7C4" stroke-width="1.7"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.15-2.9-.42L4 20.5l1.4-3.6C4.2 15.7 3.5 14 3.5 12.2c0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/></svg>'
+  gift: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2.4"/><path d="M3 13h18M12 9v12"/><path d="M12 9S9.6 4 7.4 5.2C5.6 6.2 7 9 12 9zM12 9s2.4-5 4.6-3.8C18.4 6.2 17 9 12 9z"/></svg>',
+  app_update: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8FD3FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v8A2.5 2.5 0 0 0 6.5 20h11A2.5 2.5 0 0 0 20 17.5v-8"/><path d="M3 9.5 12 4l9 5.5-9 5z"/><path d="M12 9v9"/></svg>',
+  message: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9FE7C4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.15-2.9-.42L4 20.5l1.4-3.6C4.2 15.7 3.5 14 3.5 12.2c0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/></svg>',
+  topup: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5FE0A8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5"/><path d="M7.6 9.8 12 14.2l4.4-4.4"/><path d="M4 15.2v3.1A2.7 2.7 0 0 0 6.7 21h10.6A2.7 2.7 0 0 0 20 18.3v-3.1"/></svg>',
+  topup_reject: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FF8A78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  transfer: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8FD3FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.2" cy="12" r="5.4"/><path d="M15 6.8a5.4 5.4 0 0 1 0 10.4"/><path d="M9.2 9.9v4.2M7.4 12.1h3.6"/></svg>',
+  tournament: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.2a5 5 0 0 1-10 0z"/><path d="M7 5.2H4.6v1.6A3.2 3.2 0 0 0 7.8 10"/><path d="M17 5.2h2.4v1.6A3.2 3.2 0 0 1 16.2 10"/><path d="M12 13.2V17"/><path d="M8.4 20h7.2l-.7-3H9.1z"/></svg>',
+  admin: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#C8A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v3a1.6 1.6 0 0 0 1.6 1.6h2.2L15 19V5L7.8 8.9H5.6A1.6 1.6 0 0 0 4 10.5z"/><path d="M18.4 9.2a4 4 0 0 1 0 5.6"/></svg>',
+  complaint: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9FE7C4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 11.6c0 3.6-3.6 6.6-8.2 6.6-1 0-1.9-.14-2.8-.4L4.2 20.2l1.3-3.4A6.2 6.2 0 0 1 3.6 11.6c0-3.6 3.6-6.6 8.2-6.6s8.6 3 8.6 6.6z"/><path d="M12 8.4v4.2"/><path d="M12 15.1h.01"/></svg>',
+  bigwin: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.3 5.1 5.5.6-4.1 3.7 1.1 5.5-4.8-2.7-4.8 2.7 1.1-5.5L4.2 8.9l5.5-.6z"/></svg>',
+  referral: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7FE3D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.4" r="3.4"/><path d="M3.4 19.4c0-3.1 2.5-5.2 5.6-5.2s5.6 2.1 5.6 5.2"/><path d="M16.2 6.2a3 3 0 0 1 0 5.6"/><path d="M18 14.6c1.7.6 2.8 2.2 2.8 4.2"/></svg>',
+  vip: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 7.6l3.6 3.1L12 5l4.8 5.7 3.6-3.1-1.5 10.2H5.1z"/><path d="M5.1 20.4h13.8"/></svg>',
+  system: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#C8D3DD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.9h.01"/></svg>'
+};
+var KIND_TINT = {
+  gift:'rgba(243,197,106,.14)', app_update:'rgba(143,211,255,.14)', message:'rgba(159,231,196,.13)',
+  topup:'rgba(95,224,168,.15)', topup_reject:'rgba(255,138,120,.15)', transfer:'rgba(143,211,255,.14)',
+  tournament:'rgba(243,197,106,.16)', admin:'rgba(200,166,255,.15)', complaint:'rgba(159,231,196,.13)',
+  bigwin:'rgba(255,209,102,.18)', referral:'rgba(127,227,208,.14)', vip:'rgba(243,197,106,.16)',
+  system:'rgba(200,211,221,.12)'
 };
 function kindIcon(k){
   return KIND_SVG[k] || '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#C8D3DD" stroke-width="1.7"><rect x="2.6" y="5" width="18.8" height="14" rx="3.2"/><path d="M3.4 7.2 12 13l8.6-5.8"/></svg>';
@@ -4673,9 +4711,18 @@ function refreshMailBadge(){
   if (!b || !window.CafeBackend || !window.CafeBackend.signedIn()) return;
   window.CafeBackend.unreadCount().then(function(n){
     if (!S.mailBadge) return;
-    S.mailBadge.textContent = n > 99 ? '99+' : String(n);
+    n = Number(n) || 0;
+    var before = Number(S.mailUnread || 0);
+    S.mailUnread = n;
+    S.mailBadge.textContent = n > 99 ? '99+' : fmtNum(n);
     S.mailBadge.style.display = n > 0 ? 'grid' : 'none';
-  });
+    if (S.mailBtn) S.mailBtn.classList.toggle('ring', n > 0);
+    if (n > before){
+      S.mailBadge.classList.remove('pop');
+      void S.mailBadge.offsetWidth;
+      S.mailBadge.classList.add('pop');
+    }
+  }).catch(function(){});
 }
 
 
@@ -5104,20 +5151,42 @@ function showComplaints(){
   openOverlay(s);
 }
 
+function notifDayKey(ts){
+  var d = new Date(ts);
+  if (isNaN(d.getTime())) return 'old';
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  var day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  var diff = Math.round((today - day) / 86400000);
+  if (diff <= 0) return 'today';
+  if (diff === 1) return 'yest';
+  if (diff < 7) return 'week';
+  return 'old';
+}
+
 function showInbox(){
   var s = sheet();
   var head = el('div','cv-row');
-  head.appendChild(el('h2', null, t('inbox.title')));
+  var hw = el('div','ib-headwrap');
+  hw.appendChild(el('h2', null, t('notif.title')));
+  var sub = el('span','ib-sub muted', '');
+  hw.appendChild(sub);
+  head.appendChild(hw);
   var all = el('button','gm-resume', t('inbox.markAll'));
   head.appendChild(all);
   s.appendChild(head);
-  var list = el('div');
+  var list = el('div','ib-list');
   list.appendChild(el('p','cafe-note', t('inbox.loading')));
   s.appendChild(list);
   var close = el('button','cafe-btn', t('ok'));
   close.addEventListener('click', closeOverlay);
   s.appendChild(close);
   openOverlay(s);
+
+  function paintSub(unread){
+    if (unread > 0){ sub.classList.remove('muted'); sub.textContent = t('notif.unread', { n: fmtNum(unread) }); }
+    else { sub.classList.add('muted'); sub.textContent = t('notif.none'); }
+  }
 
   all.addEventListener('click', function(){
     all.disabled = true;
@@ -5126,15 +5195,22 @@ function showInbox(){
     }).catch(function(){ all.disabled = false; });
   });
 
-  window.CafeBackend.inbox(50).then(function(rows){
+  window.CafeBackend.inbox(60).then(function(rows){
     list.innerHTML = '';
     if (!rows || !rows.length){
-      list.appendChild(uiEmpty(t('inbox.empty')));
+      paintSub(0);
+      list.appendChild(uiEmpty(t('notif.empty')));
       return;
     }
+    var unread = 0, lastDay = null;
     rows.forEach(function(n){
+      var dk = notifDayKey(n.created_at);
+      if (dk !== lastDay){ lastDay = dk; list.appendChild(el('span','ib-day', t('notif.' + dk))); }
+      if (!n.read_at) unread++;
       var row = el('button','ib-row' + (n.read_at ? '' : ' ib-new'));
-      var ico = el('span','ib-ico'); ico.innerHTML = kindIcon(n.kind);
+      var ico = el('span','ib-ico');
+      ico.innerHTML = kindIcon(n.kind);
+      ico.style.background = KIND_TINT[n.kind] || 'rgba(255,255,255,.06)';
       row.appendChild(ico);
       var ar = (LANG === 'ar') ? arabicNotice(n) : { title: n.title, body: n.body };
       var b = el('span','ib-body');
@@ -5151,16 +5227,25 @@ function showInbox(){
       }
       b.appendChild(meta);
       row.appendChild(b);
+      if (!n.read_at) row.appendChild(el('span','ib-dot',''));
       row.addEventListener('click', function(){
         if (n.read_at) return;
         window.CafeBackend.markRead(n.id).then(function(){
           n.read_at = new Date().toISOString();
           row.classList.remove('ib-new');
+          var dot = row.querySelector('.ib-dot'); if (dot) dot.remove();
+          unread = Math.max(0, unread - 1);
+          paintSub(unread);
           refreshMailBadge();
         }).catch(function(){});
       });
       list.appendChild(row);
     });
+    paintSub(unread);
+  }).catch(function(){
+    list.innerHTML = '';
+    paintSub(0);
+    list.appendChild(uiEmpty(t('notif.empty')));
   });
 }
 
@@ -6288,8 +6373,9 @@ function renderHome(){
   var verChip = el('span','cafe-ver','v' + BUILD_VERSION);
   head.appendChild(verChip);
   var mail = el('button','cafe-icon cafe-mail');
-  mail.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.6" y="5" width="18.8" height="14" rx="3.2"/><path d="M3.4 7.2 12 13l8.6-5.8"/></svg>';
-  mail.setAttribute('aria-label','صندوق الرسائل');
+  mail.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 16.2v-4.7a5.8 5.8 0 0 1 11.6 0v4.7l1.5 2.2H4.7z"/><path d="M10 19.6a2 2 0 0 0 4 0"/></svg>';
+  mail.setAttribute('aria-label','الإشعارات');
+  S.mailBtn = mail;
   S.mailBadge = el('span','cafe-mail-badge','0');
   S.mailBadge.style.display = 'none';
   mail.appendChild(S.mailBadge);
@@ -6655,9 +6741,18 @@ function mount(root){
         try {
           if (window.CafeBackend && CafeBackend.signedIn()){
             CafeBackend.me(true).then(function(){ try { refreshWallet(); } catch(e){} }).catch(function(){});
+            try { refreshMailBadge(); } catch(e){}
           }
         } catch(e){}
       });
+      /* the bell keeps counting while the app is open: one light read every two minutes */
+      setInterval(function(){
+        try {
+          if (document.hidden) return;
+          if (window.CafeBackend && CafeBackend.signedIn()) refreshMailBadge();
+        } catch(e){}
+      }, 120000);
+      window.__cgRefreshBell = function(){ try { refreshMailBadge(); } catch(e){} };
     }
   } catch(e){}
   if (!Profile.current()){
