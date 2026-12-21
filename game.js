@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '697';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '698';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5899,7 +5899,7 @@ var LOBBY_CSS = `
   background:rgba(8,12,18,.66);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:6px 11px}
 .sec-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;padding:6px 0 14px}
 .sec-row{display:flex;gap:12px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
-  padding:6px 6% calc(6px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  padding:6px 6% calc(14px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .sec-row::-webkit-scrollbar{display:none}
 .sec-card{position:relative;flex:0 0 min(40%,290px);scroll-snap-align:center;border:0;padding:0;border-radius:16px;
   overflow:hidden;background:#0b1119 center/cover no-repeat;cursor:pointer;
@@ -5925,11 +5925,11 @@ var LOBBY_CSS = `
    one at a time, the mini games are square tiles, and the paper games read like cards */
 .sec-screen.sec-tables .sec-body,.sec-screen.sec-mini .sec-body{align-items:stretch;padding:6px 12px 12px}
 .sec-screen.sec-tables .sec-row,.sec-screen.sec-mini .sec-row{display:grid;gap:10px;overflow-y:auto;overflow-x:hidden;
-  scroll-snap-type:none;padding:4px 0 calc(8px + env(safe-area-inset-bottom));align-content:start;grid-auto-rows:min-content}
+  scroll-snap-type:none;padding:4px 0 calc(14px + env(safe-area-inset-bottom));align-content:stretch;grid-auto-rows:minmax(0,1fr)}
 .sec-screen.sec-tables .sec-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
-.sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:4/3}
-.sec-screen.sec-mini .sec-card{flex:none;aspect-ratio:1/1}
+.sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
+.sec-screen.sec-mini .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
 .sec-screen.sec-slots .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:16/9}
 .sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:3/2}
 /* held sideways there is width but little height, so the grids widen instead of
@@ -5939,10 +5939,10 @@ var LOBBY_CSS = `
      card cut in half at the edge */
   .sec-screen.sec-slots .sec-body,.sec-screen.sec-cards .sec-body{align-items:stretch}
   .sec-screen.sec-slots .sec-row,.sec-screen.sec-cards .sec-row{align-items:stretch}
-  .sec-screen.sec-slots .sec-card,.sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 60px);aspect-ratio:auto;align-self:stretch}
+  .sec-screen.sec-slots .sec-card,.sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 60px);aspect-ratio:auto;align-self:stretch;height:100%;min-height:0}
   .sec-screen.sec-tables .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
   .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .sec-screen.sec-tables .sec-card,.sec-screen.sec-mini .sec-card{aspect-ratio:4/3}
+  .sec-screen.sec-tables .sec-card,.sec-screen.sec-mini .sec-card{aspect-ratio:auto;height:100%;min-height:0}
 }
 .sec-screen.sec-slots .sec-card{box-shadow:0 16px 34px rgba(0,0,0,.62),0 0 22px color-mix(in srgb,var(--sacc,#FF7BD5) 28%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--sacc,#FF7BD5) 50%,transparent)}
 .sec-card.soon .sec-card-go{background:rgba(255,255,255,.14);color:#E7EDF3}
