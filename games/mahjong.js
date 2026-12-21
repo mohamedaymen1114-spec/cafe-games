@@ -6,9 +6,9 @@
 
 var UNITS = 2;                    /* a tile is 2x2 half-units */
 var LAYERS = [
-  { x0:0, x1:8,  y0:0, y1:16 },   /* 5 x 9 = 45 */
-  { x0:1, x1:5,  y0:1, y1:13 },   /* 3 x 7 = 21 */
-  { x0:2, x1:4,  y0:1, y1:7 }     /* 2 x 4 = 8  */
+  { x0:0, x1:8, y0:0, y1:16 },   /* 5 x 9 = 45 */
+  { x0:2, x1:6, y0:2, y1:14 },   /* 3 x 7 = 21, centred on the base */
+  { x0:3, x1:5, y0:4, y1:12 }    /* 2 x 5 = 10, centred again */
 ];
 var BASE_COLS = (LAYERS[0].x1 - LAYERS[0].x0) / UNITS + 1;
 var BASE_ROWS = (LAYERS[0].y1 - LAYERS[0].y0) / UNITS + 1;
@@ -39,7 +39,7 @@ var CSS = ''
 + '.mj-chip{font:800 12px Tajawal,sans-serif;color:#FFF3D0;background:rgba(3,26,16,.62);'
 + '  border:1px solid rgba(255,233,184,.35);border-radius:999px;padding:4px 11px;direction:ltr}'
 + '.mj-chip.hot{background:linear-gradient(180deg,#FFD98A,#E08A10);color:#3A1A02;border-color:#FFE9B8}'
-+ '.mj-board{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}'
++ '.mj-board{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding-top:4px}'
 + '.mj-stage{position:relative}'
 + '.mj-tile{position:absolute;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;'
 + '  transition:transform .1s ease,filter .1s ease}'
@@ -190,23 +190,23 @@ function mount(host, ctx){
     stage.innerHTML = '';
     stage.appendChild(comboEl);
     var alive = S.tiles.filter(function(t){ return !t.gone; });
-    var PAD = 6;
+    var PAD = 6, FLOOR = 12;
     var aw = (board.clientWidth || 360) - 2 * PAD;
-    var ah = (board.clientHeight || 600) - 2 * PAD;
-    /* the stage is the base grid plus the layer shift, and it has to fit both ways */
-    var W = Math.floor(Math.min(aw / (BASE_COLS + 0.32), ah / (BASE_ROWS + 0.32)));
-    if (W < 26) W = 26;
+    var ah = (board.clientHeight || 600) - PAD - FLOOR - 4;
+    /* the layers sit on one grid, each inset by half a tile and centred, so the stack
+       reads as one pile: no per-tile shift, no random look */
+    var W = Math.floor(Math.min(aw / BASE_COLS, ah / BASE_ROWS));
+    if (W < 24) W = 24;
     var H = W;
-    var off = Math.round(W * 0.16);
-    stage.style.width = (BASE_COLS * W + 2 * off) + 'px';
-    stage.style.height = Math.round((BASE_ROWS - 1) * H + H + 2 * off) + 'px';
+    stage.style.width = (BASE_COLS * W) + 'px';
+    stage.style.height = (BASE_ROWS * H) + 'px';
     S.tiles.forEach(function(t){
       var b = el('button','mj-tile');
       b.type = 'button';
       b.dataset.id = t.id;
       b.style.width = W + 'px'; b.style.height = H + 'px';
-      b.style.left = (t.x * W / 2 + t.layer * off) + 'px';
-      b.style.top = (t.y * H / 2 - t.layer * off + 2 * off) + 'px';
+      b.style.left = (t.x * W / 2) + 'px';
+      b.style.top = (t.y * H / 2) + 'px';
       b.style.zIndex = String(t.layer * 40 + t.y * 2 + t.layer);
       var face = el('div','mj-face');
       var fdef = faceById(t.face);
@@ -297,9 +297,22 @@ function mount(host, ctx){
 
   deal();
   S.timer = setInterval(tick, 1000);
+  /* the board is measured before the shell has finished laying the game out, so the
+     first fit can be too big: refit once the box is real, and on a resize */
+  var lastBox = '';
+  function refit(){
+    var box = board.clientWidth + 'x' + board.clientHeight;
+    if (!board.clientHeight) return;
+    if (box === lastBox) return;
+    lastBox = box;
+    render();
+  }
+  setTimeout(refit, 40); setTimeout(refit, 260); setTimeout(refit, 800);
+  window.addEventListener('resize', refit);
 
   return { destroy: function(){
     if (S.timer){ clearInterval(S.timer); S.timer = null; }
+    try { window.removeEventListener('resize', refit); } catch(e){}
     if (root.parentNode) root.parentNode.removeChild(root);
     var b = document.getElementById('cafe-exit-btn'); if (b) b.style.display = '';
   } };
