@@ -51,7 +51,7 @@ var GAME = window.SlotKit.create({
     (panel || root).appendChild(wrap);
     S.drgWrap = wrap;
     /* the opening board wears the machine's shape: the W in the four corners */
-    try { if (cfg.firstGrid) GAME.paint(cfg.firstGrid, []); } catch(e){}
+    setTimeout(function(){ try { if (cfg.firstGrid) GAME.paint(cfg.firstGrid, []); } catch(e){} }, 80);
   },
   onResult: function(res, S){
     var n = Number(res.stage) || 0;

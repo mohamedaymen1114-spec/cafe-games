@@ -142,7 +142,7 @@ var CSS = `
    fixed column and the board takes the rest, so no reel is ever covered */
 /* dragon: the stage counter over the board and the three statues beside it */
 .drg-hud{position:absolute;inset:0;z-index:5;pointer-events:none}
-.drg-count{position:absolute;left:50%;top:-34px;transform:translateX(-50%);display:flex;align-items:baseline;gap:3px;direction:ltr;padding:2px 12px;border-radius:11px;
+.drg-count{position:absolute;left:-64px;top:2px;transform:translateX(-50%);display:flex;align-items:baseline;gap:3px;direction:ltr;padding:2px 12px;border-radius:11px;
   background:linear-gradient(180deg,rgba(38,16,10,.94),rgba(14,6,4,.96));border:2px solid #F3C56A;
   box-shadow:0 0 18px rgba(255,150,60,.5),inset 0 0 14px rgba(255,200,120,.2);font-family:Tajawal,system-ui,sans-serif}
 .drg-count b{font-size:18px;font-weight:900;color:#FFE9B0}
