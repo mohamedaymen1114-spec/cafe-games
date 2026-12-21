@@ -161,6 +161,10 @@ var AR = {
 };
 
 var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;background-position:center!important;}
+/* olympus: the top controls get their own strip, so the summit art never shows through
+   behind the buttons */
+.sl-full.sl-m-olympus .sl-top{background:linear-gradient(180deg,rgba(6,10,20,.96),rgba(6,10,20,.72) 70%,rgba(6,10,20,0));
+  padding-bottom:6px;box-shadow:0 1px 0 rgba(243,197,106,.28)}
 .sl-m-sweets .sl-cell{background:linear-gradient(180deg,rgba(64,26,48,.94),rgba(26,10,20,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
   border-radius:9px;margin:2px;}
