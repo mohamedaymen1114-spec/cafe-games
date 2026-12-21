@@ -1,4 +1,4 @@
-var SHELL = 'domino-cafe-shell-v704';
+var SHELL = 'domino-cafe-shell-v705';
 /* pictures, sounds and fonts never change name, so they are cached once and kept
    across every version. only the shell (html/js) is versioned. */
 var MEDIA = 'domino-cafe-media-v1';

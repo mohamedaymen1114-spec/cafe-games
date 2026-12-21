@@ -210,7 +210,8 @@ function mount(host, ctx){
   again.addEventListener('click', function(){
     if (S.over) return;
     if (window.CafeAudio){ try { CafeAudio.sfx('tap'); } catch(e){} }
-    start(true);
+    /* free replay until the paid entry is approved: no stake bar, no coins move */
+    start(false);
   });
   exit.addEventListener('click', function(){
     if (S.timer){ clearInterval(S.timer); S.timer = null; }
