@@ -52,7 +52,7 @@ var MACHINES = {
   /* the three painted sets. they stay out of the hall until play_slot_grid has their
      branches: NEW_LIVE is flipped in the same release that applies the migration */
   dragon: { key:'dragon', name:'التنين', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
-           symDir:'dragon', moneySym:null, collectLabel:'جمع', bg:'bg-dragon.webp',
+           symDir:'dragon', moneySym:null, collectLabel:'جمع', bg:'room-dragon.webp',
            spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
                       jq:'../../machines/bass/sym-jq.webp', jk:'../../machines/bass/sym-jk.webp',
@@ -65,7 +65,7 @@ var MACHINES = {
            syms:['j10','jq','ja','coin','jade','lantern','dragon','scatter'],
            wild:'dragon', scatter:'scatter', pays:{4:0.6, 5:2, 6:4, 8:12} },
   sweets: { key:'sweets', name:'الحلوى', full:true, reels:5, win:{x0:.04,x1:.96,y0:.02,y1:.62},
-           symDir:'sweets', moneySym:null, collectLabel:'جمع', bg:'bg-sweets.webp',
+           symDir:'sweets', moneySym:null, collectLabel:'جمع', bg:'room-sweets.webp',
            spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            symFiles:{ j10:'../../machines/bass/sym-j10.webp', jj:'../../machines/bass/sym-jj.webp',
                       jq:'../../machines/bass/sym-jq.webp', jk:'../../machines/bass/sym-jk.webp',
@@ -135,9 +135,9 @@ var MACHINES = {
   /* olympus is a full-screen temple, not a cabinet: the reels sit in the gold trough
      cut into the marble, the pediment and the columns are the frame, the sky is the
      room. three reels and the same pays as before, so the odds are untouched. */
-  olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:5, bgStorm:'bg-olympus-storm.webp',
+  olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:5, bgStorm:'room-olympus-free.webp',
            win:{x0:.215,x1:.785,y0:.330,y1:.755},
-           bg:'bg-olympus.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
+           bg:'room-olympus.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            collectLabel:'جمع', celebPad:'27% 21% 17%', celebScale:0.82,
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
 };
@@ -168,7 +168,7 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
 .sl-full.sl-m-olympus::after{background:linear-gradient(180deg,rgba(4,10,20,.55),rgba(4,10,20,.10) 18%,
   rgba(4,10,20,0) 58%,rgba(4,10,20,.30))}
 /* the storm the painted world turns into when the free round opens */
-.sl-full.sl-m-olympus.sl-storm-bg::before{background-image:url('assets/machines/olympus/bg-olympus-storm.webp')!important}
+.sl-full.sl-m-olympus.sl-storm-bg::before{background-image:url('assets/machines/olympus/room-olympus-free.webp')!important}
 .sl-m-sweets .sl-cell{background:linear-gradient(180deg,rgba(64,26,48,.94),rgba(26,10,20,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
   border-radius:9px;margin:2px;}
@@ -199,7 +199,7 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
 .sl-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#F3E7CE;font-family:inherit;
   background:radial-gradient(120% 100% at 50% 30%,#2a1c10 0%,#0b0805 70%);}
 .sl-root::before{content:"";position:absolute;inset:0;background:url("__ROOM__") center/cover no-repeat;filter:blur(6px) brightness(.55);}
-.sl-root::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 80% at 50% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%);pointer-events:none;}
+.sl-root::after{content:"";position:absolute;inset:0;background:radial-gradient(88% 88% at 50% 45%,rgba(0,0,0,0) 42%,rgba(0,0,0,.40) 100%);pointer-events:none;}
 .sl-top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 16px 0;flex:0 0 auto;}
 .sl-name{font-size:14px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.9);}
 .sl-bal{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
