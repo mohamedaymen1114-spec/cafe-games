@@ -649,7 +649,11 @@ function create(cfg){
     }
     /* the board keeps every cell visible: the panel is placed in the empty column to
        its left, sized to what is actually free there, never over a reel */
-    var sr = stage.getBoundingClientRect(), gr = S.gridEl.getBoundingClientRect();
+    /* the first cell, not the grid wrapper: the wrapper is wider than the board and a
+       panel placed off the wrapper still lands on the first reel */
+    var sr = stage.getBoundingClientRect();
+    var cell0 = S.gridEl.children[0];
+    var gr = (cell0 || S.gridEl).getBoundingClientRect();
     var room = Math.max(0, Math.round(gr.left - sr.left - 10));
     var pw = Math.max(46, Math.min(74, room));
     box.style.width = pw + 'px';
