@@ -39,7 +39,7 @@ var GAME = window.SlotKit.create({
 
   /* the counter sits over the board and the three statues stand to its right: both
      read the same number, so the player always knows how close the next dragon is */
-  hud: function(root, S){
+  hud: function(root, S, panel){
     var wrap = document.createElement('div');
     wrap.className = 'drg-hud';
     wrap.innerHTML = '<div class="drg-count"><b>0</b><i>/ 15</i></div>'
@@ -48,7 +48,7 @@ var GAME = window.SlotKit.create({
       + '<span class="drg-statue" data-i="2"><img src="assets/machines/dragon/sym-head.webp" alt=""></span>'
       + '<span class="drg-statue" data-i="3"><img src="assets/machines/dragon/sym-head.webp" alt=""></span>'
       + '</div>';
-    root.appendChild(wrap);
+    (panel || root).appendChild(wrap);
     S.drgWrap = wrap;
   },
   onResult: function(res, S){
@@ -73,6 +73,14 @@ var GAME = window.SlotKit.create({
       setTimeout(function(){ if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1900);
     }
   },
+
+  firstGrid: (function(){
+    /* the shape of the machine, before the first spin: the W in the four corners */
+    var g = [], c, r;
+    for (c = 0; c < 5; c++){ g[c] = []; for (r = 0; r < 5; r++) g[c][r] = 1 + ((c * 3 + r * 5) % 6); }
+    g[0][0] = 7; g[4][0] = 7; g[0][4] = 7; g[4][4] = 7;
+    return g;
+  })(),
 
   introScene: function(scene){
     var f = document.createElement('div');

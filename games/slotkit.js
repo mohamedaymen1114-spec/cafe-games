@@ -141,13 +141,13 @@ var CSS = `
 /* a machine with an orb panel puts the board and the panel in one row: the panel owns a
    fixed column and the board takes the rest, so no reel is ever covered */
 /* dragon: the stage counter over the board and the three statues beside it */
-.drg-hud{position:absolute;left:0;right:0;top:6px;display:flex;align-items:center;justify-content:center;gap:10px;z-index:5;pointer-events:none}
-.drg-count{display:flex;align-items:baseline;gap:3px;direction:ltr;padding:3px 14px;border-radius:12px;
+.drg-hud{position:absolute;inset:0;z-index:5;pointer-events:none}
+.drg-count{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;align-items:baseline;gap:3px;direction:ltr;padding:2px 12px;border-radius:11px;
   background:linear-gradient(180deg,rgba(38,16,10,.94),rgba(14,6,4,.96));border:2px solid #F3C56A;
   box-shadow:0 0 18px rgba(255,150,60,.5),inset 0 0 14px rgba(255,200,120,.2);font-family:Tajawal,system-ui,sans-serif}
 .drg-count b{font-size:18px;font-weight:900;color:#FFE9B0}
 .drg-count i{font-style:normal;font-size:11px;font-weight:800;color:#E0A63A}
-.drg-statues{position:absolute;right:6px;top:2px;display:flex;flex-direction:column;gap:4px}
+.drg-statues{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
 .drg-statue{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;opacity:.35;
   background:linear-gradient(180deg,rgba(40,18,10,.9),rgba(12,5,3,.94));border:1px solid rgba(243,197,106,.45);transition:all .25s ease}
 .drg-statue img{width:26px;height:26px;object-fit:contain;filter:grayscale(1) brightness(.7)}
@@ -347,6 +347,7 @@ function create(cfg){
     grid.style.gridTemplateRows = 'repeat(' + cfg.rows + ',minmax(0,1fr))';
     grid.style.aspectRatio = cfg.cols + '/' + cfg.rows;
     for (var i=0;i<cfg.cols*cfg.rows;i++) grid.appendChild(el('div','sk-cell'));
+    if (cfg.firstGrid){ try { paintGrid(cfg.firstGrid, []); } catch(e){} }
     var panel = el('div','sk-panel');
     panel.style.setProperty('--sk-ratio', cfg.cols / cfg.rows);
     panel.appendChild(grid);
@@ -446,7 +447,7 @@ function create(cfg){
     host.appendChild(root);
     /* a machine can draw its own furniture around the board: the dragon puts its stage
        counter and its three statues here */
-    if (cfg.hud){ try { cfg.hud(root, S); } catch(e){} }
+    if (cfg.hud){ try { cfg.hud(root, S, panel); } catch(e){} }
     S.el = root; S.gridEl = grid; S.msg = msg; S.msgVal = msgVal; S.msgLab = msgLab; S.balEl = balEl; S.freeEl = freeEl; S.spinBtn = spin;
     idle();
     intro();
