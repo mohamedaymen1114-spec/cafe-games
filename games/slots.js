@@ -136,7 +136,7 @@ var MACHINES = {
      cut into the marble, the pediment and the columns are the frame, the sky is the
      room. three reels and the same pays as before, so the odds are untouched. */
   olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:3,
-           win:{x0:.180,x1:.820,y0:.300,y1:.735},
+           win:{x0:.215,x1:.785,y0:.330,y1:.755},
            bg:'bg-olympus.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            collectLabel:'جمع', celebPad:'27% 21% 17%', celebScale:0.82,
            syms:['bolt','temple','helmet','shield','amphora','coin','owl','scatter'], wild:'bolt', pays:{2:1, 3:9} }
@@ -186,7 +186,7 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
   border-radius:9px;margin:2px;}
 .sl-m-olympus .sl-cell-win{background:linear-gradient(180deg,rgba(60,52,30,.96),rgba(24,20,12,.98))!important;
   box-shadow:inset 0 0 0 2px rgba(255,226,142,.95),0 0 22px rgba(255,204,108,.5);}
-.sl-m-olympus .sl-sym{padding:0;}
+.sl-m-olympus .sl-sym{padding:0;transform:scale(1.22);}
 
 .sl-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#F3E7CE;font-family:inherit;
   background:radial-gradient(120% 100% at 50% 30%,#2a1c10 0%,#0b0805 70%);}
