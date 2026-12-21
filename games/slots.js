@@ -1506,7 +1506,11 @@ function paintRun(v){
   var host = S.el || document.body;
   if (!(v > 0)){
     if (S.runEl && S.runEl.parentNode) S.runEl.parentNode.removeChild(S.runEl);
-    S.runEl = null; stormWorld(false); return;
+    S.runEl = null;
+    /* the world only goes back when the round is really over: a free spin that pays
+       nothing still keeps the storm up, or the machine would flip back mid-run */
+    if (!S.inFree) stormWorld(false);
+    return;
   }
   if (!S.runEl || !S.runEl.parentNode){
     S.runEl = document.createElement('div'); S.runEl.className = 'sl-run';
@@ -1570,6 +1574,7 @@ function endFreeRun(balance){
   S.inFree = false; S.runTotal = 0;
   var runEl = S.runEl;
   paintRun(0);
+  stormWorld(false);
   if (tot > 0) showFreeTotal(tot);
   setTimeout(function(){ flyCoins(runEl); }, 260);
   setTimeout(function(){
