@@ -1285,7 +1285,7 @@ function renderLobby(){
         });
       }
     },
-    foot: 'كل طريقة بقواعدها · رهان الغرفة بيتخصم قبل الماتش والكسبان بياخده',
+    foot: 'كل طريقة بقواعدها · قيمة اللعب بتتخصم قبل الماتش والكسبان بياخده',
     onRules: showRules
   });
   h.appendChild(cv);
@@ -1719,8 +1719,8 @@ function roomCounts(cb){
 
 function showRooms(mode, done){
   var card = el('div','dm-card dm-rooms');
-  card.appendChild(el('h2', null, 'اختار الرهان المناسب'));
-  card.appendChild(el('div','dm-card-sub','الرهان بيتخصم مرة واحدة عند الدخول. الكسبان بياخد الرهان + مكافأة.'));
+  card.appendChild(el('h2', null, 'اختار قيمة اللعب المناسبة'));
+  card.appendChild(el('div','dm-card-sub','قيمة اللعب بتتخصم مرة واحدة عند الدخول. الكسبان بياخد قيمة اللعب + مكافأة.'));
   var grid = el('div','dm-rooms-grid');
   card.appendChild(grid);
   var feet = [];

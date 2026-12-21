@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '682';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '683';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6814,8 +6814,14 @@ function gameWatchdog(def){
     try {
       if (!S.gameId) return;
       var host = S.hostEl;
-      var painted = host && host.querySelector('*');
-      var visible = painted && painted.getBoundingClientRect().height > 40;
+      /* any painted child counts, not just the first one: a game whose lobby screen is
+         hidden once the match starts was read as "nothing painted", and the error card
+         replaced a working board twelve seconds into the match */
+      var kids = host ? host.querySelectorAll('*') : [];
+      var visible = false;
+      for (var i = 0; i < kids.length; i++){
+        if (kids[i].getBoundingClientRect().height > 40){ visible = true; break; }
+      }
       if (!visible) showGameError(def, { message: 'مفيش رد من اللعبة' });
     } catch(e){}
   }, 12000);
