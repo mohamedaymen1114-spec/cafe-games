@@ -6,18 +6,18 @@
 
 var COLS = 4, ROWS = 6, TRIPLE = 3;
 var ITEMS = [
-  { key:'cherry',    src:'assets/machines/fruit/sym-fruit-cherry.webp',    label:'كرز' },
-  { key:'lemon',     src:'assets/machines/fruit/sym-fruit-lemon.webp',     label:'ليمون' },
-  { key:'grapes',    src:'assets/machines/fruit/sym-fruit-grapes.webp',    label:'عنب' },
-  { key:'watermelon',src:'assets/machines/fruit/sym-fruit-watermelon.webp',label:'بطيخ' }
+  { key:'honey',   src:'assets/items/honey.webp',   label:'عسل' },
+  { key:'biscuit', src:'assets/items/biscuit.webp', label:'بسكويت' },
+  { key:'pickle',  src:'assets/items/pickle.webp',  label:'مخلل' },
+  { key:'tea',     src:'assets/items/tea.webp',     label:'شاي' }
 ];
 var MOVES = 10;
 
 var CSS = ''
 + '.gd-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:46px 12px 12px;'
 + '  font-family:Tajawal,Cairo,system-ui,sans-serif;color:#F6EEDC;background:radial-gradient(120% 90% at 50% 0%,#1b2a1a,#0a0f0a 78%)}'
-+ '.gd-top{display:flex;align-items:center;gap:8px;flex:0 0 auto}'
-+ '.gd-title{font:900 15px Tajawal,sans-serif;color:#FFE2A8;flex:1 1 auto}'
++ '.gd-top{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;padding-top:2px}'
++ '.gd-title{font:900 17px Tajawal,sans-serif;color:#FFE2A8;text-align:center}'
 + '.gd-chip{font:800 12px Tajawal,sans-serif;color:#FFE2A8;background:rgba(8,12,18,.7);'
 + '  border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:5px 11px;direction:ltr}'
 + '.gd-shelf{position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));'
@@ -26,7 +26,7 @@ var CSS = ''
 + '  box-shadow:inset 0 0 0 2px rgba(243,197,106,.35),inset 0 0 40px rgba(0,0,0,.6)}'
 + '.gd-cell{position:relative;border-radius:9px;background:linear-gradient(180deg,rgba(255,246,220,.07),rgba(0,0,0,.35));'
 + '  display:grid;place-items:center;border:0;padding:2px;cursor:pointer;transition:transform .12s ease}'
-+ '.gd-cell img{width:88%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}'
++ '.gd-cell img{width:100%;height:100%;object-fit:contain;pointer-events:none;transform:scale(1.14);filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}'
 + '.gd-cell.on{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #FFD964,0 0 14px rgba(255,217,100,.55)}'
 + '.gd-cell.gone{opacity:0;transform:scale(.6);pointer-events:none}'
 + '.gd-cell.empty{visibility:hidden}'
@@ -80,6 +80,16 @@ function mount(host, ctx){
   bar.appendChild(again); bar.appendChild(exit);
   root.appendChild(bar);
   host.appendChild(root);
+  /* the shell draws its own exit in the corner; this game carries its own at the
+     bottom, and two exits on one screen read as a mistake */
+  function hideShellExit(){
+    var b = document.getElementById('cafe-exit-btn');
+    if (b) b.style.display = 'none';
+  }
+  hideShellExit();
+  /* the shell mounts its exit after the game does, so it has to be caught again */
+  setTimeout(hideShellExit, 0);
+  setTimeout(hideShellExit, 300);
 
   function deal(){
     /* six of each of the four items, shuffled into the four columns: every clear has
@@ -211,14 +221,18 @@ function mount(host, ctx){
      paid round, so nobody is charged before he sees the board */
   setMsg('لفّة تجريبية · دوس ٣ حاجات متشابهة');
 
-  return { destroy: function(){ if (root.parentNode) root.parentNode.removeChild(root); } };
+  return { destroy: function(){
+    if (root.parentNode) root.parentNode.removeChild(root);
+    var b = document.getElementById('cafe-exit-btn');
+    if (b) b.style.display = '';
+  } };
 }
 
 if (window.CafeGames && window.CafeGames.register){
   window.CafeGames.register({
     id:'goods',
     name:'ترتيب العناصر',
-    icon:'assets/machines/fruit/sym-fruit-cherry.webp',
+    icon:'assets/items/honey.webp',
     tagline:'دوس ٣ حاجات متشابهة وفضّي الرف',
     mount: mount
   });
