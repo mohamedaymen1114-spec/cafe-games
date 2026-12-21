@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '710';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '711';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3925,7 +3925,7 @@ function cover(cfg){
    ============================================================ */
 var STRINGS = {
   ar: {
-    'app.title': 'كافيه جيمز', 'app.sub': 'دومينو · لودو · إكس أو · الذاكرة',
+    'app.title': 'كافيه جيمز', 'app.sub': 'Money Cafe Games · دومينو · لودو · إكس أو · الذاكرة',
     'nav.coins': 'كوينز', 'nav.settings': 'الإعدادات', 'nav.mute': 'كتم الصوت', 'nav.mail': 'صندوق الرسائل',
     'home.games': 'كافيه جيمز', 'home.play': 'العب دلوقتي', 'home.topup': 'رصيد الكوينز',
     'home.footer': 'الكوينز بتيجي من الهدية اليومية ومكافآت اللعب، وتقدر تشتري كوينز من محفظة الكوينز.\nألعاب جديدة بتتضاف واحدة واحدة.',
@@ -3993,7 +3993,7 @@ var STRINGS = {
     'store.unavailable': 'الحاجة دي مش متاحة دلوقتي.',
     'store.my': 'حاجاتي', 'store.myEmpty': 'لسه مفيش حاجات عندك. اشتري من المتجر.',
     'store.myNote': 'حاجاتك بتتسجل على حسابك وبتفضل معاك على أي موبايل.',
-    'settings.about': 'كافيه جيمز: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
+    'settings.about': 'كافيه جيمز (Money Cafe Games): دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
   },
   en: {
     'app.title': 'Money Cafe Games', 'app.sub': 'Domino · Ludo · XO · Memory',
@@ -4409,7 +4409,7 @@ function renderAuthServer(){
   var wrap = el('div','au-wrap');
   wrap.appendChild(logoBadge());
   wrap.appendChild(el('h1','au-title', t('app.title')));
-  wrap.appendChild(el('p','au-sub','دومينو · لودو · إكس أو · الذاكرة'));
+  wrap.appendChild(el('p','au-sub','Money Cafe Games · دومينو · لودو · إكس أو · الذاكرة'));
 
   if (!window.CafeBackend){
     wrap.appendChild(el('p','au-note','محتاج نت مرة واحدة عشان تعمل حساب. افتح التطبيق وانت متصل بالنت.'));
@@ -4544,7 +4544,7 @@ function renderAuthLocal(){
   var wrap = el('div','au-wrap');
   wrap.appendChild(logoBadge());
   wrap.appendChild(el('h1','au-title', t('app.title')));
-  wrap.appendChild(el('p','au-sub','دومينو · لودو · إكس أو · الذاكرة · بدون إنترنت'));
+  wrap.appendChild(el('p','au-sub','Money Cafe Games · دومينو · لودو · إكس أو · الذاكرة · بدون إنترنت'));
 
   var list = profileList();
   if (list.length){

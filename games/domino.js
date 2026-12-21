@@ -1,5 +1,5 @@
 /* ============================================================
-   دومينو القهوة - Domino Café
+   دومينو · Money Cafe Games
    Offline double-six dominoes (Egyptian café rules)
    Pure JS, no dependencies. Mount with: DominoGame.mount(element)
    ============================================================ */
