@@ -85,7 +85,7 @@ var CSS = `
 .dm-game::before{content:"";position:absolute;left:0;right:0;top:0;height:96px;pointer-events:none;z-index:0;
   background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent) 0%,transparent 100%);}
 .dm-game > *{position:relative;z-index:1;}
-.dm-top{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;position:relative;z-index:2;}
+.dm-top{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--notice-h,0px)) 12px 8px;position:relative;z-index:2;}
 .dm-scores{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap;}
 .dm-chip.dm-me{border-color:rgba(243,197,106,.45);background:rgba(243,197,106,.14);color:#FFE9BE;}
 .dm-round{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:700;}
@@ -304,7 +304,7 @@ var CSS = `
   /* the whole play area is the 16:9 table photograph: frame, felt and the
      walnut apron along the bottom. everything else is a transparent layer. */
   .dm-game{position:relative;background:url("assets/art/dm-table-wide.jpg") center/100% 100% no-repeat;background-size:100% 100%;}
-  .dm-game > .dm-top{flex:0 0 auto;padding:10px 34px 2px;position:relative;z-index:6;}
+  .dm-game > .dm-top{flex:0 0 auto;padding:calc(10px + var(--notice-h,0px)) 34px 2px;position:relative;z-index:6;}
   .dm-game > .dm-table{flex:1 1 auto;min-height:0;padding:0;background:none;position:static;}
   .dm-game .dm-board{position:absolute;inset:0;background:none!important;box-shadow:none!important;border:0!important;
                       border-radius:0;padding:0;max-height:none!important;min-height:0!important;margin:0;}
