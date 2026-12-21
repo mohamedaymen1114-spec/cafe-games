@@ -649,11 +649,20 @@ function create(cfg){
     }
     /* the board keeps every cell visible: the panel is placed in the empty column to
        its left, sized to what is actually free there, never over a reel */
-    /* the first cell, not the grid wrapper: the wrapper is wider than the board and a
-       panel placed off the wrapper still lands on the first reel */
+    /* the board's real box, measured from the cells themselves: the wrapper is wider
+       than the board, and the first child is not always the leftmost one */
     var sr = stage.getBoundingClientRect();
-    var cell0 = S.gridEl.children[0];
-    var gr = (cell0 || S.gridEl).getBoundingClientRect();
+    var kids = S.gridEl.children, minL = Infinity, maxB = -Infinity, minT = Infinity;
+    for (var qi = 0; qi < kids.length; qi++){
+      var qr = kids[qi].getBoundingClientRect();
+      if (!qr.width) continue;
+      if (qr.left < minL) minL = qr.left;
+      if (qr.top < minT) minT = qr.top;
+      if (qr.bottom > maxB) maxB = qr.bottom;
+    }
+    if (minL === Infinity){ minL = S.gridEl.getBoundingClientRect().left; }
+    if (maxB === -Infinity){ maxB = S.gridEl.getBoundingClientRect().bottom; minT = S.gridEl.getBoundingClientRect().top; }
+    var gr = { left: minL, top: minT, height: Math.max(1, maxB - minT) };
     var room = Math.max(0, Math.round(gr.left - sr.left - 10));
     var pw = Math.max(46, Math.min(74, room));
     box.style.width = pw + 'px';
