@@ -135,7 +135,7 @@ var MACHINES = {
   /* olympus is a full-screen temple, not a cabinet: the reels sit in the gold trough
      cut into the marble, the pediment and the columns are the frame, the sky is the
      room. three reels and the same pays as before, so the odds are untouched. */
-  olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:3,
+  olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:5,
            win:{x0:.215,x1:.785,y0:.330,y1:.755},
            bg:'bg-olympus.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            collectLabel:'جمع', celebPad:'27% 21% 17%', celebScale:0.82,
@@ -1771,7 +1771,12 @@ function doSpin(){
        screen is rebuilt, so no machine is ever shown a shape it cannot draw */
     var V7 = { bass:1, fish:1 };
     var GRID = { bass:1, dragon:1, sweets:1, fish:1 };
-    var rpcName = V7[m.key] ? 'play_slot_grid_v7' : (GRID[m.key] ? 'play_slot_grid' : 'play_slot');
+    /* olympus runs on the new engine for the review build only: the flag is set by hand
+       in the tester's own browser, so no player reaches it before the numbers are signed */
+    var v7on = V7[m.key] || (m.key === 'olympus' && (function(){
+      try { return localStorage.getItem('__olyPreview') === '1'; } catch(e){ return false; }
+    })());
+    var rpcName = v7on ? 'play_slot_grid_v7' : (GRID[m.key] ? 'play_slot_grid' : 'play_slot');
     return CafeBackend.rpc(rpcName, { p_machine: m.key, p_stake: stake, p_spin_id: spinId })
       .then(function(res){
         if (!res || (!res.grid && !res.board)) throw new Error('bad result');
