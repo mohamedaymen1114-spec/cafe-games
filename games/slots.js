@@ -160,7 +160,8 @@ var AR = {
   axe:'فأس', gauntlet:'قفاز حديد', horn:'بوق', crossbow:'قوس', arrows:'سهام'
 };
 
-var CSS = `.sl-m-sweets .sl-cell{background:linear-gradient(180deg,rgba(64,26,48,.94),rgba(26,10,20,.97))!important;
+var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;background-position:center!important;}
+.sl-m-sweets .sl-cell{background:linear-gradient(180deg,rgba(64,26,48,.94),rgba(26,10,20,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
   border-radius:9px;margin:2px;}
 .sl-m-sweets .sl-cell-win{background:linear-gradient(180deg,rgba(70,48,30,.96),rgba(28,18,10,.98))!important;
