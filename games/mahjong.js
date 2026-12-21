@@ -167,7 +167,7 @@ function mount(host, ctx){
   /* the board is built backwards: two free tiles are taken off and given the same
      face, so the order they came off is always a way to clear the board */
   function deal(){
-    if (!S.seed) S.seed = (ctx && ctx.seed) || Math.floor(Math.random() * 4294967296);
+    if (!S.seed) S.seed = (ctx && ctx.seed) || (window.CafeGames && CafeGames.ticketSeed && CafeGames.ticketSeed()) || Math.floor(Math.random() * 4294967296);
     var rng = (window.CafeGames && CafeGames.rng) ? CafeGames.rng(S.seed) : null;
     var rnd = function(n){ return rng ? rng.int(n) : Math.floor(Math.random() * n); };
     var tiles = positions();

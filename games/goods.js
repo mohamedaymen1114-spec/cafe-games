@@ -99,7 +99,7 @@ function mount(host, ctx){
 
   function deal(){
     /* a paid round carries the ticket seed; a free round takes a fresh one */
-    S.seed = (ctx && ctx.seed) || Math.floor(Math.random() * 4294967296);
+    S.seed = (ctx && ctx.seed) || (window.CafeGames && CafeGames.ticketSeed && CafeGames.ticketSeed()) || Math.floor(Math.random() * 4294967296);
     /* six of each of the four items, shuffled into the four columns: every clear has
        a partner, and the shelf can actually be emptied */
     var pool = [];

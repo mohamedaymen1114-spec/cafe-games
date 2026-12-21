@@ -1405,7 +1405,7 @@ function openMatchTicket(game, difficulty, stake){
     .then(function (r) {
       if (r && r.ticket_id){
         writeTicket({ id: r.ticket_id, game: game || 'game', difficulty: difficulty,
-                      stake: st, at: Date.now() });
+                      stake: st, at: Date.now(), seed: (r.seed || 0) });
         refreshWallet();
         return true;
       }
@@ -1420,7 +1420,7 @@ function openMatchTicket(game, difficulty, stake){
 }
 
 /* server minimums, mirrored so the client does not settle too early */
-var MIN_SETTLE_SECONDS = { xo: 30, memory: 45, ludo: 75, goods: 35 };
+var MIN_SETTLE_SECONDS = { xo: 30, memory: 45, ludo: 75, goods: 45, balloons: 60, mahjong: 180 };
 function settleWaitMs(game, startedAt){
   var min = ((MIN_SETTLE_SECONDS[game] || 90) * 1000) + 700;
   var spent = Math.max(0, Date.now() - (Number(startedAt) || 0));
@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '716';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '717';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7257,7 +7257,7 @@ function gameRng(seed){
     shuffle: function(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor((step()/4294967296)*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   };
 }
-var api = { mount: mount, register: register, rng: gameRng, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, openTicket: openMatchTicket, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, rng: gameRng, ticketSeed: function(){ var t = readTicket(); return (t && t.seed) || 0; }, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, openTicket: openMatchTicket, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },

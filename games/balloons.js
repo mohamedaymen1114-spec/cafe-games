@@ -137,7 +137,7 @@ function mount(host, ctx){
   hideShellExit(); setTimeout(hideShellExit, 0); setTimeout(hideShellExit, 300);
 
   function deal(){
-    S.seed = (ctx && ctx.seed) || Math.floor(Math.random() * 4294967296);
+    S.seed = (ctx && ctx.seed) || (window.CafeGames && CafeGames.ticketSeed && CafeGames.ticketSeed()) || Math.floor(Math.random() * 4294967296);
     RNG = rngOf(S.seed);
     S.grid = [];
     for (var c=0;c<COLS;c++){
