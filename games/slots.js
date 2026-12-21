@@ -529,6 +529,19 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
 .sl-scat-plate,.sl-wild-plate{box-shadow:0 0 0 1px rgba(0,0,0,.92),0 0 0 4px rgba(0,0,0,.42),
   0 0 24px 5px var(--wb,rgba(255,205,120,.95)),0 0 46px 12px var(--wa,rgba(255,160,40,.55)),
   inset 0 0 22px rgba(255,255,255,.34)!important}
+/* the wild is the most important symbol on the board, so it is the darkest plate with
+   the brightest rim: a near-black tile, a gold frame, and the symbol itself turned gold
+   and lit, deliberately stronger than the scatter sitting beside it */
+.sl-wild-plate{background:
+    radial-gradient(70% 60% at 50% 34%,rgba(255,214,130,.22),rgba(0,0,0,0) 70%),
+    linear-gradient(180deg,#0B0F18,#03060B 70%)!important;
+  border-color:#F3CE84!important;
+  box-shadow:0 0 0 1px rgba(0,0,0,.95),0 0 0 4px rgba(0,0,0,.5),
+    0 0 26px 7px rgba(255,206,110,1),0 0 60px 18px rgba(255,170,40,.75),
+    inset 0 0 26px rgba(255,226,170,.45)!important}
+.sl-wild-plate img.sl-sym{filter:sepia(.92) saturate(2.1) brightness(1.24)
+  drop-shadow(0 0 9px rgba(255,228,160,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.7))!important}
+.sl-wild-word{background:linear-gradient(180deg,#FFF6DC,#FFD37A 60%,#C98B24)!important;color:#1B1204!important}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
