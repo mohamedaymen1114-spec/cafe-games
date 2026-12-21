@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '624';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '625';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6383,7 +6383,11 @@ function renderLobbyHome(){
         c.addEventListener('click', function(){
           CafeAudio.sfx('tap');
           if (g.soon){ notice(g.name + ' جاية قريب.'); return; }
-          if (g.go) g.go();
+          /* the game opens over the lobby: the section screen must step out of the way
+             first, or it stays on top and the player sees the lobby instead of the game */
+          scr.classList.remove('in'); scr.classList.add('out');
+          setTimeout(function(){ if (scr.parentNode) scr.parentNode.removeChild(scr); }, 180);
+          setTimeout(function(){ if (g.go) g.go(); }, 210);
         });
         rowEl.appendChild(c);
       });
