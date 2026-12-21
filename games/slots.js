@@ -1423,7 +1423,9 @@ function celebrateFree(n){
    and shake the board, and only then does the storm open */
 function stormWorld(on){
   try {
-    var el = S.el; if (!el) return;
+    /* the machine root in the page, not the handle: the board can be repainted while a
+       run is open, and a class set on the old node never reaches the screen */
+    var el = document.querySelector('.sl-full') || S.el; if (!el) return;
     if (on && S.m && S.m.bgStorm){
       el.style.setProperty('--storm-img', "url('assets/machines/" + S.m.key + "/" + S.m.bgStorm + "')");
       el.classList.add('sl-storm-bg');
@@ -1459,7 +1461,9 @@ function freeIntro(n){
   var wrap = document.createElement('div'); wrap.className = 'sl-storm';
   try {
     var mk = (S.m && S.m.key) || 'bass';
-    var bgf = (S.m && S.m.bg) || ('room-' + mk + '.webp');
+    /* the card wears the world the round is played in, so the storm and the board
+       behind it are the same place */
+    var bgf = (S.m && (S.m.bgStorm || S.m.bg)) || ('room-' + mk + '.webp');
     wrap.style.backgroundImage = "url('assets/machines/" + mk + "/" + bgf + "')";
     wrap.style.backgroundSize = 'cover';
     wrap.style.backgroundPosition = 'center';
