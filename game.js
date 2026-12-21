@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '622';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '623';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5803,11 +5803,11 @@ var LOBBY_CSS = `
 .sec-screen.in{opacity:1}
 .sec-screen.out{opacity:0}
 .sec-bg{position:absolute;inset:-2%;background-color:#070c12;transform:scale(1.02)}
-.sec-bg::before{content:'';position:absolute;inset:-12%;background-image:var(--art);background-position:center;background-size:cover;
-  filter:blur(26px) brightness(.42) saturate(1.12)}
-.sec-bg::after{content:'';position:absolute;inset:0;background-image:var(--art);background-position:center 40%;background-size:132% auto;
-  background-repeat:no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%);
-  mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
+.sec-bg::before{content:'';position:absolute;inset:-14%;background-image:var(--art);background-position:center;background-size:cover;
+  filter:blur(34px) brightness(.62) saturate(1.14)}
+.sec-bg::after{content:'';position:absolute;inset:0;background-image:var(--art);background-position:center 46%;background-size:130% auto;
+  background-repeat:no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 36%,#000 64%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 36%,#000 64%,transparent 100%)}
 .sec-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,11,.72),rgba(4,7,11,.12) 46%,rgba(4,7,11,.82))}
 .sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
