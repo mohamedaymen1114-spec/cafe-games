@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '613';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '614';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5776,6 +5776,71 @@ var LOBBY_CSS = `
   background:linear-gradient(180deg,#FF8A78,#D8412F);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;
   box-shadow:0 3px 8px rgba(0,0,0,.45);}
 .cafe-lobby .lb-bell-badge.pop{animation:cafeBadgePop .46s cubic-bezier(.2,1.5,.4,1);}
+/* five doors: four sections and everything in one place */
+.lb-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;}
+.lb-sec{position:relative;border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;
+  aspect-ratio:4/3;background:#0b1119 center/cover no-repeat;
+  box-shadow:0 12px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(243,197,106,.45);}
+.lb-sec::after{content:'';position:absolute;inset:0;border-radius:20px;pointer-events:none;
+  box-shadow:inset 0 0 0 2px rgba(243,197,106,.55),inset 0 0 26px rgba(0,0,0,.55);}
+.lb-sec:active{transform:scale(.985);filter:brightness(1.1);}
+.lb-sec.wide{grid-column:1 / -1;aspect-ratio:16/6.4;}
+.lb-sec-plate{position:absolute;left:9px;right:9px;bottom:9px;display:flex;align-items:center;gap:8px;
+  padding:8px 11px;border-radius:13px;background:linear-gradient(180deg,rgba(12,9,4,.86),rgba(6,5,3,.94));
+  box-shadow:inset 0 0 0 1px rgba(243,197,106,.5),0 6px 16px rgba(0,0,0,.55);text-align:right;}
+.lb-sec-name{flex:1 1 auto;min-width:0;font:900 14.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;
+  text-shadow:0 2px 8px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-sec-count{flex:0 0 auto;font:800 10.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
+  background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:3px 8px;}
+.lb-sec-go{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(243,197,106,.16);color:#F3C56A;font-size:15px;font-weight:900;}
+@media (orientation:landscape){ .lb-sec{aspect-ratio:16/9} .lb-sec.wide{aspect-ratio:16/4.2} }
+
+/* a section's own lobby: its art behind, its name above, games that page sideways */
+.sec-screen{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:column;overflow:hidden;
+  background:#05080c;opacity:0;transition:opacity .24s ease;}
+.sec-screen.in{opacity:1}
+.sec-screen.out{opacity:0}
+.sec-bg{position:absolute;inset:-6%;background:center/cover no-repeat;filter:blur(7px) brightness(.42) saturate(1.05);transform:scale(1.04)}
+.sec-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,11,.72),rgba(4,7,11,.55) 40%,rgba(4,7,11,.9))}
+.sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+.sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
+  color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
+.sec-title{flex:1 1 auto;min-width:0;font:900 17px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;
+  text-shadow:0 2px 10px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-coins{flex:0 0 auto;font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE2A8;
+  background:rgba(8,12,18,.66);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:6px 11px}
+.sec-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;padding:6px 0 14px}
+.sec-row{display:flex;gap:16px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  padding:6px 16px calc(6px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sec-row::-webkit-scrollbar{display:none}
+.sec-card{position:relative;flex:0 0 min(74%,380px);scroll-snap-align:center;border:0;padding:0;border-radius:18px;
+  overflow:hidden;background:#0b1119 center/cover no-repeat;cursor:pointer;
+  box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(243,197,106,.4);aspect-ratio:16/9;}
+.sec-card::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  box-shadow:inset 0 0 0 2px rgba(243,197,106,.4)}
+.sec-card:active{transform:scale(.985)}
+.sec-card-plate{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:9px 12px;
+  background:linear-gradient(180deg,rgba(6,9,14,0),rgba(6,9,14,.88) 45%)}
+.sec-card-name{flex:1 1 auto;font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.sec-card-go{flex:0 0 auto;font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
+  background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:4px 10px}
+.sec-card.soon{filter:saturate(.75)}
+.sec-card.soon .sec-card-go{background:rgba(255,255,255,.14);color:#E7EDF3}
+.sec-soon-art{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;opacity:.5}
+.sec-empty{position:relative;z-index:2;margin:auto;text-align:center;color:#9FB0BE;font:700 13.5px 'Tajawal','Cairo',system-ui,sans-serif;line-height:1.9;padding:0 28px}
+
+/* the five-second door: the section's own art behind its name and the red bar */
+.sec-intro{position:fixed;inset:0;z-index:9700;display:grid;place-items:center;background:#05080c center/cover no-repeat;
+  opacity:1;transition:opacity .26s ease}
+.sec-intro.out{opacity:0}
+.sec-intro::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 45%,rgba(0,0,0,.25),rgba(3,5,8,.9))}
+.sec-intro-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.sec-intro-kicker{font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A;letter-spacing:1.2px;
+  padding:5px 14px;border-radius:999px;background:rgba(6,10,18,.7);border:1px solid rgba(243,197,106,.35)}
+.sec-intro-name{font:900 30px 'Tajawal','Cairo',system-ui,sans-serif;color:#FBF1DA;text-align:center;
+  text-shadow:0 4px 22px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9);padding:0 18px}
+
 body.has-notice .cafe-lobby{padding-top:calc(var(--notice-h,42px) + 8px)}
 .cafe-lobby .lb-id{display:flex;align-items:center;gap:8px;background:rgba(30,20,10,.72);border:1px solid rgba(246,231,200,.22);
   border-radius:14px;padding:4px 12px 4px 4px;color:#fff;flex:0 0 auto}
@@ -6143,103 +6208,190 @@ function renderLobbyHome(){
   S.walletNum = coins.querySelector('b');
   top.appendChild(coins);
 
-  var nav = el('nav','lb-nav');
-  [['الألعاب', function(){ CafeAudio.sfx('tap'); setSection('tables'); }],
-   ['الماكينات', function(){ CafeAudio.sfx('tap'); setSection('machines'); }]]
-  .forEach(function(pair, i){
-    var b = el('button','lb-tab' + (i === 0 ? ' on' : '') + (i < 2 ? ' lb-sect' : ''), pair[0]);
-    if (i < 2) b.setAttribute('data-sect', i === 0 ? 'tables' : 'machines');
-    b.addEventListener('click', pair[1]);
-    nav.appendChild(b);
-  });
-  top.appendChild(nav);
   top.appendChild(el('span','cafe-ver','v' + BUILD_VERSION));
   h.appendChild(top);
 
-  /* two wide banners over the grid: the newest game and the machine hall, the way
-     the reference lobby opens with art before the cards */
-  var banners = el('div','lb-banners');
-  [
-    { art:'assets/machines/bass/bg-fish.webp', lab:'صيد السمك', tag:'جديد',
-      go:function(){ CafeAudio.sfx('tap'); openFishSlot(); } },
-    { art:'assets/lobby/banner-hall.webp', lab:'قاعة الماكينات', tag:'',
-      go:function(){ CafeAudio.sfx('tap'); setSection('machines'); } }
-  ].forEach(function(bn){
-    var b = el('button','lb-banner');
-    b.style.backgroundImage = 'url("' + bn.art + '")';
-    if (bn.tag) b.appendChild(el('span','lb-bntag', bn.tag));
-    b.appendChild(el('span','lb-bnlab', bn.lab));
-    b.addEventListener('click', bn.go);
-    banners.appendChild(b);
-  });
-  h.appendChild(banners);
-
   var row = el('div','lb-row');
 
-  /* Lobby cards are composed in 16:9 and contain their English titles in the art. */
-  var CARDS = [
-    { id:'domino', name:'دومينو', en:'DOMINO', art:'assets/cards/card-domino.webp', ribbon:'Hot' },
-    { id:'ludo',   name:'لودو',   en:'LUDO',   art:'assets/cards/card-ludo.webp' },
-    { id:'xo',     name:'إكس أو', en:'TIC TAC TOE', art:'assets/cards/card-xo-3d.png' },
-    { id:'memory', name:'الذاكرة', en:'MEMORY', art:'assets/cards/card-memory-3d.png', ribbon:'New' },
-    { id:'fishing', name:'صيد السمك', en:'FISHING', art:'assets/cards/card-fishing.webp', ribbon:'Hot' }
+  /* five doors: the four sections and everything in one place. each door carries a
+     painted banner of its own, a gold frame, and the section's name on a plate. */
+  var SECTIONS = [
+    { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp' },
+    { key:'slots',  name:'ألعاب السلوتس', art:'assets/lobby/sections/sec-slots.webp' },
+    { key:'mini',   name:'الروليت والألعاب المصغرة', art:'assets/lobby/sections/sec-mini.webp' },
+    { key:'cards',  name:'الألعاب الورقية', art:'assets/lobby/sections/sec-cards.webp' },
+    { key:'all',    name:'جميع الألعاب', art:'assets/lobby/sections/sec-all.webp', wide:true }
   ];
-  /* two sections, one row each: the tables he plays sitting down, and the machines
-     in the hall. the tab picks the section; nothing jumps straight into a game. */
-  var MACHINES = [
-    { id:'olympus', name:'ملك أوليمبوس', en:'OLYMPUS', art:'assets/cards/card-olympus.webp', ribbon:'New' },
-    { id:'slots', cab:'bass',   name:'الصياد', en:'BIG BASS', art:'assets/cards/card-fishing.webp', ribbon:'Hot' },
-    { id:'slots', cab:'fruit',  name:'فواكه', en:'FRUITS', art:'assets/cards/card-fruits.webp' },
-    { id:'slots', cab:'five',   name:'خمسة',  en:'FIVE REELS', art:'assets/cards/card-five.webp' },
-    { id:'slots', cab:'vip',    name:'VIP',     en:'VIP GOLD', art:'assets/cards/card-vip.webp', ribbon:'Hot' },
-    { id:'roulette', name:'روليت', en:'ROULETTE', art:'assets/cards/card-roulette.webp' },
-    { id:'cups',   name:'كاسات',  en:'CUPS', art:'assets/cards/card-cups.webp' },
-    { id:'apples', name:'تفاح',   en:'APPLES', art:'assets/cards/card-apples.webp' }
-  ];
-  function card(item, onTap){
-    var b = el('button','lb-card lb-illustrated');
-    b.type = 'button';
-    b.setAttribute('aria-label', item.name + ' ' + item.en + ' · العب');
-    var image = el('img','lb-card-image');
-    image.src = item.art; image.alt = ''; image.width = 1200; image.height = 675;
-    b.appendChild(image);
-    var footer = el('span','lb-card-caption');
-    footer.appendChild(el('span','lb-card-label',item.name));
-    footer.appendChild(el('span','lb-card-action','العب'));
-    b.appendChild(footer);
-    b.addEventListener('click', function(){ CafeAudio.sfx('tap'); onTap(); });
-    return b;
+
+  function launch(id, cab){
+    if (id === 'fishing'){ CafeAudio.sfx('tap'); openFishSlot(); return; }
+    if (id === 'olympus'){
+      var sg = GAMES.filter(function(x){ return x.id === 'slots'; })[0];
+      if (sg && window.SlotsGame){ window.SlotsGame.pick('olympus'); openGame(sg); return; }
+      notice('الماكينة دي لسه بتتحمّل'); return;
+    }
+    var g = GAMES.filter(function(x){ return x.id === id; })[0] || null;
+    if (!g){ notice('اللعبة دي لسه بتتحمّل'); return; }
+    if (cab && window.SlotsGame) window.SlotsGame.pick(cab);
+    openGame(g);
   }
+
+  /* every game sits in one section only; the fifth door repeats them all */
+  function sectionGames(key){
+    var tables = [
+      { name:'دومينو', art:'assets/cards/card-domino.webp', go:function(){ launch('domino'); } },
+      { name:'لودو', art:'assets/cards/card-ludo.webp', go:function(){ launch('ludo'); } },
+      { name:'إكس أو', art:'assets/cards/card-xo-3d.png', go:function(){ launch('xo'); } },
+      { name:'الذاكرة', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory'); } },
+      { name:'بلياردو', soon:true, art:'assets/art/table-felt.jpg' },
+      { name:'شطرنج', soon:true, art:'assets/cards/card-chess-3d.png' },
+      { name:'طاولة الزهر', soon:true, art:'assets/art/dm-table-wide.webp' }
+    ];
+    var slots = [
+      { name:'الصياد', art:'assets/cards/card-fishing.webp', go:function(){ launch('slots','bass'); } },
+      { name:'الصيد', art:'assets/cards/card-fish.png', go:function(){ launch('fishing'); } },
+      { name:'ملك أوليمبوس', art:'assets/cards/card-olympus.webp', go:function(){ launch('olympus'); } },
+      { name:'التنين', art:'assets/cards/card-dragon.png', go:function(){ launch('slots','dragon'); } },
+      { name:'الحلوى', art:'assets/cards/card-sweets.png', go:function(){ launch('slots','sweets'); } },
+      { name:'التفاح', art:'assets/cards/card-apples.webp', go:function(){ launch('apples'); } },
+      { name:'خمس بكرات', art:'assets/cards/card-five.webp', go:function(){ launch('slots','five'); } },
+      { name:'VIP ذهبي', art:'assets/cards/card-vip.webp', go:function(){ launch('slots','vip'); } },
+      { name:'فواكه كلاسيك', art:'assets/cards/card-fruits.webp', go:function(){ launch('slots','fruit'); } },
+      { name:'بطل الكورة', art:'assets/cards/card-kora.webp', go:function(){ launch('slots','kora'); } },
+      { name:'الفرعون', art:'assets/cards/card-pharaoh.webp', go:function(){ launch('slots','pharaoh'); } },
+      { name:'المحارب', art:'assets/cards/card-warrior.webp', go:function(){ launch('slots','warrior'); } }
+    ];
+    var mini = [
+      { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
+      { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
+      { name:'عجلة الحظ', art:'assets/cards/card-roulette-bg.webp', soon:true },
+      { name:'النرد', art:'assets/memory/face-dice.png', soon:true }
+    ];
+    var cards = [
+      { name:'ورق', art:'assets/lobby/sections/sec-cards.webp', soon:true },
+      { name:'طرنيب', art:'assets/memory/face-rose.png', soon:true }
+    ];
+    if (key === 'tables') return tables;
+    if (key === 'slots') return slots;
+    if (key === 'mini') return mini;
+    if (key === 'cards') return cards;
+    return tables.concat(slots, mini, cards);
+  }
+
   function paintSection(){
     row.innerHTML = '';
-    row.style.removeProperty('--cols');
-    if (LB_SECTION === 'machines'){
-      row.classList.add('lb-row-many');
-      MACHINES.forEach(function(m){
-        row.appendChild(card(m, function(){
-          if (m.id === 'olympus'){
-            var sg = GAMES.filter(function(x){ return x.id === 'slots'; })[0];
-            if (sg && window.SlotsGame){ window.SlotsGame.pick('olympus'); openGame(sg); return; }
-            notice('الماكينة دي لسه بتتحمّل'); return;
-          }
-          var g = GAMES.filter(function(x){ return x.id === m.id; })[0] || null;
-          if (!g){ notice('الماكينة دي لسه بتتحمّل'); return; }
-          if (m.cab && window.SlotsGame) window.SlotsGame.pick(m.cab);
-          openGame(g);
-        }));
-      });
-    } else {
-      row.classList.remove('lb-row-many');
-      CARDS.forEach(function(c){
-        var g = GAMES.filter(function(x){ return x.id === c.id; })[0] || null;
-        row.appendChild(card(c, function(){
-          if (c.id === 'fishing') { CafeAudio.sfx('tap'); openFishSlot(); return; }
-          if (g) openGame(g); else notice('اللعبة دي لسه مش جاهزة');
-        }));
-      });
-    }
-    row.style.setProperty('--cols', String(Math.max(1, row.children.length)));
+    row.className = 'lb-secs';
+    SECTIONS.forEach(function(sec){
+      var b = el('button','lb-sec' + (sec.wide ? ' wide' : ''));
+      b.type = 'button';
+      b.style.backgroundImage = 'url("' + sec.art + '")';
+      b.setAttribute('aria-label', sec.name);
+      var plate = el('span','lb-sec-plate');
+      plate.appendChild(el('span','lb-sec-name', sec.name));
+      var list = sectionGames(sec.key);
+      var live = list.filter(function(g){ return !g.soon; }).length;
+      plate.appendChild(el('span','lb-sec-count', live ? fmtNum(live) + ' ألعاب' : 'قريباً'));
+      plate.appendChild(el('span','lb-sec-go','‹'));
+      b.appendChild(plate);
+      b.addEventListener('click', function(){ CafeAudio.sfx('tap'); showSectionLobby(sec); });
+      row.appendChild(b);
+    });
   }
+
+  /* the five seconds that open a section: its own art, its name, and the same red
+     bar the app and the games use. tapping it skips the wait. */
+  function sectionIntro(sec, done){
+    var layer = el('div','sec-intro');
+    layer.style.backgroundImage = 'url("' + sec.art + '")';
+    layer.setAttribute('dir','rtl');
+    var inner = el('div','sec-intro-in');
+    inner.appendChild(el('div','sec-intro-kicker','قسم'));
+    inner.appendChild(el('div','sec-intro-name', sec.name));
+    var bar = el('div','cg-gintro-bar');
+    var fill = el('div','cg-gintro-fill');
+    var pct = el('div','cg-gintro-pct','0%');
+    bar.appendChild(fill); bar.appendChild(pct);
+    inner.appendChild(bar);
+    layer.appendChild(inner);
+    document.body.appendChild(layer);
+    var DUR = 5, t0 = Date.now(), closed = false;
+    function finish(){
+      if (closed) return; closed = true;
+      layer.classList.add('out');
+      setTimeout(function(){
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+        if (done) done();
+      }, 260);
+    }
+    function tick(){
+      if (closed) return;
+      var t = Math.min(DUR, (Date.now() - t0) / 1000);
+      var pc = Math.round(t / DUR * 100);
+      fill.style.width = pc + '%';
+      pct.textContent = pc + '%';
+      if (pc >= 100){ finish(); return; }
+      setTimeout(tick, 80);
+    }
+    layer.addEventListener('click', finish);
+    setTimeout(tick, 80);
+  }
+
+  function showSectionLobby(sec){
+    if (!sec) return;
+    sectionIntro(sec, function(){ openSectionScreen(sec); });
+  }
+
+  /* the section's own full screen: its art blurred behind, its name above, its games
+     paging sideways with real space between them */
+  function openSectionScreen(sec){
+    var scr = el('div','sec-screen');
+    scr.setAttribute('dir','rtl');
+    var bg = el('div','sec-bg');
+    bg.style.backgroundImage = 'url("' + sec.art + '")';
+    scr.appendChild(bg);
+    scr.appendChild(el('div','sec-veil'));
+    var head = el('div','sec-head');
+    var back = el('button','sec-back','›');
+    back.setAttribute('aria-label','رجوع للرئيسية');
+    back.addEventListener('click', function(){
+      CafeAudio.sfx('tap');
+      scr.classList.remove('in'); scr.classList.add('out');
+      setTimeout(function(){ if (scr.parentNode) scr.parentNode.removeChild(scr); }, 240);
+    });
+    head.appendChild(back);
+    head.appendChild(el('h2','sec-title', sec.name));
+    var coins = el('span','sec-coins', fmtNum(Coins.balance()) + ' كوينز');
+    head.appendChild(coins);
+    scr.appendChild(head);
+    var body = el('div','sec-body');
+    var games = sectionGames(sec.key);
+    if (!games.length){
+      body.appendChild(el('p','sec-empty','القسم ده لسه بيتجهّز.'));
+    } else {
+      var rowEl = el('div','sec-row');
+      games.forEach(function(g){
+        var c = el('button','sec-card' + (g.soon ? ' soon' : ''));
+        c.type = 'button';
+        if (g.art) c.style.backgroundImage = 'url("' + g.art + '")';
+        c.setAttribute('aria-label', g.name);
+        var plate = el('span','sec-card-plate');
+        plate.appendChild(el('span','sec-card-name', g.name));
+        plate.appendChild(el('span','sec-card-go', g.soon ? 'قريباً' : 'العب'));
+        c.appendChild(plate);
+        c.addEventListener('click', function(){
+          CafeAudio.sfx('tap');
+          if (g.soon){ notice(g.name + ' جاية قريب.'); return; }
+          if (g.go) g.go();
+        });
+        rowEl.appendChild(c);
+      });
+      body.appendChild(rowEl);
+    }
+    scr.appendChild(body);
+    document.body.appendChild(scr);
+    requestAnimationFrame(function(){ scr.classList.add('in'); });
+  }
+
   function setSection(name){
     LB_SECTION = name;
     var tabs = h.querySelectorAll('.lb-sect');
@@ -6266,8 +6418,8 @@ function renderLobbyHome(){
 
   var rail = el('div','lb-rail');
   var RAIL = [
-    { label:'الألعاب', sect:'tables',   svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>', fn:function(){ setSection('tables'); } },
-    { label:'الماكينات', sect:'machines', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3"/></svg>', fn:function(){ setSection('machines'); } },
+    { label:'الألعاب', sect:'tables',   svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>', fn:function(){ showSectionLobby(SECTIONS[0]); } },
+    { label:'الماكينات', sect:'machines', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3"/></svg>', fn:function(){ showSectionLobby(SECTIONS[1]); } },
     { label:'الباقات', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h16v12H4z"/><path d="M2 8h20v3H2zM12 8v12"/></svg>', fn:function(){ showVipShelf(); } },
     { label:'العضوية', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>', fn:function(){ showMyItems(); } }
   ];
