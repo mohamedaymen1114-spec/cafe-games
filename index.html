@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money Cafe Games</title>
 <meta name="description" content="كافيه جيمز: دومينو ولودو وإكس أو والذاكرة، من اتنين لأربعة لاعبين، ذكاء اصطناعي متوسط وصعب، كوينز مجانية، وتعمل بدون إنترنت.">
-<meta name="theme-color" content="#0E141C">
+<meta name="theme-color" content="#171006">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,12 +14,29 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/web-icon-32.png">
 <link rel="preload" as="image" href="assets/brand/logo-lockup.webp">
 <style>
-  html,body{margin:0;padding:0;height:100%;background:#080B10;overflow:hidden;}
+  /* the first frame is never black: a warm cafe background and the logo are in the
+     markup itself, so the phone shows them before a single script runs */
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;
+    background:#171006;
+    background-image:radial-gradient(120% 90% at 50% 0%,#3a2a12 0%,#241a0b 38%,#171006 72%,#100b04 100%);}
   #cafe{height:100vh;height:100dvh;}
+  #boot-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:radial-gradient(120% 90% at 50% 0%,#3a2a12 0%,#241a0b 38%,#171006 72%,#100b04 100%);z-index:9999;}
+  #boot-splash img{width:min(46vw,190px);height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));}
+  #boot-splash b{font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;letter-spacing:.4px}
+  #boot-splash i{display:block;width:min(58vw,240px);height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+  #boot-splash i::after{content:'';display:block;width:40%;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#f6d68a,#e2b459);animation:bootSlide 1.1s ease-in-out infinite}
+  @keyframes bootSlide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 </style>
 </head>
 <body>
-<div id="cafe" data-cafe></div>
+<div id="cafe" data-cafe>
+  <div id="boot-splash" dir="rtl">
+    <img src="assets/brand/logo-lockup.webp" alt="كافيه جيمز" fetchpriority="high">
+    <i></i>
+  </div>
+</div>
 <script>
   /* a version query in the address asks for the current build: drop any stored
      worker and cache once, then load clean. Guarded so it cannot loop. */

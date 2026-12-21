@@ -3089,6 +3089,8 @@ function showAppIntroFilm(done){
   layer.setAttribute('dir','rtl');
   var v = document.createElement('video');
   v.className = 'cg-gintro-v'; v.src = 'videos/app-intro.mp4'; v.muted = true;
+  /* the first frame of the intro is the poster, so the film never starts on black */
+  v.poster = 'assets/brand/logo-lockup.webp';
   v.playsInline = true; v.preload = 'auto';
   v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
   var bar = el('div','cg-gintro-bar');
@@ -3602,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '691';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '692';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
