@@ -224,14 +224,15 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
   border-radius:999px;padding:2px 6px;border:1px solid rgba(243,197,106,.75);pointer-events:none;}
 /* the same idea as the selected chip: one brass ring around the thing that is live,
    plus the brighter art, so a paying cell reads as won at the size it is played */
-.sl-free{display:none;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;
-  background:linear-gradient(180deg,rgba(44,28,9,.96),rgba(12,7,2,.97));
-  border:1px solid rgba(246,214,138,.8);color:#FFE9BE;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,236,180,.4),0 0 18px rgba(255,196,90,.4);}
+.sl-free{display:none;align-items:center;gap:9px;padding:7px 18px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(56,36,11,.97),rgba(12,7,2,.98));
+  border:1.5px solid rgba(246,214,138,.9);color:#FFE9BE;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  box-shadow:0 10px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,236,180,.5),0 0 26px rgba(255,196,90,.55);}
 .sl-free.sl-free-on{display:flex;animation:sl-free-pop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes sl-free-pop{0%{transform:translateX(-50%) scale(.7);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 .sl-free i{font-style:normal;font-size:11px;font-weight:800;color:#D9C6A4}
-.sl-free b{font-size:17px;font-weight:900;color:#FFF3D0;line-height:1}
+.sl-free b{font-size:23px;font-weight:900;color:#FFF6DC;line-height:1;direction:ltr;
+  text-shadow:0 0 14px rgba(255,196,90,.9),0 2px 0 rgba(0,0,0,.45)}
 .sl-free span{font-size:11px;font-weight:800;color:#C9B48A}
 .sl-free em{font-style:normal;font-size:10.5px;font-weight:800;color:#9FE7B0;margin-inline-start:3px}
 .sl-edgeflash{position:fixed;inset:0;z-index:70;pointer-events:none;
@@ -338,13 +339,15 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
   text-shadow:0 0 26px rgba(255,205,110,.9),0 4px 0 rgba(0,0,0,.55)}
 .sl-storm-ar{font:900 clamp(13px,3vw,18px)/1 'Tajawal','Cairo',sans-serif;color:#BFDDF7;letter-spacing:1px}
 /* the running total of the free round, under the reels, in the size he asked for */
-.sl-run{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:36;pointer-events:none;
-  display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 20px;border-radius:14px;
-  background:radial-gradient(120% 130% at 50% 0%,rgba(255,220,140,.22),rgba(6,10,18,.86) 62%);
-  border:1.5px solid rgba(255,215,140,.85);box-shadow:0 0 26px rgba(255,190,80,.45),0 10px 24px rgba(0,0,0,.55)}
-.sl-run i{font-style:normal;font:800 clamp(10px,2.2vw,13px)/1 'Tajawal','Cairo',sans-serif;color:#FFD98A;letter-spacing:1px}
-.sl-run b{font:900 clamp(28px,7vw,56px)/1 'Tajawal','Cairo',sans-serif;color:#FFF0C0;direction:ltr;
-  text-shadow:0 0 20px rgba(255,190,70,.85),0 3px 0 rgba(0,0,0,.5)}
+.sl-run{position:absolute;inset-inline-start:14px;top:54px;z-index:36;pointer-events:none;
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 13px 6px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(52,34,10,.96),rgba(9,6,2,.97));
+  border:1px solid rgba(246,214,138,.72);box-shadow:0 8px 18px rgba(0,0,0,.6),0 0 16px rgba(255,196,90,.28)}
+.sl-run i{font-style:normal;font:800 9.5px/1 'Tajawal','Cairo',sans-serif;color:#D9C6A4;letter-spacing:.8px}
+.sl-run b{font:900 21px/1.06 'Tajawal','Cairo',sans-serif;color:#FFEDC6;direction:ltr;
+  text-shadow:0 0 12px rgba(255,190,70,.75),0 2px 0 rgba(0,0,0,.45)}
+.sl-run.bump b{animation:sl-runbump .42s cubic-bezier(.2,1.5,.4,1)}
+@keyframes sl-runbump{0%{transform:scale(1)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
 .sl-coin{position:fixed;z-index:80;width:18px;height:18px;margin:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 34% 30%,#FFF6CF,#FFC93C 48%,#B57A11 100%);
   box-shadow:0 0 12px rgba(255,200,70,.9),inset 0 0 0 1px rgba(120,80,10,.5);transform:translate(-50%,-50%)}
@@ -1409,9 +1412,27 @@ function paintRun(v){
   }
   if (!S.runEl || !S.runEl.parentNode){
     S.runEl = document.createElement('div'); S.runEl.className = 'sl-run';
+    S.runShown = 0;
     host.appendChild(S.runEl);
   }
-  S.runEl.innerHTML = '<i>إجمالي الفوز</i><b>' + fmt(v) + '</b>';
+  var from = Number(S.runShown) || 0, to = Number(v) || 0;
+  if (to === from){
+    if (!S.runEl.firstChild) S.runEl.innerHTML = '<i>إجمالي الفوز</i><b>' + fmt(to) + '</b>';
+    return;
+  }
+  S.runEl.innerHTML = '<i>إجمالي الفوز</i><b>' + fmt(from) + '</b>';
+  var numEl = S.runEl.querySelector('b');
+  var t0 = Date.now(), DUR = 520;
+  S.runEl.classList.remove('bump'); void S.runEl.offsetWidth; S.runEl.classList.add('bump');
+  function step(){
+    var p = Math.min(1, (Date.now() - t0) / DUR);
+    var eased = 1 - Math.pow(1 - p, 3);
+    var cur = Math.round(from + (to - from) * eased);
+    if (numEl) numEl.textContent = fmt(cur);
+    if (p < 1) requestAnimationFrame(step); else S.runShown = to;
+  }
+  S.runShown = to;
+  requestAnimationFrame(step);
 }
 
 /* the coins of the whole run leave the total and land on the balance in one go */
