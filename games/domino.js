@@ -102,25 +102,37 @@ var CSS = `
 .dm-seat-side{width:44px;flex-direction:column;gap:4px;}
 /* my own plate sits bottom-left, opposite the opponent, the way the café table reads */
 .dm-seat-me{position:absolute;left:10px;bottom:150px;z-index:6;display:flex;flex-direction:row;align-items:center;gap:6px;
-  padding:3px 9px 3px 4px;border-radius:999px;background:rgba(6,26,20,.62);border:1px solid rgba(255,217,138,.45);}
-.dm-seat-me .dm-ava{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#0d2a20;}
+  padding:3px 10px 3px 4px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(24,50,40,.92),rgba(6,22,16,.95));
+  border:1px solid rgba(214,176,90,.62);
+  box-shadow:inset 0 1px 0 rgba(255,238,196,.30), 0 4px 12px rgba(0,0,0,.45);}
+.dm-seat-me .dm-ava{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#0d2a20;
+  box-shadow:0 0 0 2px rgba(226,190,110,.9), 0 0 0 3px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.45);}
 .dm-seat-me .dm-ava svg,.dm-seat-me .dm-ava img{width:100%;height:100%;display:block;}
 .dm-seat-me b{font-size:12px;font-weight:900;color:#FFE9BE;}
 /* the turn clock and the emoji button live on the right edge, as on the café table */
 .dm-timer{position:absolute;right:38px;top:82px;z-index:9;min-width:34px;height:34px;
   padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:15px;font-weight:900;color:#FFE9BE;
-  background:rgba(6,26,20,.78);border:2px solid rgba(255,217,138,.75);box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);}
+  background:linear-gradient(180deg,rgba(30,58,46,.95),rgba(6,22,16,.97));
+  border:2px solid rgba(226,190,110,.9);
+  box-shadow:0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,240,200,.35), inset 0 -2px 4px rgba(0,0,0,.4);}
 .dm-timer.dm-low{color:#FFB4A2;border-color:rgba(255,120,90,.6);}
 .dm-emoji-wrap{position:absolute;right:8px;bottom:10px;z-index:8;}
 .dm-emoji-wrap button{width:34px;height:34px;border-radius:50%;}
 .dm-seat-me i{font-style:normal;font-size:10px;color:#CFE6DA;font-weight:700;}
-.dm-seat-top .dm-seat-pill .dm-ava{width:24px;height:24px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#0d2a20;margin-inline-end:2px;}
+.dm-seat-top .dm-seat-pill .dm-ava{width:24px;height:24px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#0d2a20;margin-inline-end:2px;
+  box-shadow:0 0 0 2px rgba(226,190,110,.85), 0 0 0 3px rgba(0,0,0,.4);}
 .dm-seat-top .dm-seat-pill .dm-ava svg,.dm-seat-top .dm-seat-pill .dm-ava img{width:100%;height:100%;display:block;}
-.dm-seat-top .dm-seat-score{font-size:11px;font-weight:900;color:#FFE9BE;}
+.dm-seat-top .dm-seat-score{font-size:10px;font-weight:900;color:#F2FBF4;padding:1px 8px;border-radius:999px;line-height:15px;white-space:nowrap;flex:0 0 auto;
+  background:linear-gradient(90deg,#1F9E58 0 var(--pct,0%),rgba(6,26,18,.72) var(--pct,0%) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.20),0 2px 6px rgba(0,0,0,.35);}
 .dm-sixstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;padding:4px 2px 6px;}
 .dm-sixstrip .dm-ava{display:none;}
 .dm-sixstrip .dm-sixchip{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;border-radius:12px;line-height:1.15;}
-.dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:800;color:#CFE0EA;}
+.dm-sixchip{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(26,48,40,.92),rgba(7,22,17,.95));
+  border:1px solid rgba(214,176,90,.5);font-size:11px;font-weight:800;color:#E6F0EA;
+  box-shadow:inset 0 1px 0 rgba(255,238,196,.28), 0 3px 9px rgba(0,0,0,.35);}
 .dm-sixchip.dm-active{background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#F3C56A) 28%,transparent),color-mix(in srgb,var(--acc,#F3C56A) 14%,transparent));border-color:color-mix(in srgb,var(--acc,#F3C56A) 50%,transparent);color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-sixcount{color:#FFE2A8;}
 .dm-sixpts{color:#BFD3E0;font-weight:800;font-size:11px;}
@@ -243,23 +255,47 @@ var CSS = `
   /* the same lit café table as the lobby: felt with a real grain, a warm lamp
      from above, a soft vignette and a wooden rail around the edge */
   background:
-    url("assets/art/dm-table.jpg") center/cover no-repeat,
-    linear-gradient(160deg,var(--felt1),var(--felt2));
-  box-shadow:0 22px 38px -14px rgba(0,0,0,.8), 0 8px 16px rgba(0,0,0,.45);}
+    /* a real felt weave, lit from the middle and falling off to a dark edge */
+    radial-gradient(62% 52% at 50% 42%, rgba(150,255,226,.20) 0%, rgba(150,255,226,.07) 40%, rgba(150,255,226,0) 66%),
+    radial-gradient(120% 100% at 50% 50%, rgba(0,0,0,0) 42%, rgba(0,0,0,.42) 100%),
+    url("assets/art/dm-felt-teal.jpg") center/300px 300px repeat,
+    linear-gradient(160deg,#1E7C6C,#0C443C 78%,#082F2A 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.10),
+    inset 0 10px 26px rgba(0,0,0,.32),
+    inset 0 -12px 26px rgba(0,0,0,.40),
+    inset 0 0 80px rgba(0,0,0,.42),
+    0 14px 30px rgba(0,0,0,.55);}
+/* a warm lamp from above and a soft edge shadow, so the felt reads as cloth not paint */
+.dm-board::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;
+  background:
+    radial-gradient(72% 58% at 50% 44%, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 60%),
+    radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.36) 100%);}
 .dm-chain{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;align-content:center;max-height:100%;overflow:hidden;}
+.dm-strip{position:absolute;left:50%;transform:translateX(-50%);top:58%;display:flex;gap:4px;z-index:4;}
+.dm-strip b{min-width:23px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:900;color:#F6EEDC;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.38));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.42);}
 .dm-empty{font-size:12.5px;color:#9FB3A9;text-align:center;line-height:1.8;padding:0 14px;font-weight:600;}
 
 /* ---------- tiles ---------- */
 .dm-tile{position:relative;display:flex;border-radius:13px;flex:0 0 auto;
   /* warm ivory, a thin darker edge, and an ochre base along the bottom: the three
      things that stop a tile reading as a white rectangle with dots on it */
-  background:linear-gradient(180deg,#FBF8EE 0%,#F5F0DC 56%,#EFE7D0 100%);
-  border:1px solid rgba(84,66,40,.55);
-  box-shadow:0 9px 16px rgba(0,0,0,.42), 0 3px 6px rgba(0,0,0,.30), 0 1px 2px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.95);
+  background:
+    linear-gradient(176deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.22) 15%, rgba(255,255,255,0) 34%),
+    radial-gradient(120% 105% at 50% 6%, #FFFEF6 0%, #FBF3DF 42%, #F2E6C8 74%, #E8D9B4 100%);
+  border:0;
+  box-shadow:
+    0 0 0 1px rgba(226,208,168,.92),
+    0 3px 0 0 #CBB894,
+    0 10px 18px rgba(0,0,0,.42), 0 3px 7px rgba(0,0,0,.30),
+    inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -3px 7px rgba(170,140,88,.20);
   transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s ease, opacity .18s ease;}
 .dm-tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5.5%;min-height:4px;
   border-radius:0 0 9px 9px;pointer-events:none;
-  background:linear-gradient(180deg,#D08B3C 0%,#B06E28 55%,#8F5518 100%);
+  background:linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 100%);
   box-shadow:inset 0 1px 0 rgba(255,214,160,.55);}
 .dm-tile.dm-v{flex-direction:column;}
 .dm-tile.dm-h{flex-direction:row;}
@@ -275,14 +311,15 @@ var CSS = `
 .dm-div{display:none;}
 /* round dots at any tile size: the width carries the size, aspect-ratio keeps it a circle */
 .dm-pip{position:absolute;width:17%;aspect-ratio:1;height:auto;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle at 34% 28%,#4E4E4E 0%,#1C1C1C 48%,#000 100%);
-  box-shadow:inset 0 -1px 1px rgba(255,255,255,.20), 0 1px 1px rgba(255,255,255,.55);}
+  background:radial-gradient(circle at 32% 26%,#787878 0%,#2E2E2E 34%,#050505 100%);
+  box-shadow:inset 0 -1px 1px rgba(255,255,255,.26), inset 0 1px 1px rgba(255,255,255,.16),
+    0 1px 1px rgba(255,255,255,.55);}
 .dm-half-b .dm-pip{width:17%;aspect-ratio:1;height:auto;}
 
-.dm-tile.dm-b{--w:60px;--h:30px;border-radius:8px;}
+.dm-tile.dm-b{--w:60px;--h:37px;border-radius:8px;}
 .dm-tile.dm-b.dm-h{width:var(--w);height:var(--h);}
 .dm-tile.dm-b.dm-v{width:var(--h);height:var(--w);}
-.dm-tile.dm-b.dm-double{box-shadow:0 3px 0 #DCD4C0, 0 8px 16px rgba(0,0,0,.38), 0 0 0 1px rgba(243,197,106,.35), inset 0 1px 0 rgba(255,255,255,.9);}
+.dm-tile.dm-b.dm-double{box-shadow:0 0 0 1px rgba(226,208,168,.92), 0 3px 0 0 #CBB894, 0 10px 18px rgba(0,0,0,.42);}
 .dm-tile.dm-new{animation:dm-drop .38s cubic-bezier(.2,1.4,.45,1);}
 @keyframes dm-drop{0%{transform:translateY(-22px) rotate(-6deg) scale(.85);opacity:.2;}
   60%{transform:translateY(2px) rotate(1deg) scale(1.02);opacity:1;}100%{transform:none;opacity:1;}}
@@ -291,31 +328,35 @@ var CSS = `
 .dm-status{text-align:center;font-size:13px;font-weight:800;min-height:22px;padding:0 0 8px;color:#CFE0EA;}
 .dm-status.dm-warn{color:#FFD98A;}
 .dm-hand{display:flex;gap:0;justify-content:center;align-items:flex-end;min-height:96px;flex-wrap:nowrap;padding:0 6px;}
-.dm-hand .dm-tile.dm-hand{margin-inline-start:-9px;box-shadow:0 4px 0 #DCD4C0, 0 12px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 3px rgba(150,130,95,.22);}
+.dm-hand .dm-tile.dm-hand{margin-inline-start:-9px;box-shadow:0 0 0 1px rgba(226,208,168,.92), 0 3px 0 0 #CBB894, 0 12px 20px rgba(0,0,0,.44);}
 .dm-hand .dm-tile.dm-hand:first-child{margin-inline-start:0;}
 .dm-hand .dm-tile.dm-hand.dm-playable, .dm-hand .dm-tile.dm-hand.dm-sel{transform:translateY(-10px);}
-.dm-tile.dm-hand{width:50px;height:100px;cursor:pointer;}
+.dm-tile.dm-hand{width:50px;height:95px;cursor:pointer;}
 /* a hand tile carries the class dm-hand too, so the hand CONTAINER's own rules
    (padding, align-items:flex-end, min-height) were landing on the tile and squeezing
    each half to 24px. Put the tile back to a plain column of two full-width halves. */
 .dm-root .dm-tile.dm-hand{padding:0 !important;min-height:0 !important;align-items:stretch !important;justify-content:flex-start !important;flex-wrap:nowrap !important;gap:0 !important;}
 .dm-tile.dm-hand.dm-deal{animation:dm-deal .42s cubic-bezier(.2,1.2,.4,1) backwards;}
 @keyframes dm-deal{from{transform:translateY(46px) rotate(9deg) scale(.8);opacity:0;}to{transform:none;opacity:1;}}
-.dm-tile.dm-hand.dm-playable{box-shadow:0 3px 0 #DCD4C0, 0 10px 20px rgba(0,0,0,.4), 0 0 0 2px rgba(243,197,106,.95);}
+.dm-tile.dm-hand.dm-playable{box-shadow:0 0 0 2px #FFD84A, 0 0 18px 3px rgba(255,208,64,.85), 0 4px 0 0 #C89A2B, 0 12px 20px rgba(0,0,0,.45);}
 .dm-tile.dm-hand.dm-playable:active{transform:translateY(-8px);}
 .dm-tile.dm-hand.dm-sel{transform:translateY(-12px) scale(1.05);
   box-shadow:0 3px 0 #DCD4C0, 0 14px 26px rgba(0,0,0,.5), 0 0 0 3px rgba(243,197,106,1);}
-.dm-tile.dm-hand.dm-dead{opacity:1;filter:none;box-shadow:0 3px 0 #DCD4C0,0 7px 14px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.95);}
+.dm-tile.dm-hand.dm-dead{opacity:1;filter:none;box-shadow:0 0 0 2px #D8B24A, 0 4px 0 0 #A9832A, 0 10px 16px rgba(0,0,0,.42);}
 .dm-tile.dm-hand.dm-dead .dm-pip{opacity:1;}
 .dm-tile.dm-hand.dm-out{animation:dm-play .2s ease forwards;}
 @keyframes dm-play{to{transform:translateY(-30px) scale(.9);opacity:0;}}
 
 .dm-actions{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;min-height:40px;}
 .dm-btn{border:0;border-radius:15px;padding:12px 22px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;box-shadow:0 6px 16px color-mix(in srgb,var(--acc,#F3C56A) 30%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 62%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 92%,#000));color:#2A1B04;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(110,70,15,.35),
+    0 0 0 1px rgba(110,70,15,.55), 0 6px 16px rgba(0,0,0,.35);
   transition:transform .12s ease,box-shadow .18s ease;}
 .dm-btn:active{transform:translateY(1px) scale(.99);box-shadow:none;}
-.dm-btn.dm-ghost{background:var(--card2);color:var(--ink);box-shadow:none;border:1px solid var(--line);}
+.dm-btn.dm-ghost{background:linear-gradient(180deg,rgba(38,62,52,.95),rgba(10,26,20,.98));color:#F1E8D4;
+  border:1px solid rgba(214,176,90,.55);
+  box-shadow:inset 0 1px 0 rgba(255,238,196,.25), 0 4px 12px rgba(0,0,0,.4);}
 .dm-btn[disabled]{opacity:.4;pointer-events:none;}
 
 .dm-endbtn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;
@@ -397,6 +438,10 @@ var CSS = `
   .dm-game{position:relative;background:url("assets/art/dm-table-wide.jpg") center/100% 100% no-repeat;background-size:100% 100%;}
   .dm-game > .dm-top{flex:0 0 auto;padding:calc(3px + var(--notice-h,0px)) 34px 0;position:relative;z-index:6;}
 .dm-game > .dm-top .dm-chip{padding:1px 8px;font-size:10.5px;border-radius:8px;}
+  /* the wallet sits bottom-left over the felt, the way the original puts it */
+  .dm-game > .dm-top .dm-chip.dm-chip-btn{position:fixed;left:12px;bottom:12px;z-index:9;
+    height:30px;padding:0 12px;border-radius:999px;font-size:12px;}
+  .dm-game > .dm-top .dm-chip.dm-chip-btn .dm-chip-v{font-size:14px;}
 .dm-game > .dm-top .dm-icon-btn{width:26px;height:26px;border-radius:9px;}
 .dm-game > .dm-top .dm-round{font-size:10px;opacity:.75;}
   .dm-game > .dm-table{flex:1 1 auto;min-height:0;padding:0;background:none;position:static;}
@@ -451,20 +496,144 @@ var CSS = `
 .dm-bet{position:absolute;left:0;right:32px;bottom:11px;text-align:center;font-size:11.5px;font-weight:800;
   color:#BEE8CE;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.75);pointer-events:none;}
 /* the wall: the deck that is left, face down down the right edge of the mat */
-.dm-wall{position:absolute;right:6px;top:12px;bottom:12px;width:20px;display:flex;flex-direction:column;
+.dm-wall{position:absolute;right:8px;top:12px;bottom:12px;width:40px;display:flex;flex-direction:column;
   align-items:center;justify-content:flex-start;gap:3px;z-index:4;pointer-events:none;}
-.dm-wall i{display:block;width:18px;height:36px;border-radius:4px;position:relative;overflow:hidden;
-  border:1px solid rgba(146,120,72,.5);
-  background:linear-gradient(180deg,#F5EEDA,#E7DDC6);
-  box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7);}
-.dm-wall i::before{content:"";position:absolute;inset:9%;border-radius:2px;
-  border:1px solid rgba(168,138,86,.55);background:rgba(255,255,255,.30);}
-.dm-wall i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;
-  background:linear-gradient(180deg,#DCAC60,#BC8740);}
+.dm-wall i{display:block;width:37px;height:21px;border-radius:5px;position:relative;overflow:hidden;opacity:.86;
+  border:1px solid rgba(120,68,20,.85);
+  background:linear-gradient(180deg,#F0A23C 0%,#D97A22 46%,#B85E15 100%);
+  box-shadow:0 2px 5px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,214,150,.75), inset 0 -2px 3px rgba(90,44,8,.55);}
+.dm-wall i::before{content:"";position:absolute;inset:12%;border-radius:2px;
+  border:1px solid rgba(120,62,14,.55);
+  background:linear-gradient(180deg,rgba(255,226,168,.55),rgba(190,100,26,.25));}
+.dm-wall i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9%;
+  background:linear-gradient(180deg,#8A4410,#6B3208);}
 .dm-wall span{margin-top:3px;font-size:10px;font-weight:900;color:#FFE2A8;
   background:rgba(10,7,3,.8);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:1px 6px;}
 
 /* ---------- portrait: a mat on a wood floor ---------- */
+
+/* ---------- premium pass: ivory, gold, motion ---------- */
+/* 2. a real ivory tile: warm depth, a glass glint in the corner, a bevelled edge */
+.dm-tile{
+  background:
+    radial-gradient(34% 22% at 24% 10%, rgba(255,255,255,.92) 0%, rgba(255,255,255,0) 62%),
+    linear-gradient(176deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.10) 17%, rgba(255,255,255,0) 38%),
+    radial-gradient(120% 105% at 50% 6%, #FFFDF4 0%, #F9EFD6 38%, #F0E0BA 70%, #E2CD9F 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.90),
+    inset 0 -4px 7px rgba(150,118,66,.34),
+    inset 2px 0 3px rgba(255,255,255,.45),
+    0 0 0 1px rgba(233,218,182,.95),
+    0 3px 0 0 #CBB894,
+    0 10px 18px rgba(0,0,0,.42), 0 3px 7px rgba(0,0,0,.30);
+}
+/* 6. the snap: a fast drop with an instant gold flash, then it settles */
+.dm-tile.dm-new{animation:dm-snap .26s cubic-bezier(.2,1.5,.4,1) both;}
+@keyframes dm-snap{
+  0%{transform:translateY(-14px) scale(1.22) rotate(-4deg);opacity:.35;
+     filter:drop-shadow(0 0 20px rgba(255,214,120,1)) brightness(1.35);}
+  55%{transform:translateY(1px) scale(.965);opacity:1;filter:drop-shadow(0 0 10px rgba(255,214,120,.55));}
+  100%{transform:none;filter:none;}}
+/* 9. a light knock when something heavy lands */
+.dm-game.dm-shake{animation:dm-shake .32s ease-in-out;}
+@keyframes dm-shake{
+  0%,100%{transform:translate(0,0);}
+  20%{transform:translate(2px,-2px);}40%{transform:translate(-3px,1px);}
+  60%{transform:translate(2px,2px);}80%{transform:translate(-2px,-1px);}}
+/* 4. gold furniture: capsules, chips and buttons get a real gilt edge and an inner light */
+.dm-seat-pill,.dm-chip,.dm-btn,.dm-strip b{
+  background-image:linear-gradient(180deg,rgba(58,46,24,.96),rgba(12,28,22,.97));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,214,140,.80),
+    inset 0 1px 0 rgba(255,246,216,.55),
+    inset 0 -2px 6px rgba(0,0,0,.55),
+    0 4px 12px rgba(0,0,0,.50);}
+.dm-btn{background-image:linear-gradient(180deg,rgba(70,56,28,.96),rgba(16,34,26,.97));
+  color:#FFE7B8;text-shadow:0 1px 2px rgba(0,0,0,.8);}
+.dm-btn.dm-ghost{color:#EAF3EE;}
+/* 10. the live ends breathe, so the player can see where a tile can go */
+.dm-endbtn{animation:none;position:absolute;top:50%;transform:translateY(-50%);z-index:6;
+  background:linear-gradient(180deg,#2E6049,#0A2A20);color:#FFE3A6;font-weight:900;
+  box-shadow:inset 0 0 0 2px rgba(255,214,140,.9),0 6px 14px rgba(0,0,0,.55);}
+/* the pulse is opacity on a static layer, so it stays on the compositor at 60fps */
+.dm-endbtn::before{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,rgba(255,214,120,.9) 0%,rgba(255,198,60,0) 70%);
+  animation:dm-glowpulse 1.4s ease-in-out infinite;}
+@keyframes dm-glowpulse{0%,100%{opacity:.35;}50%{opacity:.95;}}
+/* kept for compatibility; nothing animates box-shadow any more */
+/* 11. the win card: a gilt frame and falling confetti */
+.dm-card{box-shadow:inset 0 0 0 2px rgba(255,214,140,.65),inset 0 1px 0 rgba(255,246,216,.4),0 24px 60px rgba(0,0,0,.65)!important;}
+.dm-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit;}
+.dm-confetti i{position:absolute;top:-14px;width:7px;height:11px;border-radius:2px;opacity:0;
+  animation:dm-fall 1.9s linear infinite;}
+@keyframes dm-fall{
+  0%{transform:translateY(-16px) rotate(0deg);opacity:0;}
+  8%{opacity:1;}
+  100%{transform:translateY(115vh) rotate(560deg);opacity:.9;}}
+
+
+/* ---------- pro pass: depth, gold frame, clear names ---------- */
+/* 4. real 3D buttons: a gilt rim, a lit top face and a shadow under it */
+.dm-btn{
+  background-image:linear-gradient(180deg,#F2D48A 0%,#E0B459 42%,#C08F2C 100%)!important;
+  color:#2A1B04!important;text-shadow:0 1px 0 rgba(255,246,214,.55);
+  border:0;border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,250,225,.95),inset 0 -3px 0 rgba(120,78,10,.55),
+             0 5px 0 rgba(96,62,8,.75),0 10px 18px rgba(0,0,0,.5)!important;
+  transition:transform .09s ease, box-shadow .09s ease;}
+.dm-btn:active{transform:translateY(3px);
+  box-shadow:inset 0 1px 0 rgba(255,250,225,.8),inset 0 -2px 0 rgba(120,78,10,.5),
+             0 2px 0 rgba(96,62,8,.75),0 5px 10px rgba(0,0,0,.5)!important;}
+.dm-btn.dm-ghost{
+  background-image:linear-gradient(180deg,#3C6B57 0%,#25503F 55%,#123126 100%)!important;
+  color:#EAF6EE!important;text-shadow:0 1px 2px rgba(0,0,0,.7);
+  box-shadow:inset 0 1px 0 rgba(200,255,225,.35),inset 0 -3px 0 rgba(0,0,0,.45),
+             0 5px 0 rgba(6,26,18,.8),0 10px 18px rgba(0,0,0,.5)!important;}
+/* 5. player names on a clear banner, not small text */
+.dm-seat-name{font-size:13px!important;font-weight:900!important;color:#FFF3D2!important;
+  letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.5);
+  max-width:none!important;}
+.dm-seat-me b{font-size:15px!important;font-weight:900!important;}
+.dm-seat-me{background:linear-gradient(180deg,rgba(24,52,40,.96),rgba(6,24,18,.97))!important;
+  border-radius:14px!important;padding:6px 12px!important;
+  box-shadow:inset 0 0 0 1.5px rgba(255,214,140,.85),inset 0 1px 0 rgba(255,246,216,.4),
+             0 6px 16px rgba(0,0,0,.55)!important;}
+/* 6. a thin gold frame around the whole table and gold rules */
+.dm-game{box-shadow:inset 0 0 0 2px rgba(255,214,140,.75),inset 0 0 0 5px rgba(0,0,0,.35),
+                     inset 0 0 76px rgba(0,0,0,.58),0 22px 46px rgba(0,0,0,.65)!important;}
+.dm-game > .dm-top{box-shadow:0 1px 0 rgba(255,214,140,.35),0 2px 0 rgba(0,0,0,.35);}
+.dm-handwrap{box-shadow:0 -1px 0 rgba(255,214,140,.35),0 -2px 0 rgba(0,0,0,.35);}
+/* 7. a light reflection on the tile face and a deeper shadow under the table */
+.dm-tile::after{height:26%!important;min-height:0!important;bottom:auto!important;top:0;
+  border-radius:9px 9px 0 0!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 55%,rgba(255,255,255,0) 100%)!important;
+  box-shadow:none!important;}
+/* 1. the ends that can take the chosen tile glow gold */
+.dm-chain.dm-picking .dm-tile:first-child,
+.dm-chain.dm-picking .dm-tile:last-child{
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 0 0 3px #FFD97A,0 0 22px 8px rgba(255,198,60,.75),0 10px 18px rgba(0,0,0,.45)!important;
+  }
+
+
+/* 3. the avatar gets a premium gilt frame and a VIP chip (the photo itself comes from the account) */
+.dm-seat-me .dm-ava,.dm-seat-top .dm-seat-pill .dm-ava{
+  box-shadow:0 0 0 2px #F6D98C,0 0 0 4px rgba(0,0,0,.45),0 0 14px rgba(255,198,60,.45)!important;
+  border-radius:50%;position:relative;}
+.dm-seat-me .dm-ava::after{content:"VIP";position:absolute;right:-6px;bottom:-4px;
+  font-size:8px;font-weight:900;letter-spacing:.4px;color:#3A2404;padding:1px 4px;border-radius:6px;
+  background:linear-gradient(180deg,#FFE7A6,#D9A23A);
+  box-shadow:0 1px 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,250,225,.9);}
+.dm-ava .dm-face,.dm-ava .ava-node{width:100%;height:100%;border-radius:50%;overflow:hidden;display:block;}
+.dm-ava .dm-face img,.dm-ava .ava-node img,.dm-ava .ava-img{width:100%;height:100%;object-fit:cover;display:block;}
+.dm-ava .dm-face .ava-glyph,.dm-ava .ava-node .ava-glyph{display:none;}
+.dm-grade{position:absolute;inset:0;pointer-events:none;z-index:40;border-radius:inherit;
+  background:
+    radial-gradient(46% 34% at 50% 40%, rgba(255,238,196,.20) 0%, rgba(255,214,140,.07) 46%, rgba(0,0,0,0) 74%),
+    radial-gradient(122% 100% at 50% 46%, rgba(0,0,0,0) 32%, rgba(0,0,0,.58) 100%);
+  mix-blend-mode:soft-light;}
+/* a still bloom on the things that are meant to glow: a wide soft halo, no blur filter */
+.dm-chip,.dm-seat-me,.dm-timer,.dm-strip b{
+  filter:drop-shadow(0 0 6px rgba(255,206,110,.28));}
 @media (orientation: portrait){
   /* the room: dark planks under the mat, so the corners show floor rather than felt */
   .dm-game{background:url("assets/bg2-green-900x1600.png") center center/cover no-repeat,#0b3b2a;}
@@ -480,9 +649,9 @@ var CSS = `
   .dm-board::before{display:none;}
   .dm-board::after{display:none;}
   /* two scales: the hand is a different object from the board */
-  .dm-tile.dm-hand{width:58px;height:116px;border-radius:11px;}
+  .dm-tile.dm-hand{width:50px;height:95px;border-radius:9px;}
   .dm-hand{min-height:112px;}
-  .dm-tile.dm-b{--w:72px;--h:36px;}
+  .dm-tile.dm-b{--w:60px;--h:37px;}
   /* pieces laid down, overlapping, not cells in a row */
   .dm-chain{gap:0;}
   .dm-chain .dm-tile.dm-b{margin-inline-start:-5px;box-shadow:0 8px 14px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.35);}
@@ -499,7 +668,13 @@ var CSS = `
 @media (orientation: landscape){
   /* their table is three flat layers: a full screen gradient, a gold ring as the
      table edge, and a glow over the felt. no wood floor, no shadow under a mat. */
-  .dm-game{background:radial-gradient(120% 95% at 50% 38%,#1A7F5E 0%,#0F5B43 58%,#0A3D2D 100%) !important;}
+  /* the felt: a real woven texture, a lamp over the middle and a dark fall-off
+     at the edge, instead of one flat green fill */
+  .dm-game{background:
+    radial-gradient(62% 52% at 50% 42%, rgba(150,255,226,.18) 0%, rgba(150,255,226,.06) 40%, rgba(150,255,226,0) 66%),
+    radial-gradient(120% 100% at 50% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,.46) 100%),
+    url("assets/art/dm-felt-teal.jpg") center/260px 260px repeat,
+    linear-gradient(160deg,#1E7C6C,#0C443C 78%,#082F2A 100%) !important;}
   .dm-game::before{display:none;}
   /* the horizon: a dark silhouette along the bottom, which is what gives the felt
      a distance and a scale instead of reading as a bare green rectangle */
@@ -512,11 +687,31 @@ var CSS = `
   /* a soft glow and a faint ray burst over the felt */
   .dm-game .dm-board::after{display:none;}
   /* the chain sits inside the ring and stops clear of the hand and the wall */
-  .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:34px 52px 126px 52px !important;}
+  .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:34px 100px 126px 52px !important;}
   .dm-game .dm-empty{display:none !important;}
   .dm-game .dm-spot{display:none !important;}
   .dm-game .dm-bet{left:0 !important;right:0 !important;bottom:auto !important;top:53% !important;text-align:center !important;font-size:11px !important;font-weight:700 !important;opacity:.7;}
   .dm-game .dm-wall{right:38px;top:62px;bottom:136px;}
+
+  /* 1+3. a darker warm teal with a real spotlight in the middle and a heavy vignette */
+  .dm-game{
+    background:
+      radial-gradient(44% 32% at 50% 39%, rgba(255,246,214,.22) 0%, rgba(180,255,232,.10) 36%, rgba(0,0,0,0) 70%),
+      radial-gradient(118% 96% at 50% 44%, rgba(0,0,0,0) 26%, rgba(0,0,0,.66) 100%),
+      url("assets/art/dm-felt-teal.jpg") center/240px 240px repeat,
+      linear-gradient(165deg,#126854,#07362E 70%,#041F1B 100%) !important;
+    /* 5. the table edge: rounded, with a shadow under it */
+    border-radius:26px;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.30), inset 0 0 76px rgba(0,0,0,.58), 0 20px 44px rgba(0,0,0,.62);}
+  /* 8. a turn ring around the avatar of whoever is on the clock */
+  .dm-seat.dm-active .dm-ava{position:relative;}
+  .dm-seat.dm-active .dm-ava::after{content:"";position:absolute;inset:-4px;border-radius:50%;z-index:-1;
+    background:conic-gradient(#FFDA85 var(--turn,100%), rgba(255,255,255,.10) 0);
+    -webkit-mask:radial-gradient(circle, transparent 60%, #000 62%);
+            mask:radial-gradient(circle, transparent 60%, #000 62%);
+    filter:drop-shadow(0 0 6px rgba(255,198,60,.7));}
+  .dm-seat.dm-active .dm-ava{box-shadow:0 0 0 2px rgba(255,214,140,.9),0 0 14px rgba(255,198,60,.5);}
+
   /* seven tiles across the bottom, at 23 per cent of the screen height */
   .dm-game > .dm-handwrap{position:absolute !important;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));height:112px !important;padding:0 !important;justify-content:center !important;}
   .dm-game .dm-hand{position:absolute !important;bottom:0 !important;left:0 !important;right:0 !important;height:112px !important;
@@ -596,7 +791,7 @@ function Game(opts){
   this.players = this.mode === 'teams' ? 4 : (this.mode === 'four' ? 4 : (this.mode === 'trio' ? 3 : (this.mode === 'six' ? 6 : 2)));
   this.suitMax = this.mode === 'six' ? 9 : 6;
   this.target = this.mode === 'normal' ? 100 : this.mode === 'american' ? 51
-    : (this.mode === 'fast' || this.mode === 'mad') ? 1 : (Number(opts.target) || (this.mode === 'teams' ? 151 : 101));
+    : (this.mode === 'fast' || this.mode === 'mad') ? 1 : ((Number(opts.target) > 1 ? Number(opts.target) : 0) || (this.mode === 'teams' ? 151 : 100));
   this.scores = (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six') ? new Array(this.players).fill(0) : [0,0];
   this.roundNo = 0;
   this.hands = [[],[],[],[],[],[]];
@@ -1032,6 +1227,19 @@ function aiChoose(g, i){
 /* ------------------------------------------------------------
    Sound - synthesised, no audio files needed
    ------------------------------------------------------------ */
+/* measured frames per second: call __fps(ms) and it resolves with the real number */
+window.__fps = window.__fps || function(ms){
+  return new Promise(function(res){
+    var n = 0, t0 = performance.now(), span = ms || 1500;
+    function tick(){
+      n++;
+      var dt = performance.now() - t0;
+      if (dt < span) requestAnimationFrame(tick); else res(Math.round(n * 1000 / dt));
+    }
+    requestAnimationFrame(tick);
+  });
+};
+
 var Sound = (function(){
   var ctx = null, on = true, noiseBuf = null;
   function ensure(){
@@ -1120,7 +1328,7 @@ var PIP_POS = {
 var S = {
   g: null, sel: null, busy: false, root: null, els: {}, ctx: null,
   settings: {difficulty:'medium', sound:true, theme:'green'},
-  target: 101,
+  target: 100,
   overlay: null, timers: [], mode: 'duo', stake: 0, awarded: false
 };
 var ENTRY = { duo: 0, teams: 0, trio: 0, four: 0, six: 0 };
@@ -1214,7 +1422,7 @@ function mountModule(host, ctx){
   if (window.CafeGames && window.CafeGames.gopts){
     var go = window.CafeGames.gopts('domino');
     if (go.difficulty) S.settings.difficulty = go.difficulty;
-    if (go.target) S.target = Number(go.target) || 101;
+    if (go.target) S.target = Number(go.target) || 100;
     window.CafeGames.applyTable(go.table);
   }
   Sound.setOn(S.settings.sound !== false);
@@ -1228,6 +1436,11 @@ function mountModule(host, ctx){
   host.innerHTML = '';
   S.homeEl = el('div','dm-home');
   S.gameEl = el('div','dm-game');
+  /* one static grade layer over the whole table: the warm pool in the middle, the
+     fall-off at the edges, and a soft-light lift so the gold and the ivory read rich.
+     it never animates, so it costs nothing per frame. */
+  S.els.grade = el('div','dm-grade');
+  S.gameEl.appendChild(S.els.grade);
   S.gameEl.style.display = 'none';
   host.appendChild(S.homeEl);
   host.appendChild(S.gameEl);
@@ -1255,8 +1468,8 @@ function renderLobby(){
     title: 'دومينو',
     tagline: 'أربع طرق · زي ما القهوة بتلعبها',
     modes: [
-      { label: 'FAST', sub: 'السريع', icon: ICON_FAST, onClick: function(){ startMatch('fast'); } },
       { label: 'DRAW', sub: 'عادية', icon: ICON_DRAW, onClick: function(){ startMatch('normal'); } },
+      { label: 'FAST', sub: 'السريع', icon: ICON_FAST, onClick: function(){ startMatch('fast'); } },
       { label: 'WILD', sub: 'الجنون', icon: ICON_WILD, onClick: function(){ startMatch('mad'); } },
       { label: 'ALL FIVE', sub: 'أمريكي', icon: ICON_FIVE, onClick: function(){ startMatch('american'); } }
     ],
@@ -1278,8 +1491,8 @@ function renderLobby(){
           difficulties: [{value:'medium',label:'متوسط'},{value:'hard',label:'صعب'}],
           onDifficulty: function(v){ S.settings.difficulty = v; store('dm-settings', S.settings); },
           choices: { field:'target', label:'طول الماتش',
-            options: [{value:51,label:window.CafeGames.fmtNum(51)},{value:101,label:window.CafeGames.fmtNum(101)},{value:151,label:window.CafeGames.fmtNum(151)}],
-            onChange: function(v){ S.target = Number(v) || 101; } },
+            options: [{value:51,label:window.CafeGames.fmtNum(51)},{value:100,label:window.CafeGames.fmtNum(100)},{value:151,label:window.CafeGames.fmtNum(151)}],
+            onChange: function(v){ S.target = Number(v) || 100; } },
           canResume: canResume, onResume: resumeMatch,
           onClose: renderLobby
         });
@@ -1327,6 +1540,8 @@ function buildGame(){
   S.els.board.appendChild(S.els.chain);
   S.els.bet = el('div','dm-bet');
   S.els.board.appendChild(S.els.bet);
+  S.els.strip = el('div','dm-strip');
+  S.els.board.appendChild(S.els.strip);
   S.els.wall = el('div','dm-wall');
   S.els.board.appendChild(S.els.wall);
 
@@ -1382,7 +1597,8 @@ function scoreLine(g, scores){
    much of the deck is left. both are read off the game, never invented */
 function paintTable(){
   var g = S.g;
-  if (S.els.bet) S.els.bet.textContent = S.stake ? ('الدخول · ' + S.stake) : 'ماتش تدريب';
+  if (S.els.bet) S.els.bet.textContent = S.stake ? ('قيمة اللعب: ' + Number(S.stake).toLocaleString('en-US')) : 'ماتش تدريب';
+  if (S.els.strip) S.els.strip.innerHTML = pipStrip(g);
   var wall = S.els.wall;
   if (!wall) return;
   var n = (g && g.boneyard) ? g.boneyard.length : 0;
@@ -1390,6 +1606,24 @@ function paintTable(){
   var html = '', bars = Math.min(14, n);
   for (var i=0;i<bars;i++) html += '<i></i>';
   wall.innerHTML = html + '<span>' + n + '</span>';
+}
+
+/* how many tiles of each value are still unseen: the full set, minus what has
+   been laid on the table and what is in my own hand. read off the game, never invented */
+function pipStrip(g){
+  if (!g || !g.hands) return '';
+  var left = [0,0,0,0,0,0,0], a, b, i, t, seen = [];
+  for (a=0;a<=6;a++) for (b=a;b<=6;b++){ if (a===b) left[a]++; else { left[a]++; left[b]++; } }
+  var chain = g.chain || [], mine = g.hands[0] || [];
+  for (i=0;i<chain.length;i++) seen.push(chain[i] && chain[i].tile ? chain[i].tile : chain[i]);
+  for (i=0;i<mine.length;i++) seen.push(mine[i]);
+  for (i=0;i<seen.length;i++){
+    t = seen[i]; if (!t || typeof t.a !== 'number') continue;
+    if (t.a === t.b) left[t.a]--; else { left[t.a]--; left[t.b]--; }
+  }
+  var html = '';
+  for (i=0;i<=6;i++) html += '<b>' + Math.max(0, left[i]) + '</b>';
+  return html;
 }
 
 function pname(i){
@@ -1487,11 +1721,18 @@ function seatFill(seat, idx, label, side){
     var pill = el('span','dm-seat-pill');
     if (g.official){
       var av = el('span','dm-ava');
-      av.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="#123A2C"/><circle cx="20" cy="15" r="7" fill="#E8C77A"/><path d="M6 40c0-8 6.3-13 14-13s14 5 14 13z" fill="#E8C77A"/></svg>';
+      try {
+        var avn2 = CafeGames.avatarNode ? CafeGames.avatarNode('die', 'dm-face', 40) : null;
+        if (avn2) av.appendChild(avn2); else throw 0;
+      } catch(e){ av.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="#123A2C"/><circle cx="20" cy="15" r="7" fill="#E8C77A"/><path d="M6 40c0-8 6.3-13 14-13s14 5 14 13z" fill="#E8C77A"/></svg>'; }
       pill.appendChild(av);
     }
     pill.appendChild(el('span','dm-seat-name', label));
-    if (g.official) pill.appendChild(el('span','dm-seat-score', (g.scores[idx]||0) + '/' + g.target));
+    if (g.official){
+      var sc = el('span','dm-seat-score', (g.scores[idx]||0) + '/' + g.target);
+      sc.style.setProperty('--pct', Math.max(0, Math.min(100, Math.round(((g.scores[idx]||0)/g.target)*100))) + '%');
+      pill.appendChild(sc);
+    }
     pill.appendChild(el('span','dm-count', String(n)));
     head.appendChild(pill);
   } else {
@@ -1513,7 +1754,10 @@ function renderSeats(){
       var mine = (g.scores[0]||0) + '/' + g.target;
       S.els.seatMe.innerHTML = '';
       var av = el('span','dm-ava');
-      try { av.appendChild(CafeGames.myAvatar()); } catch(e){ av.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="#123A2C"/><circle cx="20" cy="15" r="7" fill="#E8C77A"/><path d="M6 40c0-8 6.3-13 14-13s14 5 14 13z" fill="#E8C77A"/></svg>'; }
+      try {
+        var avn = CafeGames.avatarNode ? CafeGames.avatarNode(CafeGames.myAvatar(), 'dm-face', 40) : null;
+        if (avn) av.appendChild(avn); else throw 0;
+      } catch(e){ av.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="#123A2C"/><circle cx="20" cy="15" r="7" fill="#E8C77A"/><path d="M6 40c0-8 6.3-13 14-13s14 5 14 13z" fill="#E8C77A"/></svg>'; }
       S.els.seatMe.appendChild(av);
       S.els.seatMe.appendChild(el('b', null, mine));
       S.els.seatMe.appendChild(el('i', null, 'أنت'));
@@ -1571,6 +1815,16 @@ function renderSeats(){
   }
 }
 
+/* a light knock on the table when something heavy lands */
+function knock(){
+  var r = S.root || document.querySelector('.dm-game');
+  if (!r) return;
+  r.classList.remove('dm-shake');
+  void r.offsetWidth;
+  r.classList.add('dm-shake');
+  setTimeout(function(){ r.classList.remove('dm-shake'); }, 360);
+}
+
 function boardTileSize(){
   var w = window.innerWidth || 390, h = window.innerHeight || 780;
   if (h < 640) return 48;
@@ -1579,6 +1833,7 @@ function boardTileSize(){
 }
 
 function renderBoard(){
+  if (S.els.chain) S.els.chain.classList.toggle('dm-picking', S.sel !== null);
   var g = S.g, chain = S.els.chain, i, it, t, isDouble;
   var old = S.els.board.querySelectorAll('.dm-endbtn');
   for (i=0;i<old.length;i++) old[i].parentNode.removeChild(old[i]);
@@ -1603,8 +1858,8 @@ function renderBoard(){
   if (S.sel !== null && g.turn === 0 && !S.busy && !g.roundOver){
     var ends = g.endsFor(0, S.sel);
     if (ends.length === 2){
-      var bl = el('button','dm-endbtn dm-left', String(g.left));
-      var br = el('button','dm-endbtn dm-right', String(g.right));
+      var bl = el('button','dm-endbtn dm-left', '◀ ' + g.left);
+      var br = el('button','dm-endbtn dm-right', g.right + ' ▶');
       bl.addEventListener('click', function(){ humanPlay(S.sel, 'l'); });
       br.addEventListener('click', function(){ humanPlay(S.sel, 'r'); });
       S.els.board.appendChild(bl);
@@ -1696,7 +1951,10 @@ function openOverlay(card){
   closeOverlay();
   var ov = el('div','dm-ov');
   ov.appendChild(card);
-  S.root.appendChild(ov);
+  /* the root can be swapped out under us (the game remounts); if it is no longer in
+     the document the overlay would be built inside a detached node and never seen */
+  var host = (S.root && S.root.isConnected) ? S.root : document.body;
+  host.appendChild(ov);
   S.overlay = ov;
   return ov;
 }
@@ -1818,6 +2076,7 @@ function turnClock(){
     if (!S.els.timer) return;
     S.els.timer.textContent = left > 0 ? left : 0;
     S.els.timer.classList.toggle('dm-low', left <= 5);
+    try{ document.documentElement.style.setProperty('--turn', Math.max(0, Math.round(left/20*100)) + '%'); }catch(e){}
     if (left <= 0) clearInterval(S.clockTimer);
   }, 1000);
 }
@@ -1827,7 +2086,7 @@ function nextTurn(){
   if (!g) return;
   turnClock();
   S.sel = null;
-  if (g.roundOver){ renderGame(); schedule(showRoundOverlay, 420); return; }
+  if (g.roundOver){ renderGame(); showRoundOverlay(); return; }
   if (g.turn === 0){
     S.busy = false;
     renderGame();
@@ -1855,7 +2114,7 @@ function aiTurn(){
     }
     blocked = g.pass(i);
     Sound.pass();
-    if (blocked){ renderGame(); schedule(showRoundOverlay, 420); return; }
+    if (blocked){ renderGame(); showRoundOverlay(); return; }
     renderGame();
     schedule(nextTurn, 520);
     return;
@@ -1870,8 +2129,9 @@ function aiTurn(){
     var played = g.play(i, mv.tile.id, mv.end);
     if (played) S.lastPlayId = played.id;
     Sound.place();
+    if (played && played.a === played.b) knock();
     aiSay(played, g, moves);
-    if (g.roundOver){ renderGame(); schedule(showRoundOverlay, 460); return; }
+    if (g.roundOver){ renderGame(); showRoundOverlay(); return; }
     renderGame();
     schedule(nextTurn, 620);
   }, think);
@@ -1927,8 +2187,9 @@ function humanPlay(tileId, end){
   if (!played){ Sound.error(); renderGame(); return; }
   S.lastPlayId = played.id;
   Sound.place();
+  if (played.a === played.b) knock();
   renderGame();
-  if (g.roundOver){ schedule(showRoundOverlay, 460); return; }
+  if (g.roundOver){ showRoundOverlay(); return; }
   nextTurn();
 }
 
@@ -1946,7 +2207,7 @@ function humanPass(){
   if (!g || S.busy || g.turn !== 0 || g.roundOver) return;
   blocked = g.pass(0);
   Sound.pass();
-  if (blocked){ renderGame(); schedule(showRoundOverlay, 420); return; }
+  if (blocked){ renderGame(); showRoundOverlay(); return; }
   nextTurn();
 }
 
@@ -1980,7 +2241,7 @@ function showRoundOverlay(){
   card.appendChild(el('div','dm-card-sub', sub));
 
   rows = el('div','dm-rows');
-  if (g.mode === 'duo'){
+  if (g.mode === 'duo' || g.official){
     for (i=0;i<2;i++){
       line = el('div','dm-rowline' + ((!r.tie && r.winner === i) ? ' dm-win' : ''));
       line.appendChild(el('span', null, pname(i)));
@@ -2024,14 +2285,14 @@ function showRoundOverlay(){
 }
 
 function showMatchOverlay(){
-  var g = S.g, won = g.scores[0] >= g.target, card, acts, stake = S.stake || 0;
+  var g = S.g, won = g.scores[0] >= g.target, card, acts, stake = S.stake || 0, settleP = null;
   closeOverlay();
   clearSaved();
   if (!S.awarded){
     S.awarded = true;
     if (practiceMode()) { /* training: nothing charged, nothing paid */ }
     else if (window.CafeGames && window.CafeGames.settleGame) { if (window.CafeGames.recordResult) window.CafeGames.recordResult('domino', won ? 'win' : 'loss');
-      window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss', S.stake); }
+      settleP = window.CafeGames.settleGame('domino', S.settings.difficulty, won ? 'win' : 'loss', S.stake); }
     else if (won) coins().add(WIN_BONUS);
   }
   card = el('div','dm-card');
@@ -2040,10 +2301,33 @@ function showMatchOverlay(){
     ? '<svg class="dm-winart" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="rgba(243,197,106,.14)" stroke="rgba(243,197,106,.5)" stroke-width="2"/><path d="M24 18h24v10a12 12 0 0 1-24 0z" fill="#F3C56A"/><path d="M24 21h-5a6 6 0 0 0 6 6M48 21h5a6 6 0 0 1-6 6" stroke="#F3C56A" stroke-width="2.4" fill="none"/><rect x="33" y="40" width="6" height="9" rx="2" fill="#F3C56A"/><rect x="26" y="49" width="20" height="5" rx="2.5" fill="#F3C56A"/></svg>'
     : '<svg class="dm-winart" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)" stroke-width="2"/><path d="M27 27l18 18M45 27L27 45" stroke="#8FA0AE" stroke-width="4" stroke-linecap="round"/></svg>';
   card.appendChild(art);
-  card.appendChild(el('h2', null, won ? 'كسبت الماتش' : 'خسرت الماتش'));
+  card.appendChild(el('h2', null, won ? 'انتصار' : 'خسرت الماتش'));
+  if (won){
+    var cf = el('div','dm-confetti'), ci, cols = ['#FFD97A','#F3C56A','#7FE3B4','#FF9F6B','#FFFFFF'];
+    for (ci=0; ci<34; ci++){
+      var bit = document.createElement('i');
+      bit.style.left = (Math.random()*100).toFixed(1) + '%';
+      bit.style.background = cols[ci % cols.length];
+      bit.style.animationDelay = (Math.random()*1.6).toFixed(2) + 's';
+      bit.style.animationDuration = (1.5 + Math.random()*1.1).toFixed(2) + 's';
+      cf.appendChild(bit);
+    }
+    card.appendChild(cf);
+  }
   card.appendChild(el('div','dm-card-sub', scoreLine(g, g.scores)));
-  card.appendChild(el('div','dm-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
-    : (won ? 'كسبت ' + WIN_BONUS + ' كوينز (الدخول رجع + المكافأة)' : 'خسرت كوينز الدخول ' + (S.stake || 0)) + ' · رصيدك ' + coins().balance()));
+  /* the money line only speaks once the settle says money really moved */
+  var ptsEl = el('div','dm-pts','جاري حساب النتيجة…');
+  card.appendChild(ptsEl);
+  var sayPaid = function(){
+    ptsEl.textContent = (won ? 'كسبت ' + WIN_BONUS + ' كوينز (الدخول رجع + المكافأة)' : 'خسرت كوينز الدخول ' + (S.stake || 0)) + ' · رصيدك ' + coins().balance();
+  };
+  var sayPractice = function(){
+    ptsEl.textContent = 'ماتش تجريبي · مفيش كوينز اتحركت · رصيدك ' + coins().balance();
+  };
+  if (practiceMode()) sayPractice();
+  else if (!settleP) sayPractice();
+  else settleP.then(function(r){ if (r && r.ok) sayPaid(); else sayPractice(); })
+              .catch(function(){ sayPractice(); });
   acts = el('div','dm-card-actions');
   var again = el('button','dm-btn','لعبة جديدة');
   again.addEventListener('click', function(){ startMatch(S.mode); });
