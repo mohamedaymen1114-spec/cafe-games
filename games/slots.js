@@ -465,14 +465,16 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
 @keyframes sl-scat-spin{to{transform:rotate(360deg)}}
 .sl-scat-plate::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14) 100%);}
-.sl-scat-plate img.sl-sym{height:80%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
+.sl-scat-plate img.sl-sym{position:absolute!important;left:5px;right:5px;top:4px;bottom:20%;width:auto!important;height:auto!important;max-width:none;padding:0;object-fit:contain;
   filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(255,220,150,.9))
          drop-shadow(0 0 26px rgba(255,170,60,.55));position:relative;z-index:2;
   animation:sl-scat-glow 2.4s ease-in-out infinite alternate}
 @keyframes sl-scat-glow{from{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(255,220,150,.7))}
   to{filter:drop-shadow(0 3px 7px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(255,235,180,1)) drop-shadow(0 0 34px rgba(255,170,60,.7))}}
-.sl-scat-word{display:block;flex:0 0 auto;width:56%;height:calc(var(--cellh,60px) * .13);margin-top:1px;
-  position:relative;z-index:2;color:#FFF3D6;filter:drop-shadow(0 1px 1px rgba(0,0,0,.95));opacity:.96}
+.sl-scat-word{position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);width:64%;
+  height:calc(var(--cellh,60px) * .155);z-index:4;color:#2B1902;border-radius:5px;
+  background:linear-gradient(180deg,#FFF0CC,#E7AE45 62%,#B87B22);
+  box-shadow:inset 0 1px 0 rgba(255,252,235,.95),inset 0 -1px 0 rgba(90,55,10,.55),0 2px 6px rgba(0,0,0,.75)}
 /* the wild is its own piece of art, and each machine's is its own: the ring and the
    glow come from that machine's palette, so a wild on the pharaoh does not read as the
    same token as a wild on the bass */
@@ -495,10 +497,17 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
 @keyframes sl-wildsheen{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .sl-wild-plate::after{content:'';position:absolute;inset:4px;border-radius:6px;pointer-events:none;z-index:1;
   border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 0 12px rgba(255,255,255,.22)}
-.sl-wild-plate img.sl-sym{height:80%!important;width:auto;max-width:98%;padding:0;object-fit:contain;
+.sl-wild-plate img.sl-sym{position:absolute!important;left:5px;right:5px;top:4px;bottom:20%;width:auto!important;height:auto!important;max-width:none;padding:0;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:2;}
-.sl-wild-word{display:block;flex:0 0 auto;width:48%;height:calc(var(--cellh,60px) * .13);margin-top:1px;
-  position:relative;z-index:2;color:#EAF5FF;filter:drop-shadow(0 1px 1px rgba(0,0,0,.95));opacity:.96}
+.sl-wild-word{position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);width:52%;
+  height:calc(var(--cellh,60px) * .155);z-index:4;color:#20180A;border-radius:5px;
+  background:linear-gradient(180deg,#FFF3D2,#E9B24A 62%,#BA7E24);
+  box-shadow:inset 0 1px 0 rgba(255,252,235,.95),inset 0 -1px 0 rgba(90,55,10,.55),0 2px 6px rgba(0,0,0,.75)}
+/* the scatter and the wild are the two symbols the eye has to find first, so they carry
+   the strongest glow on the board: a wide halo in the machine's own colour */
+.sl-scat-plate,.sl-wild-plate{box-shadow:0 0 0 1px rgba(0,0,0,.92),0 0 0 4px rgba(0,0,0,.42),
+  0 0 24px 5px var(--wb,rgba(255,205,120,.95)),0 0 46px 12px var(--wa,rgba(255,160,40,.55)),
+  inset 0 0 22px rgba(255,255,255,.34)!important}
 .sl-cell-win::before{content:"";position:absolute;inset:13% 11%;border-radius:50%;
   box-shadow:0 0 0 1px rgba(18,10,3,.9), 0 0 0 3px rgba(243,197,106,.95), 0 0 18px 6px rgba(255,206,120,.45);}
 .sl-sym.sl-win{filter:drop-shadow(0 0 7px rgba(255,206,120,.95)) brightness(1.14);transform:scale(1.04);}
