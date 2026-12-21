@@ -922,7 +922,6 @@ function showRoom(){
     { key:'olympus', art:'assets/cards/card-olympus.webp', logo:'OLYMPUS', name:'ملك أوليمبوس', go:function(){ openById('olympus'); } },
     { key:'wheel', art:'assets/cards/card-roulette.webp', logo:'ROULETTE', name:'عجلة الحظ',    go:function(){ openById('roulette'); } },
     { key:'cups',  art:'assets/cards/card-cups.webp', logo:'CUPS', name:'الكوبايات',   go:function(){ openById('cups'); } },
-    { key:'apples', art:'assets/cards/card-apples.webp', logo:'APPLES', name:'التفاح',    go:function(){ showMachine('apples'); } }
   ];
   /* the painted sets, live only once the server pays them */
   if (NEW_LIVE){
@@ -1837,7 +1836,7 @@ function doSpin(){
        cols, so a machine can be any shape without the client assuming 3x5. the machines
        whose screen is still drawn for the old engine keep the old call until their
        screen is rebuilt, so no machine is ever shown a shape it cannot draw */
-    var V7 = { bass:1, fish:1, olympus:1, dragon:1, apples:1 };
+    var V7 = { bass:1, fish:1 };
     var GRID = { bass:1, dragon:1, sweets:1, fish:1, apples:1 };
     /* olympus runs on the new engine for the review build only: the flag is set by hand
        in the tester's own browser, so no player reaches it before the numbers are signed */

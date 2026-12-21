@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '650';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '651';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6249,7 +6249,7 @@ function renderLobbyHome(){
       { name:'الصيد', art:'assets/cards/card-fish.png', go:function(){ launch('fishing'); } },
       { name:'ملك أوليمبوس', art:'assets/cards/card-olympus.webp', go:function(){ launch('olympus'); } },
       { name:'الحلوى', art:'assets/cards/card-sweets.png', go:function(){ launch('slots','sweets'); } },
-      { name:'التفاح', art:'assets/cards/card-apples.webp', go:function(){ launch('slots','apples'); } },
+      { name:'التفاح', art:'assets/cards/card-apples.webp', go:function(){ launch('apples'); } },
       { name:'خمس بكرات', art:'assets/cards/card-five.webp', go:function(){ launch('slots','five'); } },
       { name:'VIP ذهبي', art:'assets/cards/card-vip.webp', go:function(){ launch('slots','vip'); } },
       { name:'فواكه كلاسيك', art:'assets/cards/card-fruits.webp', go:function(){ launch('slots','fruit'); } },
