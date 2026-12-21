@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '618';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '619';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5802,8 +5802,8 @@ var LOBBY_CSS = `
   background:#05080c;opacity:0;transition:opacity .24s ease;}
 .sec-screen.in{opacity:1}
 .sec-screen.out{opacity:0}
-.sec-bg{position:absolute;inset:-4%;background:center/cover no-repeat;filter:blur(3px) brightness(.78) saturate(1.06);transform:scale(1.03)}
-.sec-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,11,.8),rgba(4,7,11,.34) 42%,rgba(4,7,11,.86))}
+.sec-bg{position:absolute;inset:-2%;background:center/cover no-repeat;filter:blur(1.4px) brightness(.52) saturate(1.08);transform:scale(1.02)}
+.sec-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,11,.86),rgba(4,7,11,.18) 45%,rgba(4,7,11,.9))}
 .sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
   color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
@@ -5812,10 +5812,10 @@ var LOBBY_CSS = `
 .sec-coins{flex:0 0 auto;font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE2A8;
   background:rgba(8,12,18,.66);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:6px 11px}
 .sec-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;padding:6px 0 14px}
-.sec-row{display:flex;gap:16px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
-  padding:6px 16px calc(6px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sec-row{display:flex;gap:12px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  padding:6px 6% calc(6px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .sec-row::-webkit-scrollbar{display:none}
-.sec-card{position:relative;flex:0 0 min(86%,430px);scroll-snap-align:start;border:0;padding:0;border-radius:18px;
+.sec-card{position:relative;flex:0 0 min(40%,290px);scroll-snap-align:center;border:0;padding:0;border-radius:16px;
   overflow:hidden;background:#0b1119 center/cover no-repeat;cursor:pointer;
   box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(243,197,106,.4);aspect-ratio:16/9;}
 .sec-card::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;
@@ -5823,9 +5823,9 @@ var LOBBY_CSS = `
 .sec-card:active{transform:scale(.985)}
 .sec-card-plate{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:9px 12px;
   background:linear-gradient(180deg,rgba(6,9,14,0),rgba(6,9,14,.88) 45%)}
-.sec-card-name{flex:1 1 auto;font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;text-shadow:0 2px 8px rgba(0,0,0,.9)}
-.sec-card-go{flex:0 0 auto;font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
-  background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:4px 10px}
+.sec-card-name{flex:1 1 auto;min-width:0;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;text-shadow:0 2px 8px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-card-go{flex:0 0 auto;font:800 10px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
+  background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:3px 8px}
 .sec-card.soon{filter:saturate(.75)}
 .sec-card.soon .sec-card-go{background:rgba(255,255,255,.14);color:#E7EDF3}
 .sec-soon-art{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;opacity:.5}
