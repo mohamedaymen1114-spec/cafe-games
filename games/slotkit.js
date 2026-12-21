@@ -66,27 +66,48 @@ var SHAPES = {
     + '<path d="M50 18 59 41 82 50 59 59 50 82 41 59 18 50 41 41Z" fill="#FFF6CF" stroke="#0A4A6A" stroke-width="2"/>'
     + '<circle cx="50" cy="50" r="7" fill="#0A4A6A"/>'
     + '<path d="M50 12v-8M50 88v8M12 50h-8M88 50h8" stroke="#BFEFFF" stroke-width="3" stroke-linecap="round"/>'; },
-  /* the orb is the machine's multiplier and the eye has to catch it: a lit glass
-     sphere with a hot core, a gold rim, a specular highlight and a cast shadow, not a
-     flat purple circle */
-  orb:       function(){ return ''
-    + '<defs>'
-    + '<radialGradient id="skOrbCore" cx="38%" cy="32%" r="72%">'
-    +   '<stop offset="0%" stop-color="#FFF6D2"/><stop offset="34%" stop-color="#FFC845"/>'
-    +   '<stop offset="70%" stop-color="#B25E07"/><stop offset="100%" stop-color="#3A1A02"/>'
-    + '</radialGradient>'
-    + '<linearGradient id="skOrbRim" x1="0" y1="0" x2="0" y2="1">'
-    +   '<stop offset="0%" stop-color="#FFF3C8"/><stop offset="45%" stop-color="#E2A63C"/>'
-    +   '<stop offset="100%" stop-color="#7A4A08"/>'
-    + '</linearGradient>'
-    + '</defs>'
-    + '<ellipse cx="50" cy="92" rx="30" ry="6" fill="#000" opacity=".45"/>'
-    + '<circle cx="50" cy="49" r="40" fill="url(#skOrbRim)"/>'
-    + '<circle cx="50" cy="49" r="35" fill="url(#skOrbCore)"/>'
-    + '<ellipse cx="40" cy="34" rx="15" ry="10" fill="#FFFDF0" opacity=".72"/>'
-    + '<ellipse cx="61" cy="66" rx="12" ry="7" fill="#FFE9A8" opacity=".28"/>'
-    + '<circle cx="50" cy="49" r="35" fill="none" stroke="#5A2E02" stroke-width="1.4" opacity=".55"/>'
-    + '<text x="50" y="58" text-anchor="middle" font-size="30" font-weight="900" fill="#3A1A02" font-family="Tajawal,system-ui,sans-serif">×</text>'; }
+  /* the orb is the machine's multiplier, built from the reference: a round glass ball
+     with the value in gold 3D, a gold rim and two gold wings. the colour is the tier,
+     not the number: green for the small ones, magenta for the middle, royal blue for the
+     big ones, and purple for the accumulated multiplier */
+  orb:       function(v){
+    var n = Number(v) || 0;
+    var tier = !n ? 'gold' : n >= 100 ? 'purple' : n >= 25 ? 'blue' : n >= 8 ? 'magenta' : 'green';
+    var C = {
+      gold:    ['#FFF6D2','#FFC845','#B25E07','#3A1A02'],
+      green:   ['#7BF3A6','#18B45C','#0A5E2E','#05351A'],
+      magenta: ['#FFA8E8','#D6249E','#7A0B58','#3A0528'],
+      blue:    ['#A8D0FF','#1E63D6','#0B2F73','#04173A'],
+      purple:  ['#D8A8FF','#7B2FD6','#3D0F73','#1C0438']
+    }[tier];
+    var label = n ? (n + '×') : '×';
+    return ''
+      + '<defs>'
+      + '<radialGradient id="skOrbCore' + tier + '" cx="36%" cy="30%" r="76%">'
+      +   '<stop offset="0%" stop-color="' + C[0] + '"/><stop offset="40%" stop-color="' + C[1] + '"/>'
+      +   '<stop offset="78%" stop-color="' + C[2] + '"/><stop offset="100%" stop-color="' + C[3] + '"/>'
+      + '</radialGradient>'
+      + '<linearGradient id="skOrbRim' + tier + '" x1="0" y1="0" x2="0" y2="1">'
+      +   '<stop offset="0%" stop-color="#FFF6CC"/><stop offset="42%" stop-color="#E8B23F"/>'
+      +   '<stop offset="100%" stop-color="#7A4A08"/>'
+      + '</linearGradient>'
+      + '<linearGradient id="skOrbNum" x1="0" y1="0" x2="0" y2="1">'
+      +   '<stop offset="0%" stop-color="#FFF8D8"/><stop offset="48%" stop-color="#FFD35E"/>'
+      +   '<stop offset="100%" stop-color="#B97712"/>'
+      + '</linearGradient>'
+      + '</defs>'
+      + '<ellipse cx="50" cy="93" rx="27" ry="5" fill="#000" opacity=".42"/>'
+      /* the wings: two gold flame leaves either side of the ball */
+      + '<path d="M20 50C10 38 6 30 8 22c8 5 12 12 14 20 2-9 5-16 11-21-1 11-2 20-2 29Z" fill="url(#skOrbRim' + tier + ')" stroke="#6B3F05" stroke-width="1.1"/>'
+      + '<path d="M80 50c10-12 14-20 12-28-8 5-12 12-14 20-2-9-5-16-11-21 1 11 2 20 2 29Z" fill="url(#skOrbRim' + tier + ')" stroke="#6B3F05" stroke-width="1.1"/>'
+      + '<circle cx="50" cy="50" r="31" fill="url(#skOrbRim' + tier + ')"/>'
+      + '<circle cx="50" cy="50" r="26" fill="url(#skOrbCore' + tier + ')"/>'
+      + '<ellipse cx="42" cy="38" rx="11" ry="7" fill="#FFFFFF" opacity=".55"/>'
+      + '<circle cx="50" cy="50" r="26" fill="none" stroke="#3A1A02" stroke-width="1.2" opacity=".5"/>'
+      + '<text x="50" y="59" text-anchor="middle" font-size="' + (String(label).length > 4 ? 17 : 22) + '" font-weight="900"'
+      +   ' fill="url(#skOrbNum)" stroke="#5A3200" stroke-width="1.1" paint-order="stroke"'
+      +   ' font-family="Tajawal,system-ui,sans-serif">' + label + '</text>';
+  }
 };
 
 function svgFor(shape, arg){
@@ -473,7 +494,7 @@ function create(cfg){
 
   /* a painted symbol wins over the drawn one: the game names the file, and the
      word SCATTER sits under the one symbol that opens the free spins */
-  function cellArt(v){
+  function cellArt(v, orbVal){
     var box = document.createElement('div');
     box.className = 'sk-art';
     var shape = cfg.symbol(v);
@@ -488,20 +509,22 @@ function create(cfg){
         box.appendChild(tag);
       }
     } else {
-      box.innerHTML = svgFor(shape, cfg.label ? cfg.label(v) : null);
+      box.innerHTML = svgFor(shape, shape === 'orb' ? orbVal : (cfg.label ? cfg.label(v) : null));
     }
     return box;
   }
 
   function paintGrid(grid, lit, drop){
     var cells = S.gridEl.children;
+    /* the values the server reported for this spin, handed to the orb cells in order */
+    var queue = (S.orbQueue || []).slice();
     for (var c=0;c<cfg.cols;c++){
       for (var r=0;r<cfg.rows;r++){
         var v = grid[c][r];
         var cell = cells[idx(c,r)];
         cell.className = 'sk-cell';
         cell.innerHTML = '';
-        cell.appendChild(cellArt(v));
+        cell.appendChild(cellArt(v, cfg.symbol(v) === 'orb' ? queue.shift() : null));
         if (lit && lit.indexOf(v) >= 0) cell.classList.add('win');
         if (drop){
           cell.classList.add('sk-drop');
@@ -654,6 +677,13 @@ function create(cfg){
       if (cfg.onResult) cfg.onResult(res, S);
       refreshFree();
       stopRoll();
+      /* the orb values the server reported, in the order it reported them: the reel
+         cells that hold an orb take one each, so a 15x and a 20x look different */
+      try {
+        /* only a real per-orb list is used. the total is never spread over the cells:
+           that would put the whole multiplier on every orb and lie about the board */
+        S.orbQueue = Array.isArray(res.orbs) ? res.orbs.map(Number) : [];
+      } catch(e){ S.orbQueue = []; }
       playSteps(res, stake);
     }).catch(function(err){
       stopRoll();
