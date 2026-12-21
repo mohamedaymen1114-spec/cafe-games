@@ -135,7 +135,7 @@ var MACHINES = {
   /* olympus is a full-screen temple, not a cabinet: the reels sit in the gold trough
      cut into the marble, the pediment and the columns are the frame, the sky is the
      room. three reels and the same pays as before, so the odds are untouched. */
-  olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:5,
+  olympus:{ key:'olympus', name:'ملك أوليمبوس', full:true, reels:5, bgStorm:'bg-olympus-storm.webp',
            win:{x0:.215,x1:.785,y0:.330,y1:.755},
            bg:'bg-olympus.webp', spinArt:'ui-spin.webp', betBar:'ui-betbar.webp',
            collectLabel:'جمع', celebPad:'27% 21% 17%', celebScale:0.82,
@@ -161,10 +161,14 @@ var AR = {
 };
 
 var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;background-position:center!important;}
-/* olympus: the top controls get their own strip, so the summit art never shows through
-   behind the buttons */
-.sl-full.sl-m-olympus .sl-top{background:linear-gradient(180deg,rgba(6,10,20,.96),rgba(6,10,20,.72) 70%,rgba(6,10,20,0));
-  padding-bottom:6px;box-shadow:0 1px 0 rgba(243,197,106,.28)}
+/* olympus: the summit sits behind the controls in the painted art, so the top of the
+   screen fades into the cloud sea and the buttons get a calm strip of their own */
+.sl-full.sl-m-olympus .sl-top{background:linear-gradient(180deg,rgba(4,8,18,.94),rgba(4,8,18,.66) 62%,rgba(4,8,18,0));
+  padding-bottom:8px}
+.sl-full.sl-m-olympus::after{background:linear-gradient(180deg,rgba(4,10,20,.55),rgba(4,10,20,.10) 18%,
+  rgba(4,10,20,0) 58%,rgba(4,10,20,.30))}
+/* the storm the painted world turns into when the free round opens */
+.sl-full.sl-m-olympus.sl-storm-bg::before{background-image:url('assets/machines/olympus/bg-olympus-storm.webp')!important}
 .sl-m-sweets .sl-cell{background:linear-gradient(180deg,rgba(64,26,48,.94),rgba(26,10,20,.97))!important;
   box-shadow:inset 0 0 0 1px rgba(246,214,138,.40),inset 0 12px 20px -12px rgba(0,0,0,.9)!important;
   border-radius:9px;margin:2px;}
@@ -1416,12 +1420,20 @@ function celebrateFree(n){
 
 /* the three scatters are the reason the round exists, so they go first: they light up
    and shake the board, and only then does the storm open */
+function stormWorld(on){
+  try {
+    var el = S.el; if (!el) return;
+    if (on) el.classList.add('sl-storm-bg'); else el.classList.remove('sl-storm-bg');
+  } catch(e){}
+}
+
 function scatterFlash(n, done){
   var cells = [];
   try { cells = [].slice.call(document.querySelectorAll('.sl-scat')); } catch(e){}
   if (!cells.length){ try { done(); } catch(e){} return; }
   var root = S.el || document.body;
   try { root.classList.add('sl-quake'); } catch(e){}
+  stormWorld(true);
   cells.forEach(function(c, i){
     setTimeout(function(){ try { c.classList.add('sl-scat-hit'); } catch(e){} }, i * 110);
   });
@@ -1484,7 +1496,7 @@ function paintRun(v){
   var host = S.el || document.body;
   if (!(v > 0)){
     if (S.runEl && S.runEl.parentNode) S.runEl.parentNode.removeChild(S.runEl);
-    S.runEl = null; return;
+    S.runEl = null; stormWorld(false); return;
   }
   if (!S.runEl || !S.runEl.parentNode){
     S.runEl = document.createElement('div'); S.runEl.className = 'sl-run';
@@ -1773,7 +1785,7 @@ function doSpin(){
        cols, so a machine can be any shape without the client assuming 3x5. the machines
        whose screen is still drawn for the old engine keep the old call until their
        screen is rebuilt, so no machine is ever shown a shape it cannot draw */
-    var V7 = { bass:1, fish:1, olympus:1 };
+    var V7 = { bass:1, fish:1, olympus:1, dragon:1 };
     var GRID = { bass:1, dragon:1, sweets:1, fish:1 };
     /* olympus runs on the new engine for the review build only: the flag is set by hand
        in the tester's own browser, so no player reaches it before the numbers are signed */
