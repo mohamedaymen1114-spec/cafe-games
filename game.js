@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '612';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '613';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4716,7 +4716,7 @@ function refreshMailBadge(){
     S.mailUnread = n;
     S.mailBadge.textContent = n > 99 ? '99+' : fmtNum(n);
     S.mailBadge.style.display = n > 0 ? 'grid' : 'none';
-    if (S.mailBtn) S.mailBtn.classList.toggle('ring', n > 0);
+    if (S.mailBtn){ S.mailBtn.classList.toggle('ring', n > 0); S.mailBtn.classList.toggle('unread', n > 0); }
     if (n > before){
       S.mailBadge.classList.remove('pop');
       void S.mailBadge.offsetWidth;
@@ -5767,6 +5767,15 @@ var LOBBY_CSS = `
 .cafe-lobby{padding:10px 12px 12px;gap:10px;display:flex;flex-direction:column;height:100%;overflow:hidden;
   background:radial-gradient(120% 90% at 70% 0%,rgba(255,196,110,.12),rgba(0,0,0,0) 60%),linear-gradient(180deg,#1b1207 0%,#0d0a06 100%);}
 .cafe-lobby .lb-top{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:0}
+.cafe-lobby .lb-bell{position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(243,197,106,.3);
+  color:#F3D79A;padding:0;cursor:pointer;}
+.cafe-lobby .lb-bell svg{width:18px;height:18px}
+.cafe-lobby .lb-bell.unread{border-color:rgba(243,197,106,.7);box-shadow:0 0 14px rgba(243,197,106,.32)}
+.cafe-lobby .lb-bell-badge{position:absolute;top:-4px;left:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;
+  background:linear-gradient(180deg,#FF8A78,#D8412F);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;
+  box-shadow:0 3px 8px rgba(0,0,0,.45);}
+.cafe-lobby .lb-bell-badge.pop{animation:cafeBadgePop .46s cubic-bezier(.2,1.5,.4,1);}
 body.has-notice .cafe-lobby{padding-top:calc(var(--notice-h,42px) + 8px)}
 .cafe-lobby .lb-id{display:flex;align-items:center;gap:8px;background:rgba(30,20,10,.72);border:1px solid rgba(246,231,200,.22);
   border-radius:14px;padding:4px 12px 4px 4px;color:#fff;flex:0 0 auto}
@@ -6071,6 +6080,16 @@ function renderLobbyHome(){
   logo.setAttribute('role','img');
   top.appendChild(logo);
   top.appendChild(landscapeControl());
+  var bell = el('button','lb-bell');
+  bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 16.2v-4.7a5.8 5.8 0 0 1 11.6 0v4.7l1.5 2.2H4.7z"/><path d="M10 19.6a2 2 0 0 0 4 0"/></svg>';
+  bell.setAttribute('aria-label','الإشعارات');
+  S.mailBtn = bell;
+  S.mailBadge = el('span','lb-bell-badge','0');
+  S.mailBadge.style.display = 'none';
+  bell.appendChild(S.mailBadge);
+  bell.addEventListener('click', function(){ CafeAudio.sfx('tap'); showInbox(); });
+  top.appendChild(bell);
+  setTimeout(function(){ try { refreshMailBadge(); } catch(e){} }, 80);
   var idBox = el('button','lb-id');
   var photo = null;
   try { photo = (window.CafeBackend && window.CafeBackend.playerPhoto && window.CafeBackend.playerPhoto()) || null; } catch(e){}
