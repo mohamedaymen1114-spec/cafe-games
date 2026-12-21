@@ -142,11 +142,11 @@ var CSS = `
    fixed column and the board takes the rest, so no reel is ever covered */
 /* dragon: the stage counter over the board and the three statues beside it */
 .drg-hud{position:absolute;inset:0;z-index:5;pointer-events:none}
-.drg-count{position:absolute;left:50%;top:-27px;transform:translateX(-50%);display:flex;align-items:baseline;gap:3px;direction:ltr;padding:2px 12px;border-radius:11px;
+.drg-count{position:absolute;left:50%;top:-25px;transform:translateX(-50%);display:flex;align-items:baseline;gap:3px;direction:ltr;padding:0 10px;border-radius:10px;line-height:1.35;
   background:linear-gradient(180deg,rgba(38,16,10,.94),rgba(14,6,4,.96));border:2px solid #F3C56A;
   box-shadow:0 0 18px rgba(255,150,60,.5),inset 0 0 14px rgba(255,200,120,.2);font-family:Tajawal,system-ui,sans-serif}
-.drg-count b{font-size:18px;font-weight:900;color:#FFE9B0}
-.drg-count i{font-style:normal;font-size:11px;font-weight:800;color:#E0A63A}
+.drg-count b{font-size:15px;font-weight:900;color:#FFE9B0}
+.drg-count i{font-style:normal;font-size:10px;font-weight:800;color:#E0A63A}
 .drg-statues{position:absolute;right:-42px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
 .drg-statue{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;opacity:.95;
   background:linear-gradient(180deg,rgba(40,18,10,.9),rgba(12,5,3,.94));border:1px solid rgba(243,197,106,.45);transition:all .25s ease}
