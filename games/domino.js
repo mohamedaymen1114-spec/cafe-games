@@ -90,10 +90,27 @@ var CSS = `
 .dm-chip.dm-me{border-color:rgba(243,197,106,.45);background:rgba(243,197,106,.14);color:#FFE9BE;}
 .dm-round{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:700;}
 
-.dm-table{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:2px 10px 0;}
+.dm-table{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:34px 10px 0;}
 .dm-mid{display:flex;flex:1;min-height:0;gap:6px;width:100%;align-items:center;}
 .dm-seat{display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
 .dm-seat-side{width:44px;flex-direction:column;gap:4px;}
+/* my own plate sits bottom-left, opposite the opponent, the way the café table reads */
+.dm-seat-me{position:absolute;left:10px;bottom:150px;z-index:6;display:flex;flex-direction:row;align-items:center;gap:6px;
+  padding:3px 9px 3px 4px;border-radius:999px;background:rgba(6,26,20,.62);border:1px solid rgba(255,217,138,.45);}
+.dm-seat-me .dm-ava{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#0d2a20;}
+.dm-seat-me .dm-ava svg,.dm-seat-me .dm-ava img{width:100%;height:100%;display:block;}
+.dm-seat-me b{font-size:12px;font-weight:900;color:#FFE9BE;}
+/* the turn clock and the emoji button live on the right edge, as on the café table */
+.dm-timer{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:7;min-width:28px;height:28px;
+  padding:0 5px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#FFE9BE;
+  background:rgba(6,26,20,.62);border:1px solid rgba(255,217,138,.45);}
+.dm-timer.dm-low{color:#FFB4A2;border-color:rgba(255,120,90,.6);}
+.dm-emoji-wrap{position:absolute;right:8px;bottom:10px;z-index:8;}
+.dm-emoji-wrap button{width:34px;height:34px;border-radius:50%;}
+.dm-seat-me i{font-style:normal;font-size:10px;color:#CFE6DA;font-weight:700;}
+.dm-seat-top .dm-seat-pill .dm-ava{width:24px;height:24px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#0d2a20;margin-inline-end:2px;}
+.dm-seat-top .dm-seat-pill .dm-ava svg,.dm-seat-top .dm-seat-pill .dm-ava img{width:100%;height:100%;display:block;}
+.dm-seat-top .dm-seat-score{font-size:11px;font-weight:900;color:#FFE9BE;}
 .dm-sixstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;padding:4px 2px 6px;}
 .dm-sixstrip .dm-ava{display:none;}
 .dm-sixstrip .dm-sixchip{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;border-radius:12px;line-height:1.15;}
@@ -114,6 +131,7 @@ var CSS = `
 .dm-root .cv-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:0;max-width:100%;}
 .dm-root .cv-mode{padding:6px 9px;border-radius:14px;gap:7px;font-size:13.5px;line-height:1.25;}
 .dm-root .cv-mode .cv-mode-sub{font-size:10px;line-height:1.42;margin-top:1px;}
+.dm-root .cv-seg button.cv-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
 .dm-root .cv-mode .cv-mode-ico{width:30px;height:30px;border-radius:10px;}
 .dm-root .cv-mode .cv-mode-ico svg{width:16px;height:16px;}
 .dm-root .cv-record{display:none;}
@@ -174,23 +192,27 @@ var CSS = `
   border:1px solid rgba(84,66,40,.55);
   box-shadow:0 9px 16px rgba(0,0,0,.42), 0 3px 6px rgba(0,0,0,.30), 0 1px 2px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.95);
   transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s ease, opacity .18s ease;}
-.dm-tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9%;min-height:6px;
+.dm-tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5.5%;min-height:4px;
   border-radius:0 0 9px 9px;pointer-events:none;
   background:linear-gradient(180deg,#D08B3C 0%,#B06E28 55%,#8F5518 100%);
   box-shadow:inset 0 1px 0 rgba(255,214,160,.55);}
 .dm-tile.dm-v{flex-direction:column;}
 .dm-tile.dm-h{flex-direction:row;}
-.dm-tile.dm-v > .dm-half{width:100%;}
-.dm-tile.dm-h > .dm-half{height:100%;}
+.dm-tile.dm-v > .dm-half{width:100%;align-self:stretch;}
+.dm-tile.dm-h > .dm-half{height:100%;align-self:stretch;}
+/* the split line is a real flex item sitting between the halves, so it always lands
+   exactly on the join, at any tile size: two halves, each with its own pips */
+.dm-tile.dm-v .dm-div{display:block;flex:0 0 auto;align-self:center;width:82%;height:2px;border-radius:1px;
+  background:linear-gradient(90deg,rgba(120,100,70,0),rgba(150,132,98,.9) 16%,rgba(150,132,98,.9) 84%,rgba(120,100,70,0));}
+.dm-tile.dm-h .dm-div{display:block;flex:0 0 auto;align-self:center;height:82%;width:2px;border-radius:1px;
+  background:linear-gradient(180deg,rgba(120,100,70,0),rgba(150,132,98,.9) 16%,rgba(150,132,98,.9) 84%,rgba(120,100,70,0));}
 .dm-half{position:relative;flex:1;min-width:0;min-height:0;}
 .dm-div{display:none;}
-.dm-tile.dm-v .dm-div{left:14%;right:14%;height:1.5px;top:calc(50% - .75px);}
-.dm-tile.dm-h .dm-div{top:14%;bottom:14%;width:1.5px;left:calc(50% - .75px);background:linear-gradient(180deg,rgba(0,0,0,.02),#D9D1BD,rgba(0,0,0,.02));}
-.dm-pip{position:absolute;width:18.5%;height:18.5%;transform:translate(-50%,-50%);border-radius:50%;
+/* round dots at any tile size: the width carries the size, aspect-ratio keeps it a circle */
+.dm-pip{position:absolute;width:17%;aspect-ratio:1;height:auto;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle at 34% 28%,#4E4E4E 0%,#1C1C1C 48%,#000 100%);
   box-shadow:inset 0 -1px 1px rgba(255,255,255,.20), 0 1px 1px rgba(255,255,255,.55);}
-/* the dots are the same size in both halves */
-.dm-half-b .dm-pip{width:18.5%;height:18.5%;}
+.dm-half-b .dm-pip{width:17%;aspect-ratio:1;height:auto;}
 
 .dm-tile.dm-b{--w:60px;--h:30px;border-radius:8px;}
 .dm-tile.dm-b.dm-h{width:var(--w);height:var(--h);}
@@ -208,6 +230,10 @@ var CSS = `
 .dm-hand .dm-tile.dm-hand:first-child{margin-inline-start:0;}
 .dm-hand .dm-tile.dm-hand.dm-playable, .dm-hand .dm-tile.dm-hand.dm-sel{transform:translateY(-10px);}
 .dm-tile.dm-hand{width:50px;height:100px;cursor:pointer;}
+/* a hand tile carries the class dm-hand too, so the hand CONTAINER's own rules
+   (padding, align-items:flex-end, min-height) were landing on the tile and squeezing
+   each half to 24px. Put the tile back to a plain column of two full-width halves. */
+.dm-root .dm-tile.dm-hand{padding:0 !important;min-height:0 !important;align-items:stretch !important;justify-content:flex-start !important;flex-wrap:nowrap !important;gap:0 !important;}
 .dm-tile.dm-hand.dm-deal{animation:dm-deal .42s cubic-bezier(.2,1.2,.4,1) backwards;}
 @keyframes dm-deal{from{transform:translateY(46px) rotate(9deg) scale(.8);opacity:0;}to{transform:none;opacity:1;}}
 .dm-tile.dm-hand.dm-playable{box-shadow:0 3px 0 #DCD4C0, 0 10px 20px rgba(0,0,0,.4), 0 0 0 2px rgba(243,197,106,.95);}
@@ -304,7 +330,10 @@ var CSS = `
   /* the whole play area is the 16:9 table photograph: frame, felt and the
      walnut apron along the bottom. everything else is a transparent layer. */
   .dm-game{position:relative;background:url("assets/art/dm-table-wide.jpg") center/100% 100% no-repeat;background-size:100% 100%;}
-  .dm-game > .dm-top{flex:0 0 auto;padding:calc(10px + var(--notice-h,0px)) 34px 2px;position:relative;z-index:6;}
+  .dm-game > .dm-top{flex:0 0 auto;padding:calc(3px + var(--notice-h,0px)) 34px 0;position:relative;z-index:6;}
+.dm-game > .dm-top .dm-chip{padding:1px 8px;font-size:10.5px;border-radius:8px;}
+.dm-game > .dm-top .dm-icon-btn{width:26px;height:26px;border-radius:9px;}
+.dm-game > .dm-top .dm-round{font-size:10px;opacity:.75;}
   .dm-game > .dm-table{flex:1 1 auto;min-height:0;padding:0;background:none;position:static;}
   .dm-game .dm-board{position:absolute;inset:0;background:none!important;box-shadow:none!important;border:0!important;
                       border-radius:0;padding:0;max-height:none!important;min-height:0!important;margin:0;}
@@ -405,7 +434,7 @@ var CSS = `
 @media (orientation: landscape){
   /* their table is three flat layers: a full screen gradient, a gold ring as the
      table edge, and a glow over the felt. no wood floor, no shadow under a mat. */
-  .dm-game{background:url("assets/bg2-green-1600x900.png") center center/cover no-repeat,#0b3b2a !important;}
+  .dm-game{background:radial-gradient(120% 95% at 50% 38%,#1A7F5E 0%,#0F5B43 58%,#0A3D2D 100%) !important;}
   .dm-game::before{display:none;}
   /* the horizon: a dark silhouette along the bottom, which is what gives the felt
      a distance and a scale instead of reading as a bare green rectangle */
@@ -421,7 +450,7 @@ var CSS = `
   .dm-game .dm-chain{position:absolute !important;inset:0 !important;padding:34px 52px 126px 52px !important;}
   .dm-game .dm-empty{display:none !important;}
   .dm-game .dm-spot{display:none !important;}
-  .dm-game .dm-bet{left:auto;right:74px;bottom:auto;top:14px;text-align:end;}
+  .dm-game .dm-bet{left:0 !important;right:0 !important;bottom:auto !important;top:53% !important;text-align:center !important;font-size:11px !important;font-weight:700 !important;opacity:.7;}
   .dm-game .dm-wall{right:38px;top:62px;bottom:136px;}
   /* seven tiles across the bottom, at 23 per cent of the screen height */
   .dm-game > .dm-handwrap{position:absolute !important;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));height:112px !important;padding:0 !important;justify-content:center !important;}
@@ -528,7 +557,7 @@ Game.prototype.startRound = function(){
   this.roundNo++;
   var set = shuffle(makeSet(this.suitMax));
   this.hands = [[],[],[],[],[],[]];
-  var perHand = this.mode === 'six' ? 9 : 7;
+  var perHand = this.mode === 'six' ? 9 : (this.official ? 5 : 7);
   for (var i=0;i<this.players;i++) this.hands[i] = set.splice(0,perHand);
   /* every mode keeps the tiles nobody was dealt: that is the wall the player sees
      on the right, and the pile a stuck player draws from. before this, the solo
@@ -1036,6 +1065,35 @@ var ENTRY_FEE = 0;
 var BONUS = { medium: 25, hard: 50 };   // on top of the entry fee coming back
 var WIN_BONUS = 75;   // entry fee back + medium bonus
 var COIN_SVG = '<svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f0c96a" stroke="#a87c25"/><circle cx="8" cy="8" r="3.6" fill="none" stroke="#a87c25" stroke-width="1.4"/></svg>';
+/* card art for the four ways: two domino tiles drawn here, one colour each.
+   no borrowed picture, no logo - the words are the way's own name. */
+function dmTileArt(a, b, col){
+  var P = {1:[[50,50]],2:[[30,30],[70,70]],3:[[28,28],[50,50],[72,72]],
+           4:[[30,30],[70,30],[30,70],[70,70]],
+           5:[[28,28],[72,28],[50,50],[28,72],[72,72]],
+           6:[[30,24],[30,50],[30,76],[70,24],[70,50],[70,76]]};
+  function face(n, oy){
+    var out = '', i, pp = P[n] || [];
+    for (i=0;i<pp.length;i++) out += '<circle cx="'+pp[i][0]+'" cy="'+(pp[i][1]+oy)+'" r="7" fill="#2A1A10"/>';
+    return out;
+  }
+  return '<svg viewBox="0 0 100 200" width="100%" height="100%">'
+    + '<defs><linearGradient id="iv'+a+b+'" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#FFF8E6"/><stop offset="1" stop-color="#E8D9BC"/></linearGradient></defs>'
+    + '<rect x="4" y="4" width="92" height="192" rx="14" fill="url(#iv'+a+b+')" stroke="'+col+'" stroke-width="5"/>'
+    + '<line x1="12" y1="100" x2="88" y2="100" stroke="'+col+'" stroke-width="3" opacity=".55"/>'
+    + face(a, 0) + face(b, 100) + '</svg>';
+}
+function dmWayArt(x, y, col){
+  return '<span class="dm-way-pair">'
+    + '<span class="dm-way-tile" style="--rot:-13deg">' + dmTileArt(x[0], x[1], col) + '</span>'
+    + '<span class="dm-way-tile" style="--rot:9deg">' + dmTileArt(y[0], y[1], col) + '</span>'
+    + '</span>';
+}
+var ICON_FAST = dmWayArt([6,4],[3,5],'#FF7A2E');
+var ICON_DRAW = dmWayArt([6,6],[5,2],'#3FBF6A');
+var ICON_WILD = dmWayArt([5,5],[6,3],'#FFC32E');
+var ICON_FIVE = dmWayArt([5,3],[2,3],'#3E9BFF');
 var ICON_ONE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
 var ICON_TWO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="9" r="3.2"/><circle cx="17" cy="9" r="3.2"/><path d="M1.5 21c0-3.7 2.9-6 6.5-6s6.5 2.3 6.5 6z"/><path d="M15 15.2c3.6 0 6.5 2.3 6.5 5.8h-5.2c0-2.2-.6-4.1-1.6-5.5z"/></svg>';
 var SPEED = 1;
@@ -1111,6 +1169,7 @@ function mountModule(host, ctx){
   buildGame();
   if (window.CafeGames && window.CafeGames.presenter && window.CafeGames.flags.presenter) window.CafeGames.presenter.mount(host, { bottom: 208 });
   renderLobby();
+  window.__dm = S;
   return { destroy: function(){ clearTimers(); closeOverlay(); S.g = null; } };
 }
 
@@ -1132,18 +1191,10 @@ function renderLobby(){
     title: 'دومينو',
     tagline: 'أربع طرق · زي ما القهوة بتلعبها',
     modes: [
-      { label: 'العادية', primary: true, icon: ICON_ONE,
-        sub: 'اللي معاه أكبر بفة يبدأ · أول واحد يوصل ١٠٠ نقطة يفوز · المكسب = فرق النقاط × رهان الغرفة',
-        onClick: function(){ startMatch('normal'); } },
-      { label: 'السريع', icon: ICON_ONE,
-        sub: 'جولة واحدة بس · اللي يخلّص ورق الأول ياخد رهان الغرفة كامل',
-        onClick: function(){ startMatch('fast'); } },
-      { label: 'الأمريكي', icon: ICON_TWO,
-        sub: 'بتاخد نقاط كل ما الرقم الخارجي يبقى ٥ أو من مضاعفاتها · اللي معاه ورق في الآخر نقاطه تتخصم · أول واحد ٥١ نقطة',
-        onClick: function(){ startMatch('american'); } },
-      { label: 'الجنون', icon: ICON_TWO,
-        sub: 'جولة واحدة · المكسب = نقاط الخصم المتبقية × رهان الغرفة · ولو اللعب اتقفل = فرق النقاط × الرهان',
-        onClick: function(){ startMatch('mad'); } }
+      { label: 'FAST', sub: 'السريع', icon: ICON_FAST, onClick: function(){ startMatch('fast'); } },
+      { label: 'DRAW', sub: 'عادية', icon: ICON_DRAW, onClick: function(){ startMatch('normal'); } },
+      { label: 'WILD', sub: 'الجنون', icon: ICON_WILD, onClick: function(){ startMatch('mad'); } },
+      { label: 'ALL FIVE', sub: 'أمريكي', icon: ICON_FIVE, onClick: function(){ startMatch('american'); } }
     ],
     difficulty: {
       value: S.settings.difficulty,
@@ -1214,10 +1265,16 @@ function buildGame(){
   S.els.board.appendChild(S.els.bet);
   S.els.wall = el('div','dm-wall');
   S.els.board.appendChild(S.els.wall);
-  if (window.CafeGames && window.CafeGames.emoji) top.insertBefore(window.CafeGames.emoji.picker(S.els.board), scores);
+
   mid.appendChild(S.els.seatLeft);
   mid.appendChild(S.els.board);
   mid.appendChild(S.els.seatRight);
+  S.els.seatMe = el('div','dm-seat-me');
+  table.appendChild(S.els.seatMe);
+  S.els.timer = el('div','dm-timer','20');
+  table.appendChild(S.els.timer);
+  S.els.emojiWrap = el('div','dm-emoji-wrap');
+  table.appendChild(S.els.emojiWrap);
   table.appendChild(mid);
   g.appendChild(table);
 
@@ -1243,6 +1300,9 @@ function buildGame(){
   wrap.appendChild(actions);
   g.appendChild(wrap);
 
+  if (window.CafeGames && window.CafeGames.emoji && S.els.emojiWrap){
+    try { S.els.emojiWrap.appendChild(window.CafeGames.emoji.picker(S.els.board)); } catch(e){}
+  }
   S.els.banner = el('div','dm-banner');
   g.appendChild(S.els.banner);
 }
@@ -1280,13 +1340,14 @@ function renderGame(){
   var g = S.g;
   if (!g) return;
   var soloMode = (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six');
+  var pairMode = (g.mode === 'duo' || g.official);
   S.els.chipMe.children[0].textContent = g.mode === 'teams' ? 'إحنا' : 'أنت';
   if (S.els.chipMe && window.CafeGames && CafeGames.avatarNode && !S.els.chipMe.querySelector('.ava-node')){
     try { S.els.chipMe.insertBefore(CafeGames.avatarNode(null,'ava-node'), S.els.chipMe.firstChild); } catch(e){}
   }
-  S.els.chipMe.children[1].textContent = g.scores[0];
+  S.els.chipMe.children[1].textContent = g.official ? (g.scores[0] + '/' + g.target) : g.scores[0];
   S.els.chipOpp.children[0].textContent = g.mode === 'teams' ? 'هم' : (soloMode ? 'خصم ١' : 'الخصم');
-  S.els.chipOpp.children[1].textContent = g.scores[1];
+  S.els.chipOpp.children[1].textContent = g.official ? (g.scores[1] + '/' + g.target) : g.scores[1];
   S.els.chipOpp.style.display = (g.mode === 'six') ? 'none' : '';
   S.els.oppChips = S.els.oppChips || [];
   var NUMW = ['', '', '٢', '٣', '٤', '٥'];
@@ -1360,7 +1421,13 @@ function seatFill(seat, idx, label, side){
   if (side === 'top'){
     /* one pill, one fact: the name and how many tiles he still holds */
     var pill = el('span','dm-seat-pill');
+    if (g.official){
+      var av = el('span','dm-ava');
+      av.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="#123A2C"/><circle cx="20" cy="15" r="7" fill="#E8C77A"/><path d="M6 40c0-8 6.3-13 14-13s14 5 14 13z" fill="#E8C77A"/></svg>';
+      pill.appendChild(av);
+    }
     pill.appendChild(el('span','dm-seat-name', label));
+    if (g.official) pill.appendChild(el('span','dm-seat-score', (g.scores[idx]||0) + '/' + g.target));
     pill.appendChild(el('span','dm-count', String(n)));
     head.appendChild(pill);
   } else {
@@ -1375,6 +1442,22 @@ function seatFill(seat, idx, label, side){
 
 function renderSeats(){
   var g = S.g;
+  /* the official ways read their scores off the table itself: the opponent's plate
+     carries his, mine sits bottom-left, and the top bar keeps only the coins */
+  if (S.els.seatMe){
+    if (g.official){
+      var mine = (g.scores[0]||0) + '/' + g.target;
+      S.els.seatMe.innerHTML = '';
+      var av = el('span','dm-ava');
+      try { av.appendChild(CafeGames.myAvatar()); } catch(e){ av.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="#123A2C"/><circle cx="20" cy="15" r="7" fill="#E8C77A"/><path d="M6 40c0-8 6.3-13 14-13s14 5 14 13z" fill="#E8C77A"/></svg>'; }
+      S.els.seatMe.appendChild(av);
+      S.els.seatMe.appendChild(el('b', null, mine));
+      S.els.seatMe.appendChild(el('i', null, 'أنت'));
+      S.els.seatMe.style.display = '';
+    } else S.els.seatMe.style.display = 'none';
+  }
+  if (S.els.chipMe) S.els.chipMe.style.display = g.official ? 'none' : '';
+  if (S.els.chipOpp) S.els.chipOpp.style.display = (g.official || g.mode === 'six') ? 'none' : '';
   if (g.mode === 'six'){
     S.els.seatLeft.style.display = 'none';
     S.els.seatRight.style.display = 'none';
@@ -1401,7 +1484,7 @@ function renderSeats(){
   }
   if (S.els.sixStrip) S.els.sixStrip.style.display = 'none';
   S.els.seatTop.style.display = '';
-  if (g.mode === 'duo'){
+  if (g.mode === 'duo' || g.official){
     seatFill(S.els.seatTop, 1, 'الخصم', 'top');
     S.els.seatLeft.style.display = 'none';
     S.els.seatRight.style.display = 'none';
@@ -1600,9 +1683,25 @@ function showNoCoins(fee){
   openOverlay(card);
 }
 
+function turnClock(){
+  if (!S.els.timer) return;
+  if (S.clockTimer) clearInterval(S.clockTimer);
+  var left = 20;
+  S.els.timer.textContent = left;
+  S.els.timer.classList.remove('dm-low');
+  S.clockTimer = setInterval(function(){
+    left--;
+    if (!S.els.timer) return;
+    S.els.timer.textContent = left > 0 ? left : 0;
+    S.els.timer.classList.toggle('dm-low', left <= 5);
+    if (left <= 0) clearInterval(S.clockTimer);
+  }, 1000);
+}
+
 function nextTurn(){
   var g = S.g;
   if (!g) return;
+  turnClock();
   S.sel = null;
   if (g.roundOver){ renderGame(); schedule(showRoundOverlay, 420); return; }
   if (g.turn === 0){
