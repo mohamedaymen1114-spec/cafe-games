@@ -1672,13 +1672,34 @@ function doSpin(){
   var spinId = uuid4();
   if (S.balEl && !free) S.balEl.textContent = fmt(Math.max(0, bal - stake));
   var attempt = function(tries){
+    /* v7 is the server engine now. it answers with a flat grid plus its own rows and
+       cols, so a machine can be any shape without the client assuming 3x5. the machines
+       whose screen is still drawn for the old engine keep the old call until their
+       screen is rebuilt, so no machine is ever shown a shape it cannot draw */
+    var V7 = { bass:1, fish:1 };
     var GRID = { bass:1, dragon:1, sweets:1, fish:1 };
-    var rpcName = GRID[m.key] ? 'play_slot_grid' : 'play_slot';
+    var rpcName = V7[m.key] ? 'play_slot_grid_v7' : (GRID[m.key] ? 'play_slot_grid' : 'play_slot');
     return CafeBackend.rpc(rpcName, { p_machine: m.key, p_stake: stake, p_spin_id: spinId })
       .then(function(res){
         if (!res || (!res.grid && !res.board)) throw new Error('bad result');
         var cols = [], ci;
-        if (res.grid && res.grid.length === 3){
+        if (res.grid && res.rows && res.cols && res.grid.length === res.rows * res.cols){
+          /* v7: rows x cols, column-major for the reel strips */
+          var rowsN = res.rows, colsN = res.cols, ri;
+          for (ci=0; ci<colsN; ci++){
+            var colv = [];
+            for (ri=0; ri<rowsN; ri++) colv.push(res.grid[ri*colsN + ci]);
+            cols.push(colv);
+          }
+          var bestV = null;
+          (res.lines || []).forEach(function(l){
+            var pay = (l.pay !== undefined) ? l.pay : l.pays;
+            if (pay && (!bestV || pay > bestV.pays)) bestV = { pays: pay, n: l.size, symbol: l.symbol };
+          });
+          res.n = bestV ? bestV.n : 0;
+          res.symbol = bestV ? bestV.symbol : null;
+          res.v7 = true;
+        } else if (res.grid && res.grid.length === 3){
           for (ci=0; ci<5; ci++) cols.push([res.grid[0][ci], res.grid[1][ci], res.grid[2][ci]]);
           var best = null;
           (res.lines || []).forEach(function(l){ if (l.pays && (!best || l.pays > best.pays)) best = l; });
