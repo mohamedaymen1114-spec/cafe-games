@@ -248,7 +248,7 @@ var CSS = `
   background:linear-gradient(180deg,#FFE08F,#E3AE44);box-shadow:0 5px 12px rgba(0,0,0,.5);}
 .ld-dice.ld-disabled{opacity:.55;pointer-events:none;}
 
-.ld-ov{position:absolute;inset:0;background:rgba(3,6,10,.74);backdrop-filter:blur(7px);display:flex;align-items:flex-end;
+.ld-ov{position:absolute;inset:0;background:rgba(3,6,10,.88);display:flex;align-items:flex-end;
   justify-content:center;z-index:20;animation:ld-fade .2s ease;}
 @keyframes ld-fade{from{opacity:0}to{opacity:1}}
 .ld-card{width:100%;max-width:440px;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;

@@ -211,7 +211,7 @@ var CSS = `
 @keyframes dm-pulse{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 0 rgba(243,197,106,.55);}50%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 14px rgba(243,197,106,0);}}
 
 /* ---------- overlays ---------- */
-.dm-ov{position:absolute;inset:0;background:rgba(3,6,10,.74);backdrop-filter:blur(7px);display:flex;align-items:flex-end;
+.dm-ov{position:absolute;inset:0;background:rgba(3,6,10,.88);display:flex;align-items:flex-end;
   justify-content:center;z-index:20;animation:dm-fade .2s ease;}
 @keyframes dm-fade{from{opacity:0;}to{opacity:1;}}
 .dm-card{width:100%;max-width:440px;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;
