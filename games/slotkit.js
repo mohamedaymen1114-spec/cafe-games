@@ -138,9 +138,11 @@ var CSS = `
   box-shadow:0 0 0 2px rgba(243,197,106,.4),0 0 26px rgba(243,197,106,.16),0 20px 44px rgba(0,0,0,.62);
   display:grid;place-items:center}
 .sk-grid{display:grid;gap:4px;width:100%;height:100%;min-height:0;min-width:0}
-/* a machine with an orb panel gives it a column of its own: the board narrows by the
-   panel's width and shifts right, so no reel is ever covered */
-.sk-stage.sk-haspanel .sk-grid{width:calc(100% - 84px);margin-left:84px}
+/* a machine with an orb panel puts the board and the panel in one row: the panel owns a
+   fixed column and the board takes the rest, so no reel is ever covered */
+.sk-orbrow{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:0}
+.sk-orbcol{flex:0 0 84px;width:84px;display:flex;flex-direction:column;justify-content:center;align-self:stretch;padding:2px 0}
+.sk-orbrow .sk-panel{flex:1 1 auto;min-width:0}
 .sk-cell{position:relative;border-radius:9px;background:linear-gradient(180deg,rgba(255,246,220,.1),rgba(0,0,0,.4));
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.16);display:grid;place-items:center;overflow:hidden;
   transition:box-shadow .16s ease}
@@ -332,7 +334,16 @@ function create(cfg){
     var panel = el('div','sk-panel');
     panel.style.setProperty('--sk-ratio', cfg.cols / cfg.rows);
     panel.appendChild(grid);
-    stage.appendChild(panel);
+    if (cfg.orbPanel){
+      var row = el('div','sk-orbrow');
+      var col = el('div','sk-orbcol');
+      row.appendChild(col);
+      row.appendChild(panel);
+      stage.appendChild(row);
+      S.orbCol = col;
+    } else {
+      stage.appendChild(panel);
+    }
 
     var bar = el('div','sk-bar');
     var steps = cfg.stakes || CAFE_STAKES;
@@ -638,44 +649,17 @@ function create(cfg){
      spin instead of reading one badge that disappears */
   function orbPanel(values, total, keep){
     if (!cfg.orbPanel || !values || !values.length) return;
-    var stage = S.gridEl && S.gridEl.parentNode;
-    if (!stage) return;
-    var box = stage.querySelector('.sk-orbpanel');
+    var col = S.orbCol;
+    if (!col) return;
+    var box = col.querySelector('.sk-orbpanel');
     if (!box){
       box = document.createElement('div'); box.className = 'sk-orbpanel';
-      box.style.cssText = 'position:absolute;z-index:6;'
-        + 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 6px;border-radius:12px;'
+      box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px;border-radius:12px;'
         + 'background:linear-gradient(180deg,rgba(30,16,44,.94),rgba(12,6,20,.96));'
         + 'border:2px solid #F5D27A;box-shadow:0 0 22px rgba(255,190,70,.5),inset 0 0 16px rgba(255,220,140,.18);'
-        + 'font-family:Tajawal,system-ui,sans-serif;pointer-events:none;min-width:52px';
-      stage.appendChild(box);
+        + 'font-family:Tajawal,system-ui,sans-serif;pointer-events:none;width:100%;box-sizing:border-box';
+      col.appendChild(box);
     }
-    /* the board keeps every cell visible: the panel is placed in the empty column to
-       its left, sized to what is actually free there, never over a reel */
-    /* the board's real box, measured from the cells themselves: the wrapper is wider
-       than the board, and the first child is not always the leftmost one */
-    /* the offsets are written in the stage's own coordinates, so the stage has to be
-       the box they resolve against */
-    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
-    stage.classList.add('sk-haspanel');
-    var sr = stage.getBoundingClientRect();
-    var kids = S.gridEl.children, minL = Infinity, maxB = -Infinity, minT = Infinity;
-    for (var qi = 0; qi < kids.length; qi++){
-      var qr = kids[qi].getBoundingClientRect();
-      if (!qr.width) continue;
-      if (qr.left < minL) minL = qr.left;
-      if (qr.top < minT) minT = qr.top;
-      if (qr.bottom > maxB) maxB = qr.bottom;
-    }
-    if (minL === Infinity){ minL = S.gridEl.getBoundingClientRect().left; }
-    if (maxB === -Infinity){ maxB = S.gridEl.getBoundingClientRect().bottom; minT = S.gridEl.getBoundingClientRect().top; }
-    var gr = { left: minL, top: minT, height: Math.max(1, maxB - minT) };
-    var room = Math.max(0, Math.round(gr.left - sr.left - 10));
-    var pw = Math.max(46, Math.min(74, room));
-    box.style.width = pw + 'px';
-    box.style.left = Math.max(4, Math.round(gr.left - sr.left - pw - 8)) + 'px';
-    box.style.top = Math.round(gr.top - sr.top + gr.height / 2) + 'px';
-    box.style.transform = 'translateY(-50%)';
     var chips = values.slice(-6).map(function(v){
       return '<i style="font-style:normal;display:block;direction:ltr;font-size:12px;font-weight:900;color:#3A1A02;'
         + 'background:linear-gradient(180deg,#FFE9A8,#E0A63A);border-radius:7px;padding:1px 5px;'
