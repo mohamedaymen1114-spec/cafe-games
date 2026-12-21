@@ -119,6 +119,15 @@ var CSS = `
 .dm-root .cv-record{display:none;}
 .dm-root .cv-record b{font-size:11px;}
 .dm-root .cv-title{font-size:25px;margin-top:2px;}
+/* the chosen way wears the app's gold, not a mint green that belongs to no screen */
+.dm-root .cv-cover.cv-photo .cv-mode.cv-primary{background:linear-gradient(160deg,#FFD98A,#D9A23A);color:#2A1B04;
+  border-color:rgba(255,217,138,.55);box-shadow:0 10px 26px rgba(217,162,58,.28);}
+.dm-root .cv-cover.cv-photo .cv-mode.cv-primary .cv-mode-sub{color:#4A3408;font-weight:700;}
+.dm-root .cv-cover.cv-photo .cv-mode.cv-primary .cv-mode-ico{background:rgba(42,27,4,.14);color:#2A1B04;}
+/* the balance chip clears the maintenance bar, and the cover's own back arrow steps
+   aside because the app already carries one */
+.dm-root .cv-top{padding-top:var(--notice-h,0px);}
+.dm-root .cv-top .cafe-icon{display:none;}
 .dm-root .cv-cover.cv-photo{padding-bottom:6px;}
 .dm-root .cv-cover.cv-photo .cv-foot{display:none;}
 .dm-root .cv-cover.cv-photo .cv-tag{margin-top:0;font-size:11.5px;}
