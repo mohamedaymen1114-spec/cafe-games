@@ -640,13 +640,22 @@ function create(cfg){
     var box = stage.querySelector('.sk-orbpanel');
     if (!box){
       box = document.createElement('div'); box.className = 'sk-orbpanel';
-      box.style.cssText = 'position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:6;'
+      box.style.cssText = 'position:absolute;z-index:6;'
         + 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 6px;border-radius:12px;'
         + 'background:linear-gradient(180deg,rgba(30,16,44,.94),rgba(12,6,20,.96));'
         + 'border:2px solid #F5D27A;box-shadow:0 0 22px rgba(255,190,70,.5),inset 0 0 16px rgba(255,220,140,.18);'
         + 'font-family:Tajawal,system-ui,sans-serif;pointer-events:none;min-width:52px';
       stage.appendChild(box);
     }
+    /* the board keeps every cell visible: the panel is placed in the empty column to
+       its left, sized to what is actually free there, never over a reel */
+    var sr = stage.getBoundingClientRect(), gr = S.gridEl.getBoundingClientRect();
+    var room = Math.max(0, Math.round(gr.left - sr.left - 10));
+    var pw = Math.max(46, Math.min(74, room));
+    box.style.width = pw + 'px';
+    box.style.left = Math.max(4, Math.round(gr.left - sr.left - pw - 8)) + 'px';
+    box.style.top = Math.round(gr.top - sr.top + gr.height / 2) + 'px';
+    box.style.transform = 'translateY(-50%)';
     var chips = values.slice(-6).map(function(v){
       return '<i style="font-style:normal;display:block;direction:ltr;font-size:12px;font-weight:900;color:#3A1A02;'
         + 'background:linear-gradient(180deg,#FFE9A8,#E0A63A);border-radius:7px;padding:1px 5px;'
@@ -691,7 +700,6 @@ function create(cfg){
         var win = Number(res.win != null ? res.win : res.payout) || 0;
         /* the orb is a multiplier that lands on the board: it is worth nothing if the
            player cannot see what it was worth, so the collected total is shown */
-        if (Number(res.orb) > 0) { try { orbBadge(Number(res.orb)); } catch(e){} }
         try {
           var orbList = Array.isArray(res.orbs) ? res.orbs.map(Number) : [];
           orbPanel(orbList, Number(res.orb) || 0, Number(res.free_left) > 0);
