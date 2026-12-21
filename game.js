@@ -333,8 +333,8 @@ html.cafe-nobuild .ap-ver,html.cafe-nobuild .rl-ver,html.cafe-nobuild .cp-ver,ht
 .cv-rowbtn-arrow{color:#6F8394;font-size:18px;line-height:1;}
 .gm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06);}
 .gm-lbl{font-size:13px;font-weight:800;color:#C6D2DC;}
-.gm-seg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;min-width:0;background:rgba(0,0,0,.32);padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.08);}
-.gm-seg button{flex:0 0 auto;border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 10px;border-radius:9px;cursor:pointer;}
+.gm-seg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;min-width:0;background:rgba(0,0,0,.32);padding:5px 7px;border-radius:12px;border:1px solid rgba(255,255,255,.08);}
+.gm-seg button{flex:0 0 auto;min-width:34px;text-align:center;border:0;background:transparent;color:#8FA0AE;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 9px;border-radius:9px;cursor:pointer;}
 .gm-seg button.gm-on{background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#2A1B04;}
 .gm-sw{display:flex;gap:8px;}
 .gm-sw-btn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer;padding:0;position:relative;
@@ -3599,7 +3599,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '686';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '684';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5846,7 +5846,10 @@ var LOBBY_CSS = `
   box-shadow:0 3px 8px rgba(0,0,0,.45);}
 .cafe-lobby .lb-bell-badge.pop{animation:cafeBadgePop .46s cubic-bezier(.2,1.5,.4,1);}
 /* five doors: four sections and everything in one place */
-.lb-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;}
+.lb-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;align-content:start;}
+/* four panels, not five: on a phone held sideways they sit in one row so the
+   whole lobby is visible without scrolling */
+@media (orientation:landscape){ .lb-secs{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-block:auto} .lb-secs .lb-sec{aspect-ratio:1/1} }
 .lb-sec{position:relative;border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;
   aspect-ratio:4/3;background:#0b1119 center/cover no-repeat;
   box-shadow:0 12px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(243,197,106,.45);}
@@ -5877,7 +5880,7 @@ var LOBBY_CSS = `
 .sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
   color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
-.sec-title{flex:1 1 auto;min-width:0;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;
+.sec-title{flex:1 1 auto;min-width:0;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;color:var(--sacc,#F6E3B4);
   text-shadow:0 2px 10px rgba(0,0,0,.9);white-space:normal;line-height:1.28}
 .sec-coins{flex:0 0 auto;font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE2A8;
   background:rgba(8,12,18,.66);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:6px 11px}
@@ -5887,16 +5890,36 @@ var LOBBY_CSS = `
 .sec-row::-webkit-scrollbar{display:none}
 .sec-card{position:relative;flex:0 0 min(40%,290px);scroll-snap-align:center;border:0;padding:0;border-radius:16px;
   overflow:hidden;background:#0b1119 center/cover no-repeat;cursor:pointer;
-  box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(243,197,106,.4);aspect-ratio:16/9;}
+  box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px color-mix(in srgb,var(--sacc,#F3C56A) 45%,transparent);aspect-ratio:16/9;}
 .sec-card::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;
-  box-shadow:inset 0 0 0 2px rgba(243,197,106,.4)}
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sacc,#F3C56A) 45%,transparent)}
 .sec-card:active{transform:scale(.985)}
 .sec-card-plate{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:9px 12px;
   background:linear-gradient(180deg,rgba(6,9,14,0),rgba(6,9,14,.88) 45%)}
 .sec-card-name{flex:1 1 auto;min-width:0;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;text-shadow:0 2px 8px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sec-card-go{flex:0 0 auto;font:800 10px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
-  background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:3px 8px}
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sacc,#F3C56A) 78%,#fff),var(--sacc,#E2B459));border-radius:999px;padding:3px 8px}
 .sec-card.soon{filter:saturate(.75)}
+/* each section gets its own shape, not one row recoloured: the table games sit in a
+   two-column grid so all seven are visible at once, the machines are wide cabinets
+   one at a time, the mini games are square tiles, and the paper games read like cards */
+.sec-screen.sec-tables .sec-body,.sec-screen.sec-mini .sec-body{align-items:stretch;padding:6px 12px 12px}
+.sec-screen.sec-tables .sec-row,.sec-screen.sec-mini .sec-row{display:grid;gap:10px;overflow-y:auto;overflow-x:hidden;
+  scroll-snap-type:none;padding:4px 0 calc(8px + env(safe-area-inset-bottom))}
+.sec-screen.sec-tables .sec-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:4/3}
+.sec-screen.sec-mini .sec-card{flex:none;aspect-ratio:1/1}
+.sec-screen.sec-slots .sec-card{flex:0 0 min(74%,520px);aspect-ratio:16/9}
+.sec-screen.sec-cards .sec-card{flex:0 0 min(48%,300px);aspect-ratio:3/2}
+/* held sideways there is width but little height, so the grids widen instead of
+   stacking two tall cards that get cut */
+@media (orientation:landscape){
+  .sec-screen.sec-tables .sec-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sec-screen.sec-tables .sec-card,.sec-screen.sec-mini .sec-card{aspect-ratio:4/3}
+}
+.sec-screen.sec-slots .sec-card{box-shadow:0 16px 34px rgba(0,0,0,.62),0 0 22px color-mix(in srgb,var(--sacc,#FF7BD5) 28%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--sacc,#FF7BD5) 50%,transparent)}
 .sec-card.soon .sec-card-go{background:rgba(255,255,255,.14);color:#E7EDF3}
 .sec-soon-art{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;opacity:.5}
 .sec-empty{position:relative;z-index:2;margin:auto;text-align:center;color:#9FB0BE;font:700 13.5px 'Tajawal','Cairo',system-ui,sans-serif;line-height:1.9;padding:0 28px}
@@ -6290,9 +6313,11 @@ function renderLobbyHome(){
     { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp' },
     { key:'slots',  name:'ألعاب السلوتس', art:'assets/lobby/sections/sec-slots.webp', artP:'assets/lobby/sections/sec-slots-p.webp' },
     { key:'mini',   name:'الروليت والألعاب المصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp' },
-    { key:'cards',  name:'الألعاب الورقية', art:'assets/lobby/sections/sec-cards.webp', artP:'assets/lobby/sections/sec-cards-p.webp' },
-    { key:'all',    name:'جميع الألعاب', art:'assets/lobby/sections/sec-all.webp', artP:'assets/lobby/sections/sec-all-p.webp', wide:true }
+    { key:'cards',  name:'الألعاب الورقية', art:'assets/lobby/sections/sec-cards.webp', artP:'assets/lobby/sections/sec-cards-p.webp' }
   ];
+  /* each section wears its own colour: the lobby header, the card ring and the
+     play plate all take the section accent instead of one gold for everything */
+  var SECTION_ACCENT = { tables:'#F3C56A', slots:'#FF7BD5', mini:'#FF6B5A', cards:'#5BE3C8', all:'#F3C56A' };
 
   function launch(id, cab){
     if (id === 'fishing'){ CafeAudio.sfx('tap'); openFishSlot(); return; }
@@ -6410,8 +6435,9 @@ function renderLobbyHome(){
   /* the section's own full screen: its art blurred behind, its name above, its games
      paging sideways with real space between them */
   function openSectionScreen(sec){
-    var scr = el('div','sec-screen');
+    var scr = el('div','sec-screen sec-' + sec.key);
     scr.setAttribute('dir','rtl');
+    scr.style.setProperty('--sacc', SECTION_ACCENT[sec.key] || '#F3C56A');
     var bg = el('div','sec-bg');
     bg.style.setProperty('--art', 'url("' + (sec.artP || sec.art) + '")');
     scr.appendChild(bg);
