@@ -111,14 +111,14 @@ var CSS = `
 .dm-six .dm-tile.dm-hand .dm-pip{width:3px;height:3px;}
 /* the four ways to play fit one screen on a phone held sideways: two columns,
    compact cards, and the rules line still readable */
-.dm-root .cv-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;max-width:100%;}
-.dm-root .cv-mode{padding:8px 10px;border-radius:15px;gap:8px;font-size:14.5px;line-height:1.3;}
-.dm-root .cv-mode .cv-mode-sub{font-size:10.6px;line-height:1.5;margin-top:2px;}
+.dm-root .cv-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:0;max-width:100%;}
+.dm-root .cv-mode{padding:6px 9px;border-radius:14px;gap:7px;font-size:13.5px;line-height:1.25;}
+.dm-root .cv-mode .cv-mode-sub{font-size:10px;line-height:1.42;margin-top:1px;}
 .dm-root .cv-mode .cv-mode-ico{width:30px;height:30px;border-radius:10px;}
 .dm-root .cv-mode .cv-mode-ico svg{width:16px;height:16px;}
 .dm-root .cv-record{display:none;}
 .dm-root .cv-record b{font-size:11px;}
-.dm-root .cv-title{font-size:25px;margin-top:2px;}
+.dm-root .cv-title{font-size:22px;margin-top:0;}
 /* the chosen way wears the app's gold, not a mint green that belongs to no screen */
 .dm-root .cv-cover.cv-photo .cv-mode.cv-primary{background:linear-gradient(160deg,#FFD98A,#D9A23A);color:#2A1B04;
   border-color:rgba(255,217,138,.55);box-shadow:0 10px 26px rgba(217,162,58,.28);}
@@ -130,7 +130,7 @@ var CSS = `
 .dm-root .cv-top .cafe-icon{display:none;}
 .dm-root .cv-cover.cv-photo{padding-bottom:6px;}
 .dm-root .cv-cover.cv-photo .cv-foot{display:none;}
-.dm-root .cv-cover.cv-photo .cv-tag{margin-top:0;font-size:11.5px;}
+.dm-root .cv-cover.cv-photo .cv-tag{margin-top:0;font-size:10.5px;}
 .dm-root .cv-sub{font-size:12px;margin-top:2px;}
 @media (min-width:520px){ .dm-six .dm-tile.dm-hand{width:46px;height:92px;} }
 .dm-seat-top{padding:2px 0 4px;}
