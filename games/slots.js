@@ -1769,7 +1769,7 @@ function doSpin(){
        cols, so a machine can be any shape without the client assuming 3x5. the machines
        whose screen is still drawn for the old engine keep the old call until their
        screen is rebuilt, so no machine is ever shown a shape it cannot draw */
-    var V7 = { bass:1, fish:1 };
+    var V7 = { bass:1, fish:1, olympus:1 };
     var GRID = { bass:1, dragon:1, sweets:1, fish:1 };
     /* olympus runs on the new engine for the review build only: the flag is set by hand
        in the tester's own browser, so no player reaches it before the numbers are signed */
