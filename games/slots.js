@@ -317,7 +317,15 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
    coins that only land when the run is over ---- */
 .sl-storm{position:fixed;inset:0;z-index:74;display:grid;place-items:center;pointer-events:none;overflow:hidden;
   background:radial-gradient(70% 70% at 50% 40%,rgba(14,26,46,.86),rgba(2,4,10,.96));
+  background-size:cover;background-position:center;
   animation:sl-storm-in .3s ease-out both}
+/* the room under the storm keeps its own art, dimmed and cold, so the moment belongs
+   to the machine the player is on rather than to a generic black screen */
+.sl-storm::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(58% 58% at 50% 46%,rgba(120,190,255,.14),rgba(0,0,0,0) 70%),
+             linear-gradient(180deg,rgba(4,10,22,.55),rgba(1,3,8,.78));
+  animation:sl-storm-breathe 2.6s ease-in-out infinite}
+@keyframes sl-storm-breathe{0%,100%{opacity:.82}50%{opacity:1}}
 @keyframes sl-storm-in{from{opacity:0}to{opacity:1}}
 .sl-storm-rain{position:absolute;inset:-20%;opacity:.5;
   background:repeating-linear-gradient(104deg,rgba(190,225,255,.55) 0 1px,rgba(190,225,255,0) 1px 9px);
@@ -329,15 +337,28 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
   transform:rotate(7deg);animation:sl-sbolt .42s steps(3,end) both}
 @keyframes sl-sbolt{0%{opacity:0}12%{opacity:1}40%{opacity:.15}55%{opacity:1}100%{opacity:0}}
 .sl-storm-card{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;
-  padding:22px 46px;border-radius:20px;background:linear-gradient(180deg,rgba(8,16,30,.9),rgba(2,5,12,.94));
-  border:2px solid rgba(190,225,255,.85);box-shadow:0 0 44px rgba(110,190,255,.55),inset 0 1px 0 rgba(255,255,255,.35);
+  padding:24px 52px;border-radius:22px;
+  background:radial-gradient(120% 130% at 50% 0%,rgba(255,214,130,.20),rgba(10,7,2,.96) 58%),
+             linear-gradient(180deg,rgba(46,29,8,.96),rgba(10,6,2,.98));
+  border:2.5px solid rgba(246,214,138,.95);
+  box-shadow:0 0 0 1px rgba(0,0,0,.85),0 0 0 5px rgba(120,80,20,.35),
+    0 0 46px rgba(255,190,80,.55),0 18px 44px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,200,.55);
   animation:sl-storm-pop .5s cubic-bezier(.2,1.5,.35,1) both}
 @keyframes sl-storm-pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-.sl-storm-en{font:900 clamp(24px,5.6vw,46px)/1 'Tajawal','Cairo',sans-serif;letter-spacing:3px;color:#EAF6FF;
-  text-shadow:0 0 18px rgba(140,205,255,.9),0 3px 0 rgba(0,0,0,.6)}
+.sl-storm-en{font:900 clamp(24px,5.6vw,46px)/1 'Tajawal','Cairo',sans-serif;letter-spacing:3px;color:#FFE9BE;
+  text-shadow:0 0 20px rgba(255,196,90,.9),0 3px 0 rgba(0,0,0,.6)}
 .sl-storm-n{font:900 clamp(40px,10vw,86px)/1 'Tajawal','Cairo',sans-serif;color:#FFE9A8;direction:ltr;
   text-shadow:0 0 26px rgba(255,205,110,.9),0 4px 0 rgba(0,0,0,.55)}
-.sl-storm-ar{font:900 clamp(13px,3vw,18px)/1 'Tajawal','Cairo',sans-serif;color:#BFDDF7;letter-spacing:1px}
+.sl-storm-ar{font:900 clamp(13px,3vw,18px)/1 'Tajawal','Cairo',sans-serif;color:#E6CFA2;letter-spacing:1px}
+
+/* before the storm card: the scatters themselves light up and rattle the screen, so the
+   round is felt arriving instead of appearing out of nothing */
+.sl-scat.sl-scat-hit{animation:sl-scat-hit .34s ease-out 3}
+@keyframes sl-scat-hit{0%{transform:scale(1)}35%{transform:scale(1.13);filter:brightness(1.9) drop-shadow(0 0 22px rgba(255,235,170,1))}
+  100%{transform:scale(1)}}
+.sl-root.sl-quake{animation:sl-quake .38s ease-in-out 2}
+@keyframes sl-quake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}
+  60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
 /* the running total of the free round, under the reels, in the size he asked for */
 .sl-run{position:absolute;inset-inline-start:14px;top:54px;z-index:36;pointer-events:none;
   display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 13px 6px;border-radius:13px;
@@ -1374,12 +1395,38 @@ function celebrateFree(n){
   setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
 }
 
+/* the three scatters are the reason the round exists, so they go first: they light up
+   and shake the board, and only then does the storm open */
+function scatterFlash(n, done){
+  var cells = [];
+  try { cells = [].slice.call(document.querySelectorAll('.sl-scat')); } catch(e){}
+  if (!cells.length){ try { done(); } catch(e){} return; }
+  var root = S.el || document.body;
+  try { root.classList.add('sl-quake'); } catch(e){}
+  cells.forEach(function(c, i){
+    setTimeout(function(){ try { c.classList.add('sl-scat-hit'); } catch(e){} }, i * 110);
+  });
+  try { sfx('bolt'); } catch(e){}
+  setTimeout(function(){
+    try { root.classList.remove('sl-quake'); } catch(e){}
+    cells.forEach(function(c){ try { c.classList.remove('sl-scat-hit'); } catch(e){} });
+    try { done(); } catch(e){}
+  }, 760);
+}
+
 /* the free round opens with a storm: rain, bolts, the number of spins, and thunder
    under it. a tap anywhere closes it early, so it never holds a player hostage */
 function freeIntro(n){
   if (!n) return;
   var host = document.body;
   var wrap = document.createElement('div'); wrap.className = 'sl-storm';
+  try {
+    var mk = (S.m && S.m.key) || 'bass';
+    var bgf = (S.m && S.m.bg) || ('room-' + mk + '.webp');
+    wrap.style.backgroundImage = "url('assets/machines/" + mk + "/" + bgf + "')";
+    wrap.style.backgroundSize = 'cover';
+    wrap.style.backgroundPosition = 'center';
+  } catch(e){}
   var rain = document.createElement('i'); rain.className = 'sl-storm-rain';
   wrap.appendChild(rain);
   var card = document.createElement('div'); card.className = 'sl-storm-card';
@@ -1389,9 +1436,9 @@ function freeIntro(n){
   card.appendChild(en); card.appendChild(num); card.appendChild(ar);
   wrap.appendChild(card);
   host.appendChild(wrap);
-  var shots = 0;
+  var shots = 0, strikeTimer = 0;
   var strike = function(){
-    if (shots >= 5) return;
+    if (shots >= 24) return;
     shots++;
     var b = document.createElement('i'); b.className = 'sl-storm-bolt';
     b.style.left = (12 + Math.random() * 76) + '%';
@@ -1399,12 +1446,13 @@ function freeIntro(n){
     wrap.appendChild(b);
     setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 500);
     try { sfx(shots === 1 ? 'thunder' : 'bolt'); } catch(e){}
-    setTimeout(strike, 320 + Math.random() * 260);
+    strikeTimer = setTimeout(strike, 420 + Math.random() * 420);
   };
   setTimeout(strike, 60);
   var gone = false;
   var close = function(){
     if (gone) return; gone = true;
+    try { clearTimeout(strikeTimer); } catch(e){}
     if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
   };
   wrap.addEventListener('click', close);
@@ -2150,7 +2198,7 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
         firstFree = !S.inFree;
         if (firstFree){
           S.inFree = true;
-          setTimeout(function(){ try { freeIntro(Number(server.free_spins_left) + 1); } catch(e){} }, 520);
+          setTimeout(function(){ try { scatterFlash(Number(server.free_spins_left) + 1, function(){ freeIntro(Number(server.free_spins_left) + 1); }); } catch(e){} }, 460);
         }
         S.inFree = true;
         S.runTotal = (Number(S.runTotal) || 0) + (Number(server.payout) || 0);
@@ -2244,7 +2292,7 @@ function animateLand(finals, server, skipCols, quiet, done, fireAll){
       var scatCells = S.winEl ? S.winEl.querySelectorAll('.sl-cell.sl-scat') : [];
       for (var sq=0; sq<scatCells.length; sq++) scatCells[sq].className += ' sl-scat-land';
     } catch(e){}
-    if (freeAward) setTimeout(function(){ try { freeIntro(freeAward); } catch(e){} }, 780);
+    if (freeAward) setTimeout(function(){ try { scatterFlash(freeAward, function(){ freeIntro(freeAward); }); } catch(e){} }, 620);
     paintMoney(server);
     S.msg.textContent = server
       /* a 2-match pays 1x, which is exactly the stake back, so the balance does not
