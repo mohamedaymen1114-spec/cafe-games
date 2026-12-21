@@ -88,6 +88,9 @@ var SHAPES = {
       purple:  ['#D8A8FF','#7B2FD6','#3D0F73','#1C0438']
     }[tier];
     var label = n ? (n + '×') : '×';
+    /* the flame replaces the gold wing only on the 20x, the rest keep the gold */
+    var wing = n === 20 ? 'url(#skOrbFlame)' : 'url(#skOrbRim' + tier + ')';
+    var wingEdge = n === 20 ? '#8A3204' : '#6B3F05';
     return ''
       + '<defs>'
       + '<radialGradient id="skOrbCore' + tier + '" cx="36%" cy="30%" r="76%">'
@@ -106,13 +109,17 @@ var SHAPES = {
       + '<ellipse cx="50" cy="93" rx="27" ry="5" fill="#000" opacity=".42"/>'
       /* 20x carries the orange flame from the reference, on top of the royal blue ball */
       + (n === 20 ? '<defs><linearGradient id="skOrbFlame" x1="0" y1="1" x2="0" y2="0">'
-          + '<stop offset="0%" stop-color="#B2330A"/><stop offset="45%" stop-color="#FF7A18"/>'
-          + '<stop offset="100%" stop-color="#FFD98A"/></linearGradient></defs>'
-          + '<path d="M22 62c-10-10-12-22-6-34 2 8 6 12 11 15-2-9 0-17 6-23 0 12 4 18 9 24 4 5 5 12 2 18-4 8-14 10-22 0Z" fill="url(#skOrbFlame)" opacity=".95"/>'
-          + '<path d="M78 62c10-10 12-22 6-34-2 8-6 12-11 15 2-9 0-17-6-23 0 12-4 18-9 24-4 5-5 12-2 18 4 8 14 10 22 0Z" fill="url(#skOrbFlame)" opacity=".95"/>' : '')
-      /* the wings: two gold flame leaves either side of the ball */
-      + '<path d="M20 50C10 38 6 30 8 22c8 5 12 12 14 20 2-9 5-16 11-21-1 11-2 20-2 29Z" fill="url(#skOrbRim' + tier + ')" stroke="#6B3F05" stroke-width="1.1"/>'
-      + '<path d="M80 50c10-12 14-20 12-28-8 5-12 12-14 20-2-9-5-16-11-21 1 11 2 20 2 29Z" fill="url(#skOrbRim' + tier + ')" stroke="#6B3F05" stroke-width="1.1"/>'
+          + '<stop offset="0%" stop-color="#B2330A"/><stop offset="40%" stop-color="#FF7A18"/>'
+          + '<stop offset="100%" stop-color="#FFD98A"/></linearGradient>'
+          + '<radialGradient id="skOrbGlow"><stop offset="55%" stop-color="#FF7A18" stop-opacity=".55"/>'
+          + '<stop offset="100%" stop-color="#FF7A18" stop-opacity="0"/></radialGradient></defs>'
+          + '<circle cx="50" cy="48" r="48" fill="url(#skOrbGlow)"/>' : '')
+      /* the wings: two gold flame leaves either side of the ball. 20x turns them into
+         the orange flame the reference shows, and two tongues burn above them */
+      + '<path d="M20 50C10 38 6 30 8 22c8 5 12 12 14 20 2-9 5-16 11-21-1 11-2 20-2 29Z" fill="' + wing + '" stroke="' + wingEdge + '" stroke-width="1.1"/>'
+      + '<path d="M80 50c10-12 14-20 12-28-8 5-12 12-14 20-2-9-5-16-11-21 1 11 2 20 2 29Z" fill="' + wing + '" stroke="' + wingEdge + '" stroke-width="1.1"/>'
+      + (n === 20 ? '<path d="M14 44C2 30 2 16 8 4c0 11 4 17 9 21-2-11 0-18 5-24-1 14 2 21 6 26 3 4 2 11-2 14-5 4-10 5-12 3Z" fill="url(#skOrbFlame)" opacity=".98"/>'
+          + '<path d="M86 44c12-14 12-28 6-40 0 11-4 17-9 21 2-11 0-18-5-24 1 14-2 21-6 26-3 4-2 11 2 14 5 4 10 5 12 3Z" fill="url(#skOrbFlame)" opacity=".98"/>' : '')
       + '<circle cx="50" cy="50" r="31" fill="url(#skOrbRim' + tier + ')"/>'
       + '<circle cx="50" cy="50" r="26" fill="url(#skOrbCore' + tier + ')"/>'
       + '<ellipse cx="42" cy="38" rx="11" ry="7" fill="#FFFFFF" opacity=".55"/>'
