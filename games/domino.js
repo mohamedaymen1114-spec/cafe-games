@@ -49,9 +49,15 @@ var CSS = `
   font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
   transition:transform .12s ease,background .18s ease;}
 .dm-icon-btn:active{transform:scale(.94);background:var(--card2);}
-.dm-chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.05);
-  border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink);}
-.dm-chip .dm-chip-v{font-size:14px;font-weight:800;color:#FFE2A8;}
+.dm-chip{display:flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink);min-height:0;line-height:1.35;}
+.dm-chip .dm-chip-v{font-size:12.5px;font-weight:800;color:#FFE2A8;}
+.dm-top .dm-chip{padding:1px 8px;}
+/* the table's coin readout is a thin bar, not the big pill it was */
+.dm-top .dm-chip.dm-chip-btn{min-height:0;height:26px;padding:0 9px;border-radius:13px;font-size:11px;gap:5px;}
+.dm-top .dm-chip.dm-chip-btn .dm-chip-v{font-size:13px;line-height:1;}
+.dm-top .dm-chip.dm-chip-btn svg{width:12px;height:12px;display:block;}
+.dm-top .dm-round{font-size:11px;}
 .dm-chip-btn{cursor:pointer;min-height:40px;font-family:inherit;background:rgba(243,197,106,.12);border-color:rgba(243,197,106,.32);color:#FFE9BE;}
 .dm-logo{display:flex;gap:10px;margin-bottom:2px;}
 .dm-cover-art{display:flex;align-items:center;justify-content:center;gap:-10px;height:150px;}
@@ -101,9 +107,9 @@ var CSS = `
 .dm-seat-me .dm-ava svg,.dm-seat-me .dm-ava img{width:100%;height:100%;display:block;}
 .dm-seat-me b{font-size:12px;font-weight:900;color:#FFE9BE;}
 /* the turn clock and the emoji button live on the right edge, as on the café table */
-.dm-timer{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:7;min-width:28px;height:28px;
-  padding:0 5px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#FFE9BE;
-  background:rgba(6,26,20,.62);border:1px solid rgba(255,217,138,.45);}
+.dm-timer{position:absolute;right:38px;top:82px;z-index:9;min-width:34px;height:34px;
+  padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:15px;font-weight:900;color:#FFE9BE;
+  background:rgba(6,26,20,.78);border:2px solid rgba(255,217,138,.75);box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);}
 .dm-timer.dm-low{color:#FFB4A2;border-color:rgba(255,120,90,.6);}
 .dm-emoji-wrap{position:absolute;right:8px;bottom:10px;z-index:8;}
 .dm-emoji-wrap button{width:34px;height:34px;border-radius:50%;}
@@ -149,6 +155,48 @@ var CSS = `
 .dm-root .cv-cover.cv-photo{padding-bottom:6px;}
 .dm-root .cv-cover.cv-photo .cv-foot{display:none;}
 .dm-root .cv-cover.cv-photo .cv-tag{margin-top:0;font-size:10.5px;}
+/* the four ways the way the original shows them: four cards, each a big domino
+   picture with the way's name across it, all four fully on screen with no scrolling */
+.dm-root .cv-cover.cv-photo{padding:2px 12px 2px;gap:3px;}
+/* the balance chip is a thin bar, not a big pill, so the four cards get the room */
+.dm-root .cv-cover.cv-photo .cv-top{min-height:0;padding-top:var(--notice-h,0px);gap:6px;align-items:center;}
+.dm-root .cv-cover.cv-photo .cv-chip{height:26px;min-height:26px;padding:0 10px;border-radius:13px;font-size:11px;gap:6px;}
+.dm-root .cv-cover.cv-photo .cv-chip-v{font-size:12.5px;}
+.dm-root .cv-cover.cv-photo .cafe-lobby-spacer{display:none;}
+.dm-root .cv-cover.cv-photo .cv-title{font-size:19px;line-height:1.1;margin:0;}
+/* the cover parks the title at the bottom (margin-top:auto), which is what pushed the
+   fourth card off screen: bring the whole block up and keep every row compact */
+.dm-root .cv-cover.cv-photo .cv-title{margin-top:0 !important;}
+.dm-root .cv-cover.cv-photo .cv-row{gap:6px;}
+.dm-root .cv-cover.cv-photo .cv-seg button{padding:4px 10px;font-size:11.5px;}
+.dm-root .cv-cover.cv-photo .cv-rowbtn{padding:3px 12px;font-size:11.5px;min-height:0;}
+.dm-root .cv-cover.cv-photo .cv-rowbtn{gap:8px;}
+.dm-root .cv-cover.cv-photo .cv-rowbtn-ico{width:22px;height:22px;border-radius:8px;}
+.dm-root .cv-cover.cv-photo .cv-rowbtn-ico svg{width:13px;height:13px;}
+/* one line instead of a label stacked over its summary */
+.dm-root .cv-cover.cv-photo .cv-rowbtn-body{flex-direction:row;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden;}
+.dm-root .cv-cover.cv-photo .cv-rowbtn-sub{font-size:10.5px;color:#A9BCCB;}
+.dm-root .cv-cover.cv-photo .cv-rowbtn-arrow{font-size:14px;}
+.dm-root .cv-cover.cv-photo .cv-label{font-size:12px;}
+.dm-root .cv-cover.cv-photo .cv-tag{font-size:10px;line-height:1.4;margin:1px 0 6px;}
+.dm-root .cv-cover.cv-photo .cv-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  width:min(100%,264px);margin:0 auto;}
+.dm-root .cv-cover.cv-photo .cv-mode{position:relative;display:block;aspect-ratio:1.55/1;padding:0;
+  border-radius:14px;overflow:hidden;background:radial-gradient(120% 110% at 50% 0%,#4A3520,#241A10 72%);
+  border:1px solid rgba(243,197,106,.32);box-shadow:0 6px 14px rgba(0,0,0,.35);
+  font-size:15px;line-height:1.05;letter-spacing:.3px;color:#FFF0CC;text-shadow:0 2px 5px rgba(0,0,0,.9);}
+.dm-root .cv-cover.cv-photo .cv-mode .cv-mode-ico{position:absolute;left:9%;right:9%;top:7%;bottom:30%;
+  width:auto;height:auto;border-radius:0;background:transparent;display:flex;align-items:center;justify-content:center;}
+/* the pair of tiles that fills each card: two domino faces, tilted, one colour each */
+.dm-root .cv-cover.cv-photo .dm-way-pair{display:flex;align-items:center;justify-content:center;width:100%;height:100%;}
+.dm-root .cv-cover.cv-photo .dm-way-tile{display:flex;height:100%;align-items:center;justify-content:center;
+  transform:rotate(var(--rot,0deg));filter:drop-shadow(0 5px 10px rgba(0,0,0,.55));}
+.dm-root .cv-cover.cv-photo .dm-way-tile + .dm-way-tile{margin-inline-start:-7%;}
+.dm-root .cv-cover.cv-photo .dm-way-tile svg{height:100%;width:auto;display:block;}
+.dm-root .cv-cover.cv-photo .cv-mode > span:not(.cv-mode-ico){position:absolute;left:0;right:0;bottom:0;
+  display:flex;flex-direction:column;align-items:center;padding:1px 4px 2px;
+  background:linear-gradient(180deg,rgba(14,9,4,0) 0%,rgba(14,9,4,.55) 40%,rgba(14,9,4,.92) 100%);}
+.dm-root .cv-cover.cv-photo .cv-mode .cv-mode-sub{font-size:8.5px;line-height:1.3;margin-top:0;color:#E8D9B8;}
 .dm-root .cv-sub{font-size:12px;margin-top:2px;}
 @media (min-width:520px){ .dm-six .dm-tile.dm-hand{width:46px;height:92px;} }
 .dm-seat-top{padding:2px 0 4px;}
