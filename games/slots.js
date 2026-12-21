@@ -926,7 +926,9 @@ function showRoom(){
   ];
   /* the painted sets, live only once the server pays them */
   if (NEW_LIVE){
-    HALL.push({ key:'dragon', art:'assets/cards/card-dragon.png', logo:'DRAGON', name:'التنين', go:function(){ showMachine('dragon'); } });
+    /* dragon is out of the hall until it is rebuilt to the study: six columns, connected
+       wins around the wild, a stage counter with three dragon effects, no scatter.
+       the machine that was here was the wrong game, so it must not be playable. */
     HALL.push({ key:'sweets', art:'assets/cards/card-sweets.png', logo:'SWEETS', name:'الحلوى', go:function(){ showMachine('sweets'); } });
     HALL.push({ key:'fish', art:'assets/cards/card-fish.png', logo:'FISHING', name:'الصيد', go:function(){ showMachine('fish'); } });
   }

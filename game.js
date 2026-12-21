@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '649';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '650';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6227,11 +6227,6 @@ function renderLobbyHome(){
 
   function launch(id, cab){
     if (id === 'fishing'){ CafeAudio.sfx('tap'); openFishSlot(); return; }
-    if (id === 'olympus'){
-      var sg = GAMES.filter(function(x){ return x.id === 'slots'; })[0];
-      if (sg && window.SlotsGame){ window.SlotsGame.pick('olympus'); openGame(sg); return; }
-      notice('الماكينة دي لسه بتتحمّل'); return;
-    }
     var g = GAMES.filter(function(x){ return x.id === id; })[0] || null;
     if (!g){ notice('اللعبة دي لسه بتتحمّل'); return; }
     if (cab && window.SlotsGame) window.SlotsGame.pick(cab);
@@ -6253,7 +6248,6 @@ function renderLobbyHome(){
       { name:'الصياد', art:'assets/cards/card-fishing.webp', go:function(){ launch('slots','bass'); } },
       { name:'الصيد', art:'assets/cards/card-fish.png', go:function(){ launch('fishing'); } },
       { name:'ملك أوليمبوس', art:'assets/cards/card-olympus.webp', go:function(){ launch('olympus'); } },
-      { name:'التنين', art:'assets/cards/card-dragon.png', go:function(){ launch('slots','dragon'); } },
       { name:'الحلوى', art:'assets/cards/card-sweets.png', go:function(){ launch('slots','sweets'); } },
       { name:'التفاح', art:'assets/cards/card-apples.webp', go:function(){ launch('slots','apples'); } },
       { name:'خمس بكرات', art:'assets/cards/card-five.webp', go:function(){ launch('slots','five'); } },
