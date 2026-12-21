@@ -3536,7 +3536,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '609';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '610';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4522,7 +4522,10 @@ function renderAuthLocal(){
 
 function renderAuth(){
   showSplash();
-  if (navigator.onLine === false){ showNoNet(); return; }
+  /* navigator.onLine lies: a webview that has just started, or a phone that has just
+     woken up, reports false while the network is already there. the first screen is
+     never gated on it; a failed request shows the message instead, and the screen
+     takes itself away the moment a retry gets through. */
   if (USE_SERVER_AUTH && window.CafeBackend) return renderAuthServer();
   return renderAuthLocal();
 }
@@ -4592,6 +4595,15 @@ function showNoNet(){
     b.addEventListener('click', function(){ location.reload(); });
     box.appendChild(ic); box.appendChild(t); box.appendChild(p); box.appendChild(b);
     document.body.appendChild(box);
+    /* the player should never have to tap retry on a screen that is already wrong:
+       probe once every four seconds and take the screen away by itself */
+    if (!window.__cgNoNetTimer){
+      window.__cgNoNetTimer = setInterval(function(){
+        if (navigator.onLine === false) return;
+        hideNoNet();
+        clearInterval(window.__cgNoNetTimer); window.__cgNoNetTimer = null;
+      }, 4000);
+    }
   } catch(e){}
 }
 function hideNoNet(){
