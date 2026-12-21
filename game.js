@@ -3551,7 +3551,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '615';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '616';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5802,8 +5802,8 @@ var LOBBY_CSS = `
   background:#05080c;opacity:0;transition:opacity .24s ease;}
 .sec-screen.in{opacity:1}
 .sec-screen.out{opacity:0}
-.sec-bg{position:absolute;inset:-6%;background:center/cover no-repeat;filter:blur(7px) brightness(.42) saturate(1.05);transform:scale(1.04)}
-.sec-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,11,.72),rgba(4,7,11,.55) 40%,rgba(4,7,11,.9))}
+.sec-bg{position:absolute;inset:-4%;background:center/cover no-repeat;filter:blur(3px) brightness(.78) saturate(1.06);transform:scale(1.03)}
+.sec-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,11,.8),rgba(4,7,11,.34) 42%,rgba(4,7,11,.86))}
 .sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
   color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
@@ -5815,7 +5815,7 @@ var LOBBY_CSS = `
 .sec-row{display:flex;gap:16px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
   padding:6px 16px calc(6px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .sec-row::-webkit-scrollbar{display:none}
-.sec-card{position:relative;flex:0 0 min(74%,380px);scroll-snap-align:center;border:0;padding:0;border-radius:18px;
+.sec-card{position:relative;flex:0 0 min(86%,430px);scroll-snap-align:center;border:0;padding:0;border-radius:18px;
   overflow:hidden;background:#0b1119 center/cover no-repeat;cursor:pointer;
   box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(243,197,106,.4);aspect-ratio:16/9;}
 .sec-card::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;
