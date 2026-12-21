@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '711';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '712';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3925,7 +3925,7 @@ function cover(cfg){
    ============================================================ */
 var STRINGS = {
   ar: {
-    'app.title': 'كافيه جيمز', 'app.sub': 'Money Cafe Games · دومينو · لودو · إكس أو · الذاكرة',
+    'app.title': 'كافيه جيمز', 'app.sub': 'دومينو · لودو · إكس أو · الذاكرة',
     'nav.coins': 'كوينز', 'nav.settings': 'الإعدادات', 'nav.mute': 'كتم الصوت', 'nav.mail': 'صندوق الرسائل',
     'home.games': 'كافيه جيمز', 'home.play': 'العب دلوقتي', 'home.topup': 'رصيد الكوينز',
     'home.footer': 'الكوينز بتيجي من الهدية اليومية ومكافآت اللعب، وتقدر تشتري كوينز من محفظة الكوينز.\nألعاب جديدة بتتضاف واحدة واحدة.',
@@ -3993,7 +3993,7 @@ var STRINGS = {
     'store.unavailable': 'الحاجة دي مش متاحة دلوقتي.',
     'store.my': 'حاجاتي', 'store.myEmpty': 'لسه مفيش حاجات عندك. اشتري من المتجر.',
     'store.myNote': 'حاجاتك بتتسجل على حسابك وبتفضل معاك على أي موبايل.',
-    'settings.about': 'كافيه جيمز (Money Cafe Games): دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
+    'settings.about': 'كافيه جيمز: دومينو ولودو دلوقتي، وبعدهم طاولة وبلياردو وطرنيب وأونو وألعاب تانية. كلها شغالة بدون إنترنت.'
   },
   en: {
     'app.title': 'Money Cafe Games', 'app.sub': 'Domino · Ludo · XO · Memory',
@@ -4409,7 +4409,7 @@ function renderAuthServer(){
   var wrap = el('div','au-wrap');
   wrap.appendChild(logoBadge());
   wrap.appendChild(el('h1','au-title', t('app.title')));
-  wrap.appendChild(el('p','au-sub','Money Cafe Games · دومينو · لودو · إكس أو · الذاكرة'));
+  wrap.appendChild(el('p','au-sub','دومينو · لودو · إكس أو · الذاكرة'));
 
   if (!window.CafeBackend){
     wrap.appendChild(el('p','au-note','محتاج نت مرة واحدة عشان تعمل حساب. افتح التطبيق وانت متصل بالنت.'));
@@ -4544,7 +4544,7 @@ function renderAuthLocal(){
   var wrap = el('div','au-wrap');
   wrap.appendChild(logoBadge());
   wrap.appendChild(el('h1','au-title', t('app.title')));
-  wrap.appendChild(el('p','au-sub','Money Cafe Games · دومينو · لودو · إكس أو · الذاكرة · بدون إنترنت'));
+  wrap.appendChild(el('p','au-sub','دومينو · لودو · إكس أو · الذاكرة · بدون إنترنت'));
 
   var list = profileList();
   if (list.length){
@@ -6811,6 +6811,7 @@ function backHome(){
   S.current = null;
   clearTimeout(S.gameDog);
   dropExitButton();
+  dropGameBar();
   closeOverlay();
   S.hostEl.innerHTML = '';
   S.hostEl.style.display = 'none';
@@ -6953,6 +6954,7 @@ function openGameNow(def){
   screenIn(S.hostEl);
   refreshPracticeBadge();
   mountExitButton(def);
+  mountGameBar();
   gameWatchdog(def);
 }
 
@@ -6982,6 +6984,47 @@ function mountExitButton(def){
     document.body.appendChild(on);
     S.onlineBtn = on;
   }
+}
+/* the same gold bar the lobbies carry, icons only, so a game is never a dead end
+   either. it takes its own 40px strip and the host gives that space back, so no game
+   has to know the bar exists. */
+function mountGameBar(){
+  var old = document.getElementById('cafe-gbar');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var bar = el('div','cafe-gbar'); bar.id = 'cafe-gbar';
+  var ico = function(key){
+    var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    g.setAttribute('viewBox','0 0 24 24'); g.setAttribute('aria-hidden','true');
+    g.innerHTML = FOOT_SVG[key] || FOOT_SVG.coin; return g;
+  };
+  var soonB = function(what){ return function(){ notice(what + ' قريباً جداً.'); }; };
+  [['الإعدادات', function(){ showGameOptions({}); }, 'settings'],
+   ['المتجر', function(){ showStore(); }, 'store'],
+   ['شراء كوينز', function(){ showCoins(); }, 'coin'],
+   ['العضوية', function(){ showVipShelf(); }, 'crown'],
+   ['الرسائل', function(){ showInbox(); }, 'mail'],
+   ['الصندوق اليومي', function(){ try { Coins.claimDaily(); } catch(e){} }, 'daily'],
+   ['البطولات', soonB('البطولات'), 'trophy'],
+   ['الأصدقاء', function(){ showProfile(); }, 'friends'],
+   ['الهدايا', soonB('الهدايا'), 'gift'],
+   ['عجلة الحظ', soonB('عجلة الحظ'), 'wheel'],
+   ['اللغة', function(){ setLang(LANG === 'ar' ? 'en' : 'ar'); }, 'globe'],
+   ['الشكوى', function(){ showComplaints(); }, 'complaint']]
+  .forEach(function(row){
+    var b = el('button','g-fbtn');
+    b.setAttribute('aria-label', row[0]);
+    b.appendChild(ico(row[2]));
+    b.addEventListener('click', function(){ try { CafeAudio.sfx('tap'); } catch(e){} row[1](); });
+    bar.appendChild(b);
+  });
+  document.body.appendChild(bar);
+  if (S.hostEl) S.hostEl.style.marginBottom = '40px';
+  return bar;
+}
+function dropGameBar(){
+  var b = document.getElementById('cafe-gbar');
+  if (b && b.parentNode) b.parentNode.removeChild(b);
+  if (S.hostEl) S.hostEl.style.marginBottom = '';
 }
 function dropExitButton(){
   var old = document.getElementById('cafe-exit-btn');
@@ -7029,6 +7072,16 @@ function showGameError(def, e){
 }
 
 var SHELL_CSS = `
+.cafe-gbar{position:fixed;left:0;right:0;bottom:0;z-index:880;height:40px;display:flex;align-items:center;gap:6px;
+  padding:0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  background:linear-gradient(180deg,rgba(20,13,5,.94),rgba(8,5,1,.98));border-top:1px solid rgba(246,214,138,.30);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+.cafe-gbar::-webkit-scrollbar{display:none}
+.cafe-gbar .g-fbtn{flex:0 0 auto;width:34px;height:28px;display:grid;place-items:center;border-radius:8px;
+  background:rgba(10,7,4,.72);border:1px solid rgba(246,214,138,.28);color:#F3C56A;padding:0}
+.cafe-gbar .g-fbtn:active{transform:scale(.94)}
+.cafe-gbar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cafe-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:900;
   display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;cursor:pointer;
   border:1px solid rgba(246,214,138,.62);background:linear-gradient(180deg,rgba(32,20,8,.96),rgba(10,6,2,.97));

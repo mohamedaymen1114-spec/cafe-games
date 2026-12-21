@@ -143,7 +143,7 @@ function mount(host, ctx){
       S.picked = []; /* a different item starts a new triple */
     }
     S.picked.push(key);
-    if (window.CafeAudio) { try { CafeAudio.sfx('tap'); } catch(e){} }
+    if (window.CafeAudio) { try { CafeAudio.sfx('pick'); } catch(e){} }
     paint();
     if (S.picked.length === TRIPLE) clearTriple();
   }
@@ -157,7 +157,7 @@ function mount(host, ctx){
     S.picked = [];
     S.moves--;
     paint();
-    if (window.CafeAudio) { try { CafeAudio.sfx('win'); } catch(e){} }
+    if (window.CafeAudio) { try { CafeAudio.sfx('place'); } catch(e){} }
     var left = S.board.reduce(function(n, col){ return n + col.length; }, 0);
     setTimeout(function(){
       S.busy = false;

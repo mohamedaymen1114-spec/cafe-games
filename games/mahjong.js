@@ -14,17 +14,16 @@ var BASE_COLS = (LAYERS[0].x1 - LAYERS[0].x0) / UNITS + 1;
 var BASE_ROWS = (LAYERS[0].y1 - LAYERS[0].y0) / UNITS + 1;
 var SECONDS = 180, COMBO_WINDOW = 5000;
 
-var FACES = [
-  { id:'d1', kind:'dots',    n:1 }, { id:'d3', kind:'dots',    n:3 }, { id:'d5', kind:'dots',    n:5 },
-  { id:'d7', kind:'dots',    n:7 }, { id:'d9', kind:'dots',    n:9 },
-  { id:'b2', kind:'bamboo',  n:2 }, { id:'b4', kind:'bamboo',  n:4 }, { id:'b6', kind:'bamboo',  n:6 },
-  { id:'b8', kind:'bamboo',  n:8 },
-  { id:'c1', kind:'char',    n:1 }, { id:'c5', kind:'char',    n:5 }, { id:'c9', kind:'char',    n:9 },
-  { id:'wE', kind:'wind',    t:'東' }, { id:'wS', kind:'wind',  t:'南' },
-  { id:'wW', kind:'wind',    t:'西' }, { id:'wN', kind:'wind',  t:'北' },
-  { id:'gR', kind:'dragon',  t:'中' }, { id:'gG', kind:'dragon', t:'發' },
-  { id:'gB', kind:'dragon',  t:'白' }
-];
+var FACES = [];
+['wan','pin','bam'].forEach(function(kind){
+  for (var n=1;n<=9;n++) FACES.push({ id:kind + '-' + n, img:'assets/tiles/' + kind + '-' + n + '.webp' });
+});
+['e','s','w','n'].forEach(function(w){
+  FACES.push({ id:'wind-' + w, img:'assets/tiles/wind-' + w + '.webp' });
+});
+['red','green','white'].forEach(function(c){
+  FACES.push({ id:'dragon-' + c, img:'assets/tiles/dragon-' + c + '.webp' });
+});
 
 var CSS = ''
 + '.mj-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:38px 6px calc(30px + env(safe-area-inset-bottom,0px));'
@@ -47,7 +46,7 @@ var CSS = ''
 + '.mj-face{position:absolute;inset:0;border-radius:6px;overflow:hidden;'
 + '  background:linear-gradient(180deg,#FFFDF4 0%,#F6EEDC 62%,#E8DCC2 100%);'
 + '  box-shadow:0 3px 0 #B9A783,0 5px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.7)}'
-+ '.mj-face svg{width:100%;height:100%;display:block}'
++ '.mj-face img{width:100%;height:100%;display:block;object-fit:fill}'
 + '.mj-tile.locked .mj-face{filter:brightness(.74) saturate(.85)}'
 + '.mj-tile.sel .mj-face{box-shadow:0 0 0 2px #FFD166,0 0 12px rgba(255,209,102,.85),0 3px 0 #B9A783}'
 + '.mj-tile.shake{animation:mjShake .22s ease}'
@@ -168,6 +167,9 @@ function mount(host, ctx){
   function deal(){
     var tiles = positions();
     var pool = tiles.slice();
+    var deck = FACES.slice();
+    for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp; }
+    var nextFace = 0;
     while (pool.length){
       var freeOnes = pool.filter(function(t){ return isFree(t, pool); });
       if (freeOnes.length < 2){
@@ -175,7 +177,7 @@ function mount(host, ctx){
       }
       var a = freeOnes.splice(Math.floor(Math.random() * freeOnes.length), 1)[0];
       var b = freeOnes.splice(Math.floor(Math.random() * freeOnes.length), 1)[0];
-      var f = FACES[Math.floor(Math.random() * FACES.length)];
+      var f = deck[nextFace++ % deck.length];
       a.face = f.id; b.face = f.id;
       pool = pool.filter(function(t){ return t !== a && t !== b; });
     }
@@ -192,9 +194,9 @@ function mount(host, ctx){
     var aw = (board.clientWidth || 360) - 2 * PAD;
     var ah = (board.clientHeight || 600) - 2 * PAD;
     /* the stage is the base grid plus the layer shift, and it has to fit both ways */
-    var W = Math.floor(Math.min(aw / (BASE_COLS + 0.32), ah / (BASE_ROWS * 1.3 + 0.32)));
+    var W = Math.floor(Math.min(aw / (BASE_COLS + 0.32), ah / (BASE_ROWS + 0.32)));
     if (W < 26) W = 26;
-    var H = Math.round(W * 1.3);
+    var H = W;
     var off = Math.round(W * 0.16);
     stage.style.width = (BASE_COLS * W + 2 * off) + 'px';
     stage.style.height = Math.round((BASE_ROWS - 1) * H + H + 2 * off) + 'px';
@@ -206,8 +208,11 @@ function mount(host, ctx){
       b.style.left = (t.x * W / 2 + t.layer * off) + 'px';
       b.style.top = (t.y * H / 2 - t.layer * off + 2 * off) + 'px';
       b.style.zIndex = String(t.layer * 40 + t.y * 2 + t.layer);
-      var face = el('div','mj-face'); face.innerHTML = faceSvg(faceById(t.face));
-      b.appendChild(face);
+      var face = el('div','mj-face');
+      var fdef = faceById(t.face);
+      var im = document.createElement('img');
+      im.src = fdef.img; im.alt = ''; im.draggable = false; im.decoding = 'async';
+      face.appendChild(im); b.appendChild(face);
       if (t.gone) b.className = 'mj-tile gone';
       else {
         if (!isFree(t, alive)) b.className = 'mj-tile locked';
@@ -237,10 +242,11 @@ function mount(host, ctx){
       S.lastMatch = now;
       S.score += 10 * Math.max(1, S.combo);
       if (S.combo > 1) burst(S.combo);
-      if (window.CafeAudio){ try { CafeAudio.sfx('tap'); } catch(e){} }
+      if (window.CafeAudio){ try { CafeAudio.sfx('place'); } catch(e){} }
       render(); paintStats();
       if (!S.tiles.some(function(x){ return !x.gone; })) finish('win');
     } else {
+      if (window.CafeAudio){ try { CafeAudio.sfx('invalid'); } catch(e){} }
       S.sel = t; render();
     }
   }

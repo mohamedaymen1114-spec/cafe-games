@@ -216,7 +216,7 @@ function mount(host, ctx){
     });
     S.popped += cells.length;
     S.score += cells.length * Math.max(1, S.combo);
-    if (window.CafeAudio){ try { CafeAudio.sfx('tap'); } catch(e){} }
+    if (window.CafeAudio){ try { CafeAudio.sfx('pick'); } catch(e){} }
     paintStats();
     setTimeout(paint, 300);
     var left = S.grid.reduce(function(n, col){ return n + col.filter(function(x){ return x != null; }).length; }, 0);
