@@ -99,10 +99,15 @@ var CSS = `
   -webkit-background-clip:border-box !important;background-clip:border-box !important;
   color:#FFF3D2 !important;-webkit-text-fill-color:#FFF3D2 !important;-webkit-text-stroke:0 !important;
   text-shadow:0 1px 2px #000,0 2px 8px rgba(0,0,0,.95) !important;filter:none !important}
-/* the grid holds more games than fit, so the row that runs under the fold fades out
-   instead of being sliced in half */
-.lb-gamegrid{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 84%,rgba(0,0,0,.30) 95%,rgba(0,0,0,.04) 100%);
-  mask-image:linear-gradient(180deg,#000 0%,#000 84%,rgba(0,0,0,.30) 95%,rgba(0,0,0,.04) 100%)}
+/* six across and two rows: all twelve games on the screen at once, no row cut in
+   half at the bottom, and each card is close to the shape of its own picture */
+.lb-gamegrid{grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  grid-template-rows:repeat(2,minmax(0,1fr)) !important;grid-auto-rows:0 !important;
+  gap:6px !important;overflow:hidden !important;align-content:stretch !important;padding-bottom:0 !important}
+@media (max-width:700px){
+  .lb-gamegrid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    grid-template-rows:repeat(3,minmax(0,1fr)) !important}
+}
 
 /* ---------- الشريط السفلي: كل الأيقونات جوه العرض ---------- */
 .cafe-lobby .lb-foot{overflow:hidden !important;gap:3px !important;padding:0 4px !important}
