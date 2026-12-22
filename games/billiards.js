@@ -27,7 +27,7 @@ var CSS = `
 .bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
 .bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
-.bi-msg{position:absolute;left:14px;top:10px;z-index:5;text-align:center;font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;padding:5px 14px;border-radius:999px;background:rgba(4,8,6,.72);border:1px solid rgba(243,197,106,.28);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.bi-msg{position:absolute;left:120px;top:10px;z-index:5;text-align:center;font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;padding:5px 14px;border-radius:999px;background:rgba(4,8,6,.72);border:1px solid rgba(243,197,106,.28);white-space:nowrap;max-width:calc(100% - 136px);overflow:hidden;text-overflow:ellipsis}
 .bi-actions{display:flex;gap:6px;flex:0 0 auto}
 .bi-btn{flex:0 0 auto;border:0;border-radius:999px;padding:5px 13px;font:900 11.5px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
