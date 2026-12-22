@@ -253,6 +253,29 @@ function draw(){
      this canvas, so nothing is painted here */
   var pr = g.h * 0.042;
   void pr;
+  /* the cloth is a photograph, but it reads flat: a pool of lamp light over the middle
+     and a fine woven texture on top of it give it depth without hiding the felt */
+  var lg2 = g2.createRadialGradient(g.x + g.w*0.50, g.y + g.h*0.16, g.w*0.04,
+                                    g.x + g.w*0.50, g.y + g.h*0.34, g.w*0.82);
+  lg2.addColorStop(0, 'rgba(255,240,196,.16)');
+  lg2.addColorStop(0.45, 'rgba(255,240,196,.06)');
+  lg2.addColorStop(1, 'rgba(0,0,0,.14)');
+  g2.fillStyle = lg2;
+  g2.fillRect(g.x, g.y, g.w, g.h);
+  if (!S.weave){
+    var wc = document.createElement('canvas'); wc.width = 4; wc.height = 4;
+    var wx = wc.getContext('2d');
+    wx.fillStyle = 'rgba(255,255,255,.10)'; wx.fillRect(0, 0, 4, 1);
+    wx.fillStyle = 'rgba(0,0,0,.10)'; wx.fillRect(0, 2, 4, 1);
+    wx.fillStyle = 'rgba(255,255,255,.06)'; wx.fillRect(0, 0, 1, 4);
+    wx.fillStyle = 'rgba(0,0,0,.06)'; wx.fillRect(2, 0, 1, 4);
+    S.weave = g2.createPattern(wc, 'repeat');
+  }
+  if (S.weave){
+    g2.save(); g2.globalAlpha = 0.34; g2.fillStyle = S.weave;
+    g2.fillRect(g.x, g.y, g.w, g.h);
+    g2.restore();
+  }
   /* aim line, and the ghost ball where the cue ball would first touch another ball */
   if (!S.running && !S.done && S.balls.length && typeof S.aimAngle === 'number'){
     var c0 = S.balls[0];
@@ -277,24 +300,53 @@ function draw(){
     var ex = dx > 0 ? (g.x + g.w - c0.x) / dx : (dx < 0 ? (g.x - c0.x) / dx : Infinity);
     var ey = dy > 0 ? (g.y + g.h - c0.y) / dy : (dy < 0 ? (g.y - c0.y) / dy : Infinity);
     var len = Math.min(best ? bestT : Infinity, Math.min(ex, ey) - c0.r);
-    g2.strokeStyle = 'rgba(255,255,255,.92)'; g2.lineWidth = 2;
+    /* a thin dotted guide from the cue ball to the first contact — not a thick bar */
+    g2.save();
+    g2.setLineDash([2, 6]); g2.lineWidth = 1.2;
+    g2.strokeStyle = 'rgba(255,255,255,.55)';
     g2.beginPath(); g2.moveTo(c0.x + dx*c0.r, c0.y + dy*c0.r);
     g2.lineTo(c0.x + dx*len, c0.y + dy*len); g2.stroke();
+    g2.restore();
     if (best){
       var gx = c0.x + dx*len, gy = c0.y + dy*len;
+      /* the ghost ball where the cue ball arrives */
       g2.save();
-      g2.setLineDash([4,4]);
-      g2.strokeStyle = 'rgba(255,255,255,.95)'; g2.lineWidth = 1.6;
+      g2.setLineDash([3,4]);
+      g2.strokeStyle = 'rgba(255,255,255,.50)'; g2.lineWidth = 1.1;
       g2.beginPath(); g2.arc(gx, gy, c0.r, 0, 7); g2.stroke();
       g2.restore();
-      /* the direction the object ball would take, a short dashed hint */
-      var ox = best.x - gx, oy = best.y - gy, ol = Math.sqrt(ox*ox + oy*oy) || 1;
+      /* line of centres: this is where the object ball goes */
+      var nx = best.x - gx, ny = best.y - gy, nl = Math.sqrt(nx*nx + ny*ny) || 1;
+      nx /= nl; ny /= nl;
+      /* the cue ball keeps only what is left after the hit: the tangent component */
+      var dot = dx*nx + dy*ny;
+      var cx = dx - nx*dot, cy = dy - ny*dot, cl = Math.sqrt(cx*cx + cy*cy);
+      if (cl > 0.0001){ cx /= cl; cy /= cl; }
+      var tLen = Math.min(g.h * 0.22, 90), cLen = Math.min(g.h * 0.16, 64);
+      /* the object ball: solid gold line, it is the ball the player aims at */
       g2.save();
-      g2.setLineDash([3,5]);
-      g2.strokeStyle = 'rgba(255,255,255,.55)'; g2.lineWidth = 1.4;
-      g2.beginPath(); g2.moveTo(best.x, best.y);
-      g2.lineTo(best.x + (ox/ol) * 46, best.y + (oy/ol) * 46); g2.stroke();
+      g2.lineCap = 'round';
+      g2.strokeStyle = 'rgba(255,211,122,.95)'; g2.lineWidth = 2.4;
+      g2.beginPath(); g2.moveTo(best.x + nx*best.r, best.y + ny*best.r);
+      g2.lineTo(best.x + nx*(best.r + tLen), best.y + ny*(best.r + tLen)); g2.stroke();
+      g2.fillStyle = 'rgba(255,211,122,.95)';
+      g2.beginPath();
+      var ax = best.x + nx*(best.r + tLen), ay = best.y + ny*(best.r + tLen);
+      g2.moveTo(ax + nx*7, ay + ny*7);
+      g2.lineTo(ax - ny*4.2, ay + nx*4.2);
+      g2.lineTo(ax + ny*4.2, ay - nx*4.2);
+      g2.closePath(); g2.fill();
       g2.restore();
+      /* the cue ball after the hit: dashed ice-blue, it shows the deflection */
+      if (cl > 0.0001){
+        g2.save();
+        g2.lineCap = 'round';
+        g2.setLineDash([7, 5]);
+        g2.strokeStyle = 'rgba(150,214,255,.92)'; g2.lineWidth = 2.2;
+        g2.beginPath(); g2.moveTo(gx + cx*c0.r, gy + cy*c0.r);
+        g2.lineTo(gx + cx*(c0.r + cLen), gy + cy*(c0.r + cLen)); g2.stroke();
+        g2.restore();
+      }
     }
   }
   /* the balls are photographs in their own layer */
@@ -306,7 +358,7 @@ function draw(){
     var cc = S.balls[0];
     var frac = S.pwCur || 0;
     var ang = (typeof S._ang === 'number') ? S._ang : (S.aimAngle || 0);
-    var clen = Math.min(g.w * 0.54, g.dw * 0.60);
+    var clen = Math.min(g.w * 0.78, g.dw * 0.86);
     var half = Math.max(6.5, Math.min(11.5, clen * 0.026));   /* butt half-thickness */
     var pull = cc.r + 2 + frac * pullMax() * 0.13;
     var tipR = Math.max(1.9, half * 0.30);
@@ -353,8 +405,8 @@ function draw(){
     g2.fillStyle = bg2;
     g2.beginPath();
     g2.moveTo(splice, -half * 0.60);
-    g2.lineTo(-clen, -half);
-    g2.lineTo(-clen, half);
+    g2.lineTo(-clen + half, -half);
+    g2.arc(-clen + half, 0, half, -Math.PI/2, Math.PI/2, false);
     g2.lineTo(splice, half * 0.60);
     g2.closePath(); g2.fill();
     /* the wrap sits over the middle of the butt */
