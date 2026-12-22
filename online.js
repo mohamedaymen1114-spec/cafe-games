@@ -74,8 +74,7 @@ var CSS = `
   border-radius:999px;padding:1px 7px;line-height:1.35}
 .on-row{display:flex;gap:8px;}
 .on-row .on-btn{flex:1;}
-.on-in{width:100%;flex:0 0 auto;min-width:0;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(6,9,13,.7);color:#EEF3F7;
-  font-family:'Tajawal','Cairo',sans-serif;font-size:20px;font-weight:800;letter-spacing:5px;text-align:center;padding:12px;text-transform:uppercase;}
+.on-in{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;text-align:center;font-family:'Tajawal','Cairo',sans-serif;font-size:16px;font-weight:800;letter-spacing:3px;background:rgba(243,197,106,.06);border:1.5px solid rgba(243,197,106,.55);color:#FFE9A8;outline:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}.on-in::placeholder{color:#8E8570;letter-spacing:0;font-weight:700}.on-in:focus{border-color:#F3C56A;box-shadow:0 0 0 2px rgba(243,197,106,.25),inset 0 0 0 1px rgba(0,0,0,.35)}
 .on-wait{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px;border-radius:18px;
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center;}
 .on-wait b{font-family:'Tajawal','Cairo',sans-serif;font-size:18px;color:#FFE2A8;}
@@ -211,9 +210,6 @@ function showOnline(){
     back.setAttribute('aria-label','رجوع');
     back.addEventListener('click', function(){ try { closeOverlay(); } catch(e){} });
     row.appendChild(back);
-    var logo = el('span','sec-logo','كافيه جيمز');
-    logo.style.cssText = 'font:900 12px Tajawal,Cairo,sans-serif;color:#F6E3B4;white-space:nowrap;flex:0 0 auto';
-    row.appendChild(logo);
     var bal = 0;
     try { bal = window.CafeBalance ? window.CafeBalance() : ((window.CafeCoins && window.CafeCoins.balance) ? window.CafeCoins.balance() : 0); } catch(e){ bal = 0; }
     var balEl = el('span','sec-coins', Number(bal || 0).toLocaleString('en-US') + ' كوينز');
@@ -328,7 +324,7 @@ function showOnline(){
   var inp = el('input','on-in');
   inp.setAttribute('maxlength','5');
   inp.setAttribute('inputmode','text');
-  inp.setAttribute('placeholder','الكود');
+  inp.setAttribute('placeholder','اكتب كود الغرفة');
   inp.setAttribute('aria-label','كود الغرفة');
   joinRow.appendChild(inp);
   var join = el('button','on-btn on-ghost','ادخل بالكود');
