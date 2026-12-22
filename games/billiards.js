@@ -95,10 +95,10 @@ function setup(){
   S.balls.push(cue);
   /* the fifteen object balls in the usual triangle, apex towards the cue ball */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = r * 2.06, idx = 0, col, row;
+  var spacing = r * 2.08, idx = 0, col, row;
   for (col = 0; col < 5; col++){
     for (row = 0; row <= col; row++){
-      var px = g.x + g.w * 0.72 + col * spacing * 0.88;
+      var px = g.x + g.w * 0.72 + col * spacing * 0.866;
       var py = g.y + g.h / 2 + (row - col / 2) * spacing;
       S.balls.push({ x:px, y:py, vx:0, vy:0, r:r, id: order[idx] });
       idx++;
