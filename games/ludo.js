@@ -157,7 +157,7 @@ var CSS = `
   background-repeat:no-repeat;
   background-position:center center;
   background-size:100% 100%;
-  padding:7.5%;
+  padding:1.667%;
   border:0;
   box-shadow:0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
 /* the render carries its own wooden frame and its own surface, so the CSS frame
@@ -348,7 +348,7 @@ var CSS = `
   .ld-hud .ld-pill{padding:4px 8px;font-size:10.5px;}
   .ld-boardwrap{grid-area:board;min-height:0;padding:0 4px 4px;display:flex;align-items:center;justify-content:center;}
   .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;border-radius:14px;}
-  .ld-game{background:radial-gradient(120% 130% at 72% 34%,#7A1348 0%,#4A0A34 42%,#22061E 100%) !important;}
+  .ld-game{background:url(assets/style1/ludo/ludo-scene.png) center center / cover no-repeat !important;}
   .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;
            margin:0 6px 6px 0;padding:16px 8px 12px;border-radius:18px;
            background:linear-gradient(165deg,#4C1030,#2A0A24) !important;
@@ -366,11 +366,13 @@ var RENDER_BOARD = true;
 var COLORS = ['#B21A22', '#166E3A', '#F0B214', '#144496'];
 var PAWNS = ['red', 'green', 'yellow', 'blue'];
 /* the four home slots in each well, as % of the 15x15 grid box (from the board map) */
+/* the four painted sockets of each well, in % of the 15x15 grid box, measured on the
+   new 1500px board the owner sent */
 var YARD_PCT = [
-  [[9,9],[31,9],[9,31],[31,31]],
-  [[69,9],[91,9],[69,31],[91,31]],
-  [[69,69],[91,69],[69,91],[91,91]],
-  [[9,69],[31,69],[9,91],[31,91]]
+  [[16.4,16.4],[30.2,16.4],[16.4,30.2],[30.2,30.2]],
+  [[73.3,16.4],[87.0,16.4],[73.3,30.2],[87.0,30.2]],
+  [[73.3,73.3],[87.0,73.3],[73.3,87.0],[87.0,87.0]],
+  [[16.4,73.3],[30.2,73.3],[16.4,87.0],[30.2,87.0]]
 ];
 
 function pawnSvg(col, id){
