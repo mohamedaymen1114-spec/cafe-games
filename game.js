@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '736';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '737';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5929,7 +5929,7 @@ var LOBBY_CSS = `
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.28)}
 .sec-foot{position:relative;z-index:3;padding:0 10px calc(6px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none}
 .sec-foot::-webkit-scrollbar{display:none}
-.sec-foot .lb-fbtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;border-radius:12px;
+.sec-foot .lb-fbtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 5px;border-radius:10px;min-width:0;
   background:rgba(10,7,4,.74);border:1px solid rgba(246,214,138,.3);color:#F6E3B4;
   font:700 9.5px 'Tajawal','Cairo',system-ui,sans-serif}
 .sec-foot .lb-fbtn svg{width:16px;height:16px}
@@ -6521,7 +6521,12 @@ function renderLobbyHome(){
     /* the section's name is the second line of the header itself, so nothing can ever
        cover it */
     var titleRow = el('div','sec-titlerow');
-    titleRow.appendChild(el('h2','sec-title', sec.name));
+    var secTitle = el('h2','sec-title', sec.name);
+    secTitle.style.textAlign = 'center';
+    secTitle.style.width = '100%';
+    secTitle.style.margin = '0 auto';
+    secTitle.style.direction = 'rtl';
+    titleRow.appendChild(secTitle);
     head.appendChild(titleRow);
     scr.appendChild(head);
     var body = el('div','sec-body');
@@ -6655,12 +6660,10 @@ function buildHomeFoot(compact){
      reusing its class inside a section screen stacked the buttons in a column. the
      compact bar carries its own geometry so the cascade cannot reshape it */
   if (compact){
-    foot.style.cssText = 'display:flex;flex-direction:row;align-items:center;gap:5px;height:56px;'
-      + 'flex:0 0 auto;padding:0 24px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;'
+    foot.style.cssText = 'display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;height:56px;'
+      + 'flex:0 0 auto;padding:0 6px;overflow:hidden;scrollbar-width:none;'
       + 'background:linear-gradient(180deg,rgba(20,13,5,.92),rgba(10,6,2,.96));'
-      + 'border-top:1px solid rgba(246,214,138,.28);'
-      + '-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);'
-      + 'mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent)';
+      + 'border-top:1px solid rgba(246,214,138,.28)';
   }
   var fico = function(key){
     var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -6668,7 +6671,15 @@ function buildHomeFoot(compact){
     g.innerHTML = FOOT_SVG[key] || FOOT_SVG.coin; return g;
   };
   var soonF = function(what){ return function(){ notice(what + ' قريباً جداً.'); }; };
-  [['الإعدادات', function(){ showGameOptions({}); }, 'settings'],
+  /* a section bar carries the six the player needs from inside a section and no more:
+     twelve at sixty pixels each ran off the screen and cut the first icon in half */
+  (compact ? [['الإعدادات', function(){ showGameOptions({}); }, 'settings'],
+   ['المتجر', function(){ showStore(); }, 'store'],
+   ['العضوية', function(){ showVipShelf(); }, 'crown'],
+   ['الرسائل', function(){ showInbox(); }, 'mail'],
+   ['الصندوق اليومي', function(){ try { Coins.claimDaily(); } catch(e){ try { Coins.claimDaily(); } catch(e2){} } }, 'daily'],
+   ['البطولات', soonF('البطولات'), 'trophy']]
+  : [['الإعدادات', function(){ showGameOptions({}); }, 'settings'],
    ['المتجر', function(){ showStore(); }, 'store'],
    ['شراء كوينز', function(){ showCoins(); }, 'coin'],
    ['العضوية', function(){ showVipShelf(); }, 'crown'],
@@ -6679,10 +6690,10 @@ function buildHomeFoot(compact){
    ['الهدايا', soonF('الهدايا'), 'gift'],
    ['عجلة الحظ', soonF('عجلة الحظ'), 'wheel'],
    ['اللغة', function(){ setLang(LANG === 'ar' ? 'en' : 'ar'); }, 'globe'],
-   ['الشكوى', function(){ showComplaints(); }, 'complaint']]
+   ['الشكوى', function(){ showComplaints(); }, 'complaint']])
   .forEach(function(row3){
     var b = el('button','lb-fbtn');
-    if (compact) b.style.cssText = 'flex:0 0 auto;width:60px;height:46px;display:flex;flex-direction:column;'
+    if (compact) b.style.cssText = 'flex:0 0 auto;width:52px;height:46px;display:flex;flex-direction:column;'
       + 'align-items:center;justify-content:center;gap:2px;padding:2px;border-radius:10px;'
       + 'background:rgba(10,7,4,.74);border:1px solid rgba(246,214,138,.3);color:#F6E3B4';
     var ic = fico(row3[2]);
