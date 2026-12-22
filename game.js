@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '777';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '778';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6511,7 +6511,11 @@ function renderLobbyHome(){
       { name:'الذاكرة', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory'); } },
       { name:'بلياردو', soon:true, art:'assets/cards/card-billiards.webp' },
       { name:'شطرنج', soon:true, art:'assets/cards/card-chess-3d.png' },
-      { name:'سلم وتعبان', art:'assets/cards/card-snakeladder.webp', go:function(){ launch('snakeladder'); } }
+      { name:'سلم وتعبان', art:'assets/cards/card-snakeladder.webp', go:function(){ launch('snakeladder'); } },
+      { name:'باكجامون', soon:true, art:'assets/cards/card-backgammon.webp' },
+      { name:'سودوكو', soon:true, art:'assets/cards/card-sudoku.webp' },
+      { name:'أربعة في صف', soon:true, art:'assets/cards/card-fourline.webp' },
+      { name:'ريفيرسي', soon:true, art:'assets/cards/card-reversi.webp' }
     ];
     var slots = [
       { name:'الصياد', art:'assets/cards/card-fishing.webp', go:function(){ launch('slots','bass'); } },
@@ -6533,7 +6537,10 @@ function renderLobbyHome(){
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
       { name:'عجلة الفواكه', art:'assets/cards/card-fruitwheel.webp', go:function(){ launch('fruitwheel'); } },
-      { name:'فرز الكرة', art:'assets/cards/card-ballsort.webp', go:function(){ launch('ballsort'); } }
+      { name:'فرز الكرة', art:'assets/cards/card-ballsort.webp', go:function(){ launch('ballsort'); } },
+      { name:'بلاك جاك', soon:true, art:'assets/cards/card-blackjack.webp' },
+      { name:'باكارات', soon:true, art:'assets/cards/card-baccarat.webp' },
+      { name:'الصاروخ', soon:true, art:'assets/cards/card-rocket.webp' }
     ];
     var cards = [
       { name:'أونو', art:'assets/cards/card-uno.webp', soon:true },
