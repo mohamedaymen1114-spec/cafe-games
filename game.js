@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '731';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '732';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5937,7 +5937,7 @@ var LOBBY_CSS = `
 /* each section gets its own shape, not one row recoloured: the table games sit in a
    two-column grid so all seven are visible at once, the machines are wide cabinets
    one at a time, the mini games are square tiles, and the paper games read like cards */
-.sec-screen.sec-tables .sec-body,.sec-screen.sec-mini .sec-body{align-items:stretch;padding:6px 12px 12px}
+.sec-screen.sec-tables .sec-body,.sec-screen.sec-mini .sec-body,.sec-screen.sec-slots .sec-body,.sec-screen.sec-all .sec-body{align-items:stretch;padding:6px 12px 12px}
 .sec-screen.sec-tables .sec-row,.sec-screen.sec-mini .sec-row{display:grid;gap:10px;overflow-y:auto;overflow-x:hidden;
   scroll-snap-type:none;padding:4px 0 calc(14px + env(safe-area-inset-bottom));align-content:stretch;grid-auto-rows:minmax(0,1fr)}
 .sec-screen.sec-tables .sec-row{grid-template-columns:repeat(2,minmax(0,1fr))}
