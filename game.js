@@ -669,18 +669,15 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .vpb2-pbody span{font:700 10.5px/1.4 'Tajawal','Cairo',system-ui,sans-serif;color:#9FB2C4;margin-top:1px}
 .vpb2-swatch{display:block;width:22px;height:22px;border-radius:7px;
   box-shadow:inset 0 1px 2px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.45),0 0 10px rgba(255,255,255,.25)}
-/* a clean dark-green stage: no blown-up logo behind the film */
-.cg-appintro{background:radial-gradient(120% 80% at 50% 0%,#143a25 0%,#0b2216 52%,#061009 100%);}
-/* nothing behind the film: the stage is one flat gradient and the film sits in a
-   thin gold frame, so the letterbox reads as a framed picture */
+/* the portrait film fills the phone: nothing behind it, nothing beside it */
+.cg-appintro{background:#000;}
+/* nothing behind the film and no frame around it */
 .cg-appintro::before{content:none}
-/* the film is 16:9 and the phone is not: the whole frame stays visible and the space
-   around it is a lit gold ground, never a black bar */
-/* the whole film stays visible above the bar, wordmark included, and the caption sits
-   above the bar where it cannot be mistaken for the film's own line */
-.cg-appintro .cg-gintro-v{object-fit:contain;height:calc(100% - 112px);top:0;bottom:auto;border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.72),0 0 0 1.5px rgba(243,197,106,.58)}
-.cg-appintro .cg-gintro-bar,.cg-appintro .cg-gintro-cap{position:relative;z-index:3}
-.cg-appintro .cg-gintro-cap{order:-1;margin:0 0 10px;padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.72);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
+/* a 9:16 film on a 9:16 phone: it covers the screen, and the bar and the caption sit
+   on top of the dark bottom of the frame */
+.cg-appintro .cg-gintro-v{object-fit:cover;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+.cg-appintro .cg-gintro-bar,.cg-appintro .cg-gintro-cap{z-index:3}
+.cg-appintro .cg-gintro-cap{padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.62);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
 /* the loading bar is red on a dark gold-edged track, the way he asked for it: the
    white plate it used to sit on read as a browser bar, not part of the app */
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:14px;border-radius:999px;
@@ -3595,7 +3592,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '721';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '722';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
