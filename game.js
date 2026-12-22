@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '806';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '807';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6094,11 +6094,7 @@ var LOBBY_CSS = `
   overflow-x:auto;overflow-y:hidden;height:auto;align-items:flex-start;gap:10px;padding-bottom:4px}
 .sec-screen.sec-tables .sec-card,.sec-screen.sec-mini .sec-card{flex:0 0 auto;width:min(44%,200px);aspect-ratio:1/1;height:auto;min-height:0}
 .sec-screen.sec-tables .sec-card-plate,.sec-screen.sec-mini .sec-card-plate{height:auto;min-height:0;padding:5px 7px}
-/* the slots and all-games lobbies held sideways: the same picture cards, paged sideways,
-   instead of a grid that collapsed to zero height */
-@media (max-height:760px){
-  .sec-screen.sec-slots .sec-row,.sec-screen.sec-all .sec-row{display:flex;flex-direction:row;flex-wrap:nowrap;
-    height:auto;min-height:0;overflow-x:auto;overflow-y:hidden;gap:10px;align-items:flex-start;padding-bottom:4px}
+
   .sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:0 0 auto;width:min(44%,200px);aspect-ratio:1/1;
     height:auto;min-height:0;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0c1310}
   .sec-screen.sec-slots .sec-card-plate,.sec-screen.sec-all .sec-card-plate{height:auto;min-height:0;padding:5px 7px}
