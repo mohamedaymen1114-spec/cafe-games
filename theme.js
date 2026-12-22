@@ -21,7 +21,11 @@ var CSS = `
   content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(125% 95% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%);
 }
-.cafe-root>*,[class$="-root"]>*{position:relative;z-index:1;}
+/* everything inside a screen sits above its plate - except the plate itself, which must
+   keep the absolute placement it was given, or it takes up layout room and pushes the
+   screen's content off the bottom */
+.cafe-root>*:not(.cafe-plate):not([class*="plate"]),[class$="-root"]>*:not(.cafe-plate):not([class*="plate"]){position:relative;z-index:1;}
+.cafe-plate,[class$="-plate"]{position:absolute !important;z-index:0 !important}
 
 /* ---------- عنوان كل شاشة: دهبي متدرّج + حد غامق + توهج ---------- */
 .lb-title,.h2-title,.fw-name,.rv-name,.fl-name,.sd-name,.ld-name,.mm-name,.cv-title,.game-title,
