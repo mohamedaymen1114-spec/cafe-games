@@ -17,8 +17,9 @@ var CSS = `
 .fw-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.fw-stage{flex:1 1 auto;display:grid;place-items:center;position:relative;padding:0 4px}
-.fw-wheel{position:relative;width:min(88vw,352px);aspect-ratio:1/1;border-radius:50%;
+.fw-stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;padding:2px 4px 0}
+.fw-wrap{position:relative;display:block}
+.fw-wheel{position:relative;width:min(86vw,58vh);aspect-ratio:1/1;border-radius:50%;
   border:6px solid #E0A63A;box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,233,168,.35);
   transition:transform 3.4s cubic-bezier(.12,.72,.06,1)}
 .fw-slice{position:absolute;inset:0;clip-path:polygon(50% 50%, 100% 50%, 100% 0);display:flex;justify-content:center}
@@ -26,11 +27,11 @@ var CSS = `
 .fw-hub{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#FFF0B8,#D9A03C 72%);display:grid;place-items:center;
   font:900 11px 'Tajawal',sans-serif;color:#2A1B04;box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:3}
-.fw-pin{position:absolute;left:50%;top:-2px;transform:translateX(-50%);width:0;height:0;z-index:4;
+.fw-pin{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:0;height:0;z-index:4;
   border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #FFE9A8;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-.fw-res{text-align:center;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;min-height:22px;padding:2px 16px 8px}
-.fw-actions{display:flex;gap:8px;padding:0 14px calc(12px + env(safe-area-inset-bottom))}
+.fw-res{flex:0 0 auto;text-align:center;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;min-height:22px;padding:6px 16px 4px}
+.fw-actions{display:flex;gap:8px;margin-top:auto;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
 .fw-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .fw-btn:disabled{opacity:.6}
@@ -70,7 +71,8 @@ function mount(host, ctx){
   var pin = document.createElement('div'); pin.className = 'fw-pin';
   var wheel = document.createElement('div'); wheel.className = 'fw-wheel';
   buildWheel(wheel);
-  stage.appendChild(wheel); stage.appendChild(pin);
+  var wrap = document.createElement('div'); wrap.className = 'fw-wrap';
+  wrap.appendChild(wheel); wrap.appendChild(pin); stage.appendChild(wrap);
   var res = document.createElement('div'); res.className = 'fw-res'; res.textContent = 'دوس لف وشوف فاكهتك';
   var acts = document.createElement('div'); acts.className = 'fw-actions';
   var spin = document.createElement('button'); spin.className = 'fw-btn'; spin.textContent = 'لُف العجلة';
