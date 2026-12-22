@@ -303,7 +303,8 @@ function draw(){
       S.cueImg.style.transform = 'rotate(' + ang + 'rad)';
     } else { S.cueImg.style.display = 'none'; }
   }
-  if (S.pottedEl) S.pottedEl.textContent = S.potted[0] + ' - ' + S.potted[1];
+  /* the chip counts the balls each side still has to clear, not raw pots */
+  if (S.pottedEl && S.group) S.pottedEl.textContent = groupLeft(S.group[0]) + ' - ' + groupLeft(S.group[1]);
 }
 /* the gauge and the shot read the same fraction, so what the bar shows is exactly
    the strength that leaves the cue */
