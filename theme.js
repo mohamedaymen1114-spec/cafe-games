@@ -95,12 +95,14 @@ var CSS = `
   padding:0 6px 3px !important;
   background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.30) 42%,rgba(0,0,0,.78) 100%) !important;
   border-top:0 !important}
-.lb-gcard-name{font-size:12px !important;color:#FFF3D2 !important;-webkit-text-fill-color:#FFF3D2 !important;
-  text-shadow:0 1px 2px #000,0 2px 8px rgba(0,0,0,.95) !important}
+.lb-gcard-name{font-size:12px !important;background:none !important;
+  -webkit-background-clip:border-box !important;background-clip:border-box !important;
+  color:#FFF3D2 !important;-webkit-text-fill-color:#FFF3D2 !important;-webkit-text-stroke:0 !important;
+  text-shadow:0 1px 2px #000,0 2px 8px rgba(0,0,0,.95) !important;filter:none !important}
 /* the grid holds more games than fit, so the row that runs under the fold fades out
    instead of being sliced in half */
-.lb-gamegrid{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 90%,rgba(0,0,0,.15) 100%);
-  mask-image:linear-gradient(180deg,#000 0%,#000 90%,rgba(0,0,0,.15) 100%)}
+.lb-gamegrid{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 84%,rgba(0,0,0,.30) 95%,rgba(0,0,0,.04) 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 84%,rgba(0,0,0,.30) 95%,rgba(0,0,0,.04) 100%)}
 
 /* ---------- الشريط السفلي: كل الأيقونات جوه العرض ---------- */
 .cafe-lobby .lb-foot{overflow:hidden !important;gap:3px !important;padding:0 4px !important}

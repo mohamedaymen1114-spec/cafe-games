@@ -124,7 +124,7 @@ function setup(){
   S.balls.push(cue);
   /* the fifteen object balls in the usual triangle, apex towards the cue ball */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = r * 2 + Math.max(4, r * 0.28), idx = 0, col, row;
+  var spacing = r * 2 + 2, idx = 0, col, row;
   for (col = 0; col < 5; col++){
     for (row = 0; row <= col; row++){
       var px = g.x + g.w * 0.72 + col * spacing * 0.866;
@@ -152,7 +152,10 @@ function setup(){
    (63.5, 60), so a ball of diameter D is drawn at D * 128 / 116 */
 function paintBalls(){
   var g = S.g; if (!g) return;
-  var D = g.w * R * 2, size = D * 128 / 124;
+  /* the photograph is 128 px wide and the ball inside it is 116 px across, so a ball
+     of diameter D is drawn at D * 128 / 116 — the picture then matches the circle the
+     physics uses, and a rack of touching balls looks touching */
+  var D = g.w * R * 2, size = D * 128 / 116;
   S.balls.forEach(function(b){
     if (!b.el) return;
     if (b.potted){ b.el.style.display = 'none'; return; }
