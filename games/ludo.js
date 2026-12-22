@@ -317,6 +317,18 @@ var CSS = `
 
 
 
+.ld-me{display:flex;align-items:center;gap:8px;justify-content:center;width:100%}
+.ld-me-ava{width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid #F3C56A;display:grid;place-items:center;
+  background:#1b0620;font-size:20px;box-shadow:0 0 12px rgba(243,197,106,.45)}
+.ld-me-ava img{width:100%;height:100%;object-fit:cover}
+.ld-me-txt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.ld-me-txt b{font:800 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF3D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.ld-me-coins{font:700 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFD37A}
+.ld-roll{width:100%;max-width:160px;padding:9px 0;border-radius:12px;border:0;cursor:pointer;
+  font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;color:#231703;
+  background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);
+  box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 #FFF6D8}
+.ld-roll:active{transform:scale(.97)}
 @media (orientation:landscape) and (max-height:560px){
   /* wide layout: square board takes the full height on one side, seats stay on top
      and the status + dice move to a side column instead of eating board height */
@@ -332,9 +344,13 @@ var CSS = `
   .ld-hud .ld-pill{padding:4px 8px;font-size:10.5px;}
   .ld-boardwrap{grid-area:board;min-height:0;padding:0 4px 4px;display:flex;align-items:center;justify-content:center;}
   .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;border-radius:14px;}
-  .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-           margin:0 6px 6px 0;padding:10px 8px;border-radius:18px;
-           background:linear-gradient(170deg,rgba(72,16,44,.92),rgba(30,8,40,.94)) !important;}
+  .ld-game{background:radial-gradient(120% 130% at 72% 34%,#7A1348 0%,#4A0A34 42%,#22061E 100%) !important;}
+  .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+           margin:0 6px 6px 0;padding:12px 8px;border-radius:18px;
+           background:linear-gradient(165deg,#4C1030,#2A0A24) !important;
+           border:2px solid #F3C56A;
+           box-shadow:inset 0 0 0 1px rgba(255,235,190,.35),0 14px 30px rgba(0,0,0,.6),0 0 26px rgba(243,197,106,.28);}
+  .ld-boardwrap{padding:0 2px 2px;}
   .ld-status{font-size:13px;line-height:1.6;text-align:center;max-width:186px;}
 }`;
 
@@ -1142,6 +1158,25 @@ function mountModule(host, ctx){
   if (window.CafeGames && window.CafeGames.emoji) hud.appendChild(window.CafeGames.emoji.picker(wrap));
 
   var foot = el('div','ld-foot');
+  /* the side card is the player's card: photo, name, coins, then the die and a roll
+     button, so the column is never an empty panel */
+  try {
+    var me = el('div','ld-me');
+    var av = el('div','ld-me-ava');
+    var photo = null;
+    try { photo = (window.CafeBackend && CafeBackend.playerPhoto && CafeBackend.playerPhoto()) || null; } catch(e0){}
+    if (photo){ var pim = document.createElement('img'); pim.src = photo; pim.alt = ''; av.appendChild(pim); }
+    else av.textContent = '☕';
+    me.appendChild(av);
+    var col = el('div','ld-me-txt');
+    var prof = null; try { prof = (window.Profile && Profile.current && Profile.current()) || null; } catch(e1){}
+    col.appendChild(el('b', null, (prof && prof.name) || 'لاعب القهوة'));
+    var coinTxt = '';
+    try { coinTxt = fmtNum(Coins.balance()) + ' كوينز'; } catch(e2){}
+    if (coinTxt) col.appendChild(el('span','ld-me-coins', coinTxt));
+    me.appendChild(col);
+    foot.appendChild(me);
+  } catch(e){}
   S.els.status = el('div','ld-status');
   S.els.dice = el('div','ld-dice');
   buildDie(S.els.dice);
@@ -1149,6 +1184,10 @@ function mountModule(host, ctx){
   S.els.dice.addEventListener('click', humanRoll);
   foot.appendChild(S.els.status);
   foot.appendChild(S.els.dice);
+  S.els.roll = el('button','ld-roll','ارمي');
+  S.els.roll.type = 'button';
+  S.els.roll.addEventListener('click', humanRoll);
+  foot.appendChild(S.els.roll);
   S.gameEl.appendChild(foot);
 
   host.appendChild(S.homeEl);
