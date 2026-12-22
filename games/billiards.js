@@ -98,7 +98,7 @@ function setup(){
   S.balls.push(cue);
   /* the fifteen object balls in the usual triangle, apex towards the cue ball */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = r * 2.10, idx = 0, col, row;
+  var spacing = r * 2.16, idx = 0, col, row;
   for (col = 0; col < 5; col++){
     for (row = 0; row <= col; row++){
       var px = g.x + g.w * 0.72 + col * spacing * 0.866;
@@ -204,7 +204,7 @@ function draw(){
       var mag = (S.aim && S.aim.active) ? Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy) : 0;
       var ang = (S.aim && S.aim.active) ? Math.atan2(S.aim.dy, S.aim.dx) : (S.aimAngle || 0);
       var cw = Math.min(g.w * 0.46, g.dw * 0.54), chh = cw * 160 / 900;
-      var pull = Math.min(g.dw * 0.035, 3 + mag * 0.26);
+      var pull = Math.min(g.dw * 0.018, 2 + mag * 0.09);
       /* the tip is the image's right end, so the element is placed with its right-centre
          exactly on the ball's edge along the shot axis, and the pull slides it back on
          that same axis only */
