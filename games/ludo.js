@@ -238,6 +238,10 @@ var CSS = `
   background:radial-gradient(circle at 36% 28%,#5A6574 0%,#1E2733 52%,#0A0E14 100%);
   box-shadow:inset 0 2px 3px rgba(0,0,0,.85), inset 0 -1px 1px rgba(255,255,255,.22);}
 .ld-cf i.on{opacity:1;}
+.ld-dieimg{width:100%;height:100%;display:block;object-fit:contain;
+  filter:drop-shadow(0 7px 10px rgba(0,0,0,.55));transition:transform .14s}
+.ld-dice:active .ld-dieimg{transform:scale(.94)}
+.ld-dice.ld-rolling .ld-dieimg{animation:ld-toss .82s cubic-bezier(.3,.7,.4,1);}
 .ld-dice.ld-rolling{animation:ld-toss .82s cubic-bezier(.3,.7,.4,1);}
 @keyframes ld-toss{
   0%{transform:translateY(0) scale(1);}
@@ -320,7 +324,7 @@ var CSS = `
            grid-template-areas:"hud hud" "board foot";height:100%;padding:0;gap:0;}
   .ld-boardwrap{position:relative;}
   /* the die is small and lives in the side card, not on the board */
-  .ld-dice{position:absolute;top:15%;left:73px;right:auto;width:66px;height:66px;transform:none;z-index:6;}
+  .ld-dice{position:static;width:68px;height:68px;margin:2px auto 0;transform:none;z-index:6;}
   .ld-dice::before{display:none;}
   .ld-hud{grid-area:hud;padding:2px 10px 0;gap:6px;}
   .ld-hud .ld-chip{padding:4px 9px;font-size:11px;}
@@ -561,33 +565,35 @@ var FACE_TF = {
 };
 var FACE_SHOW = { 1:[0,0], 2:[-90,0], 3:[0,-90], 4:[0,90], 5:[90,0], 6:[0,-180] };
 function buildDie(node){
+  /* a rendered die: six photographs of the same ivory die, so the face that lands is
+     the number that was rolled */
   node.innerHTML = '';
-  var tilt = el('div','ld-cube-tilt');
-  var cube = el('div','ld-cube');
-  var face = el('div','ld-cf');
-  for (var i=0;i<9;i++) face.appendChild(document.createElement('i'));
-  cube.appendChild(face);
-  tilt.appendChild(cube);
-  node.appendChild(tilt);
-  node._cube = cube;
-  node._face = face;
+  var img = document.createElement('img');
+  img.className = 'ld-dieimg';
+  img.alt = '';
+  img.src = 'assets/ludo/die-1.png';
+  node.appendChild(img);
+  node._img = img;
+  node._face = null;
+  node._cube = null;
   node._spins = 0;
-  setPips(node, 1);
 }
 /* the flat die: the pips of the rolled number are switched on */
 function setPips(node, n){
-  var face = node && node._face; if (!face) return;
+  if (!node) return;
+  if (node._img){ node._img.src = 'assets/ludo/die-' + n + '.png'; return; }
+  var face = node._face; if (!face) return;
   var on = DIE_PIPS[n] || [], dots = face.children, i;
   for (i=0;i<dots.length;i++) dots[i].className = (on.indexOf(i) >= 0 ? 'on' : '');
 }
 function renderDice(n){
-  var node = S.els.dice; if (!node || !node._face) return;
+  var node = S.els.dice; if (!node || (!node._face && !node._img)) return;
   node.classList.toggle('ld-six', n === 6);
   setPips(node, n);
 }
 /* the roll: the pips flick through the numbers, then settle on the rolled one */
 function spinCube(node, value, ms){
-  if (!node || !node._face) return;
+  if (!node || (!node._face && !node._img)) return;
   if (node._spinTimer){ clearInterval(node._spinTimer); node._spinTimer = null; }
   var t0 = Date.now();
   node._spinTimer = setInterval(function(){
@@ -1142,7 +1148,7 @@ function mountModule(host, ctx){
   for (var i=0;i<9;i++) S.els.dice.appendChild(el('span'));
   S.els.dice.addEventListener('click', humanRoll);
   foot.appendChild(S.els.status);
-  wrap.appendChild(S.els.dice);
+  foot.appendChild(S.els.dice);
   S.gameEl.appendChild(foot);
 
   host.appendChild(S.homeEl);

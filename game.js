@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '865';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '866';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5950,12 +5950,12 @@ var LOBBY_CSS = `
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
   filter:saturate(1.65) brightness(1.35) contrast(1.05);}
 .lb-gcard:active{transform:scale(.97);filter:saturate(1.7) brightness(1.45) contrast(1.05)}
-.lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;padding:4px 5px;
-  background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.88));
-  border-top:1px solid rgba(243,197,106,.55);
-  font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF;text-align:center;
-  text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;height:22%;min-height:16px;
+  display:flex;align-items:center;justify-content:center;
+  background:#000000;border-top:1px solid rgba(243,197,106,.7);
+  font:900 13px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF !important;text-align:center;
+  text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cafe-lobby .lb-gcard-plate,.cafe-lobby .lb-gcard-name{color:#FFFFFF !important}
 @media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-height:420px){ .lb-hero{flex-basis:62px} .lb-hero-name{font-size:17px} .lb-gamegrid{grid-auto-rows:58px} .lb-hero-sub{display:none} }
 
