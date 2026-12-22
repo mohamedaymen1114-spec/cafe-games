@@ -21,7 +21,7 @@ var CSS = `
 .bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
 .bi-stage{position:absolute;inset:40px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(120% 120% at 50% 40%,#0E1A14,#060B08 78%)}
 /* the table is a real photograph: the canvas is laid exactly over the felt */
-.bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center center / contain no-repeat}
+.bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center center / 100% 100% no-repeat}
 .bi-canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}
 .bi-balls{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
@@ -69,10 +69,9 @@ function tableGeom(w, h){
      and ends at 96.6% of the width and 92.9% of the height */
   /* the photograph is 16:9 and it is drawn with contain inside this box, so the felt
      is measured inside the drawn rectangle, never inside the box itself */
-  var A = 1600 / 900, dw = w, dh = w / A;
-  if (dh > h){ dh = h; dw = h * A; }
-  var ox = (w - dw) / 2, oy = (h - dh) / 2;
-  return { x: ox + dw * 0.034, y: oy + dh * 0.066, w: dw * 0.932, h: dh * 0.863, wide: dw >= dh, ox: ox, oy: oy, dw: dw, dh: dh };
+  /* the photograph is stretched over the whole stage so the table fills the screen:
+     the felt is measured inside that same box */
+  return { x: w * 0.034, y: h * 0.066, w: w * 0.932, h: h * 0.863, wide: w >= h, ox: 0, oy: 0, dw: w, dh: h };
 }
 /* the ball strip: every ball in play is a dot in its own colour, and a ball that has
    dropped is greyed out, so the player can see what is left without counting the felt */
@@ -99,7 +98,7 @@ function setup(){
   S.balls.push(cue);
   /* the fifteen object balls in the usual triangle, apex towards the cue ball */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = r * 2.06, idx = 0, col, row;
+  var spacing = r * 2.02, idx = 0, col, row;
   for (col = 0; col < 5; col++){
     for (row = 0; row <= col; row++){
       var px = g.x + g.w * 0.72 + col * spacing * 0.866;
@@ -126,7 +125,7 @@ function setup(){
    (63.5, 60), so a ball of diameter D is drawn at D * 128 / 116 */
 function paintBalls(){
   var g = S.g; if (!g) return;
-  var D = g.w * R * 2, size = D * 128 / 116;
+  var D = g.w * R * 2, size = D * 128 / 122;
   S.balls.forEach(function(b){
     if (!b.el) return;
     if (b.potted){ b.el.style.display = 'none'; return; }
@@ -177,7 +176,7 @@ function draw(){
     var ey = dy > 0 ? (g.y + g.h - c0.y) / dy : (dy < 0 ? (g.y - c0.y) / dy : Infinity);
     var len = Math.min(best ? bestT : Infinity, Math.min(ex, ey) - c0.r);
     g2.strokeStyle = 'rgba(255,255,255,.92)'; g2.lineWidth = 2;
-    g2.beginPath(); g2.moveTo(c0.x, c0.y);
+    g2.beginPath(); g2.moveTo(c0.x + dx*c0.r, c0.y + dy*c0.r);
     g2.lineTo(c0.x + dx*len, c0.y + dy*len); g2.stroke();
     if (best){
       var gx = c0.x + dx*len, gy = c0.y + dy*len;
@@ -204,12 +203,19 @@ function draw(){
       var cc = S.balls[0];
       var mag = (S.aim && S.aim.active) ? Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy) : 0;
       var ang = (S.aim && S.aim.active) ? Math.atan2(S.aim.dy, S.aim.dx) : (S.aimAngle || 0);
-      var cw = Math.min(g.w * 0.42, g.dw * 0.50), chh = cw * 160 / 900;
-      var pull = Math.min(g.dw * 0.06, 6 + mag * 0.5);
+      var cw = Math.min(g.w * 0.46, g.dw * 0.54), chh = cw * 160 / 900;
+      var pull = Math.min(g.dw * 0.07, 8 + mag * 0.55);
+      /* the tip is the image's right end, so the element is placed with its right-centre
+         exactly on the ball's edge along the shot axis, and the pull slides it back on
+         that same axis only */
+      var ux = Math.cos(ang), uy = Math.sin(ang);
+      var gap = cc.r + 1.5 + pull;
+      var tipx = cc.x - ux * gap, tipy = cc.y - uy * gap;
       S.cueImg.style.display = 'block';
       S.cueImg.style.width = cw + 'px'; S.cueImg.style.height = chh + 'px';
-      S.cueImg.style.left = (cc.x - cw) + 'px'; S.cueImg.style.top = (cc.y - chh / 2) + 'px';
-      S.cueImg.style.transform = 'rotate(' + ang + 'rad) translateX(' + (-pull) + 'px)';
+      S.cueImg.style.left = (tipx - cw) + 'px'; S.cueImg.style.top = (tipy - chh / 2) + 'px';
+      S.cueImg.style.transformOrigin = '100% 50%';
+      S.cueImg.style.transform = 'rotate(' + ang + 'rad)';
     } else { S.cueImg.style.display = 'none'; }
   }
   if (S.pottedEl) S.pottedEl.textContent = S.potted[0] + ' - ' + S.potted[1];
