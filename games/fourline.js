@@ -8,12 +8,11 @@ var CSS = `
 .fl-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fl-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .fl-turn{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
-.fl-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:5px;margin:8px 10px;padding:8px;border-radius:14px;
-  background:linear-gradient(180deg,#123B63,#0B2540);border:2px solid rgba(243,197,106,.35);align-content:stretch}
-.fl-cell{position:relative;width:88%;aspect-ratio:1/1;align-self:center;justify-self:center;border-radius:50%;background:#071726;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
-.fl-cell.me{background:radial-gradient(circle at 35% 30%,#FFE9A8,#D9A03C);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}
-.fl-cell.op{background:radial-gradient(circle at 35% 30%,#F2E6D2,#B9A78C);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}
-.fl-cell.win{box-shadow:0 0 0 3px #5FE0A8 inset,0 0 12px rgba(95,224,168,.7)}
+.fl-board{flex:1 1 auto;position:relative;aspect-ratio:1/1;max-height:100%;height:100%;width:auto;margin:auto;border-radius:10px;
+  background:url(assets/c4/board.webp) center/100% 100% no-repeat;border:0;box-shadow:0 16px 30px rgba(0,0,0,.55);min-height:0}
+.fl-cell{position:absolute;width:9.2%;height:9.2%;border-radius:50%;background:none;box-shadow:none;display:grid;place-items:center}
+.fl-cell img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.fl-cell.win{box-shadow:0 0 0 3px #5FE0A8,0 0 12px rgba(95,224,168,.7);border-radius:50%}
 .fl-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
 .fl-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .fl-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
@@ -49,8 +48,11 @@ function paint(){
   for (var r=0;r<ROWS;r++) for (var c=0;c<COLS;c++){
     var d = document.createElement('div');
     var v = S.grid[r][c];
-    d.className = 'fl-cell' + (v === 1 ? ' me' : v === 2 ? ' op' : '') + (winSet[r + ',' + c] ? ' win' : '');
+    d.className = 'fl-cell' + (winSet[r + ',' + c] ? ' win' : '');
     d.setAttribute('data-c', c);
+    d.style.left = (15.93 + c * 11.11 - 4.6) + '%';
+    d.style.top  = (21.48 + r * 11.11 - 4.6) + '%';
+    if (v){ var im = document.createElement('img'); im.alt = ''; im.src = 'assets/c4/' + (v === 1 ? 'red' : 'yellow') + '.webp'; d.appendChild(im); }
     S.board.appendChild(d);
   }
   if (S.turnEl) S.turnEl.textContent = S.turn === 0 ? 'دورك' : 'الخصم';
