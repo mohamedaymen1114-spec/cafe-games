@@ -27,6 +27,7 @@ var FACES = [];
 
 var CSS = ''
 + '.mj-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:38px 6px calc(30px + env(safe-area-inset-bottom,0px));'
++ '  background:url(assets/v2/scenes/scene-mahjong.png) center center / cover no-repeat;'
 + '  font-family:Tajawal,Cairo,system-ui,sans-serif;color:#F6EEDC;overflow:hidden;'
 + '  background:radial-gradient(70% 44% at 50% 4%,rgba(255,224,150,.16),rgba(255,224,150,0) 70%),'
 + '  radial-gradient(120% 86% at 50% 0%,#1f7a4e 0%,#0f5236 38%,#08301f 70%,#04150d 100%)}'

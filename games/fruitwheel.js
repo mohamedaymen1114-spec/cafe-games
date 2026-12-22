@@ -5,16 +5,22 @@
 var FRUITS = [
   { name:'تفاح',    img:'apple' },
   { name:'برتقال',  img:'orange' },
+  { name:'عملات',   img:'assets/v2/fruit-wheel/prize-coins.png', prize:true },
   { name:'موز',     img:'banana' },
   { name:'عنب',     img:'grapes' },
+  { name:'هدية',    img:'assets/v2/fruit-wheel/prize-gift.png', prize:true },
   { name:'فراولة',  img:'strawberry' },
   { name:'بطيخ',    img:'watermelon' },
+  { name:'تاج',     img:'assets/v2/fruit-wheel/prize-crown.png', prize:true },
   { name:'كرز',     img:'cherry' },
-  { name:'أناناس',  img:'pineapple' }
+  { name:'أناناس',  img:'pineapple' },
+  { name:'نجمة',    img:'assets/v2/fruit-wheel/prize-star.png', prize:true }
 ];
+/* the new wheel is drawn with its first segment centred half a step past the top */
+var WHEEL_OFFSET = 15;
 var STEP = 360 / FRUITS.length;
 var CSS = `
-.fw-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;overflow:hidden}
+.fw-root{position:absolute;inset:0;display:flex;flex-direction:column;background:url(assets/v2/scenes/scene-fruit-wheel.png) center center / cover no-repeat;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;overflow:hidden}
 .fw-top{display:flex;align-items:center;gap:8px;padding:8px 12px 2px;flex:0 0 auto}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:6px 13px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
@@ -24,7 +30,7 @@ var CSS = `
 .fw-wheel{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
   transition:transform 4s cubic-bezier(.1,.72,.06,1);will-change:transform;
   filter:drop-shadow(0 14px 26px rgba(0,0,0,.65))}
-.fw-pin{position:absolute;left:50%;top:-30.4%;height:30.4%;width:auto;transform:translateX(-50%);pointer-events:none;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.fw-pin{position:absolute;left:50%;top:-24%;height:24%;width:auto;transform:translateX(-50%);pointer-events:none;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 .fw-side{flex:1 1 0;display:flex;flex-direction:column;min-width:0;height:100%;padding:10px 14px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(255,233,168,.07),rgba(0,0,0,.28));border:1px solid rgba(243,197,106,.16)}
 .fw-res{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:4px 6px;border-bottom:1px solid rgba(243,197,106,.12)}
 .fw-res img{width:38px;height:38px;object-fit:contain}
@@ -73,9 +79,9 @@ function mount(host, ctx){
   var main=document.createElement('div'); main.className='fw-main';
   var stage=document.createElement('div'); stage.className='fw-stage';
   var wrap=document.createElement('div'); wrap.className='fw-wrap';
-  var wheel=document.createElement('img'); wheel.className='fw-wheel'; wheel.src='assets/fruit/wheel.webp'; wheel.alt='';
+  var wheel=document.createElement('img'); wheel.className='fw-wheel'; wheel.src='assets/v2/fruit-wheel/fruit-wheel-12.png'; wheel.alt='';
   wrap.appendChild(wheel);
-  var pin=document.createElement('img'); pin.className='fw-pin'; pin.src='assets/fruit/pointer.png'; pin.alt='';
+  var pin=document.createElement('img'); pin.className='fw-pin'; pin.src='assets/v2/fruit-wheel/wheel-pointer.png'; pin.alt='';
   wrap.appendChild(pin);
   stage.appendChild(wrap);
 
@@ -87,7 +93,7 @@ function mount(host, ctx){
   var fr=document.createElement('div'); fr.className='fw-fruits';
   FRUITS.forEach(function(f){
     var d=document.createElement('div'); d.className='fw-fruit';
-    if (f.img){ var im=document.createElement('img'); im.src='assets/fruit/'+f.img+'.webp'; im.alt=''; d.appendChild(im); }
+    if (f.img){ var im=document.createElement('img'); im.src=(f.img.indexOf('assets/')===0? f.img : 'assets/fruit/'+f.img+'.webp'); im.alt=''; d.appendChild(im); }
     var nm2=document.createElement('span'); nm2.textContent=f.name; d.appendChild(nm2);
     fr.appendChild(d);
   });
@@ -103,7 +109,7 @@ function mount(host, ctx){
     S.spinning = true; spin.disabled = true;
     var idx = Math.floor(Math.random()*FRUITS.length);
     /* الفاكهة idx تبقى تحت المؤشر: الصورة تدور R بحيث R ≡ -idx*STEP */
-    var want = ((-idx*STEP) % 360 + 360) % 360;
+    var want = ((-idx*STEP - WHEEL_OFFSET) % 360 + 360) % 360;
     var cur = ((S.angle % 360) + 360) % 360;
     var delta = ((want - cur) % 360 + 360) % 360;
     S.angle += 1440 + delta;
@@ -113,7 +119,7 @@ function mount(host, ctx){
       S.spinning=false; spin.disabled=false;
       var f = FRUITS[idx];
       res.innerHTML = '';
-      if (f.img){ var im=document.createElement('img'); im.src='assets/fruit/'+f.img+'.webp'; im.alt=''; res.appendChild(im); }
+      if (f.img){ var im=document.createElement('img'); im.src=(f.img.indexOf('assets/')===0? f.img : 'assets/fruit/'+f.img+'.webp'); im.alt=''; res.appendChild(im); }
       var t=document.createElement('div'); t.className='t'; t.textContent='طلعت '+f.name;
       res.appendChild(t);
       var d0=new Date(), hh=d0.getHours(), mm=d0.getMinutes();
