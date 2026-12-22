@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '855';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '856';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5918,6 +5918,39 @@ var LOBBY_CSS = `
 .cafe-lobby .lb-bell-badge.pop{animation:cafeBadgePop .46s cubic-bezier(.2,1.5,.4,1);}
 /* five doors: four sections and everything in one place */
 .lb-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;align-content:start;}
+/* the home screen: a wide banner, the family chips, then an even grid of games */
+.lb-secs.lb-grid{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;overflow:hidden}
+.lb-hero{position:relative;flex:0 0 40%;min-height:0;border:0;padding:0;border-radius:20px;overflow:hidden;
+  background:#0b1119 center/cover no-repeat;box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 0 0 2px rgba(243,197,106,.72);}
+.lb-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,8,.86) 0%,rgba(6,10,8,.42) 46%,rgba(6,10,8,.06) 78%);}
+.lb-hero:active{transform:scale(.994)}
+.lb-hero-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  gap:4px;padding:0 18px;text-align:right}
+.lb-hero-kicker{font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;letter-spacing:1px;color:#FFD37A;opacity:.9}
+.lb-hero-name{font:900 30px 'Tajawal','Cairo',system-ui,sans-serif;line-height:1.05;
+  background:linear-gradient(180deg,#FFF3C4,#F3C56A 55%,#B8822B);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.55))}
+.lb-hero-sub{font:700 11.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#EDE3CF;opacity:.92}
+.lb-hero-go{margin-top:5px;padding:6px 16px;border-radius:999px;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#231703;
+  background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 #FFF6D8}
+.lb-chips{display:flex;gap:6px;flex:0 0 auto;overflow-x:auto;padding-bottom:1px}
+.lb-chip{flex:0 0 auto;padding:5px 12px;border-radius:999px;border:1px solid rgba(243,197,106,.5);
+  background:rgba(12,20,16,.72);color:#E9DCC0;font:800 11px 'Tajawal','Cairo',system-ui,sans-serif}
+.lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
+.lb-gamegrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-content:start;padding-bottom:4px}
+.lb-gcard{position:relative;aspect-ratio:1/1;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
+  background:#0b1119 center/cover no-repeat;
+  box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
+  filter:saturate(1.22) brightness(1.14);}
+.lb-gcard:active{transform:scale(.97);filter:saturate(1.22) brightness(1.24)}
+.lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;padding:5px 6px 4px;
+  background:linear-gradient(180deg,rgba(6,10,8,0),rgba(6,10,8,.86) 55%);
+  font:800 11.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF0C8;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-height:420px){ .lb-hero{flex-basis:46%} .lb-hero-name{font-size:24px} }
+
 /* the stack: half panels on top, full panels under them, all sharing the height */
 .lb-secs.lb-stack{display:flex;flex-direction:column;gap:9px;height:100%;min-height:0}
 .lb-halfrow{display:flex;gap:9px;flex:1 1 0;min-height:0}
@@ -6607,33 +6640,52 @@ function renderLobbyHome(){
   }
 
   function paintSection(){
+    /* the home screen: one wide banner on top, then a regular grid of game cards,
+       four to a row, every card the same size, so the page reads in one look */
     row.innerHTML = '';
-    row.className = 'lb-secs lb-stack';
-    var halfRow = el('div','lb-halfrow');
-    SECTIONS.forEach(function(sec){
-      var b = el('button','lb-sec' + (sec.wide ? ' wide' : ''));
-      b.type = 'button';
-      b.style.backgroundImage = 'url("' + sec.art + '")';
-      b.setAttribute('aria-label', sec.name);
-      var list = sectionGames(sec.key);
-      var live = list.filter(function(g){ return !g.soon; }).length;
-      b.appendChild(el('span','lb-sec-count', live ? fmtNum(live) + ' ألعاب' : 'قريباً'));
-      if (!live){
-        /* a door with nothing playable yet says so in the middle of the picture */
-        var lk = el('span','lb-sec-lock');
-        lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
-        lk.setAttribute('aria-label','مقفول');
-        b.appendChild(lk);
-        b.classList.add('locked');
-      }
-      var plate = el('span','lb-sec-plate');
-      plate.appendChild(el('span','lb-sec-name', sec.name));
-      plate.appendChild(el('span','lb-sec-go','‹'));
-      b.appendChild(plate);
-      b.addEventListener('click', function(){ CafeAudio.sfx('tap'); showSectionLobby(sec); });
-      if (sec.half) halfRow.appendChild(b); else row.appendChild(b);
+    row.className = 'lb-secs lb-grid';
+    var heroSec = SECTIONS[0];
+    var hero = el('button','lb-hero');
+    hero.type = 'button';
+    hero.style.backgroundImage = 'url("' + heroSec.art + '")';
+    hero.setAttribute('aria-label', heroSec.name);
+    var heroIn = el('span','lb-hero-in');
+    heroIn.appendChild(el('span','lb-hero-kicker','كافيه الألعاب'));
+    heroIn.appendChild(el('span','lb-hero-name', heroSec.name));
+    var liveTables = sectionGames('tables').filter(function(g){ return !g.soon; }).length;
+    heroIn.appendChild(el('span','lb-hero-sub', fmtNum(liveTables) + ' لعبة على الطاولة · العب مع أصحابك'));
+    heroIn.appendChild(el('span','lb-hero-go','العب دلوقتي'));
+    hero.appendChild(heroIn);
+    hero.addEventListener('click', function(){ CafeAudio.sfx('tap'); showSectionLobby(heroSec); });
+    row.appendChild(hero);
+
+    /* the doors of the other families, as small equal chips, so nothing is lost */
+    var chips = el('div','lb-chips');
+    SECTIONS.forEach(function(sec, si){
+      var c = el('button','lb-chip' + (si === 0 ? ' on' : ''), sec.name);
+      c.type = 'button';
+      c.addEventListener('click', function(){ CafeAudio.sfx('tap'); showSectionLobby(sec); });
+      chips.appendChild(c);
     });
-    row.insertBefore(halfRow, row.firstChild);
+    row.appendChild(chips);
+
+    var grid = el('div','lb-gamegrid');
+    var list = sectionGames('all').filter(function(g){ return !g.soon; });
+    list.forEach(function(g){
+      var c = el('button','lb-gcard');
+      c.type = 'button';
+      if (g.art) c.style.backgroundImage = 'url("' + g.art + '")';
+      c.setAttribute('aria-label', g.name);
+      var plate = el('span','lb-gcard-plate');
+      plate.appendChild(el('span','lb-gcard-name', g.name));
+      c.appendChild(plate);
+      c.addEventListener('click', function(){
+        CafeAudio.sfx('tap');
+        if (g.go) g.go();
+      });
+      grid.appendChild(c);
+    });
+    row.appendChild(grid);
   }
 
   /* the five seconds that open a section: its own art, its name, and the same red
