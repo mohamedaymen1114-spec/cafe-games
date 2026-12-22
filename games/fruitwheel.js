@@ -25,25 +25,25 @@ var CSS = `
 .fw-top{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 12px 2px;flex:0 0 auto}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:6px 13px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.fw-main{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 10px 8px;min-height:0}
-.fw-stage{flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
-.fw-wrap{position:relative;height:100%;max-height:100%;aspect-ratio:1/1;display:block}
+.fw-main{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0 10px 8px;min-height:0}
+.fw-stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding-top:16px}
+.fw-wrap{position:relative;height:100%;aspect-ratio:1/1;max-width:100%;display:block}
 .fw-wheel{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
   transition:transform 4s cubic-bezier(.1,.72,.06,1);will-change:transform;
   filter:drop-shadow(0 14px 26px rgba(0,0,0,.65))}
-.fw-pin{position:absolute;left:50%;top:-24%;height:24%;width:auto;transform:translateX(-50%);pointer-events:none;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-.fw-side{flex:0 0 auto;width:100%;display:flex;flex-direction:row;align-items:center;gap:8px;height:auto;padding:6px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(255,233,168,.10),rgba(0,0,0,.34));border:1px solid rgba(243,197,106,.30)}
-.fw-res{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:2px 8px;border:0;flex:0 0 auto}
+.fw-pin{position:absolute;left:50%;top:-15%;height:15%;width:auto;transform:translateX(-50%);pointer-events:none;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.fw-side{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:8px;padding:6px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(255,233,168,.10),rgba(0,0,0,.34));border:1px solid rgba(243,197,106,.30)}
+.fw-res{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:2px 8px;border:0;flex:0 0 auto;min-width:120px}
 .fw-res img{width:38px;height:38px;object-fit:contain}
 .fw-res .t{font:900 15px 'Tajawal',sans-serif;color:#FFE9A8}
-.fw-hist{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;padding:6px 2px 0}
+.fw-hist{display:none}
 .fw-hist-lbl{font:800 11px 'Tajawal',sans-serif;color:#A79877;padding-bottom:2px}
 .fw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dashed rgba(243,197,106,.16);font:800 12.5px 'Tajawal',sans-serif;color:#FFE9A8}
 .fw-row .t{font:800 11px 'Tajawal',sans-serif;color:#A79877;letter-spacing:.5px}
-.fw-fruits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 6px}
-.fw-fruit{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(243,197,106,.14);font:800 10.5px 'Tajawal',sans-serif;color:#EADFC2}
-.fw-fruit img{width:30px;height:30px;object-fit:contain}
-.fw-btn{margin-top:auto;width:100%;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
+.fw-fruits{display:flex;flex-direction:row;gap:5px;overflow-x:auto;flex:1 1 auto;padding:0}
+.fw-fruit{flex:0 0 auto;width:48px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(243,197,106,.14);font:800 10.5px 'Tajawal',sans-serif;color:#EADFC2}
+.fw-fruit img{width:24px;height:24px;object-fit:contain}
+.fw-btn{margin:0;flex:0 0 auto;border:0;border-radius:14px;padding:11px 16px;font:900 14px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .fw-btn:disabled{opacity:.6}
 `;
