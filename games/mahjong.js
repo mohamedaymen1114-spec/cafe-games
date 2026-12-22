@@ -272,7 +272,7 @@ function mount(host, ctx){
     alive.forEach(function(t, k){ t.face = faces[k]; });
     S.sel = null; S.combo = 0;
     S.shuffles--;
-    S.log.push({ a:'s', t: Date.now() });
+    S.log.push({ a:'s', t: Date.now() - S.t0 });
     shuffleBtn.textContent = 'خلط · ' + S.shuffles;
     if (window.CafeAudio){ try { CafeAudio.sfx('tap'); } catch(e){} }
     render(); paintStats();
@@ -302,6 +302,9 @@ function mount(host, ctx){
     if (S.over) return;
     S.over = true;
     if (S.timer){ clearInterval(S.timer); S.timer = null; }
+    /* a paid run settles on the server, which replays the pairs from the ticket seed.
+       with no ticket open this is a no-op, so free play never calls the server */
+    if (window.CafeGames && CafeGames.settleRun){ try { CafeGames.settleRun('mahjong', S.log); } catch(e){} }
     if (outcome === 'win' && window.CafeAudio){ try { CafeAudio.sfx('fanfare'); } catch(e){} }
     var over = el('div','mj-over');
     over.appendChild(el('h3', null, outcome === 'win' ? 'خلّصت اللوحة' : 'الوقت خلص'));

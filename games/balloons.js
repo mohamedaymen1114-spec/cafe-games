@@ -262,7 +262,10 @@ function mount(host, ctx){
     if (S.timer){ clearInterval(S.timer); S.timer = null; }
     var bonus = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
     var signed = !!(window.CafeBackend && window.CafeBackend.signedIn && window.CafeBackend.signedIn());
-    if (S.paidIn && window.CafeGames && CafeGames.settleGame){
+    if (S.paidIn && window.CafeGames && CafeGames.settleRun){
+      /* the taps go to the server, which rebuilds the grid and scores the run itself */
+      try { CafeGames.settleRun('balloons', S.log); } catch(e){}
+    } else if (S.paidIn && window.CafeGames && CafeGames.settleGame){
       try { if (CafeGames.recordResult) CafeGames.recordResult('balloons', 'normal', outcome); } catch(e){}
       try { CafeGames.settleGame('balloons', 'normal', outcome, S.stake); } catch(e){}
     }
