@@ -26,14 +26,15 @@ var CSS = `
 .bi-plane{position:absolute;inset:0;transform-origin:50% 50%;transform:rotateX(20deg) scale(1.06);
   transform-style:preserve-3d}
 .bi-light{position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(30% 26% at 24% 6%,rgba(255,242,200,.34),rgba(255,242,200,0) 70%),
-             radial-gradient(30% 26% at 76% 6%,rgba(255,242,200,.34),rgba(255,242,200,0) 70%),
-             radial-gradient(125% 95% at 50% 52%,rgba(0,0,0,0) 42%,rgba(0,0,0,.62) 100%)}
+  background:radial-gradient(34% 30% at 24% 4%,rgba(255,246,214,.50),rgba(255,246,214,0) 72%),
+             radial-gradient(34% 30% at 76% 4%,rgba(255,246,214,.50),rgba(255,246,214,0) 72%),
+             radial-gradient(80% 60% at 50% 48%,rgba(255,250,225,.10),rgba(0,0,0,0) 70%),
+             radial-gradient(130% 100% at 50% 52%,rgba(0,0,0,0) 55%,rgba(0,0,0,.40) 100%)}
 .bi-shadow{position:absolute;left:-2%;right:-2%;bottom:-4%;height:14%;z-index:-1;
   background:radial-gradient(60% 100% at 50% 0%,rgba(0,0,0,.75),rgba(0,0,0,0) 72%);filter:blur(6px)}
 /* the table is a real photograph: the canvas is laid exactly over the felt */
 .bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center center / 100% 100% no-repeat;
-  filter:drop-shadow(0 26px 30px rgba(0,0,0,.72))}
+  filter:drop-shadow(0 26px 30px rgba(0,0,0,.72)) brightness(1.14) saturate(1.06)}
 /* a real cue: dark butt, maple shaft, white ferrule, blue tip - drawn, not a photo line */
 .bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%;
   border-radius:4px;
@@ -95,7 +96,7 @@ var CSS = `
 function inject(){ if (document.getElementById('bi-css')) return; var s=document.createElement('style'); s.id='bi-css'; s.textContent=CSS; document.head.appendChild(s); }
 
 var COLORS = ['#E0C24F','#4F7FE0','#E05A4F','#8E6FD8','#E08A3C','#4FA36F','#C0507A','#7A5230','#2F8FB0'];
-var R = 0.0138; /* ball radius: the felt is 100%, a ball is 2.76% of it across */
+var R = 0.0112; /* ball radius: a real 57 mm ball on a 2.54 m table is 2.24% of the length across */
 var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null, clockEl:null, clockLeft:20, clockId:null, pw:null, pwFill:null, pwGrad:null, pwNum:null, pwTok:0, endEl:null, lastBallSfx:0, spin:{x:0,y:0} };
 /* the clock counts the seconds of the turn down and stops at zero. what should happen at
    zero is not decided yet, so nothing is taken away from the player */
@@ -195,7 +196,7 @@ function setup(){
       im.src = 'assets/billiards/' + (b.cue ? 'cue' : 'b' + (b.id < 10 ? '0' + b.id : b.id)) + '.webp';
       im.alt = '';
       im.draggable = false;
-      im.style.filter = 'drop-shadow(0 3px 3px rgba(0,0,0,.55))';
+      im.style.filter = 'drop-shadow(0 2px 2px rgba(0,0,0,.62))';
       b.el = im;
       S.ballLayer.appendChild(im);
     });
