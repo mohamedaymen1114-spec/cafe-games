@@ -728,14 +728,14 @@ var CSS = `
   .dm-game .dm-actions{right:74px !important;top:auto !important;bottom:132px !important;transform:none !important;}
 }
 
-`;
+
 /* the tile is a photograph of a real domino; every painted background is switched off */
 .dm-tile{background:transparent !important;background-image:none !important;border:0 !important;box-shadow:none !important}
 .dm-face{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;pointer-events:none;
   filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));border-radius:13px}
 .dm-half,.dm-div{position:relative;z-index:1}
 .dm-pip{background:#221A10 !important;box-shadow:none !important}
-
+`;
 
 function injectStyles(){
   if (document.getElementById('dm-styles')) return;
