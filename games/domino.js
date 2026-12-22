@@ -729,6 +729,13 @@ var CSS = `
 }
 
 `;
+/* the tile is a photograph of a real domino; every painted background is switched off */
+.dm-tile{background:transparent !important;background-image:none !important;border:0 !important;box-shadow:none !important}
+.dm-face{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;pointer-events:none;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));border-radius:13px}
+.dm-half,.dm-div{position:relative;z-index:1}
+.dm-pip{background:#221A10 !important;box-shadow:none !important}
+
 
 function injectStyles(){
   if (document.getElementById('dm-styles')) return;
@@ -1393,6 +1400,12 @@ function schedule(fn, ms){
 
 function makeTile(v1, v2, orient, variant){
   var t = el('div', 'dm-tile dm-' + orient + (variant ? ' dm-' + variant : ''));
+  var face = document.createElement('img');
+  face.className = 'dm-face';
+  face.src = 'assets/domino/' + (orient === 'h' ? 'tile-blank-h' : 'tile-blank') + '.webp';
+  face.alt = '';
+  face.draggable = false;
+  t.appendChild(face);
   if (v1 === v2) t.classList.add('dm-double');
   var h1 = el('div','dm-half'), h2 = el('div','dm-half dm-half-b');
   var pos1 = PIP_POS[v1] || [], pos2 = PIP_POS[v2] || [], i, p;
