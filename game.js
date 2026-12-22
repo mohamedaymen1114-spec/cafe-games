@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '741';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '742';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5950,8 +5950,9 @@ var LOBBY_CSS = `
 .sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:none;aspect-ratio:16/10;height:auto;min-height:0}
 .sec-screen.sec-all .sec-row{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(104px,auto)}
 .sec-screen.sec-all .sec-card{aspect-ratio:auto;min-height:104px;height:auto}
-.sec-screen.sec-all .sec-card-name{font-size:11px;line-height:1.14}
-.sec-screen.sec-all .sec-card-go{font-size:9.5px;padding:3px 6px}
+.sec-screen.sec-all .sec-card-plate{flex-direction:column;align-items:stretch;gap:2px;left:5px;right:5px;bottom:5px;padding:3px 4px}
+.sec-screen.sec-all .sec-card-name{font-size:10.5px;line-height:1.1;text-align:center;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden}
+.sec-screen.sec-all .sec-card-go{width:100%;min-width:0;text-align:center;font-size:9.5px;padding:2px 0;line-height:1.15}
 @media (max-height:760px){.sec-screen.sec-slots .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}.sec-screen.sec-slots .sec-card{aspect-ratio:1/1.06}.sec-screen.sec-slots .sec-card-plate{flex-direction:column;align-items:stretch;gap:3px;padding:4px}.sec-screen.sec-slots .sec-card-name{font-size:10.5px;line-height:1.12}.sec-screen.sec-slots .sec-card-go{width:100%;text-align:center;padding:3px 4px;font-size:9.5px}}
 .sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:3/2}
 /* held sideways there is width but little height, so the grids widen instead of
