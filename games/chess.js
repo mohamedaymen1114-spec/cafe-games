@@ -29,11 +29,15 @@ var CSS = `
    rank is ever cut off the bottom */
 @media (orientation:landscape){
   .ch-root{overflow:hidden}
-  .ch-board{flex:1 1 0;min-height:0;aspect-ratio:1/1;width:auto;max-width:100%;align-self:center;margin:4px auto}
-  .ch-top{padding:6px 10px 2px}
-  .ch-msg{min-height:16px;padding:1px 12px 3px;font-size:12px}
-  .ch-actions{padding:0 10px calc(8px + env(safe-area-inset-bottom))}
-  .ch-btn{padding:9px 8px;font-size:13px}
+  /* the board takes every pixel of height the bars leave it, and nothing overlaps it */
+  .ch-board{flex:1 1 auto;min-height:0;height:100%;width:auto;aspect-ratio:1/1;max-width:100%;
+    max-height:100%;align-self:center;margin:2px auto}
+  .ch-top{padding:4px 10px 0}
+  .ch-name{font-size:14px}
+  .ch-back{padding:5px 12px;font-size:12px}
+  .ch-msg{min-height:0;padding:0 12px 2px;font-size:11px}
+  .ch-actions{flex:0 0 auto;padding:0 10px calc(6px + env(safe-area-inset-bottom))}
+  .ch-btn{padding:8px;font-size:13px}
 }
 `;
 function inject(){ if (document.getElementById('ch-css')) return; var s=document.createElement('style'); s.id='ch-css'; s.textContent=CSS; document.head.appendChild(s); }
