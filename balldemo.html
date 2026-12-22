@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>معاينة الكورة</title>
+<style>
+html,body{margin:0;height:100%;background:#0b120d;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+</style></head><body>
+<canvas id="c"></canvas>
+<script src="ball3d.js"></script>
+<script>
+var cv = document.getElementById('c');
+function paint(){
+  var dpr = window.devicePixelRatio || 1;
+  var W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  var g = cv.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  /* the felt, lit like the table: two warm pools from above */
+  var f = g.createLinearGradient(0,0,0,H);
+  f.addColorStop(0,'#1c7a3e'); f.addColorStop(0.5,'#177034'); f.addColorStop(1,'#0f5227');
+  g.fillStyle = f; g.fillRect(0,0,W,H);
+  var lamp = g.createRadialGradient(W*0.30,H*0.06,10,W*0.30,H*0.06,W*0.62);
+  lamp.addColorStop(0,'rgba(255,236,180,0.30)'); lamp.addColorStop(1,'rgba(255,236,180,0)');
+  g.fillStyle = lamp; g.fillRect(0,0,W,H);
+  var r = Math.min(W,H)*0.30;
+  CafeBall3D.draw(g, W*0.50, H*0.50, r, 9);
+  /* the same ball at the size it is on the real table, for scale */
+  CafeBall3D.draw(g, W*0.14, H*0.86, r*0.112, 9);
+  CafeBall3D.draw(g, W*0.20, H*0.86, r*0.112, 3);
+}
+paint(); window.addEventListener('resize', paint);
+</script></body></html>

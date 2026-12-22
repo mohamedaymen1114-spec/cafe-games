@@ -56,8 +56,9 @@ var CSS = `
 .bi-btn.ghost{background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.3);color:#F3E3BE}
 /* the power bar: a vertical gauge on the side of the screen. it rises with the pull
    and its colour goes green -> yellow -> red, so the strength is read at a glance */
-.bi-power{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:30px;height:54%;z-index:6;opacity:0;transition:opacity .16s ease;pointer-events:none}
-.bi-power.on{opacity:1}
+.bi-msg:empty{display:none}
+.bi-power{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:46px;height:64%;z-index:8;opacity:1;pointer-events:auto;touch-action:none;cursor:ns-resize}
+.bi-power.on .bi-power-track{box-shadow:inset 0 0 12px rgba(0,0,0,.75),0 0 16px rgba(255,190,80,.55)}
 .bi-power-track{position:absolute;inset:0;border-radius:999px;background:rgba(3,7,5,.80);border:1px solid rgba(243,197,106,.5);
   box-shadow:inset 0 0 12px rgba(0,0,0,.75),0 2px 12px rgba(0,0,0,.5);overflow:hidden}
 .bi-power-fill{position:absolute;left:3px;right:3px;bottom:3px;height:0;overflow:hidden;border-radius:999px}
@@ -65,7 +66,7 @@ var CSS = `
   background:linear-gradient(0deg,#35D07C 0%,#7BE06A 22%,#FFD24A 52%,#FF8A2B 78%,#FF3B2F 100%);
   box-shadow:0 0 14px rgba(255,180,60,.55)}
 .bi-power-cap{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font:800 11px 'Tajawal',sans-serif;color:#C9BFA8;white-space:nowrap}
-.bi-power-num{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);direction:ltr;
+.bi-power-num{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);direction:ltr;z-index:2;
 
   font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,8,6,.85);
   border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:2px 7px;white-space:nowrap}
@@ -253,10 +254,9 @@ function draw(){
   var pr = g.h * 0.042;
   void pr;
   /* aim line, and the ghost ball where the cue ball would first touch another ball */
-  if (S.aim && S.aim.active){
+  if (!S.running && !S.done && S.balls.length && typeof S.aimAngle === 'number'){
     var c0 = S.balls[0];
-    var dx = S.aim.dx, dy = S.aim.dy, dl = Math.sqrt(dx*dx + dy*dy) || 1;
-    dx /= dl; dy /= dl;
+    var dx = Math.cos(S.aimAngle), dy = Math.sin(S.aimAngle);
     /* one angle for the line and for the cue, so they can never disagree */
     S._ang = Math.atan2(dy, dx);
     /* nearest ball along the line: project each centre onto the ray and keep the first
@@ -303,7 +303,7 @@ function draw(){
   if (S.cueImg){
     if (!S.running && !S.done && S.balls.length && !S.balls[0].potted){
       var cc = S.balls[0];
-      var mag = (S.aim && S.aim.active) ? Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy) : 0;
+      var mag = (S.pwCur || 0) * pullMax();
       var ang = (typeof S._ang === 'number') ? S._ang : (S.aimAngle || 0);
       var cw = Math.min(g.w * 0.46, g.dw * 0.54), chh = Math.max(7, Math.min(13, cw * 0.026));
       var pull = Math.min(g.dw * 0.010, 1 + mag * 0.045);
@@ -336,12 +336,24 @@ function powerFrac(mag){ return Math.max(0, Math.min(1, mag / pullMax())); }
 function updatePower(frac){
   if (!S.pwFill) return;
   frac = Math.max(0, Math.min(1, frac || 0));
+  S.pwCur = frac;
   S.pwFill.style.height = (frac * 100) + '%';
   if (S.pwGrad){
     var th = S.pwFill.parentNode ? S.pwFill.parentNode.clientHeight : 0;
     if (th > 0) S.pwGrad.style.height = th + 'px';
   }
   if (S.pwNum) S.pwNum.textContent = Math.round(frac * 100) + '%';
+}
+function decayPower(){
+  var tok = ++S.pwTok, start = 0, from = S.pwCur || 0;
+  function tick(t){
+    if (S.pwTok !== tok) return;
+    if (!start) start = t;
+    var k = Math.min(1, (t - start) / 520);
+    updatePower(from * (1 - k));
+    if (k < 1) requestAnimationFrame(tick); else powerOn(false);
+  }
+  requestAnimationFrame(tick);
 }
 function powerOn(on){
   if (!S.pw) return;
@@ -580,7 +592,7 @@ function mount(host, ctx){
   var endT = document.createElement('div'); endT.className = 'bi-end-t';
   var endS = document.createElement('div'); endS.className = 'bi-end-s';
   var endB = document.createElement('button'); endB.className = 'bi-end-b'; endB.textContent = 'لعبة جديدة';
-  endB.onclick = function(){ setup(); S.turn = 0; hideEnd(); draw(); say('اسحب على الترابيزة ووجّه العصاية، وسيب'); resetClock(); };
+  endB.onclick = function(){ setup(); S.turn = 0; hideEnd(); draw(); say('اسحب على الترابيزة للتوجيه، واسحب شريط القوة للضرب'); resetClock(); };
   endCard.appendChild(endT); endCard.appendChild(endS); endCard.appendChild(endB);
   endEl.appendChild(endCard);
   S.endEl = endEl;
@@ -589,7 +601,7 @@ function mount(host, ctx){
   var msg = document.createElement('div'); msg.className = 'bi-msg'; S.msg = msg;
   var acts = document.createElement('div'); acts.className = 'bi-actions';
   var again = document.createElement('button'); again.className = 'bi-btn'; again.textContent = 'لعبة جديدة';
-  again.onclick = function(){ setup(); S.turn = 0; draw(); say('اسحب على الترابيزة ووجّه العصاية، وسيب'); };
+  again.onclick = function(){ setup(); S.turn = 0; draw(); say('اسحب على الترابيزة للتوجيه، واسحب شريط القوة للضرب'); };
   var hint = document.createElement('button'); hint.className = 'bi-btn ghost'; hint.textContent = 'دورك';
   hint.onclick = function(){ S.turn = 1 - S.turn; say('دور ' + (S.turn ? 'الخصم' : 'أنت')); };
   acts.appendChild(again); acts.appendChild(hint);
@@ -609,49 +621,77 @@ function mount(host, ctx){
   }
   /* a drag anywhere on the felt aims the cue: pull back from the white ball and let go.
      the whole table is the control, so a thumb never has to find the ball itself */
+  /* the table aims, the bar is the power: dragging on the felt only turns the cue,
+     and the shot leaves when the finger lifts off the gauge */
   function down(e){
     if (S.running || S.done || !S.balls.length) return;
     if (S.aim && S.aim.active) return;
     var p = pos(e), c = S.balls[0];
-    S.aim = { active:true, sx:p.x, sy:p.y, dx:0, dy:0 };
-    S.pwTok++;
-    updatePower(0); powerOn(true);
-    var dx = c.x - p.x, dy = c.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    S.aim = { active:true, sx:p.x, sy:p.y };
+    var dx = c.x - p.x, dy = c.y - p.y;
     S.aimAngle = Math.atan2(dy, dx);
+    draw();
     if (e.cancelable) e.preventDefault();
   }
   function move(e){
     if (!S.aim || !S.aim.active) return;
     var p = pos(e), c = S.balls[0];
-    var dx = c.x - p.x, dy = c.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var cap = Math.min(len, S.g.w * 0.20);
-    S.aim.dx = dx / len * cap; S.aim.dy = dy / len * cap;
-    S.aimAngle = Math.atan2(S.aim.dy, S.aim.dx);
-    updatePower(powerFrac(cap));
+    var dx = c.x - p.x, dy = c.y - p.y;
+    if (Math.abs(dx) + Math.abs(dy) > 1) S.aimAngle = Math.atan2(dy, dx);
     draw();
     if (e.cancelable) e.preventDefault();
   }
   function up(){
     if (!S.aim || !S.aim.active) return;
-    var c = S.balls[0];
-    var power = Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy);
-    var frac = powerFrac(power);
     S.aim.active = false;
-    if (power < 4){ powerOn(false); updatePower(0); draw(); return; }
-    /* the bar is the truth: the cue leaves at exactly the strength it shows */
+    draw();
+  }
+  /* the gauge: drag up and down on it, the cue pulls back on its own axis and the
+     shot leaves at exactly the strength the gauge shows */
+  function pwPos(e){
+    var t = S.pwTrack.getBoundingClientRect();
+    var y = e.touches ? e.touches[0].clientY : e.clientY;
+    return Math.max(0, Math.min(1, 1 - (y - t.top) / (t.height || 1)));
+  }
+  function pwDown(e){
+    if (S.running || S.done || !S.balls.length) return;
+    S.pwDrag = true; S.pwTok++;
+    powerOn(true); updatePower(pwPos(e)); draw();
+    if (e.cancelable) e.preventDefault();
+  }
+  function pwMove(e){
+    if (!S.pwDrag) return;
+    updatePower(pwPos(e)); draw();
+    if (e.cancelable) e.preventDefault();
+  }
+  function pwUp(){
+    if (!S.pwDrag) return;
+    S.pwDrag = false;
+    var frac = S.pwCur || 0;
+    if (frac < 0.05 || S.running || S.done){ decayPower(); draw(); return; }
+    shoot(frac);
+  }
+  function shoot(frac){
+    var c = S.balls[0];
+    var ang = (typeof S.aimAngle === 'number') ? S.aimAngle : 0;
+    var ux = Math.cos(ang), uy = Math.sin(ang);
     var speed = 4 + 66 * frac;
-    var ux = S.aim.dx / (power || 1), uy = S.aim.dy / (power || 1);
     c.vx = ux * speed; c.vy = uy * speed;
     c.spinX = S.spin.x; c.spinY = S.spin.y; c.spinLive = true;
     if (S.spinEl) S.spinEl.classList.add('dim');
     c.dirx = ux; c.diry = uy;
     updatePower(frac); powerOn(true);
     var tok = S.pwTok;
-    setTimeout(function(){ if (S.pwTok === tok){ powerOn(false); updatePower(0); } }, 700);
+    setTimeout(function(){ if (S.pwTok === tok) decayPower(); }, 1100);
     sfx('cue');
     S.running = true; say(''); requestAnimationFrame(step);
   }
+  S.pwTrack = pw.querySelector('.bi-power-track');
   if (window.PointerEvent){
+    pw.addEventListener('pointerdown', pwDown);
+    pw.addEventListener('pointermove', pwMove);
+    window.addEventListener('pointerup', pwUp);
+    window.addEventListener('pointercancel', pwUp);
     cv.addEventListener('pointerdown', down);
     cv.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -663,9 +703,15 @@ function mount(host, ctx){
     cv.addEventListener('mousedown', down);
     cv.addEventListener('mousemove', move);
     window.addEventListener('mouseup', up);
+    pw.addEventListener('mousedown', pwDown);
+    pw.addEventListener('mousemove', pwMove);
+    window.addEventListener('mouseup', pwUp);
+    pw.addEventListener('touchstart', pwDown, {passive:true});
+    pw.addEventListener('touchmove', pwMove, {passive:false});
+    window.addEventListener('touchend', pwUp);
   }
 
-  requestAnimationFrame(function(){ draw(); setup(); draw(); say('اسحب على الترابيزة ووجّه العصاية، وسيب'); resetClock(); });
+  requestAnimationFrame(function(){ draw(); setup(); draw(); say('اسحب على الترابيزة للتوجيه، واسحب شريط القوة للضرب'); resetClock(); });
   setTimeout(function(){ draw(); }, 200);
 }
 
