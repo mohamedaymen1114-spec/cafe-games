@@ -65,11 +65,21 @@ function draw(){
   /* rails */
   g2.strokeStyle = '#8B5A2B'; g2.lineWidth = 8; g2.strokeRect(g.x, g.y, g.w, g.h);
   g2.strokeStyle = 'rgba(243,197,106,.55)'; g2.lineWidth = 1.5; g2.strokeRect(g.x + 5, g.y + 5, g.w - 10, g.h - 10);
-  /* pockets */
-  var pr = g.h * 0.055;
-  var pockets = [[g.x, g.y], [g.x + g.w / 2, g.y], [g.x + g.w, g.y], [g.x, g.y + g.h], [g.x + g.w / 2, g.y + g.h], [g.x + g.w, g.y + g.h]];
-  g2.fillStyle = '#08120C';
-  pockets.forEach(function(p){ g2.beginPath(); g2.arc(p[0], p[1], pr, 0, 7); g2.fill(); });
+  /* pockets, kept inside the rails and clipped to the table */
+  var pr = g.h * 0.042;
+  var inset = 7;
+  var pockets = [
+    [g.x + inset, g.y + inset], [g.x + g.w / 2, g.y + 3], [g.x + g.w - inset, g.y + inset],
+    [g.x + inset, g.y + g.h - inset], [g.x + g.w / 2, g.y + g.h - 3], [g.x + g.w - inset, g.y + g.h - inset]
+  ];
+  g2.save();
+  g2.beginPath(); g2.rect(g.x + 1, g.y + 1, g.w - 2, g.h - 2); g2.clip();
+  pockets.forEach(function(p){
+    g2.beginPath(); g2.arc(p[0], p[1], pr, 0, 7);
+    g2.fillStyle = '#08120C'; g2.fill();
+    g2.strokeStyle = 'rgba(243,197,106,.35)'; g2.lineWidth = 1; g2.stroke();
+  });
+  g2.restore();
   /* aim line */
   if (S.aim && S.aim.active){
     var c0 = S.balls[0];
