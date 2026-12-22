@@ -23,22 +23,36 @@ var R = 0.032; /* ball radius relative to table width */
 var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null };
 
 function tableGeom(w, h){
-  /* portrait table (1:2) so it fills the phone screen */
-  var tw = w, th = w * 2;
-  if (th > h){ th = h; tw = h / 2; }
-  return { x: (w - tw) / 2, y: (h - th) / 2, w: tw, h: th };
+  /* the table keeps its own 2:1 shape and turns with the screen: tall on a phone held
+     upright, long across a phone held sideways, and never cut off */
+  var wide = w > h, tw, th;
+  if (wide){
+    th = h; tw = th * 2;
+    if (tw > w){ tw = w; th = tw / 2; }
+  } else {
+    tw = w; th = w * 2;
+    if (th > h){ th = h; tw = h / 2; }
+  }
+  return { x: (w - tw) / 2, y: (h - th) / 2, w: tw, h: th, wide: wide };
 }
 function setup(){
   var g = S.g, r = g.w * R;
   S.balls = [];
   var cue = { x: g.x + g.w / 2, y: g.y + g.h * 0.80, vx:0, vy:0, r:r, c:'#FFF6E0', cue:true };
+  if (g.wide){ cue.x = g.x + g.w * 0.18; cue.y = g.y + g.h / 2; }
   S.balls.push(cue);
-  /* rack the nine object balls in a triangle on the right */
+  /* rack the nine object balls in a triangle at the far end of the table */
   var idx = 0, spacing = r * 2.05;
   for (var col = 0; col < 4; col++){
     for (var row = 0; row <= col; row++){
-      var px = g.x + g.w / 2 + (row - col / 2) * spacing;
-      var py = g.y + g.h * 0.26 + col * spacing * 0.9;
+      var px, py;
+      if (g.wide){
+        px = g.x + g.w * 0.74 - col * spacing * 0.9;
+        py = g.y + g.h / 2 + (row - col / 2) * spacing;
+      } else {
+        px = g.x + g.w / 2 + (row - col / 2) * spacing;
+        py = g.y + g.h * 0.26 + col * spacing * 0.9;
+      }
       S.balls.push({ x:px, y:py, vx:0, vy:0, r:r, c:COLORS[idx % COLORS.length], id:idx + 1 });
       idx++;
     }
