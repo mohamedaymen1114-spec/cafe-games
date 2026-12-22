@@ -8,6 +8,12 @@ var CSS = `
 .bi-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .bi-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .bi-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:74px;text-align:left}
+/* the turn clock sits in the header the way the café table shows it: a gold ring with
+   the seconds left inside */
+.bi-clock{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
+  box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
+.bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
 .bi-stage{flex:1 1 auto;position:relative;display:block;padding:0;min-height:0;overflow:hidden}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
 .bi-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
@@ -20,7 +26,22 @@ function inject(){ if (document.getElementById('bi-css')) return; var s=document
 
 var COLORS = ['#E0C24F','#4F7FE0','#E05A4F','#8E6FD8','#E08A3C','#4FA36F','#C0507A','#7A5230','#2F8FB0'];
 var R = 0.032; /* ball radius relative to table width */
-var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null };
+var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null, clockEl:null, clockLeft:20, clockId:null };
+/* the clock counts the seconds of the turn down and stops at zero. what should happen at
+   zero is not decided yet, so nothing is taken away from the player */
+function resetClock(){
+  S.clockLeft = 20;
+  if (S.clockEl){ S.clockEl.textContent = '20'; S.clockEl.classList.remove('low'); }
+  if (S.clockId) clearInterval(S.clockId);
+  S.clockId = setInterval(function(){
+    S.clockLeft = Math.max(0, S.clockLeft - 1);
+    if (S.clockEl){
+      S.clockEl.textContent = String(S.clockLeft);
+      if (S.clockLeft <= 5) S.clockEl.classList.add('low');
+    }
+    if (S.clockLeft <= 0) clearInterval(S.clockId);
+  }, 1000);
+}
 
 function tableGeom(w, h){
   /* the table keeps its own 2:1 shape and turns with the screen: tall on a phone held
@@ -166,7 +187,7 @@ function step(){
       S.done = true;
       say(S.potted[0] === S.potted[1] ? 'تعادل ' + S.potted[0] + ' - ' + S.potted[1] : (S.potted[0] > S.potted[1] ? 'كسبت ' : 'الخصم كسب ') + S.potted[0] + ' - ' + S.potted[1]);
     } else {
-      S.turn = 1 - S.turn;
+      S.turn = 1 - S.turn; resetClock();
       if (S.turnEl) S.turnEl.textContent = S.turn ? 'دور الخصم' : 'دورك';
       say('دور ' + (S.turn ? 'الخصم' : 'أنت') + ' — اسحب وفلت');
     }
@@ -189,7 +210,9 @@ function mount(host, ctx){
   back.onclick = function(){ S.running = false; if (ctx && ctx.onExit) ctx.onExit(); };
   var nm = document.createElement('div'); nm.className = 'bi-name'; nm.textContent = 'بلياردو';
   var sc = document.createElement('div'); sc.className = 'bi-score'; S.pottedEl = sc; sc.textContent = '0 - 0';
-  top.appendChild(back); top.appendChild(nm); top.appendChild(sc);
+  var clk = document.createElement('div'); clk.className = 'bi-clock'; clk.textContent = '20';
+  S.clockEl = clk;
+  top.appendChild(back); top.appendChild(nm); top.appendChild(clk); top.appendChild(sc);
 
   var stage = document.createElement('div'); stage.className = 'bi-stage';
   var cv = document.createElement('canvas'); cv.className = 'bi-canvas'; S.cv = cv;
@@ -242,7 +265,7 @@ function mount(host, ctx){
   cv.addEventListener('touchmove', move, {passive:false});
   cv.addEventListener('touchend', up);
 
-  requestAnimationFrame(function(){ draw(); setup(); draw(); say('اسحب الكورة البيضاء وفلت'); });
+  requestAnimationFrame(function(){ draw(); setup(); draw(); say('اسحب الكورة البيضاء وفلت'); resetClock(); });
   setTimeout(function(){ draw(); }, 200);
 }
 
