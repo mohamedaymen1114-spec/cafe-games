@@ -20,11 +20,12 @@ var FRUITS = [
 var WHEEL_OFFSET = 15;
 var STEP = 360 / FRUITS.length;
 var CSS = `
-.fw-root{position:absolute;inset:0;display:flex;flex-direction:column;background:url(assets/v2/scenes/scene-fruit-wheel.png) center center / cover no-repeat !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;overflow:hidden}
-.fw-top{display:flex;align-items:center;gap:8px;padding:8px 12px 2px;flex:0 0 auto}
+.fw-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#3A1A46,#150818 72%) !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;overflow:hidden}
+.fw-root::before{content:'';position:absolute;inset:-8%;background:url(assets/v2/scenes/scene-fruit-wheel.png) center center / cover no-repeat;filter:blur(18px) brightness(.5) saturate(1.25);z-index:0}
+.fw-top{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 12px 2px;flex:0 0 auto}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:6px 13px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.fw-main{flex:1 1 auto;display:flex;align-items:center;gap:14px;padding:2px 14px 10px;min-height:0}
+.fw-main{position:relative;z-index:1;flex:1 1 auto;display:flex;align-items:center;gap:14px;padding:2px 14px 10px;min-height:0}
 .fw-stage{flex:0 0 auto;height:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0}
 .fw-wrap{position:relative;height:84%;aspect-ratio:1/1;display:block}
 .fw-wheel{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
