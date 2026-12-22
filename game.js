@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '742';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '743';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5924,7 +5924,9 @@ var LOBBY_CSS = `
 .sec-card-go{flex:0 0 auto;min-width:42px;text-align:center;font:800 10px/1 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,color-mix(in srgb,var(--sacc,#F3C56A) 78%,#fff),var(--sacc,#E2B459));
   border-radius:999px;padding:5px 8px}
-.sec-card.soon{filter:saturate(.75)}
+.sec-card.soon{filter:saturate(.9) brightness(.86)}
+.sec-card.soon::before{content:'قريباً';position:absolute;top:7px;right:7px;z-index:4;font:900 10px 'Tajawal','Cairo',system-ui,sans-serif;
+  color:#2a1b04;background:linear-gradient(180deg,#FFE9A8,#E0A63A);border-radius:999px;padding:3px 10px;box-shadow:0 2px 8px rgba(0,0,0,.7)}
 /* a card whose art has not arrived is a tile, not a black hole */
 .sec-card.no-art{background:radial-gradient(120% 110% at 50% 0%,#26384c,#0c141d 72%);
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.28)}
@@ -5945,6 +5947,8 @@ var LOBBY_CSS = `
 .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
 .sec-screen.sec-mini .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
+.sec-screen.sec-tables .sec-row,.sec-screen.sec-mini .sec-row{height:100%;grid-auto-rows:minmax(0,1fr)}
+.sec-card.span-all{grid-column:1/-1}
 .sec-screen.sec-slots .sec-row,.sec-screen.sec-all .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;overflow-y:auto;overflow-x:hidden;
   scroll-snap-type:none;padding:6px 12px calc(14px + env(safe-area-inset-bottom));align-content:start;grid-auto-rows:auto}
 .sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:none;aspect-ratio:16/10;height:auto;min-height:0}
@@ -5954,7 +5958,9 @@ var LOBBY_CSS = `
 .sec-screen.sec-all .sec-card-name{font-size:10.5px;line-height:1.1;text-align:center;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden}
 .sec-screen.sec-all .sec-card-go{width:100%;min-width:0;text-align:center;font-size:9.5px;padding:2px 0;line-height:1.15}
 @media (max-height:760px){.sec-screen.sec-slots .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}.sec-screen.sec-slots .sec-card{aspect-ratio:1/1.06}.sec-screen.sec-slots .sec-card-plate{flex-direction:column;align-items:stretch;gap:3px;padding:4px}.sec-screen.sec-slots .sec-card-name{font-size:10.5px;line-height:1.12}.sec-screen.sec-slots .sec-card-go{width:100%;text-align:center;padding:3px 4px;font-size:9.5px}}
-.sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:3/2}
+.sec-screen.sec-cards .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;height:100%;
+  grid-auto-rows:minmax(0,1fr);overflow:hidden;padding:6px 12px calc(12px + env(safe-area-inset-bottom))}
+.sec-screen.sec-cards .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
 /* held sideways there is width but little height, so the grids widen instead of
    stacking two tall cards that get cut */
 @media (orientation:landscape){
@@ -5969,7 +5975,8 @@ var LOBBY_CSS = `
 }
 .sec-screen.sec-slots .sec-card{box-shadow:0 16px 34px rgba(0,0,0,.62),0 0 22px color-mix(in srgb,var(--sacc,#FF7BD5) 28%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--sacc,#FF7BD5) 50%,transparent)}
 .sec-card.soon .sec-card-go{background:rgba(255,255,255,.14);color:#E7EDF3}
-.sec-soon-art{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;opacity:.5}
+.sec-soon-art{position:absolute;left:0;right:0;top:6%;height:58%;margin:0 auto;width:auto;max-width:70%;object-fit:contain;
+  opacity:.95;filter:drop-shadow(0 12px 20px rgba(0,0,0,.75));z-index:2}
 .sec-empty{position:relative;z-index:2;margin:auto;text-align:center;color:#9FB0BE;font:700 13.5px 'Tajawal','Cairo',system-ui,sans-serif;line-height:1.9;padding:0 28px}
 
 /* the five-second door: the section's own art behind its name and the red bar */
@@ -6387,9 +6394,9 @@ function renderLobbyHome(){
       { name:'لودو', art:'assets/cards/card-ludo.webp', go:function(){ launch('ludo'); } },
       { name:'إكس أو', art:'assets/cards/card-xo-3d.png', go:function(){ launch('xo'); } },
       { name:'الذاكرة', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory'); } },
-      { name:'بلياردو', soon:true, art:'assets/art/table-felt.jpg' },
+      { name:'بلياردو', soon:true, art:'assets/art/felt-green.jpg', soonArt:'assets/cups-ball.png' },
       { name:'شطرنج', soon:true, art:'assets/cards/card-chess-3d.png' },
-      { name:'طاولة الزهر', soon:true, art:'assets/art/dm-table-wide.webp' }
+      { name:'طاولة الزهر', soon:true, art:'assets/art/dm-table-wide.webp', soonArt:'assets/machines/cups/sym-dice.webp' }
     ];
     var slots = [
       { name:'الصياد', art:'assets/cards/card-fishing.webp', go:function(){ launch('slots','bass'); } },
@@ -6411,12 +6418,12 @@ function renderLobbyHome(){
       { name:'ما جونغ', art:'assets/cards/card-mahjong.webp', go:function(){ launch('mahjong'); } },
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
-      { name:'عجلة الحظ', art:'assets/cards/card-roulette-bg.webp', soon:true },
-      { name:'النرد', art:'assets/memory/face-dice.png', soon:true }
+      { name:'عجلة الحظ', art:'assets/cards/card-roulette.webp', soon:true },
+      { name:'النرد', art:'assets/art/felt-green.jpg', soonArt:'assets/machines/cups/sym-dice.webp', soon:true }
     ];
     var cards = [
-      { name:'ورق', art:'assets/lobby/sections/sec-cards.webp', soon:true },
-      { name:'طرنيب', art:'assets/memory/face-rose.png', soon:true }
+      { name:'ورق', art:'assets/koutshina.webp', soon:true },
+      { name:'طرنيب', art:'assets/lobby/sections/sec-cards.webp', soon:true }
     ];
     if (key === 'tables') return tables;
     if (key === 'slots') return slots;
@@ -6550,10 +6557,21 @@ function renderLobbyHome(){
       body.appendChild(el('p','sec-empty','القسم ده لسه بيتجهّز.'));
     } else {
       var rowEl = el('div','sec-row');
-      games.forEach(function(g){
-        var c = el('button','sec-card' + (g.soon ? ' soon' : '') + (g.art ? '' : ' no-art'));
+      /* the ones that are not playable yet sit at the end of the row, never between
+         two games a player can actually open */
+      games = games.slice().sort(function(a,b){ return (a.soon?1:0) - (b.soon?1:0); });
+      var cols = sec.key === 'all' ? 3 : (sec.key === 'mini' ? 3 : 2);
+      var oddLast = games.length % cols !== 0;
+      games.forEach(function(g, gi){
+        var spanAll = oddLast && gi === games.length - 1 && games.length > 1;
+        var c = el('button','sec-card' + (g.soon ? ' soon' : '') + (g.art ? '' : ' no-art') + (spanAll ? ' span-all' : ''));
         c.type = 'button';
         if (g.art) c.style.backgroundImage = 'url("' + g.art + '")';
+        if (g.soonArt){
+          var sa = document.createElement('img');
+          sa.className = 'sec-soon-art'; sa.src = g.soonArt; sa.alt = '';
+          c.appendChild(sa);
+        }
         c.setAttribute('aria-label', g.name);
         var plate = el('span','sec-card-plate');
         plate.appendChild(el('span','sec-card-name', g.name));
