@@ -49,12 +49,14 @@ var CSS = `
   border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:2px 7px;white-space:nowrap}
 /* the spin control: a white ball you drag on, the red dot is where the tip hits.
    up = top spin (follow), down = back spin (draw), left/right = side spin */
-.bi-spin{position:absolute;left:12px;bottom:12px;width:62px;height:62px;border-radius:50%;z-index:7;
+.bi-spin{position:absolute;left:10px;bottom:10px;width:54px;height:54px;border-radius:50%;z-index:7;
+  transition:opacity .18s ease;
   background:radial-gradient(circle at 34% 28%,#fff,#efece2 58%,#b9b3a2 100%);
   box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 -6px 14px rgba(0,0,0,.28);
   border:2px solid rgba(243,197,106,.8);touch-action:none;cursor:crosshair}
 .bi-spin i{position:absolute;width:11px;height:11px;border-radius:50%;background:#D8262A;left:50%;top:50%;
   margin:-5.5px 0 0 -5.5px;box-shadow:0 0 8px rgba(216,38,42,.95);pointer-events:none}
+.bi-spin.dim{opacity:.26}
 .bi-spin b{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:800 9.5px 'Tajawal',sans-serif;
   color:#C9BFA8;white-space:nowrap;text-shadow:0 1px 3px #000}
 /* the winner card at the end of a frame */
@@ -127,6 +129,7 @@ function paintStrip(){
   });
 }
 function setup(){
+  if (S.spinEl) S.spinEl.classList.remove('dim');
   var g = S.g, r = g.w * R;
   S.balls = [];
   if (S.ballLayer) S.ballLayer.innerHTML = '';
@@ -426,6 +429,7 @@ function step(){
       say(line);
       showEnd(tie ? 'تعادل' : (win ? 'كسبت!' : 'الخصم كسب'), S.potted[0] + ' - ' + S.potted[1], tie ? 'draw' : (win ? 'win' : 'lose'));
     } else {
+      if (S.spinEl) S.spinEl.classList.remove('dim');
       S.turn = 1 - S.turn; resetClock();
       if (S.turnEl) S.turnEl.textContent = S.turn ? 'دور الخصم' : 'دورك';
       say('دور ' + (S.turn ? 'الخصم' : 'أنت') + ' — اسحب وفلت');
@@ -564,6 +568,7 @@ function mount(host, ctx){
     var ux = S.aim.dx / (power || 1), uy = S.aim.dy / (power || 1);
     c.vx = ux * speed; c.vy = uy * speed;
     c.spinX = S.spin.x; c.spinY = S.spin.y; c.spinLive = true;
+    if (S.spinEl) S.spinEl.classList.add('dim');
     c.dirx = ux; c.diry = uy;
     updatePower(frac); powerOn(true);
     var tok = S.pwTok;
