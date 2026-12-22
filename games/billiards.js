@@ -8,8 +8,8 @@ var CSS = `
 .bi-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .bi-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .bi-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:74px;text-align:left}
-.bi-stage{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;padding:4px 8px;min-height:0;overflow:hidden}
-.bi-canvas{position:absolute;inset:4px 8px;width:auto;height:auto;display:block;border-radius:14px;touch-action:none}
+.bi-stage{flex:1 1 auto;position:relative;display:block;padding:0;min-height:0;overflow:hidden}
+.bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
 .bi-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
 .bi-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .bi-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
