@@ -692,6 +692,10 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cg-appintro .cg-gintro-bar{bottom:calc(18px + env(safe-area-inset-bottom));width:62%;max-width:520px;height:10px;background:rgba(10,8,6,.72);box-shadow:0 0 0 1px rgba(243,197,106,.4),0 4px 14px rgba(0,0,0,.6)}
 .cg-appintro .cg-gintro-pct{inset:auto 0 -22px 0;height:18px;font:800 11px 'Tajawal','Cairo',sans-serif;color:#FFD37A;letter-spacing:.5px}
 .cg-appintro .cg-gintro-fill{background:linear-gradient(180deg,#FFE9A8,#E0A63A)}
+.cg-gintro-skip{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;z-index:9;
+  border:1px solid rgba(243,197,106,.55);background:rgba(6,10,18,.66);color:#FFD37A;
+  font:800 13px 'Tajawal','Cairo',sans-serif;padding:7px 16px;border-radius:999px;cursor:pointer}
+.cg-gintro-skip:active{transform:scale(.96)}
 /* the loading bar is red on a dark gold-edged track, the way he asked for it: the
    white plate it used to sit on read as a browser bar, not part of the app */
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:14px;border-radius:999px;
@@ -3192,24 +3196,43 @@ function showAppIntroFilm(done){
   var cap = el('div','cg-gintro-cap','جار تحميل اللعبة');
   layer.appendChild(bg); layer.appendChild(v); layer.appendChild(bar); layer.appendChild(cap);
   document.body.appendChild(layer);
-  var DUR = 10, t0 = Date.now(), closed = false;
+  /* the way out, always on screen: a phone that stalls the film must never trap the
+     player on this layer */
+  var skipBtn = el('button','cg-gintro-skip','تخطي');
+  skipBtn.type = 'button';
+  layer.appendChild(skipBtn);
+  var DUR = 10, t0 = Date.now(), closed = false, playing = false;
+  var guardStart = null, guardEnd = null;
   function finish(){
     if (closed) return; closed = true;
+    if (guardStart) clearTimeout(guardStart);
+    if (guardEnd) clearTimeout(guardEnd);
     /* the sound belongs to the film: it stops with it */
     try { v.pause(); v.currentTime = 0; } catch(e){}
     try { bg.pause(); bg.currentTime = 0; } catch(e){}
     layer.classList.add('cg-gintro-out');
-    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); if (done) done(); }, 260);
+    layer.style.opacity = '0';
+    layer.style.pointerEvents = 'none';
+    setTimeout(function(){
+      if (layer.parentNode) layer.parentNode.removeChild(layer);
+      if (done) done();
+    }, 260);
   }
   function tick(){
     if (closed) return;
     var t = Math.min(DUR, (Date.now() - t0) / 1000);
+    /* once the film is really running its own clock drives the bar, so a slow phone
+       never shows a bar that runs ahead of the picture */
+    if (playing && v.duration > 0) t = Math.min(DUR, v.currentTime);
     var pc = Math.round(t / DUR * 100);
     fill.style.width = pc + '%';
     pct.textContent = pc + '%';
     if (pc >= 100){ finish(); return; }
     setTimeout(tick, 90);
   }
+  /* tap anywhere, or the skip button, closes it at once */
+  layer.addEventListener('pointerdown', function(e){ e.preventDefault(); finish(); });
+  skipBtn.addEventListener('click', function(e){ e.stopPropagation(); finish(); });
   function startFilm(){
     try { bg.muted = true; bg.play().catch(function(){}); } catch(e){}
     try {
@@ -3222,7 +3245,12 @@ function showAppIntroFilm(done){
     } catch(e){ try { v.muted = true; v.play(); } catch(x){} }
   }
   v.addEventListener('ended', finish, {once:true});
-  if (v.readyState >= 2) startFilm(); else v.addEventListener('loadeddata', startFilm, {once:true});
+  v.addEventListener('playing', function(){ playing = true; }, {once:true});
+  /* nothing waits on loadeddata: the film shows if it arrives, and the layer leaves
+     on its own clock either way */
+  startFilm();
+  guardStart = setTimeout(function(){ if (!playing) finish(); }, 3000);
+  guardEnd = setTimeout(finish, 14000);
   setTimeout(tick, 90);
   return layer;
 }
@@ -3236,25 +3264,11 @@ function showIntro(){
   if (S.introShown || S._introBusy) return false;
   if (cinemaOnScreen()){ S.introShown = true; return false; }
   S._introBusy = true;
-  var started = false;
-  /* one cold-start screen: the film. if it is slow to load the app goes straight to
-     the lobby after three seconds, and no second splash takes its place */
-  function skip(){
-    if (started) return; started = true;
-    S.introShown = true;
-  }
-  function useFilm(){
-    if (started) return; started = true;
-    S.introShown = true;
-    showAppIntroFilm(null);
-  }
-  try {
-    var probe = document.createElement('video');
-    probe.src = introFilmSrc(); probe.preload = 'auto';
-    probe.addEventListener('loadeddata', useFilm, {once:true});
-    probe.addEventListener('error', skip, {once:true});
-    setTimeout(skip, 3000);
-  } catch(e){ skip(); }
+  /* one cold-start screen: the film, which carries its own three second deadline and
+     its own skip control. nothing here waits on the network, so the lobby is always
+     one short step behind it */
+  try { showAppIntroFilm(null); } catch(e){}
+  S.introShown = true;
   return true;
 }
 
@@ -3676,7 +3690,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '911';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '912';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
