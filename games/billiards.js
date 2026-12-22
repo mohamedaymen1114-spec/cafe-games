@@ -206,7 +206,7 @@ function draw(){
       var mag = (S.aim && S.aim.active) ? Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy) : 0;
       var ang = (typeof S._ang === 'number') ? S._ang : (S.aimAngle || 0);
       var cw = Math.min(g.w * 0.46, g.dw * 0.54), chh = cw * 160 / 900;
-      var pull = Math.min(g.dw * 0.018, 2 + mag * 0.09);
+      var pull = Math.min(g.dw * 0.010, 1 + mag * 0.045);
       /* the tip is the image's right end, so the element is placed with its right-centre
          exactly on the ball's edge along the shot axis, and the pull slides it back on
          that same axis only */
