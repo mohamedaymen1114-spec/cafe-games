@@ -48,18 +48,17 @@ var CSS = `
   background:linear-gradient(160deg,rgba(30,20,13,.72),rgba(14,9,5,.82));
   border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);}
 .mm-card{position:relative;border-radius:12px;cursor:pointer;background:transparent;border:0;padding:0;
-  aspect-ratio:1;}
+  aspect-ratio:200/290;}
 .mm-face{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;overflow:hidden;
   transition:opacity .14s ease,transform .2s ease;}
-.mm-back{background:#152F22 url("assets/memory/back-512.png") center/100% 100% no-repeat;border:1.5px solid rgba(203,164,76,.85);
+.mm-back{background:#152F22 url("assets/memory/back.webp") center/100% 100% no-repeat;background-size:100% 100%;border:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.4);}
-.mm-front{opacity:0;transform:scale(.84);background:linear-gradient(170deg,#F7EAD0,#E2C99C);
-  border:1.5px solid rgba(196,164,108,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.35);}
-.mm-face-img{position:relative;z-index:1;width:80%;height:80%;object-fit:contain;display:block;pointer-events:none;}
-.mm-front::after{content:"";position:absolute;inset:9%;border-radius:10px;background:linear-gradient(165deg,#24422F 0%,#14281B 100%);box-shadow:inset 0 0 0 1px rgba(226,190,108,.55),0 1px 2px rgba(0,0,0,.35);}
+.mm-front{opacity:0;transform:scale(.84);background:#F7EAD0;border:0;box-shadow:0 3px 8px rgba(0,0,0,.35);}
+.mm-face-img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+.mm-front::after{content:none;}
 .mm-card.mm-up .mm-front{opacity:1;transform:scale(1);}
 .mm-card.mm-up .mm-back{opacity:0;transform:scale(.84);}
-.mm-card.mm-done .mm-front{background:linear-gradient(170deg,#FBF1DC,#EBD8B0);border-color:rgba(226,190,108,.95);box-shadow:0 0 0 2px rgba(226,190,108,.45),0 6px 14px rgba(0,0,0,.35);}
+.mm-card.mm-done .mm-front{background:#FBF1DC;box-shadow:0 0 0 2px rgba(226,190,108,.45),0 6px 14px rgba(0,0,0,.35);}
 .mm-card.mm-done .mm-face-img{animation:mm-pop .3s ease;}
 @keyframes mm-pop{0%{transform:scale(1);}45%{transform:scale(1.16);}100%{transform:scale(1);}}
 .mm-foot{display:flex;gap:8px;margin-top:6px;}
@@ -77,7 +76,7 @@ var CSS = `
 @media (orientation:landscape) and (max-height:560px){
   .mm-game{padding:6px 10px;position:relative;}
   .mm-mid{position:relative;flex-direction:row;gap:16px;justify-content:center;align-items:center;}
-  .mm-board{width:min(88vh,58vw,540px);gap:7px;padding:8px;border-radius:18px;}
+  .mm-board{width:auto;height:100%;max-height:100%;max-width:60vw;aspect-ratio:var(--mm-ar);gap:7px;padding:8px;border-radius:18px;}
   .mm-side{display:flex;flex-direction:column;gap:9px;align-items:stretch;justify-content:center;width:132px;}
   .mm-stats{display:flex;flex-direction:column;gap:6px;align-items:stretch;}
   .mm-pill{justify-content:space-between;}
@@ -115,14 +114,14 @@ var GRIDS = {
 
 /* coffee-house props, drawn once and reused on every card */
 var MOTIF = {
-  cherry:    'assets/memory/face-cherry.png',
-  lemon:     'assets/memory/face-lemon.png',
-  bell:      'assets/memory/face-bell.png',
-  seven:     'assets/memory/face-seven.png',
-  bar:       'assets/memory/face-bar.png',
-  bean:      'assets/memory/face-bean.png',
-  cup:       'assets/memory/face-cup.png',
-  croissant: 'assets/memory/face-croissant.png'
+  apple:      'assets/memory/f1.webp',
+  orange:     'assets/memory/f2.webp',
+  banana:     'assets/memory/f3.webp',
+  grapes:     'assets/memory/f4.webp',
+  strawberry: 'assets/memory/f5.webp',
+  watermelon: 'assets/memory/f6.webp',
+  cherry:     'assets/memory/f7.webp',
+  pineapple:  'assets/memory/f8.webp'
 };
 var KEYS = Object.keys(MOTIF);
 
@@ -295,7 +294,7 @@ function buildBoard(){
   var board = S.els.board;
   board.innerHTML = '';
   board.style.setProperty('--mm-cols', String(g.cols));
-  board.style.setProperty('--mm-ar', String(g.cols / g.rows));
+  board.style.setProperty('--mm-ar', String((g.cols * 200) / (g.rows * 290)));
   S.els.cards = [];
   for (var i=0;i<S.layout.length;i++){
     (function(idx){

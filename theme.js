@@ -1,0 +1,127 @@
+/* ============================================================
+   الستايل العام: خلفيات ملونة غنية، حواف دهبي، لمعة، وأنيميشن.
+   بيتحمّل آخر حاجة عشان يغلب أي ستايل قديم.
+   ============================================================ */
+(function(){
+'use strict';
+var CSS = `
+/* ---------- خلفية ملونة غنية لكل شاشة ---------- */
+.cafe-root,.cafe-home,.cafe-lobby,[class$="-root"],.cg-app{
+  background-color:#2A0A16 !important;
+  background-image:
+    radial-gradient(120% 80% at 50% -10%, rgba(255,214,120,.20) 0%, rgba(255,170,80,.06) 38%, rgba(0,0,0,0) 68%),
+    radial-gradient(90% 70% at 100% 110%, rgba(120,20,60,.55) 0%, rgba(0,0,0,0) 60%),
+    radial-gradient(80% 60% at 0% 105%, rgba(40,10,80,.55) 0%, rgba(0,0,0,0) 62%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 2px, rgba(255,255,255,0) 2px 9px),
+    linear-gradient(160deg,#4A0E24 0%,#5C1230 22%,#3A0B33 52%,#200A38 78%,#12061C 100%) !important;
+  background-attachment:fixed !important;
+}
+/* فينييت خفيف فوق كل شاشة */
+.cafe-root::after,[class$="-root"]::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(125% 95% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%);
+}
+.cafe-root>*,[class$="-root"]>*{position:relative;z-index:1;}
+
+/* ---------- عنوان كل شاشة: دهبي متدرّج + حد غامق + توهج ---------- */
+.lb-title,.h2-title,.fw-name,.rv-name,.fl-name,.sd-name,.ld-name,.mm-name,.cv-title,.game-title,
+[class$="-name"]{
+  font-weight:900 !important;
+  background:linear-gradient(180deg,#FFF6CE 0%,#FFD75A 38%,#E9A61F 68%,#FFE9A0 100%) !important;
+  -webkit-background-clip:text !important;background-clip:text !important;
+  color:transparent !important;
+  -webkit-text-stroke:1.2px #5A2A05;
+  filter:drop-shadow(0 2px 0 rgba(90,42,5,.85)) drop-shadow(0 0 12px rgba(255,196,80,.55));
+}
+
+/* ---------- بانل/كارت بحواف دهبي ولمعة ---------- */
+.lb-sec,.lb-card,.lb-fbtn,.lb-railtab,.lb-coins,.lb-promo-card,.sec-card,.sec-intro,
+.cv-mode,.cv-rowbtn,.ld-card,.mm-card,.fw-side,.rv-actions .rv-btn,.fl-btn,.sd-num{
+  border:1.5px solid rgba(255,214,130,.78) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 6px rgba(0,0,0,.28),
+             0 10px 22px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.35) !important;
+  border-radius:18px !important;
+  position:relative;
+  overflow:hidden;
+}
+.lb-sec::after,.lb-card::after,.lb-fbtn::after,.lb-railtab::after,.lb-promo-card::after,
+.sec-card::after,.cv-mode::after,.ld-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 36%,rgba(255,246,214,.30) 50%,rgba(255,255,255,0) 64%);
+  transform:translateX(-130%);animation:cafeSweep 5.5s ease-in-out infinite;
+}
+@keyframes cafeSweep{0%,72%{transform:translateX(-130%)}88%,100%{transform:translateX(130%)}}
+
+/* ---------- أزرار: ضغطة + لمعة ---------- */
+.lb-fbtn,.lb-railtab,.cv-mode,.rv-btn,.fl-btn,.sd-num,.fw-btn,.mm-btn{
+  transition:transform .12s ease, box-shadow .18s ease, filter .18s ease !important;
+}
+.lb-fbtn:active,.lb-railtab:active,.cv-mode:active,.rv-btn:active,.fl-btn:active,
+.sd-num:active,.fw-btn:active,.mm-btn:active{transform:translateY(2px) scale(.985) !important;filter:brightness(1.12)}
+
+/* ---------- دخول الكروت والباقلات بحركة ---------- */
+@keyframes cafeIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.lb-sec,.lb-card,.sec-card,.h2card,.cv-mode{animation:cafeIn .42s cubic-bezier(.2,.9,.3,1.2) both}
+.lb-sec:nth-child(2),.lb-card:nth-child(2),.cv-mode:nth-child(2){animation-delay:.06s}
+.lb-sec:nth-child(3),.lb-card:nth-child(3),.cv-mode:nth-child(3){animation-delay:.12s}
+.lb-sec:nth-child(4),.lb-card:nth-child(4),.cv-mode:nth-child(4){animation-delay:.18s}
+.lb-sec:nth-child(5),.lb-card:nth-child(5){animation-delay:.24s}
+
+/* ---------- شريط الكوينز دهبي ---------- */
+.lb-coins,.cv-chip{
+  background:linear-gradient(180deg,rgba(255,231,160,.22),rgba(120,60,10,.35)) !important;
+  border-color:rgba(255,214,130,.9) !important;
+}
+.lb-coins b,.cv-chip b{color:#FFE9A8 !important;text-shadow:0 0 10px rgba(255,196,80,.5)}
+`;
+
+function inject(){
+  if (document.getElementById('cafe-theme')) return;
+  var s = document.createElement('style');
+  s.id = 'cafe-theme'; s.textContent = CSS;
+  document.head.appendChild(s);
+}
+
+/* ---------- كونفيتي على أي فوز ---------- */
+function confetti(n){
+  n = n || 90;
+  var host = document.createElement('div');
+  host.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden';
+  document.body.appendChild(host);
+  var cols = ['#FFD75A','#FF6B6B','#5FE0A8','#7AB8FF','#FF9DE0','#FFF3C4'];
+  for (var i=0;i<n;i++){
+    var d = document.createElement('i');
+    var w = 6 + Math.random()*8, h = 8 + Math.random()*10;
+    d.style.cssText = 'position:absolute;top:-24px;left:' + (Math.random()*100) + '%;width:' + w + 'px;height:' + h +
+      'px;background:' + cols[i % cols.length] + ';border-radius:2px;opacity:.95;transform:rotate(' + (Math.random()*360) + 'deg)';
+    host.appendChild(d);
+    var dur = 1800 + Math.random()*1600, drift = (Math.random()-.5)*220;
+    try{
+      d.animate([
+        {transform:'translate3d(0,0,0) rotate(0deg)', opacity:1},
+        {transform:'translate3d(' + drift + 'px,' + (window.innerHeight + 80) + 'px,0) rotate(' + (540 + Math.random()*540) + 'deg)', opacity:.85}
+      ], {duration:dur, easing:'cubic-bezier(.25,.6,.35,1)', fill:'forwards'});
+    }catch(e){}
+  }
+  setTimeout(function(){ host.remove(); }, 3800);
+}
+window.CafeFx = { confetti: confetti };
+
+/* رصد أي شاشة فوز جديدة في أي لعبة → كونفيتي */
+var seen = new WeakSet();
+function scan(){
+  var wins = document.querySelectorAll('.ld-win,.mm-win,.cv-win,[class*="win-sheet"],[class*="winScreen"],[class*="win-screen"],[class$="-win"]');
+  for (var i=0;i<wins.length;i++){
+    var w = wins[i];
+    if (seen.has(w)) continue;
+    seen.add(w);
+    if (w.offsetParent === null && w.getClientRects().length === 0) continue;
+    confetti(110);
+  }
+}
+function boot(){
+  inject();
+  setInterval(scan, 700);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

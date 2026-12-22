@@ -201,7 +201,7 @@ var CSS = `
   background:radial-gradient(circle at 38% 32%,#FFF3CE,#D9A63F);box-shadow:0 2px 5px rgba(90,60,20,.5);}
 .ld-center span{display:none;}
 
-.ld-tok{position:absolute;width:9.41%;height:9.41%;border-radius:0;background:none;border:0;
+.ld-tok{position:absolute;width:8.6%;height:8.6%;border-radius:0;background:none;border:0;
   transform:none;transition:left .09s linear,top .09s linear,transform .12s ease;
   filter:drop-shadow(0 2px 1px rgba(0,0,0,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.45));z-index:3;}
 .ld-tok::after{content:none;}
@@ -316,19 +316,22 @@ var CSS = `
 @media (orientation:landscape) and (max-height:560px){
   /* wide layout: square board takes the full height on one side, seats stay on top
      and the status + dice move to a side column instead of eating board height */
-  .ld-game{display:grid;grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto minmax(0,1fr);
-           grid-template-areas:"hud hud" "board foot";height:100%;}
-  /* the dice sits on the board itself, the way the café table shows it */
+  .ld-game{display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto minmax(0,1fr);
+           grid-template-areas:"hud hud" "board foot";height:100%;padding:0;gap:0;}
   .ld-boardwrap{position:relative;}
-  .ld-dice{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:46px;height:46px;z-index:6;}
+  /* the die is small and lives in the side card, not on the board */
+  .ld-dice{position:absolute;top:15%;left:73px;right:auto;width:66px;height:66px;transform:none;z-index:6;}
   .ld-dice::before{display:none;}
-  .ld-hud{grid-area:hud;padding:6px 12px 4px;}
-  .ld-boardwrap{grid-area:board;min-height:0;padding:2px 10px 8px;display:flex;align-items:center;justify-content:center;}
-  .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;}
-  .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
-           padding:8px;border-inline-start:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22);}
-  .ld-dice{width:46px;height:46px;}
-  .ld-status{font-size:13.5px;line-height:1.6;text-align:center;max-width:200px;}
+  .ld-hud{grid-area:hud;padding:2px 10px 0;gap:6px;}
+  .ld-hud .ld-chip{padding:4px 9px;font-size:11px;}
+  .ld-hud .ld-chip .ld-chip-v{font-size:12px;}
+  .ld-hud .ld-pill{padding:4px 8px;font-size:10.5px;}
+  .ld-boardwrap{grid-area:board;min-height:0;padding:0 4px 4px;display:flex;align-items:center;justify-content:center;}
+  .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;border-radius:14px;}
+  .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+           margin:0 6px 6px 0;padding:10px 8px;border-radius:18px;
+           background:linear-gradient(170deg,rgba(72,16,44,.92),rgba(30,8,40,.94)) !important;}
+  .ld-status{font-size:13px;line-height:1.6;text-align:center;max-width:186px;}
 }`;
 
 /* the rendered board surface. Flip to false to fall back to the CSS board. */
@@ -338,10 +341,10 @@ var COLORS = ['#B21A22', '#166E3A', '#F0B214', '#144496'];
 var PAWNS = ['red', 'green', 'yellow', 'blue'];
 /* the four home slots in each well, as % of the 15x15 grid box (from the board map) */
 var YARD_PCT = [
-  [[12,12],[28,12],[12,28],[28,28]],
-  [[72,12],[88,12],[72,28],[88,28]],
-  [[72,72],[88,72],[72,88],[88,88]],
-  [[12,72],[28,72],[12,88],[28,88]]
+  [[9,9],[31,9],[9,31],[31,31]],
+  [[69,9],[91,9],[69,31],[91,31]],
+  [[69,69],[91,69],[69,91],[91,91]],
+  [[9,69],[31,69],[9,91],[31,91]]
 ];
 
 function pawnSvg(col, id){
@@ -527,8 +530,8 @@ function placeTokens(){
       pos = g.tokens[p][t];
       node = S.els.toks[p][t];
       if (pos < 0){
-        node.style.left = (YARD_PCT[p][t][0] - 4.705) + '%';
-        node.style.top  = (YARD_PCT[p][t][1] - 9.02) + '%';
+        node.style.left = (YARD_PCT[p][t][0] - 4.3) + '%';
+        node.style.top  = (YARD_PCT[p][t][1] - 8.24) + '%';
         node.style.zIndex = 3;
         node.style.display = 'block';
         continue;
@@ -538,8 +541,8 @@ function placeTokens(){
       n = occ[key] || 0;
       occ[key] = n + 1;
       pad = n * 1.1;
-      node.style.left = (coord[1] * CELL + CELL/2 - 4.705 + pad) + '%';
-      node.style.top = (coord[0] * CELL + CELL/2 - 9.02 + pad) + '%';
+      node.style.left = (coord[1] * CELL + CELL/2 - 4.3 + pad) + '%';
+      node.style.top = (coord[0] * CELL + CELL/2 - 8.24 + pad) + '%';
       node.style.zIndex = 3 + n;
       node.style.display = 'block';
     }

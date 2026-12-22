@@ -8,17 +8,17 @@ var CSS = `
 .sd-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .sd-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .sd-tries{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:58px;text-align:left}
-.sd-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,minmax(0,1fr));
-  gap:1px;margin:8px 12px;padding:3px;border-radius:10px;background:rgba(243,197,106,.28);align-content:stretch}
-.sd-cell{display:grid;place-items:center;background:#101A14;border-radius:3px;font:800 16px 'Tajawal',sans-serif;color:#F3E3BE;
-  position:relative;user-select:none}
-.sd-cell.fixed{color:#FFE9A8;background:#16241B}
-.sd-cell.sel{background:#2E4A36;box-shadow:inset 0 0 0 2px #FFE9A8}
-.sd-cell.peer{background:#182A1F}
-.sd-cell.same{background:#22392B}
-.sd-cell.bad{color:#FF9C90;background:#3A1B18}
-.sd-cell.br{border-right:2px solid rgba(243,197,106,.55)}
-.sd-cell.bb{border-bottom:2px solid rgba(243,197,106,.55)}
+.sd-board{flex:1 1 auto;position:relative;aspect-ratio:1/1;max-height:100%;height:100%;width:auto;margin:auto;
+  background:url(assets/sudoku/board.webp) center/100% 100% no-repeat;border-radius:10px;
+  box-shadow:0 16px 30px rgba(0,0,0,.55);min-height:0}
+.sd-cell{position:absolute;width:9.5556%;height:9.5556%;display:grid;place-items:center;border-radius:3px;
+  background:none;user-select:none}
+.sd-cell img{width:74%;height:74%;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.sd-cell.sel{background:rgba(255,233,168,.22);box-shadow:inset 0 0 0 2px rgba(255,233,168,.85)}
+.sd-cell.peer{background:rgba(255,255,255,.07)}
+.sd-cell.same{background:rgba(255,233,168,.10)}
+.sd-cell.bad{background:rgba(255,80,60,.30)}
+.sd-cell.br,.sd-cell.bb{border:0}
 .sd-msg{text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:0 14px 6px}
 .sd-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:0 12px 8px;direction:ltr}
 .sd-num{border:0;border-radius:12px;padding:12px 0;font:900 17px 'Tajawal',sans-serif;
@@ -26,6 +26,18 @@ var CSS = `
 .sd-num:active{background:rgba(243,197,106,.26)}
 .sd-num.erase{font:900 12.5px 'Tajawal',sans-serif;color:#F3E3BE}
 .sd-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.sd-side{display:flex;flex-direction:column;gap:6px;min-height:0}
+@media (orientation:landscape) and (max-height:560px){
+  .sd-root{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto minmax(0,1fr);
+           grid-template-areas:"top top" "board side";height:100%}
+  .sd-top{grid-area:top;padding:4px 10px 2px}
+  .sd-board{grid-area:board;height:97%;max-height:97%;width:auto;margin:0 auto;justify-self:center}
+  .sd-side{grid-area:side;padding:4px 8px 8px;justify-content:center}
+  .sd-pad{grid-template-columns:repeat(3,1fr);gap:6px;padding:0}
+  .sd-num{padding:9px 0;font-size:15px}
+  .sd-msg{padding:0 0 2px}
+  .sd-actions{padding:0;gap:6px}
+}
 .sd-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .sd-btn.ghost{background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.3);color:#F3E3BE}
@@ -129,8 +141,10 @@ function paint(){
     if (bad[r+','+c]) cls += ' bad';
     d.className = cls;
     d.setAttribute('data-r', r); d.setAttribute('data-c', c);
+    d.style.left = (7.0 + c * 9.5556) + '%';
+    d.style.top  = (7.0 + r * 9.5556) + '%';
     var v = S.grid[r][c];
-    d.textContent = v ? String(v) : '';
+    if (v){ var im = document.createElement('img'); im.alt=''; im.src = 'assets/sudoku/d' + v + '.webp'; d.appendChild(im); }
     S.board.appendChild(d);
   }
 }
@@ -194,7 +208,9 @@ function mount(host, ctx){
   again.onclick = function(){ if (ctx && ctx.onRestart) ctx.onRestart(); else mount(host, ctx); };
   acts.appendChild(check); acts.appendChild(again);
 
-  root.appendChild(top); root.appendChild(board); root.appendChild(msg); root.appendChild(pad); root.appendChild(acts);
+  var side = document.createElement('div'); side.className = 'sd-side';
+  side.appendChild(msg); side.appendChild(pad); side.appendChild(acts);
+  root.appendChild(top); root.appendChild(board); root.appendChild(side);
   host.appendChild(root);
 
   S.root = root; S.board = board; S.msg = msg; S.triesEl = tries;
