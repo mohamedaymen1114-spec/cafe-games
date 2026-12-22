@@ -98,7 +98,7 @@ function setup(){
   S.balls.push(cue);
   /* the fifteen object balls in the usual triangle, apex towards the cue ball */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = r * 2.16, idx = 0, col, row;
+  var spacing = r * 2 + 1, idx = 0, col, row;
   for (col = 0; col < 5; col++){
     for (row = 0; row <= col; row++){
       var px = g.x + g.w * 0.72 + col * spacing * 0.866;
@@ -157,6 +157,8 @@ function draw(){
     var c0 = S.balls[0];
     var dx = S.aim.dx, dy = S.aim.dy, dl = Math.sqrt(dx*dx + dy*dy) || 1;
     dx /= dl; dy /= dl;
+    /* one angle for the line and for the cue, so they can never disagree */
+    S._ang = Math.atan2(dy, dx);
     /* nearest ball along the line: project each centre onto the ray and keep the first
        one the cue ball would actually reach */
     var best = null, bestT = Infinity;
@@ -202,7 +204,7 @@ function draw(){
     if (!S.running && !S.done && S.balls.length && !S.balls[0].potted){
       var cc = S.balls[0];
       var mag = (S.aim && S.aim.active) ? Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy) : 0;
-      var ang = (S.aim && S.aim.active) ? Math.atan2(S.aim.dy, S.aim.dx) : (S.aimAngle || 0);
+      var ang = (typeof S._ang === 'number') ? S._ang : (S.aimAngle || 0);
       var cw = Math.min(g.w * 0.46, g.dw * 0.54), chh = cw * 160 / 900;
       var pull = Math.min(g.dw * 0.018, 2 + mag * 0.09);
       /* the tip is the image's right end, so the element is placed with its right-centre
