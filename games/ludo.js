@@ -317,6 +317,10 @@ var CSS = `
 
 
 
+.ld-hud .cafe-emo{position:static !important;margin-inline-start:6px}
+@media (orientation:landscape) and (max-height:560px){
+  .cafe-emo-btn{width:34px;height:34px;font-size:17px}
+}
 .ld-me{display:flex;align-items:center;gap:8px;justify-content:center;width:100%}
 .ld-me-ava{width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid #F3C56A;display:grid;place-items:center;
   background:#1b0620;font-size:20px;box-shadow:0 0 12px rgba(243,197,106,.45)}
