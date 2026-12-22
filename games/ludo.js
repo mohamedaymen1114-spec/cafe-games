@@ -322,12 +322,12 @@ var CSS = `
   .cafe-emo-btn{width:34px;height:34px;font-size:17px}
 }
 .ld-me{display:flex;align-items:center;gap:8px;justify-content:center;width:100%}
-.ld-me-ava{width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid #F3C56A;display:grid;place-items:center;
+.ld-me-ava{width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid #F3C56A;display:grid;place-items:center;
   background:#1b0620;font-size:20px;box-shadow:0 0 12px rgba(243,197,106,.45)}
 .ld-me-ava img{width:100%;height:100%;object-fit:cover}
 .ld-me-txt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-.ld-me-txt b{font:800 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF3D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
-.ld-me-coins{font:700 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFD37A}
+.ld-me-txt b{font:800 13.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#3A2405;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.ld-me-coins{font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#8A5A12}
 .ld-roll{width:100%;max-width:160px;padding:9px 0;border-radius:12px;border:0;cursor:pointer;
   font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);
@@ -340,7 +340,7 @@ var CSS = `
            grid-template-areas:"hud hud" "board foot";height:100%;padding:0;gap:0;}
   .ld-boardwrap{position:relative;}
   /* the die is small and lives in the side card, not on the board */
-  .ld-dice{position:static;width:68px;height:68px;margin:2px auto 0;transform:none;z-index:6;}
+  .ld-dice{position:static;width:104px;height:104px;margin:2px auto 0;transform:none;z-index:6;}
   .ld-dice::before{display:none;}
   .ld-hud{grid-area:hud;padding:2px 10px 0;gap:6px;}
   .ld-hud .ld-chip{padding:4px 9px;font-size:11px;}
@@ -349,15 +349,16 @@ var CSS = `
   .ld-boardwrap{grid-area:board;min-height:0;padding:0 4px 4px;display:flex;align-items:center;justify-content:center;}
   .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;border-radius:14px;}
   .ld-game{background:url(assets/style1/ludo/ludo-scene.png) center center / cover no-repeat !important;}
+  .ld-hud .ld-chip{background:rgba(18,10,6,.78) !important;color:#FFE9C0 !important;border:1px solid rgba(243,197,106,.5) !important;}
   .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;
            margin:0 6px 6px 0;padding:16px 8px 12px;border-radius:18px;
-           background:linear-gradient(165deg,#4C1030,#2A0A24) !important;
-           border:2px solid #F3C56A;
+           background:linear-gradient(168deg,#FFF4D6,#F0DDB0 62%,#E2C687) !important;
+           border:3px solid #B8862B;
            box-shadow:inset 0 0 0 1px rgba(255,235,190,.35),0 14px 30px rgba(0,0,0,.6),0 0 26px rgba(243,197,106,.28);}
   .ld-boardwrap{padding:0 2px 2px;}
   /* the café host's floating figure was landing on top of the roll button */
   .ld-game .pp-wrap{display:none !important;}
-  .ld-status{font-size:13px;line-height:1.6;text-align:center;max-width:186px;}
+  .ld-status{font-size:13.5px;line-height:1.6;text-align:center;max-width:190px;color:#3A2405;font-weight:800;}
 }`;
 
 /* the rendered board surface. Flip to false to fall back to the CSS board. */
