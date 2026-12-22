@@ -23,15 +23,15 @@ var CSS = `
   perspective:1400px;perspective-origin:50% 38%}
 /* the table is a real plane tilted away from the camera: rails get thickness from the
    shadow, the felt is lit by the two lamps, and the balls sit in the same plane */
-.bi-plane{position:absolute;inset:0;transform-origin:50% 50%;transform:rotateX(26deg) scale(1.17);
+.bi-plane{position:absolute;inset:0;transform-origin:50% 50%;transform:rotateX(24deg) scaleY(1.13);
   transform-style:preserve-3d}
 /* the table's front edge: without it a tilted plane is still a flat picture */
 .bi-edge{position:absolute;left:2%;right:2%;bottom:-13px;height:16px;border-radius:0 0 8px 8px;
   background:linear-gradient(180deg,#6b4423 0%,#4a2c14 45%,#25150a 100%);
   box-shadow:0 10px 18px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,214,150,.45)}
 .bi-light{position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(34% 30% at 24% 4%,rgba(255,246,214,.50),rgba(255,246,214,0) 72%),
-             radial-gradient(34% 30% at 76% 4%,rgba(255,246,214,.50),rgba(255,246,214,0) 72%),
+  background:radial-gradient(30% 26% at 22% 12%,rgba(255,246,214,.55),rgba(255,246,214,0) 70%),
+             radial-gradient(30% 26% at 78% 12%,rgba(255,246,214,.55),rgba(255,246,214,0) 70%),
              radial-gradient(80% 60% at 50% 48%,rgba(255,250,225,.10),rgba(0,0,0,0) 70%),
              radial-gradient(130% 100% at 50% 52%,rgba(0,0,0,0) 55%,rgba(0,0,0,.40) 100%)}
 .bi-shadow{position:absolute;left:-2%;right:-2%;bottom:-4%;height:14%;z-index:-1;
