@@ -71,8 +71,7 @@ function mount(host, ctx){
   var stage=document.createElement('div'); stage.className='fw-stage';
   var wrap=document.createElement('div'); wrap.className='fw-wrap';
   var wheel=document.createElement('img'); wheel.className='fw-wheel'; wheel.src='assets/fruit/wheel.webp'; wheel.alt='';
-  var pin=document.createElement('img'); pin.className='fw-pin'; pin.src='assets/fruit/pin.webp'; pin.alt='';
-  wrap.appendChild(wheel); wrap.appendChild(pin); stage.appendChild(wrap);
+  wrap.appendChild(wheel); stage.appendChild(wrap);
 
   var side=document.createElement('div'); side.className='fw-side';
   var res=document.createElement('div'); res.className='fw-res';
