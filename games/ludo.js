@@ -153,11 +153,11 @@ var CSS = `
 .ld-board.ld-render{
   box-sizing:border-box;
   background-color:#F3EAD3;
-  background-image:url(assets/ludo-board.webp);
+  background-image:url(assets/ludo/board.webp);
   background-repeat:no-repeat;
   background-position:center center;
   background-size:100% 100%;
-  padding:6.055%;
+  padding:7.5%;
   border:0;
   box-shadow:0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
 /* the render carries its own wooden frame and its own surface, so the CSS frame
@@ -167,7 +167,7 @@ var CSS = `
 .ld-board.ld-render::after,
 .ld-board.ld-render::before{content:none;}
 .ld-board.ld-render .ld-cell{background:none;border:0;box-shadow:none;}
-.ld-board.ld-render .ld-yard{background:none !important;border:0 !important;box-shadow:none !important;overflow:visible;}
+.ld-board.ld-render .ld-yard{display:none;}
 /* the seat colour is painted as four clipped background layers, each exactly the
    size of its well, so the wash can never spill onto the wooden frame */
 .ld-wells{display:none;}
@@ -175,14 +175,14 @@ var CSS = `
   mix-blend-mode:color;opacity:.92;border-radius:10px;overflow:hidden;}
 .ld-board.ld-render .ld-yard::before,
 .ld-board.ld-render .ld-yard::after{content:none;}
-.ld-board.ld-render .ld-cell.ld-hp{opacity:.94;mix-blend-mode:multiply;border:0;border-radius:2px;box-shadow:none;filter:saturate(1.35)}
+.ld-board.ld-render .ld-cell.ld-hp{background:none;opacity:0;border:0;box-shadow:none;}
 .ld-board.ld-render .ld-cell.ld-track.ld-safe{background:none;box-shadow:none;}
-.ld-board.ld-render .ld-cell.ld-safe::after{content:"";position:absolute;inset:11%;
+.ld-board.ld-render .ld-cell.ld-safe::after{content:none;
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 7 61.8 37.6 94.5 38.6 68.8 59.2 78.5 91.4 50 73 21.5 91.4 31.2 59.2 5.5 38.6 38.2 37.6Z' fill='%239B6A2B'/></svg>") center/contain no-repeat;
   filter:drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px 0 rgba(0,0,0,.18));}
-.ld-board.ld-render .ld-cell.ld-block::after{content:"";position:absolute;inset:7%;
+.ld-board.ld-render .ld-cell.ld-block::after{content:none;
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='36' fill='%23FBF3DF' stroke='%23AE4736' stroke-width='9'/><path d='M26 74 74 26' stroke='%23AE4736' stroke-width='9' stroke-linecap='round'/></svg>") center/contain no-repeat;}
-.ld-board.ld-render .ld-center{border:0;border-radius:0;mix-blend-mode:normal;
+.ld-board.ld-render .ld-center{display:none;
   clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
   background:conic-gradient(from 0deg,#E3A93C 0 25%,#2F6FC0 25% 50%,#C0392B 50% 75%,#3E9E63 75% 100%);
   box-shadow:none;}
@@ -201,20 +201,18 @@ var CSS = `
   background:radial-gradient(circle at 38% 32%,#FFF3CE,#D9A63F);box-shadow:0 2px 5px rgba(90,60,20,.5);}
 .ld-center span{display:none;}
 
-.ld-tok{position:absolute;width:5.0%;height:7.2%;border-radius:0;background:none;border:0;
-  transform:translate(-0.8%,-42%);transition:left .09s linear,top .09s linear,transform .12s ease;
+.ld-tok{position:absolute;width:9.41%;height:9.41%;border-radius:0;background:none;border:0;
+  transform:none;transition:left .09s linear,top .09s linear,transform .12s ease;
   filter:drop-shadow(0 2px 1px rgba(0,0,0,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.45));z-index:3;}
-.ld-tok::after{content:"";position:absolute;left:50%;bottom:-6%;width:88%;height:26%;transform:translateX(-50%);
-  border-radius:50%;pointer-events:none;z-index:-1;
-  background:radial-gradient(ellipse at center, rgba(0,0,0,.45) 0%, rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 78%);}
-.ld-tok svg{display:block;width:100%;height:100%;overflow:visible;}
+.ld-tok::after{content:none;}
+.ld-tok img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;}
 .ld-tok.ld-playable{
   filter:drop-shadow(0 0 6px rgba(255,208,120,.95)) drop-shadow(0 3px 3px rgba(0,0,0,.45));
   animation:ld-pulse 1.15s infinite;z-index:5;}
 .ld-tok.ld-playable::before{content:"";position:absolute;left:50%;bottom:-9%;width:120%;height:46%;
   transform:translateX(-50%);border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse at center,rgba(255,214,130,.75) 0%,rgba(255,214,130,.25) 45%,rgba(255,214,130,0) 72%);}
-@keyframes ld-pulse{0%,100%{transform:translate(-0.8%,-42%) scale(1);}50%{transform:translate(-0.8%,-52%) scale(1.1);}}
+@keyframes ld-pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
 .ld-tok.ld-captured{animation:ld-hit .4s ease;}
 @keyframes ld-hit{0%{transform:scale(1.3);}60%{transform:scale(.8);}100%{transform:scale(1);}}
 .ld-tok.ld-homein{animation:ld-home .5s ease;}
@@ -336,7 +334,15 @@ var CSS = `
 /* the rendered board surface. Flip to false to fall back to the CSS board. */
 var RENDER_BOARD = true;
 /* the café board's order: green top-left, yellow top-right, red bottom-left, blue bottom-right */
-var COLORS = ['#3E9E63', '#E3A93C', '#2F6FC0', '#C0392B'];
+var COLORS = ['#B21A22', '#166E3A', '#F0B214', '#144496'];
+var PAWNS = ['red', 'green', 'yellow', 'blue'];
+/* the four home slots in each well, as % of the 15x15 grid box (from the board map) */
+var YARD_PCT = [
+  [[12,12],[28,12],[12,28],[28,28]],
+  [[72,12],[88,12],[72,28],[88,28]],
+  [[72,72],[88,72],[72,88],[88,88]],
+  [[12,72],[28,72],[12,88],[28,88]]
+];
 
 function pawnSvg(col, id){
   var light = shade(col, .42), dark = shade(col, -.38), mid = col;
@@ -490,7 +496,7 @@ function buildBoard(){
   for (p=0;p<4;p++){
     for (i=0;i<4;i++){
       var t = el('div','ld-tok');
-      t.innerHTML = pawnSvg(COLORS[p], p + '' + (i || 0));
+      t.innerHTML = '<img src="assets/ludo/' + PAWNS[p] + '.webp" alt="">';
       t.setAttribute('data-p', p);
       t.setAttribute('data-t', i);
       (function(pp, tt){ t.addEventListener('click', function(){ onTokenTap(pp, tt); }); })(p, i);
@@ -519,14 +525,21 @@ function placeTokens(){
   for (p=0;p<4;p++){
     for (t=0;t<4;t++){
       pos = g.tokens[p][t];
-      coord = (pos < 0) ? global.LudoEngine.YARD[p][t] : (pos === global.LudoEngine.FINISH ? [6 + Math.floor(t/2), 6 + (t % 2)] : g.coordOf(p, pos));
+      node = S.els.toks[p][t];
+      if (pos < 0){
+        node.style.left = (YARD_PCT[p][t][0] - 4.705) + '%';
+        node.style.top  = (YARD_PCT[p][t][1] - 9.02) + '%';
+        node.style.zIndex = 3;
+        node.style.display = 'block';
+        continue;
+      }
+      coord = (pos === global.LudoEngine.FINISH) ? [6 + Math.floor(t/2), 6 + (t % 2)] : g.coordOf(p, pos);
       key = coord[0] + ':' + coord[1];
       n = occ[key] || 0;
       occ[key] = n + 1;
-      node = S.els.toks[p][t];
-      pad = 0.62 + n * 0.85;
-      node.style.left = (coord[1] * CELL + pad) + '%';
-      node.style.top = (coord[0] * CELL + pad) + '%';
+      pad = n * 1.1;
+      node.style.left = (coord[1] * CELL + CELL/2 - 4.705 + pad) + '%';
+      node.style.top = (coord[0] * CELL + CELL/2 - 9.02 + pad) + '%';
       node.style.zIndex = 3 + n;
       node.style.display = 'block';
     }

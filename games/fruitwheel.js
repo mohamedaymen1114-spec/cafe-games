@@ -24,7 +24,7 @@ var CSS = `
 .fw-wheel{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
   transition:transform 4s cubic-bezier(.1,.72,.06,1);will-change:transform;
   filter:drop-shadow(0 14px 26px rgba(0,0,0,.65))}
-.fw-pin{position:absolute;left:50%;top:-9.5%;height:11%;width:auto;transform:translateX(-50%);pointer-events:none;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+.fw-pin{position:absolute;left:50%;top:-4%;height:13%;width:auto;transform:translateX(-50%);pointer-events:none;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 .fw-side{flex:1 1 0;display:flex;flex-direction:column;min-width:0;height:100%;padding:10px 14px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(255,233,168,.07),rgba(0,0,0,.28));border:1px solid rgba(243,197,106,.16)}
 .fw-res{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:4px 6px;border-bottom:1px solid rgba(243,197,106,.12)}
 .fw-res img{width:38px;height:38px;object-fit:contain}
