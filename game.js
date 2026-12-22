@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '725';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '726';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5893,6 +5893,12 @@ var LOBBY_CSS = `
 .sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
   color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
+.sec-titlerow{position:relative;z-index:2;display:flex;align-items:center;padding:0 16px 6px}
+.sec-logo{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px}
+.sec-logo svg{width:34px;height:34px;display:block}
+.sec-buy{flex:0 0 auto;border:0;border-radius:999px;padding:8px 13px;font:900 12px 'Tajawal','Cairo',system-ui,sans-serif;
+  color:#2a1b04;background:linear-gradient(180deg,#FFE9A8,#E0A63A);box-shadow:0 3px 0 #8a5a10;cursor:pointer}
+.sec-buy:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a10}
 .sec-title{flex:1 1 auto;min-width:0;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;color:var(--sacc,#F6E3B4);
   text-shadow:0 2px 10px rgba(0,0,0,.9);white-space:normal;line-height:1.28}
 .sec-coins{flex:0 0 auto;font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE2A8;
@@ -6490,16 +6496,36 @@ function renderLobbyHome(){
     back.setAttribute('aria-label','رجوع للرئيسية');
     back.addEventListener('click', function(){
       CafeAudio.sfx('tap');
+      try { dropGameBar(); } catch(e){}
       CUR_SECTION = null;
       scr.classList.remove('in'); scr.classList.add('out');
       setTimeout(function(){ if (scr.parentNode) scr.parentNode.removeChild(scr); }, 240);
     });
     head.appendChild(back);
-    head.appendChild(el('h2','sec-title', sec.name));
+    /* the section wears the lobby's own header: mark, balance and the buy button, so a
+       player never has to go home to top up */
+    var mark = el('span','sec-logo');
+    mark.innerHTML = LOGO_MARK;
+    mark.setAttribute('role','img');
+    mark.setAttribute('aria-label', t('app.title'));
+    head.appendChild(mark);
     var coins = el('span','sec-coins', fmtNum(Coins.balance()) + ' كوينز');
     head.appendChild(coins);
+    var buy = el('button','sec-buy','شراء كوينز');
+    buy.addEventListener('click', function(){ try { CafeAudio.sfx('tap'); } catch(e){} showCoins(); });
+    head.appendChild(buy);
     scr.appendChild(head);
+    var titleRow = el('div','sec-titlerow');
+    titleRow.appendChild(el('h2','sec-title', sec.name));
+    scr.appendChild(titleRow);
     var body = el('div','sec-body');
+    /* the whole icon bar rides with the section, exactly as it does on the lobby */
+    try {
+      mountGameBar();
+      var gb = document.getElementById('cafe-gbar');
+      if (gb) gb.style.zIndex = '9700';
+    } catch(e){}
+    body.style.paddingBottom = '46px';
     var games = sectionGames(sec.key);
     if (!games.length){
       body.appendChild(el('p','sec-empty','القسم ده لسه بيتجهّز.'));
