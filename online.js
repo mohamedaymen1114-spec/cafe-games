@@ -212,12 +212,15 @@ function showOnline(){
     back.addEventListener('click', function(){ try { closeOverlay(); } catch(e){} });
     row.appendChild(back);
     var logo = el('span','sec-logo','كافيه جيمز');
-    logo.style.cssText = 'font:900 13px Tajawal,Cairo,sans-serif;color:#F6E3B4;white-space:nowrap';
+    logo.style.cssText = 'font:900 12px Tajawal,Cairo,sans-serif;color:#F6E3B4;white-space:nowrap;flex:0 0 auto';
     row.appendChild(logo);
     var bal = 0;
     try { bal = window.CafeBalance ? window.CafeBalance() : ((window.CafeCoins && window.CafeCoins.balance) ? window.CafeCoins.balance() : 0); } catch(e){ bal = 0; }
-    row.appendChild(el('span','sec-coins', Number(bal || 0).toLocaleString('en-US') + ' كوينز'));
+    var balEl = el('span','sec-coins', Number(bal || 0).toLocaleString('en-US') + ' كوينز');
+    balEl.style.cssText = 'font-size:11px;padding:5px 8px;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap';
+    row.appendChild(balEl);
     var buy = el('button','sec-buy','شراء كوينز');
+    buy.style.cssText = 'font-size:11px;padding:5px 9px;flex:0 0 auto;white-space:nowrap';
     buy.addEventListener('click', function(){
       try { closeOverlay(); } catch(e){}
       setTimeout(function(){ try { if (window.CafeOpenWallet) window.CafeOpenWallet(); } catch(e){} }, 80);
