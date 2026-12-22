@@ -8,10 +8,11 @@ var CSS = `
 .ch-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .ch-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .ch-turn{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
-.ch-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);margin:8px 8px;border-radius:10px;overflow:hidden;border:2px solid rgba(243,197,106,.4)}
+.ch-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);margin:8px 8px;border-radius:6px;overflow:hidden;
+  background:url(assets/chess/board-field.webp) center/100% 100% no-repeat;box-shadow:0 10px 26px rgba(0,0,0,.55)}
 .ch-sq{position:relative;display:grid;place-items:center;font-size:26px;line-height:1;user-select:none}
-.ch-sq.lt{background:#EFDCB4}
-.ch-sq.dk{background:#B9905A}
+.ch-sq.lt{background:transparent}
+.ch-sq.dk{background:transparent}
 .ch-sq.sel{box-shadow:inset 0 0 0 3px #FFE9A8}
 .ch-sq.mv::after{content:'';width:26%;height:26%;border-radius:50%;background:rgba(95,224,168,.75);position:absolute}
 .ch-sq.cap::after{content:'';position:absolute;inset:6%;border-radius:50%;border:3px solid rgba(224,90,79,.85)}
