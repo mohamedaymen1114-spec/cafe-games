@@ -215,7 +215,7 @@ function showOnline(){
     logo.style.cssText = 'font:900 13px Tajawal,Cairo,sans-serif;color:#F6E3B4;white-space:nowrap';
     row.appendChild(logo);
     var bal = 0;
-    try { bal = (window.CafeCoins && window.CafeCoins.balance) ? window.CafeCoins.balance() : 0; } catch(e){ bal = 0; }
+    try { bal = window.CafeBalance ? window.CafeBalance() : ((window.CafeCoins && window.CafeCoins.balance) ? window.CafeCoins.balance() : 0); } catch(e){ bal = 0; }
     row.appendChild(el('span','sec-coins', Number(bal || 0).toLocaleString('en-US') + ' كوينز'));
     var buy = el('button','sec-buy','شراء كوينز');
     buy.addEventListener('click', function(){
