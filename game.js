@@ -3109,11 +3109,21 @@ function landscapeControl(){
 /* the ten seconds before the lobby, with the same bar the games use: the app's own
    film when one is published at videos/app-intro.mp4, otherwise the brand lockup.
    exactly one of them runs, and the bar is the clock either way. */
+/* inside the apk the film is served from the packaged copy, not over the network:
+   the shell loads the live site, so a relative path would download 1.5MB every open
+   and the three second rule would cut the intro before its first frame */
+function appShellOn(){
+  try { return inShell() || /[?&]app=1(&|$)/.test(location.search); } catch(e){ return false; }
+}
+function introFilmSrc(){
+  return appShellOn() ? 'https://appassets.androidplatform.net/videos/app-intro.mp4' : 'videos/app-intro.mp4';
+}
+
 function showAppIntroFilm(done){
   var layer = el('div','cg-gintro cg-appintro');
   layer.setAttribute('dir','rtl');
   var v = document.createElement('video');
-  v.className = 'cg-gintro-v'; v.src = 'videos/app-intro.mp4';
+  v.className = 'cg-gintro-v'; v.src = introFilmSrc();
   v.playsInline = true; v.preload = 'auto';
   v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
   var bar = el('div','cg-gintro-bar');
@@ -3173,7 +3183,7 @@ function showIntro(){
   }
   try {
     var probe = document.createElement('video');
-    probe.src = 'videos/app-intro.mp4'; probe.preload = 'auto';
+    probe.src = introFilmSrc(); probe.preload = 'auto';
     probe.addEventListener('loadeddata', useFilm, {once:true});
     probe.addEventListener('error', skip, {once:true});
     setTimeout(skip, 3000);
@@ -3594,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '724';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '725';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
