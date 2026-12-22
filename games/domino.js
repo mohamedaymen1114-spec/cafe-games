@@ -632,6 +632,9 @@ var CSS = `
     radial-gradient(122% 100% at 50% 46%, rgba(0,0,0,0) 32%, rgba(0,0,0,.58) 100%);
   mix-blend-mode:soft-light;}
 /* a still bloom on the things that are meant to glow: a wide soft halo, no blur filter */
+.dm-winner-badge{display:inline-block;margin:2px auto 6px;padding:5px 16px;border-radius:999px;
+  font:900 12px 'Tajawal',sans-serif;letter-spacing:2.5px;color:#2a1b04;
+  background:linear-gradient(180deg,#FFE9A8,#E0A63A);box-shadow:0 4px 14px rgba(243,197,106,.45)}
 .dm-chip,.dm-seat-me,.dm-timer,.dm-strip b{
   filter:drop-shadow(0 0 6px rgba(255,206,110,.28));}
 @media (orientation: portrait){
@@ -2321,6 +2324,8 @@ function showMatchOverlay(){
     : '<svg class="dm-winart" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)" stroke-width="2"/><path d="M27 27l18 18M45 27L27 45" stroke="#8FA0AE" stroke-width="4" stroke-linecap="round"/></svg>';
   card.appendChild(art);
   card.appendChild(el('h2', null, won ? 'انتصار' : 'خسرت الماتش'));
+  /* the café table stamps the winner with a badge under the title */
+  if (won) card.appendChild(el('div','dm-winner-badge','WINNER'));
   if (won){
     var cf = el('div','dm-confetti'), ci, cols = ['#FFD97A','#F3C56A','#7FE3B4','#FF9F6B','#FFFFFF'];
     for (ci=0; ci<18; ci++){
@@ -2475,6 +2480,7 @@ function goLobby(){
    Boot
    ------------------------------------------------------------ */
 var api = {
+  __qaResult: function(){ try{ showMatchOverlay(); }catch(e){ return String(e); } },
   mount: mountModule,
   setSound: function(v){ S.settings.sound = v; Sound.setOn(v); },
   start: startMatch,
