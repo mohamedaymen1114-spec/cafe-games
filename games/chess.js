@@ -22,6 +22,16 @@ var CSS = `
 .ch-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
 .ch-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .ch-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
+/* held sideways the board is a square that fits the height it is given, centred, so no
+   rank is ever cut off the bottom */
+@media (orientation:landscape){
+  .ch-root{overflow:hidden}
+  .ch-board{flex:1 1 0;min-height:0;aspect-ratio:1/1;width:auto;max-width:100%;align-self:center;margin:4px auto}
+  .ch-top{padding:6px 10px 2px}
+  .ch-msg{min-height:16px;padding:1px 12px 3px;font-size:12px}
+  .ch-actions{padding:0 10px calc(8px + env(safe-area-inset-bottom))}
+  .ch-btn{padding:9px 8px;font-size:13px}
+}
 `;
 function inject(){ if (document.getElementById('ch-css')) return; var s=document.createElement('style'); s.id='ch-css'; s.textContent=CSS; document.head.appendChild(s); }
 /* board: 64 array, index 0 = a8 ... 63 = h1. pieces: 'P','N','B','R','Q','K' + colour 'w'/'b' */
