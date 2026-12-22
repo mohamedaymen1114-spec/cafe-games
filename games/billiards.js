@@ -23,22 +23,22 @@ var R = 0.032; /* ball radius relative to table width */
 var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null };
 
 function tableGeom(w, h){
-  /* a 2:1 table that fits the box */
-  var tw = w, th = w / 2;
-  if (th > h){ th = h; tw = h * 2; }
+  /* portrait table (1:2) so it fills the phone screen */
+  var tw = w, th = w * 2;
+  if (th > h){ th = h; tw = h / 2; }
   return { x: (w - tw) / 2, y: (h - th) / 2, w: tw, h: th };
 }
 function setup(){
   var g = S.g, r = g.w * R;
   S.balls = [];
-  var cue = { x: g.x + g.w * 0.25, y: g.y + g.h / 2, vx:0, vy:0, r:r, c:'#FFF6E0', cue:true };
+  var cue = { x: g.x + g.w / 2, y: g.y + g.h * 0.80, vx:0, vy:0, r:r, c:'#FFF6E0', cue:true };
   S.balls.push(cue);
   /* rack the nine object balls in a triangle on the right */
   var idx = 0, spacing = r * 2.05;
-  for (var col = 0; col < 3; col++){
+  for (var col = 0; col < 4; col++){
     for (var row = 0; row <= col; row++){
-      var px = g.x + g.w * 0.68 + col * spacing * 0.9;
-      var py = g.y + g.h / 2 + (row - col / 2) * spacing;
+      var px = g.x + g.w / 2 + (row - col / 2) * spacing;
+      var py = g.y + g.h * 0.26 + col * spacing * 0.9;
       S.balls.push({ x:px, y:py, vx:0, vy:0, r:r, c:COLORS[idx % COLORS.length], id:idx + 1 });
       idx++;
     }
@@ -153,7 +153,7 @@ function step(){
 function respotCue(){
   var g = S.g, c = S.balls[0];
   c.potted = false; c.vx = 0; c.vy = 0;
-  c.x = g.x + g.w * 0.25; c.y = g.y + g.h / 2;
+  c.x = g.x + g.w / 2; c.y = g.y + g.h * 0.80;
 }
 
 function mount(host, ctx){
