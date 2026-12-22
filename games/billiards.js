@@ -172,7 +172,10 @@ function draw(){
       var hit = t - Math.sqrt(reach - perp2);
       if (hit < bestT){ bestT = hit; best = b; }
     });
-    var len = best ? bestT : 520;
+    /* the line stops at the first ball, and otherwise at the cushion, never past the table */
+    var ex = dx > 0 ? (g.x + g.w - c0.x) / dx : (dx < 0 ? (g.x - c0.x) / dx : Infinity);
+    var ey = dy > 0 ? (g.y + g.h - c0.y) / dy : (dy < 0 ? (g.y - c0.y) / dy : Infinity);
+    var len = Math.min(best ? bestT : Infinity, Math.min(ex, ey) - c0.r);
     g2.strokeStyle = 'rgba(255,255,255,.92)'; g2.lineWidth = 2;
     g2.beginPath(); g2.moveTo(c0.x, c0.y);
     g2.lineTo(c0.x + dx*len, c0.y + dy*len); g2.stroke();
