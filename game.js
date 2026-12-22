@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '859';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '860';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5919,6 +5919,11 @@ var LOBBY_CSS = `
 /* five doors: four sections and everything in one place */
 .lb-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;align-content:start;}
 /* the home screen: a wide banner, the family chips, then an even grid of games */
+.cafe-3d-ico{width:27px;height:27px;object-fit:contain;display:block;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)) saturate(1.1) brightness(1.06);transition:transform .16s}
+.lb-fbtn.on .cafe-3d-ico,.g-fbtn.on .cafe-3d-ico{transform:scale(1.14);filter:drop-shadow(0 0 8px rgba(255,210,110,.85)) saturate(1.2) brightness(1.14)}
+.lb-fbtn:active .cafe-3d-ico{transform:scale(.94)}
+@media (max-height:430px){ .cafe-3d-ico{width:23px;height:23px} }
 .lb-secs.lb-grid{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;overflow:hidden}
 .lb-hero{position:relative;flex:0 0 96px;min-height:0;border:0;padding:0;border-radius:20px;overflow:hidden;
   background:#0b1119 center/cover no-repeat;box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 0 0 2px rgba(243,197,106,.72);}
@@ -7089,7 +7094,17 @@ function buildHomeFoot(compact){
       + 'background:linear-gradient(180deg,rgba(20,13,5,.92),rgba(10,6,2,.96));'
       + 'border-top:1px solid rgba(246,214,138,.28)';
   }
+  /* the owner sent a 3D gold icon set: every bar shows the picture, not a line icon */
+  var FOOT_IMG = { settings:'support', store:'shop', coin:'coins', crown:'vip', mail:'messages',
+    daily:'daily', trophy:'happy', friends:'chat', gift:'daily', wheel:'wheel', globe:'faq', complaint:'faq' };
   var fico = function(key){
+    var img = FOOT_IMG[key];
+    if (img){
+      var i = document.createElement('img');
+      i.src = 'assets/icons3d/' + img + '.png';
+      i.alt = ''; i.className = 'cafe-3d-ico'; i.setAttribute('aria-hidden','true');
+      return i;
+    }
     var g = document.createElementNS('http://www.w3.org/2000/svg','svg');
     g.setAttribute('viewBox','0 0 24 24'); g.setAttribute('class','lb-fico'); g.setAttribute('aria-hidden','true');
     g.innerHTML = FOOT_SVG[key] || FOOT_SVG.coin; return g;
@@ -7121,7 +7136,9 @@ function buildHomeFoot(compact){
       + 'align-items:center;justify-content:center;gap:2px;padding:2px;border-radius:10px;'
       + 'background:rgba(10,7,4,.74);border:1px solid rgba(246,214,138,.3);color:#F6E3B4';
     var ic = fico(row3[2]);
-    if (compact) ic.style.cssText = 'width:16px;height:16px;flex:0 0 auto;fill:none;stroke:#F3C56A;'
+    if (compact) ic.style.cssText = ic.tagName === 'IMG'
+      ? 'width:18px;height:18px;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))'
+      : 'width:16px;height:16px;flex:0 0 auto;fill:none;stroke:#F3C56A;'
       + 'stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round';
     b.appendChild(ic);
     var lab = el('span','lb-flab', row3[0]);
