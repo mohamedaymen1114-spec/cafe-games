@@ -299,69 +299,99 @@ function draw(){
   }
   /* the balls are photographs in their own layer */
   paintBalls();
-  /* the cue is drawn, not photographed: a tapered wooden shaft with a white ferrule and
-     a blue tip, pulled back by the gauge. drawing it keeps the edges clean at any tilt */
+  /* the cue is drawn, not photographed: a real tapered stick, thick at the butt and
+     thin at the tip, with wood grain, a sheen along the top and its own shadow on the
+     felt. drawing it keeps every edge clean at any tilt */
   if (!S.running && !S.done && S.balls.length && !S.balls[0].potted){
     var cc = S.balls[0];
     var frac = S.pwCur || 0;
     var ang = (typeof S._ang === 'number') ? S._ang : (S.aimAngle || 0);
-    var clen = Math.min(g.w * 0.52, g.dw * 0.58);
-    var half = Math.max(3.4, Math.min(7.2, clen * 0.013));
+    var clen = Math.min(g.w * 0.54, g.dw * 0.60);
+    var half = Math.max(6.5, Math.min(11.5, clen * 0.026));   /* butt half-thickness */
     var pull = cc.r + 2 + frac * pullMax() * 0.13;
-    var tipR = Math.max(1.5, half * 0.26);
+    var tipR = Math.max(1.9, half * 0.30);
+    var fer = Math.max(7, clen * 0.045);
+    var tipp = Math.max(3, clen * 0.020);
+    var splice = -clen * 0.42;
     g2.save();
     g2.translate(cc.x - Math.cos(ang) * pull, cc.y - Math.sin(ang) * pull);
     g2.rotate(ang);
-    /* shaft */
-    var sg2 = g2.createLinearGradient(0, -half, 0, half);
-    sg2.addColorStop(0, '#8A6236');
-    sg2.addColorStop(0.28, '#F0D6A6');
-    sg2.addColorStop(0.5, '#FFF3DA');
-    sg2.addColorStop(0.72, '#E2BE86');
-    sg2.addColorStop(1, '#7A5024');
+    /* shaft: maple, light in the middle and dark at both edges */
+    var sg2 = g2.createLinearGradient(0, -half * 0.62, 0, half * 0.62);
+    sg2.addColorStop(0, '#6B4520');
+    sg2.addColorStop(0.16, '#C89A5E');
+    sg2.addColorStop(0.40, '#F6E2BC');
+    sg2.addColorStop(0.52, '#FFF6E4');
+    sg2.addColorStop(0.68, '#E3C08A');
+    sg2.addColorStop(0.86, '#A9763E');
+    sg2.addColorStop(1, '#5E3A18');
     g2.fillStyle = sg2;
     g2.beginPath();
     g2.moveTo(0, -tipR);
-    g2.lineTo(-clen * 0.46, -half * 0.62);
-    g2.lineTo(-clen * 0.46, half * 0.62);
+    g2.lineTo(splice, -half * 0.60);
+    g2.lineTo(splice, half * 0.60);
     g2.lineTo(0, tipR);
     g2.closePath(); g2.fill();
-    /* butt: darker wood, a wrap and a gold ring where it meets the shaft */
+    /* grain: a few fine lines that follow the taper */
+    g2.save();
+    g2.globalAlpha = 0.16; g2.strokeStyle = '#4A2C10'; g2.lineWidth = Math.max(0.7, half * 0.055);
+    [-0.34, -0.10, 0.16, 0.40].forEach(function(k){
+      g2.beginPath();
+      g2.moveTo(0, tipR * k * 1.6);
+      g2.lineTo(splice, half * 0.60 * k);
+      g2.stroke();
+    });
+    g2.restore();
+    /* butt: dark rosewood with a leather wrap and a gold joint ring */
     var bg2 = g2.createLinearGradient(0, -half, 0, half);
-    bg2.addColorStop(0, '#2A1408');
-    bg2.addColorStop(0.3, '#7A3F14');
-    bg2.addColorStop(0.5, '#A55C22');
-    bg2.addColorStop(0.72, '#6E3810');
-    bg2.addColorStop(1, '#241005');
+    bg2.addColorStop(0, '#1B0C04');
+    bg2.addColorStop(0.18, '#5E2A0C');
+    bg2.addColorStop(0.44, '#9A5320');
+    bg2.addColorStop(0.56, '#B0642A');
+    bg2.addColorStop(0.80, '#5A2708');
+    bg2.addColorStop(1, '#180A02');
     g2.fillStyle = bg2;
     g2.beginPath();
-    g2.moveTo(-clen * 0.46, -half * 0.62);
+    g2.moveTo(splice, -half * 0.60);
     g2.lineTo(-clen, -half);
     g2.lineTo(-clen, half);
-    g2.lineTo(-clen * 0.46, half * 0.62);
+    g2.lineTo(splice, half * 0.60);
     g2.closePath(); g2.fill();
-    g2.fillStyle = 'rgba(243,197,106,.95)';
-    g2.fillRect(-clen * 0.475, -half * 0.66, Math.max(2, clen * 0.012), half * 1.32);
-    /* ferrule and tip */
-    g2.fillStyle = '#F7F4EA';
+    /* the wrap sits over the middle of the butt */
+    g2.fillStyle = 'rgba(24,12,6,.55)';
     g2.beginPath();
-    g2.moveTo(-Math.max(5, clen * 0.055), -tipR * 1.35);
-    g2.lineTo(0, -tipR);
-    g2.lineTo(0, tipR);
-    g2.lineTo(-Math.max(5, clen * 0.055), tipR * 1.35);
+    g2.moveTo(splice - clen * 0.03, -half * 0.62);
+    g2.lineTo(splice - clen * 0.20, -half * 0.88);
+    g2.lineTo(splice - clen * 0.20, half * 0.88);
+    g2.lineTo(splice - clen * 0.03, half * 0.62);
     g2.closePath(); g2.fill();
-    g2.fillStyle = '#2F62D8';
+    /* gold ring where the shaft meets the butt */
+    var rg = g2.createLinearGradient(0, -half * 0.66, 0, half * 0.66);
+    rg.addColorStop(0, '#8A6A20'); rg.addColorStop(0.45, '#FFE9A8'); rg.addColorStop(1, '#7A5A18');
+    g2.fillStyle = rg;
+    g2.fillRect(splice - Math.max(2, clen * 0.008), -half * 0.63, Math.max(3, clen * 0.014), half * 1.26);
+    /* white ferrule, then the blue tip */
+    var fg2 = g2.createLinearGradient(0, -tipR * 1.3, 0, tipR * 1.3);
+    fg2.addColorStop(0, '#CFC7B4'); fg2.addColorStop(0.35, '#FFFFFF'); fg2.addColorStop(1, '#BDB4A0');
+    g2.fillStyle = fg2;
     g2.beginPath();
-    g2.moveTo(-Math.max(2, clen * 0.018), -tipR);
-    g2.lineTo(0, -tipR);
-    g2.lineTo(0, tipR);
-    g2.lineTo(-Math.max(2, clen * 0.018), tipR);
+    g2.moveTo(-fer, -tipR * 1.42); g2.lineTo(0, -tipR);
+    g2.lineTo(0, tipR); g2.lineTo(-fer, tipR * 1.42);
     g2.closePath(); g2.fill();
-    /* the sheen along the top of the shaft */
-    g2.strokeStyle = 'rgba(255,255,255,.55)'; g2.lineWidth = Math.max(0.8, half * 0.16);
+    var tg = g2.createLinearGradient(0, -tipR, 0, tipR);
+    tg.addColorStop(0, '#1B3E9C'); tg.addColorStop(0.45, '#3E74E8'); tg.addColorStop(1, '#12296B');
+    g2.fillStyle = tg;
     g2.beginPath();
-    g2.moveTo(-clen * 0.44, -half * 0.42);
-    g2.lineTo(-Math.max(4, clen * 0.05), -tipR * 0.9);
+    g2.moveTo(-tipp, -tipR * 1.02); g2.lineTo(0, -tipR);
+    g2.lineTo(0, tipR); g2.lineTo(-tipp, tipR * 1.02);
+    g2.closePath(); g2.fill();
+    /* the sheen: one bright line along the top of the whole stick */
+    g2.strokeStyle = 'rgba(255,255,255,.55)';
+    g2.lineWidth = Math.max(1, half * 0.14);
+    g2.beginPath();
+    g2.moveTo(-clen * 0.98, -half * 0.55);
+    g2.lineTo(splice, -half * 0.36);
+    g2.lineTo(-fer * 0.9, -tipR * 0.9);
     g2.stroke();
     g2.restore();
   }
