@@ -124,7 +124,7 @@ function setup(){
   S.balls.push(cue);
   /* the fifteen object balls in the usual triangle, apex towards the cue ball */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = r * 2 + 2, idx = 0, col, row;
+  var spacing = r * 2 + Math.max(4, r * 0.5), idx = 0, col, row;
   for (col = 0; col < 5; col++){
     for (row = 0; row <= col; row++){
       var px = g.x + g.w * 0.72 + col * spacing * 0.866;
