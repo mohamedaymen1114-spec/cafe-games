@@ -3644,7 +3644,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '760';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '761';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6003,6 +6003,8 @@ var LOBBY_CSS = `
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
   font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#C8D3DE}
 .plan-status.on{background:rgba(95,224,168,.14);border-color:rgba(95,224,168,.45);color:#8FF0C4}
+.plan-card-tight{flex:0 0 auto}
+.sec-screen.sec-plan .sec-body:has(.plan-card-tight){justify-content:center}
 .plan-emblem{width:126px;height:126px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 35% 30%,#FFF0B8,#D9A03C 72%,#A9761F);
   box-shadow:inset 0 -3px 8px rgba(0,0,0,.4),inset 0 3px 6px rgba(255,255,255,.5),0 10px 18px rgba(0,0,0,.55)}
@@ -6746,6 +6748,7 @@ function renderLobbyHome(){
     scr.appendChild(head);
 
     var body = el('div','sec-body');
+    if (!plan.hidden){
     var sw = el('div','plan-switch');
     PLAN_SCREENS.forEach(function(pl){
       if (pl.hidden) return;
@@ -6765,8 +6768,9 @@ function renderLobbyHome(){
       sw.appendChild(chip);
     });
     body.appendChild(sw);
+    }
 
-    var card = el('div','plan-card');
+    var card = el('div','plan-card' + (plan.hidden ? ' plan-card-tight' : ''));
     if (plan.badge){
       var badge = document.createElement('img');
       badge.className = 'plan-badge'; badge.src = plan.badge; badge.alt = plan.name;
