@@ -46,6 +46,8 @@ var CSS = ''
 + '@keyframes blPop{to{transform:scale(.2);opacity:0}}'
 + '.bl-b.gone{visibility:hidden}'
 + '.bl-bar{display:flex;gap:8px;flex:0 0 auto;padding-bottom:4px}'
++ 'body.bl-open #cafe-exit-btn{display:none!important}'
++ '.bl-bar .bl-btn{min-width:96px}'
 + '.bl-btn{flex:1 1 auto;border:0;border-radius:12px;padding:11px 8px;font:900 13px Tajawal,sans-serif;cursor:pointer;'
 + '  color:#08243a;background:linear-gradient(180deg,#BEE7FF,#54B6EA);box-shadow:0 4px 0 #1d6d94}'
 + '.bl-btn.ghost{background:rgba(255,255,255,.12);color:#EAF6FF;box-shadow:inset 0 0 0 1px rgba(190,231,255,.45)}'
@@ -133,6 +135,7 @@ function mount(host, ctx){
   var exit = el('button','bl-btn','خروج');
   bar.appendChild(again); bar.appendChild(exit); root.appendChild(bar);
   host.appendChild(root);
+  document.body.classList.add('bl-open');
   function hideShellExit(){ var b = document.getElementById('cafe-exit-btn'); if (b) b.style.display = 'none'; }
   hideShellExit(); setTimeout(hideShellExit, 0); setTimeout(hideShellExit, 300);
 
@@ -321,6 +324,7 @@ function mount(host, ctx){
   return { destroy: function(){
     if (S.timer){ clearInterval(S.timer); S.timer = null; }
     if (root.parentNode) root.parentNode.removeChild(root);
+    document.body.classList.remove('bl-open');
     var b = document.getElementById('cafe-exit-btn'); if (b) b.style.display = '';
   } };
 }
