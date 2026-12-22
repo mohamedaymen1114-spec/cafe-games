@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '737';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '738';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5894,13 +5894,13 @@ var LOBBY_CSS = `
 .sec-hrow{display:flex;align-items:center;gap:10px}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
   color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
-.sec-titlerow{position:relative;z-index:2;display:block;padding:7px 18px 9px;background:#0a120d;box-shadow:0 1px 0 rgba(243,197,106,.22),0 6px 14px rgba(0,0,0,.55);text-align:center}
+.sec-titlerow{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;padding:7px 18px 9px;background:#0a120d;box-shadow:0 1px 0 rgba(243,197,106,.22),0 6px 14px rgba(0,0,0,.55)}
 .sec-logo{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(6,10,8,.55);box-shadow:inset 0 0 0 1px rgba(243,197,106,.35)}
 .sec-logo img{display:block;width:100%;height:auto;border-radius:50%}
 .sec-buy{flex:0 0 auto;border:0;border-radius:999px;padding:8px 13px;font:900 12px 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,#FFE9A8,#E0A63A);box-shadow:0 3px 0 #8a5a10;cursor:pointer}
 .sec-buy:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a10}
-.sec-title{display:block;width:100%;margin:0;text-align:center;font:900 17px 'Tajawal','Cairo',system-ui,sans-serif;color:var(--sacc,#F6E3B4);
+.sec-title{display:block;flex:0 0 auto;width:auto;max-width:100%;margin:0 auto;text-align:center;font:900 17px 'Tajawal','Cairo',system-ui,sans-serif;color:var(--sacc,#F6E3B4);
   text-shadow:0 2px 12px rgba(0,0,0,1),0 0 3px rgba(0,0,0,.9);white-space:normal;line-height:1.3;overflow:visible}
 .sec-coins{flex:0 0 auto;font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE2A8;
   background:rgba(8,12,18,.66);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:6px 11px}
@@ -6523,7 +6523,7 @@ function renderLobbyHome(){
     var titleRow = el('div','sec-titlerow');
     var secTitle = el('h2','sec-title', sec.name);
     secTitle.style.textAlign = 'center';
-    secTitle.style.width = '100%';
+    secTitle.style.width = 'auto';
     secTitle.style.margin = '0 auto';
     secTitle.style.direction = 'rtl';
     titleRow.appendChild(secTitle);
