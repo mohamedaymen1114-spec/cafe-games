@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '730';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '731';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5890,7 +5890,8 @@ var LOBBY_CSS = `
 .sec-bg{position:absolute;inset:0;background-color:#070c12;background-image:var(--art);
   background-position:center;background-size:cover;background-repeat:no-repeat}
 .sec-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,11,.72),rgba(4,7,11,.12) 46%,rgba(4,7,11,.82))}
-.sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(180deg,rgba(6,10,8,.9),rgba(6,10,8,.45) 80%,transparent)}
+.sec-head{position:relative;z-index:5;display:flex;flex-direction:column;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 14px 10px;background:#0a120d;box-shadow:0 8px 18px rgba(0,0,0,.55)}
+.sec-hrow{display:flex;align-items:center;gap:10px}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
   color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
 .sec-titlerow{position:relative;z-index:2;display:flex;align-items:center;padding:8px 16px 10px;background:#0a120d;box-shadow:0 1px 0 rgba(243,197,106,.22),0 6px 14px rgba(0,0,0,.55)}
@@ -6501,23 +6502,27 @@ function renderLobbyHome(){
       scr.classList.remove('in'); scr.classList.add('out');
       setTimeout(function(){ if (scr.parentNode) scr.parentNode.removeChild(scr); }, 240);
     });
-    head.appendChild(back);
+    var hrow = el('div','sec-hrow');
+    hrow.appendChild(back);
     /* the section wears the lobby's own header: mark, balance and the buy button, so a
        player never has to go home to top up */
     var mark = el('span','sec-logo');
     mark.innerHTML = LOGO_MARK;
     mark.setAttribute('role','img');
     mark.setAttribute('aria-label', t('app.title'));
-    head.appendChild(mark);
+    hrow.appendChild(mark);
     var coins = el('span','sec-coins', fmtNum(Coins.balance()) + ' كوينز');
-    head.appendChild(coins);
+    hrow.appendChild(coins);
     var buy = el('button','sec-buy','شراء كوينز');
     buy.addEventListener('click', function(){ try { CafeAudio.sfx('tap'); } catch(e){} showCoins(); });
-    head.appendChild(buy);
-    scr.appendChild(head);
+    hrow.appendChild(buy);
+    head.appendChild(hrow);
+    /* the section's name is the second line of the header itself, so nothing can ever
+       cover it */
     var titleRow = el('div','sec-titlerow');
     titleRow.appendChild(el('h2','sec-title', sec.name));
-    scr.appendChild(titleRow);
+    head.appendChild(titleRow);
+    scr.appendChild(head);
     var body = el('div','sec-body');
     /* the whole icon bar rides with the section, exactly as it does on the lobby */
     try {
