@@ -3690,7 +3690,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '929';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '930';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5798,7 +5798,7 @@ function ensureHome2Css(){
    any of them back is a one-line change and nothing is deleted */
 var SLOTS_ENABLED = true;
 var SLOTS_HIDDEN = { bass:1, olympus:1, five:1, vip:1, pharaoh:1, mythic:1, wild:1, sport:1 };
-var SLOTS_TAB_HIDDEN = { dragon:1, apples:1, kora:1, warrior:1, sweets:0 };
+var SLOTS_TAB_HIDDEN = { dragon:1, apples:1, kora:1, warrior:1, sweets:1 };
 function slotsOn(k){ return SLOTS_ENABLED && !SLOTS_HIDDEN[k]; }
 function slotsTabOn(k){ return slotsOn(k) && !SLOTS_TAB_HIDDEN[k]; }
 function renderHomeGrid(h){
@@ -5851,7 +5851,7 @@ function renderHomeGrid(h){
   hall.appendChild(el('div','h2hallart'));
   hall.appendChild(el('div','h2hallneon','٣ ماكينات'));
   hall.appendChild(el('div','h2hallname','قاعة الألعاب'));
-  hall.appendChild(el('div','h2hallsub','سلوتس · روليت · بلاك جاك · فيديو بوكر'));
+  hall.appendChild(el('div','h2hallsub','فواكه كلاسيك · ألعاب حديثة · عجلة الحظ'));
   hall.appendChild(el('div','h2hallgo','ادخل القاعة'));
   hall.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('قاعة الألعاب بتفتح قريب'); });
   h.appendChild(hall);
@@ -6620,7 +6620,7 @@ function renderLobbyHome(){
      nothing is lost by dropping their own door */
   var SECTIONS = [
     { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp', wide:true },
-    { key:'slots',  name:'ألعاب السلوتس', art:'assets/lobby/sections/sec-slots.webp', artP:'assets/lobby/sections/sec-slots-p.webp', half:true },
+    { key:'slots',  name:'ألعاب السلوتس', art:'assets/cards/card-fruits.webp', artP:'assets/cards/card-fruits.webp', half:true },
     { key:'mini',   name:'ألعاب مصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
     { key:'all',    name:'كل الألعاب', art:'assets/lobby/sections/sec-all.webp', artP:'assets/lobby/sections/sec-all-p.webp', wide:true }
   ];
@@ -6702,7 +6702,7 @@ function renderLobbyHome(){
     if (key === 'slots') return slotsShown;
     if (key === 'mini') return mini.concat(cards);
     if (key === 'cards') return cards;
-    return tables.concat(slots, mini, cards);
+    return tables.concat(slotsShown, mini, cards);
   }
 
   function paintSection(){
