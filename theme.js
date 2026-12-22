@@ -86,16 +86,21 @@ var CSS = `
   filter:none !important;
 }
 
-/* ---------- كروت الألعاب: الصورة كاملة، والفراغ حوالينها نفس الصورة مموّهة ---------- */
+/* ---------- كروت الألعاب: الصورة تملأ الكارت، والاسم مقروء فوقها ---------- */
 .lb-gcard{overflow:hidden}
-.lb-gcard::before{content:'';position:absolute;inset:-10px;z-index:0;
-  background-image:inherit;background-size:cover;background-position:center;background-repeat:no-repeat;
-  filter:blur(10px) saturate(1.5) brightness(.55);transform:scale(1.1)}
-.lb-gcard-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;display:block}
-.lb-gcard-plate{z-index:2 !important;height:24% !important;min-height:14px !important;
-  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.72) 55%,rgba(0,0,0,.92) 100%) !important;
+.lb-gcard-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:1;display:block}
+/* no black bar under the picture any more: the name sits on the picture over a soft
+   shadow, so the whole card is the game's own art */
+.lb-gcard-plate{z-index:2 !important;height:46% !important;min-height:0 !important;align-items:flex-end !important;
+  padding:0 6px 3px !important;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.30) 42%,rgba(0,0,0,.78) 100%) !important;
   border-top:0 !important}
-.lb-gcard-name{font-size:12px !important}
+.lb-gcard-name{font-size:12px !important;color:#FFF3D2 !important;-webkit-text-fill-color:#FFF3D2 !important;
+  text-shadow:0 1px 2px #000,0 2px 8px rgba(0,0,0,.95) !important}
+/* the grid holds more games than fit, so the row that runs under the fold fades out
+   instead of being sliced in half */
+.lb-gamegrid{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 90%,rgba(0,0,0,.15) 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 90%,rgba(0,0,0,.15) 100%)}
 
 /* ---------- الشريط السفلي: كل الأيقونات جوه العرض ---------- */
 .cafe-lobby .lb-foot{overflow:hidden !important;gap:3px !important;padding:0 4px !important}
