@@ -17,9 +17,9 @@ var CSS = `
 .fw-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.fw-stage{flex:0 0 auto;height:62vh;display:flex;align-items:flex-start;justify-content:center;position:relative;overflow:hidden;padding:0}
+.fw-stage{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:center;position:relative;padding:4px 0 0}
 .fw-wrap{position:relative;display:block}
-.fw-wheel{position:relative;width:min(134vw,62vh);aspect-ratio:1/1;border-radius:50%;
+.fw-wheel{position:relative;width:calc(100vw - 24px);max-width:366px;aspect-ratio:1/1;border-radius:50%;
   border:6px solid #E0A63A;box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,233,168,.35);
   transition:transform 3.4s cubic-bezier(.12,.72,.06,1)}
 .fw-slice{position:absolute;inset:0;clip-path:polygon(50% 50%, 100% 50%, 100% 0);display:flex;justify-content:center}
@@ -30,8 +30,9 @@ var CSS = `
 .fw-pin{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:0;height:0;z-index:4;
   border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #FFE9A8;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-.fw-hist{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px 16px 0;min-height:30px}
-.fw-chip{border:1px solid rgba(243,197,106,.28);border-radius:999px;padding:5px 11px;background:rgba(243,197,106,.08);font:800 11.5px 'Tajawal',sans-serif;color:#E4D6B4}
+.fw-hist{flex:1 1 auto;display:flex;flex-direction:column;gap:0;padding:6px 18px 0;overflow:hidden;justify-content:flex-start}
+.fw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px dashed rgba(243,197,106,.16);font:800 13px 'Tajawal',sans-serif;color:#FFE9A8}
+.fw-row .t{font:800 11.5px 'Tajawal',sans-serif;color:#A79877;letter-spacing:.5px}
 .fw-hist-lbl{width:100%;text-align:center;font:800 11px 'Tajawal',sans-serif;color:#A79877;padding-bottom:2px}
 .fw-res{flex:0 0 auto;text-align:center;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;min-height:22px;padding:6px 16px 4px}
 .fw-actions{display:flex;gap:8px;margin-top:auto;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
@@ -61,6 +62,24 @@ function buildWheel(el){
   el.appendChild(hub);
 }
 
+function renderHist(){
+  var hist = S.histEl; if (!hist) return;
+  hist.innerHTML = '';
+  var lbl = document.createElement('div'); lbl.className = 'fw-hist-lbl'; lbl.textContent = 'آخر اللفات';
+  hist.appendChild(lbl);
+  if (!S.hist.length){
+    var e = document.createElement('div'); e.className = 'fw-row'; e.style.opacity = '.55';
+    e.innerHTML = '<span>لسه مفيش لفات</span><span class="t">—</span>';
+    hist.appendChild(e); return;
+  }
+  for (var i = 0; i < S.hist.length; i++){
+    var row = document.createElement('div'); row.className = 'fw-row';
+    var n = document.createElement('span'); n.textContent = S.hist[i].name;
+    var t = document.createElement('span'); t.className = 't'; t.textContent = S.hist[i].t;
+    row.appendChild(n); row.appendChild(t); hist.appendChild(row);
+  }
+}
+
 function mount(host, ctx){
   inject();
   S.ctx = ctx;
@@ -79,6 +98,7 @@ function mount(host, ctx){
   var res = document.createElement('div'); res.className = 'fw-res'; res.textContent = 'دوس لف وشوف فاكهتك';
   var hist = document.createElement('div'); hist.className = 'fw-hist';
   S.histEl = hist; S.hist = [];
+  renderHist();
   var acts = document.createElement('div'); acts.className = 'fw-actions';
   var spin = document.createElement('button'); spin.className = 'fw-btn'; spin.textContent = 'لُف العجلة';
   acts.appendChild(spin);
@@ -99,13 +119,12 @@ function mount(host, ctx){
       S.spinning = false; spin.disabled = false;
       res.textContent = 'طلعت ' + SLICES[idx].name;
       try {
-        S.hist.unshift(SLICES[idx].name); S.hist = S.hist.slice(0, 5);
-        hist.innerHTML = '';
-        var lbl = document.createElement('div'); lbl.className = 'fw-hist-lbl'; lbl.textContent = 'آخر اللفات';
-        hist.appendChild(lbl);
-        for (var hi = 0; hi < S.hist.length; hi++){
-          var ch = document.createElement('span'); ch.className = 'fw-chip'; ch.textContent = S.hist[hi]; hist.appendChild(ch);
-        }
+        var d0 = new Date();
+        var hh = d0.getHours(), mm = d0.getMinutes();
+        var tt = (hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm);
+        S.hist.unshift({ name: SLICES[idx].name, t: tt });
+        S.hist = S.hist.slice(0, 8);
+        renderHist();
       } catch(e){}
       try { if (window.CafeAudio) CafeAudio.sfx('coin'); } catch(e){}
     }, 3500);
