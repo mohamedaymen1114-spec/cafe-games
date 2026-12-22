@@ -40,7 +40,7 @@ function fresh(){
   S.b = new Array(64).fill(null);
   for (var r = 0; r < 8; r++){
     for (var c = 0; c < 8; c++){
-      if ((r + c) % 2 === 0) continue;      /* pieces live on the dark squares */
+      if ((r + c) % 2 === 1) continue;      /* pieces live on the dark squares */
       if (r < 3) S.b[r * 8 + c] = { c:'b', k:false };
       else if (r > 4) S.b[r * 8 + c] = { c:'w', k:false };
     }
