@@ -19,11 +19,11 @@ var CSS = `
   font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
 .bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
-.bi-stage{position:absolute;inset:40px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(120% 120% at 50% 40%,#0E1A14,#060B08 78%);
+.bi-stage{position:absolute;inset:40px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(90% 80% at 50% 30%,#1b2a22,#0a120e 70%,#050806 100%);
   perspective:1400px;perspective-origin:50% 38%}
 /* the table is a real plane tilted away from the camera: rails get thickness from the
    shadow, the felt is lit by the two lamps, and the balls sit in the same plane */
-.bi-plane{position:absolute;inset:0;transform-origin:50% 50%;transform:rotateX(24deg) scaleY(1.13);
+.bi-plane{position:absolute;inset:0;transform-origin:50% 50%;transform:rotateX(22deg) scale(0.93) scaleY(1.06);
   transform-style:preserve-3d}
 /* the table's front edge: without it a tilted plane is still a flat picture */
 .bi-edge{position:absolute;left:2%;right:2%;bottom:-13px;height:16px;border-radius:0 0 8px 8px;
