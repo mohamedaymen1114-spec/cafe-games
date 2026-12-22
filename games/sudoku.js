@@ -35,9 +35,14 @@ function inject(){ if (document.getElementById('sd-css')) return; var s=document
 /* ---------- puzzle generation: build a full valid grid, then take cells away ---------- */
 function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pattern(r,c){ return (3*(r%3) + Math.floor(r/3) + c) % 9; }
+function bands(){ /* shuffle whole 3-row bands and the rows inside each band: keeps the grid valid */
+  var b = shuffle([0,1,2]), out = [];
+  for (var i=0;i<3;i++){ var w = shuffle([0,1,2]); for (var j=0;j<3;j++) out.push(b[i]*3 + w[j]); }
+  return out;
+}
 function fullGrid(){
-  var rows = shuffle([0,1,2,3,4,5,6,7,8]);
-  var cols = shuffle([0,1,2,3,4,5,6,7,8]);
+  var rows = bands();
+  var cols = bands();
   var nums = shuffle([1,2,3,4,5,6,7,8,9]);
   var g = [];
   for (var r=0;r<9;r++){ g.push([]); for (var c=0;c<9;c++) g[r].push(nums[pattern(rows[r], cols[c])]); }
