@@ -39,7 +39,8 @@ var CSS = ''
 + '.gd-over{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(4,7,10,.86);'
 + '  border-radius:14px;text-align:center;padding:18px}'
 + '.gd-over h3{margin:0 0 6px;font:900 20px Tajawal,sans-serif;color:#FFE2A8}'
-+ '.gd-over p{margin:0 0 14px;font:700 13px Tajawal,sans-serif;color:#D8E4DA;line-height:1.8}';
++ '.gd-over p{margin:0 0 14px;font:700 13px Tajawal,sans-serif;color:#D8E4DA;line-height:1.8}'
++ '.gd-over .gd-net{margin:0 0 14px;font:900 16px Tajawal,sans-serif;color:#FFE9A8;letter-spacing:.2px}';
 
 function el(tag, cls, text){
   var n = document.createElement(tag);
@@ -219,6 +220,10 @@ function mount(host, ctx){
     over.appendChild(el('p', null, outcome === 'win'
       ? ('كسبت ' + (bonus || 0) + ' كوينز · ' + (MOVES - S.moves) + ' حركة')
       : ('فاضل ' + S.board.reduce(function(n,col){ return n+col.length; },0) + ' حاجة على الرف')));
+    if (S.stake){
+      var _gdNet = (outcome === 'win' ? (bonus || 0) : 0) - S.stake;
+      over.appendChild(el('p','gd-net', 'صافي ' + (_gdNet >= 0 ? '+' : '−') + Math.abs(_gdNet) + ' كوينز'));
+    }
     var b = el('button','gd-btn', 'العب تاني');
     b.addEventListener('click', function(){ root.removeChild(over); start(true); });
     over.appendChild(b);

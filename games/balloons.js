@@ -54,7 +54,8 @@ var CSS = ''
 + '.bl-over{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(4,10,16,.86);'
 + '  border-radius:14px;text-align:center;padding:18px}'
 + '.bl-over h3{margin:0 0 6px;font:900 20px Tajawal,sans-serif;color:#FFE9B8}'
-+ '.bl-over p{margin:0 0 14px;font:700 13px Tajawal,sans-serif;color:#DCEBF5;line-height:1.8}';
++ '.bl-over p{margin:0 0 14px;font:700 13px Tajawal,sans-serif;color:#DCEBF5;line-height:1.8}'
++ '.bl-over .bl-net{margin:0 0 14px;font:900 16px Tajawal,sans-serif;color:#FFE9A8;letter-spacing:.2px}';
 
 function el(tag, cls, text){
   var n = document.createElement(tag);
@@ -275,6 +276,11 @@ function mount(host, ctx){
     over.appendChild(el('h3', null, outcome === 'win' ? 'وصلت للهدف' : 'الوقت خلص'));
     over.appendChild(el('p', null, 'نقطك ' + S.score + ' من ' + TARGET + ' · فرّغت ' + S.popped + ' بالونة'
       + (outcome === 'win' && bonus ? (' · كسبت ' + bonus + ' كوينز') : '')));
+    /* net, not just the prize: the player sees what the run actually left him */
+    if (S.stake){
+      var _blNet = (outcome === 'win' ? (bonus || 0) : 0) - S.stake;
+      over.appendChild(el('p','bl-net', 'صافي ' + (_blNet >= 0 ? '+' : '−') + Math.abs(_blNet) + ' كوينز'));
+    }
     var b = el('button','bl-btn','العب تاني');
     b.addEventListener('click', function(){ root.removeChild(over); start(false); });
     over.appendChild(b);

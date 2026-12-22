@@ -352,9 +352,12 @@ function reveal(idx, ballAt, res){
   sfx(win ? 'win' : 'lose');
   if (win) setTimeout(function(){ sfx('coin'); }, 180);
   setTimeout(function(){
+    var _cpPrize = res ? (res.payout || 0) : (win ? S.stake * 3 : 0);
+    var _cpNet = (win ? _cpPrize : 0) - S.stake;
+    var _cpNetTxt = ' · صافي ' + (_cpNet >= 0 ? '+' : '−') + Math.abs(_cpNet);
     S.msg.textContent = res
-      ? (win ? ('الكوباية الصح · كسبت ' + res.payout) : 'الكورة كانت في كوباية تانية')
-      : (win ? ('الكوباية الصح · كسبت ' + (S.stake*3) + ' (تدريب)') : 'الكورة كانت في كوباية تانية (تدريب)');
+      ? (win ? ('الكوباية الصح · كسبت ' + res.payout + _cpNetTxt) : ('الكورة كانت في كوباية تانية' + _cpNetTxt))
+      : (win ? ('الكوباية الصح · كسبت ' + (S.stake*3) + _cpNetTxt + ' (تدريب)') : ('الكورة كانت في كوباية تانية' + _cpNetTxt + ' (تدريب)'));
     S.go.textContent = 'تاني'; S.go.disabled = false; S.busy = false;
     S.go.onclick = null;
   }, 520);

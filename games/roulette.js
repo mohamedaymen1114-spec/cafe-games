@@ -295,7 +295,10 @@ function finish(n, res){
       S.balEl.textContent = fmt(res.balance);
       try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(res.balance); } catch(e){}
     }
-    S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win ? ('كسبت ' + res.payout) : 'خسرت');
+    var _rlStake = Number((res.stake != null ? res.stake : S.stake) || 0);
+    var _rlNet = (res.win ? Number(res.payout || 0) : 0) - _rlStake;
+    S.msg.textContent = 'الرقم ' + n + ' · ' + (res.win ? ('كسبت ' + res.payout) : 'خسرت')
+      + (_rlStake ? (' · صافي ' + (_rlNet >= 0 ? '+' : '−') + Math.abs(_rlNet)) : '');
     sfx(res.win ? 'win' : 'lose');
     if (res.win) setTimeout(function(){ sfx('coin'); }, 170);
     S.busy = false; S.spinBtn.disabled = false;
