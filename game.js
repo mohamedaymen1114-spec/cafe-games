@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '864';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '865';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5944,16 +5944,16 @@ var LOBBY_CSS = `
   background:rgba(12,20,16,.72);color:#E9DCC0;font:800 11px 'Tajawal','Cairo',system-ui,sans-serif}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 .lb-gamegrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:52px;gap:7px;align-content:start;padding-bottom:4px}
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:48px;gap:7px;align-content:start;padding-bottom:4px}
 .lb-gcard{position:relative;height:100%;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
   background:#0b1119 center/cover no-repeat;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
   filter:saturate(1.65) brightness(1.35) contrast(1.05);}
 .lb-gcard:active{transform:scale(.97);filter:saturate(1.7) brightness(1.45) contrast(1.05)}
-.lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;padding:3px 4px;
+.lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;padding:4px 5px;
   background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.88));
   border-top:1px solid rgba(243,197,106,.55);
-  font:900 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF;text-align:center;
+  font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF;text-align:center;
   text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
