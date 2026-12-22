@@ -345,8 +345,8 @@ var CSS = `
   .ld-boardwrap{grid-area:board;min-height:0;padding:0 4px 4px;display:flex;align-items:center;justify-content:center;}
   .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;border-radius:14px;}
   .ld-game{background:radial-gradient(120% 130% at 72% 34%,#7A1348 0%,#4A0A34 42%,#22061E 100%) !important;}
-  .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-           margin:0 6px 6px 0;padding:12px 8px;border-radius:18px;
+  .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;
+           margin:0 6px 6px 0;padding:16px 8px 12px;border-radius:18px;
            background:linear-gradient(165deg,#4C1030,#2A0A24) !important;
            border:2px solid #F3C56A;
            box-shadow:inset 0 0 0 1px rgba(255,235,190,.35),0 14px 30px rgba(0,0,0,.6),0 0 26px rgba(243,197,106,.28);}
