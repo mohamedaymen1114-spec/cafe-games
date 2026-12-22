@@ -3690,7 +3690,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '930';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '932';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6185,11 +6185,11 @@ var LOBBY_CSS = `
   gap:10px !important;align-items:flex-start !important;padding-bottom:4px !important}
 .sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:0 0 auto !important;width:min(44%,200px) !important;
   height:auto !important;min-height:0 !important;aspect-ratio:1/1 !important;
-  background-size:contain !important;background-repeat:no-repeat !important;background-position:center !important;background-color:#0c1310 !important}
-.sec-screen.sec-slots .sec-card-plate,.sec-screen.sec-all .sec-card-plate{height:auto !important;min-height:0 !important;padding:5px 7px !important}
+  background-size:cover !important;background-repeat:no-repeat !important;background-position:center !important;background-color:#0c1310 !important}
+.sec-screen.sec-slots .sec-card-plate,.sec-screen.sec-all .sec-card-plate{height:auto !important;min-height:0 !important;padding:5px 7px !important;background:linear-gradient(180deg,rgba(4,8,6,0),rgba(4,8,6,.72) 55%,rgba(4,8,6,.90)) !important}
 
   .sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:0 0 auto;width:min(44%,200px);aspect-ratio:1/1;
-    height:auto;min-height:0;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0c1310}
+    height:auto;min-height:0;background-size:cover;background-repeat:no-repeat;background-position:center;background-color:#0c1310}
   .sec-screen.sec-slots .sec-card-plate,.sec-screen.sec-all .sec-card-plate{height:auto;min-height:0;padding:5px 7px}
 }
 .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
