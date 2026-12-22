@@ -8,25 +8,22 @@ var CSS = `
 .bg-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .bg-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .bg-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:64px;text-align:left}
-.bg-board{flex:1 1 auto;display:flex;flex-direction:column;gap:4px;padding:4px 8px;min-height:0}
-.bg-half{flex:1 1 0;display:flex;min-height:0;position:relative;background:linear-gradient(180deg,#1E5B3A,#12402A);border-radius:10px;border:2px solid #8B5A2B}
-.bg-half.top{border-bottom-width:1px}
-.bg-half.bot{border-top-width:1px}
-.bg-quad{flex:1 1 0;display:flex;justify-content:space-around;align-items:flex-start;min-width:0}
-.bg-half.bot .bg-quad{align-items:flex-end}
-.bg-point{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;position:relative;padding:1px}
-.bg-half.bot .bg-point{justify-content:flex-end}
-.bg-tri{width:100%;height:14px;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(243,197,106,.16)}
-.bg-half.bot .bg-tri{transform:rotate(180deg)}
-.bg-tri.alt{background:rgba(255,255,255,.08)}
-.bg-chips{position:absolute;inset:14px 0 0;display:flex;flex-direction:column;align-items:center;gap:0}
-.bg-half.bot .bg-chips{inset:0 0 14px;flex-direction:column-reverse}
-.bg-chip{width:13px;height:13px;border-radius:50%;margin-top:-3px;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.bg-board{flex:1 1 auto;display:flex;flex-direction:column;gap:3px;padding:4px 8px;min-height:0}
+.bg-half{flex:1 1 0;display:flex;min-height:0;position:relative;background:linear-gradient(180deg,#1E5B3A,#12402A);border-radius:10px;border:2px solid #8B5A2B;overflow:hidden}
+.bg-quad{flex:1 1 0;display:flex;min-width:0}
+.bg-point{flex:1 1 0;position:relative;min-width:0;padding:0}
+.bg-tri{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(243,197,106,.22)}
+.bg-tri.alt{background:rgba(0,0,0,.30)}
+.bg-half.bot .bg-tri{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bg-chips{position:absolute;inset:3px 0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.bg-half.bot .bg-chips{flex-direction:column-reverse}
+.bg-chip{width:15px;height:15px;border-radius:50%;margin-top:-3px;box-shadow:0 1px 2px rgba(0,0,0,.6);flex:0 0 auto}
+.bg-chip:first-child{margin-top:0}
 .bg-chip.me{background:radial-gradient(circle at 35% 30%,#FFF0B8,#D9A03C);border:1px solid #8A5E12}
 .bg-chip.op{background:radial-gradient(circle at 35% 30%,#F2E6D2,#B9A78C);border:1px solid #6B5B44}
-.bg-point.sel{background:rgba(255,233,168,.18);box-shadow:inset 0 0 0 2px #FFE9A8}
-.bg-point.hint{background:rgba(95,224,168,.16);box-shadow:inset 0 0 0 2px rgba(95,224,168,.5)}
-.bg-bar{position:absolute;left:50%;top:0;bottom:0;width:16px;margin-left:-8px;background:rgba(0,0,0,.35);border-left:1px solid rgba(243,197,106,.2);border-right:1px solid rgba(243,197,106,.2)}
+.bg-point.sel{box-shadow:inset 0 0 0 2px #FFE9A8}
+.bg-point.hint{box-shadow:inset 0 0 0 2px rgba(95,224,168,.6)}
+.bg-bar{position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:rgba(0,0,0,.42);border-left:1px solid rgba(243,197,106,.25);border-right:1px solid rgba(243,197,106,.25);z-index:2}
 .bg-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
 .bg-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .bg-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
