@@ -73,6 +73,18 @@ var CSS = `
   border-color:rgba(255,214,130,.9) !important;
 }
 .lb-coins b,.cv-chip b{color:#FFE9A8 !important;text-shadow:0 0 10px rgba(255,196,80,.5)}
+
+/* ---------- أسماء الكروت: دهبي واضح ----------
+   القاعدة العامة فوق بتقصّ التدرّج على الحروف، وده بيشتغل مع النص العادي.
+   اسم الكارت مقصوص بسطرين (display:-webkit-box + line-clamp)، وفي الحالة دي
+   التدرّج مبيترسمش جوه الحروف فبتطلع غامقة. هنا الاسم بياخد لون دهبي صريح
+   وظل غامق، فيبقى مقروء على البليتة الغامقة. */
+.sec-card-name{
+  background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;
+  color:#FFE9A8 !important;-webkit-text-fill-color:#FFE9A8 !important;-webkit-text-stroke:0 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.95),0 3px 10px rgba(0,0,0,.85) !important;
+  filter:none !important;
+}
 `;
 
 function inject(){
