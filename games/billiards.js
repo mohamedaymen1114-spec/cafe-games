@@ -19,7 +19,12 @@ var CSS = `
   font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
 .bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
-.bi-stage{flex:1 1 auto;position:relative;display:block;padding:0;min-height:0;overflow:hidden}
+.bi-stage{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;padding:0;min-height:0;overflow:hidden;background:#070C0A}
+/* the table is a real photograph: the canvas is laid exactly over the felt */
+.bi-table{position:relative;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:16/9;
+  background:url(assets/billiards/table-top.webp) center/100% 100% no-repeat;border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);}
+.bi-canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
 .bi-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
 .bi-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
@@ -30,7 +35,7 @@ var CSS = `
 function inject(){ if (document.getElementById('bi-css')) return; var s=document.createElement('style'); s.id='bi-css'; s.textContent=CSS; document.head.appendChild(s); }
 
 var COLORS = ['#E0C24F','#4F7FE0','#E05A4F','#8E6FD8','#E08A3C','#4FA36F','#C0507A','#7A5230','#2F8FB0'];
-var R = 0.032; /* ball radius relative to table width */
+var R = 0.0112; /* ball radius: the felt is 100%, a ball is 2.24% of it across */
 var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null, clockEl:null, clockLeft:20, clockId:null };
 /* the clock counts the seconds of the turn down and stops at zero. what should happen at
    zero is not decided yet, so nothing is taken away from the player */
@@ -59,15 +64,9 @@ function resetClock(){
 function tableGeom(w, h){
   /* the table keeps its own 2:1 shape and turns with the screen: tall on a phone held
      upright, long across a phone held sideways, and never cut off */
-  var wide = w > h, tw, th;
-  if (wide){
-    th = h; tw = th * 2;
-    if (tw > w){ tw = w; th = tw / 2; }
-  } else {
-    tw = w; th = w * 2;
-    if (th > h){ th = h; tw = h / 2; }
-  }
-  return { x: (w - tw) / 2, y: (h - th) / 2, w: tw, h: th, wide: wide };
+  /* the felt in the photograph starts at 3.4% from the left and 6.6% from the top,
+     and ends at 96.6% of the width and 92.9% of the height */
+  return { x: w * 0.034, y: h * 0.066, w: w * 0.932, h: h * 0.863, wide: w >= h };
 }
 /* the ball strip: every ball in play is a dot in its own colour, and a ball that has
    dropped is greyed out, so the player can see what is left without counting the felt */
@@ -121,28 +120,10 @@ function draw(){
   S.g = tableGeom(W, H);
   var g = S.g;
   g2.clearRect(0, 0, W, H);
-  /* felt */
-  var grd = g2.createLinearGradient(g.x, g.y, g.x, g.y + g.h);
-  grd.addColorStop(0, '#1E5B3A'); grd.addColorStop(1, '#12402A');
-  g2.fillStyle = grd; g2.fillRect(g.x, g.y, g.w, g.h);
-  /* rails */
-  g2.strokeStyle = '#8B5A2B'; g2.lineWidth = 8; g2.strokeRect(g.x, g.y, g.w, g.h);
-  g2.strokeStyle = 'rgba(243,197,106,.55)'; g2.lineWidth = 1.5; g2.strokeRect(g.x + 5, g.y + 5, g.w - 10, g.h - 10);
-  /* pockets, kept inside the rails and clipped to the table */
+  /* the felt, the rails, the pockets and the light all live in the photograph behind
+     this canvas, so nothing is painted here */
   var pr = g.h * 0.042;
-  var inset = 7;
-  var pockets = [
-    [g.x + inset, g.y + inset], [g.x + g.w / 2, g.y + 3], [g.x + g.w - inset, g.y + inset],
-    [g.x + inset, g.y + g.h - inset], [g.x + g.w / 2, g.y + g.h - 3], [g.x + g.w - inset, g.y + g.h - inset]
-  ];
-  g2.save();
-  g2.beginPath(); g2.rect(g.x + 1, g.y + 1, g.w - 2, g.h - 2); g2.clip();
-  pockets.forEach(function(p){
-    g2.beginPath(); g2.arc(p[0], p[1], pr, 0, 7);
-    g2.fillStyle = '#08120C'; g2.fill();
-    g2.strokeStyle = 'rgba(243,197,106,.35)'; g2.lineWidth = 1; g2.stroke();
-  });
-  g2.restore();
+  void pr;
   /* aim line, and the ghost ball where the cue ball would first touch another ball */
   if (S.aim && S.aim.active){
     var c0 = S.balls[0];
@@ -278,8 +259,10 @@ function mount(host, ctx){
   var strip = document.createElement('div'); strip.className = 'bi-strip'; S.stripEl = strip;
 
   var stage = document.createElement('div'); stage.className = 'bi-stage';
+  var tableBox = document.createElement('div'); tableBox.className = 'bi-table';
   var cv = document.createElement('canvas'); cv.className = 'bi-canvas'; S.cv = cv;
-  stage.appendChild(cv);
+  tableBox.appendChild(cv);
+  stage.appendChild(tableBox);
 
   var msg = document.createElement('div'); msg.className = 'bi-msg'; S.msg = msg;
   var acts = document.createElement('div'); acts.className = 'bi-actions';
