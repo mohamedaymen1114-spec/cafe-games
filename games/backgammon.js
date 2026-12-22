@@ -154,6 +154,12 @@ function paint(){
         }
         pt.appendChild(chips);
         if (S.sel === p) pt.classList.add('sel');
+        if (S.sel !== null && S.sel !== undefined && S.turn === 0){
+          for (var di2 = 0; di2 < S.dice.length; di2++){
+            if (S.used[di2]) continue;
+            if (legalTargets(S.sel, S.dice[di2]).indexOf(p) >= 0){ pt.classList.add('hint'); break; }
+          }
+        }
         quad.appendChild(pt);
       }
       half.appendChild(quad);
@@ -162,7 +168,10 @@ function paint(){
     half.appendChild(barEl);
     S.board.appendChild(half);
   }
-  if (S.barEl){ S.barEl.textContent = S.bar.me + ' · ' + S.bar.op; }
+  if (S.barEl){
+    if (S.dice.length) S.barEl.textContent = 'الزهر ' + S.dice.join(' · ');
+    else S.barEl.textContent = '—';
+  }
   if (S.offEl){ S.offEl.textContent = S.off.me + ' · ' + S.off.op; }
 }
 
