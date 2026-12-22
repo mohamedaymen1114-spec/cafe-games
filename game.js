@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '735';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '736';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5944,7 +5944,7 @@ var LOBBY_CSS = `
 .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
 .sec-screen.sec-mini .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
-.sec-screen.sec-slots .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;overflow-x:hidden;
+.sec-screen.sec-slots .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:space-between;overflow-y:auto;overflow-x:hidden;
   scroll-snap-type:none;padding:6px 12px calc(14px + env(safe-area-inset-bottom));align-content:start;grid-auto-rows:auto}
 .sec-screen.sec-slots .sec-card{flex:none;aspect-ratio:16/10;height:auto;min-height:0}
 @media (max-height:760px){.sec-screen.sec-slots .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}.sec-screen.sec-slots .sec-card{aspect-ratio:1/1.06}.sec-screen.sec-slots .sec-card-plate{flex-direction:column;align-items:stretch;gap:3px;padding:4px}.sec-screen.sec-slots .sec-card-name{font-size:10.5px;line-height:1.12}.sec-screen.sec-slots .sec-card-go{width:100%;text-align:center;padding:3px 4px;font-size:9.5px}}
@@ -6525,13 +6525,9 @@ function renderLobbyHome(){
     head.appendChild(titleRow);
     scr.appendChild(head);
     var body = el('div','sec-body');
-    /* the whole icon bar rides with the section, exactly as it does on the lobby */
-    try {
-      mountGameBar();
-      var gb = document.getElementById('cafe-gbar');
-      if (gb) gb.style.zIndex = '9700';
-    } catch(e){}
-    body.style.paddingBottom = '58px';
+    /* the section carries its own footer bar (sec-foot); a second floating bar on top
+       of it was cutting the icons in half */
+    body.style.paddingBottom = '8px';
     var games = sectionGames(sec.key);
     if (!games.length){
       body.appendChild(el('p','sec-empty','القسم ده لسه بيتجهّز.'));
