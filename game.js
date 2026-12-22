@@ -2101,11 +2101,11 @@ var PLAN_SCREENS = [
   { key:'basic', metal:'bronze',  name:'عادية',    egp:50,   daily:200,   badge:'assets/badges/badge-basic.webp',
     perks:['200 كوينز يومي','دخول كل الألعاب','شارة العادية'] },
   { key:'pro', metal:'silver',    name:'برو',      egp:100,  daily:500,   badge:'assets/badges/badge-pro.webp',
-    perks:['500 كوينز يومي','بونص شحن +10%','حد تحويل يومي 5,000','شارة برو'] },
+    perks:['500 كوينز يومي','بونص شحن 10%','حد تحويل يومي 5,000','شارة برو'] },
   { key:'mythic', metal:'gold',   name:'أسطورية',  egp:500,  daily:3000,  badge:'assets/badges/badge-legendary.webp',
-    perks:['3,000 كوينز يومي','بونص شحن +25%','حد تحويل يومي 20,000','شارة أسطورية','دخول البطولات'] },
+    perks:['3,000 كوينز يومي','بونص شحن 25%','حد تحويل يومي 20,000','شارة أسطورية','دخول البطولات'] },
   { key:'promax', metal:'platinum', name:'برو ماكس', egp:3000, daily:25000, badge:'assets/badges/badge-promax.webp',
-    perks:['25,000 كوينز يومي','بونص شحن +50%','حد تحويل يومي 100,000','شارة برو ماكس','دخول البطولات وأولوية دعم'] }
+    perks:['25,000 كوينز يومي','بونص شحن 50%','حد تحويل يومي 100,000','شارة برو ماكس','دخول البطولات وأولوية دعم'] }
 ];
 var VIP_LEVELS = [
   { level:1,  points:50,      gift:200 },
@@ -3637,7 +3637,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '757';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '758';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
