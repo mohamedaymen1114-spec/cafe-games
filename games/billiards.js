@@ -23,8 +23,12 @@ var CSS = `
   perspective:1400px;perspective-origin:50% 38%}
 /* the table is a real plane tilted away from the camera: rails get thickness from the
    shadow, the felt is lit by the two lamps, and the balls sit in the same plane */
-.bi-plane{position:absolute;inset:0;transform-origin:50% 50%;transform:rotateX(20deg) scale(1.06);
+.bi-plane{position:absolute;inset:0;transform-origin:50% 50%;transform:rotateX(26deg) scale(1.17);
   transform-style:preserve-3d}
+/* the table's front edge: without it a tilted plane is still a flat picture */
+.bi-edge{position:absolute;left:2%;right:2%;bottom:-13px;height:16px;border-radius:0 0 8px 8px;
+  background:linear-gradient(180deg,#6b4423 0%,#4a2c14 45%,#25150a 100%);
+  box-shadow:0 10px 18px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,214,150,.45)}
 .bi-light{position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(34% 30% at 24% 4%,rgba(255,246,214,.50),rgba(255,246,214,0) 72%),
              radial-gradient(34% 30% at 76% 4%,rgba(255,246,214,.50),rgba(255,246,214,0) 72%),
@@ -34,7 +38,7 @@ var CSS = `
   background:radial-gradient(60% 100% at 50% 0%,rgba(0,0,0,.75),rgba(0,0,0,0) 72%);filter:blur(6px)}
 /* the table is a real photograph: the canvas is laid exactly over the felt */
 .bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center center / 100% 100% no-repeat;
-  filter:drop-shadow(0 26px 30px rgba(0,0,0,.72)) brightness(1.14) saturate(1.06)}
+  filter:drop-shadow(0 26px 30px rgba(0,0,0,.72)) brightness(1.06) saturate(1.14) contrast(1.04)}
 /* a real cue: dark butt, maple shaft, white ferrule, blue tip - drawn, not a photo line */
 .bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%;
   border-radius:4px;
@@ -533,7 +537,8 @@ function mount(host, ctx){
   var plane = document.createElement('div'); plane.className = 'bi-plane';
   var shade = document.createElement('div'); shade.className = 'bi-shadow';
   var lamp = document.createElement('div'); lamp.className = 'bi-light';
-  plane.appendChild(tableBox); plane.appendChild(lamp);
+  var edge = document.createElement('div'); edge.className = 'bi-edge';
+  plane.appendChild(tableBox); plane.appendChild(edge); plane.appendChild(lamp);
   stage.appendChild(shade); stage.appendChild(plane);
   S.plane = plane;
 
