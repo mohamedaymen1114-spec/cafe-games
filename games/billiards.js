@@ -29,11 +29,11 @@ var CSS = `
 .bi-edge{position:absolute;left:2%;right:2%;bottom:-13px;height:16px;border-radius:0 0 8px 8px;
   background:linear-gradient(180deg,#6b4423 0%,#4a2c14 45%,#25150a 100%);
   box-shadow:0 10px 18px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,214,150,.45)}
-.bi-light{position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(30% 26% at 22% 12%,rgba(255,246,214,.55),rgba(255,246,214,0) 70%),
-             radial-gradient(30% 26% at 78% 12%,rgba(255,246,214,.55),rgba(255,246,214,0) 70%),
-             radial-gradient(80% 60% at 50% 48%,rgba(255,250,225,.10),rgba(0,0,0,0) 70%),
-             radial-gradient(130% 100% at 50% 52%,rgba(0,0,0,0) 55%,rgba(0,0,0,.40) 100%)}
+.bi-light{position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(26% 34% at 28% 6%,rgba(255,248,220,.62),rgba(255,248,220,0) 72%),
+             radial-gradient(26% 34% at 72% 6%,rgba(255,248,220,.62),rgba(255,248,220,0) 72%),
+             radial-gradient(70% 55% at 50% 40%,rgba(255,252,235,.10),rgba(0,0,0,0) 70%),
+             radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
 .bi-shadow{position:absolute;left:-2%;right:-2%;bottom:-4%;height:14%;z-index:-1;
   background:radial-gradient(60% 100% at 50% 0%,rgba(0,0,0,.75),rgba(0,0,0,0) 72%);filter:blur(6px)}
 /* the table is a real photograph: the canvas is laid exactly over the felt */
@@ -538,7 +538,8 @@ function mount(host, ctx){
   var shade = document.createElement('div'); shade.className = 'bi-shadow';
   var lamp = document.createElement('div'); lamp.className = 'bi-light';
   var edge = document.createElement('div'); edge.className = 'bi-edge';
-  plane.appendChild(tableBox); plane.appendChild(edge); plane.appendChild(lamp);
+  tableBox.appendChild(lamp);
+  plane.appendChild(tableBox); plane.appendChild(edge);
   stage.appendChild(shade); stage.appendChild(plane);
   S.plane = plane;
 
