@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '748';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '749';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6397,7 +6397,7 @@ function renderLobbyHome(){
       { name:'الذاكرة', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory'); } },
       { name:'بلياردو', soon:true, art:'assets/cards/card-billiards.webp' },
       { name:'شطرنج', soon:true, art:'assets/cards/card-chess-3d.png' },
-      { name:'طاولة الزهر', soon:true, art:'assets/art/dm-table-wide.webp', soonArt:'assets/machines/cups/sym-dice.webp' }
+      { name:'سلم وتعبان', soon:true, art:'assets/cards/card-snakeladder.webp' }
     ];
     var slots = [
       { name:'الصياد', art:'assets/cards/card-fishing.webp', go:function(){ launch('slots','bass'); } },
@@ -6419,12 +6419,13 @@ function renderLobbyHome(){
       { name:'ما جونغ', art:'assets/cards/card-mahjong.webp', go:function(){ launch('mahjong'); } },
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
-      { name:'عجلة الحظ', art:'assets/cab-wheel.webp', soon:true },
-      { name:'النرد', art:'assets/art/felt-green.jpg', soonArt:'assets/machines/cups/sym-dice.webp', soon:true }
+      { name:'عجلة الفواكه', art:'assets/cards/card-fruitwheel.webp', soon:true },
+      { name:'فرز الكرة', art:'assets/cards/card-ballsort.webp', soon:true }
     ];
     var cards = [
-      { name:'ورق', art:'assets/koutshina.webp', soon:true },
-      { name:'طرنيب', art:'assets/lobby/sections/sec-cards.webp', soon:true }
+      { name:'أونو', art:'assets/cards/card-uno.webp', soon:true },
+      { name:'سوليتير', art:'assets/cards/card-solitaire.webp', soon:true },
+      { name:'ورق الخدش', art:'assets/cards/card-scratch.webp', soon:true }
     ];
     if (key === 'tables') return tables;
     if (key === 'slots') return slots;
