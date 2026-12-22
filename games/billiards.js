@@ -44,6 +44,9 @@ var CSS = `
   box-shadow:0 0 14px rgba(255,180,60,.55)}
 .bi-power-cap{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font:800 11px 'Tajawal',sans-serif;color:#C9BFA8;white-space:nowrap}
 .bi-power-num{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);direction:ltr;
+
+  font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,8,6,.85);
+  border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:2px 7px;white-space:nowrap}
 /* the spin control: a white ball you drag on, the red dot is where the tip hits.
    up = top spin (follow), down = back spin (draw), left/right = side spin */
 .bi-spin{position:absolute;left:12px;bottom:12px;width:62px;height:62px;border-radius:50%;z-index:7;
@@ -54,8 +57,6 @@ var CSS = `
   margin:-5.5px 0 0 -5.5px;box-shadow:0 0 8px rgba(216,38,42,.95);pointer-events:none}
 .bi-spin b{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:800 9.5px 'Tajawal',sans-serif;
   color:#C9BFA8;white-space:nowrap;text-shadow:0 1px 3px #000}
-  font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,8,6,.85);
-  border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:2px 7px;white-space:nowrap}
 /* the winner card at the end of a frame */
 .bi-end{position:absolute;inset:0;z-index:8;display:none;place-items:center;background:rgba(2,6,4,.72)}
 .bi-end.on{display:grid}
