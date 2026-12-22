@@ -19,9 +19,26 @@ var CSS = `
   font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
 .bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
-.bi-stage{position:absolute;inset:40px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(120% 120% at 50% 40%,#0E1A14,#060B08 78%)}
+.bi-stage{position:absolute;inset:40px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(120% 120% at 50% 40%,#0E1A14,#060B08 78%);
+  perspective:1400px;perspective-origin:50% 38%}
+/* the table is a real plane tilted away from the camera: rails get thickness from the
+   shadow, the felt is lit by the two lamps, and the balls sit in the same plane */
+.bi-plane{position:absolute;inset:0;transform-origin:50% 50%;transform:rotateX(20deg) scale(1.06);
+  transform-style:preserve-3d}
+.bi-light{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(30% 26% at 24% 6%,rgba(255,242,200,.34),rgba(255,242,200,0) 70%),
+             radial-gradient(30% 26% at 76% 6%,rgba(255,242,200,.34),rgba(255,242,200,0) 70%),
+             radial-gradient(125% 95% at 50% 52%,rgba(0,0,0,0) 42%,rgba(0,0,0,.62) 100%)}
+.bi-shadow{position:absolute;left:-2%;right:-2%;bottom:-4%;height:14%;z-index:-1;
+  background:radial-gradient(60% 100% at 50% 0%,rgba(0,0,0,.75),rgba(0,0,0,0) 72%);filter:blur(6px)}
 /* the table is a real photograph: the canvas is laid exactly over the felt */
-.bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center center / 100% 100% no-repeat}
+.bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center center / 100% 100% no-repeat;
+  filter:drop-shadow(0 26px 30px rgba(0,0,0,.72))}
+/* a real cue: dark butt, maple shaft, white ferrule, blue tip - drawn, not a photo line */
+.bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%;
+  border-radius:4px;
+  background:linear-gradient(90deg,#4a2c14 0%,#6b4423 14%,#8a5a2b 26%,#b98a4e 40%,#d9b483 52%,#efdfc2 68%,#fbf6ea 76%,#ffffff 79%,#f4f8ff 81%,#2f6ea8 82.5%,#1b466f 85%,#2f6ea8 87%,rgba(0,0,0,0) 87.5%);
+  box-shadow:0 3px 7px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.45)}
 .bi-canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}
 .bi-balls{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
@@ -178,6 +195,7 @@ function setup(){
       im.src = 'assets/billiards/' + (b.cue ? 'cue' : 'b' + (b.id < 10 ? '0' + b.id : b.id)) + '.webp';
       im.alt = '';
       im.draggable = false;
+      im.style.filter = 'drop-shadow(0 3px 3px rgba(0,0,0,.55))';
       b.el = im;
       S.ballLayer.appendChild(im);
     });
@@ -282,7 +300,7 @@ function draw(){
       var cc = S.balls[0];
       var mag = (S.aim && S.aim.active) ? Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy) : 0;
       var ang = (typeof S._ang === 'number') ? S._ang : (S.aimAngle || 0);
-      var cw = Math.min(g.w * 0.46, g.dw * 0.54), chh = cw * 160 / 900;
+      var cw = Math.min(g.w * 0.46, g.dw * 0.54), chh = Math.max(7, Math.min(13, cw * 0.026));
       var pull = Math.min(g.dw * 0.010, 1 + mag * 0.045);
       /* the tip is the image's right end, so the element is placed with its right-centre
          exactly on the ball's edge along the shot axis, and the pull slides it back on
@@ -293,12 +311,12 @@ function draw(){
       var inx = (S.ins && S.ins.x) || 0, iny = (S.ins && S.ins.y) || 0;
       /* the photograph is 900x160 with 8px of empty space on its right and its tip line at
          y=82.5, so both are taken out of the placement */
-      var pad = cw * 8 / 900;
+      var pad = 0;
       var gap = cc.r + 0.5 + pull - pad;
       var tipx = cc.x + inx - ux * gap, tipy = cc.y + iny - uy * gap;
       S.cueImg.style.display = 'block';
       S.cueImg.style.width = cw + 'px'; S.cueImg.style.height = chh + 'px';
-      S.cueImg.style.left = (tipx - cw) + 'px'; S.cueImg.style.top = (tipy - chh * (82.5 / 160)) + 'px';
+      S.cueImg.style.left = (tipx - cw) + 'px'; S.cueImg.style.top = (tipy - chh / 2) + 'px';
       S.cueImg.style.transformOrigin = '100% 50%';
       S.cueImg.style.transform = 'rotate(' + ang + 'rad)';
     } else { S.cueImg.style.display = 'none'; }
@@ -511,7 +529,12 @@ function mount(host, ctx){
   cueImg.src = 'assets/billiards/cue1.webp'; cueImg.draggable = false;
   S.cueImg = cueImg; tableBox.appendChild(cueImg);
   S.tb = tableBox; S.ins = null;
-  stage.appendChild(tableBox);
+  var plane = document.createElement('div'); plane.className = 'bi-plane';
+  var shade = document.createElement('div'); shade.className = 'bi-shadow';
+  var lamp = document.createElement('div'); lamp.className = 'bi-light';
+  plane.appendChild(tableBox); plane.appendChild(lamp);
+  stage.appendChild(shade); stage.appendChild(plane);
+  S.plane = plane;
 
   /* the power gauge on the side of the table */
   var pw = document.createElement('div'); pw.className = 'bi-power';
@@ -569,9 +592,12 @@ function mount(host, ctx){
   root.appendChild(stage); stage.appendChild(msg);
   host.appendChild(root);
 
+  /* the table is tilted in 3D, so the screen rectangle is not the felt rectangle:
+     offsetX/offsetY are already in the element's own untilted space */
   function pos(e){
-    var box = cv.getBoundingClientRect();
     var t = e.touches ? e.touches[0] : e;
+    if (typeof t.offsetX === 'number' && (t.offsetX || t.offsetY)) return { x: t.offsetX, y: t.offsetY };
+    var box = cv.getBoundingClientRect();
     return { x: t.clientX - box.left, y: t.clientY - box.top };
   }
   /* a drag anywhere on the felt aims the cue: pull back from the white ball and let go.
