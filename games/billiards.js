@@ -3,14 +3,14 @@
 (function(){
 'use strict';
 var CSS = `
-.bi-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
-.bi-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.bi-root{position:absolute;inset:0;overflow:hidden;background:#070C0A;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
+.bi-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 12px 16px;background:linear-gradient(180deg,rgba(5,9,7,.88),rgba(5,9,7,.45) 60%,rgba(5,9,7,0))}
 .bi-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .bi-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .bi-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:74px;text-align:left}
 /* the turn clock sits in the header the way the café table shows it: a gold ring with
    the seconds left inside */
-.bi-strip{display:flex;gap:5px;justify-content:center;align-items:center;padding:2px 10px 4px;flex:0 0 auto}
+.bi-strip{position:absolute;top:46px;left:0;right:0;z-index:5;display:flex;gap:5px;justify-content:center;align-items:center;padding:2px 10px;flex:0 0 auto;pointer-events:none}
 .bi-strip i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
   font:900 9px 'Tajawal',sans-serif;color:#20160a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.45)}
 .bi-strip i.cue{background:#FFF6E0}
@@ -19,26 +19,24 @@ var CSS = `
   font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
 .bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
-.bi-stage{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;padding:0;min-height:0;overflow:hidden;background:#070C0A}
+.bi-stage{position:absolute;inset:0;z-index:0;overflow:hidden;background:#070C0A}
 /* the table is a real photograph: the canvas is laid exactly over the felt */
-.bi-table{position:relative;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:16/9;
-  background:url(assets/billiards/table-top.webp) center/100% 100% no-repeat;border-radius:10px;
-  box-shadow:0 10px 30px rgba(0,0,0,.6);}
+.bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center/100% 100% no-repeat}
 .bi-canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}
 .bi-balls{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
 .bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
-.bi-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
-.bi-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
-.bi-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
+.bi-msg{position:absolute;left:0;right:0;bottom:58px;z-index:5;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px;text-shadow:0 2px 6px #000}
+.bi-actions{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(5,9,7,.9),rgba(5,9,7,0))}
+.bi-btn{flex:1 1 0;border:0;border-radius:14px;padding:11px 10px;font:900 13.5px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .bi-btn.ghost{background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.3);color:#F3E3BE}
 `;
 function inject(){ if (document.getElementById('bi-css')) return; var s=document.createElement('style'); s.id='bi-css'; s.textContent=CSS; document.head.appendChild(s); }
 
 var COLORS = ['#E0C24F','#4F7FE0','#E05A4F','#8E6FD8','#E08A3C','#4FA36F','#C0507A','#7A5230','#2F8FB0'];
-var R = 0.0112; /* ball radius: the felt is 100%, a ball is 2.24% of it across */
+var R = 0.0138; /* ball radius: the felt is 100%, a ball is 2.76% of it across */
 var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null, clockEl:null, clockLeft:20, clockId:null };
 /* the clock counts the seconds of the turn down and stops at zero. what should happen at
    zero is not decided yet, so nothing is taken away from the player */
@@ -96,7 +94,7 @@ function setup(){
   S.balls.push(cue);
   /* the fifteen object balls in the usual triangle, apex towards the cue ball */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = r * 2.08, idx = 0, col, row;
+  var spacing = r * 2.06, idx = 0, col, row;
   for (col = 0; col < 5; col++){
     for (row = 0; row <= col; row++){
       var px = g.x + g.w * 0.72 + col * spacing * 0.866;
@@ -123,7 +121,7 @@ function setup(){
    (63.5, 60), so a ball of diameter D is drawn at D * 128 / 116 */
 function paintBalls(){
   var g = S.g; if (!g) return;
-  var D = g.w * 0.0224, size = D * 128 / 116;
+  var D = g.w * R * 2, size = D * 128 / 116;
   S.balls.forEach(function(b){
     if (!b.el) return;
     if (b.potted){ b.el.style.display = 'none'; return; }
@@ -194,9 +192,10 @@ function draw(){
   paintBalls();
   /* the cue rests behind the white ball, tip on the ball, turned to the aim */
   if (S.cueImg){
-    if (S.aim && S.aim.active && !S.running && S.balls.length){
-      var cc = S.balls[0], mag = Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy);
-      var ang = Math.atan2(S.aim.dy, S.aim.dx);
+    if (!S.running && !S.done && S.balls.length && !S.balls[0].potted){
+      var cc = S.balls[0];
+      var mag = (S.aim && S.aim.active) ? Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy) : 0;
+      var ang = (S.aim && S.aim.active) ? Math.atan2(S.aim.dy, S.aim.dx) : (S.aimAngle || 0);
       var cw = g.w * 0.0224 * 24, chh = cw * 160 / 900;
       var pull = Math.min(70, 8 + mag * 0.6);
       S.cueImg.style.display = 'block';
@@ -306,7 +305,7 @@ function mount(host, ctx){
   var msg = document.createElement('div'); msg.className = 'bi-msg'; S.msg = msg;
   var acts = document.createElement('div'); acts.className = 'bi-actions';
   var again = document.createElement('button'); again.className = 'bi-btn'; again.textContent = 'لعبة جديدة';
-  again.onclick = function(){ setup(); S.turn = 0; draw(); say('اسحب الكورة البيضاء وفلت'); };
+  again.onclick = function(){ setup(); S.turn = 0; draw(); say('اسحب على الترابيزة ووجّه العصاية، وسيب'); };
   var hint = document.createElement('button'); hint.className = 'bi-btn ghost'; hint.textContent = 'دورك';
   hint.onclick = function(){ S.turn = 1 - S.turn; say('دور ' + (S.turn ? 'الخصم' : 'أنت')); };
   acts.appendChild(again); acts.appendChild(hint);
@@ -320,18 +319,24 @@ function mount(host, ctx){
     var t = e.touches ? e.touches[0] : e;
     return { x: t.clientX - box.left, y: t.clientY - box.top };
   }
+  /* a drag anywhere on the felt aims the cue: pull back from the white ball and let go.
+     the whole table is the control, so a thumb never has to find the ball itself */
   function down(e){
-    if (S.running || S.done) return;
+    if (S.running || S.done || !S.balls.length) return;
+    if (S.aim && S.aim.active) return;
     var p = pos(e), c = S.balls[0];
-    var dx = p.x - c.x, dy = p.y - c.y;
-    if (Math.sqrt(dx * dx + dy * dy) < c.r * 4) S.aim = { active:true, sx:p.x, sy:p.y, dx:0, dy:0 };
+    S.aim = { active:true, sx:p.x, sy:p.y, dx:0, dy:0 };
+    var dx = c.x - p.x, dy = c.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    S.aimAngle = Math.atan2(dy, dx);
+    if (e.cancelable) e.preventDefault();
   }
   function move(e){
     if (!S.aim || !S.aim.active) return;
     var p = pos(e), c = S.balls[0];
     var dx = c.x - p.x, dy = c.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var cap = Math.min(len, S.g.w * 0.18);
+    var cap = Math.min(len, S.g.w * 0.20);
     S.aim.dx = dx / len * cap; S.aim.dy = dy / len * cap;
+    S.aimAngle = Math.atan2(S.aim.dy, S.aim.dx);
     draw();
     if (e.cancelable) e.preventDefault();
   }
@@ -341,17 +346,24 @@ function mount(host, ctx){
     var power = Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy);
     S.aim.active = false;
     if (power < 4){ draw(); return; }
-    c.vx = S.aim.dx * 0.22; c.vy = S.aim.dy * 0.22;
+    c.vx = S.aim.dx * 0.24; c.vy = S.aim.dy * 0.24;
     S.running = true; say(''); requestAnimationFrame(step);
   }
-  cv.addEventListener('pointerdown', down);
-  cv.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', up);
-  cv.addEventListener('touchstart', down, {passive:true});
-  cv.addEventListener('touchmove', move, {passive:false});
-  cv.addEventListener('touchend', up);
+  if (window.PointerEvent){
+    cv.addEventListener('pointerdown', down);
+    cv.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  } else {
+    cv.addEventListener('touchstart', down, {passive:true});
+    cv.addEventListener('touchmove', move, {passive:false});
+    cv.addEventListener('touchend', up);
+    cv.addEventListener('mousedown', down);
+    cv.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  }
 
-  requestAnimationFrame(function(){ draw(); setup(); draw(); say('اسحب الكورة البيضاء وفلت'); resetClock(); });
+  requestAnimationFrame(function(){ draw(); setup(); draw(); say('اسحب على الترابيزة ووجّه العصاية، وسيب'); resetClock(); });
   setTimeout(function(){ draw(); }, 200);
 }
 
