@@ -27,7 +27,7 @@ var CSS = `
 .bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
 .bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
-.bi-msg{position:absolute;left:50%;transform:translateX(-50%);top:48px;z-index:5;text-align:center;font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;padding:5px 14px;border-radius:999px;background:rgba(4,8,6,.72);border:1px solid rgba(243,197,106,.28);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.bi-msg{position:absolute;left:14px;top:10px;z-index:5;text-align:center;font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;padding:5px 14px;border-radius:999px;background:rgba(4,8,6,.72);border:1px solid rgba(243,197,106,.28);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .bi-actions{display:flex;gap:6px;flex:0 0 auto}
 .bi-btn{flex:0 0 auto;border:0;border-radius:999px;padding:5px 13px;font:900 11.5px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
@@ -201,7 +201,7 @@ function draw(){
       var cc = S.balls[0];
       var mag = (S.aim && S.aim.active) ? Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy) : 0;
       var ang = (S.aim && S.aim.active) ? Math.atan2(S.aim.dy, S.aim.dx) : (S.aimAngle || 0);
-      var cw = Math.min(g.w * 0.36, g.dw * 0.44), chh = Math.max(9, cw * 0.040);
+      var cw = Math.min(g.w * 0.42, g.dw * 0.50), chh = cw * 160 / 900;
       var pull = Math.min(g.dw * 0.06, 6 + mag * 0.5);
       S.cueImg.style.display = 'block';
       S.cueImg.style.width = cw + 'px'; S.cueImg.style.height = chh + 'px';
@@ -317,7 +317,7 @@ function mount(host, ctx){
   top.appendChild(acts);
 
   root.appendChild(top);
-  root.appendChild(stage); root.appendChild(msg);
+  root.appendChild(stage); stage.appendChild(msg);
   host.appendChild(root);
 
   function pos(e){
