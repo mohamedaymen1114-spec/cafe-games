@@ -1475,6 +1475,33 @@ function settleGame(game, difficulty, outcome, stake){
     });
 }
 
+/* a game that keeps a run log settles through the server's replay, never by claiming
+   an outcome: the ticket is closed by settle_game_run and the server says who won */
+function settleRun(game, log){
+  if (window.CAFE_QA_BUILD && /[?&]qa=1(&|$)/.test(location.search)) return Promise.resolve(null);
+  var CC = window.CafeCoins;
+  var signed = !!(window.CafeBackend && window.CafeBackend.signedIn());
+  if (!signed) return Promise.resolve(null);
+  var t = readTicket();
+  if (!t || !t.id || t.game !== game || !CC || !CC.settleRun) return Promise.resolve(null);
+  return new Promise(function(res){ setTimeout(res, settleWaitMs(game, t.at)); })
+    .then(function(){ return CC.settleRun(t.id, log || []); })
+    .then(function (r) {
+      var code = r && r.error;
+      if (r && r.ok && r.outcome === 'win') { try { CafeAudio.sfx('coin'); } catch(e){} }
+      if ((r && r.ok) || code === 'already_settled' || code === 'expired' || code === 'ticket_not_found') writeTicket(null);
+      if (code === 'expired') notice('التذكرة انتهت، الماتش اتلغى');
+      if (code === 'invalid_log' || code === 'not_same_item' || code === 'repeated_cell' || code === 'empty_cell') notice('الماتش مااتسجلش، جرب تاني');
+      if (window.CafeBackend) window.CafeBackend.me(true).catch(function(){});
+      refreshWallet();
+      return r;
+    })
+    .catch(function (e) {
+      notice('مشكلة في الكوينز');
+      return null;
+    });
+}
+
 /* offline play keeps its own local purse; signed-in play is charged by the server */
 function chargeEntry(stake){
   var st = Number(stake) || 0;
@@ -3604,7 +3631,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '717';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '718';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7257,7 +7284,7 @@ function gameRng(seed){
     shuffle: function(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor((step()/4294967296)*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   };
 }
-var api = { mount: mount, register: register, rng: gameRng, ticketSeed: function(){ var t = readTicket(); return (t && t.seed) || 0; }, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, openTicket: openMatchTicket, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, rng: gameRng, settleRun: settleRun, ticketSeed: function(){ var t = readTicket(); return (t && t.seed) || 0; }, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, openTicket: openMatchTicket, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },

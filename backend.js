@@ -749,6 +749,24 @@
         throw e;
       }
     },
+    /* the run log goes to the server, which replays the game and decides the outcome
+       itself: the client never says who won */
+    settleRun: async function (ticketId, log) {
+      try {
+        var body = await req('/rest/v1/rpc/settle_game_run', {
+          method: 'POST', body: { p_ticket_id: ticketId, p_log: log || [] }
+        });
+        return body;
+      } catch (e) {
+        if (e && e.body && e.body.error) {
+          if (typeof e.body.balance === 'number' && cache && cache.player) {
+            cache.player.coins = e.body.balance; write(CKEY, cache); emit('player');
+          }
+          return e.body;
+        }
+        throw e;
+      }
+    },
     settleTicket: async function (ticketId, outcome) {
       try {
         var body = await req('/rest/v1/rpc/settle_game_ticket', {

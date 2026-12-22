@@ -161,7 +161,6 @@ function mount(host, ctx){
     if (S.over || S.busy) return;
     var col = S.board[c]; if (!col || col[r] == null) return;
     var key = c + ':' + r;
-    S.log.push({ a:'t', i:[c, r], t:stamp() });
     var at = S.picked.indexOf(key);
     if (at >= 0){ S.picked.splice(at,1); paint(); return; }
     var v = col[r];
@@ -179,6 +178,9 @@ function mount(host, ctx){
     var cells = S.picked.map(function(k){ var p = k.split(':'); return { c:+p[0], r:+p[1] }; });
     /* remove from the highest row first, so the lower indices stay valid */
     cells.sort(function(a,b){ return b.r - a.r; });
+    /* the run log carries the finished triple, not the raw taps: the server checks the
+       three cells are really the same item on the seeded shelf, then takes them off */
+    S.log.push({ a:'x', i: cells.map(function(p){ return [p.c, p.r]; }), t: stamp() });
     cells.forEach(function(p){ S.board[p.c].splice(p.r,1); });
     S.picked = [];
     S.moves--;
@@ -198,7 +200,11 @@ function mount(host, ctx){
     if (S.timer){ clearInterval(S.timer); S.timer = null; }
     var bonus = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
     var signed = !!(window.CafeBackend && window.CafeBackend.signedIn && window.CafeBackend.signedIn());
-    if (S.paidIn && window.CafeGames && CafeGames.settleGame){
+    if (S.paidIn && window.CafeGames && CafeGames.settleRun){
+      /* the shelf and the triples go to the server, which rebuilds the shelf from the
+         ticket seed and decides the win itself */
+      try { CafeGames.settleRun('goods', S.log); } catch(e){}
+    } else if (S.paidIn && window.CafeGames && CafeGames.settleGame){
       try { if (CafeGames.recordResult) CafeGames.recordResult('goods', 'normal', outcome); } catch(e){}
       /* the server owns the coins: the ticket is settled there and it pays the win.
          a local credit on top of that would show the player money the ledger never
