@@ -24,7 +24,9 @@ var CSS = `
 /* everything inside a screen sits above its plate - except the plate itself, which must
    keep the absolute placement it was given, or it takes up layout room and pushes the
    screen's content off the bottom */
-.cafe-root>*:not(.cafe-plate):not([class*="plate"]),[class$="-root"]>*:not(.cafe-plate):not([class*="plate"]){position:relative;z-index:1;}
+/* the selector stays at its original weight on purpose: a heavier one would beat the
+   screens' own rules and turn their absolutely placed parts into normal flow */
+.cafe-root>*,[class$="-root"]>*{position:relative;z-index:1;}
 .cafe-plate,[class$="-plate"]{position:absolute !important;z-index:0 !important}
 
 /* ---------- عنوان كل شاشة: دهبي متدرّج + حد غامق + توهج ---------- */
