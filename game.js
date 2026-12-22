@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '856';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '857';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5920,14 +5920,14 @@ var LOBBY_CSS = `
 .lb-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;align-content:start;}
 /* the home screen: a wide banner, the family chips, then an even grid of games */
 .lb-secs.lb-grid{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;overflow:hidden}
-.lb-hero{position:relative;flex:0 0 40%;min-height:0;border:0;padding:0;border-radius:20px;overflow:hidden;
+.lb-hero{position:relative;flex:0 0 27%;min-height:0;border:0;padding:0;border-radius:20px;overflow:hidden;
   background:#0b1119 center/cover no-repeat;box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 0 0 2px rgba(243,197,106,.72);}
 .lb-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,8,.86) 0%,rgba(6,10,8,.42) 46%,rgba(6,10,8,.06) 78%);}
 .lb-hero:active{transform:scale(.994)}
 .lb-hero-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
   gap:4px;padding:0 18px;text-align:right}
 .lb-hero-kicker{font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;letter-spacing:1px;color:#FFD37A;opacity:.9}
-.lb-hero-name{font:900 30px 'Tajawal','Cairo',system-ui,sans-serif;line-height:1.05;
+.lb-hero-name{font:900 26px 'Tajawal','Cairo',system-ui,sans-serif;line-height:1.05;
   background:linear-gradient(180deg,#FFF3C4,#F3C56A 55%,#B8822B);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 0 rgba(0,0,0,.55))}
 .lb-hero-sub{font:700 11.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#EDE3CF;opacity:.92}
@@ -5938,8 +5938,8 @@ var LOBBY_CSS = `
   background:rgba(12,20,16,.72);color:#E9DCC0;font:800 11px 'Tajawal','Cairo',system-ui,sans-serif}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 .lb-gamegrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-content:start;padding-bottom:4px}
-.lb-gcard{position:relative;aspect-ratio:1/1;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:88px;gap:7px;align-content:start;padding-bottom:4px}
+.lb-gcard{position:relative;height:100%;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
   background:#0b1119 center/cover no-repeat;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
   filter:saturate(1.22) brightness(1.14);}
@@ -5949,7 +5949,7 @@ var LOBBY_CSS = `
   font:800 11.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF0C8;text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (max-height:420px){ .lb-hero{flex-basis:46%} .lb-hero-name{font-size:24px} }
+@media (max-height:420px){ .lb-hero{flex-basis:30%} .lb-hero-name{font-size:22px} .lb-gamegrid{grid-auto-rows:76px} }
 
 /* the stack: half panels on top, full panels under them, all sharing the height */
 .lb-secs.lb-stack{display:flex;flex-direction:column;gap:9px;height:100%;min-height:0}
