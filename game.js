@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '796';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '797';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5944,6 +5944,9 @@ var LOBBY_CSS = `
 .lb-sec-count{position:absolute;top:9px;right:9px;z-index:2;font:800 10.5px 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,#f6d68a,#e2b459);border-radius:999px;padding:3px 9px;
   box-shadow:0 4px 12px rgba(0,0,0,.5);}
+.lb-sec-lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#F6E3B4;background:rgba(12,16,14,.62);border:1px solid rgba(246,227,180,.5);backdrop-filter:blur(2px)}
+.lb-sec-lock svg{width:24px;height:24px}
+.lb-sec.locked{filter:saturate(.55) brightness(.78)}
 .lb-sec-go{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
   background:rgba(243,197,106,.16);color:#F3C56A;font-size:15px;font-weight:900;}
 @media (orientation:landscape){ .lb-sec{aspect-ratio:16/9} .lb-sec.wide{aspect-ratio:16/4.2} }
@@ -6490,14 +6493,14 @@ function renderLobbyHome(){
      painted banner of its own, a gold frame, and the section's name on a plate. */
   /* the lobby is a stack, not a grid of small tiles: two half panels on top, then
      two full-width panels, so the pictures fill the screen and nothing is left empty */
+  /* four doors, the way the lobby was asked for: the two game families, everything in
+     one place, and the small games. the paper games live inside the small games door so
+     nothing is lost by dropping their own door */
   var SECTIONS = [
+    { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp', wide:true },
     { key:'slots',  name:'ألعاب السلوتس', art:'assets/lobby/sections/sec-slots.webp', artP:'assets/lobby/sections/sec-slots-p.webp', half:true },
-    { key:'mini',   name:'الروليت والألعاب المصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
-    { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp' },
-    { key:'cards',  name:'الألعاب الورقية', art:'assets/lobby/sections/sec-cards.webp', artP:'assets/lobby/sections/sec-cards-p.webp' },
-    /* the fifth door: every game in one screen, for a player who does not want to
-       pick a section first */
-    { key:'all',    name:'كل الألعاب', art:'assets/lobby/sections/sec-all.webp', artP:'assets/lobby/sections/sec-all-p.webp' }
+    { key:'mini',   name:'ألعاب مصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
+    { key:'all',    name:'كل الألعاب', art:'assets/lobby/sections/sec-all.webp', artP:'assets/lobby/sections/sec-all-p.webp', wide:true }
   ];
   /* each section wears its own colour: the lobby header, the card ring and the
      play plate all take the section accent instead of one gold for everything */
@@ -6559,7 +6562,7 @@ function renderLobbyHome(){
     ];
     if (key === 'tables') return tables;
     if (key === 'slots') return slots;
-    if (key === 'mini') return mini;
+    if (key === 'mini') return mini.concat(cards);
     if (key === 'cards') return cards;
     return tables.concat(slots, mini, cards);
   }
@@ -6576,6 +6579,14 @@ function renderLobbyHome(){
       var list = sectionGames(sec.key);
       var live = list.filter(function(g){ return !g.soon; }).length;
       b.appendChild(el('span','lb-sec-count', live ? fmtNum(live) + ' ألعاب' : 'قريباً'));
+      if (!live){
+        /* a door with nothing playable yet says so in the middle of the picture */
+        var lk = el('span','lb-sec-lock');
+        lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
+        lk.setAttribute('aria-label','مقفول');
+        b.appendChild(lk);
+        b.classList.add('locked');
+      }
       var plate = el('span','lb-sec-plate');
       plate.appendChild(el('span','lb-sec-name', sec.name));
       plate.appendChild(el('span','lb-sec-go','‹'));
