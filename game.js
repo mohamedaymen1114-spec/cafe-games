@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '728';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '729';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5890,17 +5890,17 @@ var LOBBY_CSS = `
 .sec-bg{position:absolute;inset:0;background-color:#070c12;background-image:var(--art);
   background-position:center;background-size:cover;background-repeat:no-repeat}
 .sec-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,11,.72),rgba(4,7,11,.12) 46%,rgba(4,7,11,.82))}
-.sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+.sec-head{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(180deg,rgba(6,10,8,.9),rgba(6,10,8,.45) 80%,transparent)}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
   color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
-.sec-titlerow{position:relative;z-index:2;display:flex;align-items:center;padding:0 16px 6px}
-.sec-logo{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px}
+.sec-titlerow{position:relative;z-index:2;display:flex;align-items:center;padding:7px 16px 9px;background:linear-gradient(180deg,rgba(6,10,8,.86),rgba(6,10,8,.55))}
+.sec-logo{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(6,10,8,.55);box-shadow:inset 0 0 0 1px rgba(243,197,106,.35)}
 .sec-logo svg{width:34px;height:34px;display:block}
 .sec-buy{flex:0 0 auto;border:0;border-radius:999px;padding:8px 13px;font:900 12px 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,#FFE9A8,#E0A63A);box-shadow:0 3px 0 #8a5a10;cursor:pointer}
 .sec-buy:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a10}
-.sec-title{flex:1 1 auto;min-width:0;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;color:var(--sacc,#F6E3B4);
-  text-shadow:0 2px 10px rgba(0,0,0,.9);white-space:normal;line-height:1.28}
+.sec-title{flex:1 1 auto;min-width:0;font:900 17px 'Tajawal','Cairo',system-ui,sans-serif;color:var(--sacc,#F6E3B4);
+  text-shadow:0 2px 12px rgba(0,0,0,1),0 0 3px rgba(0,0,0,.9);white-space:normal;line-height:1.28}
 .sec-coins{flex:0 0 auto;font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE2A8;
   background:rgba(8,12,18,.66);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:6px 11px}
 .sec-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;padding:6px 0 14px}
