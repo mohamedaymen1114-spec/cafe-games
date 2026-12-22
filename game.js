@@ -3637,7 +3637,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '755';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '756';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5987,7 +5987,7 @@ var LOBBY_CSS = `
 .plan-price small{font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#C9B183}
 .plan-daily{display:flex;align-items:center;gap:7px;background:rgba(243,197,106,.12);
   border:1px solid rgba(243,197,106,.34);border-radius:999px;padding:5px 12px}
-.plan-daily b{font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE9A8}
+.plan-daily{direction:rtl}.plan-daily b{font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE9A8}
 .plan-daily span{font:700 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#D8C79E}
 .plan-split{width:100%;display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:4px 0 0}
 .plan-split span{font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#C9B183;white-space:nowrap}
@@ -6775,9 +6775,13 @@ function renderLobbyHome(){
     price.appendChild(el('b', null, fmtNum(plan.egp)));
     price.appendChild(el('small', null, 'جنيه'));
     card.appendChild(price);
+    /* one string, not two spans: the number has to come first in the reading order,
+       and two flex items flipped it round so it read «كوينز كل يوم 200» */
     var daily = el('div','plan-daily');
-    daily.appendChild(el('b', null, fmtNum(plan.daily)));
-    daily.appendChild(el('span', null, 'كوينز كل يوم'));
+    daily.style.direction = 'rtl';
+    var dailyB = el('b', null, fmtNum(plan.daily));
+    daily.appendChild(dailyB);
+    daily.appendChild(document.createTextNode('\u00A0كوينز كل يوم'));
     card.appendChild(daily);
     var split = el('div','plan-split');
     split.appendChild(el('b', null, ''));
