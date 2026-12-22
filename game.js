@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '745';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '746';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5958,10 +5958,10 @@ var LOBBY_CSS = `
 .sec-screen.sec-all .sec-card-name{font-size:10.5px;line-height:1.1;text-align:center;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden}
 .sec-screen.sec-all .sec-card-go{width:100%;min-width:0;text-align:center;font-size:9.5px;padding:2px 0;line-height:1.15}
 @media (max-height:760px){.sec-screen.sec-slots .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}.sec-screen.sec-slots .sec-card{aspect-ratio:1/1.06}.sec-screen.sec-slots .sec-card-plate{flex-direction:column;align-items:stretch;gap:3px;padding:4px}.sec-screen.sec-slots .sec-card-name{font-size:10.5px;line-height:1.12}.sec-screen.sec-slots .sec-card-go{width:100%;text-align:center;padding:3px 4px;font-size:9.5px}}
-.sec-screen.sec-cards .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;height:100%;
+.sec-screen.sec-cards .sec-row{display:grid;grid-template-columns:1fr;gap:10px;height:100%;
   grid-auto-rows:minmax(0,1fr);overflow:hidden;padding:6px 12px calc(12px + env(safe-area-inset-bottom))}
 .sec-screen.sec-cards .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0;
-  background-size:contain;background-position:center 38%;background-color:#0d1a14}
+  background-size:cover;background-position:center 42%;background-color:#0d1a14}
 /* held sideways there is width but little height, so the grids widen instead of
    stacking two tall cards that get cut */
 @media (orientation:landscape){
