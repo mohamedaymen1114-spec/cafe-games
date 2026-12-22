@@ -3675,7 +3675,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '902';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '904';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6712,6 +6712,14 @@ function renderLobbyHome(){
       c.type = 'button';
       if (g.art) c.style.backgroundImage = 'url("' + g.art + '")';
       c.setAttribute('aria-label', g.name);
+      /* the whole game picture, never a slice of it: the picture is fitted inside the
+         card and the space at its sides is the same picture, blurred, so the card is
+         full and nothing of the art is lost */
+      if (g.art){
+        var art = document.createElement('img');
+        art.className = 'lb-gcard-art'; art.src = g.art; art.alt = '';
+        c.appendChild(art);
+      }
       var plate = el('span','lb-gcard-plate');
       plate.appendChild(el('span','lb-gcard-name', g.name));
       c.appendChild(plate);
@@ -7123,8 +7131,11 @@ function buildHomeFoot(compact){
       + 'border-top:1px solid rgba(246,214,138,.28)';
   }
   /* the owner sent a 3D gold icon set: every bar shows the picture, not a line icon */
+  /* every bar item gets its own picture. the 3D set has no language, no complaint and
+     no second gift, so those three keep the gold line icon instead of repeating a
+     picture that already stands for something else */
   var FOOT_IMG = { settings:'support', store:'shop', coin:'coins', crown:'vip', mail:'messages',
-    daily:'daily', trophy:'happy', friends:'chat', gift:'daily', wheel:'wheel', globe:'faq', complaint:'faq' };
+    daily:'daily', trophy:'happy', friends:'chat', wheel:'wheel' };
   var fico = function(key){
     var img = FOOT_IMG[key];
     if (img){

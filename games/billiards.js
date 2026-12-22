@@ -124,7 +124,7 @@ function setup(){
   S.balls.push(cue);
   /* the fifteen object balls in the usual triangle, apex towards the cue ball */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = r * 2 + 1, idx = 0, col, row;
+  var spacing = r * 2 + Math.max(4, r * 0.28), idx = 0, col, row;
   for (col = 0; col < 5; col++){
     for (row = 0; row <= col; row++){
       var px = g.x + g.w * 0.72 + col * spacing * 0.866;
@@ -157,9 +157,13 @@ function paintBalls(){
     if (!b.el) return;
     if (b.potted){ b.el.style.display = 'none'; return; }
     b.el.style.display = 'block';
+    var sc = b.sinkP ? Math.max(0.05, 1 - b.sinkP) : 1;
     b.el.style.width = size + 'px'; b.el.style.height = size + 'px';
     b.el.style.left = (b.x - size * (63.5 / 128)) + 'px';
     b.el.style.top = (b.y - size * (60 / 128)) + 'px';
+    b.el.style.transformOrigin = '49.6% 46.9%';
+    b.el.style.transform = 'rotate(' + (b.rot || 0) + 'rad) scale(' + sc + ')';
+    b.el.style.opacity = b.sinkP ? String(Math.max(0, 1 - b.sinkP * 0.9)) : '1';
   });
 }
 function draw(){
@@ -289,54 +293,91 @@ function hideEnd(){ if (S.endEl) S.endEl.classList.remove('on'); }
 
 function say(t){ if (S.msg) S.msg.textContent = t || ''; }
 
+/* the table's physics: a ball loses speed to the cloth, the cushion throws it back at
+   the angle it came in, two balls swap the speed along the line between them, and a
+   ball that reaches a pocket slides in and shrinks away instead of stopping on the lip */
+var REST = 0.94;      /* ball on ball: a little energy goes into the click */
+var CUSHION = 0.88;   /* cushion: the angle is kept, the speed drops */
+var ROLL = 0.988;     /* the cloth slows a rolling ball every frame */
+
 function step(){
   if (!S.running) return;
   var g = S.g, moving = false;
+  var rad = g.w * R;
+  var vmax = 0;
   S.balls.forEach(function(b){
     if (b.potted) return;
-    b.x += b.vx; b.y += b.vy;
-    b.vx *= 0.988; b.vy *= 0.988;
-    if (Math.abs(b.vx) < 0.02) b.vx = 0;
-    if (Math.abs(b.vy) < 0.02) b.vy = 0;
-    if (b.vx || b.vy) moving = true;
-    var left = g.x + b.r, right = g.x + g.w - b.r, top = g.y + b.r, bot = g.y + g.h - b.r;
-    if (b.x < left){ b.x = left; b.vx = -b.vx * 0.92; }
-    if (b.x > right){ b.x = right; b.vx = -b.vx * 0.92; }
-    if (b.y < top){ b.y = top; b.vy = -b.vy * 0.92; }
-    if (b.y > bot){ b.y = bot; b.vy = -b.vy * 0.92; }
+    var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+    if (sp > vmax) vmax = sp;
   });
-  /* ball to ball */
-  for (var i = 0; i < S.balls.length; i++){
-    for (var j = i + 1; j < S.balls.length; j++){
-      var a = S.balls[i], b = S.balls[j];
-      if (a.potted || b.potted) continue;
-      var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), min = a.r + b.r;
-      if (d && d < min){
-        var nx = dx / d, ny = dy / d, push = (min - d) / 2;
-        a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
-        var p = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-        if (p > 0){
-          a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny;
-          /* the click of ball on ball, only for a real hit and never more than one
-             every 45 ms, so a break sounds like a break and not like static */
-          var now = Date.now();
-          if (p > 1.1 && now - S.lastBallSfx > 45){ S.lastBallSfx = now; sfx('ball'); }
+  /* a fast ball is walked in small steps: at full power it moves more than a ball's
+     width in one frame, and a single step would jump clean over a ball or a cushion */
+  var n = Math.max(1, Math.min(12, Math.ceil(vmax / (rad * 0.55))));
+  var fr = Math.pow(ROLL, 1 / n);
+  var bL = g.x + rad, bR = g.x + g.w - rad, bT = g.y + rad, bB = g.y + g.h - rad;
+  for (var sub = 0; sub < n; sub++){
+    S.balls.forEach(function(b){
+      if (b.potted || b.sinking) return;
+      var mx = b.vx / n, my = b.vy / n;
+      b.x += mx; b.y += my;
+      /* rolling, not sliding: the picture turns as far as the ball travels */
+      if (!b.cue) b.rot = (b.rot || 0) + Math.sqrt(mx * mx + my * my) / rad;
+      b.vx *= fr; b.vy *= fr;
+      if (Math.abs(b.vx) < 0.02) b.vx = 0;
+      if (Math.abs(b.vy) < 0.02) b.vy = 0;
+      if (b.vx || b.vy) moving = true;
+      if (b.x < bL){ b.x = bL; b.vx = Math.abs(b.vx) * CUSHION; }
+      else if (b.x > bR){ b.x = bR; b.vx = -Math.abs(b.vx) * CUSHION; }
+      if (b.y < bT){ b.y = bT; b.vy = Math.abs(b.vy) * CUSHION; }
+      else if (b.y > bB){ b.y = bB; b.vy = -Math.abs(b.vy) * CUSHION; }
+    });
+    /* ball on ball: equal masses, so the pair swaps the part of the speed that runs
+       along the line between the two centres, and the hit ball carries it away */
+    for (var i = 0; i < S.balls.length; i++){
+      for (var j = i + 1; j < S.balls.length; j++){
+        var a = S.balls[i], b = S.balls[j];
+        if (a.potted || b.potted || a.sinking || b.sinking) continue;
+        var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), min = a.r + b.r;
+        if (d && d < min){
+          var nx = dx / d, ny = dy / d, push = (min - d) / 2 + 0.01;
+          a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+          var p = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (p > 0){
+            var imp = p * (1 + REST) / 2;
+            a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
+            var now = Date.now();
+            if (p > 1.1 && now - S.lastBallSfx > 45){ S.lastBallSfx = now; sfx('ball'); }
+          }
         }
       }
     }
   }
-  /* pockets */
+  /* pockets: the ball rolls into the hole, shrinks and goes, then the point is counted */
   var pr = g.h * 0.06;
   var pockets = [[g.x, g.y], [g.x + g.w / 2, g.y], [g.x + g.w, g.y], [g.x, g.y + g.h], [g.x + g.w / 2, g.y + g.h], [g.x + g.w, g.y + g.h]];
   S.balls.forEach(function(b){
     if (b.potted) return;
-    for (var k = 0; k < pockets.length; k++){
-      var dx = b.x - pockets[k][0], dy = b.y - pockets[k][1];
-      if (Math.sqrt(dx * dx + dy * dy) < pr){
-        b.potted = true; b.vx = 0; b.vy = 0;
-        sfx('pocket');
-        if (b.cue){ S.potted[1 - S.turn] += 0; say('الكورة البيضاء وقعت — رجعت مكانها'); respotCue(); }
+    if (b.sinking){
+      b.sinkP = Math.min(1, b.sinkP + 0.17);
+      b.x = b.sx + (b.tx - b.sx) * b.sinkP;
+      b.y = b.sy + (b.ty - b.sy) * b.sinkP;
+      moving = true;
+      if (b.sinkP >= 1){
+        b.potted = true; b.sinking = false; b.sinkP = 0;
+        b.vx = 0; b.vy = 0;
+        if (b.cue){ say('الكورة البيضاء وقعت — رجعت مكانها'); respotCue(); }
         else { S.potted[S.turn]++; paintStrip(); say('كورة جوه! النتيجة ' + S.potted[0] + ' - ' + S.potted[1]); }
+      }
+      return;
+    }
+    for (var k = 0; k < pockets.length; k++){
+      var ddx = b.x - pockets[k][0], ddy = b.y - pockets[k][1];
+      if (Math.sqrt(ddx * ddx + ddy * ddy) < pr * 1.05){
+        b.sinking = true; b.sinkP = 0;
+        b.sx = b.x; b.sy = b.y; b.tx = pockets[k][0]; b.ty = pockets[k][1];
+        b.vx *= 0.3; b.vy *= 0.3;
+        moving = true;
+        sfx('pocket');
         break;
       }
     }
@@ -362,7 +403,7 @@ function step(){
 }
 function respotCue(){
   var g = S.g, c = S.balls[0];
-  c.potted = false; c.vx = 0; c.vy = 0;
+  c.potted = false; c.sinking = false; c.sinkP = 0; c.vx = 0; c.vy = 0;
   c.x = g.x + g.w / 2; c.y = g.y + g.h * 0.80;
 }
 

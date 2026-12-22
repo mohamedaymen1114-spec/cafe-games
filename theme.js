@@ -7,13 +7,13 @@
 var CSS = `
 /* ---------- خلفية ملونة غنية لكل شاشة ---------- */
 .cafe-root,.cafe-home,.cafe-lobby,[class$="-root"],.cg-app{
-  background-color:#2A0A16 !important;
+  background-color:#5B1330 !important;
   background-image:
-    radial-gradient(120% 80% at 50% -10%, rgba(255,214,120,.20) 0%, rgba(255,170,80,.06) 38%, rgba(0,0,0,0) 68%),
-    radial-gradient(90% 70% at 100% 110%, rgba(120,20,60,.55) 0%, rgba(0,0,0,0) 60%),
-    radial-gradient(80% 60% at 0% 105%, rgba(40,10,80,.55) 0%, rgba(0,0,0,0) 62%),
-    repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 2px, rgba(255,255,255,0) 2px 9px),
-    linear-gradient(160deg,#4A0E24 0%,#5C1230 22%,#3A0B33 52%,#200A38 78%,#12061C 100%) !important;
+    radial-gradient(120% 80% at 50% -10%, rgba(255,226,150,.34) 0%, rgba(255,170,80,.10) 40%, rgba(0,0,0,0) 70%),
+    radial-gradient(90% 70% at 100% 110%, rgba(190,40,95,.55) 0%, rgba(0,0,0,0) 62%),
+    radial-gradient(80% 60% at 0% 105%, rgba(96,36,150,.50) 0%, rgba(0,0,0,0) 64%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 2px, rgba(255,255,255,0) 2px 9px),
+    linear-gradient(160deg,#8A1B3E 0%,#9C2249 20%,#6E1A57 50%,#4A1470 76%,#2A0C46 100%) !important;
   background-attachment:fixed !important;
 }
 /* فينييت خفيف فوق كل شاشة */
@@ -85,6 +85,24 @@ var CSS = `
   text-shadow:0 1px 2px rgba(0,0,0,.95),0 3px 10px rgba(0,0,0,.85) !important;
   filter:none !important;
 }
+
+/* ---------- كروت الألعاب: الصورة كاملة، والفراغ حوالينها نفس الصورة مموّهة ---------- */
+.lb-gcard{overflow:hidden}
+.lb-gcard::before{content:'';position:absolute;inset:-10px;z-index:0;
+  background-image:inherit;background-size:cover;background-position:center;background-repeat:no-repeat;
+  filter:blur(10px) saturate(1.5) brightness(.55);transform:scale(1.1)}
+.lb-gcard-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;display:block}
+.lb-gcard-plate{z-index:2 !important;height:24% !important;min-height:14px !important;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.72) 55%,rgba(0,0,0,.92) 100%) !important;
+  border-top:0 !important}
+.lb-gcard-name{font-size:12px !important}
+
+/* ---------- الشريط السفلي: كل الأيقونات جوه العرض ---------- */
+.cafe-lobby .lb-foot{overflow:hidden !important;gap:3px !important;padding:0 4px !important}
+.cafe-lobby .lb-foot>.lb-fbtn{flex:1 1 0 !important;min-width:0 !important;padding:5px 2px !important;gap:2px !important}
+.cafe-lobby .lb-foot .lb-flab{font-size:8.8px !important;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.cafe-lobby .lb-foot .cafe-3d-ico{width:21px !important;height:21px !important}
+.cafe-lobby .lb-foot .lb-fico{width:19px !important;height:19px !important}
 `;
 
 function inject(){
