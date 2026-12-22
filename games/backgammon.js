@@ -8,22 +8,18 @@ var CSS = `
 .bg-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .bg-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .bg-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:64px;text-align:left}
-.bg-board{flex:1 1 auto;display:flex;flex-direction:column;gap:3px;padding:4px 8px;min-height:0}
-.bg-half{flex:1 1 0;display:flex;min-height:0;position:relative;background:linear-gradient(180deg,#1E5B3A,#12402A);border-radius:10px;border:2px solid #8B5A2B;overflow:hidden}
-.bg-quad{flex:1 1 0;display:flex;min-width:0}
-.bg-point{flex:1 1 0;position:relative;min-width:0;padding:0}
-.bg-tri{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(243,197,106,.22)}
-.bg-tri.alt{background:rgba(0,0,0,.30)}
-.bg-half.bot .bg-tri{clip-path:polygon(50% 0,100% 100%,0 100%)}
-.bg-chips{position:absolute;inset:3px 0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.bg-half.bot .bg-chips{flex-direction:column-reverse}
-.bg-chip{width:15px;height:15px;border-radius:50%;margin-top:-3px;box-shadow:0 1px 2px rgba(0,0,0,.6);flex:0 0 auto}
-.bg-chip:first-child{margin-top:0}
-.bg-chip.me{background:radial-gradient(circle at 35% 30%,#FFF0B8,#D9A03C);border:1px solid #8A5E12}
-.bg-chip.op{background:radial-gradient(circle at 35% 30%,#F2E6D2,#B9A78C);border:1px solid #6B5B44}
-.bg-point.sel{box-shadow:inset 0 0 0 2px #FFE9A8}
-.bg-point.hint{box-shadow:inset 0 0 0 2px rgba(95,224,168,.6)}
-.bg-bar{position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:rgba(0,0,0,.42);border-left:1px solid rgba(243,197,106,.25);border-right:1px solid rgba(243,197,106,.25);z-index:2}
+.bg-board{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:2px 8px;min-height:0}
+.bg-frame{position:relative;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:16/9;
+  background:url(assets/backgammon/board.png) center/100% 100% no-repeat;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.bg-point{position:absolute;min-width:0;padding:0;cursor:pointer}
+.bg-point.sel{box-shadow:inset 0 0 0 2px #FFE9A8;border-radius:4px}
+.bg-point.hint{box-shadow:inset 0 0 0 2px rgba(95,224,168,.75);border-radius:4px}
+.bg-chips{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none}
+.bg-point.bot .bg-chips{flex-direction:column-reverse;justify-content:flex-start}
+.bg-chip{width:96%;height:auto;display:block;margin-top:-16%;flex:0 0 auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.bg-point.bot .bg-chip{margin-top:0;margin-bottom:-16%}
+.bg-dice{display:flex;gap:5px;align-items:center;justify-content:center}
+.bg-dice img{width:26px;height:26px;display:block}
 .bg-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
 .bg-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .bg-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
@@ -161,48 +157,60 @@ function aiMove(){
   setTimeout(function(){ if (S.turn === 1 && !S.done) aiMove(); }, 650);
 }
 
+/* the photograph is 16:9: the felt runs from 15.5% to 86.5% across, the hinge sits in the
+   middle, and each of the twenty-four points is one twelfth of that width */
+var PX0 = 0.155, PX1 = 0.865, PBAR = 0.016, PY_TOP = 0.05, PY_H = 0.37, PY_BOT = 0.58;
+function pointBox(p){
+  var w = (PX1 - PX0 - PBAR * 2) / 12;
+  var col, x, top;
+  if (p >= 19 && p <= 24){ col = p - 19; x = 0.5 + PBAR + col * w; top = PY_TOP; }
+  else if (p >= 13 && p <= 18){ col = p - 13; x = PX0 + col * w; top = PY_TOP; }
+  else if (p >= 7 && p <= 12){ col = 12 - p; x = PX0 + col * w; top = PY_BOT; }
+  else { col = 6 - p; x = 0.5 + PBAR + col * w; top = PY_BOT; }
+  return { left: x * 100, top: top * 100, width: w * 100, height: PY_H * 100, bot: top === PY_BOT };
+}
 function paint(){
   if (!S.board) return;
-  S.board.innerHTML = '';
-  var halves = ['top', 'bot'];
-  for (var hi = 0; hi < 2; hi++){
-    var half = document.createElement('div'); half.className = 'bg-half ' + halves[hi];
-    for (var q = 0; q < 2; q++){
-      var quad = document.createElement('div'); quad.className = 'bg-quad';
-      for (var c = 0; c < 6; c++){
-        /* top half shows 13..24 (right to left), bottom shows 12..1 */
-        var idx = q * 6 + c;
-        var p = hi === 0 ? 13 + (11 - idx) : 12 - idx;
-        var pt = document.createElement('div'); pt.className = 'bg-point';
-        pt.setAttribute('data-p', p);
-        var tri = document.createElement('div'); tri.className = 'bg-tri' + ((idx % 2) ? ' alt' : '');
-        pt.appendChild(tri);
-        var chips = document.createElement('div'); chips.className = 'bg-chips';
-        var nMe = S.points[p].me, nOp = S.points[p].op;
-        for (var i = 0; i < Math.min(nMe + nOp, 6); i++){
-          var ch = document.createElement('i');
-          ch.className = 'bg-chip ' + (i < nMe ? 'me' : 'op');
-          chips.appendChild(ch);
-        }
-        pt.appendChild(chips);
-        if (S.sel === p) pt.classList.add('sel');
-        if (S.sel !== null && S.sel !== undefined && S.turn === 0){
-          for (var di2 = 0; di2 < S.dice.length; di2++){
-            if (S.used[di2]) continue;
-            if (legalTargets(S.sel, S.dice[di2]).indexOf(p) >= 0){ pt.classList.add('hint'); break; }
-          }
-        }
-        quad.appendChild(pt);
-      }
-      half.appendChild(quad);
+  if (!S.frame){
+    S.frame = document.createElement('div'); S.frame.className = 'bg-frame';
+    S.board.appendChild(S.frame);
+  }
+  S.frame.innerHTML = '';
+  for (var p = 1; p <= 24; p++){
+    var box = pointBox(p);
+    var pt = document.createElement('div');
+    pt.className = 'bg-point' + (box.bot ? ' bot' : '');
+    pt.setAttribute('data-p', p);
+    pt.style.left = box.left + '%'; pt.style.top = box.top + '%';
+    pt.style.width = box.width + '%'; pt.style.height = box.height + '%';
+    var chips = document.createElement('div'); chips.className = 'bg-chips';
+    var nMe = S.points[p].me, nOp = S.points[p].op, i, im;
+    for (i = 0; i < Math.min(nMe + nOp, 6); i++){
+      im = document.createElement('img');
+      im.className = 'bg-chip';
+      im.src = 'assets/backgammon/' + (i < nMe ? 'light' : 'dark') + '.webp';
+      im.alt = '';
+      chips.appendChild(im);
     }
-    var barEl = document.createElement('div'); barEl.className = 'bg-bar';
-    half.appendChild(barEl);
-    S.board.appendChild(half);
+    pt.appendChild(chips);
+    if (S.sel === p) pt.classList.add('sel');
+    if (S.sel !== null && S.sel !== undefined && S.turn === 0){
+      for (var di2 = 0; di2 < S.dice.length; di2++){
+        if (S.used[di2]) continue;
+        if (legalTargets(S.sel, S.dice[di2]).indexOf(p) >= 0){ pt.classList.add('hint'); break; }
+      }
+    }
+    S.frame.appendChild(pt);
   }
   if (S.barEl){
-    if (S.dice.length) S.barEl.textContent = 'الزهر ' + S.dice.join(' · ');
-    else S.barEl.textContent = '—';
+    S.barEl.innerHTML = '';
+    if (S.dice.length){
+      S.dice.forEach(function(v){
+        var d = document.createElement('img');
+        d.src = 'assets/backgammon/die' + v + '.webp'; d.alt = '';
+        S.barEl.appendChild(d);
+      });
+    } else { S.barEl.textContent = '—'; }
   }
   if (S.offEl){ S.offEl.textContent = S.off.me + ' · ' + S.off.op; }
 }
@@ -216,7 +224,7 @@ function mount(host, ctx){
   var back = document.createElement('button'); back.className = 'bg-back'; back.textContent = 'خروج';
   back.onclick = function(){ if (ctx && ctx.onExit) ctx.onExit(); };
   var nm = document.createElement('div'); nm.className = 'bg-name'; nm.textContent = 'باكجامون';
-  var sc = document.createElement('div'); sc.className = 'bg-score'; S.barEl = sc; sc.textContent = '0 · 0';
+  var sc = document.createElement('div'); sc.className = 'bg-dice'; S.barEl = sc; sc.textContent = '—';
   top.appendChild(back); top.appendChild(nm); top.appendChild(sc);
 
   var board = document.createElement('div'); board.className = 'bg-board'; S.board = board;
