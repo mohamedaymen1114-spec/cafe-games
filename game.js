@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '726';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '727';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6980,7 +6980,8 @@ function openGameNow(def){
   screenIn(S.hostEl);
   refreshPracticeBadge();
   mountExitButton(def);
-  mountGameBar();
+  /* no icon bar inside a game: the player asked for the game's own buttons only, and
+     the bar's space goes back to the board */
   gameWatchdog(def);
 }
 
