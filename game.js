@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '797';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '798';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5950,6 +5950,21 @@ var LOBBY_CSS = `
 .lb-sec-go{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
   background:rgba(243,197,106,.16);color:#F3C56A;font-size:15px;font-weight:900;}
 @media (orientation:landscape){ .lb-sec{aspect-ratio:16/9} .lb-sec.wide{aspect-ratio:16/4.2} }
+/* held sideways the four doors are a square block that owns the screen: no door
+   stretches across two columns, and the block takes the height it is given instead
+   of pushing the bar off the bottom */
+@media (orientation:landscape){
+  .lb-secs.lb-stack{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+    height:100%;min-height:0;gap:8px;align-content:stretch}
+  .lb-secs .lb-halfrow{display:contents}
+  .lb-secs .lb-sec,.lb-secs .lb-sec.wide{grid-column:auto;aspect-ratio:auto;height:100%;min-height:0;width:auto}
+  .lb-secs .lb-sec-plate{padding:5px 9px;bottom:6px;left:6px;right:6px}
+  .lb-secs .lb-sec-name{font-size:12.5px;line-height:1.2}
+  .lb-secs .lb-sec-count{top:6px;right:6px;font-size:9.5px;padding:2px 7px}
+  .lb-secs .lb-sec-go{width:22px;height:22px;font-size:13px}
+  .lb-secs .lb-sec-lock{width:38px;height:38px}
+  .lb-secs .lb-sec-lock svg{width:20px;height:20px}
+}
 
 /* a section's own lobby: its art behind, its name above, games that page sideways */
 .sec-screen{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:column;overflow:hidden;
