@@ -18,7 +18,7 @@ var POTS = [1.2, 1.6, 2.4, 4.8];
 var CSS = `
 .ap-mat{position:absolute;left:6px;right:6px;top:4px;border-radius:34px;overflow:hidden;z-index:0;
   filter:brightness(1.10) saturate(1.16);
-  background:url("assets/apples-table.webp") center/100% 100% no-repeat;
+  background:url("assets/fruit/orchard.webp") center/100% 100% no-repeat;
   box-shadow:0 24px 44px -16px rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.5),
              inset 0 0 0 1px rgba(243,197,106,.16),inset 0 -22px 34px rgba(0,0,0,.35);}
 
@@ -120,7 +120,7 @@ function mount(host, ctx){
   var apples = [];
   for (var i=0;i<5;i++){
     var a = document.createElement('div'); a.className='ap-apple'; a.dataset.idx=i;
-    var im = document.createElement('img'); im.src='assets/apples-red.png'; im.alt='';
+    var im = document.createElement('img'); im.src='assets/fruit/apple-big.webp'; im.alt='';
     a.appendChild(im);
     a.addEventListener('click', function(){ onPick(Number(this.dataset.idx)); });
     stage.appendChild(a); apples.push(a);
