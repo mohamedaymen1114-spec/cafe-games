@@ -3690,7 +3690,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '928';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '929';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5794,6 +5794,13 @@ function ensureHome2Css(){
   ].join('\n').replace(/(^|\n)\.h2/g, '$1#cafe .h2');
   document.head.appendChild(st);
 }
+/* the machines stay in the build: one switch decides what the player sees, so putting
+   any of them back is a one-line change and nothing is deleted */
+var SLOTS_ENABLED = true;
+var SLOTS_HIDDEN = { bass:1, olympus:1, five:1, vip:1, pharaoh:1, mythic:1, wild:1, sport:1 };
+var SLOTS_TAB_HIDDEN = { dragon:1, apples:1, kora:1, warrior:1, sweets:0 };
+function slotsOn(k){ return SLOTS_ENABLED && !SLOTS_HIDDEN[k]; }
+function slotsTabOn(k){ return slotsOn(k) && !SLOTS_TAB_HIDDEN[k]; }
 function renderHomeGrid(h){
   ensureHome2Css();
   var byId = {}; GAMES.forEach(function(g){ byId[g.id] = g; });
@@ -5802,14 +5809,12 @@ function renderHomeGrid(h){
   var cards = [
     /* the machines sit in the same lobby as the table games: a game nobody can see
        from the home screen does not exist for the player */
-    {id:'slots',  machine:'bass', art:'assets/machines/bass/bg-fish.webp', name:'BIG BASS', sub:'الصياد · ٥ بكرات', pill:'ماكينة', bright:true},
-    {id:'slots', machine:'olympus', art:'assets/machines/olympus/room-olympus.webp', name:'OLYMPUS', sub:'ملك أوليمبوس · ٦×٥', pill:'ماكينة'},
     {id:'ludo',   art:'assets/ludo-board.webp',     name:'لودو',    sub:'ارمي الزهر ووصّل حجارك', pill:'4 لاعبين', bright:true},
     {id:'domino', art:'assets/domino-surface.webp', name:'دومينو',  sub:'5-5 و6-6',              pill:'2/4 لاعبين', tiles:true},
     {id:'xo',     art:'assets/xo-board.webp',       name:'إكس أو',  sub:'ثلاثة على التوالي',      pill:'3×3'},
     {id:null,     art:'assets/koutshina.webp',      name:'كوتشينة', sub:'طرنيب · بليوت · رامي',   pill:''}
   ];
-  cards.forEach(function(c){
+  cards.filter(function(c){ return !c.machine || slotsOn(c.machine); }).forEach(function(c){
     var b = el('button','h2card');
     b.style.cssText = 'aspect-ratio:1/1.02;width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0;flex:0 0 auto';
     var art = el('div','h2art'); art.style.backgroundImage = 'url("' + c.art + '")';
@@ -5844,7 +5849,7 @@ function renderHomeGrid(h){
   hall.style.cssText = 'width:100%;position:relative;overflow:hidden;display:block;margin-top:11px;flex:0 0 auto';
   hall.style.setProperty('height','112px','important');
   hall.appendChild(el('div','h2hallart'));
-  hall.appendChild(el('div','h2hallneon','21 ماكينة'));
+  hall.appendChild(el('div','h2hallneon','٣ ماكينات'));
   hall.appendChild(el('div','h2hallname','قاعة الألعاب'));
   hall.appendChild(el('div','h2hallsub','سلوتس · روليت · بلاك جاك · فيديو بوكر'));
   hall.appendChild(el('div','h2hallgo','ادخل القاعة'));
@@ -5880,20 +5885,20 @@ function renderHomeGrid(h){
   h.appendChild(row);
 
   var CABS = [
-    {f:'cab-fruit.webp',  n:'فواكه كلاسيك', d:'تلات ماكينات بتنزل الأول'},
-    {f:'cab-five.webp',   n:'خمس بكرات',    d:'شاشة كبيرة وخمس بكرات'},
-    {f:'cab-vip.webp',    n:'VIP ذهبي',     d:'ماكينات VIP بذهبي'},
-    {f:'cab-pharaoh.webp',n:'كنوز الفراعنة',d:'كنوز الصحراء وكتاب الكنز'},
-    {f:'cab-mythic.webp', n:'بوابة الأولمب',d:'برق وسحاب وجايزة كبيرة'},
-    {f:'cab-wild.webp',   n:'الذئب الذهبي', d:'الذئب والجاموس'},
-    {f:'cab-sport.webp',  n:'رياضة',        d:'الكورة وعربيات السباق'},
-    {f:'cab-modern.webp', n:'ألعاب حديثة',  d:'تلفزيون وحلويات ونجوم وبحر'},
-    {f:'cab-wheel.webp',  n:'عجلة الحظ',    d:'العجلة الخاصة'}
+    {k:'fruit', f:'cab-fruit.webp',  n:'فواكه كلاسيك', d:'تلات ماكينات بتنزل الأول'},
+    {k:'five', f:'cab-five.webp',   n:'خمس بكرات',    d:'شاشة كبيرة وخمس بكرات'},
+    {k:'vip', f:'cab-vip.webp',    n:'VIP ذهبي',     d:'ماكينات VIP بذهبي'},
+    {k:'pharaoh', f:'cab-pharaoh.webp',n:'كنوز الفراعنة',d:'كنوز الصحراء وكتاب الكنز'},
+    {k:'mythic', f:'cab-mythic.webp', n:'بوابة الأولمب',d:'برق وسحاب وجايزة كبيرة'},
+    {k:'wild', f:'cab-wild.webp',   n:'الذئب الذهبي', d:'الذئب والجاموس'},
+    {k:'sport', f:'cab-sport.webp',  n:'رياضة',        d:'الكورة وعربيات السباق'},
+    {k:'modern', f:'cab-modern.webp', n:'ألعاب حديثة',  d:'تلفزيون وحلويات ونجوم وبحر'},
+    {k:'wheel', f:'cab-wheel.webp',  n:'عجلة الحظ',    d:'العجلة الخاصة'}
   ];
   h.appendChild(el('div','h2-title','ماكينات القاعة'));
   var cg = el('div','h2-grid');
-  CABS.forEach(function(c, ci){
-    var last = (ci === CABS.length - 1);
+  CABS.filter(function(c){ return slotsOn(c.k); }).forEach(function(c, ci, arr){
+    var last = (ci === arr.length - 1);
     var b = el('div','h2card h2cab' + (last ? ' h2cablast' : ''));
     b.style.cssText = 'width:100%;position:relative;overflow:hidden;display:flex;padding:0;flex:0 0 auto;'
       + (last ? 'flex-direction:row;align-items:stretch;height:132px' : 'flex-direction:column;height:196px');
@@ -6678,8 +6683,23 @@ function renderLobbyHome(){
       { name:'طرنيب', art:'assets/cards/card-tarneeb.webp', soon:true },
       { name:'ورق الخدش', art:'assets/cards/card-scratch.webp', soon:true }
     ];
+    /* the slot tab shows only the machines that are switched on, plus the two cabinets
+       the owner kept: the modern one and the wheel */
+    var slotsShown = slots.filter(function(it){
+      var m = /launch\('slots','(\w+)'\)/.exec(String(it.go || ''));
+      if (m) return slotsTabOn(m[1]);
+      var g = /launch\('(\w+)'\)/.exec(String(it.go || ''));
+      if (g) return slotsTabOn(g[1] === 'fruitwheel' ? 'wheel' : g[1]);
+      return true;
+    });
+    if (SLOTS_ENABLED && slotsTabOn('modern') && !slotsShown.some(function(it){ return it.name === 'ألعاب حديثة'; })){
+      slotsShown.push({ name:'ألعاب حديثة', art:'assets/cards/card-sweets.png', go:function(){ launch('slots','sweets'); } });
+    }
+    if (SLOTS_ENABLED && slotsTabOn('wheel') && !slotsShown.some(function(it){ return it.name === 'عجلة الحظ'; })){
+      slotsShown.push({ name:'عجلة الحظ', art:'assets/cards/card-fruitwheel.webp', go:function(){ launch('fruitwheel'); } });
+    }
     if (key === 'tables') return tables;
-    if (key === 'slots') return slots;
+    if (key === 'slots') return slotsShown;
     if (key === 'mini') return mini.concat(cards);
     if (key === 'cards') return cards;
     return tables.concat(slots, mini, cards);
