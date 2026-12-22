@@ -25,6 +25,8 @@ var CSS = `
   background:url(assets/billiards/table-top.webp) center/100% 100% no-repeat;border-radius:10px;
   box-shadow:0 10px 30px rgba(0,0,0,.6);}
 .bi-canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}
+.bi-balls{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
 .bi-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
 .bi-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
@@ -75,7 +77,9 @@ function paintStrip(){
   S.stripEl.innerHTML = '';
   S.balls.forEach(function(b){
     var d = document.createElement('i');
-    d.style.background = b.c;
+    d.style.background = b.cue ? '#F6F1E4' : '#2B2B2B';
+    d.style.backgroundImage = "url('assets/billiards/" + (b.cue ? 'cue' : 'b' + (b.id < 10 ? '0' + b.id : b.id)) + ".webp')";
+    d.style.backgroundSize = 'cover';
     if (b.cue) d.className = 'cue';
     if (b.potted) d.className += ' out';
     d.textContent = b.cue ? '' : String(b.id);
@@ -85,27 +89,48 @@ function paintStrip(){
 function setup(){
   var g = S.g, r = g.w * R;
   S.balls = [];
-  var cue = { x: g.x + g.w / 2, y: g.y + g.h * 0.80, vx:0, vy:0, r:r, c:'#FFF6E0', cue:true };
-  if (g.wide){ cue.x = g.x + g.w * 0.18; cue.y = g.y + g.h / 2; }
+  if (S.ballLayer) S.ballLayer.innerHTML = '';
+  var cue = { x: g.x + g.w / 2, y: g.y + g.h * 0.78, vx:0, vy:0, r:r, cue:true };
+  cue.x = g.x + g.w * 0.20; cue.y = g.y + g.h / 2;
   S.balls.push(cue);
-  /* rack the nine object balls in a triangle at the far end of the table */
-  var idx = 0, spacing = r * 2.05;
-  for (var col = 0; col < 4; col++){
-    for (var row = 0; row <= col; row++){
-      var px, py;
-      if (g.wide){
-        px = g.x + g.w * 0.74 - col * spacing * 0.9;
-        py = g.y + g.h / 2 + (row - col / 2) * spacing;
-      } else {
-        px = g.x + g.w / 2 + (row - col / 2) * spacing;
-        py = g.y + g.h * 0.26 + col * spacing * 0.9;
-      }
-      S.balls.push({ x:px, y:py, vx:0, vy:0, r:r, c:COLORS[idx % COLORS.length], id:idx + 1 });
+  /* the fifteen object balls in the usual triangle, apex towards the cue ball */
+  var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
+  var spacing = r * 2.06, idx = 0, col, row;
+  for (col = 0; col < 5; col++){
+    for (row = 0; row <= col; row++){
+      var px = g.x + g.w * 0.72 + col * spacing * 0.88;
+      var py = g.y + g.h / 2 + (row - col / 2) * spacing;
+      S.balls.push({ x:px, y:py, vx:0, vy:0, r:r, id: order[idx] });
       idx++;
     }
   }
+  /* one <img> per ball; nothing is drawn with circles any more */
+  if (S.ballLayer){
+    S.balls.forEach(function(b){
+      var im = document.createElement('img');
+      im.src = 'assets/billiards/' + (b.cue ? 'cue' : 'b' + (b.id < 10 ? '0' + b.id : b.id)) + '.webp';
+      im.alt = '';
+      im.draggable = false;
+      b.el = im;
+      S.ballLayer.appendChild(im);
+    });
+  }
   S.potted = [0,0]; S.turn = 0; S.done = false; S.aim = null;
-  paintStrip();
+  paintStrip(); paintBalls();
+}
+/* the photograph is 128 px wide with the ball itself 116 px across and its centre at
+   (63.5, 60), so a ball of diameter D is drawn at D * 128 / 116 */
+function paintBalls(){
+  var g = S.g; if (!g) return;
+  var D = g.w * 0.0224, size = D * 128 / 116;
+  S.balls.forEach(function(b){
+    if (!b.el) return;
+    if (b.potted){ b.el.style.display = 'none'; return; }
+    b.el.style.display = 'block';
+    b.el.style.width = size + 'px'; b.el.style.height = size + 'px';
+    b.el.style.left = (b.x - size * (63.5 / 128)) + 'px';
+    b.el.style.top = (b.y - size * (60 / 128)) + 'px';
+  });
 }
 function draw(){
   var cv = S.cv; if (!cv) return;
@@ -164,13 +189,8 @@ function draw(){
       g2.restore();
     }
   }
-  /* balls */
-  S.balls.forEach(function(b){
-    var rg = g2.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.15, b.x, b.y, b.r);
-    rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.35, b.c); rg.addColorStop(1, b.c);
-    g2.beginPath(); g2.arc(b.x, b.y, b.r, 0, 7); g2.fillStyle = rg; g2.fill();
-    g2.strokeStyle = 'rgba(0,0,0,.35)'; g2.lineWidth = 1; g2.stroke();
-  });
+  /* the balls are photographs in their own layer */
+  paintBalls();
   if (S.pottedEl) S.pottedEl.textContent = S.potted[0] + ' - ' + S.potted[1];
 }
 function say(t){ if (S.msg) S.msg.textContent = t || ''; }
@@ -262,6 +282,8 @@ function mount(host, ctx){
   var tableBox = document.createElement('div'); tableBox.className = 'bi-table';
   var cv = document.createElement('canvas'); cv.className = 'bi-canvas'; S.cv = cv;
   tableBox.appendChild(cv);
+  var ballLayer = document.createElement('div'); ballLayer.className = 'bi-balls'; S.ballLayer = ballLayer;
+  tableBox.appendChild(ballLayer);
   stage.appendChild(tableBox);
 
   var msg = document.createElement('div'); msg.className = 'bi-msg'; S.msg = msg;
