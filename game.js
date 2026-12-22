@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '738';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '739';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5897,6 +5897,7 @@ var LOBBY_CSS = `
 .sec-titlerow{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;padding:7px 18px 9px;background:#0a120d;box-shadow:0 1px 0 rgba(243,197,106,.22),0 6px 14px rgba(0,0,0,.55)}
 .sec-logo{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(6,10,8,.55);box-shadow:inset 0 0 0 1px rgba(243,197,106,.35)}
 .sec-logo img{display:block;width:100%;height:auto;border-radius:50%}
+.sec-ver{flex:0 0 auto;font:800 10px 'Tajawal','Cairo',system-ui,sans-serif;color:rgba(243,214,160,.72);letter-spacing:.3px}
 .sec-buy{flex:0 0 auto;border:0;border-radius:999px;padding:8px 13px;font:900 12px 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,#FFE9A8,#E0A63A);box-shadow:0 3px 0 #8a5a10;cursor:pointer}
 .sec-buy:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a10}
@@ -6517,6 +6518,9 @@ function renderLobbyHome(){
     var buy = el('button','sec-buy','شراء كوينز');
     buy.addEventListener('click', function(){ try { CafeAudio.sfx('tap'); } catch(e){} showCoins(); });
     hrow.appendChild(buy);
+    /* the build number rides in every section header too, so a screenshot always says
+       which build it came from */
+    hrow.appendChild(el('span','sec-ver','v' + BUILD_VERSION));
     head.appendChild(hrow);
     /* the section's name is the second line of the header itself, so nothing can ever
        cover it */
