@@ -30,7 +30,9 @@
   @keyframes bootSlide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
   #film{position:fixed;inset:0;z-index:99999;background:#000;display:grid;place-items:center;overflow:hidden;transition:opacity .35s ease}
   #film.out{opacity:0}
-  #film video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+  #film .fbgv{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;background:#000;
+    filter:blur(28px) brightness(.42) saturate(1.15);transform:scale(1.05);z-index:0}
+  #film #filmv{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:transparent;display:block}
   #film .fbar{position:absolute;left:14px;right:14px;bottom:16px;height:9px;border-radius:99px;
     background:rgba(255,255,255,.16);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.5)}
   #film .fbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff7a5f,#d8322a);transition:width .12s linear}
@@ -41,6 +43,10 @@
 </head>
 <body>
 <div id="film" dir="rtl" hidden>
+  <video class="fbgv" playsinline muted autoplay preload="auto" aria-hidden="true">
+    <source src="videos/intro-16x9.webm" type="video/webm">
+    <source src="videos/intro-16x9.mp4" type="video/mp4">
+  </video>
   <video id="filmv" playsinline muted autoplay preload="auto">
     <source src="videos/intro-16x9.webm" type="video/webm">
     <source src="videos/intro-16x9.mp4" type="video/mp4">
@@ -110,36 +116,36 @@
     clean.then(function(){ location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + '&fresh=1'); });
   })();
 </script>
-<script src="art.js?v=881"></script>
-<script src="backend.js?v=881"></script>
-<script src="purchase.js?v=881"></script>
-<script src="game.js?v=881"></script>
-<script src="games/domino.js?v=881"></script>
-<script src="games/ludo-engine.js?v=881"></script>
-<script src="games/ludo.js?v=881"></script>
-<script src="online.js?v=881"></script>
-<script src="games/xo.js?v=881"></script>
-<script src="games/memory.js?v=881"></script>
-<script src="games/slotkit.js?v=881"></script>
-<script src="games/slots.js?v=881"></script>
-<script src="games/olympus.js?v=881"></script>
-<script src="games/dragon.js?v=881"></script>
-<script src="games/roulette.js?v=881"></script>
-<script src="games/cups.js?v=881"></script>
-<script src="games/goods.js?v=881"></script>
-<script src="games/balloons.js?v=881"></script>
-  <script src="games/mahjong.js?v=881"></script>
-<script src="games/apples.js?v=881"></script>
-<script src="games/ballsort.js?v=881"></script>
-<script src="games/fruitwheel.js?v=881"></script>
-<script src="games/snakeladder.js?v=881"></script>
-<script src="games/sudoku.js?v=881"></script>
-<script src="games/billiards.js?v=881"></script>
-<script src="games/backgammon.js?v=881"></script>
-<script src="games/fourline.js?v=881"></script>
-<script src="games/reversi.js?v=881"></script>
-<script src="games/chess.js?v=881"></script>
-<script src="games/draughts.js?v=881"></script>
+<script src="art.js?v=882"></script>
+<script src="backend.js?v=882"></script>
+<script src="purchase.js?v=882"></script>
+<script src="game.js?v=882"></script>
+<script src="games/domino.js?v=882"></script>
+<script src="games/ludo-engine.js?v=882"></script>
+<script src="games/ludo.js?v=882"></script>
+<script src="online.js?v=882"></script>
+<script src="games/xo.js?v=882"></script>
+<script src="games/memory.js?v=882"></script>
+<script src="games/slotkit.js?v=882"></script>
+<script src="games/slots.js?v=882"></script>
+<script src="games/olympus.js?v=882"></script>
+<script src="games/dragon.js?v=882"></script>
+<script src="games/roulette.js?v=882"></script>
+<script src="games/cups.js?v=882"></script>
+<script src="games/goods.js?v=882"></script>
+<script src="games/balloons.js?v=882"></script>
+  <script src="games/mahjong.js?v=882"></script>
+<script src="games/apples.js?v=882"></script>
+<script src="games/ballsort.js?v=882"></script>
+<script src="games/fruitwheel.js?v=882"></script>
+<script src="games/snakeladder.js?v=882"></script>
+<script src="games/sudoku.js?v=882"></script>
+<script src="games/billiards.js?v=882"></script>
+<script src="games/backgammon.js?v=882"></script>
+<script src="games/fourline.js?v=882"></script>
+<script src="games/reversi.js?v=882"></script>
+<script src="games/chess.js?v=882"></script>
+<script src="games/draughts.js?v=882"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
@@ -162,6 +168,6 @@
        look like a hang. A new worker serves the new files on the next open. */
   }
 </script>
-<script src="theme.js?v=881"></script>
+<script src="theme.js?v=882"></script>
 </body>
 </html>

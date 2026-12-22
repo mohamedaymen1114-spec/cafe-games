@@ -3227,8 +3227,14 @@ function showAppIntroFilm(done){
   return layer;
 }
 
+/* the cinematic film in index.html is the opening: while it is on screen the
+   splash film stays out of the way, so two films never play at once */
+function cinemaOnScreen(){
+  try { var f = document.getElementById('film'); return !!(f && !f.hidden && document.body.contains(f)); } catch(e){ return false; }
+}
 function showIntro(){
   if (S.introShown || S._introBusy) return false;
+  if (cinemaOnScreen()){ S.introShown = true; return false; }
   S._introBusy = true;
   var started = false;
   /* one cold-start screen: the film. if it is slow to load the app goes straight to
@@ -3665,7 +3671,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '881';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '882';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
