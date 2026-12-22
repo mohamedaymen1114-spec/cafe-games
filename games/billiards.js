@@ -4,32 +4,32 @@
 'use strict';
 var CSS = `
 .bi-root{position:absolute;inset:0;overflow:hidden;background:#070C0A;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
-.bi-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 12px 16px;background:linear-gradient(180deg,rgba(5,9,7,.88),rgba(5,9,7,.45) 60%,rgba(5,9,7,0))}
-.bi-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
-.bi-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.bi-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:74px;text-align:left}
+.bi-top{position:absolute;top:0;left:0;right:0;height:40px;z-index:6;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(180deg,rgba(4,8,6,.96),rgba(4,8,6,.82));border-bottom:1px solid rgba(243,197,106,.22)}
+.bi-back{border:1px solid rgba(243,197,106,.32);border-radius:999px;padding:4px 11px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 11.5px 'Tajawal',sans-serif;flex:0 0 auto}
+.bi-name{flex:1 1 auto;text-align:center;font:900 14px 'Tajawal',sans-serif;color:#FFE9A8}
+.bi-score{font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;flex:0 0 auto;text-align:center;direction:ltr}
 /* the turn clock sits in the header the way the café table shows it: a gold ring with
    the seconds left inside */
-.bi-strip{position:absolute;top:46px;left:0;right:0;z-index:5;display:flex;gap:5px;justify-content:center;align-items:center;padding:2px 10px;flex:0 0 auto;pointer-events:none}
+.bi-strip{display:none}
 .bi-strip i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
   font:900 9px 'Tajawal',sans-serif;color:#20160a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.45)}
 .bi-strip i.cue{background:#FFF6E0}
 .bi-strip i.out{opacity:.25;filter:grayscale(1)}
-.bi-clock{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-  font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
+.bi-clock{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
 .bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
-.bi-stage{position:absolute;inset:0;z-index:0;overflow:hidden;background:#070C0A}
+.bi-stage{position:absolute;inset:40px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(120% 120% at 50% 40%,#0E1A14,#060B08 78%)}
 /* the table is a real photograph: the canvas is laid exactly over the felt */
-.bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center/100% 100% no-repeat}
+.bi-table{position:absolute;inset:0;width:100%;height:100%;background:url(assets/billiards/table-top.webp) center center / contain no-repeat}
 .bi-canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}
 .bi-balls{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
 .bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
-.bi-msg{position:absolute;left:0;right:0;bottom:58px;z-index:5;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px;text-shadow:0 2px 6px #000}
-.bi-actions{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(5,9,7,.9),rgba(5,9,7,0))}
-.bi-btn{flex:1 1 0;border:0;border-radius:14px;padding:11px 10px;font:900 13.5px 'Tajawal',sans-serif;
+.bi-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:5;text-align:center;font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;padding:5px 14px;border-radius:999px;background:rgba(4,8,6,.72);border:1px solid rgba(243,197,106,.28);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.bi-actions{display:flex;gap:6px;flex:0 0 auto}
+.bi-btn{flex:0 0 auto;border:0;border-radius:999px;padding:5px 13px;font:900 11.5px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .bi-btn.ghost{background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.3);color:#F3E3BE}
 `;
@@ -67,7 +67,12 @@ function tableGeom(w, h){
      upright, long across a phone held sideways, and never cut off */
   /* the felt in the photograph starts at 3.4% from the left and 6.6% from the top,
      and ends at 96.6% of the width and 92.9% of the height */
-  return { x: w * 0.034, y: h * 0.066, w: w * 0.932, h: h * 0.863, wide: w >= h };
+  /* the photograph is 16:9 and it is drawn with contain inside this box, so the felt
+     is measured inside the drawn rectangle, never inside the box itself */
+  var A = 1600 / 900, dw = w, dh = w / A;
+  if (dh > h){ dh = h; dw = h * A; }
+  var ox = (w - dw) / 2, oy = (h - dh) / 2;
+  return { x: ox + dw * 0.034, y: oy + dh * 0.066, w: dw * 0.932, h: dh * 0.863, wide: dw >= dh, ox: ox, oy: oy, dw: dw, dh: dh };
 }
 /* the ball strip: every ball in play is a dot in its own colour, and a ball that has
    dropped is greyed out, so the player can see what is left without counting the felt */
@@ -309,9 +314,10 @@ function mount(host, ctx){
   var hint = document.createElement('button'); hint.className = 'bi-btn ghost'; hint.textContent = 'دورك';
   hint.onclick = function(){ S.turn = 1 - S.turn; say('دور ' + (S.turn ? 'الخصم' : 'أنت')); };
   acts.appendChild(again); acts.appendChild(hint);
+  top.appendChild(acts);
 
   root.appendChild(top);
-  root.appendChild(strip); root.appendChild(stage); root.appendChild(msg); root.appendChild(acts);
+  root.appendChild(stage); root.appendChild(msg);
   host.appendChild(root);
 
   function pos(e){
