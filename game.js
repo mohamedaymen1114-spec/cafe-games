@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '807';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '808';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6094,6 +6094,15 @@ var LOBBY_CSS = `
   overflow-x:auto;overflow-y:hidden;height:auto;align-items:flex-start;gap:10px;padding-bottom:4px}
 .sec-screen.sec-tables .sec-card,.sec-screen.sec-mini .sec-card{flex:0 0 auto;width:min(44%,200px);aspect-ratio:1/1;height:auto;min-height:0}
 .sec-screen.sec-tables .sec-card-plate,.sec-screen.sec-mini .sec-card-plate{height:auto;min-height:0;padding:5px 7px}
+/* slots and all-games held sideways: the grid row was handing the cards a zero height, so
+   they are forced into the same picture-card row the tables lobby uses */
+.sec-screen.sec-slots .sec-row,.sec-screen.sec-all .sec-row{display:flex !important;flex-direction:row !important;
+  flex-wrap:nowrap !important;height:auto !important;overflow-x:auto !important;overflow-y:hidden !important;
+  gap:10px !important;align-items:flex-start !important;padding-bottom:4px !important}
+.sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:0 0 auto !important;width:min(44%,200px) !important;
+  height:auto !important;min-height:0 !important;aspect-ratio:1/1 !important;
+  background-size:contain !important;background-repeat:no-repeat !important;background-position:center !important;background-color:#0c1310 !important}
+.sec-screen.sec-slots .sec-card-plate,.sec-screen.sec-all .sec-card-plate{height:auto !important;min-height:0 !important;padding:5px 7px !important}
 
   .sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:0 0 auto;width:min(44%,200px);aspect-ratio:1/1;
     height:auto;min-height:0;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0c1310}
