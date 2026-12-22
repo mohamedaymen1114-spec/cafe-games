@@ -143,12 +143,45 @@ function draw(){
     g2.strokeStyle = 'rgba(243,197,106,.35)'; g2.lineWidth = 1; g2.stroke();
   });
   g2.restore();
-  /* aim line */
+  /* aim line, and the ghost ball where the cue ball would first touch another ball */
   if (S.aim && S.aim.active){
     var c0 = S.balls[0];
-    g2.strokeStyle = 'rgba(255,233,168,.85)'; g2.lineWidth = 2;
+    var dx = S.aim.dx, dy = S.aim.dy, dl = Math.sqrt(dx*dx + dy*dy) || 1;
+    dx /= dl; dy /= dl;
+    /* nearest ball along the line: project each centre onto the ray and keep the first
+       one the cue ball would actually reach */
+    var best = null, bestT = Infinity;
+    S.balls.forEach(function(b){
+      if (b.cue || b.potted) return;
+      var vx = b.x - c0.x, vy = b.y - c0.y;
+      var t = vx*dx + vy*dy;
+      if (t <= 0) return;
+      var perp2 = (vx*vx + vy*vy) - t*t;
+      var reach = (b.r + c0.r); reach = reach*reach;
+      if (perp2 > reach) return;
+      var hit = t - Math.sqrt(reach - perp2);
+      if (hit < bestT){ bestT = hit; best = b; }
+    });
+    var len = best ? bestT : 520;
+    g2.strokeStyle = 'rgba(255,255,255,.92)'; g2.lineWidth = 2;
     g2.beginPath(); g2.moveTo(c0.x, c0.y);
-    g2.lineTo(c0.x + (S.aim.dx) * 2.4, c0.y + (S.aim.dy) * 2.4); g2.stroke();
+    g2.lineTo(c0.x + dx*len, c0.y + dy*len); g2.stroke();
+    if (best){
+      var gx = c0.x + dx*len, gy = c0.y + dy*len;
+      g2.save();
+      g2.setLineDash([4,4]);
+      g2.strokeStyle = 'rgba(255,255,255,.95)'; g2.lineWidth = 1.6;
+      g2.beginPath(); g2.arc(gx, gy, c0.r, 0, 7); g2.stroke();
+      g2.restore();
+      /* the direction the object ball would take, a short dashed hint */
+      var ox = best.x - gx, oy = best.y - gy, ol = Math.sqrt(ox*ox + oy*oy) || 1;
+      g2.save();
+      g2.setLineDash([3,5]);
+      g2.strokeStyle = 'rgba(255,255,255,.55)'; g2.lineWidth = 1.4;
+      g2.beginPath(); g2.moveTo(best.x, best.y);
+      g2.lineTo(best.x + (ox/ol) * 46, best.y + (oy/ol) * 46); g2.stroke();
+      g2.restore();
+    }
   }
   /* balls */
   S.balls.forEach(function(b){
