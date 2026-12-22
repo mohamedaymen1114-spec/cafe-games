@@ -677,7 +677,9 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
    on top of the dark bottom of the frame */
 .cg-appintro .cg-gintro-v{object-fit:cover;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
 .cg-appintro .cg-gintro-bar,.cg-appintro .cg-gintro-cap{z-index:3}
-.cg-appintro .cg-gintro-cap{padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.62);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
+/* the caption stays above the bar, the way it already sat before the portrait film */
+.cg-appintro .cg-gintro-cap{bottom:calc(60px + env(safe-area-inset-bottom));padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.62);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
+.cg-appintro .cg-gintro-bar{bottom:calc(30px + env(safe-area-inset-bottom))}
 /* the loading bar is red on a dark gold-edged track, the way he asked for it: the
    white plate it used to sit on read as a browser bar, not part of the app */
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:14px;border-radius:999px;
@@ -3592,7 +3594,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '722';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '723';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
