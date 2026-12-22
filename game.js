@@ -3424,7 +3424,8 @@ var CafeAudio = (function(){
     /* billiards: the cue strike, ball on ball, and a ball dropping into a pocket */
     cue:    function(){ noise(0.045, 3400, 0.34, 1.5); tone(150, 0.09, 0.12, 'triangle', 85); },
     ball:   function(){ noise(0.026, 5200, 0.20, 2.2); tone(880, 0.022, 0.03, 'sine', 700); },
-    pocket: function(){ noise(0.16, 620, 0.20, 0.9); tone(110, 0.20, 0.13, 'sine', 62); }
+    pocket: function(){ noise(0.16, 620, 0.20, 0.9); tone(110, 0.20, 0.13, 'sine', 62); },
+    rail:   function(){ noise(0.05, 900, 0.17, 1.2); tone(92, 0.07, 0.08, 'sine', 60); }
   };
 
   /* real recorded café loop (CC0, see audio/LICENSE-music.txt).
@@ -3675,7 +3676,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '908';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '909';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

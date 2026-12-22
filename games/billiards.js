@@ -44,6 +44,16 @@ var CSS = `
   box-shadow:0 0 14px rgba(255,180,60,.55)}
 .bi-power-cap{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font:800 11px 'Tajawal',sans-serif;color:#C9BFA8;white-space:nowrap}
 .bi-power-num{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);direction:ltr;
+/* the spin control: a white ball you drag on, the red dot is where the tip hits.
+   up = top spin (follow), down = back spin (draw), left/right = side spin */
+.bi-spin{position:absolute;left:12px;bottom:12px;width:62px;height:62px;border-radius:50%;z-index:7;
+  background:radial-gradient(circle at 34% 28%,#fff,#efece2 58%,#b9b3a2 100%);
+  box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 -6px 14px rgba(0,0,0,.28);
+  border:2px solid rgba(243,197,106,.8);touch-action:none;cursor:crosshair}
+.bi-spin i{position:absolute;width:11px;height:11px;border-radius:50%;background:#D8262A;left:50%;top:50%;
+  margin:-5.5px 0 0 -5.5px;box-shadow:0 0 8px rgba(216,38,42,.95);pointer-events:none}
+.bi-spin b{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:800 9.5px 'Tajawal',sans-serif;
+  color:#C9BFA8;white-space:nowrap;text-shadow:0 1px 3px #000}
   font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,8,6,.85);
   border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:2px 7px;white-space:nowrap}
 /* the winner card at the end of a frame */
@@ -63,7 +73,7 @@ function inject(){ if (document.getElementById('bi-css')) return; var s=document
 
 var COLORS = ['#E0C24F','#4F7FE0','#E05A4F','#8E6FD8','#E08A3C','#4FA36F','#C0507A','#7A5230','#2F8FB0'];
 var R = 0.0138; /* ball radius: the felt is 100%, a ball is 2.76% of it across */
-var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null, clockEl:null, clockLeft:20, clockId:null, pw:null, pwFill:null, pwGrad:null, pwNum:null, pwTok:0, endEl:null, lastBallSfx:0 };
+var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null, clockEl:null, clockLeft:20, clockId:null, pw:null, pwFill:null, pwGrad:null, pwNum:null, pwTok:0, endEl:null, lastBallSfx:0, spin:{x:0,y:0} };
 /* the clock counts the seconds of the turn down and stops at zero. what should happen at
    zero is not decided yet, so nothing is taken away from the player */
 function resetClock(){
@@ -329,10 +339,21 @@ function step(){
       if (Math.abs(b.vx) < 0.02) b.vx = 0;
       if (Math.abs(b.vy) < 0.02) b.vy = 0;
       if (b.vx || b.vy) moving = true;
-      if (b.x < bL){ b.x = bL; b.vx = Math.abs(b.vx) * CUSHION; }
-      else if (b.x > bR){ b.x = bR; b.vx = -Math.abs(b.vx) * CUSHION; }
-      if (b.y < bT){ b.y = bT; b.vy = Math.abs(b.vy) * CUSHION; }
-      else if (b.y > bB){ b.y = bB; b.vy = -Math.abs(b.vy) * CUSHION; }
+      /* side spin bends a rolling ball a little; it fades as the ball slows */
+      if (b.cue && b.spinLive && b.spinX){
+        var pl = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+        b.vx += (-b.vy / pl) * b.spinX * 0.55;
+        b.vy += (b.vx / pl) * b.spinX * 0.55;
+      }
+      var railHit = 0;
+      if (b.x < bL){ railHit = Math.abs(b.vx); b.x = bL; b.vx = Math.abs(b.vx) * CUSHION; }
+      else if (b.x > bR){ railHit = Math.abs(b.vx); b.x = bR; b.vx = -Math.abs(b.vx) * CUSHION; }
+      if (b.y < bT){ railHit = Math.max(railHit, Math.abs(b.vy)); b.y = bT; b.vy = Math.abs(b.vy) * CUSHION; }
+      else if (b.y > bB){ railHit = Math.max(railHit, Math.abs(b.vy)); b.y = bB; b.vy = -Math.abs(b.vy) * CUSHION; }
+      if (railHit > 1.2){
+        var rn = Date.now();
+        if (rn - (S.lastRailSfx || 0) > 70){ S.lastRailSfx = rn; sfx('rail'); }
+      }
     });
     /* ball on ball: equal masses, so the pair swaps the part of the speed that runs
        along the line between the two centres, and the hit ball carries it away */
@@ -350,6 +371,14 @@ function step(){
             a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
             var now = Date.now();
             if (p > 1.1 && now - S.lastBallSfx > 45){ S.lastBallSfx = now; sfx('ball'); }
+            /* the tip's spin pays out here: top spin follows through, back spin draws
+               the white ball back, side spin throws it off the line */
+            var cueB = a.cue ? a : (b.cue ? b : null);
+            if (cueB && cueB.spinLive){
+              cueB.vx += cueB.dirx * cueB.spinY * 15 + (-cueB.diry) * cueB.spinX * 9;
+              cueB.vy += cueB.diry * cueB.spinY * 15 + (cueB.dirx) * cueB.spinX * 9;
+              cueB.spinLive = false;
+            }
           }
         }
       }
@@ -448,6 +477,26 @@ function mount(host, ctx){
   S.pwNum = pw.querySelector('.bi-power-num');
   stage.appendChild(pw);
 
+  /* the spin ball, bottom-left of the felt */
+  var sp = document.createElement('div'); sp.className = 'bi-spin';
+  sp.innerHTML = '<b>الدوران</b><i></i>';
+  S.spinEl = sp; S.spinDot = sp.querySelector('i');
+  stage.appendChild(sp);
+  function spinAt(e){
+    var box = sp.getBoundingClientRect(), t0 = e.touches ? e.touches[0] : e;
+    var nx = ((t0.clientX - box.left) / box.width) * 2 - 1;
+    var ny = ((t0.clientY - box.top) / box.height) * 2 - 1;
+    var d = Math.sqrt(nx * nx + ny * ny); if (d > 1){ nx /= d; ny /= d; }
+    S.spin.x = nx; S.spin.y = -ny;
+    S.spinDot.style.left = (50 + nx * 38) + '%';
+    S.spinDot.style.top = (50 + ny * 38) + '%';
+    if (e.cancelable) e.preventDefault();
+  }
+  sp.addEventListener('pointerdown', function(e){ sp._on = true; try{ sp.setPointerCapture(e.pointerId); }catch(err){} spinAt(e); e.stopPropagation(); });
+  sp.addEventListener('pointermove', function(e){ if (sp._on){ spinAt(e); e.stopPropagation(); } });
+  sp.addEventListener('pointerup', function(e){ sp._on = false; e.stopPropagation(); });
+  sp.addEventListener('pointercancel', function(){ sp._on = false; });
+
   /* the winner card */
   var endEl = document.createElement('div'); endEl.className = 'bi-end';
   var endCard = document.createElement('div'); endCard.className = 'bi-end-card';
@@ -513,6 +562,8 @@ function mount(host, ctx){
     var speed = 4 + 66 * frac;
     var ux = S.aim.dx / (power || 1), uy = S.aim.dy / (power || 1);
     c.vx = ux * speed; c.vy = uy * speed;
+    c.spinX = S.spin.x; c.spinY = S.spin.y; c.spinLive = true;
+    c.dirx = ux; c.diry = uy;
     updatePower(frac); powerOn(true);
     var tok = S.pwTok;
     setTimeout(function(){ if (S.pwTok === tok){ powerOn(false); updatePower(0); } }, 700);
