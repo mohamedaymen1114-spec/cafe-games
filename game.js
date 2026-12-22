@@ -3420,7 +3420,11 @@ var CafeAudio = (function(){
        second and quieter than the music */
     pop:    function(){ if (!playFile('pop', 0.7)) { noise(0.055, 1900, 0.3, 1.7); tone(300, 0.06, 0.07, 'sine', 95); } },
     tile:   function(){ if (!playFile('tile', 0.6)) { noise(0.032, 4300, 0.2, 2.1); tone(1150, 0.03, 0.04, 'triangle', 900); } },
-    fanfare:function(){ if (!playFile('fanfare', 0.8)) { [523,659,784].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.13, 0.07, 'triangle'); }, k*90); }); } }
+    fanfare:function(){ if (!playFile('fanfare', 0.8)) { [523,659,784].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.13, 0.07, 'triangle'); }, k*90); }); } },
+    /* billiards: the cue strike, ball on ball, and a ball dropping into a pocket */
+    cue:    function(){ noise(0.045, 3400, 0.34, 1.5); tone(150, 0.09, 0.12, 'triangle', 85); },
+    ball:   function(){ noise(0.026, 5200, 0.20, 2.2); tone(880, 0.022, 0.03, 'sine', 700); },
+    pocket: function(){ noise(0.16, 620, 0.20, 0.9); tone(110, 0.20, 0.13, 'sine', 62); }
   };
 
   /* real recorded café loop (CC0, see audio/LICENSE-music.txt).
@@ -3671,7 +3675,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '899';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '901';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

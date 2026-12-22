@@ -32,12 +32,38 @@ var CSS = `
 .bi-btn{flex:0 0 auto;border:0;border-radius:999px;padding:5px 13px;font:900 11.5px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .bi-btn.ghost{background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.3);color:#F3E3BE}
+/* the power bar: a vertical gauge on the side of the screen. it rises with the pull
+   and its colour goes green -> yellow -> red, so the strength is read at a glance */
+.bi-power{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:30px;height:54%;z-index:6;opacity:0;transition:opacity .16s ease;pointer-events:none}
+.bi-power.on{opacity:1}
+.bi-power-track{position:absolute;inset:0;border-radius:999px;background:rgba(3,7,5,.80);border:1px solid rgba(243,197,106,.5);
+  box-shadow:inset 0 0 12px rgba(0,0,0,.75),0 2px 12px rgba(0,0,0,.5);overflow:hidden}
+.bi-power-fill{position:absolute;left:3px;right:3px;bottom:3px;height:0;overflow:hidden;border-radius:999px}
+.bi-power-fill i{position:absolute;left:0;right:0;bottom:0;height:0;display:block;
+  background:linear-gradient(0deg,#35D07C 0%,#7BE06A 22%,#FFD24A 52%,#FF8A2B 78%,#FF3B2F 100%);
+  box-shadow:0 0 14px rgba(255,180,60,.55)}
+.bi-power-cap{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font:800 11px 'Tajawal',sans-serif;color:#C9BFA8;white-space:nowrap}
+.bi-power-num{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);direction:ltr;
+  font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,8,6,.85);
+  border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:2px 7px;white-space:nowrap}
+/* the winner card at the end of a frame */
+.bi-end{position:absolute;inset:0;z-index:8;display:none;place-items:center;background:rgba(2,6,4,.72)}
+.bi-end.on{display:grid}
+.bi-end-card{min-width:230px;padding:18px 28px;border-radius:20px;text-align:center;
+  background:linear-gradient(180deg,rgba(30,24,11,.97),rgba(9,7,3,.97));
+  border:1px solid rgba(243,197,106,.6);box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 0 0 1px rgba(243,197,106,.16);
+  animation:biEnd .34s cubic-bezier(.2,1.3,.4,1)}
+@keyframes biEnd{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+.bi-end-t{font:900 25px 'Tajawal',sans-serif;color:#FFE9A8;text-shadow:0 2px 14px rgba(243,197,106,.5)}
+.bi-end-s{margin-top:6px;font:900 16px 'Tajawal',sans-serif;color:#C9BFA8;direction:ltr}
+.bi-end-b{margin-top:15px;border:0;border-radius:999px;padding:9px 24px;font:900 13px 'Tajawal',sans-serif;
+  background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 `;
 function inject(){ if (document.getElementById('bi-css')) return; var s=document.createElement('style'); s.id='bi-css'; s.textContent=CSS; document.head.appendChild(s); }
 
 var COLORS = ['#E0C24F','#4F7FE0','#E05A4F','#8E6FD8','#E08A3C','#4FA36F','#C0507A','#7A5230','#2F8FB0'];
 var R = 0.0138; /* ball radius: the felt is 100%, a ball is 2.76% of it across */
-var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null, clockEl:null, clockLeft:20, clockId:null };
+var S = { el:null, ctx:null, cv:null, g:null, balls:[], running:false, potted:[0,0], turn:0, aim:null, done:false, msg:null, clockEl:null, clockLeft:20, clockId:null, pw:null, pwFill:null, pwGrad:null, pwNum:null, pwTok:0, endEl:null, lastBallSfx:0 };
 /* the clock counts the seconds of the turn down and stops at zero. what should happen at
    zero is not decided yet, so nothing is taken away from the player */
 function resetClock(){
@@ -119,6 +145,7 @@ function setup(){
     });
   }
   S.potted = [0,0]; S.turn = 0; S.done = false; S.aim = null;
+  hideEnd(); updatePower(0);
   paintStrip(); paintBalls();
 }
 /* the photograph is 128 px wide with the ball itself 116 px across and its centre at
@@ -232,6 +259,34 @@ function draw(){
   }
   if (S.pottedEl) S.pottedEl.textContent = S.potted[0] + ' - ' + S.potted[1];
 }
+/* the gauge and the shot read the same fraction, so what the bar shows is exactly
+   the strength that leaves the cue */
+function pullMax(){ return (S.g ? S.g.w : 800) * 0.20; }
+function powerFrac(mag){ return Math.max(0, Math.min(1, mag / pullMax())); }
+function updatePower(frac){
+  if (!S.pwFill) return;
+  frac = Math.max(0, Math.min(1, frac || 0));
+  S.pwFill.style.height = (frac * 100) + '%';
+  if (S.pwGrad){
+    var th = S.pwFill.parentNode ? S.pwFill.parentNode.clientHeight : 0;
+    if (th > 0) S.pwGrad.style.height = th + 'px';
+  }
+  if (S.pwNum) S.pwNum.textContent = Math.round(frac * 100) + '%';
+}
+function powerOn(on){
+  if (!S.pw) return;
+  if (on) S.pw.classList.add('on'); else S.pw.classList.remove('on');
+}
+function sfx(name){ try { if (window.CafeAudio && CafeAudio.sfx) CafeAudio.sfx(name); } catch(e){} }
+function showEnd(title, sub, sound){
+  if (!S.endEl) return;
+  S.endEl.querySelector('.bi-end-t').textContent = title;
+  S.endEl.querySelector('.bi-end-s').textContent = sub || '';
+  S.endEl.classList.add('on');
+  if (sound) sfx(sound);
+}
+function hideEnd(){ if (S.endEl) S.endEl.classList.remove('on'); }
+
 function say(t){ if (S.msg) S.msg.textContent = t || ''; }
 
 function step(){
@@ -262,6 +317,10 @@ function step(){
         var p = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         if (p > 0){
           a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny;
+          /* the click of ball on ball, only for a real hit and never more than one
+             every 45 ms, so a break sounds like a break and not like static */
+          var now = Date.now();
+          if (p > 1.1 && now - S.lastBallSfx > 45){ S.lastBallSfx = now; sfx('ball'); }
         }
       }
     }
@@ -275,6 +334,7 @@ function step(){
       var dx = b.x - pockets[k][0], dy = b.y - pockets[k][1];
       if (Math.sqrt(dx * dx + dy * dy) < pr){
         b.potted = true; b.vx = 0; b.vy = 0;
+        sfx('pocket');
         if (b.cue){ S.potted[1 - S.turn] += 0; say('الكورة البيضاء وقعت — رجعت مكانها'); respotCue(); }
         else { S.potted[S.turn]++; paintStrip(); say('كورة جوه! النتيجة ' + S.potted[0] + ' - ' + S.potted[1]); }
         break;
@@ -286,7 +346,11 @@ function step(){
     var left = S.balls.filter(function(b){ return !b.potted && !b.cue; }).length;
     if (!left){
       S.done = true;
-      say(S.potted[0] === S.potted[1] ? 'تعادل ' + S.potted[0] + ' - ' + S.potted[1] : (S.potted[0] > S.potted[1] ? 'كسبت ' : 'الخصم كسب ') + S.potted[0] + ' - ' + S.potted[1]);
+      var tie = S.potted[0] === S.potted[1];
+      var win = S.potted[0] > S.potted[1];
+      var line = (tie ? 'تعادل ' : (win ? 'كسبت ' : 'الخصم كسب ')) + S.potted[0] + ' - ' + S.potted[1];
+      say(line);
+      showEnd(tie ? 'تعادل' : (win ? 'كسبت!' : 'الخصم كسب'), S.potted[0] + ' - ' + S.potted[1], tie ? 'draw' : (win ? 'win' : 'lose'));
     } else {
       S.turn = 1 - S.turn; resetClock();
       if (S.turnEl) S.turnEl.textContent = S.turn ? 'دور الخصم' : 'دورك';
@@ -329,6 +393,29 @@ function mount(host, ctx){
   S.tb = tableBox; S.ins = null;
   stage.appendChild(tableBox);
 
+  /* the power gauge on the side of the table */
+  var pw = document.createElement('div'); pw.className = 'bi-power';
+  pw.innerHTML = '<div class="bi-power-cap">القوة</div>' +
+                 '<div class="bi-power-track"><div class="bi-power-fill"><i></i></div></div>' +
+                 '<div class="bi-power-num">0%</div>';
+  S.pw = pw;
+  S.pwFill = pw.querySelector('.bi-power-fill');
+  S.pwGrad = pw.querySelector('.bi-power-fill i');
+  S.pwNum = pw.querySelector('.bi-power-num');
+  stage.appendChild(pw);
+
+  /* the winner card */
+  var endEl = document.createElement('div'); endEl.className = 'bi-end';
+  var endCard = document.createElement('div'); endCard.className = 'bi-end-card';
+  var endT = document.createElement('div'); endT.className = 'bi-end-t';
+  var endS = document.createElement('div'); endS.className = 'bi-end-s';
+  var endB = document.createElement('button'); endB.className = 'bi-end-b'; endB.textContent = 'لعبة جديدة';
+  endB.onclick = function(){ setup(); S.turn = 0; hideEnd(); draw(); say('اسحب على الترابيزة ووجّه العصاية، وسيب'); resetClock(); };
+  endCard.appendChild(endT); endCard.appendChild(endS); endCard.appendChild(endB);
+  endEl.appendChild(endCard);
+  S.endEl = endEl;
+  stage.appendChild(endEl);
+
   var msg = document.createElement('div'); msg.className = 'bi-msg'; S.msg = msg;
   var acts = document.createElement('div'); acts.className = 'bi-actions';
   var again = document.createElement('button'); again.className = 'bi-btn'; again.textContent = 'لعبة جديدة';
@@ -354,6 +441,8 @@ function mount(host, ctx){
     if (S.aim && S.aim.active) return;
     var p = pos(e), c = S.balls[0];
     S.aim = { active:true, sx:p.x, sy:p.y, dx:0, dy:0 };
+    S.pwTok++;
+    updatePower(0); powerOn(true);
     var dx = c.x - p.x, dy = c.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
     S.aimAngle = Math.atan2(dy, dx);
     if (e.cancelable) e.preventDefault();
@@ -365,6 +454,7 @@ function mount(host, ctx){
     var cap = Math.min(len, S.g.w * 0.20);
     S.aim.dx = dx / len * cap; S.aim.dy = dy / len * cap;
     S.aimAngle = Math.atan2(S.aim.dy, S.aim.dx);
+    updatePower(powerFrac(cap));
     draw();
     if (e.cancelable) e.preventDefault();
   }
@@ -372,9 +462,17 @@ function mount(host, ctx){
     if (!S.aim || !S.aim.active) return;
     var c = S.balls[0];
     var power = Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy);
+    var frac = powerFrac(power);
     S.aim.active = false;
-    if (power < 4){ draw(); return; }
-    c.vx = S.aim.dx * 0.24; c.vy = S.aim.dy * 0.24;
+    if (power < 4){ powerOn(false); updatePower(0); draw(); return; }
+    /* the bar is the truth: the cue leaves at exactly the strength it shows */
+    var speed = 4 + 66 * frac;
+    var ux = S.aim.dx / (power || 1), uy = S.aim.dy / (power || 1);
+    c.vx = ux * speed; c.vy = uy * speed;
+    updatePower(frac); powerOn(true);
+    var tok = S.pwTok;
+    setTimeout(function(){ if (S.pwTok === tok){ powerOn(false); updatePower(0); } }, 700);
+    sfx('cue');
     S.running = true; say(''); requestAnimationFrame(step);
   }
   if (window.PointerEvent){
@@ -402,5 +500,5 @@ window.CafeGames.register({
   tagline: 'طاولة · اسحب وفلت',
   mount: mount
 });
-window.BilliardsGame = { state: S };
+window.BilliardsGame = { state: S, showEnd: showEnd, hideEnd: hideEnd, sfx: sfx };
 })(typeof window !== 'undefined' ? window : this);
