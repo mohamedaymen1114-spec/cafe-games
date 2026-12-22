@@ -1400,20 +1400,16 @@ function schedule(fn, ms){
 
 function makeTile(v1, v2, orient, variant){
   var t = el('div', 'dm-tile dm-' + orient + (variant ? ' dm-' + variant : ''));
+  /* the owner's painted tile: one picture per face, so the stone keeps its own
+     pips, its bevel and its sheen at any size */
+  var lo = Math.min(v1, v2), hi = Math.max(v1, v2);
   var face = document.createElement('img');
   face.className = 'dm-face';
-  face.src = 'assets/domino/' + (orient === 'h' ? 'tile-blank-h' : 'tile-blank') + '.webp';
+  face.src = 'assets/style1/domino/domino-' + lo + '-' + hi + '.png';
   face.alt = '';
   face.draggable = false;
   t.appendChild(face);
   if (v1 === v2) t.classList.add('dm-double');
-  var h1 = el('div','dm-half'), h2 = el('div','dm-half dm-half-b');
-  var pos1 = PIP_POS[v1] || [], pos2 = PIP_POS[v2] || [], i, p;
-  for (i=0;i<pos1.length;i++){ p = el('i','dm-pip'); p.style.left = pos1[i][0]+'%'; p.style.top = pos1[i][1]+'%'; h1.appendChild(p); }
-  for (i=0;i<pos2.length;i++){ p = el('i','dm-pip'); p.style.left = pos2[i][0]+'%'; p.style.top = pos2[i][1]+'%'; h2.appendChild(p); }
-  t.appendChild(h1);
-  t.appendChild(el('div','dm-div'));
-  t.appendChild(h2);
   return t;
 }
 
