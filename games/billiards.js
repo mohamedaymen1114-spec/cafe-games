@@ -27,6 +27,7 @@ var CSS = `
 .bi-canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}
 .bi-balls{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
+.bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
 .bi-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
 .bi-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
@@ -191,6 +192,19 @@ function draw(){
   }
   /* the balls are photographs in their own layer */
   paintBalls();
+  /* the cue rests behind the white ball, tip on the ball, turned to the aim */
+  if (S.cueImg){
+    if (S.aim && S.aim.active && !S.running && S.balls.length){
+      var cc = S.balls[0], mag = Math.sqrt(S.aim.dx * S.aim.dx + S.aim.dy * S.aim.dy);
+      var ang = Math.atan2(S.aim.dy, S.aim.dx);
+      var cw = g.w * 0.0224 * 24, chh = cw * 160 / 900;
+      var pull = Math.min(70, 8 + mag * 0.6);
+      S.cueImg.style.display = 'block';
+      S.cueImg.style.width = cw + 'px'; S.cueImg.style.height = chh + 'px';
+      S.cueImg.style.left = (cc.x - cw) + 'px'; S.cueImg.style.top = (cc.y - chh / 2) + 'px';
+      S.cueImg.style.transform = 'rotate(' + ang + 'rad) translateX(' + (-pull) + 'px)';
+    } else { S.cueImg.style.display = 'none'; }
+  }
   if (S.pottedEl) S.pottedEl.textContent = S.potted[0] + ' - ' + S.potted[1];
 }
 function say(t){ if (S.msg) S.msg.textContent = t || ''; }
@@ -284,6 +298,9 @@ function mount(host, ctx){
   tableBox.appendChild(cv);
   var ballLayer = document.createElement('div'); ballLayer.className = 'bi-balls'; S.ballLayer = ballLayer;
   tableBox.appendChild(ballLayer);
+  var cueImg = document.createElement('img'); cueImg.className = 'bi-cue'; cueImg.alt = '';
+  cueImg.src = 'assets/billiards/cue1.webp'; cueImg.draggable = false;
+  S.cueImg = cueImg; tableBox.appendChild(cueImg);
   stage.appendChild(tableBox);
 
   var msg = document.createElement('div'); msg.className = 'bi-msg'; S.msg = msg;
