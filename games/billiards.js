@@ -198,7 +198,7 @@ function setup(){
   if (S.ballLayer){
     S.balls.forEach(function(b){
       var im = document.createElement('img');
-      im.src = 'assets/billiards/' + (b.cue ? 'cue' : 'b' + (b.id < 10 ? '0' + b.id : b.id)) + '.webp';
+      im.src = 'assets/pool3d/' + (b.cue ? 'cue' : 'b' + (b.id < 10 ? '0' + b.id : b.id)) + '.webp';
       im.alt = '';
       im.draggable = false;
       im.style.filter = 'drop-shadow(0 2px 2px rgba(0,0,0,.62))';
@@ -218,16 +218,16 @@ function paintBalls(){
   /* the photograph is 128 px wide and the ball inside it is 116 px across, so a ball
      of diameter D is drawn at D * 128 / 116 — the picture then matches the circle the
      physics uses, and a rack of touching balls looks touching */
-  var D = g.w * R * 2, size = D * 128 / 116;
+  var D = g.w * R * 2, size = D * 1400 / 1100;
   S.balls.forEach(function(b){
     if (!b.el) return;
     if (b.potted){ b.el.style.display = 'none'; return; }
     b.el.style.display = 'block';
     var sc = b.sinkP ? Math.max(0.05, 1 - b.sinkP) : 1;
     b.el.style.width = size + 'px'; b.el.style.height = size + 'px';
-    b.el.style.left = (b.x - size * (63.5 / 128)) + 'px';
-    b.el.style.top = (b.y - size * (60 / 128)) + 'px';
-    b.el.style.transformOrigin = '49.6% 46.9%';
+    b.el.style.left = (b.x - size * 0.5) + 'px';
+    b.el.style.top = (b.y - size * 0.5) + 'px';
+    b.el.style.transformOrigin = '50% 50%';
     b.el.style.transform = 'rotate(' + (b.rot || 0) + 'rad) scale(' + sc + ')';
     b.el.style.opacity = b.sinkP ? String(Math.max(0, 1 - b.sinkP * 0.9)) : '1';
   });
