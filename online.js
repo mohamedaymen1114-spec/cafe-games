@@ -26,9 +26,9 @@ function appUrl(){
 }
 
 var CSS = `
-.on-ov{position:fixed;inset:0;z-index:900;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,7,10,.72);
+.on-ov{position:fixed;inset:0;z-index:900;display:flex;align-items:stretch;justify-content:center;background:radial-gradient(120% 100% at 50% 0%,#0F1A14,#060A08 70%);
   direction:rtl;font-family:'Cairo',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;}
-.on-sheet{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+.on-sheet{width:100%;max-width:560px;height:100dvh;max-height:100dvh;overflow-y:auto;border-radius:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));
   background:radial-gradient(130% 100% at 50% 0%,#1B2B21 0%,#0A100C 58%,#060A08 100%);border:1px solid rgba(243,197,106,.34);box-shadow:0 -20px 60px rgba(0,0,0,.66);
   display:flex;flex-direction:column;gap:12px;color:#EDE3CE;}
 .on-sheet h2{margin:0;font-family:'Tajawal','Cairo',sans-serif;font-size:20px;color:#FFE2A8;}
@@ -201,6 +201,31 @@ function stopPoll(){ if (St.poll){ clearInterval(St.poll); St.poll = null; } if 
 function showOnline(){
   inject();
   var sheet = el('div','on-sheet');
+  /* the screen wears the app's own header: back, mark, balance, buy, build number.
+     the lobby's header used to show through behind the sheet, name and player number
+     and all, which is not something a player should ever see */
+  (function(){
+    var row = el('div','sec-hrow');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:2px 0 8px';
+    var back = el('button','sec-back','›');
+    back.setAttribute('aria-label','رجوع');
+    back.addEventListener('click', function(){ try { closeOverlay(); } catch(e){} });
+    row.appendChild(back);
+    var logo = el('span','sec-logo','كافيه جيمز');
+    logo.style.cssText = 'font:900 13px Tajawal,Cairo,sans-serif;color:#F6E3B4;white-space:nowrap';
+    row.appendChild(logo);
+    var bal = 0;
+    try { bal = (window.CafeCoins && window.CafeCoins.balance) ? window.CafeCoins.balance() : 0; } catch(e){ bal = 0; }
+    row.appendChild(el('span','sec-coins', Number(bal || 0).toLocaleString('en-US') + ' كوينز'));
+    var buy = el('button','sec-buy','شراء كوينز');
+    buy.addEventListener('click', function(){
+      try { closeOverlay(); } catch(e){}
+      setTimeout(function(){ try { if (window.CafeOpenWallet) window.CafeOpenWallet(); } catch(e){} }, 80);
+    });
+    row.appendChild(buy);
+    row.appendChild(el('span','sec-ver','v' + (window.CafeBuild || '')));
+    sheet.appendChild(row);
+  })();
   sheet.appendChild(el('h2', null, 'اللعب أونلاين'));
   /* a connection light: the player has to see whether the app is talking to the
      server before he blames the other player for not moving */
