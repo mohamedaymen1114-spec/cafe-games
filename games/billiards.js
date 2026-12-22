@@ -299,32 +299,71 @@ function draw(){
   }
   /* the balls are photographs in their own layer */
   paintBalls();
-  /* the cue rests behind the white ball, tip on the ball, turned to the aim */
-  if (S.cueImg){
-    if (!S.running && !S.done && S.balls.length && !S.balls[0].potted){
-      var cc = S.balls[0];
-      var mag = (S.pwCur || 0) * pullMax();
-      var ang = (typeof S._ang === 'number') ? S._ang : (S.aimAngle || 0);
-      var cw = Math.min(g.w * 0.46, g.dw * 0.54), chh = Math.max(7, Math.min(13, cw * 0.026));
-      var pull = Math.min(g.dw * 0.010, 1 + mag * 0.045);
-      /* the tip is the image's right end, so the element is placed with its right-centre
-         exactly on the ball's edge along the shot axis, and the pull slides it back on
-         that same axis only */
-      var ux = Math.cos(ang), uy = Math.sin(ang);
-      /* the canvas is inset inside the table box, and the cue is a child of the table box,
-         so the ball position has to be moved by that inset or the tip sits off the ball */
-      var inx = (S.ins && S.ins.x) || 0, iny = (S.ins && S.ins.y) || 0;
-      /* the photograph is 900x160 with 8px of empty space on its right and its tip line at
-         y=82.5, so both are taken out of the placement */
-      var pad = 0;
-      var gap = cc.r + 0.5 + pull - pad;
-      var tipx = cc.x + inx - ux * gap, tipy = cc.y + iny - uy * gap;
-      S.cueImg.style.display = 'block';
-      S.cueImg.style.width = cw + 'px'; S.cueImg.style.height = chh + 'px';
-      S.cueImg.style.left = (tipx - cw) + 'px'; S.cueImg.style.top = (tipy - chh / 2) + 'px';
-      S.cueImg.style.transformOrigin = '100% 50%';
-      S.cueImg.style.transform = 'rotate(' + ang + 'rad)';
-    } else { S.cueImg.style.display = 'none'; }
+  /* the cue is drawn, not photographed: a tapered wooden shaft with a white ferrule and
+     a blue tip, pulled back by the gauge. drawing it keeps the edges clean at any tilt */
+  if (!S.running && !S.done && S.balls.length && !S.balls[0].potted){
+    var cc = S.balls[0];
+    var frac = S.pwCur || 0;
+    var ang = (typeof S._ang === 'number') ? S._ang : (S.aimAngle || 0);
+    var clen = Math.min(g.w * 0.52, g.dw * 0.58);
+    var half = Math.max(3.4, Math.min(7.2, clen * 0.013));
+    var pull = cc.r + 2 + frac * pullMax() * 0.13;
+    var tipR = Math.max(1.5, half * 0.26);
+    g2.save();
+    g2.translate(cc.x - Math.cos(ang) * pull, cc.y - Math.sin(ang) * pull);
+    g2.rotate(ang);
+    /* shaft */
+    var sg2 = g2.createLinearGradient(0, -half, 0, half);
+    sg2.addColorStop(0, '#8A6236');
+    sg2.addColorStop(0.28, '#F0D6A6');
+    sg2.addColorStop(0.5, '#FFF3DA');
+    sg2.addColorStop(0.72, '#E2BE86');
+    sg2.addColorStop(1, '#7A5024');
+    g2.fillStyle = sg2;
+    g2.beginPath();
+    g2.moveTo(0, -tipR);
+    g2.lineTo(-clen * 0.46, -half * 0.62);
+    g2.lineTo(-clen * 0.46, half * 0.62);
+    g2.lineTo(0, tipR);
+    g2.closePath(); g2.fill();
+    /* butt: darker wood, a wrap and a gold ring where it meets the shaft */
+    var bg2 = g2.createLinearGradient(0, -half, 0, half);
+    bg2.addColorStop(0, '#2A1408');
+    bg2.addColorStop(0.3, '#7A3F14');
+    bg2.addColorStop(0.5, '#A55C22');
+    bg2.addColorStop(0.72, '#6E3810');
+    bg2.addColorStop(1, '#241005');
+    g2.fillStyle = bg2;
+    g2.beginPath();
+    g2.moveTo(-clen * 0.46, -half * 0.62);
+    g2.lineTo(-clen, -half);
+    g2.lineTo(-clen, half);
+    g2.lineTo(-clen * 0.46, half * 0.62);
+    g2.closePath(); g2.fill();
+    g2.fillStyle = 'rgba(243,197,106,.95)';
+    g2.fillRect(-clen * 0.475, -half * 0.66, Math.max(2, clen * 0.012), half * 1.32);
+    /* ferrule and tip */
+    g2.fillStyle = '#F7F4EA';
+    g2.beginPath();
+    g2.moveTo(-Math.max(5, clen * 0.055), -tipR * 1.35);
+    g2.lineTo(0, -tipR);
+    g2.lineTo(0, tipR);
+    g2.lineTo(-Math.max(5, clen * 0.055), tipR * 1.35);
+    g2.closePath(); g2.fill();
+    g2.fillStyle = '#2F62D8';
+    g2.beginPath();
+    g2.moveTo(-Math.max(2, clen * 0.018), -tipR);
+    g2.lineTo(0, -tipR);
+    g2.lineTo(0, tipR);
+    g2.lineTo(-Math.max(2, clen * 0.018), tipR);
+    g2.closePath(); g2.fill();
+    /* the sheen along the top of the shaft */
+    g2.strokeStyle = 'rgba(255,255,255,.55)'; g2.lineWidth = Math.max(0.8, half * 0.16);
+    g2.beginPath();
+    g2.moveTo(-clen * 0.44, -half * 0.42);
+    g2.lineTo(-Math.max(4, clen * 0.05), -tipR * 0.9);
+    g2.stroke();
+    g2.restore();
   }
   /* the chip counts the balls each side still has to clear, not raw pots */
   if (S.pottedEl && S.group) S.pottedEl.textContent = groupLeft(S.group[0]) + ' - ' + groupLeft(S.group[1]);
