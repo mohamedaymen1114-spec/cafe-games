@@ -113,6 +113,22 @@ var CSS = `
     grid-template-rows:repeat(3,minmax(0,1fr)) !important}
 }
 
+/* ---------- شاشة الدخول على الشاشات القصيرة ---------- */
+/* the app is landscape: on a phone held sideways there are only about 430px of height,
+   and the sign-in form has to fit inside them without being cut */
+@media (max-height:600px){
+  .au-wrap{padding:4px 12px !important;gap:3px !important;max-height:100% !important;overflow-y:auto !important;justify-content:center !important}
+  .au-wrap img{height:42px !important;width:auto !important}
+  .au-title{font-size:19px !important;margin:1px 0 0 !important;line-height:1.15 !important}
+  .au-sub{font-size:10.5px !important;margin:0 0 3px !important}
+  .au-tabs{margin:1px 0 5px !important}
+  .au-tab{font-size:11.5px !important;padding:4px 10px !important}
+  .cafe-input{height:31px !important;font-size:12.5px !important;margin:2px 0 !important;padding:0 10px !important}
+  .au-wrap .cafe-btn{height:36px !important;font-size:14.5px !important;margin:5px 0 0 !important}
+  .au-or{margin:4px 0 !important;font-size:10.5px !important}
+  .au-note,.au-err{font-size:10.5px !important;margin:2px 0 !important}
+}
+
 /* ---------- الشريط السفلي: كل الأيقونات جوه العرض ---------- */
 .cafe-lobby .lb-foot{overflow:hidden !important;gap:3px !important;padding:0 4px !important}
 .cafe-lobby .lb-foot>.lb-fbtn{flex:1 1 0 !important;min-width:0 !important;padding:5px 2px !important;gap:2px !important}
