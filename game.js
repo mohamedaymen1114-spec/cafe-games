@@ -3644,7 +3644,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '759';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '760';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6003,6 +6003,10 @@ var LOBBY_CSS = `
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
   font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#C8D3DE}
 .plan-status.on{background:rgba(95,224,168,.14);border-color:rgba(95,224,168,.45);color:#8FF0C4}
+.plan-emblem{width:126px;height:126px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#FFF0B8,#D9A03C 72%,#A9761F);
+  box-shadow:inset 0 -3px 8px rgba(0,0,0,.4),inset 0 3px 6px rgba(255,255,255,.5),0 10px 18px rgba(0,0,0,.55)}
+.plan-emblem svg{width:66px;height:66px}
 .plan-perks{width:100%;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:11px;margin:0;padding:2px 4px}
 .plan-perk{display:flex;align-items:center;gap:9px;font:700 13.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#EADFC6}
 .plan-perk i{flex:0 0 auto;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
@@ -6767,6 +6771,14 @@ function renderLobbyHome(){
       var badge = document.createElement('img');
       badge.className = 'plan-badge'; badge.src = plan.badge; badge.alt = plan.name;
       card.appendChild(badge);
+    } else {
+      /* no badge art for this one yet: the app's own crown in a gold ring, never a
+         borrowed or invented picture */
+      var emb = el('div','plan-emblem');
+      emb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#3A2708" stroke-width="1.7" stroke-linejoin="round">'
+        + '<path d="M4 17h16M4 17l-1.4-8.4 4.9 3.2L12 5.6l4.5 6.2 4.9-3.2L20 17"/>'
+        + '<path d="M4.6 20h14.8" stroke-width="1.4"/></svg>';
+      card.appendChild(emb);
     }
     card.appendChild(el('h3','plan-name', plan.name));
     /* where the player stands: the plan's own record when the server has one, and
@@ -6794,11 +6806,13 @@ function renderLobbyHome(){
     daily.appendChild(dailyB);
     daily.appendChild(document.createTextNode('\u00A0كوينز كل يوم'));
     card.appendChild(daily);
-    var split = el('div','plan-split');
-    split.appendChild(el('b', null, ''));
-    split.appendChild(el('span', null, 'اللي بتاخده'));
-    split.appendChild(el('b', null, ''));
-    card.appendChild(split);
+    if (plan.perks.length){
+      var split = el('div','plan-split');
+      split.appendChild(el('b', null, ''));
+      split.appendChild(el('span', null, 'اللي بتاخده'));
+      split.appendChild(el('b', null, ''));
+      card.appendChild(split);
+    }
     var perks = el('div','plan-perks');
     if (!plan.perks.length) perks.appendChild(el('div','plan-perk','مزايا الباس بتتحدد من صاحب التطبيق'));
     plan.perks.forEach(function(txt){
