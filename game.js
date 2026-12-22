@@ -3637,7 +3637,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '752';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '753';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5975,7 +5975,7 @@ var LOBBY_CSS = `
   padding:12px 14px 12px;position:relative;overflow:hidden;
   background:radial-gradient(120% 90% at 50% 0%,rgba(44,33,15,.94),rgba(6,8,12,.97) 72%);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.42),0 18px 40px rgba(0,0,0,.55)}
-.plan-badge{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.plan-badge{width:126px;height:126px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 .plan-name{font:900 21px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;margin:0}
 .plan-price{font:900 30px/1.1 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE9A8;display:flex;align-items:baseline;gap:6px}
 .plan-price small{font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#C9B183}
@@ -5983,8 +5983,8 @@ var LOBBY_CSS = `
   border:1px solid rgba(243,197,106,.34);border-radius:999px;padding:5px 12px}
 .plan-daily b{font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE9A8}
 .plan-daily span{font:700 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#D8C79E}
-.plan-perks{width:100%;display:flex;flex-direction:column;gap:5px;margin:2px 0 0}
-.plan-perk{display:flex;align-items:center;gap:8px;font:700 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#EADFC6}
+.plan-perks{width:100%;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:11px;margin:2px 0 0;padding:2px 4px}
+.plan-perk{display:flex;align-items:center;gap:9px;font:700 13.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#EADFC6}
 .plan-perk i{flex:0 0 auto;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2a1b04;font:900 10px/1 'Tajawal',system-ui,sans-serif;font-style:normal}
 .plan-buy{width:100%;margin-top:auto;border:0;border-radius:16px;padding:13px 10px;cursor:pointer;
