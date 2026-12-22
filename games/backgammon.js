@@ -61,6 +61,29 @@ function canLand(p, side){
   var other = side === 'me' ? 'op' : 'me';
   return S.points[p][other] < 2;
 }
+function allHome(side){
+  if (S.bar[side] > 0) return false;
+  if (side === 'me'){ for (var p = 7; p <= 24; p++) if (S.points[p].me) return false; return true; }
+  for (var q = 1; q <= 18; q++) if (S.points[q].op) return false; return true;
+}
+function offTarget(side){ return side === 'me' ? 0 : 25; }
+function canBearOff(from, die, side){
+  if (!allHome(side)) return false;
+  if (side === 'me'){
+    if (from - die === 0) return true;
+    if (from - die < 0){ /* only if no checker further back */
+      for (var p = from + 1; p <= 6; p++) if (S.points[p].me) return false;
+      return true;
+    }
+  } else {
+    if (from + die === 25) return true;
+    if (from + die > 25){
+      for (var q = from - 1; q >= 19; q--) if (S.points[q].op) return false;
+      return true;
+    }
+  }
+  return false;
+}
 function legalTargets(from, die){
   var side = S.turn === 0 ? 'me' : 'op';
   var d = dir(side), out = [];
@@ -71,6 +94,7 @@ function legalTargets(from, die){
   }
   var t = from + d * die;
   if (t >= 1 && t <= 24 && canLand(t, side)) out.push(t);
+  if (from !== 'bar' && canBearOff(from, die, side)) out.push(offTarget(side));
   return out;
 }
 function hasMove(){
@@ -92,6 +116,14 @@ function nextTurn(){
 function move(from, to, dieIdx){
   var side = S.turn === 0 ? 'me' : 'op';
   var other = side === 'me' ? 'op' : 'me';
+  if (to === 0 || to === 25){
+    if (from === 'bar') S.bar[side]--; else S.points[from][side]--;
+    S.off[side]++; S.used[dieIdx] = true; S.sel = null; paint();
+    say('كورة خرجت — ' + S.off[side] + ' من ١٥');
+    if (S.off[side] >= 15){ S.done = true; say(side === 'me' ? 'خرجت كل كورك — كسبت!' : 'الخصم خرج كل كورته'); }
+    else if (S.used.every(function(u){ return u; }) || !hasMove()) setTimeout(nextTurn, 500);
+    return;
+  }
   if (from === 'bar') S.bar[side]--; else S.points[from][side]--;
   if (S.points[to][other] === 1){
     S.points[to][other] = 0; S.bar[other]++;
