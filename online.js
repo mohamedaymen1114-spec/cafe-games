@@ -202,6 +202,28 @@ function showOnline(){
   inject();
   var sheet = el('div','on-sheet');
   sheet.appendChild(el('h2', null, 'اللعب أونلاين'));
+  /* a connection light: the player has to see whether the app is talking to the
+     server before he blames the other player for not moving */
+  (function(){
+    var wrap = el('div');
+    wrap.style.cssText = 'display:flex;align-items:center;gap:7px;justify-content:center;margin:-4px 0 6px';
+    var dot = el('span');
+    dot.style.cssText = 'width:9px;height:9px;border-radius:50%;display:inline-block;transition:background .2s';
+    var txt = el('span');
+    txt.style.cssText = "font:800 11.5px 'Tajawal','Cairo',sans-serif";
+    function paint(){
+      var on = (navigator.onLine !== false);
+      dot.style.background = on ? '#5FE0A8' : '#FF8A78';
+      dot.style.boxShadow = on ? '0 0 8px rgba(95,224,168,.8)' : '0 0 8px rgba(255,138,120,.8)';
+      txt.textContent = on ? 'متصل' : 'مقطوع — اتأكد من النت';
+      txt.style.color = on ? '#8FF0C4' : '#FFB3A6';
+    }
+    paint();
+    window.addEventListener('online', paint);
+    window.addEventListener('offline', paint);
+    wrap.appendChild(dot); wrap.appendChild(txt);
+    sheet.appendChild(wrap);
+  })();
   sheet.appendChild(el('p', null, 'اعمل غرفة وابعت الكود لصاحبك، أو العب مع أي حد مستني. الكوينز بتتحرك على السيرفر: نصيب كل واحد من الدخول بيتخصم لما التاني يدخل.'));
 
   if (!signedIn()){

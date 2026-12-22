@@ -2105,7 +2105,11 @@ var PLAN_SCREENS = [
   { key:'mythic', metal:'gold',   name:'أسطورية',  egp:500,  daily:3000,  badge:'assets/badges/badge-legendary.webp',
     perks:['3,000 كوينز يومي','بونص شحن 25%','حد تحويل يومي 20,000','شارة أسطورية','دخول البطولات'] },
   { key:'promax', metal:'platinum', name:'برو ماكس', egp:3000, daily:25000, badge:'assets/badges/badge-promax.webp',
-    perks:['25,000 كوينز يومي','بونص شحن 50%','حد تحويل يومي 100,000','شارة برو ماكس','دخول البطولات وأولوية دعم'] }
+    perks:['25,000 كوينز يومي','بونص شحن 50%','حد تحويل يومي 100,000','شارة برو ماكس','دخول البطولات وأولوية دعم'] },
+  /* the pass is its own product at 40 EGP. it has no badge art yet and its perks are
+     the owner's to name, so the screen says that instead of inventing benefits */
+  { key:'pass', metal:'gold', name:'الباس', egp:40, daily:0, hidden:true, badge:'',
+    perks:[] }
 ];
 var VIP_LEVELS = [
   { level:1,  points:50,      gift:200 },
@@ -2712,6 +2716,9 @@ function showCoins(){
     var shopBtn = el('button','cafe-btn cafe-ghost','متجر الأدوات');
     shopBtn.addEventListener('click', function(){ closeOverlay(); setTimeout(showStore, 80); });
     s.appendChild(shopBtn);
+    var passBtn = el('button','cafe-btn cafe-ghost','الباس');
+    passBtn.addEventListener('click', function(){ closeOverlay(); setTimeout(function(){ openPlanScreen('pass'); }, 80); });
+    s.appendChild(passBtn);
     var a = el('button','cafe-btn cafe-ghost','باقات VIP');
     a.addEventListener('click', function(){ closeOverlay(); setTimeout(showVipShelf, 80); });
     s.appendChild(a);
@@ -3637,7 +3644,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '758';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '759';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6737,6 +6744,7 @@ function renderLobbyHome(){
     var body = el('div','sec-body');
     var sw = el('div','plan-switch');
     PLAN_SCREENS.forEach(function(pl){
+      if (pl.hidden) return;
       var chip = el('button','plan-chip' + (pl.key === plan.key ? ' on' : ''));
       chip.type = 'button';
       /* at 30px the full badge turns into a grey smudge, so the tab wears the metal
@@ -6755,9 +6763,11 @@ function renderLobbyHome(){
     body.appendChild(sw);
 
     var card = el('div','plan-card');
-    var badge = document.createElement('img');
-    badge.className = 'plan-badge'; badge.src = plan.badge; badge.alt = plan.name;
-    card.appendChild(badge);
+    if (plan.badge){
+      var badge = document.createElement('img');
+      badge.className = 'plan-badge'; badge.src = plan.badge; badge.alt = plan.name;
+      card.appendChild(badge);
+    }
     card.appendChild(el('h3','plan-name', plan.name));
     /* where the player stands: the plan's own record when the server has one, and
        «مش مشترك» when it has none. no subscription has been sold yet, so today every
@@ -6778,6 +6788,7 @@ function renderLobbyHome(){
     /* one string, not two spans: the number has to come first in the reading order,
        and two flex items flipped it round so it read «كوينز كل يوم 200» */
     var daily = el('div','plan-daily');
+    if (!plan.daily) daily.style.display = 'none';
     daily.style.direction = 'rtl';
     var dailyB = el('b', null, fmtNum(plan.daily));
     daily.appendChild(dailyB);
@@ -6789,6 +6800,7 @@ function renderLobbyHome(){
     split.appendChild(el('b', null, ''));
     card.appendChild(split);
     var perks = el('div','plan-perks');
+    if (!plan.perks.length) perks.appendChild(el('div','plan-perk','مزايا الباس بتتحدد من صاحب التطبيق'));
     plan.perks.forEach(function(txt){
       var row = el('div','plan-perk');
       row.appendChild(el('i', null, '✓'));
