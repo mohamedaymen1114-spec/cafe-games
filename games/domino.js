@@ -2099,7 +2099,16 @@ function turnClock(){
     S.els.timer.textContent = left > 0 ? left : 0;
     S.els.timer.classList.toggle('dm-low', left <= 5);
     try{ document.documentElement.style.setProperty('--turn', Math.max(0, Math.round(left/20*100)) + '%'); }catch(e){}
-    if (left <= 0) clearInterval(S.clockTimer);
+    if (left <= 0){
+      clearInterval(S.clockTimer);
+      /* the clock running out costs the turn and nothing else: no coins, no penalty */
+      try{
+        if (S.g && !S.g.matchOver && S.g.turn === 0 && S.els.passBtn && !S.els.passBtn.disabled){
+          humanPass();
+          if (S.els.status) S.els.status.textContent = 'الوقت خلص — الدور عدّى';
+        }
+      }catch(e){}
+    }
   }, 1000);
 }
 

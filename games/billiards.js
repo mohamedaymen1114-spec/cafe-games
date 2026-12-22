@@ -44,7 +44,15 @@ function resetClock(){
       S.clockEl.textContent = String(S.clockLeft);
       if (S.clockLeft <= 5) S.clockEl.classList.add('low');
     }
-    if (S.clockLeft <= 0) clearInterval(S.clockId);
+    if (S.clockLeft <= 0){
+      clearInterval(S.clockId);
+      /* running out of time passes the turn on; it never costs the player a coin */
+      if (!S.running && !S.done){
+        S.turn = 1 - S.turn;
+        say('الوقت خلص — الدور عدّى');
+        resetClock();
+      }
+    }
   }, 1000);
 }
 
