@@ -3,22 +3,22 @@
 (function(){
 'use strict';
 var SLICES = [
-  { name:'فراولة', color:'#E05A4F' },
-  { name:'ليمون',  color:'#E0C24F' },
-  { name:'عنب',    color:'#8E6FD8' },
-  { name:'برتقال', color:'#E08A3C' },
-  { name:'كيوي',   color:'#6FCF97' },
-  { name:'خوخ',    color:'#E07FA8' },
-  { name:'مانجو',  color:'#E0A63A' },
-  { name:'بطيخ',   color:'#4FA36F' }
+  { name:'فراولة', color:'#C0392B' },
+  { name:'ليمون',  color:'#C9A227' },
+  { name:'عنب',    color:'#6C4FA8' },
+  { name:'برتقال', color:'#C26B1E' },
+  { name:'كيوي',   color:'#3F9E6B' },
+  { name:'خوخ',    color:'#B4537A' },
+  { name:'مانجو',  color:'#D08A1E' },
+  { name:'بطيخ',   color:'#2F7A50' }
 ];
 var CSS = `
 .fw-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .fw-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.fw-stage{flex:1 1 auto;display:grid;place-items:center;position:relative;padding:6px}
-.fw-wheel{position:relative;width:min(78vw,300px);aspect-ratio:1/1;border-radius:50%;
+.fw-stage{flex:1 1 auto;display:grid;place-items:center;position:relative;padding:0 4px}
+.fw-wheel{position:relative;width:min(88vw,352px);aspect-ratio:1/1;border-radius:50%;
   border:6px solid #E0A63A;box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,233,168,.35);
   transition:transform 3.4s cubic-bezier(.12,.72,.06,1)}
 .fw-slice{position:absolute;inset:0;clip-path:polygon(50% 50%, 100% 50%, 100% 0);display:flex;justify-content:center}
@@ -26,7 +26,7 @@ var CSS = `
 .fw-hub{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#FFF0B8,#D9A03C 72%);display:grid;place-items:center;
   font:900 11px 'Tajawal',sans-serif;color:#2A1B04;box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:3}
-.fw-pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;z-index:4;
+.fw-pin{position:absolute;left:50%;top:-2px;transform:translateX(-50%);width:0;height:0;z-index:4;
   border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #FFE9A8;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 .fw-res{text-align:center;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;min-height:22px;padding:2px 16px 8px}

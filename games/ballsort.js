@@ -111,7 +111,7 @@ function mount(host, ctx){
   var acts = document.createElement('div'); acts.className = 'bs-actions';
   var again = document.createElement('button'); again.className = 'bs-btn ghost'; again.textContent = 'لعبة جديدة';
   again.addEventListener('click', function(){ deal(); paint(); say(''); });
-  var hint = document.createElement('button'); hint.className = 'bs-btn'; hint.textContent = 'ترتيب تاني';
+  var hint = document.createElement('button'); hint.className = 'bs-btn'; hint.textContent = 'خلط تاني';
   hint.addEventListener('click', function(){ deal(); paint(); say(''); });
   acts.appendChild(again); acts.appendChild(hint);
   root.appendChild(top); root.appendChild(board); root.appendChild(msg); root.appendChild(acts);

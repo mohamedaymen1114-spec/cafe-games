@@ -10,8 +10,9 @@ var CSS = `
 .sn-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .sn-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .sn-tries{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:58px;text-align:left}
-.sn-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:8px 10px;align-content:center}
-.sn-cell{position:relative;aspect-ratio:1/1;border-radius:5px;display:grid;place-items:center;font:800 8.5px 'Tajawal',sans-serif;
+.sn-board{flex:1 1 auto;position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:2px;padding:8px 10px;align-content:stretch}
+.sn-links{position:absolute;inset:0;pointer-events:none;z-index:3}
+.sn-cell{position:relative;height:100%;min-height:0;border-radius:5px;display:grid;place-items:center;font:800 8.5px 'Tajawal',sans-serif;
   background:rgba(243,197,106,.08);border:1px solid rgba(243,197,106,.16);color:#CFC3A8}
 .sn-cell.up{background:rgba(95,224,168,.18);border-color:rgba(95,224,168,.45);color:#8FF0C4}
 .sn-cell.down{background:rgba(224,90,79,.18);border-color:rgba(224,90,79,.45);color:#FFB3A6}
@@ -46,6 +47,64 @@ function paint(){
     }
   }
   if (S.triesEl) S.triesEl.textContent = 'رميات ' + S.tries;
+  drawLinks();
+}
+
+/* السلالم والتعابين بتترسم خطوط على اللوحة نفسها، من الخانة للخانة */
+function drawLinks(){
+  if (!S.board) return;
+  var old = S.board.querySelector('.sn-links'); if (old && old.parentNode) old.parentNode.removeChild(old);
+  var w = S.board.clientWidth, h = S.board.clientHeight;
+  if (!w || !h) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'sn-links');
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.setAttribute('width', w); svg.setAttribute('height', h);
+  var cells = S.board.children;
+  function center(n){
+    for (var i = 0; i < cells.length; i++){
+      var el = cells[i];
+      if (el.classList && el.classList.contains('sn-cell') && parseInt(el.textContent, 10) === n){
+        return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
+      }
+    }
+    return null;
+  }
+  function add(tag, attrs){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    svg.appendChild(e);
+  }
+  Object.keys(LADDERS).forEach(function(from){
+    var a = center(parseInt(from, 10)), b = center(LADDERS[from]);
+    if (!a || !b) return;
+    var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len * 3.4, ny = dx / len * 3.4;
+    add('line', {x1:a.x+nx, y1:a.y+ny, x2:b.x+nx, y2:b.y+ny, stroke:'#F3C56A', 'stroke-width':2.8, 'stroke-linecap':'round', opacity:.95});
+    add('line', {x1:a.x-nx, y1:a.y-ny, x2:b.x-nx, y2:b.y-ny, stroke:'#F3C56A', 'stroke-width':2.8, 'stroke-linecap':'round', opacity:.95});
+    var steps = Math.max(2, Math.round(len / 15));
+    for (var i = 1; i < steps; i++){
+      var t = i / steps, px = a.x + dx * t, py = a.y + dy * t;
+      add('line', {x1:px+nx, y1:py+ny, x2:px-nx, y2:py-ny, stroke:'#E0A63A', 'stroke-width':2, 'stroke-linecap':'round', opacity:.95});
+    }
+  });
+  Object.keys(SNAKES).forEach(function(from){
+    var a = center(parseInt(from, 10)), b = center(SNAKES[from]);
+    if (!a || !b) return;
+    var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len, ny = dx / len, amp = Math.min(15, len * 0.24);
+    var d = 'M' + a.x + ' ' + a.y, i, t, px, py, s;
+    for (i = 1; i <= 6; i++){
+      t = i / 6; px = a.x + dx * t; py = a.y + dy * t;
+      s = (i % 2 ? 1 : -1) * amp * (i === 6 ? 0 : 1);
+      d += ' Q' + (px + nx * s * 1.5) + ' ' + (py + ny * s * 1.5) + ' ' + px + ' ' + py;
+    }
+    add('path', {d:d, fill:'none', stroke:'#3FBF8B', 'stroke-width':3.2, 'stroke-linecap':'round', opacity:.95});
+    add('circle', {cx:a.x, cy:a.y, r:3.6, fill:'#3FBF8B'});
+    add('circle', {cx:b.x, cy:b.y, r:2.4, fill:'#3FBF8B', opacity:.8});
+  });
+  S.board.appendChild(svg);
 }
 function say(t){ if (S.msgEl) S.msgEl.textContent = t || ''; }
 
@@ -92,6 +151,7 @@ function mount(host, ctx){
   host.appendChild(root);
   S.pos = 0; S.tries = 0;
   paint(); say('ارمي الزهر ووصل 100');
+  setTimeout(drawLinks, 80); setTimeout(drawLinks, 400);
 }
 
 window.CafeGames.register({
