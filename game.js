@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '744';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '745';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5961,7 +5961,7 @@ var LOBBY_CSS = `
 .sec-screen.sec-cards .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;height:100%;
   grid-auto-rows:minmax(0,1fr);overflow:hidden;padding:6px 12px calc(12px + env(safe-area-inset-bottom))}
 .sec-screen.sec-cards .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0;
-  background-size:contain;background-position:center 38%;background-color:#080d14}
+  background-size:contain;background-position:center 38%;background-color:#0d1a14}
 /* held sideways there is width but little height, so the grids widen instead of
    stacking two tall cards that get cut */
 @media (orientation:landscape){
