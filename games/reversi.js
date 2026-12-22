@@ -8,13 +8,12 @@ var CSS = `
 .rv-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .rv-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .rv-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
-.rv-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:2px;margin:8px 10px;padding:4px;border-radius:12px;
-  background:linear-gradient(180deg,#1E5B3A,#12402A);border:2px solid rgba(243,197,106,.35);align-content:stretch}
-.rv-cell{position:relative;background:rgba(0,0,0,.18);border-radius:4px;display:grid;place-items:center;min-height:0}
-.rv-cell.legal{box-shadow:inset 0 0 0 2px rgba(95,224,168,.6)}
-.rv-disc{width:84%;aspect-ratio:1/1;height:auto;border-radius:50%}
-.rv-disc.me{background:radial-gradient(circle at 35% 30%,#FFF0B8,#D9A03C);border:1px solid #8A5E12}
-.rv-disc.op{background:radial-gradient(circle at 35% 30%,#F2E6D2,#B9A78C);border:1px solid #6B5B44}
+.rv-board{flex:1 1 auto;position:relative;aspect-ratio:1/1;max-height:100%;margin:auto;width:auto;height:100%;
+  background:url(assets/reversi/board.webp) center/100% 100% no-repeat;border:0;border-radius:8px;
+  box-shadow:0 16px 30px rgba(0,0,0,.55);min-height:0}
+.rv-cell{position:absolute;width:10.4583%;height:10.4583%;display:grid;place-items:center;min-height:0;border-radius:3px}
+.rv-cell.legal{box-shadow:inset 0 0 0 2px rgba(95,224,168,.75);border-radius:4px}
+.rv-disc{width:82%;height:82%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .rv-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
 .rv-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .rv-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
@@ -55,9 +54,12 @@ function paint(){
     d.className = 'rv-cell';
     if (S.turn === 1 && !S.done && flips(r,c,1).length) d.className += ' legal';
     d.setAttribute('data-r', r); d.setAttribute('data-c', c);
+    d.style.left = (8.1667 + c * 10.4583) + '%';
+    d.style.top  = (8.1667 + r * 10.4583) + '%';
     if (S.g[r][c]){
-      var disc = document.createElement('i');
-      disc.className = 'rv-disc ' + (S.g[r][c] === 1 ? 'me' : 'op');
+      var disc = document.createElement('img');
+      disc.className = 'rv-disc'; disc.alt = '';
+      disc.src = 'assets/reversi/' + (S.g[r][c] === 1 ? 'black' : 'white') + '.webp';
       d.appendChild(disc);
     }
     S.boardEl.appendChild(d);
