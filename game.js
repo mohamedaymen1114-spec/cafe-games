@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '749';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '750';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5925,7 +5925,8 @@ var LOBBY_CSS = `
   color:#2a1b04;background:linear-gradient(180deg,color-mix(in srgb,var(--sacc,#F3C56A) 78%,#fff),var(--sacc,#E2B459));
   border-radius:999px;padding:5px 8px}
 .sec-card.soon{filter:saturate(.9) brightness(.86)}
-.sec-card.soon::before{content:'قريباً';position:absolute;top:7px;right:7px;z-index:4;font:900 10px 'Tajawal','Cairo',system-ui,sans-serif;
+.sec-screen.sec-slots .sec-card.soon::before{top:14px;right:14px}
+.sec-card.soon::before{content:'قريباً';position:absolute;top:9px;right:9px;z-index:4;font:900 10px 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,#FFE9A8,#E0A63A);border-radius:999px;padding:3px 10px;box-shadow:0 2px 8px rgba(0,0,0,.7)}
 /* a card whose art has not arrived is a tile, not a black hole */
 .sec-card.no-art{background:radial-gradient(120% 110% at 50% 0%,#26384c,#0c141d 72%);
@@ -6401,7 +6402,6 @@ function renderLobbyHome(){
     ];
     var slots = [
       { name:'الصياد', art:'assets/cards/card-fishing.webp', go:function(){ launch('slots','bass'); } },
-      { name:'الصيد', art:'assets/cards/card-fish.png', go:function(){ launch('fishing'); } },
       { name:'ملك أوليمبوس', art:'assets/cards/card-olympus.webp', go:function(){ launch('olympus'); } },
       { name:'التنين', art:'assets/cards/card-dragon.png', go:function(){ launch('dragon'); } },
       { name:'الحلوى', art:'assets/cards/card-sweets.png', go:function(){ launch('slots','sweets'); } },
