@@ -683,7 +683,9 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cg-appintro::before{content:none}
 /* a 9:16 film on a 9:16 phone: it covers the screen, and the bar and the caption sit
    on top of the dark bottom of the frame */
-.cg-appintro .cg-gintro-v{object-fit:cover;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+.cg-appintro{background:#050403;overflow:hidden}
+.cg-appintro-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(26px) brightness(.42) saturate(1.25);transform:scale(1.04);z-index:0}
+.cg-appintro .cg-gintro-v{object-fit:contain;inset:0;width:100%;height:100%;border-radius:0;box-shadow:0 24px 60px rgba(0,0,0,.75);z-index:1}
 .cg-appintro .cg-gintro-bar,.cg-appintro .cg-gintro-cap{z-index:3}
 /* the caption stays above the bar, the way it already sat before the portrait film */
 .cg-appintro .cg-gintro-cap{bottom:calc(60px + env(safe-area-inset-bottom));padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.62);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
@@ -3171,6 +3173,12 @@ function introFilmSrc(){
 function showAppIntroFilm(done){
   var layer = el('div','cg-gintro cg-appintro');
   layer.setAttribute('dir','rtl');
+  /* the film is portrait and the app is landscape: a blurred copy of the same film
+     fills the screen behind it, and the film itself is shown whole, never cropped */
+  var bg = document.createElement('video');
+  bg.className = 'cg-appintro-bg'; bg.src = introFilmSrc();
+  bg.muted = true; bg.playsInline = true; bg.preload = 'auto';
+  bg.setAttribute('playsinline',''); bg.setAttribute('webkit-playsinline','');
   var v = document.createElement('video');
   v.className = 'cg-gintro-v'; v.src = introFilmSrc();
   v.playsInline = true; v.preload = 'auto';
@@ -3180,13 +3188,14 @@ function showAppIntroFilm(done){
   var pct = el('div','cg-gintro-pct','0%');
   bar.appendChild(fill); bar.appendChild(pct);
   var cap = el('div','cg-gintro-cap','جار تحميل اللعبة');
-  layer.appendChild(v); layer.appendChild(bar); layer.appendChild(cap);
+  layer.appendChild(bg); layer.appendChild(v); layer.appendChild(bar); layer.appendChild(cap);
   document.body.appendChild(layer);
   var DUR = 10, t0 = Date.now(), closed = false;
   function finish(){
     if (closed) return; closed = true;
     /* the sound belongs to the film: it stops with it */
     try { v.pause(); v.currentTime = 0; } catch(e){}
+    try { bg.pause(); bg.currentTime = 0; } catch(e){}
     layer.classList.add('cg-gintro-out');
     setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); if (done) done(); }, 260);
   }
@@ -3200,6 +3209,7 @@ function showAppIntroFilm(done){
     setTimeout(tick, 90);
   }
   function startFilm(){
+    try { bg.muted = true; bg.play().catch(function(){}); } catch(e){}
     try {
       v.muted = false; v.volume = 1;
       var pr = v.play();
@@ -3653,7 +3663,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '879';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '880';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5933,6 +5943,7 @@ var LOBBY_CSS = `
   gap:10px;padding:0 16px;text-align:right;overflow:hidden}
 .lb-hero-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .lb-hero-kicker{font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;letter-spacing:1px;color:#FFD37A;opacity:.9}
+.lb-hero-logo{height:20px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 .lb-hero-name{font:900 20px 'Tajawal','Cairo',system-ui,sans-serif;line-height:1.05;
   background:linear-gradient(180deg,#FFF3C4,#F3C56A 55%,#B8822B);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 0 rgba(0,0,0,.55))}
@@ -6660,7 +6671,9 @@ function renderLobbyHome(){
     hero.setAttribute('aria-label', heroSec.name);
     var heroIn = el('span','lb-hero-in');
     var heroTxt = el('span','lb-hero-txt');
-    heroTxt.appendChild(el('span','lb-hero-kicker','كافيه الألعاب'));
+    var lg = document.createElement('img');
+    lg.className = 'lb-hero-logo'; lg.src = 'assets/store/logo/logo-horizontal.png'; lg.alt = 'Money Cafe Games';
+    heroTxt.appendChild(lg);
     heroTxt.appendChild(el('span','lb-hero-name', heroSec.name));
     var liveTables = sectionGames('tables').filter(function(g){ return !g.soon; }).length;
     heroTxt.appendChild(el('span','lb-hero-sub', fmtNum(liveTables) + ' لعبة على الطاولة · العب مع أصحابك'));
