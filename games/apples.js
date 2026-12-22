@@ -231,7 +231,7 @@ function onPick(idx){
     setTimeout(function(){ a.classList.add('shadow'); }, 240);
     sfx('lose');
     if (S.pot) S.pot.classList.remove('on');
-    S.msg.textContent = 'طلعت المنوّرة · ضاع اللي في الجولة (تدريب)';
+    S.msg.textContent = 'طلعت المنوّرة · ضاع اللي في الجولة (تدريب)' + netTxt(0);
     S.collected = 0;
     S.stop.disabled = true; S.go.disabled = false;
     return;
@@ -253,8 +253,17 @@ function onPick(idx){
   if (S.picked >= 4){
     S.phase='done'; S.stop.disabled = true; S.go.disabled = false;
     if (S.pot){ S.potNum.textContent = String(S.collected); S.pot.classList.add('on'); }
-    S.msg.textContent = 'خلصت التفاحات · قبضت ' + S.collected + ' (تدريب)';
+    S.msg.textContent = 'خلصت التفاحات · قبضت ' + S.collected + ' (تدريب)' + netTxt(S.collected);
   }
+}
+
+/* net, not the gross: the same line the slots show, so every game answers
+   «كسبت كام فعلاً» and not only «قبضت كام» */
+function netTxt(got){
+  var stake = Number(S.stake || 0);
+  if (!stake) return '';
+  var net = Number(got || 0) - stake;
+  return ' · صافي ' + (net >= 0 ? '+' : '−') + Math.abs(net);
 }
 
 function collect(){
@@ -262,7 +271,7 @@ function collect(){
   S.phase='done';
   sfx('coin');
   if (S.pot){ countPot(S.collected); S.pot.classList.add('on'); }
-  S.msg.textContent = 'قبضت ' + S.collected + ' (تدريب)';
+  S.msg.textContent = 'قبضت ' + S.collected + ' (تدريب)' + netTxt(S.collected);
   S.stop.disabled = true; S.go.disabled = false;
 }
 
