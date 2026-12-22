@@ -20,8 +20,8 @@ var CSS = `
 .ch-pc img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 /* the black pieces carry their own pale rim; the white ones get a thin dark rim so they
    keep an edge on the light squares */
-.ch-pc.b img{filter:drop-shadow(0 0 1.4px rgba(255,246,220,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
-.ch-pc.w img{filter:drop-shadow(0 0 1.4px rgba(58,38,14,.85)) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.ch-pc.b img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.ch-pc.w img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .ch-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
 .ch-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .ch-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
