@@ -56,6 +56,9 @@ var CSS = `
   border:2px solid rgba(243,197,106,.8);touch-action:none;cursor:crosshair}
 .bi-spin i{position:absolute;width:11px;height:11px;border-radius:50%;background:#D8262A;left:50%;top:50%;
   margin:-5.5px 0 0 -5.5px;box-shadow:0 0 8px rgba(216,38,42,.95);pointer-events:none}
+.bi-strip i.mine{box-shadow:0 0 0 2px #FFD37A,0 0 10px rgba(255,211,122,.8)}
+.bi-strip i.eight{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.bi-strip i.eight.mine{box-shadow:0 0 0 2px #FFD37A,0 0 12px rgba(255,211,122,.9)}
 .bi-spin.dim{opacity:.26}
 .bi-spin b{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:800 9.5px 'Tajawal',sans-serif;
   color:#C9BFA8;white-space:nowrap;text-shadow:0 1px 3px #000}
@@ -128,6 +131,27 @@ function paintStrip(){
     S.stripEl.appendChild(d);
   });
 }
+/* eight ball: the first ball a player pots owns their group, and the black is only
+   live once that whole group is off the table */
+function ballGroup(id){ return id < 8 ? 'solid' : (id > 8 ? 'stripe' : 'eight'); }
+function groupLeft(grp){
+  if (!grp) return 7;
+  return S.balls.filter(function(b){
+    return !b.cue && !b.potted && b.id !== 8 && ballGroup(b.id) === grp;
+  }).length;
+}
+function groupName(grp){ return grp === 'solid' ? 'الكور الصلدة 1-7' : (grp === 'stripe' ? 'الكور المخططة 9-15' : ''); }
+function paintGroups(){
+  if (S.pottedEl) S.pottedEl.textContent = groupLeft(S.group[0]) + ' - ' + groupLeft(S.group[1]);
+  if (S.stripEl){
+    Array.prototype.forEach.call(S.stripEl.children, function(d, i){
+      var b = S.balls[i];
+      if (!b || b.cue) return;
+      d.classList.toggle('mine', !!S.group[S.turn] && ballGroup(b.id) === S.group[S.turn]);
+      d.classList.toggle('eight', b.id === 8);
+    });
+  }
+}
 function setup(){
   if (S.spinEl) S.spinEl.classList.remove('dim');
   var g = S.g, r = g.w * R;
@@ -159,8 +183,9 @@ function setup(){
     });
   }
   S.potted = [0,0]; S.turn = 0; S.done = false; S.aim = null;
+  S.group = [null,null]; S.keepTurn = false;
   hideEnd(); updatePower(0);
-  paintStrip(); paintBalls();
+  paintStrip(); paintBalls(); paintGroups();
 }
 /* the photograph is 128 px wide with the ball itself 116 px across and its centre at
    (63.5, 60), so a ball of diameter D is drawn at D * 128 / 116 */
@@ -402,7 +427,29 @@ function step(){
         b.potted = true; b.sinking = false; b.sinkP = 0;
         b.vx = 0; b.vy = 0;
         if (b.cue){ say('الكورة البيضاء وقعت — رجعت مكانها'); respotCue(); }
-        else { S.potted[S.turn]++; paintStrip(); say('كورة جوه! النتيجة ' + S.potted[0] + ' - ' + S.potted[1]); }
+        else {
+          var shooter = S.turn;
+          if (b.id === 8){
+            /* the black is only a win once the shooter's own group is clear */
+            var clear = S.group[shooter] && groupLeft(S.group[shooter]) === 0;
+            S.done = true; S.running = false;
+            var t8 = clear ? (shooter === 0 ? 'كسبت!' : 'الخصم كسب') : (shooter === 0 ? 'خسرت' : 'الخصم خسر');
+            var s8 = clear ? 'كرة الـ8 في الجيب' : 'الـ8 وقعت بدري';
+            say(t8 + ' — ' + s8);
+            showEnd(t8, s8, clear ? (shooter === 0 ? 'win' : 'lose') : (shooter === 0 ? 'lose' : 'win'));
+            paintGroups();
+            return;
+          }
+          if (!S.group[shooter]){
+            S.group[shooter] = ballGroup(b.id);
+            S.group[1 - shooter] = ballGroup(b.id) === 'solid' ? 'stripe' : 'solid';
+            say('مجموعتك: ' + groupName(S.group[shooter]));
+          }
+          if (ballGroup(b.id) === S.group[shooter]){ S.potted[shooter]++; S.keepTurn = true; }
+          else { S.potted[1 - shooter]++; }
+          paintStrip(); paintGroups();
+          say('كورة جوه! فاضل لك ' + groupLeft(S.group[shooter]) + ' كورة');
+        }
       }
       return;
     }
@@ -420,20 +467,14 @@ function step(){
   });
   if (!moving && !S.done){
     S.running = false;
-    var left = S.balls.filter(function(b){ return !b.potted && !b.cue; }).length;
-    if (!left){
-      S.done = true;
-      var tie = S.potted[0] === S.potted[1];
-      var win = S.potted[0] > S.potted[1];
-      var line = (tie ? 'تعادل ' : (win ? 'كسبت ' : 'الخصم كسب ')) + S.potted[0] + ' - ' + S.potted[1];
-      say(line);
-      showEnd(tie ? 'تعادل' : (win ? 'كسبت!' : 'الخصم كسب'), S.potted[0] + ' - ' + S.potted[1], tie ? 'draw' : (win ? 'win' : 'lose'));
-    } else {
-      if (S.spinEl) S.spinEl.classList.remove('dim');
-      S.turn = 1 - S.turn; resetClock();
-      if (S.turnEl) S.turnEl.textContent = S.turn ? 'دور الخصم' : 'دورك';
-      say('دور ' + (S.turn ? 'الخصم' : 'أنت') + ' — اسحب وفلت');
-    }
+    if (S.spinEl) S.spinEl.classList.remove('dim');
+    /* your own ball in the pocket buys another shot, exactly like the real game */
+    if (!S.keepTurn) S.turn = 1 - S.turn;
+    S.keepTurn = false;
+    resetClock();
+    if (S.turnEl) S.turnEl.textContent = S.turn ? 'دور الخصم' : 'دورك';
+    paintGroups();
+    say('دور ' + (S.turn ? 'الخصم' : 'أنت') + ' — اسحب وفلت');
   }
   draw();
   if (S.running) requestAnimationFrame(step);
