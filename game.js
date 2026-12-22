@@ -3690,7 +3690,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '932';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '933';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6186,7 +6186,7 @@ var LOBBY_CSS = `
 .sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:0 0 auto !important;width:min(44%,200px) !important;
   height:auto !important;min-height:0 !important;aspect-ratio:1/1 !important;
   background-size:cover !important;background-repeat:no-repeat !important;background-position:center !important;background-color:#0c1310 !important}
-.sec-screen.sec-slots .sec-card-plate,.sec-screen.sec-all .sec-card-plate{height:auto !important;min-height:0 !important;padding:5px 7px !important;background:linear-gradient(180deg,rgba(4,8,6,0),rgba(4,8,6,.72) 55%,rgba(4,8,6,.90)) !important}
+.sec-screen.sec-slots .sec-card-plate,.sec-screen.sec-all .sec-card-plate{height:auto !important;min-height:0 !important;padding:7px 9px !important;border-radius:0 0 16px 16px !important;background:rgba(6,10,8,.90) !important;-webkit-backdrop-filter:blur(6px) !important;backdrop-filter:blur(6px) !important;border-top:1px solid rgba(243,197,106,.28) !important}.sec-screen.sec-slots .sec-card-name,.sec-screen.sec-all .sec-card-name{font-size:13.5px !important;font-weight:900 !important;color:#FFEFC8 !important;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8) !important;-webkit-text-fill-color:#FFEFC8 !important;background:none !important}
 
   .sec-screen.sec-slots .sec-card,.sec-screen.sec-all .sec-card{flex:0 0 auto;width:min(44%,200px);aspect-ratio:1/1;
     height:auto;min-height:0;background-size:cover;background-repeat:no-repeat;background-position:center;background-color:#0c1310}
