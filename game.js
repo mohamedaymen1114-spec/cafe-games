@@ -2530,6 +2530,9 @@ function showCoins(){
 
   function render(){
     var sc = s.scrollTop;
+    /* the server's list is the truth; the local 22 slots only stand in when it is
+       empty, and empty slots stay invisible until the owner names a price */
+    if (st.pkgs && !st.pkgs.length){ var _lp = coinPacksFromLocal(); if (_lp.length) st.pkgs = _lp; }
     s.innerHTML = '';
     s.appendChild(el('div','cafe-grip'));
     var head = el('div','sh-head');
@@ -3644,7 +3647,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '762';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '763';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5382,7 +5385,15 @@ function arabicSendError(msg){
    the names stay declared so nothing references a missing identifier. */
 var COIN_STORE_ENABLED = false;
 var COINS_PER_EGP = 100;
+/* the owner's price list has 22 shelves. the slots live here so the day he names the
+   prices they go in one place; a slot with no price or no coins is simply not shown,
+   and whatever the server sends always wins over a local slot */
 var COIN_PACKS = [];
+for (var _cps = 1; _cps <= 22; _cps++) COIN_PACKS.push({ slot:_cps, coins:null, egp:null, label:'' });
+function coinPacksFromLocal(){
+  return COIN_PACKS.filter(function(p){ return p.coins && p.egp; })
+    .map(function(p){ return { coins: Number(p.coins), price_egp: Number(p.egp), label: p.label || '' }; });
+}
 
 function coinPackPrice(p){ return fmtPrice(p.price); }
 
