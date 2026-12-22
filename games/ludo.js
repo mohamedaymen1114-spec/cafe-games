@@ -118,7 +118,7 @@ var CSS = `
     inset 0 2px 0 rgba(255,228,180,.55), inset 0 -3px 0 rgba(0,0,0,.5),
     inset 0 0 0 1px rgba(0,0,0,.35),
     0 3px 0 #33200F, 0 6px 0 #241505, 0 26px 40px -10px rgba(0,0,0,.75);}
-.ld-cell{position:absolute;width:calc(6.6667% + .8px);height:calc(6.6667% + .8px);border-radius:0;box-sizing:border-box;}
+.ld-cell{position:absolute;width:calc(5.8667% + .8px);height:calc(5.8667% + .8px);border-radius:0;box-sizing:border-box;}
 .ld-cell.ld-track{background:linear-gradient(180deg,#FFFEFA 0%,#FBF4E4 62%,#F0E6D0 100%);
   border:1px solid rgba(120,96,60,.20);border-radius:2px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(120,96,60,.22), 0 1px 1px rgba(0,0,0,.10);}
@@ -153,11 +153,11 @@ var CSS = `
 .ld-board.ld-render{
   box-sizing:border-box;
   background-color:#F3EAD3;
-  background-image:url(assets/ludo/board.webp);
+  background-image:url(assets/ludo/board-flat.png);
   background-repeat:no-repeat;
   background-position:center center;
   background-size:100% 100%;
-  padding:1.667%;
+  padding:6%;
   border:0;
   box-shadow:0 34px 56px -12px rgba(0,0,0,.82), 0 14px 24px rgba(0,0,0,.55), 0 5px 0 #2A1B0E, 0 7px 0 #1A1007;}
 /* the render carries its own wooden frame and its own surface, so the CSS frame
@@ -370,10 +370,10 @@ var PAWNS = ['red', 'green', 'yellow', 'blue'];
 /* the four painted sockets of each well, in % of the 15x15 grid box, measured on the
    new 1500px board the owner sent */
 var YARD_PCT = [
-  [[16.4,16.4],[30.2,16.4],[16.4,30.2],[30.2,30.2]],
-  [[73.3,16.4],[87.0,16.4],[73.3,30.2],[87.0,30.2]],
-  [[73.3,73.3],[87.0,73.3],[73.3,87.0],[87.0,87.0]],
-  [[16.4,73.3],[30.2,73.3],[16.4,87.0],[30.2,87.0]]
+  [[20.7,20.7],[32.4,20.7],[20.7,32.4],[32.4,32.4]],
+  [[67.6,20.7],[79.3,20.7],[67.6,32.4],[79.3,32.4]],
+  [[67.6,67.6],[79.3,67.6],[67.6,79.3],[79.3,79.3]],
+  [[20.7,67.6],[32.4,67.6],[20.7,79.3],[32.4,79.3]]
 ];
 
 function pawnSvg(col, id){
@@ -481,11 +481,12 @@ if (window.CafeAudio){
 }
 
 /* ---------------- board ---------------- */
-var CELL = 100 / 15;
+var CELL = 88 / 1500 * 100;   /* the owner's flat board: 88px cells inside a 1500px square */
+var GRID_ORIGIN = 90 / 1500 * 100;
 
 function cellStyle(node, row, col, pad){
-  node.style.left = (col * CELL + (pad || 0)) + '%';
-  node.style.top = (row * CELL + (pad || 0)) + '%';
+  node.style.left = (GRID_ORIGIN + col * CELL + (pad || 0)) + '%';
+  node.style.top = (GRID_ORIGIN + row * CELL + (pad || 0)) + '%';
 }
 
 function buildBoard(){
