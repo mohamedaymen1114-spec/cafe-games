@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '860';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '861';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5925,7 +5925,7 @@ var LOBBY_CSS = `
 .lb-fbtn:active .cafe-3d-ico{transform:scale(.94)}
 @media (max-height:430px){ .cafe-3d-ico{width:23px;height:23px} }
 .lb-secs.lb-grid{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;overflow:hidden}
-.lb-hero{position:relative;flex:0 0 96px;min-height:0;border:0;padding:0;border-radius:20px;overflow:hidden;
+.lb-hero{position:relative;flex:0 0 78px;min-height:0;border:0;padding:0;border-radius:20px;overflow:hidden;
   background:#0b1119 center/cover no-repeat;box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 0 0 2px rgba(243,197,106,.72);}
 .lb-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,8,.86) 0%,rgba(6,10,8,.42) 46%,rgba(6,10,8,.06) 78%);}
 .lb-hero:active{transform:scale(.994)}
@@ -5944,7 +5944,7 @@ var LOBBY_CSS = `
   background:rgba(12,20,16,.72);color:#E9DCC0;font:800 11px 'Tajawal','Cairo',system-ui,sans-serif}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 .lb-gamegrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:88px;gap:7px;align-content:start;padding-bottom:4px}
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:74px;gap:7px;align-content:start;padding-bottom:4px}
 .lb-gcard{position:relative;height:100%;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
   background:#0b1119 center/cover no-repeat;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
@@ -5955,7 +5955,7 @@ var LOBBY_CSS = `
   font:800 11.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF0C8;text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (max-height:420px){ .lb-hero{flex-basis:84px} .lb-hero-name{font-size:19px} .lb-gamegrid{grid-auto-rows:76px} }
+@media (max-height:420px){ .lb-hero{flex-basis:70px} .lb-hero-name{font-size:18px} .lb-gamegrid{grid-auto-rows:68px} }
 
 /* the stack: half panels on top, full panels under them, all sharing the height */
 .lb-secs.lb-stack{display:flex;flex-direction:column;gap:9px;height:100%;min-height:0}
