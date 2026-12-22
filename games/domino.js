@@ -632,7 +632,7 @@ var CSS = `
     radial-gradient(122% 100% at 50% 46%, rgba(0,0,0,0) 32%, rgba(0,0,0,.58) 100%);
   mix-blend-mode:soft-light;}
 /* a still bloom on the things that are meant to glow: a wide soft halo, no blur filter */
-.dm-winner-badge{display:inline-block;margin:2px auto 6px;padding:5px 16px;border-radius:999px;
+.dm-winner-badge{display:block;width:max-content;margin:2px auto 8px;padding:5px 16px;border-radius:999px;
   font:900 12px 'Tajawal',sans-serif;letter-spacing:2.5px;color:#2a1b04;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);box-shadow:0 4px 14px rgba(243,197,106,.45)}
 .dm-chip,.dm-seat-me,.dm-timer,.dm-strip b{

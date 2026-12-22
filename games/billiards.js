@@ -10,6 +10,11 @@ var CSS = `
 .bi-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:74px;text-align:left}
 /* the turn clock sits in the header the way the café table shows it: a gold ring with
    the seconds left inside */
+.bi-strip{display:flex;gap:5px;justify-content:center;align-items:center;padding:2px 10px 4px;flex:0 0 auto}
+.bi-strip i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+  font:900 9px 'Tajawal',sans-serif;color:#20160a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.45)}
+.bi-strip i.cue{background:#FFF6E0}
+.bi-strip i.out{opacity:.25;filter:grayscale(1)}
 .bi-clock{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
   font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
@@ -56,6 +61,20 @@ function tableGeom(w, h){
   }
   return { x: (w - tw) / 2, y: (h - th) / 2, w: tw, h: th, wide: wide };
 }
+/* the ball strip: every ball in play is a dot in its own colour, and a ball that has
+   dropped is greyed out, so the player can see what is left without counting the felt */
+function paintStrip(){
+  if (!S.stripEl) return;
+  S.stripEl.innerHTML = '';
+  S.balls.forEach(function(b){
+    var d = document.createElement('i');
+    d.style.background = b.c;
+    if (b.cue) d.className = 'cue';
+    if (b.potted) d.className += ' out';
+    d.textContent = b.cue ? '' : String(b.id);
+    S.stripEl.appendChild(d);
+  });
+}
 function setup(){
   var g = S.g, r = g.w * R;
   S.balls = [];
@@ -79,6 +98,7 @@ function setup(){
     }
   }
   S.potted = [0,0]; S.turn = 0; S.done = false; S.aim = null;
+  paintStrip();
 }
 function draw(){
   var cv = S.cv; if (!cv) return;
@@ -175,7 +195,7 @@ function step(){
       if (Math.sqrt(dx * dx + dy * dy) < pr){
         b.potted = true; b.vx = 0; b.vy = 0;
         if (b.cue){ S.potted[1 - S.turn] += 0; say('الكورة البيضاء وقعت — رجعت مكانها'); respotCue(); }
-        else { S.potted[S.turn]++; say('كورة جوه! النتيجة ' + S.potted[0] + ' - ' + S.potted[1]); }
+        else { S.potted[S.turn]++; paintStrip(); say('كورة جوه! النتيجة ' + S.potted[0] + ' - ' + S.potted[1]); }
         break;
       }
     }
@@ -214,6 +234,8 @@ function mount(host, ctx){
   S.clockEl = clk;
   top.appendChild(back); top.appendChild(nm); top.appendChild(clk); top.appendChild(sc);
 
+  var strip = document.createElement('div'); strip.className = 'bi-strip'; S.stripEl = strip;
+
   var stage = document.createElement('div'); stage.className = 'bi-stage';
   var cv = document.createElement('canvas'); cv.className = 'bi-canvas'; S.cv = cv;
   stage.appendChild(cv);
@@ -226,7 +248,8 @@ function mount(host, ctx){
   hint.onclick = function(){ S.turn = 1 - S.turn; say('دور ' + (S.turn ? 'الخصم' : 'أنت')); };
   acts.appendChild(again); acts.appendChild(hint);
 
-  root.appendChild(top); root.appendChild(stage); root.appendChild(msg); root.appendChild(acts);
+  root.appendChild(top);
+  root.appendChild(strip); root.appendChild(stage); root.appendChild(msg); root.appendChild(acts);
   host.appendChild(root);
 
   function pos(e){
