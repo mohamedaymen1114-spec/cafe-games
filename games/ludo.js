@@ -355,6 +355,8 @@ var CSS = `
            border:2px solid #F3C56A;
            box-shadow:inset 0 0 0 1px rgba(255,235,190,.35),0 14px 30px rgba(0,0,0,.6),0 0 26px rgba(243,197,106,.28);}
   .ld-boardwrap{padding:0 2px 2px;}
+  /* the café host's floating figure was landing on top of the roll button */
+  .ld-game .pp-wrap{display:none !important;}
   .ld-status{font-size:13px;line-height:1.6;text-align:center;max-width:186px;}
 }`;
 
