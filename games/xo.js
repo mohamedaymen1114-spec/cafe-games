@@ -75,13 +75,13 @@ var CSS = `
 .xo-cell:active{transform:scale(.98);}
 /* rendered board surface: 1536 render, frame 93, field (138,138)-(1398,1398) = 1260,
    cell 420, marks inside a 408 box */
-.xo-board.xo-render{box-sizing:border-box;padding:8.984%;gap:0;border:0;border-radius:14px;
+.xo-board.xo-render{box-sizing:border-box;padding:7.833%;gap:0;border:0;border-radius:14px;
   background-color:#F3EAD3;
-  background-image:url(assets/xo-board.webp);
+  background-image:url(assets/xo/board.webp);
   background-repeat:no-repeat;background-position:center center;background-size:100% 100%;
   box-shadow:0 20px 38px -10px rgba(0,0,0,.72), 0 6px 0 #2A1B0E;}
 .xo-board.xo-render .xo-cell{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;}
-.xo-board.xo-render .xo-cell svg{width:62%;height:62%;}
+.xo-board.xo-render .xo-cell img{width:78%;height:78%;object-fit:contain;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));}
 .xo-board.xo-render .xo-cell.xo-win{background:radial-gradient(circle at 50% 50%,rgba(63,160,122,.34),rgba(63,160,122,0) 72%);}
 .xo-cell.xo-win{border-color:#3FA07A;background:linear-gradient(160deg,#DFF6EA,#B9E8D2);}
 .xo-cell.xo-dead{cursor:default;}
@@ -386,7 +386,7 @@ function paint(){
   for (var i=0;i<9;i++){
     var c = S.els.cells[i]; if (!c) continue;
     var v = b[i];
-    c.innerHTML = v === 'X' ? X_SVG : (v === 'O' ? O_SVG : '');
+    c.innerHTML = v === 'X' ? '<img src="assets/xo/x.webp" alt="">' : (v === 'O' ? '<img src="assets/xo/o.webp" alt="">' : '');
     c.classList.toggle('xo-dead', !!v || S.over);
   }
   if (S.els.pillX) S.els.pillX.classList.toggle('xo-turn', !S.over && S.turn === 0);
