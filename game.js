@@ -3604,7 +3604,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '732';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '733';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5894,14 +5894,14 @@ var LOBBY_CSS = `
 .sec-hrow{display:flex;align-items:center;gap:10px}
 .sec-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,197,106,.45);background:rgba(8,12,18,.72);
   color:#F3C56A;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
-.sec-titlerow{position:relative;z-index:2;display:flex;align-items:center;padding:8px 16px 10px;background:#0a120d;box-shadow:0 1px 0 rgba(243,197,106,.22),0 6px 14px rgba(0,0,0,.55)}
+.sec-titlerow{position:relative;z-index:2;display:block;padding:7px 18px 9px;background:#0a120d;box-shadow:0 1px 0 rgba(243,197,106,.22),0 6px 14px rgba(0,0,0,.55);text-align:center}
 .sec-logo{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(6,10,8,.55);box-shadow:inset 0 0 0 1px rgba(243,197,106,.35)}
 .sec-logo img{display:block;width:100%;height:auto;border-radius:50%}
 .sec-buy{flex:0 0 auto;border:0;border-radius:999px;padding:8px 13px;font:900 12px 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,#FFE9A8,#E0A63A);box-shadow:0 3px 0 #8a5a10;cursor:pointer}
 .sec-buy:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a10}
-.sec-title{flex:1 1 auto;min-width:0;font:900 17px 'Tajawal','Cairo',system-ui,sans-serif;color:var(--sacc,#F6E3B4);
-  text-shadow:0 2px 12px rgba(0,0,0,1),0 0 3px rgba(0,0,0,.9);white-space:normal;line-height:1.28}
+.sec-title{display:block;width:100%;margin:0;text-align:center;font:900 17px 'Tajawal','Cairo',system-ui,sans-serif;color:var(--sacc,#F6E3B4);
+  text-shadow:0 2px 12px rgba(0,0,0,1),0 0 3px rgba(0,0,0,.9);white-space:normal;line-height:1.3;overflow:visible}
 .sec-coins{flex:0 0 auto;font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE2A8;
   background:rgba(8,12,18,.66);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:6px 11px}
 .sec-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;padding:6px 0 14px}
@@ -5917,7 +5917,7 @@ var LOBBY_CSS = `
 .sec-card-plate{position:absolute;left:0;right:0;bottom:0;height:40%;min-height:44px;display:flex;align-items:flex-end;
   justify-content:space-between;gap:6px;padding:0 9px 7px;
   background:linear-gradient(180deg,rgba(6,9,14,0) 0%,rgba(5,7,11,.94) 16%,#04060A 38%)}
-.sec-card-name{flex:1 1 auto;min-width:0;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;text-shadow:0 2px 8px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-card-name{flex:1 1 auto;min-width:0;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;text-shadow:0 2px 8px rgba(0,0,0,.9);white-space:normal;line-height:1.16;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
 .sec-screen.sec-mini .sec-card-name{white-space:normal;line-height:1.18;font-size:10.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
 .sec-screen.sec-mini .sec-card-go{min-width:36px;font-size:9.5px;padding:6px 4px}
 .sec-card-go{flex:0 0 auto;min-width:42px;text-align:center;font:800 10px/1 'Tajawal','Cairo',system-ui,sans-serif;
@@ -5944,9 +5944,9 @@ var LOBBY_CSS = `
 .sec-screen.sec-mini .sec-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sec-screen.sec-tables .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
 .sec-screen.sec-mini .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
-.sec-screen.sec-slots .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow-y:auto;overflow-x:hidden;
+.sec-screen.sec-slots .sec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px;overflow-y:auto;overflow-x:hidden;
   scroll-snap-type:none;padding:6px 12px calc(14px + env(safe-area-inset-bottom));align-content:start;grid-auto-rows:auto}
-.sec-screen.sec-slots .sec-card{flex:none;aspect-ratio:16/10;height:auto;min-height:0}
+.sec-screen.sec-slots .sec-card{flex:none;aspect-ratio:auto;height:100%;min-height:0}
 .sec-screen.sec-cards .sec-card{flex:0 0 calc(100% - 30px);aspect-ratio:3/2}
 /* held sideways there is width but little height, so the grids widen instead of
    stacking two tall cards that get cut */
@@ -6530,7 +6530,7 @@ function renderLobbyHome(){
       var gb = document.getElementById('cafe-gbar');
       if (gb) gb.style.zIndex = '9700';
     } catch(e){}
-    body.style.paddingBottom = '46px';
+    body.style.paddingBottom = '58px';
     var games = sectionGames(sec.key);
     if (!games.length){
       body.appendChild(el('p','sec-empty','القسم ده لسه بيتجهّز.'));
@@ -7106,7 +7106,7 @@ function showGameError(def, e){
 }
 
 var SHELL_CSS = `
-.cafe-gbar{position:fixed;left:0;right:0;bottom:0;z-index:880;height:40px;display:flex;align-items:center;gap:6px;
+.cafe-gbar{position:fixed;left:0;right:0;bottom:0;z-index:880;height:calc(44px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:6px;
   padding:0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   background:linear-gradient(180deg,rgba(20,13,5,.94),rgba(8,5,1,.98));border-top:1px solid rgba(246,214,138,.30);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);
