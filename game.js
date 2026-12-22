@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '774';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '775';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6533,7 +6533,7 @@ function renderLobbyHome(){
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
       { name:'عجلة الفواكه', art:'assets/cards/card-fruitwheel.webp', soon:true },
-      { name:'فرز الكرة', art:'assets/cards/card-ballsort.webp', soon:true }
+      { name:'فرز الكرة', art:'assets/cards/card-ballsort.webp', go:function(){ launch('ballsort'); } }
     ];
     var cards = [
       { name:'أونو', art:'assets/cards/card-uno.webp', soon:true },
