@@ -213,6 +213,7 @@ function mount(host, ctx){
     }
     var wallet = (ctx && ctx.coins) || (window.CafeGames && CafeGames.coins && CafeGames.coins()) || null;
     if (!signed && outcome === 'win' && bonus && wallet && wallet.add){ try { wallet.add(bonus); } catch(e){} }
+    if (outcome === 'win' && window.CafeAudio){ try { CafeAudio.sfx('fanfare'); } catch(e){} }
     var over = el('div','gd-over');
     over.appendChild(el('h3', null, outcome === 'win' ? 'الرف خلص' : 'الحركات خلصت'));
     over.appendChild(el('p', null, outcome === 'win'

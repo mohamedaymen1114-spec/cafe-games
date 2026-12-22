@@ -3339,7 +3339,12 @@ var CafeAudio = (function(){
     /* the storm that opens a run of free spins: a long low rumble, then the crack that
        lands on the reels. synthesised, so it works offline like the rest */
     thunder:function(){ noise(1.3, 150, 0.55, 0.55); setTimeout(function(){ noise(1.0, 95, 0.45, 0.5); }, 190); setTimeout(function(){ noise(0.7, 320, 0.22, 0.8); }, 420); },
-    bolt:   function(){ noise(0.12, 5200, 0.5, 1.7); tone(70, 0.3, 0.22, 'sawtooth', 45); }
+    bolt:   function(){ noise(0.12, 5200, 0.5, 1.7); tone(70, 0.3, 0.22, 'sawtooth', 45); },
+    /* the three new games: a balloon pop, a tile tap, and a short win. all under a
+       second and quieter than the music */
+    pop:    function(){ if (!playFile('pop', 0.7)) { noise(0.055, 1900, 0.3, 1.7); tone(300, 0.06, 0.07, 'sine', 95); } },
+    tile:   function(){ if (!playFile('tile', 0.6)) { noise(0.032, 4300, 0.2, 2.1); tone(1150, 0.03, 0.04, 'triangle', 900); } },
+    fanfare:function(){ if (!playFile('fanfare', 0.8)) { [523,659,784].forEach(function(f,k){ setTimeout(function(){ tone(f, 0.13, 0.07, 'triangle'); }, k*90); }); } }
   };
 
   /* real recorded café loop (CC0, see audio/LICENSE-music.txt).
@@ -3590,7 +3595,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '720';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '721';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

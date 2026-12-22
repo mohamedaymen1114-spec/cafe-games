@@ -250,7 +250,7 @@ function mount(host, ctx){
       S.lastMatch = now;
       S.score += 10 * Math.max(1, S.combo);
       if (S.combo > 1) burst(S.combo);
-      if (window.CafeAudio){ try { CafeAudio.sfx('place'); } catch(e){} }
+      if (window.CafeAudio){ try { CafeAudio.sfx('tile'); } catch(e){} }
       render(); paintStats();
       if (!S.tiles.some(function(x){ return !x.gone; })) finish('win');
     } else {
@@ -302,6 +302,7 @@ function mount(host, ctx){
     if (S.over) return;
     S.over = true;
     if (S.timer){ clearInterval(S.timer); S.timer = null; }
+    if (outcome === 'win' && window.CafeAudio){ try { CafeAudio.sfx('fanfare'); } catch(e){} }
     var over = el('div','mj-over');
     over.appendChild(el('h3', null, outcome === 'win' ? 'خلّصت اللوحة' : 'الوقت خلص'));
     over.appendChild(el('p', null, 'نقطك ' + S.score + ' · فاضل ' + S.tiles.filter(function(t){ return !t.gone; }).length + ' بلاطة'));

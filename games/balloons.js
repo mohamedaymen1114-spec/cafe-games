@@ -240,7 +240,7 @@ function mount(host, ctx){
     S.popped += cells.length;
     S.score += cells.length * Math.min(COMBO_CAP, Math.max(1, S.combo));
     settle();
-    if (window.CafeAudio){ try { CafeAudio.sfx('pick'); } catch(e){} }
+    if (window.CafeAudio){ try { CafeAudio.sfx('pop'); } catch(e){} }
     paintStats();
     setTimeout(paint, 300);
     setTimeout(function(){
