@@ -63,10 +63,13 @@
   if (!wrap) return;
   var v = document.getElementById('filmv');
   var bar = wrap.querySelector('.fbar i'), pct = wrap.querySelector('.fbar b');
+  var stall = null;
   function close(){
     if (wrap.hidden) return;
+    if (stall) { clearInterval(stall); stall = null; }
     wrap.classList.add('out');
-    setTimeout(function(){ try{ v.pause(); }catch(e){} wrap.hidden = true; wrap.parentNode && wrap.parentNode.removeChild(wrap); }, 380);
+    setTimeout(function(){ try{ v.pause(); }catch(e){} wrap.hidden = true; wrap.style.display = 'none';
+      wrap.parentNode && wrap.parentNode.removeChild(wrap); }, 380);
   }
   var wide = window.innerWidth > window.innerHeight && window.innerWidth >= 640;
   var still = false;
@@ -82,10 +85,28 @@
   });
   v.addEventListener('ended', close);
   v.addEventListener('error', close);
+  /* the film may never hold the app: a tap anywhere closes it, a playhead that stops
+     moving closes it after two seconds, and the ceiling closes it no matter what */
+  wrap.addEventListener('pointerdown', function(){ close(); });
   v.play().catch(function(){ close(); });
+  var lastT = -1, stuck = 0;
+  stall = setInterval(function(){
+    if (v.currentTime > lastT + 0.01){ lastT = v.currentTime; stuck = 0; }
+    else if (++stuck >= 8){ close(); }
+  }, 250);
   setTimeout(function(){ if (v.currentTime < 0.2) close(); }, 1600);
-  setTimeout(close, 13000);
+  setTimeout(close, 12000);
 })();
+</script>
+<script>
+/* last resort: nothing may hold the screen longer than sixteen seconds, whatever the
+   film does. if an opening layer is still there by then it is taken away. */
+setTimeout(function(){
+  ['film','cg-appintro'].forEach(function(id){
+    var n = document.getElementById(id) || document.querySelector('.' + id);
+    if (n && n.parentNode){ try{ n.style.display='none'; }catch(e){} n.parentNode.removeChild(n); }
+  });
+}, 16000);
 </script>
 <div id="cafe" data-cafe>
   <div id="boot-splash" dir="rtl">
@@ -116,36 +137,36 @@
     clean.then(function(){ location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + '&fresh=1'); });
   })();
 </script>
-<script src="art.js?v=912"></script>
-<script src="backend.js?v=912"></script>
-<script src="purchase.js?v=912"></script>
-<script src="game.js?v=912"></script>
-<script src="games/domino.js?v=912"></script>
-<script src="games/ludo-engine.js?v=912"></script>
-<script src="games/ludo.js?v=912"></script>
-<script src="online.js?v=912"></script>
-<script src="games/xo.js?v=912"></script>
-<script src="games/memory.js?v=912"></script>
-<script src="games/slotkit.js?v=912"></script>
-<script src="games/slots.js?v=912"></script>
-<script src="games/olympus.js?v=912"></script>
-<script src="games/dragon.js?v=912"></script>
-<script src="games/roulette.js?v=912"></script>
-<script src="games/cups.js?v=912"></script>
-<script src="games/goods.js?v=912"></script>
-<script src="games/balloons.js?v=912"></script>
-  <script src="games/mahjong.js?v=912"></script>
-<script src="games/apples.js?v=912"></script>
-<script src="games/ballsort.js?v=912"></script>
-<script src="games/fruitwheel.js?v=912"></script>
-<script src="games/snakeladder.js?v=912"></script>
-<script src="games/sudoku.js?v=912"></script>
-<script src="games/billiards.js?v=912"></script>
-<script src="games/backgammon.js?v=912"></script>
-<script src="games/fourline.js?v=912"></script>
-<script src="games/reversi.js?v=912"></script>
-<script src="games/chess.js?v=912"></script>
-<script src="games/draughts.js?v=912"></script>
+<script src="art.js?v=913"></script>
+<script src="backend.js?v=913"></script>
+<script src="purchase.js?v=913"></script>
+<script src="game.js?v=913"></script>
+<script src="games/domino.js?v=913"></script>
+<script src="games/ludo-engine.js?v=913"></script>
+<script src="games/ludo.js?v=913"></script>
+<script src="online.js?v=913"></script>
+<script src="games/xo.js?v=913"></script>
+<script src="games/memory.js?v=913"></script>
+<script src="games/slotkit.js?v=913"></script>
+<script src="games/slots.js?v=913"></script>
+<script src="games/olympus.js?v=913"></script>
+<script src="games/dragon.js?v=913"></script>
+<script src="games/roulette.js?v=913"></script>
+<script src="games/cups.js?v=913"></script>
+<script src="games/goods.js?v=913"></script>
+<script src="games/balloons.js?v=913"></script>
+  <script src="games/mahjong.js?v=913"></script>
+<script src="games/apples.js?v=913"></script>
+<script src="games/ballsort.js?v=913"></script>
+<script src="games/fruitwheel.js?v=913"></script>
+<script src="games/snakeladder.js?v=913"></script>
+<script src="games/sudoku.js?v=913"></script>
+<script src="games/billiards.js?v=913"></script>
+<script src="games/backgammon.js?v=913"></script>
+<script src="games/fourline.js?v=913"></script>
+<script src="games/reversi.js?v=913"></script>
+<script src="games/chess.js?v=913"></script>
+<script src="games/draughts.js?v=913"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
@@ -168,6 +189,6 @@
        look like a hang. A new worker serves the new files on the next open. */
   }
 </script>
-<script src="theme.js?v=912"></script>
+<script src="theme.js?v=913"></script>
 </body>
 </html>
