@@ -256,6 +256,12 @@ body.has-notice .cafe-full{padding-top:calc(var(--notice-h,42px) + 10px + env(sa
   background:rgba(0,0,0,.38);color:#ffe1a6;font-size:17px;font-weight:900;}
 .cafe-full .tf-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .cafe-sheet h2{margin:0 0 6px;font-size:20px;font-weight:800;text-align:center;}
+.vp-plan-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:2px 0 12px}
+.vp-plan-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:13px;
+  background:rgba(10,7,4,.6);border:1px solid rgba(246,214,138,.3);color:#EADFC6;
+  font:800 9.5px 'Tajawal','Cairo',system-ui,sans-serif}
+.vp-plan-btn img{width:28px;height:28px;object-fit:contain}
+.vp-plan-btn b{font-size:9.5px;color:#FFE9A8}
 .cafe-sheet p{margin:0 0 12px;font-size:13px;line-height:1.85;color:#B9C8D4;}
 .cafe-big{font-size:40px;font-weight:800;text-align:center;color:#FFE2A8;margin:6px 0 12px;letter-spacing:.5px;}
 .cafe-btn{display:block;width:100%;border:0;border-radius:15px;padding:14px 16px;font-family:inherit;font-size:15px;font-weight:800;
@@ -2087,6 +2093,20 @@ var VIP_PERKS = {
   7: ['زيادة في الهدية اليومية'],
   8: ['زيادة أكبر في الهدية اليومية']
 };
+/* the four subscription plans the owner asked for: one screen each. the daily coin
+   figure is a proposal until he gives his own number, so it is written here once and
+   nowhere else. the buy button never charges: it opens the coin wallet, where the
+   existing top-up request goes to review like every other request. */
+var PLAN_SCREENS = [
+  { key:'basic',  name:'عادية',    egp:50,   daily:200,   badge:'assets/badges/badge-basic.webp',
+    perks:['كوينز كل يوم','دخول كل الألعاب','شارة العادية جنب اسمك'] },
+  { key:'pro',    name:'برو',      egp:100,  daily:500,   badge:'assets/badges/badge-pro.webp',
+    perks:['كوينز يومية أكتر','بونص هدية أعلى','حد تحويل يومي أعلى'] },
+  { key:'mythic', name:'أسطورية',  egp:500,  daily:3000,  badge:'assets/badges/badge-legendary.webp',
+    perks:['كوينز يومية أكتر','بونص شحن أعلى','شارة الأسطورية بالتاج'] },
+  { key:'promax', name:'برو ماكس', egp:3000, daily:25000, badge:'assets/badges/badge-promax.webp',
+    perks:['أعلى كوينز يومية','كل مزايا الأسطورية','شارة برو ماكس بالألماس'] }
+];
 var VIP_LEVELS = [
   { level:1,  points:50,      gift:200 },
   { level:2,  points:100,     gift:300 },
@@ -2137,6 +2157,19 @@ function showVipShelf(startLevel){
     s.innerHTML = '';
     s.appendChild(el('div','cafe-grip'));
     s.appendChild(el('h2', null, 'مستويات VIP'));
+    /* the four subscriptions live above the level shelf: the shelf is what points buy,
+       a plan is what money buys, and the owner asked to see each one on its own screen */
+    var planRow = el('div','vp-plan-row');
+    PLAN_SCREENS.forEach(function(pl){
+      var pb = el('button','vp-plan-btn');
+      pb.type = 'button';
+      var pim = document.createElement('img'); pim.src = pl.badge; pim.alt = ''; pb.appendChild(pim);
+      pb.appendChild(el('span', null, pl.name));
+      pb.appendChild(el('b', null, fmtNum(pl.egp) + ' جنيه'));
+      pb.addEventListener('click', function(){ CafeAudio.sfx('tap'); openPlanScreen(pl.key); });
+      planRow.appendChild(pb);
+    });
+    s.appendChild(planRow);
     var track = el('div','vp-track');
     var dots = el('div','vp-dots');
     VIP_LEVELS.forEach(function(r, i){
@@ -3604,7 +3637,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '751';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '752';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5928,6 +5961,41 @@ var LOBBY_CSS = `
 .sec-screen.sec-slots .sec-card.soon::before{top:14px;right:14px}
 .sec-card.soon::before{content:'قريباً';position:absolute;top:9px;right:9px;z-index:4;font:900 10px 'Tajawal','Cairo',system-ui,sans-serif;
   color:#2a1b04;background:linear-gradient(180deg,#FFE9A8,#E0A63A);border-radius:999px;padding:3px 10px;box-shadow:0 2px 8px rgba(0,0,0,.7)}
+/* the four subscription plans: one screen each, the same shell as a section, so the
+   player never leaves the app's language. the badge is the plan's own metal. */
+.sec-screen.sec-plan .sec-body{display:flex;flex-direction:column;gap:9px;padding:4px 14px 8px;overflow-y:auto;align-items:stretch}
+.plan-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:0 0 auto}
+.plan-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:12px;
+  background:rgba(10,7,4,.62);border:1px solid rgba(246,214,138,.26);color:#EADFC6;
+  font:800 9.5px 'Tajawal','Cairo',system-ui,sans-serif}
+.plan-chip img{width:26px;height:26px;object-fit:contain}
+.plan-chip.on{background:linear-gradient(180deg,rgba(246,214,138,.22),rgba(10,7,4,.72));border-color:#F3C56A;
+  box-shadow:0 0 0 1px rgba(243,197,106,.5);color:#FFF3D2}
+.plan-card{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:7px;border-radius:22px;
+  padding:12px 14px 12px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(44,33,15,.94),rgba(6,8,12,.97) 72%);
+  box-shadow:inset 0 0 0 2px rgba(243,197,106,.42),0 18px 40px rgba(0,0,0,.55)}
+.plan-badge{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.plan-name{font:900 21px 'Tajawal','Cairo',system-ui,sans-serif;color:#F6E3B4;margin:0}
+.plan-price{font:900 30px/1.1 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE9A8;display:flex;align-items:baseline;gap:6px}
+.plan-price small{font:800 12px 'Tajawal','Cairo',system-ui,sans-serif;color:#C9B183}
+.plan-daily{display:flex;align-items:center;gap:7px;background:rgba(243,197,106,.12);
+  border:1px solid rgba(243,197,106,.34);border-radius:999px;padding:5px 12px}
+.plan-daily b{font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFE9A8}
+.plan-daily span{font:700 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#D8C79E}
+.plan-perks{width:100%;display:flex;flex-direction:column;gap:5px;margin:2px 0 0}
+.plan-perk{display:flex;align-items:center;gap:8px;font:700 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#EADFC6}
+.plan-perk i{flex:0 0 auto;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2a1b04;font:900 10px/1 'Tajawal',system-ui,sans-serif;font-style:normal}
+.plan-buy{width:100%;margin-top:auto;border:0;border-radius:16px;padding:13px 10px;cursor:pointer;
+  font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;color:#2a1b04;
+  background:linear-gradient(180deg,#FFE9A8,#E0A63A);box-shadow:0 10px 22px rgba(224,166,58,.35)}
+.plan-buy:active{transform:translateY(2px)}
+.plan-coin{width:100%;border:1px solid rgba(246,214,138,.45);border-radius:14px;padding:9px 10px;cursor:pointer;
+  background:rgba(10,7,4,.6);color:#F6E3B4;font:800 12.5px 'Tajawal','Cairo',system-ui,sans-serif}
+.plan-note{margin:0;font:700 10.5px/1.6 'Tajawal','Cairo',system-ui,sans-serif;color:#A99B80;text-align:center}
+@media (max-height:700px){.plan-badge{width:82px;height:82px}.plan-name{font-size:18px}.plan-price{font-size:24px}
+  .plan-perk{font-size:11.5px}.plan-buy{padding:11px 8px;font-size:15px}}
 /* a card whose art has not arrived is a tile, not a black hole */
 .sec-card.no-art{background:radial-gradient(120% 110% at 50% 0%,#26384c,#0c141d 72%);
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.28)}
@@ -6600,6 +6668,110 @@ function renderLobbyHome(){
     document.body.appendChild(scr);
     requestAnimationFrame(function(){ scr.classList.add('in'); });
   }
+
+  /* one screen per subscription plan: the same header, the same footer bar and the
+     same metal language as the sections, so a plan is a place in the app, not a
+     popup. switching plans stays on this screen; back returns where the player came
+     from. */
+  function openPlanScreen(key){
+    var plan = PLAN_SCREENS[0];
+    for (var pi = 0; pi < PLAN_SCREENS.length; pi++) if (PLAN_SCREENS[pi].key === key) plan = PLAN_SCREENS[pi];
+    var scr = el('div','sec-screen sec-plan');
+    scr.setAttribute('dir','rtl');
+    scr.style.setProperty('--sacc', '#F3C56A');
+    var bg = el('div','sec-bg');
+    bg.style.setProperty('--art','url("assets/bg2-green-900x1600.jpg")');
+    scr.appendChild(bg);
+    scr.appendChild(el('div','sec-veil'));
+    var head = el('div','sec-head');
+    var back = el('button','sec-back','›');
+    back.setAttribute('aria-label','رجوع');
+    back.addEventListener('click', function(){
+      CafeAudio.sfx('tap');
+      scr.classList.remove('in'); scr.classList.add('out');
+      setTimeout(function(){ if (scr.parentNode) scr.parentNode.removeChild(scr); }, 240);
+    });
+    var hrow = el('div','sec-hrow');
+    hrow.appendChild(back);
+    var mark = el('span','sec-logo');
+    mark.innerHTML = LOGO_MARK;
+    mark.setAttribute('role','img');
+    mark.setAttribute('aria-label', t('app.title'));
+    hrow.appendChild(mark);
+    hrow.appendChild(el('span','sec-coins', fmtNum(Coins.balance()) + ' كوينز'));
+    var buyc = el('button','sec-buy','شراء كوينز');
+    buyc.addEventListener('click', function(){ try { CafeAudio.sfx('tap'); } catch(e){} showCoins(); });
+    hrow.appendChild(buyc);
+    hrow.appendChild(el('span','sec-ver','v' + BUILD_VERSION));
+    head.appendChild(hrow);
+    var titleRow = el('div','sec-titlerow');
+    var tt = el('h2','sec-title','باقة ' + plan.name);
+    tt.style.textAlign = 'center'; tt.style.width = 'auto'; tt.style.margin = '0 auto'; tt.style.direction = 'rtl';
+    titleRow.appendChild(tt);
+    head.appendChild(titleRow);
+    scr.appendChild(head);
+
+    var body = el('div','sec-body');
+    var sw = el('div','plan-switch');
+    PLAN_SCREENS.forEach(function(pl){
+      var chip = el('button','plan-chip' + (pl.key === plan.key ? ' on' : ''));
+      chip.type = 'button';
+      var im = document.createElement('img'); im.src = pl.badge; im.alt = ''; chip.appendChild(im);
+      chip.appendChild(el('span', null, pl.name));
+      chip.addEventListener('click', function(){
+        CafeAudio.sfx('tap');
+        if (pl.key === plan.key) return;
+        scr.classList.remove('in'); scr.classList.add('out');
+        setTimeout(function(){ if (scr.parentNode) scr.parentNode.removeChild(scr); }, 200);
+        setTimeout(function(){ openPlanScreen(pl.key); }, 210);
+      });
+      sw.appendChild(chip);
+    });
+    body.appendChild(sw);
+
+    var card = el('div','plan-card');
+    var badge = document.createElement('img');
+    badge.className = 'plan-badge'; badge.src = plan.badge; badge.alt = plan.name;
+    card.appendChild(badge);
+    card.appendChild(el('h3','plan-name', plan.name));
+    var price = el('div','plan-price');
+    price.appendChild(el('b', null, fmtNum(plan.egp)));
+    price.appendChild(el('small', null, 'جنيه'));
+    card.appendChild(price);
+    var daily = el('div','plan-daily');
+    daily.appendChild(el('b', null, fmtNum(plan.daily)));
+    daily.appendChild(el('span', null, 'كوينز كل يوم'));
+    card.appendChild(daily);
+    var perks = el('div','plan-perks');
+    plan.perks.forEach(function(txt){
+      var row = el('div','plan-perk');
+      row.appendChild(el('i', null, '✓'));
+      row.appendChild(el('span', null, txt));
+      perks.appendChild(row);
+    });
+    card.appendChild(perks);
+    var buyB = el('button','plan-buy','اشترك في ' + plan.name);
+    buyB.type = 'button';
+    buyB.addEventListener('click', function(){
+      CafeAudio.sfx('tap');
+      /* money gate: this button never charges. it opens the coin wallet, and the
+         top-up request there is reviewed before anything is activated */
+      notice('باقة ' + plan.name + ' · ' + fmtNum(plan.egp) + ' جنيه — الطلب بيتعمل من محفظة الكوينز وبيتراجع قبل التفعيل.');
+      showCoins();
+    });
+    card.appendChild(buyB);
+    var coinB = el('button','plan-coin','شراء كوينز من المحفظة');
+    coinB.type = 'button';
+    coinB.addEventListener('click', function(){ CafeAudio.sfx('tap'); showCoins(); });
+    card.appendChild(coinB);
+    card.appendChild(el('p','plan-note','الكوينز جوه اللعبة بس: ملهاش سحب ولا فلوس، ومش بتتنقل بين اللاعبين.'));
+    body.appendChild(card);
+    scr.appendChild(body);
+    try { if (window.CafeHomeFoot) scr.appendChild(window.CafeHomeFoot(true)); } catch(e){}
+    document.body.appendChild(scr);
+    requestAnimationFrame(function(){ scr.classList.add('in'); });
+  }
+  window.CafeOpenPlan = openPlanScreen;
 
   function setSection(name){
     LB_SECTION = name;
