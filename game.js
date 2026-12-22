@@ -3115,9 +3115,7 @@ function showAppIntroFilm(done){
   var layer = el('div','cg-gintro cg-appintro');
   layer.setAttribute('dir','rtl');
   var v = document.createElement('video');
-  v.className = 'cg-gintro-v'; v.src = 'videos/app-intro.mp4'; v.muted = true;
-  /* the first frame of the intro is the poster, so the film never starts on black */
-  v.poster = 'assets/brand/logo-lockup.webp';
+  v.className = 'cg-gintro-v'; v.src = 'videos/app-intro.mp4';
   v.playsInline = true; v.preload = 'auto';
   v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
   var bar = el('div','cg-gintro-bar');
@@ -3130,7 +3128,8 @@ function showAppIntroFilm(done){
   var DUR = 10, t0 = Date.now(), closed = false;
   function finish(){
     if (closed) return; closed = true;
-    try { v.pause(); } catch(e){}
+    /* the sound belongs to the film: it stops with it */
+    try { v.pause(); v.currentTime = 0; } catch(e){}
     layer.classList.add('cg-gintro-out');
     setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); if (done) done(); }, 260);
   }
@@ -3145,12 +3144,15 @@ function showAppIntroFilm(done){
   }
   function startFilm(){
     try {
-      if (v.duration && isFinite(v.duration) && v.duration > 0){
-        v.playbackRate = Math.max(0.4, Math.min(1, v.duration / DUR));
-      }
-      var pr = v.play(); if (pr && pr.catch) pr.catch(function(){});
-    } catch(e){}
+      v.muted = false; v.volume = 1;
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function(){
+        /* a phone blocks sound until the first tap: the film still plays, silently */
+        try { v.muted = true; var p2 = v.play(); if (p2 && p2.catch) p2.catch(function(){}); } catch(e){}
+      });
+    } catch(e){ try { v.muted = true; v.play(); } catch(x){} }
   }
+  v.addEventListener('ended', finish, {once:true});
   if (v.readyState >= 2) startFilm(); else v.addEventListener('loadeddata', startFilm, {once:true});
   setTimeout(tick, 90);
   return layer;
@@ -3160,66 +3162,24 @@ function showIntro(){
   if (S.introShown || S._introBusy) return false;
   S._introBusy = true;
   var started = false;
-  var film = null;
-  function fallback(){
+  /* one cold-start screen: the film. if it is slow to load the app goes straight to
+     the lobby after three seconds, and no second splash takes its place */
+  function skip(){
     if (started) return; started = true;
-    if (film && film.parentNode) film.parentNode.removeChild(film);
-    showLockupIntro();
+    S.introShown = true;
   }
   function useFilm(){
     if (started) return; started = true;
     S.introShown = true;
-    film = showAppIntroFilm(null);
-    try { if (window.CafeAudio && CafeAudio.sting) CafeAudio.sting(); } catch(e){}
+    showAppIntroFilm(null);
   }
   try {
     var probe = document.createElement('video');
-    probe.src = 'videos/app-intro.mp4'; probe.muted = true; probe.preload = 'auto';
+    probe.src = 'videos/app-intro.mp4'; probe.preload = 'auto';
     probe.addEventListener('loadeddata', useFilm, {once:true});
-    probe.addEventListener('error', fallback, {once:true});
-    setTimeout(fallback, 1500);
-  } catch(e){ fallback(); }
-  return true;
-}
-
-function showLockupIntro(){
-  if (S.introShown) return false;
-  S.introShown = true;
-  var layer=el('div','cg-brand-splash');
-  layer.id='cg-splash';
-  layer.setAttribute('dir','rtl');
-  var image=el('img','cg-brand-lockup');
-  image.alt='كافيه جيمز';
-  image.decoding='async';
-  var fallback=el('div','cg-brand-fallback','كافيه جيمز');
-  var done=false, timer;
-  function close(){
-    if (done) return;
-    done=true;
-    clearTimeout(timer);
-    layer.classList.add('cg-brand-out');
-    setTimeout(function(){ layer.remove(); },320);
-  }
-  function tick(){
-    if (done) return;
-    if (layer.classList.contains('cg-hint-open')){ timer=setTimeout(tick,4000); return; }
-    close();
-  }
-  function ready(){
-    clearTimeout(timer);
-    layer.classList.add('cg-brand-ready');
-    timer=setTimeout(tick,3100);
-  }
-  image.addEventListener('load',ready,{once:true});
-  image.addEventListener('error',function(){ image.hidden=true; ready(); },{once:true});
-  layer.appendChild(fallback);
-  layer.appendChild(image);
-  layer.appendChild(landscapeControl());
-  layer.addEventListener('click',close,{once:true});
-  document.body.appendChild(layer);
-  timer=setTimeout(close,4700);
-  image.src='assets/brand/logo-lockup.webp';
-  try { if (window.CafeAudio && CafeAudio.sting) CafeAudio.sting(); } catch(e){}
+    probe.addEventListener('error', skip, {once:true});
+    setTimeout(skip, 3000);
+  } catch(e){ skip(); }
   return true;
 }
 
@@ -3631,7 +3591,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '718';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '719';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

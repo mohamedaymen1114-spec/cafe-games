@@ -110,7 +110,7 @@ function faceSvg(f){
 
 function mount(host, ctx){
   var S = { tiles:[], sel:null, score:0, combo:0, lastMatch:0, left:SECONDS, over:false, timer:null,
-            seed:0, shuffles:SHUFFLES, log:[] };
+            seed:0, shuffles:SHUFFLES, log:[], t0:0 };
 
   var root = el('div','mj-wrap'); root.setAttribute('dir','rtl');
   var style = document.createElement('style'); style.textContent = CSS; root.appendChild(style);
@@ -187,7 +187,7 @@ function mount(host, ctx){
       pool = pool.filter(function(t){ return t !== a && t !== b; });
     }
     S.tiles = tiles; S.sel = null; S.score = 0; S.combo = 0; S.lastMatch = 0;
-    S.left = SECONDS; S.over = false; S.shuffles = SHUFFLES; S.log = [];
+    S.left = SECONDS; S.over = false; S.shuffles = SHUFFLES; S.log = []; S.t0 = Date.now();
     shuffleBtn.textContent = 'خلط · ' + S.shuffles;
     render(); paintStats();
   }
@@ -242,6 +242,8 @@ function mount(host, ctx){
     if (S.sel.id === t.id){ S.sel = null; render(); return; }
     if (S.sel.face === t.face){
       var a = S.sel; S.sel = null;
+      /* the pair goes in the run log, so the server can replay the board and decide */
+      S.log.push({ a:'p', i:[S.tiles.indexOf(a), S.tiles.indexOf(t)], t: Date.now() - S.t0 });
       a.gone = true; t.gone = true;
       var now = Date.now();
       S.combo = (now - S.lastMatch <= COMBO_WINDOW) ? S.combo + 1 : 1;
