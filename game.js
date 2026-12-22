@@ -689,7 +689,9 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 .cg-appintro .cg-gintro-bar,.cg-appintro .cg-gintro-cap{z-index:3}
 /* the caption stays above the bar, the way it already sat before the portrait film */
 .cg-appintro .cg-gintro-cap{bottom:calc(60px + env(safe-area-inset-bottom));padding:6px 16px;border-radius:999px;background:rgba(6,10,18,.62);border:1px solid rgba(243,197,106,.35);color:#F3C56A;font-size:14px;letter-spacing:.3px}
-.cg-appintro .cg-gintro-bar{bottom:calc(30px + env(safe-area-inset-bottom))}
+.cg-appintro .cg-gintro-bar{bottom:calc(18px + env(safe-area-inset-bottom));width:62%;max-width:520px;height:10px;background:rgba(10,8,6,.72);box-shadow:0 0 0 1px rgba(243,197,106,.4),0 4px 14px rgba(0,0,0,.6)}
+.cg-appintro .cg-gintro-pct{inset:auto 0 -22px 0;height:18px;font:800 11px 'Tajawal','Cairo',sans-serif;color:#FFD37A;letter-spacing:.5px}
+.cg-appintro .cg-gintro-fill{background:linear-gradient(180deg,#FFE9A8,#E0A63A)}
 /* the loading bar is red on a dark gold-edged track, the way he asked for it: the
    white plate it used to sit on read as a browser bar, not part of the app */
 .cg-gintro-bar{position:relative;width:86%;max-width:760px;height:14px;border-radius:999px;
@@ -3663,7 +3665,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '880';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '881';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
