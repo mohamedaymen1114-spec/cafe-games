@@ -1,0 +1,204 @@
+/* شطرنج: لوحة ٨×٨، حركات كل القطع كاملة (مع كش وترقّي البيادق)، والخصم بيلعب لوحده.
+   لعبة مهارة بلا فلوس. */
+(function(){
+'use strict';
+var CSS = `
+.ch-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
+.ch-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.ch-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
+.ch-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
+.ch-turn{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
+.ch-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);margin:8px 8px;border-radius:10px;overflow:hidden;border:2px solid rgba(243,197,106,.4)}
+.ch-sq{position:relative;display:grid;place-items:center;font-size:26px;line-height:1;user-select:none}
+.ch-sq.lt{background:#C9B08A}
+.ch-sq.dk{background:#6B4F32}
+.ch-sq.sel{box-shadow:inset 0 0 0 3px #FFE9A8}
+.ch-sq.mv::after{content:'';width:26%;height:26%;border-radius:50%;background:rgba(95,224,168,.75);position:absolute}
+.ch-sq.cap::after{content:'';position:absolute;inset:6%;border-radius:50%;border:3px solid rgba(224,90,79,.85)}
+.ch-pc{position:relative;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ch-pc.w{color:#FFF6E0}
+.ch-pc.b{color:#20272E}
+.ch-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
+.ch-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.ch-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
+`;
+function inject(){ if (document.getElementById('ch-css')) return; var s=document.createElement('style'); s.id='ch-css'; s.textContent=CSS; document.head.appendChild(s); }
+/* board: 64 array, index 0 = a8 ... 63 = h1. pieces: 'P','N','B','R','Q','K' + colour 'w'/'b' */
+var S = { b:null, turn:'w', sel:null, moves:[], done:false, msgEl:null, turnEl:null, boardEl:null, last:null };
+var GLYPH = { K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟' };
+function fresh(){
+  var back = 'rnbqkbnr'.split(''), pawns = 'pppppppp'.split('');
+  S.b = [];
+  for (var i=0;i<8;i++) S.b.push({ t:back[i].toUpperCase(), c:'b' });
+  for (var j=0;j<8;j++) S.b.push({ t:'P', c:'b' });
+  for (var k=0;k<32;k++) S.b.push(null);
+  for (var l=0;l<8;l++) S.b.push({ t:'P', c:'w' });
+  for (var m=0;m<8;m++) S.b.push({ t:back[m].toUpperCase(), c:'w' });
+  S.turn = 'w'; S.sel = null; S.moves = []; S.done = false; S.last = null;
+}
+function idx(r,c){ return r*8 + c; }
+function rc(i){ return [Math.floor(i/8), i%8]; }
+function inside(r,c){ return r>=0 && r<8 && c>=0 && c<8; }
+function clone(b){ return b.map(function(p){ return p ? { t:p.t, c:p.c } : null; }); }
+function pseudo(b, from, turn){
+  var out = [], p = b[from]; if (!p) return out;
+  var r0 = rc(from)[0], c0 = rc(from)[1];
+  function push(r,c){
+    if (!inside(r,c)) return false;
+    var t = b[idx(r,c)];
+    if (t && t.c === turn) return false;
+    out.push(idx(r,c));
+    return !t;
+  }
+  if (p.t === 'P'){
+    var d = p.c === 'w' ? -1 : 1, start = p.c === 'w' ? 6 : 1, prom = p.c === 'w' ? 0 : 7;
+    if (inside(r0+d,c0) && !b[idx(r0+d,c0)]) out.push(idx(r0+d,c0));
+    if (r0 === start && !b[idx(r0+d,c0)] && !b[idx(r0+2*d,c0)]) out.push(idx(r0+2*d,c0));
+    [[d,-1],[d,1]].forEach(function(dd){
+      var r = r0+dd[0], c = c0+dd[1];
+      if (inside(r,c) && b[idx(r,c)] && b[idx(r,c)].c !== turn) out.push(idx(r,c));
+    });
+  } else if (p.t === 'N'){
+    [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(function(d){ push(r0+d[0], c0+d[1]); });
+  } else if (p.t === 'K'){
+    [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]].forEach(function(d){ push(r0+d[0], c0+d[1]); });
+  } else {
+    var dirs = p.t === 'R' ? [[-1,0],[1,0],[0,-1],[0,1]]
+      : p.t === 'B' ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+      : [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+    dirs.forEach(function(d){
+      var r = r0 + d[0], c = c0 + d[1];
+      while (inside(r,c)){
+        var t = b[idx(r,c)];
+        if (!t) out.push(idx(r,c));
+        else { if (t.c !== turn) out.push(idx(r,c)); break; }
+        r += d[0]; c += d[1];
+      }
+    });
+  }
+  return out;
+}
+function findKing(b, c){ for (var i=0;i<64;i++) if (b[i] && b[i].t === 'K' && b[i].c === c) return i; return -1; }
+function attacked(b, sq, by){
+  for (var i=0;i<64;i++){
+    var p = b[i]; if (!p || p.c !== by) continue;
+    if (pseudo(b, i, by).indexOf(sq) >= 0) return true;
+  }
+  return false;
+}
+function legal(b, from, turn){
+  var p = b[from]; if (!p || p.c !== turn) return [];
+  return pseudo(b, from, turn).filter(function(to){
+    var nb = clone(b); nb[to] = nb[from]; nb[from] = null;
+    if (nb[to].t === 'P' && (to < 8 || to >= 56)) nb[to] = { t:'Q', c: turn };
+    var k = findKing(nb, turn);
+    return k < 0 ? true : !attacked(nb, k, turn === 'w' ? 'b' : 'w');
+  });
+}
+function allLegal(b, turn){
+  var out = [];
+  for (var i=0;i<64;i++){ if (b[i] && b[i].c === turn){ legal(b,i,turn).forEach(function(t){ out.push([i,t]); }); } }
+  return out;
+}
+function say(t){ if (S.msgEl) S.msgEl.textContent = t || ''; }
+function paint(){
+  if (!S.boardEl) return;
+  S.boardEl.innerHTML = '';
+  for (var i=0;i<64;i++){
+    var r = rc(i)[0], c = rc(i)[1];
+    var d = document.createElement('div');
+    d.className = 'ch-sq ' + ((r + c) % 2 ? 'dk' : 'lt');
+    d.setAttribute('data-i', i);
+    if (S.sel === i) d.className += ' sel';
+    if (S.moves.indexOf(i) >= 0) d.className += (S.b[i] ? ' cap' : ' mv');
+    var p = S.b[i];
+    if (p){
+      var sp = document.createElement('span');
+      sp.className = 'ch-pc ' + p.c;
+      sp.textContent = GLYPH[p.t];
+      d.appendChild(sp);
+    }
+    S.boardEl.appendChild(d);
+  }
+  if (S.turnEl) S.turnEl.textContent = S.turn === 'w' ? 'دورك' : 'الخصم';
+}
+function applyMove(from, to){
+  S.b[to] = S.b[from]; S.b[from] = null;
+  if (S.b[to].t === 'P' && (to < 8 || to >= 56)) S.b[to] = { t:'Q', c: S.b[to].c };
+  S.last = [from, to];
+}
+function checkState(){
+  var opp = S.turn === 'w' ? 'b' : 'w';
+  var moves = allLegal(S.b, S.turn);
+  var k = findKing(S.b, S.turn);
+  var inCheck = k >= 0 && attacked(S.b, k, opp);
+  if (!moves.length){
+    S.done = true;
+    say(inCheck ? (S.turn === 'w' ? 'كش مات — الخصم كسب' : 'كش مات — كسبت!') : 'تعادل — مفيش حركات');
+    return true;
+  }
+  if (inCheck) say(S.turn === 'w' ? 'أنت في كش!' : 'الخصم في كش');
+  return false;
+}
+function aiMove(){
+  if (S.done) return;
+  var moves = allLegal(S.b, 'b');
+  if (!moves.length) return;
+  var best = null, bestScore = -1e9;
+  var VAL = { P:1, N:3, B:3, R:5, Q:9, K:0 };
+  moves.forEach(function(m){
+    var nb = clone(S.b);
+    var cap = nb[m[1]] ? VAL[nb[m[1]].t] : 0;
+    nb[m[1]] = nb[m[0]]; nb[m[0]] = null;
+    if (nb[m[1]].t === 'P' && (m[1] >= 56)) nb[m[1]] = { t:'Q', c:'b' };
+    var k = findKing(nb, 'w');
+    var sc = cap * 10 + Math.random();
+    if (k >= 0 && attacked(nb, k, 'b')) sc += 4;
+    if (sc > bestScore){ bestScore = sc; best = m; }
+  });
+  applyMove(best[0], best[1]);
+  S.turn = 'w'; paint();
+  if (!checkState()) say('دورك');
+}
+function mount(host, ctx){
+  inject(); fresh();
+  var root = document.createElement('div'); root.className = 'ch-root';
+  var top = document.createElement('div'); top.className = 'ch-top';
+  var back = document.createElement('button'); back.className = 'ch-back'; back.textContent = 'خروج';
+  back.onclick = function(){ if (ctx && ctx.onExit) ctx.onExit(); };
+  var nm = document.createElement('div'); nm.className = 'ch-name'; nm.textContent = 'شطرنج';
+  var tn = document.createElement('div'); tn.className = 'ch-turn'; S.turnEl = tn;
+  top.appendChild(back); top.appendChild(nm); top.appendChild(tn);
+  var board = document.createElement('div'); board.className = 'ch-board'; S.boardEl = board;
+  board.onclick = function(e){
+    var sq = e.target.closest('.ch-sq'); if (!sq) return;
+    if (S.turn !== 'w' || S.done) return;
+    var i = +sq.getAttribute('data-i');
+    if (S.sel !== null && S.moves.indexOf(i) >= 0){
+      applyMove(S.sel, i);
+      S.sel = null; S.moves = [];
+      S.turn = 'b'; paint();
+      if (checkState()) return;
+      setTimeout(function(){ aiMove(); }, 450);
+      return;
+    }
+    if (S.b[i] && S.b[i].c === 'w'){ S.sel = i; S.moves = legal(S.b, i, 'w'); paint(); }
+    else { S.sel = null; S.moves = []; paint(); }
+  };
+  var msg = document.createElement('div'); msg.className = 'ch-msg'; S.msgEl = msg;
+  var acts = document.createElement('div'); acts.className = 'ch-actions';
+  var again = document.createElement('button'); again.className = 'ch-btn'; again.textContent = 'لعبة جديدة';
+  again.onclick = function(){ fresh(); paint(); say('دوس على قطعة بيضا'); };
+  acts.appendChild(again);
+  root.appendChild(top); root.appendChild(board); root.appendChild(msg); root.appendChild(acts);
+  host.appendChild(root);
+  paint(); say('دوس على قطعة بيضا');
+}
+window.CafeGames.register({
+  id:'chess', name:'شطرنج',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><path d="M7 20h10M8 20v-3h8v3M9 17V9l3-3 3 3v8M12 6V3"/><path d="M6 9h12"/></svg>',
+  tagline:'٨×٨ · كش مات',
+  mount: mount
+});
+window.ChessGame = { state: S };
+})(typeof window !== 'undefined' ? window : this);
