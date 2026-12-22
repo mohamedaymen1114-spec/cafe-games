@@ -2638,7 +2638,7 @@ function reqCard(r, kind){
   if (r.from_number || r.to_number){
     var nums = el('div');
     nums.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin:8px 0 4px';
-    [['حوّل من', r.from_number], ['حوّل له', r.to_number]].forEach(function(pair){
+    [['حوّل من', r.from_number], ['حوّل له', r.to_number], ['رقم العملية', r.txn_ref]].forEach(function(pair){
       if (!pair[1]) return;
       var row = el('div');
       row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;'

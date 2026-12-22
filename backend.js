@@ -346,12 +346,15 @@
 
   /* the whole request in one call: coins, the amount he sent, the two numbers and the
      picture. it lands as pending and can never credit a coin by itself. */
-  async function submitTopupFull(coins, amount, method, proofPath, fromNumber, toNumber) {
+  async function submitTopupFull(coins, amount, method, proofPath, fromNumber, toNumber, txnRef) {
     return req('/rest/v1/rpc/submit_topup_v2', {
       method: 'POST',
       body: { p_coins: Number(coins), p_amount: Number(amount), p_method: method || 'cash',
               p_proof_path: proofPath, p_from_number: String(fromNumber || ''),
-              p_to_number: String(toNumber || '') }
+              p_to_number: String(toNumber || ''),
+              /* optional: the transfer's own reference. absent is fine, the request
+                 goes through exactly as it did before this field existed */
+              p_txn_ref: String(txnRef || '') }
     });
   }
 

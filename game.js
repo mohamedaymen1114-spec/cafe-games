@@ -2756,6 +2756,9 @@ function showCoins(){
     var from = field('الرقم اللي حوّلت منه', { inputmode:'tel', dir:'ltr', placeholder:'01xxxxxxxxx' });
     var to = field('الرقم اللي حوّلت له', { inputmode:'tel', dir:'ltr', placeholder:'01xxxxxxxxx' }, (st.pay && (st.pay.vodafone || st.pay.instapay)) || '');
     var amount = field('المبلغ اللي حوّلته (جنيه)', { inputmode:'numeric', dir:'ltr' }, String(p.price_egp || ''));
+    /* optional, never required: the reference on the transfer slip. an old request
+       without it still goes through untouched */
+    var txn = field('رقم العملية (اختياري)', { inputmode:'text', dir:'ltr', placeholder:'من رسالة التحويل' });
 
     var fw = el('div'); fw.style.cssText = 'margin-bottom:10px';
     var fl = el('div', null, 'صورة التحويل');
@@ -2805,7 +2808,8 @@ function showCoins(){
       try {
         var path = await CafeBackend.uploadProof(file.files[0]);
         go.textContent = 'بيبعت الطلب…';
-        var r = await CafeBackend.submitTopupFull(p.coins, amtV, st.method, path, fromV, toV);
+        var txnV = String(txn.value || '').trim().slice(0, 40);
+        var r = await CafeBackend.submitTopupFull(p.coins, amtV, st.method, path, fromV, toV, txnV);
         if (!r || r.ok === false) throw new Error((r && r.error) || 'الطلب ماحصلش');
         st.msg = 'الطلب وصل. الكوينز تنزل أول ما نتأكد إن التحويل وصلك.';
         try { CafeAudio.sfx('win'); } catch(e){}
@@ -3647,7 +3651,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '772';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '773';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
