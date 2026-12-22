@@ -17,9 +17,9 @@ var CSS = `
 .fw-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.fw-stage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:2px 4px 0}
+.fw-stage{flex:0 0 auto;height:62vh;display:flex;align-items:flex-start;justify-content:center;position:relative;overflow:hidden;padding:0}
 .fw-wrap{position:relative;display:block}
-.fw-wheel{position:relative;width:min(94vw,94vw);aspect-ratio:1/1;border-radius:50%;
+.fw-wheel{position:relative;width:min(134vw,62vh);aspect-ratio:1/1;border-radius:50%;
   border:6px solid #E0A63A;box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,233,168,.35);
   transition:transform 3.4s cubic-bezier(.12,.72,.06,1)}
 .fw-slice{position:absolute;inset:0;clip-path:polygon(50% 50%, 100% 50%, 100% 0);display:flex;justify-content:center}
