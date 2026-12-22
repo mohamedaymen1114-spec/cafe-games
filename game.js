@@ -3653,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '795';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '796';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4621,6 +4621,9 @@ function renderAuthLocal(){
   var input = el('input','cafe-input');
   input.setAttribute('placeholder','اكتب اسمك');
   input.setAttribute('maxlength','18');
+  /* a name is already there so one tap is enough to get into the games; he can
+     change it by typing over it */
+  input.value = 'لاعب القهوة';
   form.appendChild(input);
   var picked = AVATARS[0].id;
   var row = el('div','au-avas');
@@ -4637,7 +4640,13 @@ function renderAuthLocal(){
   form.appendChild(row);
   var go = el('button','cafe-btn','ابدأ اللعب');
   go.addEventListener('click', function(){
-    if (!input.value.trim()){ input.focus(); return; }
+    if (!input.value.trim()){
+      input.focus();
+      notice('اكتب اسمك الأول وبعدين اضغط «ابدأ اللعب».');
+      input.style.borderColor = '#C8322B';
+      setTimeout(function(){ input.style.borderColor = ''; }, 1600);
+      return;
+    }
     if (go.disabled) return;
     /* one tap, and the account is real: the coins live on the server from the first
        spin, so the number on the bar moves and the wallet survives a reinstall */
