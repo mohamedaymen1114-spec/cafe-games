@@ -229,8 +229,10 @@ var CSS = `
 
 /* sheets + overlays */
 .cafe-lobby-spacer{flex:1;}
-.cafe-ov{position:absolute;inset:0;background:rgba(3,6,10,.92);display:flex;align-items:flex-end;
-  justify-content:center;z-index:50;animation:cafe-fade .2s ease;}
+.cafe-ov{position:fixed;inset:0;background:rgba(3,6,10,.92);display:flex;align-items:flex-end;
+  /* above the section screens (9600) and their intro (9700): a sheet opened from a
+     section header used to land behind the section and never show */
+  justify-content:center;z-index:9750;animation:cafe-fade .2s ease;}
 @keyframes cafe-fade{from{opacity:0}to{opacity:1}}
 #cafe-net{position:fixed;left:50%;transform:translateX(-50%);z-index:70;pointer-events:none;
   font-size:10.5px;font-weight:800;letter-spacing:.2px;border-radius:999px;
@@ -3651,7 +3653,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '773';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '774';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
