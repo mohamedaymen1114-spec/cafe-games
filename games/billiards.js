@@ -142,6 +142,10 @@ function draw(){
   if (cv.width !== Math.round(box.width * dpr) || cv.height !== Math.round(box.height * dpr)){
     cv.width = Math.round(box.width * dpr); cv.height = Math.round(box.height * dpr);
   }
+  if (S.tb){
+    var tr = S.tb.getBoundingClientRect();
+    S.ins = { x: box.left - tr.left, y: box.top - tr.top };
+  }
   var g2 = cv.getContext('2d');
   g2.setTransform(dpr, 0, 0, dpr, 0, 0);
   var W = box.width, H = box.height;
@@ -211,11 +215,17 @@ function draw(){
          exactly on the ball's edge along the shot axis, and the pull slides it back on
          that same axis only */
       var ux = Math.cos(ang), uy = Math.sin(ang);
-      var gap = cc.r + 1.5 + pull;
-      var tipx = cc.x - ux * gap, tipy = cc.y - uy * gap;
+      /* the canvas is inset inside the table box, and the cue is a child of the table box,
+         so the ball position has to be moved by that inset or the tip sits off the ball */
+      var inx = (S.ins && S.ins.x) || 0, iny = (S.ins && S.ins.y) || 0;
+      /* the photograph is 900x160 with 8px of empty space on its right and its tip line at
+         y=82.5, so both are taken out of the placement */
+      var pad = cw * 8 / 900;
+      var gap = cc.r + 0.5 + pull - pad;
+      var tipx = cc.x + inx - ux * gap, tipy = cc.y + iny - uy * gap;
       S.cueImg.style.display = 'block';
       S.cueImg.style.width = cw + 'px'; S.cueImg.style.height = chh + 'px';
-      S.cueImg.style.left = (tipx - cw) + 'px'; S.cueImg.style.top = (tipy - chh / 2) + 'px';
+      S.cueImg.style.left = (tipx - cw) + 'px'; S.cueImg.style.top = (tipy - chh * (82.5 / 160)) + 'px';
       S.cueImg.style.transformOrigin = '100% 50%';
       S.cueImg.style.transform = 'rotate(' + ang + 'rad)';
     } else { S.cueImg.style.display = 'none'; }
@@ -316,6 +326,7 @@ function mount(host, ctx){
   var cueImg = document.createElement('img'); cueImg.className = 'bi-cue'; cueImg.alt = '';
   cueImg.src = 'assets/billiards/cue1.webp'; cueImg.draggable = false;
   S.cueImg = cueImg; tableBox.appendChild(cueImg);
+  S.tb = tableBox; S.ins = null;
   stage.appendChild(tableBox);
 
   var msg = document.createElement('div'); msg.className = 'bi-msg'; S.msg = msg;
