@@ -15,9 +15,8 @@ var CSS = `
 .bg-point.sel{box-shadow:inset 0 0 0 2px #FFE9A8;border-radius:4px}
 .bg-point.hint{box-shadow:inset 0 0 0 2px rgba(95,224,168,.75);border-radius:4px}
 .bg-chips{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none}
-.bg-point.bot .bg-chips{flex-direction:column-reverse;justify-content:flex-start}
-.bg-chip{width:96%;height:auto;display:block;margin-top:-16%;flex:0 0 auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-.bg-point.bot .bg-chip{margin-top:0;margin-bottom:-16%}
+.bg-point.bot .bg-chips{justify-content:flex-end}
+.bg-chip{width:95%;height:auto;display:block;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .bg-dice{display:flex;gap:5px;align-items:center;justify-content:center}
 .bg-dice img{width:26px;height:26px;display:block}
 .bg-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:4px 14px 6px}
@@ -157,17 +156,29 @@ function aiMove(){
   setTimeout(function(){ if (S.turn === 1 && !S.done) aiMove(); }, 650);
 }
 
-/* the photograph is 16:9: the felt runs from 15.5% to 86.5% across, the hinge sits in the
-   middle, and each of the twenty-four points is one twelfth of that width */
-var PX0 = 0.155, PX1 = 0.865, PBAR = 0.016, PY_TOP = 0.05, PY_H = 0.37, PY_BOT = 0.58;
+/* the twenty-four points, read straight off the coordinate map that came with the board:
+   column centres in percent of the image, top row at 11.89% and bottom row at 89.67%.
+   the bottom row runs right to left so the track stays continuous (12 meets 13 under the
+   right end of the bar, and 18 meets 19 across it) */
+var PX_TOP = [19.52, 24.48, 29.45, 34.42, 39.39, 44.36, 55.64, 60.61, 65.58, 70.55, 75.52, 80.48];
+var POINT_W = 4.97, PY_TOP = 11.89, PY_BOT = 89.67, PY_LEN = 30.0;
+var POINTS = (function(){
+  var a = [], i;
+  for (i = 0; i < 6; i++) a[1 + i] = { x: PX_TOP[i], top: PY_TOP, bot: false };          /* 1-6  */
+  for (i = 0; i < 6; i++) a[7 + i] = { x: PX_TOP[6 + i], top: PY_TOP, bot: false };      /* 7-12 */
+  for (i = 0; i < 6; i++) a[13 + i] = { x: PX_TOP[11 - i], top: PY_BOT, bot: true };     /* 13-18 right to left */
+  for (i = 0; i < 6; i++) a[19 + i] = { x: PX_TOP[5 - i], top: PY_BOT, bot: true };      /* 19-24 right to left */
+  return a;
+})();
 function pointBox(p){
-  var w = (PX1 - PX0 - PBAR * 2) / 12;
-  var col, x, top;
-  if (p >= 19 && p <= 24){ col = p - 19; x = 0.5 + PBAR + col * w; top = PY_TOP; }
-  else if (p >= 13 && p <= 18){ col = p - 13; x = PX0 + col * w; top = PY_TOP; }
-  else if (p >= 7 && p <= 12){ col = 12 - p; x = PX0 + col * w; top = PY_BOT; }
-  else { col = 6 - p; x = 0.5 + PBAR + col * w; top = PY_BOT; }
-  return { left: x * 100, top: top * 100, width: w * 100, height: PY_H * 100, bot: top === PY_BOT };
+  var q = POINTS[p];
+  return {
+    left: q.x - POINT_W / 2,
+    top: q.bot ? q.top - PY_LEN : q.top,
+    width: POINT_W,
+    height: PY_LEN,
+    bot: q.bot
+  };
 }
 function paint(){
   if (!S.board) return;
