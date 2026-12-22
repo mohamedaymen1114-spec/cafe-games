@@ -15,7 +15,7 @@ var FACE = { cx:0.500, cy:0.368, r:0.360 };
 var CSS = `
 .rl-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#F3E7CE;font-family:inherit;
   background:radial-gradient(120% 100% at 50% 30%,#241608 0%,#0a0704 70%);}
-.rl-root::before{content:"";position:absolute;inset:0;background:url("assets/v2/scenes/scene-roulette.png") center/cover no-repeat;}
+.rl-root::before{content:"";position:absolute;inset:0;background:url("assets/v2/roulette/roulette-table.png") center/cover no-repeat;}
 .rl-root::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 80% at 50% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%);pointer-events:none;}
 .rl-top{position:absolute;z-index:6;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;}
 .rl-name{font-size:14px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.9);}
