@@ -19,7 +19,7 @@ var CSS = `
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .fw-stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;padding:2px 4px 0}
 .fw-wrap{position:relative;display:block}
-.fw-wheel{position:relative;width:min(86vw,58vh);aspect-ratio:1/1;border-radius:50%;
+.fw-wheel{position:relative;width:min(94vw,94vw);aspect-ratio:1/1;border-radius:50%;
   border:6px solid #E0A63A;box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,233,168,.35);
   transition:transform 3.4s cubic-bezier(.12,.72,.06,1)}
 .fw-slice{position:absolute;inset:0;clip-path:polygon(50% 50%, 100% 50%, 100% 0);display:flex;justify-content:center}
@@ -30,6 +30,9 @@ var CSS = `
 .fw-pin{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:0;height:0;z-index:4;
   border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #FFE9A8;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.fw-hist{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px 16px 0;min-height:30px}
+.fw-chip{border:1px solid rgba(243,197,106,.28);border-radius:999px;padding:5px 11px;background:rgba(243,197,106,.08);font:800 11.5px 'Tajawal',sans-serif;color:#E4D6B4}
+.fw-hist-lbl{width:100%;text-align:center;font:800 11px 'Tajawal',sans-serif;color:#A79877;padding-bottom:2px}
 .fw-res{flex:0 0 auto;text-align:center;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;min-height:22px;padding:6px 16px 4px}
 .fw-actions{display:flex;gap:8px;margin-top:auto;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
 .fw-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
@@ -74,10 +77,12 @@ function mount(host, ctx){
   var wrap = document.createElement('div'); wrap.className = 'fw-wrap';
   wrap.appendChild(wheel); wrap.appendChild(pin); stage.appendChild(wrap);
   var res = document.createElement('div'); res.className = 'fw-res'; res.textContent = 'دوس لف وشوف فاكهتك';
+  var hist = document.createElement('div'); hist.className = 'fw-hist';
+  S.histEl = hist; S.hist = [];
   var acts = document.createElement('div'); acts.className = 'fw-actions';
   var spin = document.createElement('button'); spin.className = 'fw-btn'; spin.textContent = 'لُف العجلة';
   acts.appendChild(spin);
-  root.appendChild(top); root.appendChild(stage); root.appendChild(res); root.appendChild(acts);
+  root.appendChild(top); root.appendChild(stage); root.appendChild(res); root.appendChild(hist); root.appendChild(acts);
   host.appendChild(root);
 
   spin.addEventListener('click', function(){
@@ -93,6 +98,15 @@ function mount(host, ctx){
     setTimeout(function(){
       S.spinning = false; spin.disabled = false;
       res.textContent = 'طلعت ' + SLICES[idx].name;
+      try {
+        S.hist.unshift(SLICES[idx].name); S.hist = S.hist.slice(0, 5);
+        hist.innerHTML = '';
+        var lbl = document.createElement('div'); lbl.className = 'fw-hist-lbl'; lbl.textContent = 'آخر اللفات';
+        hist.appendChild(lbl);
+        for (var hi = 0; hi < S.hist.length; hi++){
+          var ch = document.createElement('span'); ch.className = 'fw-chip'; ch.textContent = S.hist[hi]; hist.appendChild(ch);
+        }
+      } catch(e){}
       try { if (window.CafeAudio) CafeAudio.sfx('coin'); } catch(e){}
     }, 3500);
   });

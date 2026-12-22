@@ -20,7 +20,7 @@ var CSS = `
 .sd-cell.br{border-right:2px solid rgba(243,197,106,.55)}
 .sd-cell.bb{border-bottom:2px solid rgba(243,197,106,.55)}
 .sd-msg{text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:0 14px 6px}
-.sd-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:0 12px 8px}
+.sd-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:0 12px 8px;direction:ltr}
 .sd-num{border:0;border-radius:12px;padding:12px 0;font:900 17px 'Tajawal',sans-serif;
   background:rgba(243,197,106,.12);border:1px solid rgba(243,197,106,.28);color:#FFE9A8}
 .sd-num:active{background:rgba(243,197,106,.26)}
