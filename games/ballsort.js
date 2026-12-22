@@ -9,8 +9,8 @@ var CSS = `
 .bs-back{border:0;border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif;border:1px solid rgba(243,197,106,.3)}
 .bs-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .bs-moves{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:64px;text-align:left}
-.bs-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding:14px 14px 6px;align-content:center}
-.bs-tube{position:relative;height:132px;border-radius:16px 16px 20px 20px;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding:8px 6px;
+.bs-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px 10px;padding:10px 14px 4px;align-content:stretch}
+.bs-tube{position:relative;height:100%;min-height:0;border-radius:16px 16px 20px 20px;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding:8px 6px;
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(6,10,8,.55));border:1.5px solid rgba(243,197,106,.28);cursor:pointer;
   box-shadow:inset 0 -10px 18px rgba(0,0,0,.45)}
 .bs-tube.on{border-color:#FFE9A8;box-shadow:0 0 0 2px rgba(255,233,168,.35),inset 0 -10px 18px rgba(0,0,0,.45)}
