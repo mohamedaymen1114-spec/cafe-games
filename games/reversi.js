@@ -12,7 +12,7 @@ var CSS = `
   background:linear-gradient(180deg,#1E5B3A,#12402A);border:2px solid rgba(243,197,106,.35);align-content:stretch}
 .rv-cell{position:relative;background:rgba(0,0,0,.18);border-radius:4px;display:grid;place-items:center;min-height:0}
 .rv-cell.legal{box-shadow:inset 0 0 0 2px rgba(95,224,168,.6)}
-.rv-disc{width:78%;height:78%;border-radius:50%}
+.rv-disc{width:84%;aspect-ratio:1/1;height:auto;border-radius:50%}
 .rv-disc.me{background:radial-gradient(circle at 35% 30%,#FFF0B8,#D9A03C);border:1px solid #8A5E12}
 .rv-disc.op{background:radial-gradient(circle at 35% 30%,#F2E6D2,#B9A78C);border:1px solid #6B5B44}
 .rv-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}

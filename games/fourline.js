@@ -10,7 +10,7 @@ var CSS = `
 .fl-turn{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
 .fl-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:5px;margin:8px 10px;padding:8px;border-radius:14px;
   background:linear-gradient(180deg,#123B63,#0B2540);border:2px solid rgba(243,197,106,.35);align-content:stretch}
-.fl-cell{position:relative;border-radius:50%;background:#071726;box-shadow:inset 0 2px 4px rgba(0,0,0,.6);min-height:0}
+.fl-cell{position:relative;width:88%;aspect-ratio:1/1;align-self:center;justify-self:center;border-radius:50%;background:#071726;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
 .fl-cell.me{background:radial-gradient(circle at 35% 30%,#FFE9A8,#D9A03C);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}
 .fl-cell.op{background:radial-gradient(circle at 35% 30%,#F2E6D2,#B9A78C);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}
 .fl-cell.win{box-shadow:0 0 0 3px #5FE0A8 inset,0 0 12px rgba(95,224,168,.7)}
