@@ -3,7 +3,7 @@
    الفيزياء هي نفس أرقام النسخة 2D (احتكاك الجوخ، ارتداد الحواف، تصادم متساوي الكتلة). */
 (function(){
 'use strict';
-var W = 2.54, H = 1.27, R = 0.0286, CUSH = 0.05;
+var W = 2.54, H = 1.27, R = 0.0325, CUSH = 0.05;
 var ROLL = 0.994, DECEL = 0.00042, REST = 0.94, CUSHION = 0.88;
 var S = { on:false, scene:null, cam:null, ren:null, balls:[], run:false, aim:0, pw:0, t:0 };
 
@@ -30,8 +30,8 @@ function build(){
   scene.fog = new THREE.Fog(0x0a0f0c, 5.5, 9);
 
   var cam = new THREE.PerspectiveCamera(45, 16/9, 0.05, 40);
-  cam.position.set(0, 2.06, 0.60);
-  cam.lookAt(0, 0, 0.03);
+  cam.position.set(0, 2.18, 0.66);
+  cam.lookAt(0, 0, 0.05);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -110,19 +110,29 @@ function build(){
     m.castShadow = true; m.receiveShadow = true;
     scene.add(m);
   }
-  /* the cushions: a strip of cloth with a bevelled face, the part a ball actually hits */
-  var cushMat = new THREE.MeshStandardMaterial({ map: feltTex, color: 0x123d27, roughness: 0.98, metalness: 0.0 });
-  function cushion(w, d, x, z, rot){
-    var m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.028, d), cushMat);
-    m.position.set(x, 0.016, z);
-    m.rotation.y = rot || 0;
+  /* the cushions: a real pool-table profile - a sloped face with a nose at the top, so the
+     light catches an edge instead of a flat painted strip */
+  var cushMat = new THREE.MeshStandardMaterial({ map: feltTex, color: 0x1e5c3a, roughness: 0.95, metalness: 0.0 });
+  var cushShape = new THREE.Shape();
+  cushShape.moveTo(0, 0);
+  cushShape.lineTo(0.054, 0);
+  cushShape.lineTo(0.054, 0.029);
+  cushShape.lineTo(0.020, 0.035);
+  cushShape.lineTo(0, 0.0315);
+  cushShape.lineTo(0, 0);
+  var cushGeoLong = new THREE.ExtrudeGeometry(cushShape, { depth: W, bevelEnabled: false, curveSegments: 1 });
+  var cushGeoShort = new THREE.ExtrudeGeometry(cushShape, { depth: H, bevelEnabled: false, curveSegments: 1 });
+  function cushionMesh(geo, x, z, ry){
+    var m = new THREE.Mesh(geo, cushMat);
+    m.position.set(x, 0.010, z);
+    m.rotation.y = ry;
     m.castShadow = true; m.receiveShadow = true;
     scene.add(m);
   }
-  cushion(W, 0.03, 0,  H/2 - 0.015, 0);
-  cushion(W, 0.03, 0, -H/2 + 0.015, 0);
-  cushion(0.03, H,  W/2 - 0.015, 0, 0);
-  cushion(0.03, H, -W/2 + 0.015, 0, 0);
+  cushionMesh(cushGeoLong, -W/2, -H/2, Math.PI/2);    /* far rail, face toward +z */
+  cushionMesh(cushGeoLong, -W/2,  H/2, -Math.PI/2);   /* near rail, face toward -z */
+  cushionMesh(cushGeoShort, -W/2,  H/2, Math.PI);     /* left rail, face toward +x */
+  cushionMesh(cushGeoShort,  W/2, -H/2, 0);           /* right rail, face toward -x */
   rail(W + rw*2, rw, 0,  H/2 + rw/2);
   rail(W + rw*2, rw, 0, -H/2 - rw/2);
   rail(rw, H,  W/2 + rw/2, 0);
@@ -338,10 +348,13 @@ function aimUpdate(){
   S.ghost.position.set(ex, R*0.96, ez);
   S.ghost.visible = !!hit;
   /* the cue waits behind the ball on the same line, tilted and coming from off frame */
-  var back = 0.34 + S.pw * 0.42;
-  S.cue.position.set(c.px - ux*back, R + 0.035, c.pz - uz*back);
-  S.cue.rotation.y = Math.atan2(-uz, ux);
-  S.cue.rotation.z = 0.03;
+  var cx2 = W/2 + 0.55, cz2 = H/2 + 0.55;
+  var dx = cx2 - c.px, dz = cz2 - c.pz, dl = Math.hypot(dx, dz) || 1;
+  dx /= dl; dz /= dl;
+  var gap = R + 0.012 + S.pw * 0.26;
+  S.cue.position.set(c.px + dx*gap, R + 0.040, c.pz + dz*gap);
+  S.cue.rotation.y = Math.atan2(dz, -dx);
+  S.cue.rotation.z = 0.02;
   S.cue.visible = true;
 }
 function loop(){
