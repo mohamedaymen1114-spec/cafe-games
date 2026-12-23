@@ -3684,7 +3684,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '952';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '954';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5790,6 +5790,7 @@ function ensureHome2Css(){
 }
 /* the machines stay in the build: one switch decides what the player sees, so putting
    any of them back is a one-line change and nothing is deleted */
+var BILLIARDS_3D = false;   /* the 3D table; the 2D screen stays in the build behind this flag */
 var SLOTS_ENABLED = true;
 var SLOTS_HIDDEN = { bass:1, olympus:1, five:1, vip:1, pharaoh:1, mythic:1, wild:1, sport:1, fruit:1, modern:1 };
 var SLOTS_TAB_HIDDEN = { dragon:1, apples:1, kora:1, warrior:1, sweets:1 };
@@ -6577,7 +6578,7 @@ function renderLobbyHome(){
       { name:'لودو', art:'assets/cards/card-ludo.webp', go:function(){ launch('ludo'); } },
       { name:'إكس أو', art:'assets/cards/card-xo-3d.png', go:function(){ launch('xo'); } },
       { name:'الذاكرة', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory'); } },
-      { name:'بلياردو', art:'assets/cards/card-billiards.webp', go:function(){ launch('billiards'); } },
+      { name:'بلياردو', art:'assets/cards/card-billiards.webp', go:function(){ launch(BILLIARDS_3D ? 'billiards3d' : 'billiards'); } },
       { name:'شطرنج', art:'assets/cards/card-chess-3d.png', go:function(){ launch('chess'); } },
       { name:'سلم وتعبان', art:'assets/cards/card-snakeladder.webp', go:function(){ launch('snakeladder'); } },
       { name:'باكجامون', art:'assets/cards/card-backgammon.webp', go:function(){ launch('backgammon'); } },
