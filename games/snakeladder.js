@@ -5,28 +5,81 @@
 var LADDERS = { 3:22, 8:30, 28:55, 36:70, 50:73, 71:92, 88:99 };
 var SNAKES  = { 17:7, 54:34, 62:19, 64:60, 87:24, 93:73, 95:75 };
 var CSS = `
-.sn-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
-.sn-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
-.sn-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
-.sn-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.sn-tries{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:58px;text-align:left}
-.sn-board{flex:1 1 auto;position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:2px;padding:8px 10px;align-content:stretch}
+.sn-root{position:absolute;inset:0;display:flex;flex-direction:column;
+  background:radial-gradient(120% 90% at 50% 0%,#1d3a5c,#0a1524 70%,#050a12 100%) !important;
+  color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;overflow:hidden}
+/* the blue geometric wall behind the board, like the reference clip */
+.sn-root::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(135deg,rgba(120,190,255,.10) 25%,transparent 25%,transparent 50%,rgba(120,190,255,.10) 50%,rgba(120,190,255,.10) 75%,transparent 75%);
+  background-size:26px 26px}
+.sn-top{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 10px 2px}
+.sn-back{border:1px solid rgba(243,197,106,.32);border-radius:999px;padding:5px 12px;background:rgba(8,20,34,.75);color:#F3E3BE;font:800 11.5px 'Tajawal',sans-serif}
+.sn-tries{white-space:nowrap;font:800 11px 'Tajawal',sans-serif;color:#C9BFA8}
+/* one tile per player: colour dot, name and the square they stand on */
+.sn-tiles{flex:1 1 auto;display:flex;gap:6px;justify-content:center;min-width:0}
+.sn-tile{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.32));
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.sn-tile b{font:900 11.5px 'Tajawal',sans-serif;color:#F6EEDC}
+.sn-tile i{width:10px;height:10px;border-radius:50%;display:block;box-shadow:inset 0 -2px 3px rgba(0,0,0,.5),0 0 6px rgba(255,255,255,.25)}
+.sn-tile span{font:800 10px 'Tajawal',sans-serif;color:#C9BFA8;direction:ltr}
+.sn-tile.on{box-shadow:0 0 0 2px #FFD37A,0 3px 12px rgba(255,211,122,.45)}
+.sn-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:grid;place-items:center;perspective:1100px;padding:2px 0}
+/* the board is a real plank seen from above and a little in front: wood frame,
+   a bevel and a soft shadow under it */
+.sn-board{position:relative;height:100%;aspect-ratio:1/1;max-width:100%;
+  transform:rotateX(13deg);transform-style:preserve-3d;
+  border-radius:14px;padding:9px;
+  background:linear-gradient(180deg,#7a4a22,#4d2c12 55%,#331b0a);
+  box-shadow:0 26px 40px -12px rgba(0,0,0,.85),0 0 0 2px rgba(255,214,140,.35),
+             inset 0 2px 0 rgba(255,220,160,.35),inset 0 -4px 8px rgba(0,0,0,.6)}
+.sn-grid{position:relative;width:100%;height:100%;display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:1.5px;
+  border-radius:7px;overflow:hidden;box-shadow:inset 0 0 22px rgba(0,0,0,.65)}
+.sn-cell{position:relative;min-height:0;display:block;border-radius:2px;
+  background:linear-gradient(160deg,#f7efd8,#dccfae 70%,#c8b98f);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 3px rgba(0,0,0,.22)}
+.sn-cell.alt{background:linear-gradient(160deg,#e9dcbb,#cbbb92 70%,#b3a279)}
+.sn-cell b{position:absolute;top:0;right:2px;font:900 11px 'Tajawal',sans-serif;color:#3d2f16;
+  text-shadow:0 1px 0 rgba(255,255,255,.85),0 0 4px rgba(255,255,255,.6);letter-spacing:0;line-height:1.15}
+.sn-cell.up b{color:#1d6b45}
+.sn-cell.down b{color:#a12b1f}
+.sn-cell.here{box-shadow:inset 0 0 0 2px #FFD37A,inset 0 0 12px rgba(255,211,122,.55)}
 .sn-links{position:absolute;inset:0;pointer-events:none;z-index:3}
-.sn-cell{position:relative;height:100%;min-height:0;border-radius:5px;display:grid;place-items:center;font:800 8.5px 'Tajawal',sans-serif;
-  background:rgba(243,197,106,.08);border:1px solid rgba(243,197,106,.16);color:#CFC3A8}
-.sn-cell.up{background:rgba(95,224,168,.18);border-color:rgba(95,224,168,.45);color:#8FF0C4}
-.sn-cell.down{background:rgba(224,90,79,.18);border-color:rgba(224,90,79,.45);color:#FFB3A6}
-.sn-cell.here{background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;border-color:#FFE9A8;font-weight:900}
-.sn-me{position:absolute;right:2px;bottom:1px;width:9px;height:9px;border-radius:50%;background:#2A1B04;box-shadow:0 0 0 1.5px #FFE9A8}
-.sn-msg{text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
-.sn-actions{display:flex;gap:8px;padding:0 14px calc(12px + env(safe-area-inset-bottom))}
-.sn-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
-  background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
-.sn-btn.ghost{background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.3);color:#F3E3BE}
-.sn-btn:disabled{opacity:.55}
+/* the two pawns: a turned wooden piece with a base, a body and a head */
+.sn-pawn{position:absolute;width:15px;height:21px;margin:-19px 0 0 -7.5px;z-index:6;pointer-events:none;
+  transition:left .18s ease,top .18s ease}
+.sn-pawn .base{position:absolute;left:50%;bottom:0;width:15px;height:5px;margin-left:-7.5px;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 40%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+.sn-pawn .body{position:absolute;left:50%;bottom:1px;width:11px;height:15px;margin-left:-5.5px;border-radius:6px 6px 4px 4px;
+  box-shadow:inset -2px -2px 4px rgba(0,0,0,.45),inset 2px 2px 3px rgba(255,255,255,.55),0 3px 5px rgba(0,0,0,.5)}
+.sn-pawn .head{position:absolute;left:50%;bottom:12px;width:8px;height:8px;margin-left:-4px;border-radius:50%;
+  box-shadow:inset -2px -2px 3px rgba(0,0,0,.4),inset 1px 1px 2px rgba(255,255,255,.6)}
+.sn-pawn.p0 .body,.sn-pawn.p0 .head{background:radial-gradient(60% 60% at 35% 30%,#ff8a72,#c32b1c 70%,#7d1409)}
+.sn-pawn.p1 .body,.sn-pawn.p1 .head{background:radial-gradient(60% 60% at 35% 30%,#7fb6ff,#1f5fc4 70%,#0d2f70)}
+/* the dice: a real cube that tumbles and settles on the face that was rolled */
+.sn-dicebox{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:8;width:58px;height:58px}
+.sn-dice{position:relative;width:100%;height:100%;border-radius:11px;
+  background:linear-gradient(155deg,#ffffff 0%,#f4f0e4 46%,#d9d2bf 78%,#bdb49c 100%);
+  box-shadow:0 10px 18px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.95),
+             inset 0 -5px 8px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.18);
+  background-repeat:no-repeat;background-position:center;background-size:74% 74%}
+.sn-dice.roll{animation:snTumble .8s cubic-bezier(.32,.9,.3,1) both}
+@keyframes snTumble{
+  0%{transform:rotate(0deg) scale(1)}
+  30%{transform:rotate(-190deg) scale(1.18)}
+  62%{transform:rotate(150deg) scale(.92)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+.sn-msg{position:relative;z-index:5;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE9A8;min-height:18px;padding:1px 14px 4px;text-shadow:0 2px 6px #000}
+.sn-actions{position:relative;z-index:5;display:flex;gap:8px;padding:0 14px calc(9px + env(safe-area-inset-bottom))}
+.sn-btn{flex:1 1 0;border:0;border-radius:13px;padding:11px 10px;font:900 13.5px 'Tajawal',sans-serif;
+  background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.sn-btn.ghost{background:rgba(8,20,34,.8);border:1px solid rgba(243,197,106,.3);color:#F3E3BE;box-shadow:none}
+.sn-btn:disabled{opacity:.5}
 `;
 function inject(){ if (document.getElementById('sn-css')) return; var s=document.createElement('style'); s.id='sn-css'; s.textContent=CSS; document.head.appendChild(s); }
-var S = { el:null, ctx:null, pos:0, tries:0, busy:false };
+var S = { el:null, ctx:null, pos:[0,0], turn:0, tries:0, busy:false, grid:null, dice:null, tiles:null, rollB:null };
 
 function cellNumber(r, c){ /* row 0 is the top row and holds 100..91 */
   var rowFromBottom = 9 - r;
@@ -34,99 +87,230 @@ function cellNumber(r, c){ /* row 0 is the top row and holds 100..91 */
   return (rowFromBottom % 2 === 0) ? base + (10 - c) : base + c + 1;
 }
 function paint(){
-  if (!S.board) return;
-  S.board.innerHTML = '';
+  if (!S.grid) return;
+  S.grid.innerHTML = '';
   for (var r = 0; r < 10; r++){
     for (var c = 0; c < 10; c++){
       var n = cellNumber(r, c);
       var cell = document.createElement('div');
-      cell.className = 'sn-cell' + (LADDERS[n] ? ' up' : '') + (SNAKES[n] ? ' down' : '') + (S.pos === n ? ' here' : '');
-      cell.textContent = n;
-      if (S.pos === n){ var me = document.createElement('i'); me.className = 'sn-me'; cell.appendChild(me); }
-      S.board.appendChild(cell);
+      var here = (S.pos[0] === n || S.pos[1] === n);
+      cell.className = 'sn-cell' + (((r + c) % 2) ? ' alt' : '') + (LADDERS[n] ? ' up' : '') +
+                       (SNAKES[n] ? ' down' : '') + (here ? ' here' : '');
+      var b = document.createElement('b'); b.textContent = n; cell.appendChild(b);
+      S.grid.appendChild(cell);
     }
   }
-  if (S.triesEl) S.triesEl.textContent = 'رميات ' + S.tries;
   drawLinks();
+  paintPawns();
+  paintTiles();
+  if (S.triesEl) S.triesEl.textContent = 'رميات ' + S.tries;
+}
+function cellEl(n){
+  if (!S.grid) return null;
+  for (var i = 0; i < S.grid.children.length; i++){
+    var el = S.grid.children[i];
+    if (el.className.indexOf('sn-cell') === 0 && parseInt(el.firstChild.textContent, 10) === n) return el;
+  }
+  return null;
+}
+/* the pawns stand on their square: a little shadow at the foot and the body above it,
+   so a piece reads as a piece on a board and not as a dot on a picture */
+function paintPawns(){
+  if (!S.grid) return;
+  var old = S.grid.querySelectorAll('.sn-pawn');
+  for (var k = 0; k < old.length; k++) old[k].parentNode.removeChild(old[k]);
+  [0, 1].forEach(function(pi){
+    var n = S.pos[pi];
+    var cell = cellEl(n === 0 ? 1 : n);
+    if (!cell) return;
+    var p = document.createElement('div');
+    p.className = 'sn-pawn p' + pi;
+    p.innerHTML = '<span class="base"></span><span class="body"></span><span class="head"></span>';
+    var off = pi === 0 ? -5 : 5;
+    p.style.left = (cell.offsetLeft + cell.offsetWidth / 2 + off) + 'px';
+    p.style.top = (cell.offsetTop + cell.offsetHeight - 1) + 'px';
+    S.grid.appendChild(p);
+  });
+}
+function paintTiles(){
+  if (!S.tiles) return;
+  S.tiles.innerHTML = '';
+  [{n:'أنت',c:'#c32b1c',p:0},{n:'الكمبيوتر',c:'#1f5fc4',p:1}].forEach(function(t){
+    var d = document.createElement('div');
+    d.className = 'sn-tile' + (S.turn === t.p ? ' on' : '');
+    var dot = document.createElement('i'); dot.style.background = t.c;
+    var nm = document.createElement('b'); nm.textContent = t.n;
+    var sq = document.createElement('span'); sq.textContent = S.pos[t.p] === 0 ? '—' : String(S.pos[t.p]);
+    d.appendChild(dot); d.appendChild(nm); d.appendChild(sq);
+    S.tiles.appendChild(d);
+  });
 }
 
-/* السلالم والتعابين بتترسم خطوط على اللوحة نفسها، من الخانة للخانة */
+/* the ladders and the snakes are drawn on the board itself: the ladder gets two rails,
+   rungs and a shadow under it, the snake gets a tapering body, a head and a shadow, and
+   both stay translucent so the square numbers never disappear under them */
 function drawLinks(){
-  if (!S.board) return;
-  var old = S.board.querySelector('.sn-links'); if (old && old.parentNode) old.parentNode.removeChild(old);
-  var w = S.board.clientWidth, h = S.board.clientHeight;
+  if (!S.grid) return;
+  var old = S.grid.querySelector('.sn-links'); if (old && old.parentNode) old.parentNode.removeChild(old);
+  var w = S.grid.clientWidth, h = S.grid.clientHeight;
   if (!w || !h) return;
   var NS = 'http://www.w3.org/2000/svg';
   var svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'sn-links');
   svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
   svg.setAttribute('width', w); svg.setAttribute('height', h);
-  var cells = S.board.children;
   function center(n){
-    for (var i = 0; i < cells.length; i++){
-      var el = cells[i];
-      if (el.classList && el.classList.contains('sn-cell') && parseInt(el.textContent, 10) === n){
-        return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
-      }
-    }
-    return null;
+    var el = cellEl(n);
+    if (!el) return null;
+    return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
   }
   function add(tag, attrs){
     var e = document.createElementNS(NS, tag);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     svg.appendChild(e);
+    return e;
   }
   Object.keys(LADDERS).forEach(function(from){
     var a = center(parseInt(from, 10)), b = center(LADDERS[from]);
     if (!a || !b) return;
     var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var nx = -dy / len * 3.4, ny = dx / len * 3.4;
-    add('line', {x1:a.x+nx, y1:a.y+ny, x2:b.x+nx, y2:b.y+ny, stroke:'#F3C56A', 'stroke-width':2.8, 'stroke-linecap':'round', opacity:.95});
-    add('line', {x1:a.x-nx, y1:a.y-ny, x2:b.x-nx, y2:b.y-ny, stroke:'#F3C56A', 'stroke-width':2.8, 'stroke-linecap':'round', opacity:.95});
-    var steps = Math.max(2, Math.round(len / 15));
+    var nx = -dy / len * 3.6, ny = dx / len * 3.6;
+    /* the shadow first, offset down and to the left, so the ladder stands off the board */
+    add('line', {x1:a.x+nx-2, y1:a.y+ny+3, x2:b.x+nx-2, y2:b.y+ny+3, stroke:'rgba(0,0,0,.35)', 'stroke-width':3.4, 'stroke-linecap':'round'});
+    add('line', {x1:a.x-nx-2, y1:a.y-ny+3, x2:b.x-nx-2, y2:b.y-ny+3, stroke:'rgba(0,0,0,.35)', 'stroke-width':3.4, 'stroke-linecap':'round'});
+    add('line', {x1:a.x+nx, y1:a.y+ny, x2:b.x+nx, y2:b.y+ny, stroke:'#FFE3A0', 'stroke-width':2.6, 'stroke-linecap':'round'});
+    add('line', {x1:a.x-nx, y1:a.y-ny, x2:b.x-nx, y2:b.y-ny, stroke:'#D9A64A', 'stroke-width':2.6, 'stroke-linecap':'round'});
+    var steps = Math.max(3, Math.round(len / 13));
     for (var i = 1; i < steps; i++){
       var t = i / steps, px = a.x + dx * t, py = a.y + dy * t;
-      add('line', {x1:px+nx, y1:py+ny, x2:px-nx, y2:py-ny, stroke:'#E0A63A', 'stroke-width':2, 'stroke-linecap':'round', opacity:.95});
+      add('line', {x1:px+nx, y1:py+ny+2, x2:px-nx, y2:py-ny+2, stroke:'rgba(0,0,0,.3)', 'stroke-width':1.8});
+      add('line', {x1:px+nx, y1:py+ny, x2:px-nx, y2:py-ny, stroke:'#F6C868', 'stroke-width':1.6, 'stroke-linecap':'round'});
     }
   });
   Object.keys(SNAKES).forEach(function(from){
     var a = center(parseInt(from, 10)), b = center(SNAKES[from]);
     if (!a || !b) return;
     var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var nx = -dy / len, ny = dx / len, amp = Math.min(15, len * 0.24);
-    var d = 'M' + a.x + ' ' + a.y, i, t, px, py, s;
-    for (i = 1; i <= 6; i++){
-      t = i / 6; px = a.x + dx * t; py = a.y + dy * t;
-      s = (i % 2 ? 1 : -1) * amp * (i === 6 ? 0 : 1);
-      d += ' Q' + (px + nx * s * 1.5) + ' ' + (py + ny * s * 1.5) + ' ' + px + ' ' + py;
+    var nx = -dy / len, ny = dx / len, amp = Math.min(13, len * 0.22);
+    function bodyPath(off){
+      var d = 'M' + a.x + ' ' + (a.y + off), i, t, px, py, s;
+      for (i = 1; i <= 6; i++){
+        t = i / 6; px = a.x + dx * t; py = a.y + dy * t;
+        s = (i % 2 ? 1 : -1) * amp * (i === 6 ? 0 : 1);
+        d += ' Q' + (px + nx * s * 1.5) + ' ' + (py + ny * s * 1.5 + off) + ' ' + px + ' ' + (py + off);
+      }
+      return d;
     }
-    add('path', {d:d, fill:'none', stroke:'#3FBF8B', 'stroke-width':3.2, 'stroke-linecap':'round', opacity:.95});
-    add('circle', {cx:a.x, cy:a.y, r:3.6, fill:'#3FBF8B'});
-    add('circle', {cx:b.x, cy:b.y, r:2.4, fill:'#3FBF8B', opacity:.8});
+    add('path', {d:bodyPath(3), fill:'none', stroke:'rgba(0,0,0,.34)', 'stroke-width':5, 'stroke-linecap':'round'});
+    add('path', {d:bodyPath(0), fill:'none', stroke:'#2f9c72', 'stroke-width':4.6, 'stroke-linecap':'round'});
+    add('path', {d:bodyPath(0), fill:'none', stroke:'#63d9a6', 'stroke-width':1.7, 'stroke-linecap':'round', opacity:.85});
+    add('circle', {cx:a.x, cy:a.y, r:4.4, fill:'#2f9c72', stroke:'#9defc8', 'stroke-width':1.1});
+    add('circle', {cx:a.x - 1.2, cy:a.y - 1.2, r:.9, fill:'#0b1a14'});
+    add('circle', {cx:a.x + 1.4, cy:a.y - 1.2, r:.9, fill:'#0b1a14'});
+    add('circle', {cx:b.x, cy:b.y, r:2.2, fill:'#2f9c72', opacity:.85});
   });
-  S.board.appendChild(svg);
+  S.grid.appendChild(svg);
 }
 function say(t){ if (S.msgEl) S.msgEl.textContent = t || ''; }
+
+/* the dice: a real cube that tumbles through the air and settles showing the number */
+var PIPS = {
+  1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]],
+  4:[[0,0],[2,0],[0,2],[2,2]], 5:[[0,0],[2,0],[1,1],[0,2],[2,2]],
+  6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]
+};
+function pipURI(n){
+  var dots = PIPS[n].map(function(d){
+    return '<circle cx="' + (6 + d[0] * 12) + '" cy="' + (6 + d[1] * 12) + '" r="3.6" fill="#1b1b1b"/>';
+  }).join('');
+  return 'url("data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">' + dots + '</svg>') + '")';
+}
+var FACE_TURN = {1:'', 2:'rotateY(180deg)', 3:'rotateY(-90deg)', 4:'rotateY(90deg)', 5:'rotateX(-90deg)', 6:'rotateX(90deg)'};
+var DICE_BASE = 'rotateX(-18deg) rotateY(24deg)';
+function showDice(n){
+  if (!S.dice) return;
+  /* the pips are one layer over the ivory face: setting the image alone would wipe
+     the face and leave a transparent cube */
+  S.dice.style.backgroundImage = pipURI(n) + ', ' + DICE_FACE;
+  S.dice.style.backgroundSize = '74% 74%, 100% 100%';
+  S.dice.style.backgroundPosition = 'center, center';
+  S.dice.style.backgroundRepeat = 'no-repeat, no-repeat';
+}
+var DICE_FACE = 'linear-gradient(155deg,#ffffff 0%,#f4f0e4 46%,#d9d2bf 78%,#bdb49c 100%)';
+function throwDice(n, done){
+  if (!S.dice){
+    if (done) done();
+    return;
+  }
+  S.dice.classList.remove('roll');
+  void S.dice.offsetWidth;
+  S.dice.classList.add('roll');
+  setTimeout(function(){
+    S.dice.classList.remove('roll');
+    showDice(n);
+    if (done) done();
+  }, 820);
+}
+
+function movePiece(pi, from, to, done){
+  var steps = Math.abs(to - from), dir = to > from ? 1 : -1;
+  if (steps > 12 || to < from){ S.pos[pi] = to; paintPawns(); paintTiles(); if (done) done(); return; }
+  var i = 0;
+  (function walk(){
+    if (i >= steps){ if (done) done(); return; }
+    i++; S.pos[pi] = from + dir * i;
+    paintPawns(); paintTiles();
+    if (i % 1 === 0) sfx('tap');
+    setTimeout(walk, 130);
+  })();
+}
+function sfx(name){ try { if (window.CafeAudio && CafeAudio.sfx) CafeAudio.sfx(name); } catch(e){} }
 
 function roll(){
   if (S.busy) return;
   S.busy = true;
-  var d = 1 + Math.floor(Math.random() * 6);
+  if (S.rollB) S.rollB.disabled = true;
+  var pi = S.turn, d = 1 + Math.floor(Math.random() * 6);
   S.tries++;
-  var next = S.pos + d;
-  if (next > 100){ say('الزهر طلع ' + d + ' — محتاج رقم مظبوط عشان توصل 100'); paint(); S.busy = false; return; }
-  S.pos = next;
-  var note = 'الزهر ' + d + ' · خنت على ' + S.pos;
-  if (LADDERS[S.pos]){ note += ' · سلم! طلعت لـ' + LADDERS[S.pos]; S.pos = LADDERS[S.pos]; }
-  else if (SNAKES[S.pos]){ note += ' · تعبان! نزلت لـ' + SNAKES[S.pos]; S.pos = SNAKES[S.pos]; }
-  paint();
-  if (S.pos === 100){
-    say('وصلت 100 في ' + S.tries + ' رمية 🎉');
-    S.busy = false;
-    return;
+  if (S.triesEl) S.triesEl.textContent = 'رميات ' + S.tries;
+  throwDice(d, function(){
+    var from = S.pos[pi], next = from + d;
+    if (next > 100){
+      say((pi ? 'الكمبيوتر' : 'أنت') + ': الزهر ' + d + ' — محتاج رقم مظبوط عشان توصل 100');
+      return endTurn();
+    }
+    movePiece(pi, from, next, function(){
+      var note = (pi ? 'الكمبيوتر' : 'أنت') + ' · الزهر ' + d + ' · خنت على ' + next;
+      var jump = 0;
+      if (LADDERS[next]){ jump = LADDERS[next]; note += ' · سلم! طلعت لـ' + jump; }
+      else if (SNAKES[next]){ jump = SNAKES[next]; note += ' · تعبان! نزلت لـ' + jump; }
+      if (jump){
+        setTimeout(function(){
+          S.pos[pi] = jump;
+          paintPawns(); paintTiles(); paint();
+          afterJump(note);
+        }, 320);
+        return;
+      }
+      afterJump(note);
+    });
+  });
+  function afterJump(note){
+    say(note);
+    if (S.pos[pi] === 100){
+      say((pi ? 'الكمبيوتر وصل 100' : 'وصلت 100') + ' في ' + S.tries + ' رمية');
+      S.busy = false; if (S.rollB) S.rollB.disabled = false;
+      return;
+    }
+    endTurn();
   }
-  say(note);
-  S.busy = false;
+  function endTurn(){
+    S.turn = 1 - S.turn;
+    paintTiles();
+    S.busy = false;
+    if (S.rollB) S.rollB.disabled = (S.turn === 1);
+    if (S.turn === 1) setTimeout(function(){ if (S.turn === 1) roll(); }, 620);
+  }
 }
 
 function mount(host, ctx){
@@ -136,22 +320,37 @@ function mount(host, ctx){
   var top = document.createElement('div'); top.className = 'sn-top';
   var back = document.createElement('button'); back.className = 'sn-back'; back.textContent = 'رجوع';
   back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
-  var nm = document.createElement('div'); nm.className = 'sn-name'; nm.textContent = 'سلم وتعبان';
+  var tiles = document.createElement('div'); tiles.className = 'sn-tiles'; S.tiles = tiles;
   var tr = document.createElement('div'); tr.className = 'sn-tries'; S.triesEl = tr;
-  top.appendChild(back); top.appendChild(nm); top.appendChild(tr);
-  var board = document.createElement('div'); board.className = 'sn-board'; S.board = board;
+  top.appendChild(back); top.appendChild(tiles); top.appendChild(tr);
+  var stage = document.createElement('div'); stage.className = 'sn-stage';
+  var board = document.createElement('div'); board.className = 'sn-board';
+  var grid = document.createElement('div'); grid.className = 'sn-grid'; S.grid = grid; S.board = board;
+  board.appendChild(grid);
+  stage.appendChild(board);
+  var dbox = document.createElement('div'); dbox.className = 'sn-dicebox';
+  var dice = document.createElement('div'); dice.className = 'sn-dice'; S.dice = dice;
+  dbox.appendChild(dice); stage.appendChild(dbox);
   var msg = document.createElement('div'); msg.className = 'sn-msg'; S.msgEl = msg;
   var acts = document.createElement('div'); acts.className = 'sn-actions';
   var rollB = document.createElement('button'); rollB.className = 'sn-btn'; rollB.textContent = 'ارمي الزهر';
   rollB.addEventListener('click', roll);
+  S.rollB = rollB;
   var again = document.createElement('button'); again.className = 'sn-btn ghost'; again.textContent = 'من الأول';
-  again.addEventListener('click', function(){ S.pos = 0; S.tries = 0; say('يلا نبدأ'); paint(); });
+  again.addEventListener('click', function(){
+    S.pos = [0,0]; S.tries = 0; S.turn = 0; S.busy = false;
+    if (S.rollB) S.rollB.disabled = false;
+    showDice(1); say('ارمي الزهر ووصل 100'); paint();
+  });
   acts.appendChild(again); acts.appendChild(rollB);
-  root.appendChild(top); root.appendChild(board); root.appendChild(msg); root.appendChild(acts);
+  root.appendChild(top); root.appendChild(stage); root.appendChild(msg); root.appendChild(acts);
   host.appendChild(root);
-  S.pos = 0; S.tries = 0;
+  S.pos = [0,0]; S.turn = 0; S.tries = 0; S.busy = false;
+  showDice(1);
   paint(); say('ارمي الزهر ووصل 100');
-  setTimeout(drawLinks, 80); setTimeout(drawLinks, 400);
+  setTimeout(function(){ paint(); }, 120);
+  setTimeout(function(){ paint(); }, 500);
+  window.addEventListener('resize', function(){ setTimeout(paint, 60); });
 }
 
 window.CafeGames.register({
