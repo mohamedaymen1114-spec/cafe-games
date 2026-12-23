@@ -546,7 +546,8 @@ function say(t){ if (S.msg) S.msg.textContent = t || ''; }
    ball that reaches a pocket slides in and shrinks away instead of stopping on the lip */
 var REST = 0.94;      /* ball on ball: a little energy goes into the click */
 var CUSHION = 0.88;   /* cushion: the angle is kept, the speed drops */
-var ROLL = 0.988;     /* the cloth slows a rolling ball every frame */
+var ROLL = 0.994;     /* air drag: a light, speed-proportional loss every frame */
+var DECEL = 0.42;     /* cloth friction: a constant drag, so the ball really stops */
 
 function step(){
   if (!S.running) return;
@@ -569,10 +570,23 @@ function step(){
       var mx = b.vx / n, my = b.vy / n;
       b.x += mx; b.y += my;
       /* rolling, not sliding: the picture turns as far as the ball travels */
-      if (!b.cue) b.rot = (b.rot || 0) + Math.min(0.55, Math.sqrt(mx * mx + my * my) / rad);
+      if (!b.cue){
+        /* a ball rolling to the right turns clockwise, one rolling left turns the other
+           way, so the sign follows the travel and the step is capped to stop strobing */
+        var rstep = Math.min(0.55, Math.abs(mx) / rad);
+        b.rot = (b.rot || 0) + (mx >= 0 ? rstep : -rstep);
+      }
       b.vx *= fr; b.vy *= fr;
-      if (Math.abs(b.vx) < 0.02) b.vx = 0;
-      if (Math.abs(b.vy) < 0.02) b.vy = 0;
+      /* real cloth drags the ball at a steady rate, not a percentage: without this the
+         speed only ever halves and the ball creeps about for ever */
+      var spd = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+      if (spd > 0){
+        var cut = Math.min(spd, DECEL / n);
+        b.vx -= (b.vx / spd) * cut;
+        b.vy -= (b.vy / spd) * cut;
+        spd -= cut;
+      }
+      if (spd < 0.34){ b.vx = 0; b.vy = 0; }
       if (b.vx || b.vy) moving = true;
       /* side spin bends a rolling ball a little; it fades as the ball slows */
       if (b.cue && b.spinLive && b.spinX){
