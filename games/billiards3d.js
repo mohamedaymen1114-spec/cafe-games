@@ -128,36 +128,6 @@ function build(){
   rail(rw, H,  W/2 + rw/2, 0);
   rail(rw, H, -W/2 - rw/2, 0);
 
-  /* the lamp pool: the cloth fades darker toward the rails */
-  var vgC = document.createElement('canvas'); vgC.width = 256; vgC.height = 128;
-  var vgx = vgC.getContext('2d');
-  var vgg = vgx.createRadialGradient(128, 64, 18, 128, 64, 132);
-  vgg.addColorStop(0, 'rgba(255,255,255,1)'); vgg.addColorStop(0.45, 'rgba(190,190,190,1)');
-  vgg.addColorStop(0.78, 'rgba(96,96,96,1)'); vgg.addColorStop(1, 'rgba(58,58,58,1)');
-  vgx.fillStyle = vgg; vgx.fillRect(0, 0, 256, 128);
-  var vgTex = new THREE.CanvasTexture(vgC);
-  var vg = new THREE.Mesh(new THREE.PlaneGeometry(W*1.02, H*1.02),
-    new THREE.MeshBasicMaterial({ map: vgTex, transparent: true, blending: THREE.MultiplyBlending, depthWrite: false }));
-  vg.rotation.x = -Math.PI/2; vg.position.y = 0.0112;
-  scene.add(vg);
-  /* the sights: little diamonds inlaid on the rail tops */
-  var sightMat = new THREE.MeshStandardMaterial({ color: 0xf2ead2, roughness: 0.35, metalness: 0.1, emissive: 0x2a2418 });
-  function sight(x, z, rot){
-    var d = new THREE.Mesh(new THREE.PlaneGeometry(0.016, 0.016), sightMat);
-    d.rotation.x = -Math.PI/2; d.rotation.z = Math.PI/4 + (rot||0);
-    d.position.set(x, 0.0715, z);
-    scene.add(d);
-  }
-    for (var si = 1; si <= 7; si++){
-    if (si === 4) continue;
-    var sx = -W/2 + (W/8)*si;
-    sight(sx,  H/2 + rw*0.5); sight(sx, -H/2 - rw*0.5);
-  }
-  for (var sj = 1; sj <= 3; sj++){
-    if (sj === 2) continue;
-    var sz = -H/2 + (H/4)*sj;
-    sight( W/2 + rw*0.5, sz); sight(-W/2 - rw*0.5, sz);
-  }
   /* six pockets: dark holes sunk into the cloth */
   var pockMat = new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 1.0, metalness: 0.0 });
   var lipMat = new THREE.MeshBasicMaterial({ color: 0x0a0c0d });
@@ -193,8 +163,8 @@ function build(){
     scene.environment = envRT.texture;
     pmrem.dispose();
   } catch(e){}
-  var lamp = new THREE.SpotLight(0xfff4d6, 210, 7.5, Math.PI/3.3, 0.75, 2.2);
-  lamp.position.set(0, 2.35, 0.15);
+  var lamp = new THREE.SpotLight(0xfff4d6, 88, 6.5, Math.PI/4.6, 0.55, 2.0);
+  lamp.position.set(0, 1.62, 0.10);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(2048, 2048);
   lamp.shadow.bias = -0.0009;
