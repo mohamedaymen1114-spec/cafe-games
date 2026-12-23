@@ -19,12 +19,19 @@ function ballColour(id){ return COL[id > 8 ? id - 8 : id] || '#dddddd'; }
 
 function build(){
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0a0f0c);
+  var bgC = document.createElement('canvas'); bgC.width = 512; bgC.height = 256;
+  var bgx = bgC.getContext('2d');
+  var bgg = bgx.createRadialGradient(256, 120, 30, 256, 130, 300);
+  bgg.addColorStop(0, '#2b3b31'); bgg.addColorStop(0.55, '#141d18'); bgg.addColorStop(1, '#070a09');
+  bgx.fillStyle = bgg; bgx.fillRect(0, 0, 512, 256);
+  var bgTex = new THREE.CanvasTexture(bgC);
+  bgTex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = bgTex;
   scene.fog = new THREE.Fog(0x0a0f0c, 5.5, 9);
 
-  var cam = new THREE.PerspectiveCamera(40, 16/9, 0.05, 40);
-  cam.position.set(0, 1.52, 2.02);
-  cam.lookAt(0, 0, -0.02);
+  var cam = new THREE.PerspectiveCamera(45, 16/9, 0.05, 40);
+  cam.position.set(0, 1.10, 1.38);
+  cam.lookAt(0, 0, 0.16);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -32,7 +39,7 @@ function build(){
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
   ren.outputColorSpace = THREE.SRGBColorSpace;
   ren.toneMapping = THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure = 0.98;
+  ren.toneMappingExposure = 0.86;
 
   /* the cloth: a dark green plane with a woven normal map made in a canvas */
   var feltCanvas = document.createElement('canvas'); feltCanvas.width = feltCanvas.height = 128;
@@ -46,18 +53,40 @@ function build(){
   }
   var feltTex = new THREE.CanvasTexture(feltCanvas);
   feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping;
-  feltTex.repeat.set(6, 3);
+  feltTex.repeat.set(22, 11);
   feltTex.colorSpace = THREE.SRGBColorSpace;
 
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
-    new THREE.MeshStandardMaterial({ map: feltTex, color: 0x1a5636, roughness: 0.95, metalness: 0.0 })
+    new THREE.MeshStandardMaterial({ map: feltTex, bumpMap: feltTex, bumpScale: 0.08, color: 0x2f8156, roughness: 0.93, metalness: 0.0 })
   );
   felt.position.y = 0; felt.receiveShadow = true;
   scene.add(felt);
 
   /* the wooden frame: four rails, thick and bevelled, standing above the cloth */
-  var wood = new THREE.MeshStandardMaterial({ color: 0x5a3316, roughness: 0.55, metalness: 0.08 });
+  var woodC = document.createElement('canvas'); woodC.width = 256; woodC.height = 256;
+  var wx2 = woodC.getContext('2d');
+  var wg = wx2.createLinearGradient(0, 0, 0, 256);
+  wg.addColorStop(0, '#6b3d1b'); wg.addColorStop(0.5, '#4a2610'); wg.addColorStop(1, '#301607');
+  wx2.fillStyle = wg; wx2.fillRect(0, 0, 256, 256);
+  for (var gi = 0; gi < 190; gi++){
+    wx2.strokeStyle = 'rgba(' + (20 + Math.random()*40) + ',' + (10 + Math.random()*20) + ',4,' + (0.10 + Math.random()*0.22) + ')';
+    wx2.lineWidth = 0.6 + Math.random()*2.2;
+    wx2.beginPath();
+    var yy = Math.random()*256;
+    wx2.moveTo(0, yy);
+    for (var xx = 0; xx <= 256; xx += 16) wx2.lineTo(xx, yy + Math.sin((xx/256)*Math.PI*3 + gi)*3.2);
+    wx2.stroke();
+  }
+  for (var ki = 0; ki < 5; ki++){
+    wx2.fillStyle = 'rgba(255,220,170,.10)';
+    wx2.beginPath(); wx2.ellipse(Math.random()*256, Math.random()*256, 6+Math.random()*10, 3+Math.random()*5, Math.random()*3, 0, 7); wx2.fill();
+  }
+  var woodTex = new THREE.CanvasTexture(woodC);
+  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+  woodTex.repeat.set(2, 1);
+  woodTex.colorSpace = THREE.SRGBColorSpace;
+  var wood = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x6f4222, roughness: 0.78, metalness: 0.04 });
   var rw = 0.13, rh = 0.075;
   function rail(w, d, x, z){
     var m = new THREE.Mesh(new THREE.BoxGeometry(w, rh, d), wood);
@@ -65,11 +94,54 @@ function build(){
     m.castShadow = true; m.receiveShadow = true;
     scene.add(m);
   }
+  /* the cushions: a strip of cloth with a bevelled face, the part a ball actually hits */
+  var cushMat = new THREE.MeshStandardMaterial({ map: feltTex, color: 0x123d27, roughness: 0.98, metalness: 0.0 });
+  function cushion(w, d, x, z, rot){
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.028, d), cushMat);
+    m.position.set(x, 0.016, z);
+    m.rotation.y = rot || 0;
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
+  }
+  cushion(W, 0.03, 0,  H/2 - 0.015, 0);
+  cushion(W, 0.03, 0, -H/2 + 0.015, 0);
+  cushion(0.03, H,  W/2 - 0.015, 0, 0);
+  cushion(0.03, H, -W/2 + 0.015, 0, 0);
   rail(W + rw*2, rw, 0,  H/2 + rw/2);
   rail(W + rw*2, rw, 0, -H/2 - rw/2);
   rail(rw, H,  W/2 + rw/2, 0);
   rail(rw, H, -W/2 - rw/2, 0);
 
+  /* the lamp pool: the cloth fades darker toward the rails */
+  var vgC = document.createElement('canvas'); vgC.width = 256; vgC.height = 128;
+  var vgx = vgC.getContext('2d');
+  var vgg = vgx.createRadialGradient(128, 64, 18, 128, 64, 132);
+  vgg.addColorStop(0, 'rgba(255,255,255,1)'); vgg.addColorStop(0.45, 'rgba(190,190,190,1)');
+  vgg.addColorStop(0.78, 'rgba(96,96,96,1)'); vgg.addColorStop(1, 'rgba(58,58,58,1)');
+  vgx.fillStyle = vgg; vgx.fillRect(0, 0, 256, 128);
+  var vgTex = new THREE.CanvasTexture(vgC);
+  var vg = new THREE.Mesh(new THREE.PlaneGeometry(W*1.02, H*1.02),
+    new THREE.MeshBasicMaterial({ map: vgTex, transparent: true, blending: THREE.MultiplyBlending, depthWrite: false }));
+  vg.rotation.x = -Math.PI/2; vg.position.y = 0.0112;
+  scene.add(vg);
+  /* the sights: little diamonds inlaid on the rail tops */
+  var sightMat = new THREE.MeshStandardMaterial({ color: 0xf2ead2, roughness: 0.35, metalness: 0.1, emissive: 0x2a2418 });
+  function sight(x, z, rot){
+    var d = new THREE.Mesh(new THREE.PlaneGeometry(0.016, 0.016), sightMat);
+    d.rotation.x = -Math.PI/2; d.rotation.z = Math.PI/4 + (rot||0);
+    d.position.set(x, 0.0715, z);
+    scene.add(d);
+  }
+    for (var si = 1; si <= 7; si++){
+    if (si === 4) continue;
+    var sx = -W/2 + (W/8)*si;
+    sight(sx,  H/2 + rw*0.5); sight(sx, -H/2 - rw*0.5);
+  }
+  for (var sj = 1; sj <= 3; sj++){
+    if (sj === 2) continue;
+    var sz = -H/2 + (H/4)*sj;
+    sight( W/2 + rw*0.5, sz); sight(-W/2 - rw*0.5, sz);
+  }
   /* six pockets: dark holes sunk into the cloth */
   var pockMat = new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 0.9, metalness: 0.0 });
   var pocketR = R * 2.15;
@@ -78,20 +150,32 @@ function build(){
     var c = new THREE.Mesh(new THREE.CylinderGeometry(pocketR, pocketR*0.8, 0.09, 24), pockMat);
     c.position.set(p[0], -0.012, p[1]);
     scene.add(c);
-    var rim = new THREE.Mesh(new THREE.TorusGeometry(pocketR, 0.012, 8, 26),
-      new THREE.MeshStandardMaterial({ color: 0x2a1a0e, roughness: 0.6, metalness: 0.2 }));
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(pocketR, 0.016, 10, 30),
+      new THREE.MeshStandardMaterial({ color: 0xcdd6dd, roughness: 0.22, metalness: 0.95 }));
     rim.rotation.x = Math.PI/2; rim.position.set(p[0], 0.004, p[1]);
     scene.add(rim);
   });
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
-  var amb = new THREE.HemisphereLight(0xbfd9ff, 0x123018, 0.38);
+  var amb = new THREE.HemisphereLight(0x9fc4ff, 0x0c1f12, 0.34);
   scene.add(amb);
-  var lamp = new THREE.SpotLight(0xfff4d6, 55, 7, Math.PI/3.1, 0.35, 1.4);
+  try {
+    var pmrem = new THREE.PMREMGenerator(ren);
+    var envS = new THREE.Scene();
+    envS.background = new THREE.Color(0x111a15);
+    var glow = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfff4d8 }));
+    glow.position.set(0, 2.4, 0.2); envS.add(glow);
+    var glow2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), new THREE.MeshBasicMaterial({ color: 0x9fc4ff }));
+    glow2.position.set(-2, 1.2, -1.4); envS.add(glow2);
+    var envRT = pmrem.fromScene(envS, 0.05);
+    scene.environment = envRT.texture;
+    pmrem.dispose();
+  } catch(e){}
+  var lamp = new THREE.SpotLight(0xfff4d6, 155, 7.5, Math.PI/3.4, 0.7, 1.85);
   lamp.position.set(0, 2.35, 0.15);
   lamp.castShadow = true;
-  lamp.shadow.mapSize.set(1024, 1024);
+  lamp.shadow.mapSize.set(2048, 2048);
   lamp.shadow.bias = -0.0009;
   lamp.shadow.camera.near = 0.6; lamp.shadow.camera.far = 6;
   scene.add(lamp);
@@ -103,14 +187,27 @@ function build(){
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
   var geo = new THREE.SphereGeometry(R, 40, 28);
   var cue = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-    map: texFor('cue'), color: 0xffffff, roughness: 0.18, metalness: 0.05, envMapIntensity: 0.9
+    map: texFor('cue'), color: 0xffffff, roughness: 0.09, metalness: 0.10, envMapIntensity: 1.2
   }));
   cue.position.set(-W*0.30, R + 0.011, 0);
   cue.rotation.x = -Math.PI/2;
   cue.castShadow = true; cue.receiveShadow = true;
   scene.add(cue);
-  S.balls = [{ m:cue, id:0, cue:true, vx:0, vz:0 }];
+  S.balls = [{ m:cue, id:0, cue:true, vx:0, vz:0, px:cue.position.x, pz:0 }];
+  contactShadow(S.balls[0]);
 
+  var shGeo1 = new THREE.CircleGeometry(R*1.05, 20);
+  var shGeo2 = new THREE.CircleGeometry(R*1.95, 24);
+  var shMat1 = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false });
+  var shMat2 = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false });
+  function contactShadow(b){
+    var g = new THREE.Group();
+    var a = new THREE.Mesh(shGeo1, shMat1); a.rotation.x = -Math.PI/2; a.position.y = 0.0109;
+    var c2 = new THREE.Mesh(shGeo2, shMat2); c2.rotation.x = -Math.PI/2; c2.position.y = 0.0108;
+    g.add(a); g.add(c2);
+    g.position.set(b.px, 0, b.pz);
+    scene.add(g); b.sh = g;
+  }
   var spacing = R*2 + 0.0025, idx = 0;
   for (var col=0; col<5; col++){
     for (var row=0; row<=col; row++){
@@ -118,14 +215,15 @@ function build(){
       var name = 'b' + (id < 10 ? '0' + id : id);
       var mat = new THREE.MeshStandardMaterial({
         map: texFor(name), color: new THREE.Color(ballColour(id)),
-        roughness: 0.16, metalness: 0.06, envMapIntensity: 1.0
+        roughness: 0.08, metalness: 0.12, envMapIntensity: 1.3
       });
       var b = new THREE.Mesh(geo, mat);
       b.position.set(W*0.30 + col*spacing*0.866, R + 0.011, (row - col/2)*spacing);
       b.rotation.x = -Math.PI/2;
       b.castShadow = true; b.receiveShadow = true;
       scene.add(b);
-      S.balls.push({ m:b, id:id, vx:0, vz:0 });
+      var bb = { m:b, id:id, vx:0, vz:0, px:b.position.x, pz:b.position.z };
+      S.balls.push(bb); contactShadow(bb);
     }
   }
 
@@ -172,7 +270,7 @@ function resize(){
   S.cam.updateProjectionMatrix();
 }
 function place(){
-  S.balls.forEach(function(b){ b.m.position.x = b.px; b.m.position.z = b.pz; });
+  S.balls.forEach(function(b){ b.m.position.x = b.px; b.m.position.z = b.pz; if (b.sh){ b.sh.position.x = b.px; b.sh.position.z = b.pz; b.sh.visible = !b.gone; } });
 }
 function step(dt){
   var moving = false;
