@@ -36,7 +36,7 @@ var CSS = `
 .un-dir{order:-1;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;text-shadow:0 2px 8px rgba(0,0,0,.75);text-align:center;background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;white-space:nowrap}
 .un-dir small{display:block;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8}
 .un-hand-wrap{display:flex;flex-direction:column;gap:4px;padding:0 8px 6px}
-.un-hand{display:flex;justify-content:center;align-items:flex-end;min-height:calc(var(--cw) * 1.58);padding-top:4px}
+.un-hand{display:flex;justify-content:center;align-items:flex-end;min-height:calc(var(--cw) * 1.56);padding:4px 0 8px}
 .un-hand .un-card{margin-left:calc(var(--cw) * -.13);transition:transform .12s}
 .un-hand .un-card:first-child{margin-left:0}
 .un-hand .un-card.ok{box-shadow:0 0 0 2px #FFE9A8,0 6px 14px rgba(0,0,0,.55)}
@@ -53,7 +53,7 @@ var CSS = `
   text-shadow:0 2px 4px rgba(0,0,0,.45);letter-spacing:-1px}
 .un-card .un-cn{position:absolute;font:900 calc(var(--cw) * .19)/1 'Tajawal',sans-serif;color:#FFFDF6;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .un-card .un-cn.tl{top:5%;left:8%}
-.un-card .un-cn.br{bottom:5%;right:8%;transform:rotate(180deg)}
+.un-card .un-cn.br{bottom:5%;right:8%}
 .un-card.un-r{background:linear-gradient(160deg,#E8384F,#B3142B)}
 .un-card.un-y{background:linear-gradient(160deg,#FFC533,#D89400)}
 .un-card.un-g{background:linear-gradient(160deg,#37B96C,#177A44)}
@@ -65,12 +65,12 @@ var CSS = `
   background:repeating-linear-gradient(45deg,#F3C56A 0 2px,transparent 2px 7px);opacity:.55}
 .un-card.un-back::before{display:none}
 .un-card.un-mini{--cw:22px;box-shadow:0 2px 5px rgba(0,0,0,.5)}
-.un-ctl{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px 6px}
+.un-ctl{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px 8px}
 .un-btn{border:0;border-radius:12px;padding:9px 16px;font:900 12.5px 'Tajawal',sans-serif;color:#2A1B04;
   background:linear-gradient(180deg,#FFE9A8,#DFA63C);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .un-btn.ghost{background:rgba(243,197,106,.14);border:1px solid rgba(243,197,106,.35);color:#F6E3B4;box-shadow:none}
-.un-btn:disabled{opacity:.45}
-.un-btn.uno{background:linear-gradient(180deg,#FF6B6B,#C31E1E);color:#FFF6E6;font-size:14px}
+.un-btn:disabled{opacity:.78;filter:grayscale(.15)}
+.un-btn.uno{background:linear-gradient(180deg,#FF6B6B,#C31E1E);color:#FFF6E6;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35)}
 .un-btn.uno.hot{animation:unpulse .7s infinite}
 @keyframes unpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .un-msg{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;font:900 15px 'Tajawal',sans-serif;
