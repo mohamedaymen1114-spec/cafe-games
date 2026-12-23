@@ -99,7 +99,7 @@ function build(){
   cam.lookAt(0.10, 0, 0.0);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
-  ren.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+  ren.setPixelRatio(1);
   ren.shadowMap.enabled = true;
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
   ren.outputColorSpace = THREE.SRGBColorSpace;
@@ -375,7 +375,10 @@ function build(){
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(1024, 1024);
   lamp.shadow.bias = -0.0009;
-  lamp.shadow.camera.near = 0.6; lamp.shadow.camera.far = 6;
+  lamp.shadow.camera.near = 0.8; lamp.shadow.camera.far = 4.2;
+  lamp.shadow.camera.left = -W/2 - 0.25; lamp.shadow.camera.right = W/2 + 0.25;
+  lamp.shadow.camera.top = H/2 + 0.25; lamp.shadow.camera.bottom = -H/2 - 0.25;
+  lamp.shadow.camera.updateProjectionMatrix();
   scene.add(lamp);
   var lamp2 = new THREE.SpotLight(0xffd9a0, 22, 6, Math.PI/2.8, 0.5, 1.8);
   lamp2.position.set(-0.9, 1.9, -0.6);
@@ -398,12 +401,14 @@ function build(){
     fl.rotation.x = -Math.PI/2; fl.position.set(0, -0.90, 0);
     scene.add(fl);
     var legMat = new THREE.MeshStandardMaterial({ color: 0x3a2312, roughness: 0.45, metalness: 0.2 });
+    var legs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.92, 0.14), legMat, 4);
+    var ld = new THREE.Object3D(), li = 0;
     [[-W/2 - 0.05, -H/2 - 0.05], [W/2 + 0.05, -H/2 - 0.05], [-W/2 - 0.05, H/2 + 0.05], [W/2 + 0.05, H/2 + 0.05]].forEach(function(c){
-      var leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 0.14), legMat);
-      leg.position.set(c[0], -0.46, c[1]);
-      leg.castShadow = true; leg.receiveShadow = true;
-      scene.add(leg);
+      ld.position.set(c[0], -0.46, c[1]); ld.updateMatrix(); legs.setMatrixAt(li++, ld.matrix);
     });
+    legs.instanceMatrix.needsUpdate = true;
+    legs.castShadow = true; legs.receiveShadow = true;
+    scene.add(legs);
     var spill = new THREE.Mesh(new THREE.CircleGeometry(1.9, 32),
       new THREE.MeshBasicMaterial({ color: 0xffca86, transparent: true, opacity: 0.10, depthWrite: false }));
     spill.rotation.x = -Math.PI/2; spill.position.set(0, -0.915, 0);
@@ -448,18 +453,38 @@ function build(){
   S.balls = [{ m:cue, id:0, cue:true, vx:0, vz:0, px:cue.position.x, pz:0 }];
   contactShadow(S.balls[0]);
 
-  var shGeo1 = new THREE.CircleGeometry(R*1.05, 20);
-  var shGeo2 = new THREE.CircleGeometry(R*1.95, 24);
-  var shMat1 = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false });
-  var shMat2 = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false });
-  function contactShadow(b){
-    var g = new THREE.Group();
-    var a = new THREE.Mesh(shGeo1, shMat1); a.rotation.x = -Math.PI/2; a.position.y = 0.0109;
-    var c2 = new THREE.Mesh(shGeo2, shMat2); c2.rotation.x = -Math.PI/2; c2.position.y = 0.0108;
-    g.add(a); g.add(c2);
-    g.position.set(b.px, 0, b.pz);
-    scene.add(g); b.sh = g;
-  }
+  /* one soft shadow under every ball, drawn as a single instanced mesh: sixteen balls
+     used to cost thirty-two draw calls just for their shadows */
+  var shTex = (function(){
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var x = c.getContext('2d');
+    var g = x.createRadialGradient(32, 32, 2, 32, 32, 31);
+    g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(0.55, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(32, 32, 31, 0, 7); x.fill();
+    var t = new THREE.CanvasTexture(c); return t;
+  })();
+  var shInst = new THREE.InstancedMesh(
+    new THREE.CircleGeometry(R*2.3, 18),
+    new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }),
+    16
+  );
+  shInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  shInst.frustumCulled = false;
+  scene.add(shInst);
+  S.shadowMesh = shInst;
+  var shDummy = new THREE.Object3D();
+  function contactShadow(b){ /* kept for the ball loop: the instanced mesh does the work */ }
+  S.updateShadows = function(){
+    for (var i = 0; i < S.balls.length && i < 16; i++){
+      var b = S.balls[i];
+      shDummy.position.set(b.px, 0.011, b.pz);
+      shDummy.rotation.set(-Math.PI/2, 0, 0);
+      shDummy.scale.setScalar(b.gone ? 0 : 1);
+      shDummy.updateMatrix();
+      shInst.setMatrixAt(i, shDummy.matrix);
+    }
+    shInst.instanceMatrix.needsUpdate = true;
+  };
   /* the balls are drawn a third larger than life, so the rack is racked a third
      wider too: otherwise the drawn balls would sit inside each other */
   var spacing = R*2*1.52, idx = 0;
@@ -659,7 +684,8 @@ function resize(){
 }
 function place(){
   if (!S.ren) return;
-  S.balls.forEach(function(b){ if (!b.m) return; b.m.position.x = b.px; b.m.position.z = b.pz; if (b.sh){ b.sh.position.x = b.px; b.sh.position.z = b.pz; b.sh.visible = !b.gone; } });
+  S.balls.forEach(function(b){ if (!b.m) return; b.m.position.x = b.px; b.m.position.z = b.pz; });
+  if (S.updateShadows) S.updateShadows();
 }
 
 /* ---- the homography: the cloth's unit square onto four screen points ---- */
