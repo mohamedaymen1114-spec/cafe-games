@@ -19,6 +19,18 @@ var CSS = `
 .sd-cell.same{background:rgba(255,233,168,.10)}
 .sd-cell.bad{background:rgba(255,80,60,.30)}
 .sd-cell.br,.sd-cell.bb{border:0}
+/* grid lines aligned to the cells (cells sit at 7% + k*9.5556%) */
+.sd-board::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:10px;
+  background-image:
+    linear-gradient(to right, rgba(28,14,4,.90) 0 3px, transparent 3px),
+    linear-gradient(to right, rgba(28,14,4,.90) 0 3px, transparent 3px),
+    linear-gradient(to bottom, rgba(28,14,4,.90) 0 3px, transparent 3px),
+    linear-gradient(to bottom, rgba(28,14,4,.90) 0 3px, transparent 3px),
+    linear-gradient(to right, rgba(52,30,12,.34) 0 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52,30,12,.34) 0 1px, transparent 1px);
+  background-position:35.6668% 0, 64.3334% 0, 0 35.6668%, 0 64.3334%, 7% 0, 0 7%;
+  background-size:3px 100%, 3px 100%, 100% 3px, 100% 3px, 9.5556% 100%, 100% 9.5556%;
+  background-repeat:no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, repeat-y;}
 .sd-msg{text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:0 14px 6px}
 .sd-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:0 12px 8px;direction:ltr}
 .sd-num{border:0;border-radius:12px;padding:12px 0;font:900 17px 'Tajawal',sans-serif;
@@ -31,7 +43,7 @@ var CSS = `
   .sd-root{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto minmax(0,1fr);
            grid-template-areas:"top top" "board side";height:100%}
   .sd-top{grid-area:top;padding:4px 10px 2px}
-  .sd-board{grid-area:board;height:97%;max-height:97%;width:auto;margin:0 auto;justify-self:center}
+  .sd-board{grid-area:board;height:min(97%,84vh);max-height:84vh;width:auto;margin:0 auto;justify-self:center}
   .sd-side{grid-area:side;padding:4px 8px 8px;justify-content:center}
   .sd-pad{grid-template-columns:repeat(3,1fr);gap:6px;padding:0}
   .sd-num{padding:9px 0;font-size:15px}
