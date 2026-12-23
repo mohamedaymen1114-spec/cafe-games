@@ -4,13 +4,13 @@
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
-var W = 2.54, H = 1.27, R = 0.0365, CUSH = 0.05;
-var ROLL = 0.994, DECEL = 0.00042, REST = 0.94, CUSHION = 0.88;
+var W = 2.54, H = 1.27, R = 0.046, CUSH = 0.05;
+var ROLL = 0.988, DECEL = 0.00095, REST = 0.95, CUSHION = 0.93;
 /* the play styles: a fast table runs longer, a slow one checks up sooner, and the
    clock style puts a shot clock on the player */
 var MODE = 'normal', DECEL_M = 1, SHOT_SECS = 0;
 /* no ball may travel faster than this: a hard shot used to tunnel through a rail */
-var MAXV = 7.2, POT_R = 0.052, MOUTH_R = 0.095;
+var MAXV = 13.0, POT_R = 0.062, MOUTH_R = 0.105;
 var clockReset = function(){};
 /* the table is a photograph now. the picture carries the light, the wood, the cloth
    and the pockets; the balls are drawn over it through a homography built from the
@@ -415,10 +415,10 @@ function build(){
         /* the cloth is one even colour: the woven normal map and the tiled photo both
            read as printed lines on a phone screen */
         felt.material.map = null; felt.material.normalMap = null;
-        felt.material.color.setHex(0x147a43); felt.material.roughness = 0.66;
+        felt.material.color.setHex(0x0d5c31); felt.material.roughness = 0.55;
         felt.material.needsUpdate = true;
         cushMat.map = null; cushMat.normalMap = null;
-        cushMat.color.setHex(0x1c8a4d);
+        cushMat.color.setHex(0x106b3a);
         cushMat.needsUpdate = true;
         var woodReal = crop(250, 10, 150, 34, 8, 1);
         woodMats.forEach(function(m){ m.map = woodReal; m.color.setHex(0xffffff); m.roughness = 0.34; m.metalness = 0.12; m.needsUpdate = true; });
@@ -977,6 +977,7 @@ function loop(){
     if (!alive){ S.run = false; S.shotT = 0; if (S.onEndShot) setTimeout(S.onEndShot, 260); }
     camFollow();
   }
+  if (!S.run) aimCam();
   if (S.chips) S.balls.forEach(function(b){ var ch = S.chips[b.id]; if (ch) ch.style.opacity = (b.gone ? '.18' : '1'); });
   if (S.ren) S.ren.render(S.scene, S.cam); else photoDraw();
 }
@@ -1050,11 +1051,11 @@ function mount(host, ctx){
   /* ---- the bar across the top: two players, their ball rows, the turn dots, two gold buttons ---- */
   var GOLD = 'linear-gradient(180deg,#FFE7A8,#E7B54E 55%,#B8862E)';
   var bar = el('div','b3-bar');
-  bar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;gap:10px;padding:0 10px;direction:rtl;background:linear-gradient(180deg,rgba(84,52,16,.96),rgba(58,34,11,.80) 72%,rgba(52,30,10,0));border-bottom:1px solid rgba(243,197,106,.5);box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:6';
+  bar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:60px;display:flex;align-items:center;gap:10px;padding:0 10px;direction:rtl;background:linear-gradient(180deg,rgba(84,52,16,.96),rgba(58,34,11,.80) 72%,rgba(52,30,10,0));border-bottom:1px solid rgba(243,197,106,.5);box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:6';
   function goldBtn(txt, title, fn){
     var b = el('button', null, txt);
     b.title = title;
-    b.style.cssText = 'width:38px;height:38px;flex:0 0 38px;border-radius:11px;border:1px solid #8a6a24;background:' + GOLD + ';color:#3a2405;font:900 17px Tajawal,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)';
+    b.style.cssText = 'width:46px;height:46px;flex:0 0 46px;border-radius:12px;border:1px solid #8a6a24;background:' + GOLD + ';color:#3a2405;font:900 17px Tajawal,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)';
     b.addEventListener('click', fn);
     return b;
   }
@@ -1062,18 +1063,18 @@ function mount(host, ctx){
     var box = el('div','b3-pl');
     box.style.cssText = 'display:flex;align-items:center;gap:7px;min-width:0';
     var a = el('div', null, av);
-    a.style.cssText = 'width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:linear-gradient(160deg,#3b2a12,#12100b);border:2px solid #E7B54E;color:#FFE9A8;font:900 13px Tajawal,sans-serif;display:flex;align-items:center;justify-content:center';
+    a.style.cssText = 'width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:linear-gradient(160deg,#3b2a12,#12100b);border:2px solid #E7B54E;color:#FFE9A8;font:900 13px Tajawal,sans-serif;display:flex;align-items:center;justify-content:center';
     var col = el('div');
     col.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0';
     var nmn = el('div', null, name);
-    nmn.style.cssText = 'font:800 11px Tajawal,sans-serif;color:#F3E3BE;white-space:nowrap';
+    nmn.style.cssText = 'font:800 14px Tajawal,sans-serif;color:#F3E3BE;white-space:nowrap';
     var row = el('div');
     row.style.cssText = 'display:flex;gap:2px';
     var chipMap = {};
     ids.forEach(function(id){
       var c = el('span');
       var cc = ballColour(id);
-      c.style.cssText = 'width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,226,160,.9);' +
+      c.style.cssText = 'width:17px;height:17px;border-radius:50%;border:1px solid rgba(255,226,160,.9);' +
         'box-shadow:inset -1px -2px 3px rgba(0,0,0,.45),inset 2px 2px 3px rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.45);background:' +
         (id > 8 ? 'linear-gradient(180deg,#fff 0 28%,' + cc + ' 28% 72%,#fff 72%)' : cc);
       row.appendChild(c); chipMap[id] = c;
@@ -1170,7 +1171,7 @@ function mount(host, ctx){
   var turnChip = null;
   if (!SHOT_SECS){
     turnChip = el('div','b3-turn');
-    turnChip.style.cssText = 'position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:9;font:900 11px Tajawal,sans-serif;color:#3a2405;background:linear-gradient(180deg,#FFE7A8,#E7B54E 60%,#C08E2E);border:1px solid #8a6a24;border-radius:5px;padding:2px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)';
+    turnChip.style.cssText = 'position:absolute;top:13px;left:50%;transform:translateX(-50%);z-index:9;font:900 15px Tajawal,sans-serif;color:#3a2405;background:linear-gradient(180deg,#FFE7A8,#E7B54E 60%,#C08E2E);border:1px solid #8a6a24;border-radius:5px;padding:2px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)';
     root.appendChild(turnChip);
   }
   function say(t){ if (turnChip) turnChip.textContent = t; }
@@ -1194,7 +1195,17 @@ function mount(host, ctx){
     var want = t === 0 ? 0 : 1;
     return S.balls.filter(function(b){ return !b.cue && !b.gone && (b.id < 8 ? 0 : 1) === want; }).length;
   }
-  function setTurn(t){ S.turn = t; paintTurn(); if (t === 1) setTimeout(cpuTurn, 900); }
+  function setTurn(t){
+    S.turn = t; paintTurn();
+    if (t !== 1) return;
+    setTimeout(cpuTurn, 900);
+    /* a watchdog: if the opponent has not hit the ball a few seconds after its turn
+       started, it plays again - the table can never sit on "دور الخصم" forever */
+    if (S.cpuGuard) clearTimeout(S.cpuGuard);
+    S.cpuGuard = setTimeout(function(){
+      if (S.on && S.turn === 1 && !S.run) cpuTurn();
+    }, 3000);
+  }
   function groupOf(id){ return id === 8 ? 'eight' : (id < 8 ? 'solid' : 'stripe'); }
   function groupLeft(g){
     return S.balls.filter(function(b){ return !b.cue && !b.gone && groupOf(b.id) === g; }).length;
@@ -1247,7 +1258,10 @@ function mount(host, ctx){
       return;
     }
     if (!mine){ setTurn(next); return; }
+    /* potting its own ball keeps the turn: the opponent has to be told to shoot again,
+       it was waiting for a turn change that never came */
     paintTurn();
+    if (shooter === 1) setTimeout(cpuTurn, 900);
   }
   S.onEndShot = endShot;
   S.onBallInHand = function(){
@@ -1316,7 +1330,7 @@ function mount(host, ctx){
         cx /= rack.length; cz /= rack.length;
         S.aim = Math.atan2(cz - cue.pz, cx - cue.px); aimUpdate();
         setPw(0.85);
-        setTimeout(function(){ if (S.on && S.turn === 1 && !S.run){ shoot(2.2 + 0.85*4.8); setPw(0); } }, 650);
+        setTimeout(function(){ if (S.on && S.turn === 1 && !S.run){ shoot(3.4 + 0.85*8.6); setPw(0); } }, 650);
         return;
       }
       say('الخصم مالوش ضربة');
@@ -1329,7 +1343,7 @@ function mount(host, ctx){
     setPw(pw);
     setTimeout(function(){
       if (!S.on || S.turn !== 1 || S.run) return;
-      shoot(2.2 + pw*4.8); setPw(0);
+      shoot(3.4 + pw*8.6); setPw(0);
     }, 650);
   }
   paintTurn();
@@ -1409,7 +1423,7 @@ function mount(host, ctx){
       if (S.photoMode){ var pt = screenToTable(cx - r.left, cy - r.top); return pt ? [pt[0], pt[1]] : null; }
       return pickCloth(cx - r.left, cy - r.top, r);
     }
-    var drag = null;
+    var drag = null, dragFrom = null;
     surf.addEventListener('pointerdown', function(e){
       if (S.run || S.turn !== 0) return;
       var r = surf.getBoundingClientRect();
@@ -1420,11 +1434,13 @@ function mount(host, ctx){
         return;
       }
       drag = true;
+      dragFrom = { x: e.clientX, y: e.clientY, h: r.height };
       try { surf.setPointerCapture(e.pointerId); } catch(err){}
       var p0 = clothAt(e.clientX, e.clientY, r), c0 = S.balls[0];
       if (p0 && c0){
         var d0 = Math.hypot(p0[0] - c0.px, p0[1] - c0.pz);
         if (d0 > 0.05) S.aim = Math.atan2(c0.pz - p0[1], c0.px - p0[0]);
+        dragFrom = { x: e.clientX, y: e.clientY, h: r.height };
         setPw(0);
         aimUpdate();
       }
@@ -1439,8 +1455,12 @@ function mount(host, ctx){
       var d = Math.hypot(dx, dz);
       /* the direction is where the finger points the cue, not where it touches */
       if (d > 0.05) S.aim = Math.atan2(dz, dx);
-      /* the pull-back: nothing until the finger is clear of the ball, full at 0.72 */
-      setPw(Math.max(0, Math.min(1, (d - 0.14) / 0.58)));
+      /* the power is how far the finger has been pulled back from where it landed, as a
+         share of the screen height: 38% of the height is a full break, wherever on the
+         table the white happens to be */
+      var pulled = dragFrom ? Math.hypot(e.clientX - dragFrom.x, e.clientY - dragFrom.y) : 0;
+      var hRef = (dragFrom && dragFrom.h) || r.height || 400;
+      setPw(Math.max(0, Math.min(1, (pulled - 6) / (hRef * 0.38))));
       aimUpdate();
       e.preventDefault();
     });
@@ -1449,7 +1469,7 @@ function mount(host, ctx){
       drag = null;
       var pw = S.pw;
       setPw(0);
-      if (pw > 0.05){ shoot(2.2 + pw * 4.8); }
+      if (pw > 0.05){ shoot(3.4 + pw * 8.6); }
       if (e) e.preventDefault();
     }
     surf.addEventListener('pointerup', endDrag);
