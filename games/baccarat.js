@@ -40,13 +40,13 @@ var CSS = `
 .bc-btn.ghost{background:rgba(243,197,106,.16);border:1px solid rgba(243,197,106,.35);color:#F6E3B4;box-shadow:none}
 .bc-btn.on{outline:2px solid #FFF3D2;outline-offset:1px}
 .bc-btn:disabled{opacity:.72;filter:grayscale(.2)}
-.bc-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font:900 16px 'Tajawal',sans-serif;
+.bc-msg{position:absolute;left:2.5%;top:50%;transform:translateY(-50%);max-width:34%;text-align:center;font:900 16px 'Tajawal',sans-serif;
   color:#FFF3D2;background:rgba(6,16,11,.84);border:1px solid rgba(243,197,106,.4);border-radius:16px;padding:12px 22px;
   box-shadow:0 12px 34px rgba(0,0,0,.65);z-index:6;display:none}
 .bc-msg.show{display:block}
 .bc-msg b{color:#FFE9A8}
 @media (orientation:landscape) and (max-height:560px){
-  .bc-root{--cw:48px}
+  .bc-root{--cw:58px}
   .bc-btn{padding:7px 12px;font-size:11.5px}
 }
 @media (orientation:portrait){ .bc-root{--cw:58px} }
@@ -79,7 +79,7 @@ function render(){
   S.player.forEach(function(c){ pr.appendChild(cardEl(c)); });
   var br=root.querySelector('.bc-b-row'); br.innerHTML='';
   S.banker.forEach(function(c){ br.appendChild(cardEl(c)); });
-  var pt=root.querySelector('.bc-p-total'), bt=root.querySelector('.bc-b-total');
+  var pt=root.querySelector('.bc-total-p'), bt=root.querySelector('.bc-total-b');
   pt.textContent = S.player.length ? String(total(S.player)) : '—';
   bt.textContent = S.banker.length ? String(total(S.banker)) : '—';
   var sc=root.querySelector('.bc-score');
@@ -139,7 +139,6 @@ function settle(){
   else if (winner==='banker') S.tally.b++;
   else S.tally.t++;
   var youWin = (S.pick===winner);
-  var name = winner==='player'?'اللاعب':'بنك'.length?(winner==='banker'?'البنك':'تعادل'):'';
   var pts = winner==='tie' ? 'تعادل' : (winner==='player'?'اللاعب كسب':'البنك كسب');
   say('<b>' + pts + '</b><br>لاعب ' + p + ' · بنك ' + b + '<br>' + (youWin?'اختيارك صح ✓':'اختيارك غلط'), 0);
   S.busy=false;
@@ -160,7 +159,7 @@ function mount(host){
     var d=document.createElement('div'); d.className='bc-side';
     var l=document.createElement('div'); l.className='bc-lbl'; l.textContent=label;
     var row=document.createElement('div'); row.className='bc-row '+cls;
-    var tot=document.createElement('div'); tot.className='bc-total '+cls+'-total'; tot.textContent='—';
+    var tot=document.createElement('div'); tot.className='bc-total '+(cls==='bc-p-row'?'bc-total-p':'bc-total-b'); tot.textContent='—';
     d.appendChild(l); d.appendChild(row); d.appendChild(tot);
     return d;
   }
