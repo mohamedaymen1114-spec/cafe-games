@@ -47,6 +47,9 @@ var CSS = `
 .fw-btn{margin:0;flex:0 0 auto;border:0;border-radius:14px;padding:11px 16px;font:900 14px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .fw-btn:disabled{opacity:.6}
+
+/* shared: the cafe scene behind every game screen */
+.fw-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 function inject(){ if (document.getElementById('fw-css')) return; var s=document.createElement('style'); s.id='fw-css'; s.textContent=CSS; document.head.appendChild(s); }
 var S = { el:null, angle:0, spinning:false, hist:[] };

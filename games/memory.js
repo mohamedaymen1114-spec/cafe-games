@@ -86,6 +86,9 @@ var CSS = `
   .mm-btn{flex:0 0 auto;padding:11px 14px;font-size:14px;border-radius:12px;}
   .mm-card,.mm-face{border-radius:9px;}
 }
+
+/* shared: the cafe scene behind every game screen */
+.mm-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 
 function injectStyles(){

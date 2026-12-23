@@ -89,6 +89,9 @@ var CSS = `
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .sn-btn.ghost{background:rgba(8,20,34,.8);border:1px solid rgba(243,197,106,.3);color:#F3E3BE;box-shadow:none}
 .sn-btn:disabled{opacity:.5}
+
+/* shared: the cafe scene behind every game screen */
+.sn-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 function inject(){ if (document.getElementById('sn-css')) return; var s=document.createElement('style'); s.id='sn-css'; s.textContent=CSS; document.head.appendChild(s); }
 var S = { el:null, ctx:null, pos:[0,0], turn:0, tries:0, busy:false, grid:null, dice:null, tiles:null, rollB:null };

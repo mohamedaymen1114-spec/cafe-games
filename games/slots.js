@@ -817,6 +817,9 @@ var CSS = `.sl-full.sl-m-olympus::before{background-size:100% 100%!important;bac
 .sl-cabname{position:static;flex:1 1 0;min-width:0;padding:0;color:#fff1cd;font-size:11px;}
 .sl-cabgo{position:static;flex:none;padding:3px 6px;box-shadow:none;}
 @media (orientation:portrait){ .sl-cabs{grid-template-columns:repeat(2,minmax(0,1fr));} }
+
+/* shared: the cafe scene behind every game screen */
+.sl-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 
 function injectCSS(roomFile, reelFile){

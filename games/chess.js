@@ -39,6 +39,9 @@ var CSS = `
   .ch-actions{flex:0 0 auto;padding:0 10px calc(6px + env(safe-area-inset-bottom))}
   .ch-btn{padding:8px;font-size:13px}
 }
+
+/* shared: the cafe scene behind every game screen */
+.ch-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 function inject(){ if (document.getElementById('ch-css')) return; var s=document.createElement('style'); s.id='ch-css'; s.textContent=CSS; document.head.appendChild(s); }
 /* board: 64 array, index 0 = a8 ... 63 = h1. pieces: 'P','N','B','R','Q','K' + colour 'w'/'b' */

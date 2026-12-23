@@ -52,6 +52,9 @@ var CSS = `
 .rl-msg{position:absolute;z-index:7;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
   font-size:12px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.86);border:1px solid rgba(243,197,106,.3);
   border-radius:999px;padding:4px 16px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
+
+/* shared: the cafe scene behind every game screen */
+.rl-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 
 var BETS = [

@@ -17,6 +17,9 @@ var CSS = `
 .fl-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .fl-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .fl-btn.ghost{background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.3);color:#F3E3BE}
+
+/* shared: the cafe scene behind every game screen */
+.fl-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 function inject(){ if (document.getElementById('fl-css')) return; var s=document.createElement('style'); s.id='fl-css'; s.textContent=CSS; document.head.appendChild(s); }
 var ROWS = 6, COLS = 7;

@@ -735,6 +735,9 @@ var CSS = `
   filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));border-radius:13px}
 .dm-half,.dm-div{position:relative;z-index:1}
 .dm-pip{background:#221A10 !important;box-shadow:none !important}
+
+/* shared: the cafe scene behind every game screen */
+.dm-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 
 function injectStyles(){
