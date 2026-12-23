@@ -65,8 +65,9 @@ function build(){
   /* no fog: it dimmed the cafe and made the frame look black */
 
   var cam = new THREE.PerspectiveCamera(46, 16/9, 0.05, 40);
-  cam.position.set(-1.74, 0.96, 0.02);
-  cam.lookAt(0.30, 0, 0.02);
+  /* far enough back that the near cushion and its rail are inside the frame */
+  cam.position.set(-2.16, 1.18, 0.02);
+  cam.lookAt(0.26, 0, 0.02);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -116,7 +117,7 @@ function build(){
   feltNorm.repeat.set(7, 4);
   var feltTex = new THREE.CanvasTexture(feltCanvas);
   feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping;
-  feltTex.repeat.set(7, 4);
+  feltTex.repeat.set(2.6, 1.5);
   feltTex.colorSpace = THREE.SRGBColorSpace;
 
   var felt = new THREE.Mesh(
@@ -324,9 +325,34 @@ function build(){
 
   /* sixteen balls: real spheres, cloth-textured, each with its number on the face */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
+  /* the ball face: white base, the colour band, and the number in a white disc on both
+     sides of the ball. a photo texture multiplied by the colour killed the number */
+  function ballFace(id){
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    var x = c.getContext('2d');
+    var col = id === 0 ? '#f7f3e9' : ballColour(id);
+    x.fillStyle = '#f7f3e9'; x.fillRect(0, 0, 256, 128);
+    if (id !== 0){
+      x.fillStyle = col;
+      if (id > 8) x.fillRect(0, 30, 256, 68);
+      else x.fillRect(0, 0, 256, 128);
+      [64, 192].forEach(function(cx){
+        x.fillStyle = '#fbf8f0';
+        x.beginPath(); x.arc(cx, 64, 27, 0, 7); x.fill();
+        x.fillStyle = '#0d0d0d';
+        x.font = 'bold 36px Tajawal, Arial, sans-serif';
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(String(id), cx, 66);
+      });
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    try { t.anisotropy = 4; } catch(e){}
+    return t;
+  }
   var geo = new THREE.SphereGeometry(R, 40, 28);
   var cue = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-    map: texFor('cue'), color: 0xffffff, roughness: 0.09, metalness: 0.10, envMapIntensity: 1.2
+    map: ballFace(0), color: 0xffffff, roughness: 0.09, metalness: 0.10, envMapIntensity: 1.2
   }));
   cue.position.set(-W*0.30, R + 0.011, 0);
   cue.rotation.x = -Math.PI/2;
@@ -355,7 +381,7 @@ function build(){
       var id = order[idx++];
       var name = 'b' + (id < 10 ? '0' + id : id);
       var mat = new THREE.MeshStandardMaterial({
-        map: texFor(name), color: new THREE.Color(ballColour(id)),
+        map: ballFace(id), color: 0xffffff,
         roughness: 0.08, metalness: 0.12, envMapIntensity: 1.3
       });
       var b = new THREE.Mesh(geo, mat);
@@ -749,6 +775,7 @@ function step(dt){
     if (b.gone) return;
     var sp = Math.hypot(b.vx, b.vz);
     if (sp > MAXV){ b.vx *= MAXV/sp; b.vz *= MAXV/sp; sp = MAXV; }
+    if (sp > 0.02) moving = true;
     if (sp > 0){
       var ox2 = b.px, oz2 = b.pz;
     b.px += b.vx * dt; b.pz += b.vz * dt;
@@ -793,6 +820,11 @@ function step(dt){
         var va = a.vx*nx + a.vz*nz, vb = b2.vx*nx + b2.vz*nz;
         if (va - vb > 0.05){
           snd('ball');
+          /* the first ball the white touches decides the foul: no contact at all is one */
+          if (S.firstHit == null){
+            if (a.cue) S.firstHit = b2.id;
+            else if (b2.cue) S.firstHit = a.id;
+          }
           var imp = (va - vb) * (1 + REST) / 2;
           a.vx -= imp*nx; a.vz -= imp*nz;
           b2.vx += imp*nx; b2.vz += imp*nz;
@@ -915,13 +947,13 @@ function aimUpdate(){
   S.ghost.position.set(ex, R*0.96, ez);
   S.ghost.visible = !!hit;
   /* the cue waits behind the ball on the same line, tilted and coming from off frame */
-  var cx2 = W/2 + 0.55, cz2 = H/2 + 0.55;
-  var dx = cx2 - c.px, dz = cz2 - c.pz, dl = Math.hypot(dx, dz) || 1;
-  dx /= dl; dz /= dl;
-  var gap = R + 0.012 + S.pw * 0.26;
-  S.cue.position.set(c.px + dx*gap, R + 0.040, c.pz + dz*gap);
-  S.cue.rotation.y = Math.atan2(dz, -dx);
-  S.cue.rotation.z = 0.02;
+  /* the stick lives on the shot line behind the white: it turns with the aim and pulls
+     back as the power grows, the way a real cue does */
+  var ax = Math.cos(a), az = Math.sin(a);
+  var gap = R + 0.014 + S.pw * 0.34;
+  S.cue.position.set(c.px - ax*gap, R + 0.030, c.pz - az*gap);
+  S.cue.rotation.y = Math.atan2(-az, ax);
+  S.cue.rotation.z = 0;
   S.cue.visible = true;
 }
 function loop(){
@@ -930,11 +962,19 @@ function loop(){
   var now = performance.now(), dt = Math.min(0.033, (now - (S.t || now))/1000);
   S.t = now;
   if (S.run){
-    /* a shot that keeps rolling forever would hold the turn: after nine seconds the
+    /* a shot that keeps rolling forever would hold the turn: after twelve seconds the
        cloth bites harder so the table always comes to rest */
     S.shotT = (S.shotT || 0) + dt;
-    if (S.shotT > 9) S.balls.forEach(function(b){ b.vx *= 0.93; b.vz *= 0.93; });
-    if (!step(dt)){ S.run = false; S.shotT = 0; if (S.onEndShot) setTimeout(S.onEndShot, 260); }
+    if (S.shotT > 12) S.balls.forEach(function(b){ b.vx *= 0.90; b.vz *= 0.90; });
+    /* one frame is up to 33ms: a ball at full speed would cross its own diameter in a
+       single step and pass through the rack, so the frame is cut into 5ms slices */
+    var left = dt, alive = false, guard = 0;
+    while (left > 0.0005 && guard++ < 14){
+      var slice = Math.min(left, 0.005);
+      if (step(slice)) alive = true;
+      left -= slice;
+    }
+    if (!alive){ S.run = false; S.shotT = 0; if (S.onEndShot) setTimeout(S.onEndShot, 260); }
     camFollow();
   }
   if (S.chips) S.balls.forEach(function(b){ var ch = S.chips[b.id]; if (ch) ch.style.opacity = (b.gone ? '.18' : '1'); });
@@ -950,7 +990,7 @@ function aimCam(){
   var px = c.px - ux*1.05, pz = c.pz - uz*1.05;
   px = Math.max(-W/2 - 0.55, Math.min(W/2 + 0.55, px));
   pz = Math.max(-H/2 - 0.85, Math.min(H/2 + 0.85, pz));
-  var py = 0.52;
+  var py = 0.70;
   S.cam.position.x += (px - S.cam.position.x) * 0.09;
   S.cam.position.y += (py - S.cam.position.y) * 0.09;
   S.cam.position.z += (pz - S.cam.position.z) * 0.09;
@@ -965,9 +1005,9 @@ function camFollow(){
   var moving = S.balls.some(function(b){ return !b.gone && (b.vx || b.vz); });
   if (!moving) return;
   var cx = c.px*0.35, cz = c.pz*0.45;
-  S.cam.position.x += (-1.74 + cx*0.25 - S.cam.position.x) * 0.05;
+  S.cam.position.x += (-2.16 + cx*0.25 - S.cam.position.x) * 0.05;
   S.cam.position.z += (cz - S.cam.position.z) * 0.05;
-  S.cam.position.y += (0.96 - S.cam.position.y) * 0.05;
+  S.cam.position.y += (1.18 - S.cam.position.y) * 0.05;
   S.cam.lookAt(0.32 + cx*0.2, 0, cz*0.7);
 }
 
@@ -977,7 +1017,7 @@ function shoot(power){
   var c = S.balls[0];
   if (!c || c.gone) return;
   c.vx = Math.cos(S.aim) * power; c.vz = Math.sin(S.aim) * power;
-  S.run = true; S.shotT = 0;
+  S.run = true; S.shotT = 0; S.firstHit = null;
   clockReset();
   if (S.cue) S.cue.visible = false;
   if (S.aimLine) S.aimLine.visible = false;
@@ -992,6 +1032,7 @@ function resetRack(){
     if (b.m){ b.m.visible = true; b.m.position.y = R + 0.011; }
   });
   S.potted = []; S.turn = 0; S.ballInHand = false;
+  S.groups = [null, null]; S.openTable = true; S.firstHit = null;
   if (S.bihTimer){ clearTimeout(S.bihTimer); S.bihTimer = null; }
   if (S.paintTurn) S.paintTurn();
   place(); aimUpdate();
@@ -1101,44 +1142,45 @@ function mount(host, ctx){
 
   /* ---- the power bar down the side: pull it, let go, the ball goes ---- */
   var pwWrap = el('div','b3-pw');
-  pwWrap.style.cssText = 'position:absolute;right:10px;bottom:8px;width:24px;height:64px;border-radius:13px;background:linear-gradient(180deg,rgba(88,56,20,.92),rgba(52,32,12,.92));border:1px solid #E7B54E;box-shadow:0 2px 10px rgba(0,0,0,.4),inset 0 0 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);z-index:6;touch-action:none;overflow:hidden';
+  pwWrap.style.cssText = 'position:absolute;right:14px;bottom:16px;width:34px;height:132px;border-radius:13px;background:linear-gradient(180deg,rgba(88,56,20,.92),rgba(52,32,12,.92));border:1px solid #E7B54E;box-shadow:0 2px 10px rgba(0,0,0,.4),inset 0 0 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);z-index:6;touch-action:none;overflow:hidden';
   var pwFill = el('div');
   pwFill.style.cssText = 'position:absolute;left:2px;right:2px;bottom:2px;height:0%;border-radius:11px;background:linear-gradient(180deg,#FFF0BE,#F0BE55 45%,#C0392B);transition:height .06s linear';
   pwWrap.appendChild(pwFill);
-  var pwTxt = el('div','القوة');
-  pwTxt.style.cssText = 'position:absolute;right:38px;bottom:26px;font:800 10px Tajawal,sans-serif;color:#F3E3BE;text-shadow:0 1px 3px #000;z-index:6;pointer-events:none';
-  root.appendChild(pwWrap); root.appendChild(pwTxt);
-  function setPw(v){ S.pw = Math.max(0, Math.min(1, v)); pwFill.style.height = (S.pw * 96) + '%'; }
+  var pwTxt = el('div','b3-pwtxt','القوة');
+  pwTxt.style.cssText = 'position:absolute;right:14px;bottom:152px;width:34px;text-align:center;font:900 12px Tajawal,sans-serif;color:#F3E3BE;text-shadow:0 1px 3px #000;z-index:6;pointer-events:none';
+  var pwPct = el('div','b3-pwpct','0%');
+  pwPct.style.cssText = 'position:absolute;right:54px;bottom:16px;width:44px;text-align:center;font:900 15px Tajawal,sans-serif;color:#FFE9A8;background:rgba(30,18,6,.78);border:1px solid rgba(243,197,106,.55);border-radius:8px;padding:3px 0;z-index:6;pointer-events:none';
+  root.appendChild(pwWrap); root.appendChild(pwTxt); root.appendChild(pwPct);
+  function setPw(v){ S.pw = Math.max(0, Math.min(1, v)); pwFill.style.height = (S.pw * 96) + '%'; pwPct.textContent = Math.round(S.pw * 100) + '%'; }
   var pwDrag = false;
   function pwAt(e){
     var r = pwWrap.getBoundingClientRect();
     setPw(1 - (e.clientY - r.top) / r.height);
   }
-  pwWrap.addEventListener('pointerdown', function(e){ if (S.run || S.turn !== 0) return; pwDrag = true; pwAt(e); e.preventDefault(); });
-  pwWrap.addEventListener('pointermove', function(e){ if (!pwDrag) return; pwAt(e); aimUpdate(); e.preventDefault(); });
-  pwWrap.addEventListener('pointerup', function(e){
-    if (!pwDrag) return; pwDrag = false;
-    if (S.pw > 0.04){ shoot(2.2 + S.pw * 4.8); setPw(0); }
-    e.preventDefault();
-  });
+  /* the bar only shows the power the drag has loaded: the cloth is the control */
+  pwWrap.style.pointerEvents = 'none';
+  pwTxt.style.pointerEvents = 'none';
 
 
   /* ---- the opponent: a plain shooter, not a genius. it picks a ball of its own
      colour, aims it at a pocket that is not blocked, and hits it with a power that
      matches the distance. miss it and the turn comes back to you ---- */
   S.turn = 0; S.potted = [];
+  S.groups = [null, null]; S.openTable = true; S.firstHit = null; S.ballInHand = false;
   var turnChip = null;
   if (!SHOT_SECS){
     turnChip = el('div','b3-turn');
-    turnChip.style.cssText = 'position:absolute;top:54px;left:50%;transform:translateX(-50%);z-index:9;font:900 11px Tajawal,sans-serif;color:#3a2405;background:linear-gradient(180deg,#FFE7A8,#E7B54E 60%,#C08E2E);border:1px solid #8a6a24;border-radius:5px;padding:2px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)';
+    turnChip.style.cssText = 'position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:9;font:900 11px Tajawal,sans-serif;color:#3a2405;background:linear-gradient(180deg,#FFE7A8,#E7B54E 60%,#C08E2E);border:1px solid #8a6a24;border-radius:5px;padding:2px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)';
     root.appendChild(turnChip);
   }
   function say(t){ if (turnChip) turnChip.textContent = t; }
   function paintTurn(){
     /* the turn strip sits on the top edge now, so the row of dots is not needed */
     try { if (S.dots && S.dots[0] && S.dots[0].parentNode) S.dots[0].parentNode.style.visibility = 'hidden'; } catch(e){}
-    if (turnChip && turnChip.textContent === '') say(S.turn === 0 ? 'دورك' : 'دور الخصم');
-    if (turnChip) turnChip.textContent = S.turn === 0 ? 'دورك' : 'دور الخصم';
+    var g0 = S.groups && S.groups[0];
+    if (turnChip) turnChip.textContent = S.turn === 0
+      ? ('دورك' + (g0 ? (' · ' + groupName(g0)) : ''))
+      : ('دور الخصم' + (g0 ? (' · ' + groupName(S.groups[1])) : ''));
     if (S.dots) S.dots.forEach(function(d, i){
       var on = S.turn === 0 ? (i === 0) : (i === S.dots.length - 1);
       d.style.background = on ? '#FFE7A8' : 'rgba(255,231,168,.22)';
@@ -1153,20 +1195,59 @@ function mount(host, ctx){
     return S.balls.filter(function(b){ return !b.cue && !b.gone && (b.id < 8 ? 0 : 1) === want; }).length;
   }
   function setTurn(t){ S.turn = t; paintTurn(); if (t === 1) setTimeout(cpuTurn, 900); }
+  function groupOf(id){ return id === 8 ? 'eight' : (id < 8 ? 'solid' : 'stripe'); }
+  function groupLeft(g){
+    return S.balls.filter(function(b){ return !b.cue && !b.gone && groupOf(b.id) === g; }).length;
+  }
+  function groupName(g){ return g === 'solid' ? 'مصمت' : (g === 'stripe' ? 'مليّن' : ''); }
+  function handOverBall(){
+    S.ballInHand = true;
+    if (S.onBallInHand) S.onBallInHand();
+  }
+  /* eight-ball, the way it is actually played:
+     - the table is open until the first legal pot names the colours
+     - the white in a pocket, or the white touching nothing, is a foul and the other
+       side gets the white in hand
+     - potting one of your own keeps the turn; anything else passes it
+     - the eight only wins after your own colour is cleared, and a scratch on it loses */
   function endShot(){
     if (!S.on) return;
     var potted = S.potted.slice(0); S.potted = [];
-    var shooter = S.turn, scratch = potted.indexOf(0) >= 0;
-    var mine = potted.filter(function(id){ return id && id !== 8 && (id < 8 ? 0 : 1) === shooter; }).length;
-    if (potted.indexOf(8) >= 0){
-      var won = ownLeft(shooter) === 0 && !scratch;
+    var shooter = S.turn;
+    var cuePotted = potted.indexOf(0) >= 0;
+    var eightPotted = potted.indexOf(8) >= 0;
+    var pottedBalls = potted.filter(function(id){ return id && id !== 8; });
+    var foul = cuePotted || (S.firstHit == null);
+    var next = 1 - shooter;
+
+    if (eightPotted){
+      var g0 = S.groups[shooter];
+      var cleared = !!g0 && groupLeft(g0) === 0;
+      var won = cleared && !cuePotted;
       if (shooter === 0) showResult(won);
-      else { say(won ? 'الخصم كسب الماتش' : 'الثمانية بدري · الدور عليك'); }
-      setTimeout(function(){ if (S.on) resetRack(); }, 1600);
+      else say(won ? 'الخصم كسب الماتش' : 'الثمانية بدري · الدور عليك');
+      setTimeout(function(){ if (S.on) resetRack(); }, 1800);
       return;
     }
-    if (scratch || !mine) setTurn(shooter === 0 ? 1 : 0);
-    else paintTurn();
+    if (S.openTable && pottedBalls.length && !foul){
+      var g = groupOf(pottedBalls[0]);
+      S.groups[shooter] = g;
+      S.groups[next] = (g === 'solid' ? 'stripe' : 'solid');
+      S.openTable = false;
+    }
+    var mine = S.groups[shooter]
+      ? pottedBalls.filter(function(id){ return groupOf(id) === S.groups[shooter]; }).length
+      : pottedBalls.length;
+
+    if (foul){
+      say(cuePotted ? 'فاول · البيضاء وقعت' : 'فاول · ملمستش كورة');
+      setTurn(next);
+      if (next === 0) handOverBall();
+      else if (S.balls[0].gone) setTimeout(dropCueAtHead, 320);
+      return;
+    }
+    if (!mine){ setTurn(next); return; }
+    paintTurn();
   }
   S.onEndShot = endShot;
   S.onBallInHand = function(){
@@ -1186,7 +1267,12 @@ function mount(host, ctx){
     if (!S.on || S.turn !== 1 || S.run) return;
     var cue = S.balls[0];
     if (!cue || cue.gone){ setTimeout(cpuTurn, 700); return; }
-    var targets = S.balls.filter(function(b){ return !b.cue && !b.gone && (b.id < 8 ? 0 : 1) === 1; });
+    /* the opponent shoots at its own colour once the colours are named, and at the
+       eight only when it has cleared them */
+    var want = S.groups[1];
+    var targets = S.balls.filter(function(b){
+      return !b.cue && !b.gone && b.id !== 8 && (!want || groupOf(b.id) === want);
+    });
     if (!targets.length) targets = S.balls.filter(function(b){ return b.id === 8 && !b.gone; });
     var best = null;
     targets.forEach(function(t){
@@ -1316,43 +1402,58 @@ function mount(host, ctx){
     S.on = true; S.t = performance.now();
     setTimeout(function(){ resize(); }, 40);
     window.addEventListener('resize', resize);
-    /* aim: drag on the cloth; power: drag the side bar (kept from the 2D build) */
+    /* one gesture does everything, the way a phone pool game feels: the finger is the
+       butt of the cue. dragging around the white turns the shot, pulling the finger away
+       from the white loads the power, lifting the finger hits the ball. */
+    function clothAt(cx, cy, r){
+      if (S.photoMode){ var pt = screenToTable(cx - r.left, cy - r.top); return pt ? [pt[0], pt[1]] : null; }
+      return pickCloth(cx - r.left, cy - r.top, r);
+    }
     var drag = null;
     surf.addEventListener('pointerdown', function(e){
       if (S.run || S.turn !== 0) return;
       var r = surf.getBoundingClientRect();
-      /* ball in hand: the first tap on the cloth is where the white goes */
       if (S.ballInHand){
-        var spot = pickCloth(e.clientX - r.left, e.clientY - r.top, r);
-        if (spot){ drag = null; if (S.bihTimer) clearTimeout(S.bihTimer); setCueBall(spot[0], spot[1]); }
+        var spot = clothAt(e.clientX, e.clientY, r);
+        if (spot){ if (S.bihTimer) clearTimeout(S.bihTimer); setCueBall(spot[0], spot[1]); }
         e.preventDefault();
         return;
       }
-      drag = { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+      drag = true;
+      try { surf.setPointerCapture(e.pointerId); } catch(err){}
+      var p0 = clothAt(e.clientX, e.clientY, r), c0 = S.balls[0];
+      if (p0 && c0){
+        var d0 = Math.hypot(p0[0] - c0.px, p0[1] - c0.pz);
+        if (d0 > 0.05) S.aim = Math.atan2(c0.pz - p0[1], c0.px - p0[0]);
+        setPw(0);
+        aimUpdate();
+      }
       e.preventDefault();
     });
     surf.addEventListener('pointermove', function(e){
       if (!drag) return;
-      var r = surf.getBoundingClientRect();
-      var c0 = S.balls[0];
-      if (S.photoMode && c0){
-        /* the touch point is a point on the cloth: the cue ball aims at it */
-        var pt = screenToTable(e.clientX - r.left, e.clientY - r.top);
-        if (pt) S.aim = Math.atan2(pt[1] - c0.pz, pt[0] - c0.px);
-      } else {
-        var x = (e.clientX - r.left) / r.width * 2 - 1;
-        var y = (e.clientY - r.top) / r.height * 2 - 1;
-        S.aim = Math.atan2(-y * 0.6, x * 1.2) + Math.PI;
-      }
+      var r = surf.getBoundingClientRect(), c0 = S.balls[0];
+      var pt = clothAt(e.clientX, e.clientY, r);
+      if (!pt || !c0) return;
+      var dx = c0.px - pt[0], dz = c0.pz - pt[1];
+      var d = Math.hypot(dx, dz);
+      /* the direction is where the finger points the cue, not where it touches */
+      if (d > 0.05) S.aim = Math.atan2(dz, dx);
+      /* the pull-back: nothing until the finger is clear of the ball, full at 0.72 */
+      setPw(Math.max(0, Math.min(1, (d - 0.14) / 0.58)));
       aimUpdate();
       e.preventDefault();
     });
-    surf.addEventListener('pointerup', function(e){
+    function endDrag(e){
       if (!drag) return;
       drag = null;
-      shoot(2.2);
-      e.preventDefault();
-    });
+      var pw = S.pw;
+      setPw(0);
+      if (pw > 0.05){ shoot(2.2 + pw * 4.8); }
+      if (e) e.preventDefault();
+    }
+    surf.addEventListener('pointerup', endDrag);
+    surf.addEventListener('pointercancel', endDrag);
     aimUpdate();
     loop();
     setTimeout(askStake, 260);
