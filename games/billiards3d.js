@@ -219,6 +219,7 @@ function build(){
   }
 
   S.start = S.balls.map(function(b){ return { x: b.px, z: b.pz }; });
+  S.look = new THREE.Vector3(0, 0, 0.12);
   /* the cue: a long tapered stick that comes in from outside the frame */
   var cueGroup = new THREE.Group();
   var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0125, 1.15, 16),
@@ -351,9 +352,29 @@ function loop(){
   if (S.run){
     if (!step(dt)) S.run = false;
     camFollow();
+  } else if (S.on && S.look){
+    aimCam();
   }
   if (S.chips) S.balls.forEach(function(b){ var ch = S.chips[b.id]; if (ch) ch.style.opacity = (b.gone ? '.18' : '1'); });
   S.ren.render(S.scene, S.cam);
+}
+/* while aiming, the camera drops in behind the cue ball on the shot line, like the
+   reference clip; it pulls back and follows once the ball is moving */
+function aimCam(){
+  var c = S.balls[0];
+  if (!c || c.gone) return;
+  var ux = Math.cos(S.aim), uz = Math.sin(S.aim);
+  var px = c.px - ux*1.05, pz = c.pz - uz*1.05;
+  px = Math.max(-W/2 - 0.55, Math.min(W/2 + 0.55, px));
+  pz = Math.max(-H/2 - 0.85, Math.min(H/2 + 0.85, pz));
+  var py = 0.66;
+  S.cam.position.x += (px - S.cam.position.x) * 0.09;
+  S.cam.position.y += (py - S.cam.position.y) * 0.09;
+  S.cam.position.z += (pz - S.cam.position.z) * 0.09;
+  S.look.x += (c.px + ux*0.95 - S.look.x) * 0.09;
+  S.look.y += (0.01 - S.look.y) * 0.09;
+  S.look.z += (c.pz + uz*0.95 - S.look.z) * 0.09;
+  S.cam.lookAt(S.look);
 }
 function camFollow(){
   var c = S.balls[0];
