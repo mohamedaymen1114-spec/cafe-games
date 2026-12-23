@@ -28,6 +28,13 @@ var CSS = `
     linear-gradient(168deg,#6B4526 0%,#4A2E19 38%,#33200F 72%,#22150A 100%);
   background-blend-mode:normal,normal,overlay,multiply,normal;}
 .xo-root *{box-sizing:border-box;}
+/* a real cafe room behind the board, the same scene Ludo sits in */
+.xo-root{background-color:#120b07 !important;
+  background-image:
+    linear-gradient(180deg, rgba(8,12,16,.42) 0%, rgba(8,12,16,.66) 62%, rgba(6,9,12,.86) 100%),
+    url(assets/style1/ludo/ludo-scene.png) !important;
+  background-size:cover,cover !important;background-position:center,center !important;
+  background-repeat:no-repeat !important;background-blend-mode:normal,normal !important;}
 .xo-root::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(125% 95% at 50% 50%, rgba(0,0,0,0) 60%, rgba(0,0,0,.32) 100%);}
 .xo-root>*{position:relative;z-index:1;}
@@ -62,7 +69,7 @@ var CSS = `
   font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Noto Emoji",sans-serif;}
 .xo-bub.on{opacity:1;transform:translateY(0) scale(1);}
 .xo-bub.me{border-color:rgba(143,231,176,.6);}
-.xo-board{position:relative;overflow:visible;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+.xo-board{position:relative;overflow:visible;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;
   width:min(96vw,58vh,404px);aspect-ratio:1;padding:12px;border-radius:18px;
   background:linear-gradient(165deg,#FBF4E4 0%,#F0E4CB 55%,#E2D2B2 100%);
   border:1px solid #C9A96A;
@@ -80,8 +87,13 @@ var CSS = `
   background-image:url(assets/xo/board.webp);
   background-repeat:no-repeat;background-position:center center;background-size:100% 100%;
   box-shadow:0 20px 38px -10px rgba(0,0,0,.72), 0 6px 0 #2A1B0E;}
-.xo-board.xo-render .xo-cell{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;}
-.xo-board.xo-render .xo-cell img{width:78%;height:78%;object-fit:contain;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));}
+.xo-board.xo-render .xo-cell{border:0;border-radius:11px;overflow:visible;
+  background:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.02) 42%,rgba(0,0,0,.07) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62), inset 0 -2px 0 rgba(90,55,20,.30),
+    inset 2px 0 0 rgba(255,255,255,.16), inset -2px 0 0 rgba(90,55,20,.18),
+    0 3px 7px rgba(0,0,0,.26);}
+.xo-board.xo-render .xo-cell:active{box-shadow:inset 0 2px 6px rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.30);}
+.xo-board.xo-render .xo-cell img{width:82%;height:82%;object-fit:contain;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.5)) saturate(1.18) contrast(1.05);}
 .xo-board.xo-render .xo-cell.xo-win{background:radial-gradient(circle at 50% 50%,rgba(63,160,122,.34),rgba(63,160,122,0) 72%);}
 .xo-cell.xo-win{border-color:#3FA07A;background:linear-gradient(160deg,#DFF6EA,#B9E8D2);}
 .xo-cell.xo-dead{cursor:default;}
@@ -89,7 +101,7 @@ var CSS = `
 .xo-cell.xo-pop svg{animation:xo-pop .22s cubic-bezier(.2,1.5,.4,1);}
 @keyframes xo-pop{from{transform:scale(.55);opacity:0;}to{transform:scale(1);opacity:1;}}
 .xo-line{position:absolute;inset:0;pointer-events:none;}
-.xo-status{font-size:13px;font-weight:800;color:#D6E2EC;text-align:center;min-height:20px;}
+.xo-status{font-size:13px;font-weight:800;color:#F3E3BE;text-align:center;min-height:20px;padding:7px 16px;border-radius:999px;background:rgba(8,12,16,.78);border:1px solid rgba(243,197,106,.34);box-shadow:0 6px 16px rgba(0,0,0,.45);}
 .xo-status b{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .xo-foot{display:flex;gap:8px;margin-top:6px;}
 .xo-btn{flex:1;border:0;border-radius:14px;padding:13px;font-family:'Tajawal','Cairo',sans-serif;font-size:15.5px;font-weight:800;
@@ -99,7 +111,7 @@ var CSS = `
 /* the result sits low so the board and the winning line stay in view */
 .xo-card{animation:xoCardIn .26s cubic-bezier(.22,1,.36,1);}
 @keyframes xoCardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.xo-line svg{filter:drop-shadow(0 0 6px rgba(143,231,176,.55));}
+.xo-line svg{filter:drop-shadow(0 0 9px rgba(255,211,122,.85)) drop-shadow(0 0 18px rgba(255,180,60,.5));}
 .xo-card{width:100%;max-width:400px;border-radius:22px;padding:20px;background:linear-gradient(160deg,#1A2430,#121A24);
   border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;text-align:center;}
 .xo-card h2{margin:0;font-family:'Tajawal','Cairo',sans-serif;font-size:22px;}
@@ -109,21 +121,23 @@ var CSS = `
 .xo-card .xo-list li{margin-bottom:2px;}
 @media (orientation:landscape) and (max-height:560px){
   .xo-game{padding:6px 10px;position:relative;}
-  .xo-foot{position:absolute;inset-inline-start:12px;bottom:10px;width:160px;margin:0;}
+  .xo-foot{position:absolute;inset-inline-start:12px;bottom:10px;width:170px;margin:0;}
   .xo-mid{flex-direction:row;gap:16px;}
   .xo-board{width:min(74vh,46vw);padding:8px;gap:7px;border-radius:18px;}
   .xo-mid{position:relative;justify-content:center;}
   .xo-status{position:static;inset-inline-end:auto;top:auto;transform:none;max-width:none;min-height:0;}
   .xo-cell{border-radius:11px;}
   .xo-status{font-size:12px;}
-  .xo-chat{gap:5px;}
+  .xo-chat{gap:5px;background:rgba(8,12,16,.62);border:1px solid rgba(243,197,106,.22);border-radius:16px;padding:7px 9px;box-shadow:0 8px 20px rgba(0,0,0,.45);}
   .xo-emo{width:34px;height:28px;font-size:15px;border-radius:9px;}
   .xo-bub{font-size:22px;padding:4px 8px;top:6px;inset-inline-end:auto;left:-74px;}
   .xo-stack{gap:8px;max-height:100%;}
   .xo-stack{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:center;justify-items:center;gap:8px 16px;height:100%;max-height:100%;}
   .xo-status{grid-column:1;grid-row:1;align-self:end;}
   .xo-chat{grid-column:1;grid-row:2;align-self:start;}
-  .xo-board{grid-column:2;grid-row:1 / span 2;width:auto;height:100%;max-height:100%;aspect-ratio:1/1;max-width:46vw;}
+  .xo-board{grid-column:2;grid-row:1 / span 2;width:auto;height:min(100%,76vh);max-height:76vh;aspect-ratio:1/1;max-width:none;flex:none;}
+  .xo-stack{max-height:76vh;align-content:center;}
+  .xo-mid{align-items:center;justify-content:center;}
   .xo-status{font-size:12.5px;padding:2px 0 4px;}
   .xo-foot{margin-top:0;align-self:center;min-width:170px;}
 }
@@ -403,7 +417,9 @@ function center(i){
 function winLineSvg(line){
   var a = center(line[0]), b = center(line[2]);
   return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%">'
-    + '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="rgba(143,231,176,.85)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    + '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="rgba(120,70,10,.55)" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+    + '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#FFD37A" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+    + '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="rgba(255,247,220,.95)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
 }
 
 function markCells(line){

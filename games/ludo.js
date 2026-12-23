@@ -99,7 +99,7 @@ var CSS = `
   box-shadow:inset 0 0 0 7px rgba(255,255,255,.05),inset 0 0 0 8px rgba(243,197,106,.25),
     inset 0 2px 26px rgba(0,0,0,.5),0 16px 30px rgba(0,0,0,.55);}
 .ld-board{z-index:1;}
-.ld-board{position:relative;width:100%;max-width:min(99vw,560px);aspect-ratio:1/1;border-radius:16px;
+.ld-board{position:relative;width:100%;max-width:min(99vw,640px);aspect-ratio:1/1;border-radius:16px;
   background:
     repeating-linear-gradient(45deg, rgba(120,96,60,.035) 0 2px, rgba(120,96,60,0) 2px 5px),
     linear-gradient(168deg,#FCF7EA 0%,#F5EDD8 55%,#EADFC4 100%);

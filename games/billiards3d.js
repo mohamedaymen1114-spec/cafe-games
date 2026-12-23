@@ -158,6 +158,10 @@ function build(){
     var lip = new THREE.Mesh(new THREE.RingGeometry(pocketR*0.55, pocketR, 28), lipMat);
     lip.rotation.x = -Math.PI/2; lip.position.set(p[0], 0.0122, p[1]);
     scene.add(lip);
+    var inner = new THREE.Mesh(new THREE.TorusGeometry(pocketR*0.80, 0.011, 8, 26),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.75 }));
+    inner.rotation.x = Math.PI/2; inner.position.set(p[0], 0.0142, p[1]);
+    scene.add(inner);
     var rim = new THREE.Mesh(new THREE.TorusGeometry(pocketR*0.98, 0.019, 12, 34),
       new THREE.MeshStandardMaterial({ color: 0xe2e8ec, roughness: 0.18, metalness: 1.0 }));
     rim.rotation.x = Math.PI/2; rim.position.set(p[0], 0.0152, p[1]);
