@@ -217,10 +217,11 @@ function finishBidding(){
   startPlay(best);
 }
 function startPlay(trump){
-  S.trump=trump; S.phase='play'; S.turn=S.bidder; S.trick=[]; S.busy=false;
+  S.trump=trump; S.phase='play'; S.turn=S.bidder; S.trick=[];
+  S.busy = (S.turn !== 0);
   say('<b>الطرنيب ' + SUITS[trump] + '</b><br>' + NAMES[S.bidder] + ' لازم يجيب ' + S.bid + ' لفّة', 2600);
   render();
-  if (S.turn!==0) { S.busy=true; setTimeout(botLead, 900); }
+  if (S.turn!==0) setTimeout(botLead, 900);
 }
 function winnerOfTrick(){
   var lead=S.trick[0].c.s, best=S.trick[0];
@@ -234,10 +235,10 @@ function winnerOfTrick(){
 function endTrick(){
   var w=winnerOfTrick();
   S.tricks[TEAM[w]]++;
-  S.trick=[]; S.turn=w;
-  render();
-  if (S.hands[0].length===0 && S.hands[1].length===0 && S.hands[2].length===0 && S.hands[3].length===0){ endRound(); return; }
-  if (w!==0){ S.busy=true; setTimeout(botLead, 800); } else { S.busy=false; toast('لفّتك · العب'); }
+  S.trick=[]; S.turn=w; S.busy=false;
+  if (S.hands[0].length===0 && S.hands[1].length===0 && S.hands[2].length===0 && S.hands[3].length===0){ render(); endRound(); return; }
+  if (w!==0){ S.busy=true; render(); setTimeout(botLead, 800); }
+  else { render(); toast('لفّتك · العب'); }
 }
 function humanPlay(i){
   if (S.phase!=='play' || S.turn!==0 || S.busy) return;
