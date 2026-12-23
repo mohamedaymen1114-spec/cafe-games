@@ -4,22 +4,26 @@
 'use strict';
 var CSS = `
 .bi-root{position:absolute;inset:0;overflow:hidden;background:#070C0A;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
-.bi-top{position:absolute;top:0;left:0;right:0;height:40px;z-index:6;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(180deg,rgba(4,8,6,.96),rgba(4,8,6,.82));border-bottom:1px solid rgba(243,197,106,.22)}
+.bi-top{position:absolute;top:0;left:0;right:0;height:66px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 8px;padding:0 10px;background:linear-gradient(180deg,rgba(4,8,6,.96),rgba(4,8,6,.82));border-bottom:1px solid rgba(243,197,106,.22)}
 .bi-back{border:1px solid rgba(243,197,106,.32);border-radius:999px;padding:4px 11px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 11.5px 'Tajawal',sans-serif;flex:0 0 auto}
 .bi-name{flex:1 1 auto;text-align:center;font:900 14px 'Tajawal',sans-serif;color:#FFE9A8}
 .bi-score{font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;flex:0 0 auto;text-align:center;direction:ltr}
 /* the turn clock sits in the header the way the café table shows it: a gold ring with
    the seconds left inside */
-.bi-strip{display:none}
-.bi-strip i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
-  font:900 9px 'Tajawal',sans-serif;color:#20160a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.45)}
-.bi-strip i.cue{background:#FFF6E0}
-.bi-strip i.out{opacity:.25;filter:grayscale(1)}
+/* the ball strip: the balls still out for each side, in a row above the felt. a ball
+   that has dropped keeps its place in the row and goes dark, so nothing is counted */
+.bi-strip{flex:0 0 100%;order:9;height:24px;display:flex;align-items:center;justify-content:center;gap:2px;direction:rtl}
+.bi-strip i{width:clamp(15px,1.35vw,21px);height:clamp(15px,1.35vw,21px);border-radius:50%;display:block;
+  background-size:cover;background-position:center;
+  box-shadow:0 1px 3px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
+.bi-strip i.out{opacity:.16;filter:grayscale(1);box-shadow:none}
+.bi-strip .bi-gl{font:900 10px 'Tajawal',sans-serif;color:#8B8676;padding:0 7px;white-space:nowrap}
+.bi-strip .bi-gl.mine{color:#FFD37A;text-shadow:0 0 10px rgba(255,211,122,.55)}
 .bi-clock{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
   font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
 .bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
-.bi-stage{position:absolute;inset:40px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(90% 80% at 50% 30%,#1b2a22,#0a120e 70%,#050806 100%);
+.bi-stage{position:absolute;inset:66px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(90% 80% at 50% 30%,#1b2a22,#0a120e 70%,#050806 100%);
   perspective:1400px;perspective-origin:50% 38%}
 /* the table is a real plane tilted away from the camera: rails get thickness from the
    shadow, the felt is lit by the two lamps, and the balls sit in the same plane */
@@ -72,16 +76,13 @@ var CSS = `
   border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:2px 7px;white-space:nowrap}
 /* the spin control: a white ball you drag on, the red dot is where the tip hits.
    up = top spin (follow), down = back spin (draw), left/right = side spin */
-.bi-spin{position:absolute;left:10px;bottom:10px;width:54px;height:54px;border-radius:50%;z-index:7;
-  transition:opacity .18s ease;
+.bi-spin{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;z-index:7;
+  transform:translate(-50%,-50%);transition:opacity .18s ease;
   background:radial-gradient(circle at 34% 28%,#fff,#efece2 58%,#b9b3a2 100%);
   box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 -6px 14px rgba(0,0,0,.28);
   border:2px solid rgba(243,197,106,.8);touch-action:none;cursor:crosshair}
 .bi-spin i{position:absolute;width:11px;height:11px;border-radius:50%;background:#D8262A;left:50%;top:50%;
   margin:-5.5px 0 0 -5.5px;box-shadow:0 0 8px rgba(216,38,42,.95);pointer-events:none}
-.bi-strip i.mine{box-shadow:0 0 0 2px #FFD37A,0 0 10px rgba(255,211,122,.8)}
-.bi-strip i.eight{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
-.bi-strip i.eight.mine{box-shadow:0 0 0 2px #FFD37A,0 0 12px rgba(255,211,122,.9)}
 .bi-spin.dim{opacity:.26}
 .bi-spin b{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:800 9.5px 'Tajawal',sans-serif;
   color:#C9BFA8;white-space:nowrap;text-shadow:0 1px 3px #000}
@@ -140,19 +141,36 @@ function tableGeom(w, h){
 }
 /* the ball strip: every ball in play is a dot in its own colour, and a ball that has
    dropped is greyed out, so the player can see what is left without counting the felt */
+function stripIds(grp){
+  var out = [];
+  for (var id = 1; id <= 15; id++) if (ballGroup(id) === grp) out.push(id);
+  return out;
+}
 function paintStrip(){
   if (!S.stripEl) return;
+  var G = S.group || [], B = S.balls || [];
+  var g0 = G[0] || 'solid';
+  var g1 = G[1] || (g0 === 'solid' ? 'stripe' : 'solid');
   S.stripEl.innerHTML = '';
-  S.balls.forEach(function(b){
+  function label(txt, mine){
+    var sp = document.createElement('span');
+    sp.className = 'bi-gl' + (mine ? ' mine' : '');
+    sp.textContent = txt;
+    return sp;
+  }
+  function dot(id){
+    var b = null, i;
+    for (i = 0; i < B.length; i++) if (!B[i].cue && B[i].id === id) b = B[i];
     var d = document.createElement('i');
-    d.style.background = b.cue ? '#F6F1E4' : '#2B2B2B';
-    d.style.backgroundImage = "url('assets/billiards/" + (b.cue ? 'cue' : 'b' + (b.id < 10 ? '0' + b.id : b.id)) + ".webp')";
-    d.style.backgroundSize = 'cover';
-    if (b.cue) d.className = 'cue';
-    if (b.potted) d.className += ' out';
-    d.textContent = b.cue ? '' : String(b.id);
-    S.stripEl.appendChild(d);
-  });
+    d.style.backgroundImage = "url('assets/pool3d/b" + (id < 10 ? '0' + id : id) + ".webp')";
+    if (!b || b.potted) d.className = 'out';
+    return d;
+  }
+  S.stripEl.appendChild(label('أنت', S.turn === 0));
+  stripIds(g0).forEach(function(id){ S.stripEl.appendChild(dot(id)); });
+  S.stripEl.appendChild(dot(8));
+  stripIds(g1).forEach(function(id){ S.stripEl.appendChild(dot(id)); });
+  S.stripEl.appendChild(label('الخصم', S.turn === 1));
 }
 /* eight ball: the first ball a player pots owns their group, and the black is only
    live once that whole group is off the table */
@@ -166,14 +184,7 @@ function groupLeft(grp){
 function groupName(grp){ return grp === 'solid' ? 'الكور الصلدة 1-7' : (grp === 'stripe' ? 'الكور المخططة 9-15' : ''); }
 function paintGroups(){
   if (S.pottedEl) S.pottedEl.textContent = groupLeft(S.group[0]) + ' - ' + groupLeft(S.group[1]);
-  if (S.stripEl){
-    Array.prototype.forEach.call(S.stripEl.children, function(d, i){
-      var b = S.balls[i];
-      if (!b || b.cue) return;
-      d.classList.toggle('mine', !!S.group[S.turn] && ballGroup(b.id) === S.group[S.turn]);
-      d.classList.toggle('eight', b.id === 8);
-    });
-  }
+  paintStrip();
 }
 function setup(){
   if (S.spinEl) S.spinEl.classList.remove('dim');
@@ -248,6 +259,14 @@ function draw(){
   var W = box.width, H = box.height;
   S.g = tableGeom(W, H);
   var g = S.g;
+  /* the spin ball belongs on the cloth, not on the wooden rail: its place comes from
+     the canvas rectangle, which is the felt as the camera sees it */
+  if (S.spinEl && S.stage){
+    var sr = S.stage.getBoundingClientRect();
+    S.spinEl.style.left = (box.left - sr.left + box.width * 0.148) + 'px';
+    S.spinEl.style.top = (box.top - sr.top + box.height * 0.735) + 'px';
+  }
+  if (S._stripTurn !== S.turn){ S._stripTurn = S.turn; paintStrip(); }
   g2.clearRect(0, 0, W, H);
   /* the felt, the rails, the pockets and the light all live in the photograph behind
      this canvas, so nothing is painted here */
@@ -727,7 +746,9 @@ function mount(host, ctx){
   hint.onclick = function(){ S.turn = 1 - S.turn; say('دور ' + (S.turn ? 'الخصم' : 'أنت')); };
   acts.appendChild(again); acts.appendChild(hint);
   top.appendChild(acts);
+  top.appendChild(strip);
 
+  S.stage = stage;
   root.appendChild(top);
   root.appendChild(stage); stage.appendChild(msg);
   host.appendChild(root);
