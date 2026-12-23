@@ -159,16 +159,21 @@ function build(){
     sight( W/2 + rw*0.5, sz); sight(-W/2 - rw*0.5, sz);
   }
   /* six pockets: dark holes sunk into the cloth */
-  var pockMat = new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 0.9, metalness: 0.0 });
+  var pockMat = new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 1.0, metalness: 0.0 });
+  var lipMat = new THREE.MeshBasicMaterial({ color: 0x0a0c0d });
   var pocketR = R * 2.15;
   var pockets = [[-W/2,-H/2],[0,-H/2],[W/2,-H/2],[-W/2,H/2],[0,H/2],[W/2,H/2]];
   pockets.forEach(function(p){
-    var c = new THREE.Mesh(new THREE.CylinderGeometry(pocketR, pocketR*0.8, 0.09, 24), pockMat);
-    c.position.set(p[0], -0.012, p[1]);
+    var c = new THREE.Mesh(new THREE.CylinderGeometry(pocketR, pocketR*0.72, 0.12, 28), pockMat);
+    c.position.set(p[0], -0.048, p[1]);
+    c.receiveShadow = true;
     scene.add(c);
-    var rim = new THREE.Mesh(new THREE.TorusGeometry(pocketR, 0.016, 10, 30),
-      new THREE.MeshStandardMaterial({ color: 0xcdd6dd, roughness: 0.22, metalness: 0.95 }));
-    rim.rotation.x = Math.PI/2; rim.position.set(p[0], 0.004, p[1]);
+    var lip = new THREE.Mesh(new THREE.RingGeometry(pocketR*0.55, pocketR, 28), lipMat);
+    lip.rotation.x = -Math.PI/2; lip.position.set(p[0], 0.0122, p[1]);
+    scene.add(lip);
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(pocketR*0.98, 0.019, 12, 34),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8ec, roughness: 0.18, metalness: 1.0 }));
+    rim.rotation.x = Math.PI/2; rim.position.set(p[0], 0.0152, p[1]);
     scene.add(rim);
   });
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
