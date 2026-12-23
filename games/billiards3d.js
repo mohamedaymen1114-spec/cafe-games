@@ -30,8 +30,8 @@ function build(){
   scene.fog = new THREE.Fog(0x0a0f0c, 5.5, 9);
 
   var cam = new THREE.PerspectiveCamera(45, 16/9, 0.05, 40);
-  cam.position.set(0, 1.10, 1.38);
-  cam.lookAt(0, 0, 0.16);
+  cam.position.set(0, 1.20, 1.40);
+  cam.lookAt(0, 0, 0.12);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -51,6 +51,22 @@ function build(){
     fc.fillStyle = 'rgba(0,0,0,' + (Math.random()*0.07) + ')';
     fc.fillRect(Math.random()*128, Math.random()*128, 1, 1);
   }
+  var nmC = document.createElement('canvas'); nmC.width = 128; nmC.height = 128;
+  var nmx = nmC.getContext('2d');
+  nmx.fillStyle = '#8080ff'; nmx.fillRect(0, 0, 128, 128);
+  for (var ny = 0; ny < 128; ny += 2){
+    for (var nx = 0; nx < 128; nx += 2){
+      var up = ((nx + ny) % 4 === 0);
+      var v = up ? 148 : 118;
+      nmx.fillStyle = 'rgb(' + v + ',' + v + ',255)';
+      nmx.fillRect(nx, ny, 1, 1);
+      nmx.fillStyle = 'rgb(' + (v - 18) + ',' + (v - 18) + ',255)';
+      nmx.fillRect(nx + 1, ny + 1, 1, 1);
+    }
+  }
+  var feltNorm = new THREE.CanvasTexture(nmC);
+  feltNorm.wrapS = feltNorm.wrapT = THREE.RepeatWrapping;
+  feltNorm.repeat.set(48, 24);
   var feltTex = new THREE.CanvasTexture(feltCanvas);
   feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping;
   feltTex.repeat.set(22, 11);
@@ -58,7 +74,7 @@ function build(){
 
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
-    new THREE.MeshStandardMaterial({ map: feltTex, bumpMap: feltTex, bumpScale: 0.08, color: 0x2f8156, roughness: 0.93, metalness: 0.0 })
+    new THREE.MeshStandardMaterial({ map: feltTex, normalMap: feltNorm, normalScale: new THREE.Vector2(0.55, 0.55), color: 0x2f8156, roughness: 0.9, metalness: 0.0 })
   );
   felt.position.y = 0; felt.receiveShadow = true;
   scene.add(felt);
@@ -158,7 +174,7 @@ function build(){
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
-  var amb = new THREE.HemisphereLight(0x9fc4ff, 0x0c1f12, 0.34);
+  var amb = new THREE.HemisphereLight(0x9fc4ff, 0x0c1f12, 0.26);
   scene.add(amb);
   try {
     var pmrem = new THREE.PMREMGenerator(ren);
@@ -172,7 +188,7 @@ function build(){
     scene.environment = envRT.texture;
     pmrem.dispose();
   } catch(e){}
-  var lamp = new THREE.SpotLight(0xfff4d6, 155, 7.5, Math.PI/3.4, 0.7, 1.85);
+  var lamp = new THREE.SpotLight(0xfff4d6, 210, 7.5, Math.PI/3.3, 0.75, 2.2);
   lamp.position.set(0, 2.35, 0.15);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(2048, 2048);
@@ -227,6 +243,7 @@ function build(){
     }
   }
 
+  S.start = S.balls.map(function(b){ return { x: b.px, z: b.pz }; });
   /* the cue: a long tapered stick that comes in from outside the frame */
   var cueGroup = new THREE.Group();
   var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0125, 1.15, 16),
@@ -360,6 +377,7 @@ function loop(){
     if (!step(dt)) S.run = false;
     camFollow();
   }
+  if (S.chips) S.balls.forEach(function(b){ var ch = S.chips[b.id]; if (ch) ch.style.opacity = (b.gone ? '.18' : '1'); });
   S.ren.render(S.scene, S.cam);
 }
 function camFollow(){
@@ -373,20 +391,116 @@ function camFollow(){
   S.cam.lookAt(cx*0.7, 0, cz*0.7);
 }
 
+function shoot(power){
+  if (S.run) return;
+  var c = S.balls[0];
+  if (!c || c.gone) return;
+  c.vx = Math.cos(S.aim) * power; c.vz = Math.sin(S.aim) * power;
+  S.run = true;
+  S.cue.visible = false; S.aimLine.visible = false; S.ghost.visible = false;
+}
+function resetRack(){
+  if (!S.start) return;
+  S.run = false;
+  S.balls.forEach(function(b, i){
+    b.px = S.start[i].x; b.pz = S.start[i].z;
+    b.vx = 0; b.vz = 0; b.gone = false;
+    b.m.visible = true; b.m.position.y = R + 0.011;
+  });
+  place(); aimUpdate();
+}
 function mount(host, ctx){
   var root = el('div','b3-root');
   root.style.cssText = 'position:absolute;inset:0;background:#070b09;overflow:hidden';
   var canvasHost = el('div','b3-canvas');
-  canvasHost.style.cssText = 'position:absolute;inset:40px 0 0 0';
-  var top = el('div','b3-top');
-  top.style.cssText = 'position:absolute;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(180deg,rgba(6,10,8,.96),rgba(6,10,8,.7));z-index:5';
-  var back = el('button', null, 'خروج');
-  back.style.cssText = 'border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:4px 12px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 11.5px Tajawal,sans-serif';
-  back.addEventListener('click', function(){ S.on = false; if (ctx && ctx.onExit) ctx.onExit(); });
-  var nm = el('div', null, 'بلياردو 3D');
-  nm.style.cssText = 'flex:1;text-align:center;font:900 14px Tajawal,sans-serif;color:#FFE9A8';
-  top.appendChild(back); top.appendChild(nm);
-  root.appendChild(canvasHost); root.appendChild(top);
+  canvasHost.style.cssText = 'position:absolute;inset:0 0 0 0';
+  root.appendChild(canvasHost);
+
+  /* ---- the bar across the top: two players, their ball rows, the turn dots, two gold buttons ---- */
+  var GOLD = 'linear-gradient(180deg,#FFE7A8,#E7B54E 55%,#B8862E)';
+  var bar = el('div','b3-bar');
+  bar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;gap:10px;padding:0 10px;direction:rtl;background:linear-gradient(180deg,rgba(4,8,6,.92),rgba(4,8,6,.35) 70%,rgba(4,8,6,0));z-index:6';
+  function goldBtn(txt, title, fn){
+    var b = el('button', null, txt);
+    b.title = title;
+    b.style.cssText = 'width:38px;height:38px;flex:0 0 38px;border-radius:11px;border:1px solid #8a6a24;background:' + GOLD + ';color:#3a2405;font:900 17px Tajawal,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)';
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function playerBox(name, ids, av){
+    var box = el('div','b3-pl');
+    box.style.cssText = 'display:flex;align-items:center;gap:7px;min-width:0';
+    var a = el('div', null, av);
+    a.style.cssText = 'width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:linear-gradient(160deg,#3b2a12,#12100b);border:2px solid #E7B54E;color:#FFE9A8;font:900 13px Tajawal,sans-serif;display:flex;align-items:center;justify-content:center';
+    var col = el('div');
+    col.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0';
+    var nmn = el('div', null, name);
+    nmn.style.cssText = 'font:800 11px Tajawal,sans-serif;color:#F3E3BE;white-space:nowrap';
+    var row = el('div');
+    row.style.cssText = 'display:flex;gap:2px';
+    var chipMap = {};
+    ids.forEach(function(id){
+      var c = el('span');
+      var cc = ballColour(id);
+      c.style.cssText = 'width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.45);background:' +
+        (id > 8 ? 'linear-gradient(180deg,#fff 0 28%,' + cc + ' 28% 72%,#fff 72%)' : cc);
+      row.appendChild(c); chipMap[id] = c;
+    });
+    col.appendChild(nmn); col.appendChild(row);
+    box.appendChild(a); box.appendChild(col);
+    return { box: box, chips: chipMap };
+  }
+  var p1 = playerBox('أنت', [1,2,3,4,5,6,7], 'أ');
+  var p2 = playerBox('الخصم', [9,10,11,12,13,14,15], 'خ');
+  S.chips = Object.assign({}, p1.chips, p2.chips);
+  var dots = el('div');
+  dots.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;gap:6px';
+  S.dots = [];
+  for (var di = 0; di < 5; di++){
+    var d = el('i');
+    d.style.cssText = 'width:7px;height:7px;border-radius:50%;background:' + (di === 0 ? '#FFE7A8' : 'rgba(255,231,168,.22)') + ';box-shadow:' + (di === 0 ? '0 0 8px #E7B54E' : 'none');
+    dots.appendChild(d); S.dots.push(d);
+  }
+  bar.appendChild(goldBtn('☰', 'خروج', function(){
+    S.on = false;
+    try { var eb = document.getElementById('cafe-exit-btn'); if (eb) eb.style.display = ''; } catch(e){}
+    if (ctx && ctx.onExit) ctx.onExit();
+  }));
+  bar.appendChild(p1.box);
+  bar.appendChild(dots);
+  bar.appendChild(p2.box);
+  bar.appendChild(goldBtn('⟲', 'لعبة جديدة', function(){ resetRack(); }));
+  root.appendChild(bar);
+  /* the shell adds its own exit pill after the game mounts: take it out once it is there,
+     the gold button on this bar is the way out */
+  function hideShellExit(){
+    try { var _eb = document.getElementById('cafe-exit-btn'); if (_eb) _eb.style.display = 'none'; } catch(e){}
+  }
+  setTimeout(hideShellExit, 60); setTimeout(hideShellExit, 400); setTimeout(hideShellExit, 1200);
+
+  /* ---- the power bar down the side: pull it, let go, the ball goes ---- */
+  var pwWrap = el('div','b3-pw');
+  pwWrap.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);width:24px;height:44%;border-radius:13px;background:rgba(3,7,5,.62);border:1px solid rgba(243,197,106,.45);box-shadow:inset 0 0 10px rgba(0,0,0,.8);z-index:6;touch-action:none;overflow:hidden';
+  var pwFill = el('div');
+  pwFill.style.cssText = 'position:absolute;left:2px;right:2px;bottom:2px;height:0%;border-radius:11px;background:linear-gradient(180deg,#FFF0BE,#F0BE55 45%,#C0392B);transition:height .06s linear';
+  pwWrap.appendChild(pwFill);
+  var pwTxt = el('div','القوة');
+  pwTxt.style.cssText = 'position:absolute;right:30px;top:50%;transform:translateY(-50%);font:800 10px Tajawal,sans-serif;color:#F3E3BE;text-shadow:0 1px 3px #000;z-index:6;pointer-events:none';
+  root.appendChild(pwWrap); root.appendChild(pwTxt);
+  function setPw(v){ S.pw = Math.max(0, Math.min(1, v)); pwFill.style.height = (S.pw * 96) + '%'; }
+  var pwDrag = false;
+  function pwAt(e){
+    var r = pwWrap.getBoundingClientRect();
+    setPw(1 - (e.clientY - r.top) / r.height);
+  }
+  pwWrap.addEventListener('pointerdown', function(e){ if (S.run) return; pwDrag = true; pwAt(e); e.preventDefault(); });
+  pwWrap.addEventListener('pointermove', function(e){ if (!pwDrag) return; pwAt(e); aimUpdate(); e.preventDefault(); });
+  pwWrap.addEventListener('pointerup', function(e){
+    if (!pwDrag) return; pwDrag = false;
+    if (S.pw > 0.04){ shoot(2.2 + S.pw * 4.8); setPw(0); }
+    e.preventDefault();
+  });
+
   host.appendChild(root);
   try {
     build();
@@ -416,11 +530,7 @@ function mount(host, ctx){
     S.ren.domElement.addEventListener('pointerup', function(e){
       if (!drag) return;
       drag = null;
-      var c = S.balls[0];
-      var power = 2.2;
-      c.vx = Math.cos(S.aim) * power; c.vz = Math.sin(S.aim) * power;
-      S.run = true;
-      S.cue.visible = false; S.aimLine.visible = false; S.ghost.visible = false;
+      shoot(2.2);
       e.preventDefault();
     });
     aimUpdate();
