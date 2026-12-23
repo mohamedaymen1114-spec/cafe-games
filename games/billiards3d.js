@@ -811,12 +811,85 @@ function step(dt){
       if (Math.hypot(b.px - p.x, b.pz - p.z) < POT_R){
         b.gone = true; b.vx = 0; b.vz = 0; if (b.m) b.m.visible = false; snd('pocket');
         try { S.potted.push(b.id); } catch(e){}
-        if (b.cue){ setTimeout(function(){ b.gone=false; if (b.m) b.m.visible=true; b.px=-W*0.30; b.pz=0; b.vx=b.vz=0; clampToTable(b); place(); }, 600); }
+        if (b.cue){
+          /* a scratch is ball in hand: the white goes back where the player wants it.
+             the fixed head spot could also land on top of another ball and blow the
+             table up, so even the automatic drop looks for a free spot */
+          setTimeout(function(){
+            if (!S.on) return;
+            b.vx = 0; b.vz = 0;
+            if (PHOTO.on || S.turn !== 0){ dropCueAtHead(); return; }
+            S.ballInHand = true;
+            if (S.onBallInHand) S.onBallInHand();
+          }, 600);
+        }
       }
     });
   });
   place();
   return moving;
+}
+/* the nearest spot on the head line that no other ball is sitting on */
+function freeHeadSpot(){
+  var x0 = -W*0.30, tries = [0, 0.10, -0.10, 0.20, -0.20, 0.30, -0.30, 0.40, -0.40];
+  for (var i=0;i<tries.length;i++){
+    var z = tries[i], free = true;
+    for (var j=1;j<S.balls.length;j++){
+      var o = S.balls[j];
+      if (o.gone) continue;
+      if (Math.hypot(x0 - o.px, z - o.pz) < R*2.15){ free = false; break; }
+    }
+    if (free) return [x0, z];
+  }
+  return [x0, 0];
+}
+function dropCueAtHead(){
+  var sp = freeHeadSpot();
+  setCueBall(sp[0], sp[1]);
+}
+function setCueBall(tx, tz){
+  var c = S.balls[0];
+  if (!c) return false;
+  var m = R + 0.006;
+  tx = Math.max(-W/2 + m, Math.min(W/2 - m, tx));
+  tz = Math.max(-H/2 + m, Math.min(H/2 - m, tz));
+  /* never on top of another ball: nudge it clear along the line between them */
+  for (var j=1;j<S.balls.length;j++){
+    var o = S.balls[j];
+    if (o.gone) continue;
+    var dx = tx - o.px, dz = tz - o.pz, d = Math.hypot(dx, dz);
+    if (d < R*2.05){
+      if (d < 1e-4){ tx = o.px + R*2.1; }
+      else { tx = o.px + dx/d*R*2.1; tz = o.pz + dz/d*R*2.1; }
+    }
+  }
+  /* and never in a pocket mouth, or it drops again the moment the turn starts */
+  for (var p=0;p<S.pockets.length;p++){
+    var pk = S.pockets[p];
+    var ddx = tx - pk.x, ddz = tz - pk.z, dd = Math.hypot(ddx, ddz);
+    if (dd < POT_R*1.9){
+      var cl = Math.hypot(pk.x, pk.z) || 1;
+      tx = pk.x + (pk.x/cl)*POT_R*2.2;
+      tz = pk.z + (pk.z/cl)*POT_R*2.2;
+    }
+  }
+  c.px = tx; c.pz = tz; c.vx = 0; c.vz = 0; c.gone = false;
+  if (c.m) c.m.visible = true;
+  S.ballInHand = false;
+  clampToTable(c);
+  place(); aimUpdate();
+  return true;
+}
+/* where a tap on the screen lands on the cloth, through the same camera that draws it */
+function pickCloth(px2, py2, rect){
+  if (!S.ren || !S.cam) return null;
+  var ndc = new THREE.Vector2((px2 / rect.width) * 2 - 1, -(py2 / rect.height) * 2 + 1);
+  var rc = new THREE.Raycaster();
+  rc.setFromCamera(ndc, S.cam);
+  var plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  var hit = new THREE.Vector3();
+  if (!rc.ray.intersectPlane(plane, hit)) return null;
+  return [hit.x, hit.z];
 }
 function aimUpdate(){
   if (!S.ren) return;
@@ -918,7 +991,9 @@ function resetRack(){
     b.vx = 0; b.vz = 0; b.gone = false;
     if (b.m){ b.m.visible = true; b.m.position.y = R + 0.011; }
   });
-  S.potted = []; S.turn = 0; if (S.paintTurn) S.paintTurn();
+  S.potted = []; S.turn = 0; S.ballInHand = false;
+  if (S.bihTimer){ clearTimeout(S.bihTimer); S.bihTimer = null; }
+  if (S.paintTurn) S.paintTurn();
   place(); aimUpdate();
 }
 function mount(host, ctx){
@@ -1094,6 +1169,16 @@ function mount(host, ctx){
     else paintTurn();
   }
   S.onEndShot = endShot;
+  S.onBallInHand = function(){
+    try { say('الكورة في إيدك — دوس على الطاولة'); } catch(e){}
+    if (S.cue) S.cue.visible = false;
+    if (S.aimLine) S.aimLine.visible = false;
+    if (S.ghost) S.ghost.visible = false;
+    if (S.bihTimer) clearTimeout(S.bihTimer);
+    S.bihTimer = setTimeout(function(){
+      if (S.on && S.ballInHand){ dropCueAtHead(); try { say('دورك'); } catch(e){} }
+    }, 15000);
+  };
   S.cpuTurn = cpuTurn;
   S.showResult = showResult;
   S.askStake = askStake;
@@ -1236,6 +1321,13 @@ function mount(host, ctx){
     surf.addEventListener('pointerdown', function(e){
       if (S.run || S.turn !== 0) return;
       var r = surf.getBoundingClientRect();
+      /* ball in hand: the first tap on the cloth is where the white goes */
+      if (S.ballInHand){
+        var spot = pickCloth(e.clientX - r.left, e.clientY - r.top, r);
+        if (spot){ drag = null; if (S.bihTimer) clearTimeout(S.bihTimer); setCueBall(spot[0], spot[1]); }
+        e.preventDefault();
+        return;
+      }
       drag = { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
       e.preventDefault();
     });
@@ -1283,6 +1375,8 @@ window.CafeGames.register({
   mount: mount
 });
 window.Billiards3D = { state: S, cpu: function(){ try { if (S.cpuTurn) S.cpuTurn(); } catch(e){} },
+  place: function(x,z){ try { return setCueBall(x,z); } catch(e){ return 'err:'+e; } },
+  pick: function(cx,cy){ try { var c=S.ren&&S.ren.domElement; if(!c) return 'nocanvas'; var r=c.getBoundingClientRect(); return pickCloth(cx-r.left, cy-r.top, r); } catch(e){ return 'err:'+e; } },
   hit: function(a, p){ try { S.aim = a; shoot(p); return true; } catch(e){ return String(e); } },
   limits: function(){ return { W: W, H: H, halfW: S.halfW, halfH: S.halfH, potR: POT_R, mouthR: MOUTH_R, maxv: MAXV }; } };
 })();
