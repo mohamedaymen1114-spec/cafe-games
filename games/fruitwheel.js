@@ -119,6 +119,18 @@ function mount(host, ctx){
     var delta = ((want - cur) % 360 + 360) % 360;
     S.angle += 1440 + delta;
     wheel.style.transform = 'rotate(' + S.angle + 'deg)';
+    /* the wheel ticking past the pointer: a click every time a segment goes by, slower
+       as it winds down, which is what makes a spin sound like a spin */
+    (function(){
+      var n = 0, total = 22;
+      function tick(){
+        if (!S.spinning) return;
+        try { if (window.CafeAudio) CafeAudio.sfx(n % 3 === 0 ? 'tap' : 'flip'); } catch(e){}
+        n++;
+        if (n < total) setTimeout(tick, 90 + n * 9);
+      }
+      tick();
+    })();
     res.innerHTML = ''; resTxt.textContent='بتلف…'; res.appendChild(resTxt);
     setTimeout(function(){
       S.spinning=false; spin.disabled=false;
