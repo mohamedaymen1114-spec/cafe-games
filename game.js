@@ -293,6 +293,12 @@ body.has-notice .cafe-full{padding-top:calc(var(--notice-h,42px) + 10px + env(sa
 .cafe-input:focus{border-color:rgba(243,197,106,.6);}
 .cafe-area{width:100%;min-height:110px;resize:vertical;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-family:inherit;font-size:14px;line-height:1.7;padding:11px 13px;}
 .cafe-area:focus{outline:none;border-color:rgba(243,197,106,.6);}
+.cafe-mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;
+  border:1px solid rgba(243,197,106,.28);border-radius:15px;background:rgba(243,197,106,.07);color:#F6EAD2;
+  padding:11px 14px;margin-bottom:8px;font-family:inherit;cursor:pointer}
+.cafe-mode b{font:900 14.5px 'Tajawal',sans-serif;color:#FFE9A8}
+.cafe-mode span{font:700 11.5px 'Tajawal',sans-serif;color:#A9BAC7}
+.cafe-mode-on{border-color:#F3C56A;background:linear-gradient(180deg,rgba(243,197,106,.22),rgba(243,197,106,.08))}
 .cafe-empty{border:1px dashed rgba(243,197,106,.35);border-radius:16px;padding:18px 16px;text-align:center;color:#A9BAC7;font-size:13px;line-height:1.9;background:rgba(243,197,106,.05);}
 
 /* ---------- shared game cover ---------- */
@@ -3749,7 +3755,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1001';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1002';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4317,7 +4323,10 @@ var TABLES = [
 ];
 var GOPTS_DEFAULTS = {
   domino: { difficulty:'medium', table:'green', target:100 },
-  ludo:   { difficulty:'medium', table:'green', rounds:1 },
+  ludo:   { difficulty:'medium', table:'green', rounds:1, mode:'normal' },
+  billiards: { mode:'normal' },
+  billiards3d: { mode:'normal' },
+  uno:    { mode:'normal' },
   xo:     { difficulty:'medium', table:'green', rounds:3 },
   memory: { difficulty:'medium', table:'green' }
 };
@@ -6630,13 +6639,82 @@ function renderLobbyHome(){
      play plate all take the section accent instead of one gold for everything */
   var SECTION_ACCENT = { tables:'#F3C56A', slots:'#FF7BD5', mini:'#FF6B5A', cards:'#5BE3C8', all:'#F3C56A' };
 
-  function launch(id, cab){
+  /* ---- extra play styles: a quick, a slow, a clock and a computer style per game ---- */
+  var MODE_DEFS = {
+    billiards3d: [
+      { v:'normal', n:'عادي',  d:'طاولة عادية' },
+      { v:'fast',   n:'سريع',  d:'الكور بتجري وبتوصل أسرع' },
+      { v:'slow',   n:'بطيء',  d:'الكور بتقف أسرع · تحكم أدق' },
+      { v:'timed',  n:'ضد الوقت', d:'١٥ ثانية لكل ضربة' }
+    ],
+    billiards: [
+      { v:'normal', n:'عادي',  d:'طاولة عادية' },
+      { v:'fast',   n:'سريع',  d:'الكور بتجري وبتوصل أسرع' },
+      { v:'slow',   n:'بطيء',  d:'الكور بتقف أسرع · تحكم أدق' },
+      { v:'timed',  n:'ضد الوقت', d:'١٥ ثانية لكل ضربة' }
+    ],
+    ludo: [
+      { v:'normal', n:'عادي', d:'زهر عادي' },
+      { v:'fast',   n:'سريع', d:'دور سريع وحركة أسرع' },
+      { v:'slow',   n:'بطيء', d:'وقت أطول بين الأدوار' },
+      { v:'timed',  n:'ضد الوقت', d:'٢٠ ثانية لكل دور' }
+    ],
+    uno: [
+      { v:'normal', n:'عادي', d:'سرعة اللعب العادية' },
+      { v:'fast',   n:'سريع', d:'الخصوم بيلعبوا بسرعة' },
+      { v:'slow',   n:'بطيء', d:'وقت أطول لكل دور' },
+      { v:'timed',  n:'ضد الوقت', d:'٢٠ ثانية لكل دور' }
+    ]
+  };
+  function pickMode(id, cb){
+    var list = MODE_DEFS[id];
+    var cur = 'normal';
+    try { cur = gopts(id).mode || 'normal'; } catch(e){}
+    var s = sheet();
+    s.appendChild(el('h2', null, 'نمط اللعب'));
+    s.appendChild(el('div','cafe-build-row', 'اختار النمط قبل ما تبدأ'));
+    list.forEach(function(m){
+      var b = el('button','cafe-mode' + (cur === m.v ? ' cafe-mode-on' : ''));
+      b.appendChild(el('b', null, m.n));
+      b.appendChild(el('span', null, m.d));
+      b.addEventListener('click', function(){
+        try { setGopts(id, { mode: m.v }); } catch(e){}
+        CafeAudio.sfx('tap');
+        var fn = cb; cb = null;
+        try { closeOverlay(); } catch(e){ if (window.CafeWarn) CafeWarn('mode close', e); }
+        /* the game opens on the next tick: opening it while the sheet is still closing
+           left the lobby painted over it */
+        if (fn) setTimeout(function(){ try { fn(m.v); } catch(e){ if (window.CafeWarn) CafeWarn('mode open', e); } }, 60);
+      });
+      s.appendChild(b);
+    });
+    openOverlay(s);
+  }
+
+  function launch(id, cab, skipMode){
+    /* the play style first, then the table. The sheet is opened from this same tap, and
+       the game opens after the sheet has finished closing: opening it from inside the
+       sheet's own callback left the lobby on top of the game. */
+    if (MODE_DEFS[id] && !skipMode){
+      var _self = id, _cab = cab;
+      try {
+        pickMode(_self, function(){
+          var g = GAMES.filter(function(x){ return x.id === _self; })[0] || null;
+          if (!g){ notice('اللعبة دي لسه بتتحمّل'); return; }
+          if (_cab && window.SlotsGame) window.SlotsGame.pick(_cab);
+          setTimeout(function(){ openGame(g); }, 280);
+        });
+        return;
+      } catch(e){ if (window.CafeWarn) CafeWarn('mode sheet', e); }
+    }
     if (id === 'fishing'){ CafeAudio.sfx('tap'); openFishSlot(); return; }
     var g = GAMES.filter(function(x){ return x.id === id; })[0] || null;
     if (!g){ notice('اللعبة دي لسه بتتحمّل'); return; }
     if (cab && window.SlotsGame) window.SlotsGame.pick(cab);
     openGame(g);
   }
+  /* a handle for the automated checks: the same path a card tap takes, minus the tap */
+  try { window.__cafeLaunch = function(id){ launch(id, null, true); }; } catch(e){}
 
   /* every game sits in one section only; the fifth door repeats them all */
   function sectionGames(key){
@@ -7520,6 +7598,7 @@ function openGameNow(def){
   } catch(e){}
   setLastGame(def.id);
   var ctx = {
+    mode: (function(){ try { return gopts(def && def.id).mode || 'normal'; } catch(e){ return 'normal'; } })(),
     coins: Coins,
     settings: S.settings,
     onExit: backHome,

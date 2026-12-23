@@ -6,6 +6,10 @@
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var W = 2.54, H = 1.27, R = 0.0365, CUSH = 0.05;
 var ROLL = 0.994, DECEL = 0.00042, REST = 0.94, CUSHION = 0.88;
+/* the play styles: a fast table runs longer, a slow one checks up sooner, and the
+   clock style puts a shot clock on the player */
+var MODE = 'normal', DECEL_M = 1, SHOT_SECS = 0;
+var clockReset = function(){};
 var S = { on:false, scene:null, cam:null, ren:null, balls:[], run:false, aim:0, pw:0, t:0 };
 
 function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
@@ -346,7 +350,7 @@ function step(dt){
       b.px += b.vx * dt; b.pz += b.vz * dt;
       var fr = Math.pow(ROLL, dt * 60);
       b.vx *= fr; b.vz *= fr;
-      var cut = DECEL * dt * 60 * 60;
+      var cut = DECEL * DECEL_M * dt * 60 * 60;
       if (sp > cut){ b.vx -= b.vx/sp*cut; b.vz -= b.vz/sp*cut; }
       else { b.vx = 0; b.vz = 0; }
       if (b.px < -S.halfW){ b.px = -S.halfW; b.vx = Math.abs(b.vx)*CUSHION; }
@@ -468,6 +472,7 @@ function shoot(power){
   if (!c || c.gone) return;
   c.vx = Math.cos(S.aim) * power; c.vz = Math.sin(S.aim) * power;
   S.run = true;
+  clockReset();
   S.cue.visible = false; S.aimLine.visible = false; S.ghost.visible = false;
 }
 function resetRack(){
@@ -481,6 +486,9 @@ function resetRack(){
   place(); aimUpdate();
 }
 function mount(host, ctx){
+  MODE = (ctx && ctx.mode) || 'normal';
+  DECEL_M = MODE === 'fast' ? 0.62 : (MODE === 'slow' ? 1.7 : 1);
+  SHOT_SECS = MODE === 'timed' ? 15 : 0;
   var root = el('div','b3-root');
   root.style.cssText = 'position:absolute;inset:0;background:#070b09;overflow:hidden';
   var canvasHost = el('div','b3-canvas');
@@ -542,6 +550,36 @@ function mount(host, ctx){
   bar.appendChild(p2.box);
   bar.appendChild(goldBtn('⟲', 'لعبة جديدة', function(){ resetRack(); }));
   root.appendChild(bar);
+  /* the clock chip: only the timed style has one, and it counts down the shot */
+  if (SHOT_SECS){
+    var chip = el('div','b3-clock');
+    chip.style.cssText = 'position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:7;font:900 15px Tajawal,sans-serif;color:#FFE9A8;background:rgba(4,8,6,.78);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:5px 16px;box-shadow:0 6px 18px rgba(0,0,0,.55);direction:ltr';
+    root.appendChild(chip);
+    var left = SHOT_SECS, tick = null;
+    function paintClock(){
+      chip.textContent = left + ' ث';
+      chip.style.color = left <= 5 ? '#FF8A7A' : '#FFE9A8';
+      chip.style.borderColor = left <= 5 ? 'rgba(255,138,122,.7)' : 'rgba(243,197,106,.45)';
+    }
+    function stopClock(){ if (tick){ clearInterval(tick); tick = null; } }
+    clockReset = function(){
+      stopClock(); left = SHOT_SECS; paintClock();
+      tick = setInterval(function(){
+        if (!S.on) { stopClock(); return; }
+        left--; paintClock();
+        if (left <= 0){
+          stopClock();
+          /* out of time: the cue ball goes back to the head spot and the clock restarts */
+          var c = S.balls[0];
+          if (c){ c.px = -W*0.30; c.pz = 0; c.vx = 0; c.vz = 0; c.gone = false; c.m.visible = true; place(); aimUpdate(); }
+          try { if (window.CafeAudio) CafeAudio.sfx('invalid'); } catch(e){}
+          chip.textContent = 'خلص الوقت';
+          setTimeout(function(){ clockReset(); }, 900);
+        }
+      }, 1000);
+    };
+    paintClock(); clockReset();
+  }
   /* the shell adds its own exit pill after the game mounts: take it out once it is there,
      the gold button on this bar is the way out */
   function hideShellExit(){

@@ -86,6 +86,8 @@ var CSS = `
 .un-btn.uno{background:linear-gradient(180deg,#FF6B6B,#C31E1E);color:#FFF6E6;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35)}
 .un-btn.uno.hot{animation:unpulse .7s infinite}
 @keyframes unpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.un-clock{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:5;font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(6,20,13,.6);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:3px 11px;direction:rtl}
+.un-clock.hot{color:#FF8A7A;border-color:rgba(255,138,122,.7)}
 .un-msg{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;font:900 15px 'Tajawal',sans-serif;
   color:#FFF3D2;background:rgba(6,16,11,.72);border:1px solid rgba(243,197,106,.35);border-radius:14px;padding:10px 18px;
   box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:5;display:none}
@@ -117,6 +119,8 @@ function inject(){ if (document.getElementById('un-css')) return; var s=document
 var COLORS = ['r','y','g','b'];
 var NAMES = ['أنت','سامي','منى','كريم'];
 var GLYPH = {'S':'⊘','R':'⇄','D2':'+2','W':'★','W4':'+4'};
+var MODE = 'normal';
+function pace(ms){ return MODE === 'fast' ? Math.round(ms*0.45) : (MODE === 'slow' ? Math.round(ms*1.6) : ms); }
 var S = { deck:[], disc:[], hands:[[],[],[],[]], color:null, dir:1, turn:0, busy:false, over:false,
           said:[false,false,false,false], drawn:false, host:null, root:null, unoTimer:null, msgEl:null, toastEl:null };
 
@@ -232,7 +236,7 @@ function render(){
   var perRow = Math.ceil(Math.max(nHand,1) / rows);
   var byW = Math.floor(availW / (0.70 * perRow + 0.30));
   var byH = Math.floor((availH * 0.64) / (rows * 1.5 + (rows - 1) * 0.06));
-  var cw = Math.max(46, Math.min(byW, byH, rows === 2 ? 64 : 104));
+  var cw = Math.max(46, Math.min(byW, byH, rows === 2 ? 64 : 88));
   root.style.setProperty('--cw', cw + 'px');
   var hand = root.querySelector('.un-hand'); hand.innerHTML = '';
   /* a two-row hand is only two rows if the strip is narrow enough to break: without
@@ -259,7 +263,7 @@ function colorName(c){ return ({r:'أحمر',y:'أصفر',g:'أخضر',b:'أزر
 function beginTurn(){
   render();
   if (S.over) return;
-  if (S.turn !== 0){ S.busy = true; setTimeout(botTurn, 780); }
+  if (S.turn !== 0){ S.busy = true; setTimeout(botTurn, pace(780)); }
   else { S.busy = false; S.drawn = false; render(); }
 }
 function advance(step){
@@ -353,8 +357,8 @@ function botTurn(){
   if (!opts.length){
     drawTo(p, 1); toast(NAMES[p] + ' سحب');
     var drawn = S.hands[p][S.hands[p].length-1];
-    if (canPlay(drawn)){ setTimeout(function(){ playBot(p, S.hands[p].length-1); }, 620); }
-    else { render(); setTimeout(function(){ S.busy = false; advance(1); }, 620); }
+    if (canPlay(drawn)){ setTimeout(function(){ playBot(p, S.hands[p].length-1); }, pace(620)); }
+    else { render(); setTimeout(function(){ S.busy = false; advance(1); }, pace(620)); }
     return;
   }
   var threat = Math.min.apply(null, [0,1,2,3].filter(function(x){ return x !== p; }).map(function(x){ return S.hands[x].length; }));
@@ -377,7 +381,8 @@ function playBot(p, i){
   afterPlay(card, p);
 }
 
-function mount(host){
+function mount(host, ctx){
+  MODE = (ctx && ctx.mode) || 'normal';
   inject();
   S.host = host;
   fresh();
@@ -405,6 +410,21 @@ function mount(host){
   bNew.onclick = function(){ hideSay(); fresh(); beginTurn(); };
   ctl.appendChild(bDraw); ctl.appendChild(bUno); ctl.appendChild(bSort); ctl.appendChild(bPass); ctl.appendChild(bNew);
   wrap.appendChild(hand); wrap.appendChild(ctl);
+  /* ضد الوقت: ٢٠ ثانية لكل دور، ولما الوقت يخلص الكارت بيتسحب والدور بيعدّي */
+  if (MODE === 'timed'){
+    var clk = document.createElement('div'); clk.className = 'un-clock'; clk.textContent = '20';
+    root.appendChild(clk);
+    var left = 20;
+    var paintClock = function(){ clk.textContent = left + ' ث'; clk.classList.toggle('hot', left <= 5); };
+    paintClock();
+    var iv = setInterval(function(){
+      if (!S.root || !document.body.contains(S.root)){ clearInterval(iv); return; }
+      if (S.over){ clearInterval(iv); return; }
+      if (S.turn !== 0 || S.busy){ if (left !== 20){ left = 20; paintClock(); } return; }
+      left--; paintClock();
+      if (left <= 0){ left = 20; paintClock(); try { humanDraw(); } catch(e){} }
+    }, 1000);
+  }
   var msg = document.createElement('div'); msg.className = 'un-msg'; S.msgEl = msg;
   var toastEl = document.createElement('div'); toastEl.className = 'un-toast'; S.toastEl = toastEl;
   var pick = document.createElement('div'); pick.className = 'un-pick';
