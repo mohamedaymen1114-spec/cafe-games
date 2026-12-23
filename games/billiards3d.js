@@ -1097,9 +1097,16 @@ function aimUpdate(){
   S.cue.rotation.y = Math.atan2(-az, ax);
   S.cue.rotation.z = 0;
   if (S.cueShadow){
-    S.cueShadow.position.set(c.px - ax*(gap + 0.62), 0.012, c.pz - az*(gap + 0.62));
+    /* the stick runs off the table, but its shadow only exists where there is cloth:
+       the shadow is clamped to the bed and shortened when the stick hangs off the end */
+    var sx3 = c.px - ax*(gap + 0.45), sz3 = c.pz - az*(gap + 0.45);
+    var inside = Math.abs(sx3) < W/2 - 0.05 && Math.abs(sz3) < H/2 - 0.05;
+    S.cueShadow.position.set(
+      Math.max(-W/2 + 0.06, Math.min(W/2 - 0.06, sx3)), 0.0125,
+      Math.max(-H/2 + 0.06, Math.min(H/2 - 0.06, sz3))
+    );
     S.cueShadow.rotation.z = -Math.atan2(az, ax);
-    S.cueShadow.visible = S.cue.visible;
+    S.cueShadow.visible = S.cue.visible && inside;
   }
   S.cue.visible = true;
 }
