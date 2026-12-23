@@ -85,12 +85,12 @@ var CSS = `
    up = top spin (follow), down = back spin (draw), left/right = side spin */
 .bi-spin{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;z-index:7;
   transform:translate(-50%,-50%);transition:opacity .18s ease;
-  background:radial-gradient(circle at 34% 28%,#fff,#efece2 58%,#b9b3a2 100%);
+  background:radial-gradient(circle at 34% 28%,#FFFFFF,#FFFBF0 56%,#E4DCC8 100%);
   box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 -6px 14px rgba(0,0,0,.28);
   border:2px solid rgba(243,197,106,.8);touch-action:none;cursor:crosshair}
 .bi-spin i{position:absolute;width:11px;height:11px;border-radius:50%;background:#D8262A;left:50%;top:50%;
   margin:-5.5px 0 0 -5.5px;box-shadow:0 0 8px rgba(216,38,42,.95);pointer-events:none}
-.bi-spin.dim{opacity:.26}
+.bi-spin.dim{opacity:1;box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 -6px 14px rgba(0,0,0,.18),0 0 0 1px rgba(243,197,106,.35)}
 .bi-spin b{position:absolute;left:50%;top:-13px;transform:translateX(-50%);font:800 9.5px 'Tajawal',sans-serif;
   color:#C9BFA8;white-space:nowrap;text-shadow:0 1px 3px #000}
 /* the winner card at the end of a frame */
