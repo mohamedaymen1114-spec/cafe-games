@@ -61,7 +61,7 @@ function build(){
   bgx.fillStyle = halo; bgx.fillRect(0, 0, 512, 256);
   var bgTex = new THREE.CanvasTexture(bgC);
   bgTex.colorSpace = THREE.SRGBColorSpace;
-  scene.background = bgTex;
+  scene.background = new THREE.Color(0x140c06);
   /* no fog: it dimmed the cafe and made the frame look black */
 
   var cam = new THREE.PerspectiveCamera(46, 16/9, 0.05, 40);
@@ -298,7 +298,7 @@ function build(){
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
-  var amb = new THREE.HemisphereLight(0xfff0d2, 0x6b4a28, 0.62);
+  var amb = new THREE.HemisphereLight(0xffe9c4, 0x6b4a28, 1.25);
   scene.add(amb);
   try {
     var pmrem = new THREE.PMREMGenerator(ren);
@@ -322,6 +322,98 @@ function build(){
   var lamp2 = new THREE.SpotLight(0xffe6b8, 11, 5, Math.PI/3.0, 0.5, 1.8);
   lamp2.position.set(-0.9, 1.9, -0.6);
   scene.add(lamp2);
+
+  /* ---- the cafe around the table: a floor, three walls, a ceiling and the pendant
+     lamp over the cloth. the room is what makes the table read as a real object ---- */
+  (function(){
+    var wallC = document.createElement('canvas'); wallC.width = 256; wallC.height = 256;
+    var wx = wallC.getContext('2d');
+    var wg = wx.createLinearGradient(0, 0, 0, 256);
+    wg.addColorStop(0, '#4a2f18'); wg.addColorStop(0.55, '#6a4526'); wg.addColorStop(1, '#3a2412');
+    wx.fillStyle = wg; wx.fillRect(0, 0, 256, 256);
+    /* a wide dado: the lower third of the wall is darker wood panelling */
+    wx.fillStyle = 'rgba(28,16,8,.55)'; wx.fillRect(0, 168, 256, 88);
+    for (var px2 = 0; px2 < 256; px2 += 32){
+      wx.fillStyle = 'rgba(0,0,0,.22)'; wx.fillRect(px2, 168, 2, 88);
+      wx.fillStyle = 'rgba(255,214,150,.05)'; wx.fillRect(px2 + 2, 168, 1, 88);
+    }
+    for (var i2 = 0; i2 < 1800; i2++){
+      wx.fillStyle = 'rgba(255,220,170,' + (Math.random() * 0.035) + ')';
+      wx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    }
+    var wallTex = new THREE.CanvasTexture(wallC);
+    wallTex.colorSpace = THREE.SRGBColorSpace;
+    wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping;
+    wallTex.repeat.set(3, 1.4);
+    var wallMat = new THREE.MeshStandardMaterial({ map: wallTex, color: 0xe0bb8c, roughness: 0.95, metalness: 0.0, emissive: 0x2a170a, emissiveIntensity: 0.55 });
+    function wall(w, h, x, y, z, ry){
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
+      m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true;
+      scene.add(m); return m;
+    }
+    wall(9, 3.4, 3.4, 0.7, 0, -Math.PI/2);      /* behind the far end */
+    wall(9, 3.4, -4.6, 0.7, 0, Math.PI/2);       /* behind the camera */
+    wall(9, 3.4, 0, 0.7, 3.6, Math.PI);          /* left */
+    wall(9, 3.4, 0, 0.7, -3.6, 0);               /* right */
+    /* floor and ceiling */
+    var floorMat = new THREE.MeshStandardMaterial({ color: 0x4b3120, roughness: 0.7, metalness: 0.06 });
+    var fl = new THREE.Mesh(new THREE.PlaneGeometry(9, 8), floorMat);
+    fl.rotation.x = -Math.PI/2; fl.position.set(0, -0.92, 0); fl.receiveShadow = true;
+    scene.add(fl);
+    var ceilMat = new THREE.MeshStandardMaterial({ color: 0x2e1c11, roughness: 1.0 });
+    var ce = new THREE.Mesh(new THREE.PlaneGeometry(9, 8), ceilMat);
+    ce.rotation.x = Math.PI/2; ce.position.set(0, 2.5, 0);
+    scene.add(ce);
+    /* the table's legs, so it is standing on something */
+    var legMat = new THREE.MeshStandardMaterial({ color: 0x3a2312, roughness: 0.5, metalness: 0.15 });
+    [[-W/2 - 0.05, -H/2 - 0.05], [W/2 + 0.05, -H/2 - 0.05], [-W/2 - 0.05, H/2 + 0.05], [W/2 + 0.05, H/2 + 0.05]].forEach(function(c){
+      var leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 0.14), legMat);
+      leg.position.set(c[0], -0.46, c[1]);
+      leg.castShadow = true; leg.receiveShadow = true;
+      scene.add(leg);
+    });
+    /* the pendant: a dark shade over the cloth with a lit face underneath */
+    var shade = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.52, 0.26, 28, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0x1e3a26, roughness: 0.45, metalness: 0.35, side: THREE.DoubleSide }));
+    shade.position.set(0, 1.62, 0.10);
+    scene.add(shade);
+    var bulb = new THREE.Mesh(new THREE.CircleGeometry(0.30, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfff0c8 }));
+    bulb.rotation.x = Math.PI/2; bulb.position.set(0, 1.49, 0.10);
+    scene.add(bulb);
+    var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.85, 8),
+      new THREE.MeshStandardMaterial({ color: 0x120c07, roughness: 0.9 }));
+    cord.position.set(0, 2.17, 0.10);
+    scene.add(cord);
+    /* two warm wall lamps, so the room is a room and not a black box */
+    [[-1.4, 1.5, 2.6], [-1.4, 1.5, -2.6]].forEach(function(q){
+      var pl = new THREE.PointLight(0xffb46a, 9, 7, 2);
+      pl.position.set(q[0], q[1], q[2]);
+      scene.add(pl);
+      var glow = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+      glow.position.set(q[0], q[1], q[2]);
+      scene.add(glow);
+    });
+    /* a second pendant further down the room, inside the frame above the far end */
+    var shade2 = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.40, 0.22, 24, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0x1e3a26, roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide }));
+    shade2.position.set(1.25, 1.50, 0.0);
+    scene.add(shade2);
+    var bulb2 = new THREE.Mesh(new THREE.CircleGeometry(0.23, 20), new THREE.MeshBasicMaterial({ color: 0xfff0c8 }));
+    bulb2.rotation.x = Math.PI/2; bulb2.position.set(1.25, 1.39, 0.0);
+    /* the cone of light under the shade: what makes a lamp read as a lamp */
+    var cone = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.62, 0.95, 26, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffdca6, transparent: true, opacity: 0.035, side: THREE.DoubleSide, depthWrite: false }));
+    cone.position.set(1.25, 0.98, 0.0);
+    scene.add(cone);
+    scene.add(bulb2);
+    /* the warm pool of light the shade throws on the ceiling and the wall */
+    var halo = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffd79a, transparent: true, opacity: 0.16 }));
+    halo.rotation.x = Math.PI/2; halo.position.set(0, 2.48, 0.10);
+    scene.add(halo);
+  })();
 
   /* sixteen balls: real spheres, cloth-textured, each with its number on the face */
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
