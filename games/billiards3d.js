@@ -16,7 +16,7 @@ var clockReset = function(){};
    and the pockets; the balls are drawn over it through a homography built from the
    cloth's four corners, so the table itself is never drawn in code */
 var PHOTO = {
-  on: true,
+  on: false,
   src: 'assets/pool/table1.jpg',
   /* cloth corners in image fractions, in table space: (u=0,v=0) is the near-left
      corner by the player, u runs down the table toward the far rail, v across it.
@@ -64,9 +64,9 @@ function build(){
   scene.background = bgTex;
   /* no fog: it dimmed the cafe and made the frame look black */
 
-  var cam = new THREE.PerspectiveCamera(48, 16/9, 0.05, 40);
-  cam.position.set(0, 1.58, 1.92);
-  cam.lookAt(0, 0, 0.02);
+  var cam = new THREE.PerspectiveCamera(46, 16/9, 0.05, 40);
+  cam.position.set(-1.74, 0.96, 0.02);
+  cam.lookAt(0.30, 0, 0.02);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -212,23 +212,43 @@ function build(){
   cushShape.lineTo(0.020, 0.035);
   cushShape.lineTo(0, 0.0315);
   cushShape.lineTo(0, 0);
-  var cushGeoLong = new THREE.ExtrudeGeometry(cushShape, { depth: W, bevelEnabled: false, curveSegments: 1 });
-  var cushGeoShort = new THREE.ExtrudeGeometry(cushShape, { depth: H, bevelEnabled: false, curveSegments: 1 });
-  function cushionMesh(geo, x, z, ry){
-    var m = new THREE.Mesh(geo, cushMat);
+  function cushGeo(len){ return new THREE.ExtrudeGeometry(cushShape, { depth: len, bevelEnabled: false, curveSegments: 1 }); }
+  function cushionMesh(len, x, z, ry){
+    var m = new THREE.Mesh(cushGeo(len), cushMat);
     m.position.set(x, 0.010, z);
     m.rotation.y = ry;
     m.castShadow = true; m.receiveShadow = true;
     scene.add(m);
   }
-  cushionMesh(cushGeoLong, -W/2, -H/2, Math.PI/2);    /* far rail, face toward +z */
-  cushionMesh(cushGeoLong,  W/2,  H/2, -Math.PI/2);   /* near rail, face toward -z */
-  cushionMesh(cushGeoShort, -W/2,  H/2, Math.PI);     /* left rail, face toward +x */
-  cushionMesh(cushGeoShort,  W/2, -H/2, 0);           /* right rail, face toward -x */
-  rail(W + rw*2, rw, 0,  H/2 + rw/2);
-  rail(W + rw*2, rw, 0, -H/2 - rw/2);
-  rail(rw, H,  W/2 + rw/2, 0);
-  rail(rw, H, -W/2 - rw/2, 0);
+  /* every cushion is cut at the pockets: a continuous rail buries half of each hole and
+     the pocket reads as a dark crescent instead of a mouth */
+  var GAP = 0.098;                       /* half the mouth left open at each pocket */
+  var LSEG = W/2 - GAP, SSEG = H/2 - GAP;
+  /* each profile must lean IN over the cloth: the rotation also decides which way the
+     extrusion runs, so the anchor point is the segment's far end, not its near one */
+  cushionMesh(LSEG, -GAP, -H/2, -Math.PI/2);   /* far rail, x -W/2..-GAP  (face +z) */
+  cushionMesh(LSEG,  W/2, -H/2, -Math.PI/2);   /* far rail, x  GAP..W/2 */
+  cushionMesh(LSEG, -W/2,  H/2,  Math.PI/2);   /* near rail, x -W/2..-GAP (face -z) */
+  cushionMesh(LSEG,  GAP,  H/2,  Math.PI/2);   /* near rail, x  GAP..W/2 */
+  cushionMesh(SSEG, -W/2, -H/2, 0);            /* left rail, z -H/2..-GAP (face +x) */
+  cushionMesh(SSEG, -W/2,  GAP, 0);            /* left rail, z  GAP..H/2 */
+  cushionMesh(SSEG,  W/2, -GAP, Math.PI);      /* right rail, z -H/2..-GAP (face -x) */
+  cushionMesh(SSEG,  W/2,  H/2, Math.PI);      /* right rail, z  GAP..H/2 */
+  /* the wooden frame is cut at the six pockets too, or the rail covers the outer half of
+     every hole and the pocket reads as a dark crescent on the wood */
+  var LRL = W/2 - 2*GAP, LRC = GAP + LRL/2, SRL = H - 2*GAP;
+  rail(LRL, rw,  LRC,  H/2 + rw/2);
+  rail(LRL, rw, -LRC,  H/2 + rw/2);
+  rail(LRL, rw,  LRC, -H/2 - rw/2);
+  rail(LRL, rw, -LRC, -H/2 - rw/2);
+  rail(rw, SRL,  W/2 + rw/2, 0);
+  rail(rw, SRL, -W/2 - rw/2, 0);
+  /* the four corners of the frame, so the cut rails still read as one table */
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
+    var cap = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, rw), woodMats);
+    cap.position.set(c[0]*(W/2 + rw/2), rh/2 - 0.005, c[1]*(H/2 + rw/2));
+    cap.castShadow = true; cap.receiveShadow = true; scene.add(cap);
+  });
   /* a gold band across the front panel, like the lobby's plates */
   (function(){
     var gold = new THREE.MeshStandardMaterial({ color: 0xE7B54E, roughness: 0.22, metalness: 0.95, envMapIntensity: 1.4 });
@@ -237,29 +257,42 @@ function build(){
     scene.add(strip);
   })();
 
-  /* six pockets: dark holes sunk into the cloth */
-  var pockMat = new THREE.MeshStandardMaterial({ color: 0x120e0c, roughness: 0.88, metalness: 0.0 });
-  var lipMat = new THREE.MeshBasicMaterial({ color: 0x070606 });
+  /* six pockets. the frame is cut at each one, so a dark casting fills the cut and the
+     hole is drilled through the casting: without it the gap shows green cloth and the
+     black mouth floats over the bed like a puck */
+  var pockMat = new THREE.MeshStandardMaterial({ color: 0x0a0807, roughness: 0.9, metalness: 0.0 });
+  var castMat = new THREE.MeshStandardMaterial({ color: 0x1c1613, roughness: 0.45, metalness: 0.35, envMapIntensity: 0.8 });
+  var lipMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
   var pocketR = R * 2.2;
   var pockets = [[-W/2,-H/2],[0,-H/2],[W/2,-H/2],[-W/2,H/2],[0,H/2],[W/2,H/2]];
   pockets.forEach(function(p){
-    var c = new THREE.Mesh(new THREE.CylinderGeometry(pocketR, pocketR*0.72, 0.12, 28), pockMat);
-    c.position.set(p[0], -0.048, p[1]);
-    c.receiveShadow = true;
-    scene.add(c);
-    /* the mouth of the pocket is a black disc, not a ring: a ring leaves the lit cloth
-       showing through and reads as grey metal */
-    var lip = new THREE.Mesh(new THREE.CircleGeometry(pocketR*1.02, 30), lipMat);
-    lip.rotation.x = -Math.PI/2; lip.position.set(p[0], 0.0126, p[1]);
-    scene.add(lip);
-    var inner = new THREE.Mesh(new THREE.TorusGeometry(pocketR*0.80, 0.011, 8, 26),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.75 }));
-    inner.rotation.x = Math.PI/2; inner.position.set(p[0], 0.0142, p[1]);
-    scene.add(inner);
-    var rim = new THREE.Mesh(new THREE.TorusGeometry(pocketR*0.98, 0.026, 12, 34),
-      new THREE.MeshStandardMaterial({ color: 0x0b0807, roughness: 1.0, metalness: 0.0, envMapIntensity: 0.15 }));
-    rim.rotation.x = Math.PI/2; rim.position.set(p[0], 0.0152, p[1]);
-    scene.add(rim);
+    var corner = (p[0] !== 0);
+    var cw, cd, cx, cz;
+    if (corner){
+      cw = cd = rw + GAP;
+      cx = p[0] < 0 ? -(W/2 + (rw - GAP)/2) : (W/2 + (rw - GAP)/2);
+      cz = p[1] < 0 ? -(H/2 + (rw - GAP)/2) : (H/2 + (rw - GAP)/2);
+    } else {
+      cw = 2*GAP; cd = rw + 0.02;
+      cx = 0;
+      cz = p[1] < 0 ? -(H/2 + rw/2 - 0.01) : (H/2 + rw/2 - 0.01);
+    }
+    var cast = new THREE.Mesh(new THREE.BoxGeometry(cw, rh, cd), castMat);
+    cast.position.set(cx, rh/2 - 0.006, cz);
+    cast.castShadow = true; cast.receiveShadow = true;
+    scene.add(cast);
+    /* the hole itself: a black shaft whose mouth is flush with the top of the frame */
+    var well = new THREE.Mesh(new THREE.CylinderGeometry(pocketR, pocketR*0.80, 0.15, 30), pockMat);
+    well.position.set(p[0], -0.005, p[1]);
+    scene.add(well);
+    var mouth = new THREE.Mesh(new THREE.CircleGeometry(pocketR*0.99, 30), lipMat);
+    mouth.rotation.x = -Math.PI/2; mouth.position.set(p[0], rh - 0.004, p[1]);
+    scene.add(mouth);
+    /* a thin steel collar on the casting, the way a real pocket is trimmed */
+    var collar = new THREE.Mesh(new THREE.TorusGeometry(pocketR*1.02, 0.007, 8, 34),
+      new THREE.MeshStandardMaterial({ color: 0x8d8478, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.1 }));
+    collar.rotation.x = Math.PI/2; collar.position.set(p[0], rh - 0.002, p[1]);
+    scene.add(collar);
   });
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
@@ -376,8 +409,48 @@ function build(){
   S.balls.forEach(function(b){
     var m = b.m && b.m.material;
     if (!m) return;
-    m.roughness = 0.07; m.metalness = 0.12; m.envMapIntensity = 1.7; m.needsUpdate = true;
+    m.roughness = 0.06; m.metalness = 0.05; m.envMapIntensity = 1.8;
+    try { m.clearcoat = 1; m.clearcoatRoughness = 0.04; } catch(e){}
+    m.needsUpdate = true;
   });
+
+  /* the materials come out of the real table photograph: the cloth, the polished wood
+     and the black leather pockets are crops of it, not generated noise */
+  (function(){
+    var im = new Image();
+    im.onload = function(){
+      function crop(fx, fy, fw, fh, rx, ry){
+        var iw = im.naturalWidth, ih = im.naturalHeight;
+        var x = Math.round(fx*iw), y = Math.round(fy*ih);
+        var w = Math.round(fw*iw), h = Math.round(fh*ih);
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h);
+        var t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        if (rx) t.repeat.set(rx, ry || rx);
+        try { t.anisotropy = 4; } catch(e){}
+        return t;
+      }
+      try {
+        /* a small patch tiled many times: a big crop carries the photograph's own
+           light bands and shows up as stripes on the cloth */
+        var cloth = crop(0.445, 0.470, 0.020, 0.020, 26, 14);
+        felt.material.map = cloth; felt.material.normalMap = null;
+        felt.material.color.setHex(0x2b8f55); felt.material.roughness = 0.85; felt.material.needsUpdate = true;
+        cushMat.map = cloth; cushMat.normalMap = null;
+        cushMat.color.setHex(0x8fc9a2); cushMat.needsUpdate = true;
+        var wood = crop(0.26, 0.79, 0.14, 0.055, 3, 1);
+        woodMats.forEach(function(m){
+          m.map = wood; m.color.setHex(0xffffff); m.roughness = 0.28; m.metalness = 0.12;
+          m.envMapIntensity = 1.4; m.needsUpdate = true;
+        });
+        var leather = crop(0.085, 0.735, 0.055, 0.05, 1, 1);
+        pockMat.map = leather; pockMat.color.setHex(0x2a2320); pockMat.roughness = 0.8; pockMat.needsUpdate = true;
+      } catch(e){}
+    };
+    im.src = 'assets/pool/table1.jpg';
+  })();
 
   S.start = S.balls.map(function(b){ return { x: b.px, z: b.pz }; });
   S.look = new THREE.Vector3(0, 0, 0.12);
@@ -677,7 +750,18 @@ function step(dt){
     var sp = Math.hypot(b.vx, b.vz);
     if (sp > MAXV){ b.vx *= MAXV/sp; b.vz *= MAXV/sp; sp = MAXV; }
     if (sp > 0){
-      b.px += b.vx * dt; b.pz += b.vz * dt;
+      var ox2 = b.px, oz2 = b.pz;
+    b.px += b.vx * dt; b.pz += b.vz * dt;
+    if (b.m){
+      /* a rolling ball turns about the axis across its path: that is what makes the
+         number roll over instead of sliding along */
+      var ddx = b.px - ox2, ddz = b.pz - oz2;
+      var dd = Math.hypot(ddx, ddz);
+      if (dd > 1e-5){
+        var ax = new THREE.Vector3(ddz/dd, 0, -ddx/dd);
+        b.m.rotateOnWorldAxis(ax, dd / R);
+      }
+    }
       var fr = Math.pow(ROLL, dt * 60);
       b.vx *= fr; b.vz *= fr;
       var cut = DECEL * DECEL_M * dt * 60 * 60;
@@ -793,7 +877,7 @@ function aimCam(){
   var px = c.px - ux*1.05, pz = c.pz - uz*1.05;
   px = Math.max(-W/2 - 0.55, Math.min(W/2 + 0.55, px));
   pz = Math.max(-H/2 - 0.85, Math.min(H/2 + 0.85, pz));
-  var py = 0.66;
+  var py = 0.52;
   S.cam.position.x += (px - S.cam.position.x) * 0.09;
   S.cam.position.y += (py - S.cam.position.y) * 0.09;
   S.cam.position.z += (pz - S.cam.position.z) * 0.09;
@@ -807,11 +891,11 @@ function camFollow(){
   var c = S.balls[0];
   var moving = S.balls.some(function(b){ return !b.gone && (b.vx || b.vz); });
   if (!moving) return;
-  var cx = c.px*0.45, cz = c.pz*0.45;
-  S.cam.position.x += (cx - S.cam.position.x) * 0.05;
-  S.cam.position.z += (1.95 + cz*0.35 - S.cam.position.z) * 0.05;
-  S.cam.position.y += (1.62 - S.cam.position.y) * 0.05;
-  S.cam.lookAt(cx*0.7, 0, cz*0.7);
+  var cx = c.px*0.35, cz = c.pz*0.45;
+  S.cam.position.x += (-1.74 + cx*0.25 - S.cam.position.x) * 0.05;
+  S.cam.position.z += (cz - S.cam.position.z) * 0.05;
+  S.cam.position.y += (0.96 - S.cam.position.y) * 0.05;
+  S.cam.lookAt(0.32 + cx*0.2, 0, cz*0.7);
 }
 
 function shoot(power){
