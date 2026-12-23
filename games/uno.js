@@ -30,7 +30,7 @@ var CSS = `
 .un-mid{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px 12px 0;min-height:0}
 .un-piles{display:flex;align-items:center;gap:14px}
 .un-stack{position:relative;width:calc(var(--pw, var(--cw)) * 1.30);height:calc(var(--pw, var(--cw)) * 1.95)}
-.un-stack .un-card{position:absolute;inset:0}
+.un-stack .un-card{position:absolute;inset:0;width:100%;height:100%}
 .un-stack.draw{cursor:pointer}
 .un-stack.draw:active{transform:scale(.97)}
 .un-lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:-19px;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8;white-space:nowrap}
@@ -39,7 +39,7 @@ var CSS = `
 
 .un-root.un-two .un-mark{display:none}
 .un-root.un-two .un-mid{padding-top:2px;overflow:hidden}
-.un-root.un-two .un-dir{position:absolute;left:6%;top:26%;transform:translateY(-50%);z-index:2;font-size:12px;padding:2px 12px;line-height:1.15}
+.un-root.un-two .un-dir{position:absolute;left:6%;top:36%;transform:translateY(-50%);z-index:2;font-size:12px;padding:2px 12px;line-height:1.15}
 .un-root.un-two .un-dir small{font-size:9px}
 .un-root.un-two .un-lbl{display:none}
 
@@ -239,7 +239,7 @@ function render(){
      this the browser keeps every card on one line and the size win is lost */
   hand.style.maxWidth = rows === 2 ? Math.min(Math.round(availW), Math.round(cw * (0.70 * (perRow - 1) + 1))) + 'px' : '';
   root.classList.toggle('un-two', rows === 2);
-  root.style.setProperty('--pw', Math.round(cw * (rows === 2 ? 0.38 : 1)) + 'px');
+  root.style.setProperty('--pw', Math.round(cw * (rows === 2 ? 0.58 : 1)) + 'px');
   S.hands[0].forEach(function(card, i){
     var ok = !S.over && S.turn === 0 && !S.busy && canPlay(card);
     var el = cardEl(card, ok ? 'ok' : '');
