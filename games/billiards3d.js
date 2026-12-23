@@ -30,8 +30,8 @@ function build(){
   scene.fog = new THREE.Fog(0x0a0f0c, 5.5, 9);
 
   var cam = new THREE.PerspectiveCamera(45, 16/9, 0.05, 40);
-  cam.position.set(0, 1.20, 1.40);
-  cam.lookAt(0, 0, 0.12);
+  cam.position.set(0, 2.06, 0.60);
+  cam.lookAt(0, 0, 0.03);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -352,8 +352,6 @@ function loop(){
   if (S.run){
     if (!step(dt)) S.run = false;
     camFollow();
-  } else if (S.on && S.look){
-    aimCam();
   }
   if (S.chips) S.balls.forEach(function(b){ var ch = S.chips[b.id]; if (ch) ch.style.opacity = (b.gone ? '.18' : '1'); });
   S.ren.render(S.scene, S.cam);
