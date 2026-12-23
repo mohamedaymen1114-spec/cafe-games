@@ -1,4 +1,4 @@
-/* بكارات: لاعب ضد بنك، ٨ جوز ورق، قواعد السحب الرسمية. بلا فلوس ولا رهان — تجربة مهارة/تسلية. */
+/* بكارات: لاعب ضد بنك، ٨ جوز ورق، قواعد السحب الرسمية. بلا فلوس — تجربة مهارة/تسلية. */
 (function(){
 'use strict';
 var CSS = `
@@ -72,3 +72,115 @@ function cardEl(c){
   d.appendChild(r); d.appendChild(s); d.appendChild(b); return d;
 }
 function backEl(){ var d=document.createElement('div'); d.className='bc-card back'; return d; }
+function render(){
+  var root=S.root; if(!root) return;
+  var cw=parseFloat(getComputedStyle(root).getPropertyValue('--cw'))||48;
+  var pr=root.querySelector('.bc-p-row'); pr.innerHTML='';
+  S.player.forEach(function(c){ pr.appendChild(cardEl(c)); });
+  var br=root.querySelector('.bc-b-row'); br.innerHTML='';
+  S.banker.forEach(function(c){ br.appendChild(cardEl(c)); });
+  var pt=root.querySelector('.bc-p-total'), bt=root.querySelector('.bc-b-total');
+  pt.textContent = S.player.length ? String(total(S.player)) : '—';
+  bt.textContent = S.banker.length ? String(total(S.banker)) : '—';
+  var sc=root.querySelector('.bc-score');
+  if (sc) sc.textContent='لاعب ' + S.tally.p + ' · بنك ' + S.tally.b + ' · تعادل ' + S.tally.t;
+  ['player','banker','tie'].forEach(function(k){
+    var b=root.querySelector('.bc-btn.pick-'+k); if (b) b.classList.toggle('on', S.pick===k);
+  });
+  var deal=root.querySelector('.bc-btn.deal'); if (deal) deal.disabled=S.busy;
+  ['player','banker','tie'].forEach(function(k){
+    var b=root.querySelector('.bc-btn.pick-'+k); if (b) b.disabled=S.busy;
+  });
+}
+function say(t,ms){
+  var el=S.root&&S.root.querySelector('.bc-msg'); if(!el) return;
+  el.innerHTML=t; el.classList.add('show');
+  if(ms){ clearTimeout(say._t); say._t=setTimeout(function(){ el.classList.remove('show'); },ms); }
+}
+function hideSay(){ var el=S.root&&S.root.querySelector('.bc-msg'); if(el) el.classList.remove('show'); }
+function draw(){ if (!S.shoe.length) newShoe(); return S.shoe.pop(); }
+function deal(){
+  if (S.busy) return;
+  hideSay();
+  S.player=[]; S.banker=[]; S.busy=true; render();
+  S.player.push(draw()); S.banker.push(draw()); S.player.push(draw()); S.banker.push(draw());
+  render();
+  setTimeout(function(){ thirdCards(); }, 520);
+}
+function thirdCards(){
+  var p=total(S.player), b=total(S.banker);
+  var pNatural = p>=8, bNatural = b>=8;
+  var pThird=null;
+  if (!pNatural && !bNatural){
+    if (p<=5){ pThird=draw(); S.player.push(pThird); }
+  }
+  setTimeout(function(){
+    if (!pNatural && !bNatural){
+      var bDraw=false;
+      if (pThird===null){ bDraw = b<=5; }
+      else {
+        var v=val(pThird);
+        if (b<=2) bDraw=true;
+        else if (b===3) bDraw = (v!==8);
+        else if (b===4) bDraw = (v>=2 && v<=7);
+        else if (b===5) bDraw = (v>=4 && v<=7);
+        else if (b===6) bDraw = (v===6 || v===7);
+      }
+      if (bDraw) S.banker.push(draw());
+    }
+    render();
+    setTimeout(settle, 480);
+  }, 460);
+}
+function settle(){
+  var p=total(S.player), b=total(S.banker);
+  var winner = p>b ? 'player' : (b>p ? 'banker' : 'tie');
+  if (winner==='player') S.tally.p++;
+  else if (winner==='banker') S.tally.b++;
+  else S.tally.t++;
+  var youWin = (S.pick===winner);
+  var name = winner==='player'?'اللاعب':'بنك'.length?(winner==='banker'?'البنك':'تعادل'):'';
+  var pts = winner==='tie' ? 'تعادل' : (winner==='player'?'اللاعب كسب':'البنك كسب');
+  say('<b>' + pts + '</b><br>لاعب ' + p + ' · بنك ' + b + '<br>' + (youWin?'اختيارك صح ✓':'اختيارك غلط'), 0);
+  S.busy=false;
+  render();
+}
+function pick(k){ if (S.busy) return; S.pick=k; render(); }
+function mount(host){
+  inject();
+  S.host=host; newShoe(); S.player=[]; S.banker=[]; S.busy=false; S.tally={p:0,b:0,t:0}; S.pick='player';
+  var root=document.createElement('div'); root.className='bc-root'; S.root=root;
+  var table=document.createElement('div'); table.className='bc-table';
+  var top=document.createElement('div'); top.className='bc-top';
+  var t1=document.createElement('div'); t1.className='bc-tag'; t1.textContent='بكارات · بلا فلوس';
+  var sc=document.createElement('div'); sc.className='bc-score bc-tag';
+  top.appendChild(t1); top.appendChild(sc);
+  var mid=document.createElement('div'); mid.className='bc-mid';
+  function side(cls,label){
+    var d=document.createElement('div'); d.className='bc-side';
+    var l=document.createElement('div'); l.className='bc-lbl'; l.textContent=label;
+    var row=document.createElement('div'); row.className='bc-row '+cls;
+    var tot=document.createElement('div'); tot.className='bc-total '+cls+'-total'; tot.textContent='—';
+    d.appendChild(l); d.appendChild(row); d.appendChild(tot);
+    return d;
+  }
+  var bank=side('bc-b-row','البنك'); var play=side('bc-p-row','أنت');
+  mid.appendChild(bank); mid.appendChild(play);
+  var ctl=document.createElement('div'); ctl.className='bc-ctl';
+  function pbtn(k,label){ var b=document.createElement('button'); b.className='bc-btn ghost pick-'+k; b.textContent=label; b.onclick=function(){ pick(k); }; return b; }
+  var bP=pbtn('player','على اللاعب'), bB=pbtn('banker','على البنك'), bT=pbtn('tie','تعادل');
+  var bDeal=document.createElement('button'); bDeal.className='bc-btn deal'; bDeal.textContent='وزّع'; bDeal.onclick=deal;
+  ctl.appendChild(bP); ctl.appendChild(bB); ctl.appendChild(bT); ctl.appendChild(bDeal);
+  var msg=document.createElement('div'); msg.className='bc-msg';
+  root.appendChild(table); root.appendChild(top); root.appendChild(mid); root.appendChild(ctl); root.appendChild(msg);
+  host.appendChild(root);
+  render();
+}
+window.CafeGames.register({
+  id:'baccarat', name:'بكارات',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="8" height="12" rx="1.6" stroke="#F3C56A" stroke-width="1.4"/><rect x="13" y="7" width="8" height="12" rx="1.6" stroke="#F3C56A" stroke-width="1.4"/><path d="M7 9.5l1 1.6 1-1.6-1-1.3z" fill="#F3C56A"/></svg>',
+  tagline:'لاعب ضد بنك · بلا فلوس',
+  mount: mount
+});
+window.BaccaratGame={state:S, deal:deal};
+})(typeof window !== 'undefined' ? window : this);
