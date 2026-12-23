@@ -24,10 +24,18 @@ var CSS = `
 .sn-tile i{width:10px;height:10px;border-radius:50%;display:block;box-shadow:inset 0 -2px 3px rgba(0,0,0,.5),0 0 6px rgba(255,255,255,.25)}
 .sn-tile span{font:800 10px 'Tajawal',sans-serif;color:#C9BFA8;direction:ltr}
 .sn-tile.on{box-shadow:0 0 0 2px #FFD37A,0 3px 12px rgba(255,211,122,.45)}
-.sn-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:stretch;justify-content:stretch;perspective:1400px;padding:2px 8px 0}
+.sn-main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;gap:10px;padding:2px 10px 8px;align-items:stretch}
+.sn-stage{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:grid;place-items:center;perspective:1400px}
+.sn-panel{flex:0 0 208px;display:flex;flex-direction:column;gap:7px;justify-content:center;min-width:0}
+.sn-panel .sn-tiles{flex-direction:column;gap:6px}
+.sn-panel .sn-tile{justify-content:flex-start}
+.sn-panel .sn-tries{text-align:center;margin:0 0 2px}
+.sn-panel .sn-msg{min-height:40px;padding:0;text-align:right;font-size:12px;line-height:1.35}
+.sn-panel .sn-actions{flex-direction:column;gap:7px;padding:0}
+.sn-panel .sn-dicebox{align-self:center;width:52px;height:52px;margin:2px 0}
 /* the board is a real plank seen from above and a little in front: wood frame,
    a bevel and a soft shadow under it */
-.sn-board{position:relative;width:100%;height:100%;max-width:100%;
+.sn-board{position:relative;height:100%;aspect-ratio:1/1;max-height:100%;max-width:100%;
   transform:rotateX(13deg);transform-style:preserve-3d;
   border-radius:14px;padding:9px;
   background:linear-gradient(180deg,#7a4a22,#4d2c12 55%,#331b0a);
@@ -47,6 +55,7 @@ var CSS = `
 .sn-cell.down b{color:#a12b1f}
 .sn-cell.here{box-shadow:inset 0 0 0 2px #FFD37A,inset 0 0 12px rgba(255,211,122,.55)}
 .sn-links{position:absolute;inset:0;pointer-events:none;z-index:3}
+.sn-nums{position:absolute;inset:0;pointer-events:none;z-index:4}
 /* the two pawns: a turned wooden piece with a base, a body and a head */
 .sn-pawn{position:absolute;width:19px;height:26px;margin:-24px 0 0 -9.5px;z-index:6;pointer-events:none;
   transition:left .18s ease,top .18s ease}
@@ -73,6 +82,8 @@ var CSS = `
   100%{transform:rotate(360deg) scale(1)}
 }
 .sn-msg{position:relative;z-index:5;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE9A8;min-height:18px;padding:1px 14px 4px;text-shadow:0 2px 6px #000}
+.sn-panel .sn-tile{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.38));padding:5px 10px}
+.sn-panel .sn-btn{padding:12px 10px;border-radius:12px}
 .sn-actions{position:relative;z-index:5;display:flex;gap:8px;padding:0 12px calc(9px + env(safe-area-inset-bottom));align-items:center}
 .sn-btn{flex:1 1 0;border:0;border-radius:13px;padding:11px 10px;font:900 13.5px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.45)}
@@ -102,15 +113,43 @@ function paint(){
     }
   }
   drawLinks();
+  paintNums();
   paintPawns();
   paintTiles();
   if (S.triesEl) S.triesEl.textContent = 'رميات ' + S.tries;
+}
+/* the square numbers sit on their own layer above the ladders and snakes, so a long
+   ladder crossing a corner can never hide the number again */
+function paintNums(){
+  if (!S.grid) return;
+  var old = S.grid.querySelector('.sn-nums'); if (old && old.parentNode) old.parentNode.removeChild(old);
+  var layer = document.createElement('div'); layer.className = 'sn-nums';
+  for (var i = 0; i < S.grid.children.length; i++){
+    var el = S.grid.children[i];
+    if (typeof el.className !== 'string' || el.className.indexOf('sn-cell') !== 0) continue;
+    var n = parseInt(el.firstChild.textContent, 10);
+    var b = document.createElement('b');
+    b.textContent = n;
+    b.style.position = 'absolute';
+    b.style.left = (el.offsetLeft + el.offsetWidth - 2) + 'px';
+    b.style.top = (el.offsetTop + 1) + 'px';
+    b.style.transform = 'translateX(-100%)';
+    b.style.font = "900 11.5px 'Tajawal',sans-serif";
+    b.style.color = LADDERS[n] ? '#1d6b45' : (SNAKES[n] ? '#a12b1f' : '#3d2f16');
+    b.style.padding = '0 3px';
+    b.style.borderRadius = '4px';
+    b.style.background = 'rgba(255,252,240,.9)';
+    b.style.boxShadow = '0 1px 2px rgba(0,0,0,.25)';
+    b.style.lineHeight = '1.1';
+    layer.appendChild(b);
+  }
+  S.grid.appendChild(layer);
 }
 function cellEl(n){
   if (!S.grid) return null;
   for (var i = 0; i < S.grid.children.length; i++){
     var el = S.grid.children[i];
-    if (el.className.indexOf('sn-cell') === 0 && parseInt(el.firstChild.textContent, 10) === n) return el;
+    if (typeof el.className === 'string' && el.className.indexOf('sn-cell') === 0 && parseInt(el.firstChild.textContent, 10) === n) return el;
   }
   return null;
 }
@@ -201,10 +240,10 @@ function drawLinks(){
     var N = 26, pts = [];
     for (var i = 0; i <= N; i++){
       var t = i / N;
-      var sway = Math.sin(t * Math.PI * 3.2) * amp * Math.sin(Math.min(1, t * 1.15) * Math.PI);
+      var sway = Math.sin(t * Math.PI * 3.2) * amp * Math.sin(t * Math.PI);
       pts.push({ x: a.x + dx * t + nx * sway, y: a.y + dy * t + ny * sway, t: t });
     }
-    function w(t){ return 9.2 - 6.6 * Math.pow(t, 0.7); }
+    function w(t){ return 13.4 - 9.4 * Math.pow(t, 0.62); }
     for (var k = 0; k < N; k++){
       var p0 = pts[k], p1 = pts[k + 1], wd = w(p0.t);
       add('line', {x1:p0.x + 2, y1:p0.y + 3, x2:p1.x + 2, y2:p1.y + 3,
@@ -225,7 +264,7 @@ function drawLinks(){
     var ang = Math.atan2(hy - h2.y, hx - h2.x) * 180 / Math.PI;
     var g = add('g', {transform:'translate(' + hx + ' ' + hy + ') rotate(' + ang + ')'});
     var eh = document.createElementNS(NS, 'ellipse');
-    eh.setAttribute('rx', 9.4); eh.setAttribute('ry', 6.6); eh.setAttribute('fill', '#2e8f68');
+    eh.setAttribute('rx', 11.6); eh.setAttribute('ry', 8.4); eh.setAttribute('fill', '#2e8f68');
     eh.setAttribute('stroke', '#12513a'); eh.setAttribute('stroke-width', '1.2');
     g.appendChild(eh);
     [[3.4,-2.4],[3.4,2.4]].forEach(function(e){
@@ -356,12 +395,15 @@ function mount(host, ctx){
   back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
   var tiles = document.createElement('div'); tiles.className = 'sn-tiles'; S.tiles = tiles;
   var tr = document.createElement('div'); tr.className = 'sn-tries'; S.triesEl = tr;
-  top.appendChild(back); top.appendChild(tiles); top.appendChild(tr);
+  top.appendChild(back);
+  var main = document.createElement('div'); main.className = 'sn-main';
   var stage = document.createElement('div'); stage.className = 'sn-stage';
   var board = document.createElement('div'); board.className = 'sn-board';
   var grid = document.createElement('div'); grid.className = 'sn-grid'; S.grid = grid; S.board = board;
   board.appendChild(grid);
   stage.appendChild(board);
+  var panel = document.createElement('div'); panel.className = 'sn-panel';
+  main.appendChild(stage); main.appendChild(panel);
   var dbox = document.createElement('div'); dbox.className = 'sn-dicebox';
   var dice = document.createElement('div'); dice.className = 'sn-dice'; S.dice = dice;
   dbox.appendChild(dice);
@@ -377,7 +419,8 @@ function mount(host, ctx){
     showDice(1); say('ارمي الزهر ووصل 100'); paint();
   });
   acts.appendChild(dbox); acts.appendChild(again); acts.appendChild(rollB);
-  root.appendChild(top); root.appendChild(stage); root.appendChild(msg); root.appendChild(acts);
+  panel.appendChild(tiles); panel.appendChild(tr); panel.appendChild(dbox); panel.appendChild(msg); panel.appendChild(acts);
+  root.appendChild(top); root.appendChild(main);
   host.appendChild(root);
   S.pos = [0,0]; S.turn = 0; S.tries = 0; S.busy = false;
   showDice(1);
