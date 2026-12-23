@@ -24,12 +24,13 @@ var CSS = `
 .tn-nm{font:800 10.5px 'Tajawal',sans-serif;color:#EFE0C4}
 .tn-cnt{font:900 10.5px 'Tajawal',sans-serif;color:#0E1A14;background:#F3C56A;border-radius:999px;padding:1px 7px}
 .tn-mid{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
-.tn-trick{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;place-items:center;padding:2px 8px}
-.tn-play{position:relative;width:var(--cw);height:calc(var(--cw)*1.46)}
-.tn-play.p0{grid-area:3/2}
-.tn-play.p1{grid-area:2/3}
-.tn-play.p2{grid-area:1/2}
-.tn-play.p3{grid-area:2/1}
+.tn-trick{position:absolute;left:50%;top:44%;width:0;height:0}
+.tn-play{position:absolute;width:calc(var(--cw)*.86);height:calc(var(--cw)*1.26);left:50%;top:50%;
+  box-shadow:0 6px 14px rgba(0,0,0,.55)}
+.tn-play.p0{transform:translate(-50%,-50%) translate(0, calc(var(--cw) * .44));z-index:4}
+.tn-play.p1{transform:translate(-50%,-50%) translate(calc(var(--cw) * .62), 0);z-index:3}
+.tn-play.p2{transform:translate(-50%,-50%) translate(0, calc(var(--cw) * -.44));z-index:2}
+.tn-play.p3{transform:translate(-50%,-50%) translate(calc(var(--cw) * -.62), 0);z-index:3}
 .tn-hand-wrap{display:flex;flex-direction:column;gap:4px;padding:0 8px 6px}
 .tn-hand{display:flex;justify-content:center;align-items:flex-end;padding:4px 0 8px}
 .tn-card{width:var(--cw);height:calc(var(--cw)*1.46);border-radius:calc(var(--cw)*.09);position:relative;flex:0 0 auto;
@@ -248,7 +249,7 @@ function humanPlay(i){
   S.hands[0].splice(i,1);
   S.trick.push({p:0, c:c});
   render();
-  if (S.trick.length===4){ S.busy=true; setTimeout(endTrick, 700); return; }
+  if (S.trick.length===4){ S.busy=true; setTimeout(endTrick, 520); return; }
   S.turn=(S.turn+1)%4; S.busy=true; setTimeout(botFollow, 700);
 }
 function botLead(){
@@ -286,7 +287,7 @@ function playBot(p, i){
   S.hands[p].splice(i,1);
   S.trick.push({p:p, c:c});
   render();
-  if (S.trick.length===4){ S.busy=true; setTimeout(endTrick, 700); return; }
+  if (S.trick.length===4){ S.busy=true; setTimeout(endTrick, 520); return; }
   S.turn=(S.turn+1)%4;
   S.busy=true;
   setTimeout(function(){ if (S.turn===0){ S.busy=false; render(); } else botFollow(); }, 650);
