@@ -4,7 +4,7 @@
 'use strict';
 var CSS = `
 .bi-root{position:absolute;inset:0;overflow:hidden;background:#070C0A;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
-.bi-top{position:absolute;top:0;left:0;right:0;height:66px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 8px;padding:0 10px;background:linear-gradient(180deg,rgba(4,8,6,.96),rgba(4,8,6,.82));border-bottom:1px solid rgba(243,197,106,.22)}
+.bi-top{position:absolute;top:0;left:0;right:0;height:40px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 8px;padding:0 10px;background:linear-gradient(180deg,rgba(4,8,6,.96),rgba(4,8,6,.82));border-bottom:1px solid rgba(243,197,106,.22)}
 .bi-back{border:1px solid rgba(243,197,106,.32);border-radius:999px;padding:4px 11px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 11.5px 'Tajawal',sans-serif;flex:0 0 auto}
 .bi-name{flex:1 1 auto;text-align:center;font:900 14px 'Tajawal',sans-serif;color:#FFE9A8}
 .bi-score{font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;flex:0 0 auto;text-align:center;direction:ltr}
@@ -13,6 +13,7 @@ var CSS = `
 /* the ball strip: the balls still out for each side, in a row above the felt. a ball
    that has dropped keeps its place in the row and goes dark, so nothing is counted */
 .bi-strip{flex:0 0 100%;order:9;height:24px;display:flex;align-items:center;justify-content:center;gap:4px;direction:rtl}
+.bi-strip:empty{display:none}
 .bi-strip .bi-half{display:flex;align-items:center;gap:2px}
 .bi-strip .bi-sep{width:1px;height:16px;background:linear-gradient(180deg,rgba(243,197,106,0),rgba(243,197,106,.85),rgba(243,197,106,0))}
 .bi-strip i{width:clamp(15px,1.35vw,21px);height:clamp(15px,1.35vw,21px);border-radius:50%;display:block;
@@ -25,7 +26,9 @@ var CSS = `
   font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(12,18,14,.72);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.55);letter-spacing:.5px}
 .bi-clock.low{color:#FFB4A2;box-shadow:inset 0 0 0 2px rgba(255,120,90,.7)}
-.bi-stage{position:absolute;inset:66px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(90% 80% at 50% 30%,#1b2a22,#0a120e 70%,#050806 100%);
+.bi-top.has-strip{height:66px}
+.bi-top.has-strip ~ .bi-stage{inset:66px 0 0 0}
+.bi-stage{position:absolute;inset:40px 0 0 0;z-index:0;overflow:hidden;background:radial-gradient(90% 80% at 50% 30%,#1b2a22,#0a120e 70%,#050806 100%);
   perspective:1400px;perspective-origin:50% 38%}
 /* the table is a real plane tilted away from the camera: rails get thickness from the
    shadow, the felt is lit by the two lamps, and the balls sit in the same plane */
@@ -172,7 +175,8 @@ function paintStrip(){
   }
   /* nothing is shown until a group belongs to each side: one row of every ball told
      nobody which ball was whose */
-  if (!G[0] || !G[1]) return;
+  if (!G[0] || !G[1]){ if (S.topEl) S.topEl.classList.remove('has-strip'); return; }
+  if (S.topEl) S.topEl.classList.add('has-strip');
   var mine = document.createElement('span'); mine.className = 'bi-half';
   var theirs = document.createElement('span'); theirs.className = 'bi-half';
   var sep = document.createElement('span'); sep.className = 'bi-sep';
@@ -247,7 +251,7 @@ function paintBalls(){
   /* the photograph is 128 px wide and the ball inside it is 116 px across, so a ball
      of diameter D is drawn at D * 128 / 116 — the picture then matches the circle the
      physics uses, and a rack of touching balls looks touching */
-  var D = g.w * R * 2, size = D * 800 / 780;
+  var D = g.w * R * 2, size = D * 256 / 254;
   S.balls.forEach(function(b){
     if (!b.el) return;
     if (b.potted){ b.el.style.display = 'none'; return; }
@@ -772,6 +776,7 @@ function mount(host, ctx){
   acts.appendChild(again); acts.appendChild(hint);
   top.appendChild(acts);
   top.appendChild(strip);
+  S.topEl = top;
 
   S.stage = stage;
   root.appendChild(top);
