@@ -10,7 +10,8 @@ var ROLL = 0.994, DECEL = 0.00042, REST = 0.94, CUSHION = 0.88;
    clock style puts a shot clock on the player */
 var MODE = 'normal', DECEL_M = 1, SHOT_SECS = 0;
 var clockReset = function(){};
-var S = { on:false, scene:null, cam:null, ren:null, balls:[], run:false, aim:0, pw:0, t:0 };
+var S = { on:false, scene:null, cam:null, ren:null, balls:[], run:false, aim:0, pw:0, t:0,
+          turn:0, potted:[], onEndShot:null, paintTurn:null };
 
 function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
 
@@ -375,8 +376,11 @@ function step(dt){
           var imp = (va - vb) * (1 + REST) / 2;
           a.vx -= imp*nx; a.vz -= imp*nz;
           b2.vx += imp*nx; b2.vz += imp*nz;
+          /* only a real hit keeps the shot alive: balls that merely touch in the rack
+             were counted as moving, so the table never came to rest and the turn never
+             came back */
+          moving = true;
         }
-        moving = true;
       }
     }
   }
@@ -385,6 +389,7 @@ function step(dt){
       if (b.gone) return;
       if (Math.hypot(b.px - p.x, b.pz - p.z) < R*1.25){
         b.gone = true; b.vx = 0; b.vz = 0; b.m.visible = false; snd('pocket');
+        try { S.potted.push(b.id); } catch(e){}
         if (b.cue){ setTimeout(function(){ b.gone=false; b.m.visible=true; b.px=-W*0.30; b.pz=0; b.vx=b.vz=0; place(); }, 600); }
       }
     });
@@ -430,7 +435,11 @@ function loop(){
   var now = performance.now(), dt = Math.min(0.033, (now - (S.t || now))/1000);
   S.t = now;
   if (S.run){
-    if (!step(dt)) S.run = false;
+    /* a shot that keeps rolling forever would hold the turn: after nine seconds the
+       cloth bites harder so the table always comes to rest */
+    S.shotT = (S.shotT || 0) + dt;
+    if (S.shotT > 9) S.balls.forEach(function(b){ b.vx *= 0.93; b.vz *= 0.93; });
+    if (!step(dt)){ S.run = false; S.shotT = 0; if (S.onEndShot) setTimeout(S.onEndShot, 260); }
     camFollow();
   }
   if (S.chips) S.balls.forEach(function(b){ var ch = S.chips[b.id]; if (ch) ch.style.opacity = (b.gone ? '.18' : '1'); });
@@ -471,7 +480,7 @@ function shoot(power){
   var c = S.balls[0];
   if (!c || c.gone) return;
   c.vx = Math.cos(S.aim) * power; c.vz = Math.sin(S.aim) * power;
-  S.run = true;
+  S.run = true; S.shotT = 0;
   clockReset();
   S.cue.visible = false; S.aimLine.visible = false; S.ghost.visible = false;
 }
@@ -483,6 +492,7 @@ function resetRack(){
     b.vx = 0; b.vz = 0; b.gone = false;
     b.m.visible = true; b.m.position.y = R + 0.011;
   });
+  S.potted = []; S.turn = 0; if (S.paintTurn) S.paintTurn();
   place(); aimUpdate();
 }
 function mount(host, ctx){
@@ -602,13 +612,99 @@ function mount(host, ctx){
     var r = pwWrap.getBoundingClientRect();
     setPw(1 - (e.clientY - r.top) / r.height);
   }
-  pwWrap.addEventListener('pointerdown', function(e){ if (S.run) return; pwDrag = true; pwAt(e); e.preventDefault(); });
+  pwWrap.addEventListener('pointerdown', function(e){ if (S.run || S.turn !== 0) return; pwDrag = true; pwAt(e); e.preventDefault(); });
   pwWrap.addEventListener('pointermove', function(e){ if (!pwDrag) return; pwAt(e); aimUpdate(); e.preventDefault(); });
   pwWrap.addEventListener('pointerup', function(e){
     if (!pwDrag) return; pwDrag = false;
     if (S.pw > 0.04){ shoot(2.2 + S.pw * 4.8); setPw(0); }
     e.preventDefault();
   });
+
+
+  /* ---- the opponent: a plain shooter, not a genius. it picks a ball of its own
+     colour, aims it at a pocket that is not blocked, and hits it with a power that
+     matches the distance. miss it and the turn comes back to you ---- */
+  S.turn = 0; S.potted = [];
+  var turnChip = null;
+  if (!SHOT_SECS){
+    turnChip = el('div','b3-turn');
+    turnChip.style.cssText = 'position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:7;font:900 13px Tajawal,sans-serif;color:#FFE9A8;background:rgba(4,8,6,.72);border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:4px 14px';
+    root.appendChild(turnChip);
+  }
+  function say(t){ if (turnChip) turnChip.textContent = t; }
+  function paintTurn(){
+    if (turnChip && turnChip.textContent === '') say(S.turn === 0 ? 'دورك' : 'دور الخصم');
+    if (turnChip) turnChip.textContent = S.turn === 0 ? 'دورك' : 'دور الخصم';
+    if (S.dots) S.dots.forEach(function(d, i){
+      var on = S.turn === 0 ? (i === 0) : (i === S.dots.length - 1);
+      d.style.background = on ? '#FFE7A8' : 'rgba(255,231,168,.22)';
+      d.style.boxShadow = on ? '0 0 8px #E7B54E' : 'none';
+    });
+    pwWrap.style.opacity = S.turn === 0 ? '1' : '.3';
+    pwTxt.style.opacity = S.turn === 0 ? '1' : '.3';
+  }
+  S.paintTurn = paintTurn;
+  function ownLeft(t){
+    var want = t === 0 ? 0 : 1;
+    return S.balls.filter(function(b){ return !b.cue && !b.gone && (b.id < 8 ? 0 : 1) === want; }).length;
+  }
+  function setTurn(t){ S.turn = t; paintTurn(); if (t === 1) setTimeout(cpuTurn, 900); }
+  function endShot(){
+    if (!S.on) return;
+    var potted = S.potted.slice(0); S.potted = [];
+    var shooter = S.turn, scratch = potted.indexOf(0) >= 0;
+    var mine = potted.filter(function(id){ return id && id !== 8 && (id < 8 ? 0 : 1) === shooter; }).length;
+    if (potted.indexOf(8) >= 0){
+      say(ownLeft(shooter) === 0 && !scratch ? 'كسبت · الثمانية في الجيب' : 'الثمانية بدري · الدور عليك');
+      setTimeout(function(){ if (S.on) resetRack(); }, 1500);
+      return;
+    }
+    if (scratch || !mine) setTurn(shooter === 0 ? 1 : 0);
+    else paintTurn();
+  }
+  S.onEndShot = endShot;
+  function cpuTurn(){
+    if (!S.on || S.turn !== 1 || S.run) return;
+    var cue = S.balls[0];
+    if (!cue || cue.gone){ setTimeout(cpuTurn, 700); return; }
+    var targets = S.balls.filter(function(b){ return !b.cue && !b.gone && (b.id < 8 ? 0 : 1) === 1; });
+    if (!targets.length) targets = S.balls.filter(function(b){ return b.id === 8 && !b.gone; });
+    var best = null;
+    targets.forEach(function(t){
+      S.pockets.forEach(function(p){
+        var dxp = p.x - t.px, dzp = p.z - t.pz, dp = Math.hypot(dxp, dzp) || 1;
+        var ux = dxp/dp, uz = dzp/dp;
+        var gx = t.px - ux*R*2, gz = t.pz - uz*R*2;
+        var dcx = gx - cue.px, dcz = gz - cue.pz, dc = Math.hypot(dcx, dcz) || 1;
+        if (dc < R*1.4) return;
+        var cut = (dcx/dc)*ux + (dcz/dc)*uz;
+        if (cut < 0.4) return;
+        var blocked = S.balls.some(function(o){
+          if (o === cue || o === t || o.gone) return false;
+          var ox = o.px - cue.px, oz = o.pz - cue.pz;
+          var proj = ox*(dcx/dc) + oz*(dcz/dc);
+          if (proj <= 0 || proj >= dc) return false;
+          return Math.abs(ox*(-dcz/dc) + oz*(dcx/dc)) < R*1.9;
+        });
+        if (blocked) return;
+        var score = cut*2 - dp*0.5 - dc*0.2;
+        if (!best || score > best.score) best = { score:score, aim:Math.atan2(dcz, dcx), dist:dc + dp };
+      });
+    });
+    if (!best){
+      say('الخصم مالوش ضربة');
+      setTimeout(function(){ if (S.on && S.turn === 1) setTurn(0); }, 800);
+      return;
+    }
+    S.aim = best.aim; aimUpdate();
+    var pw = Math.max(0.16, Math.min(0.45, 0.14 + best.dist*0.07));
+    setPw(pw);
+    setTimeout(function(){
+      if (!S.on || S.turn !== 1 || S.run) return;
+      shoot(2.2 + pw*4.8); setPw(0);
+    }, 650);
+  }
+  paintTurn();
 
   host.appendChild(root);
   try {
@@ -622,7 +718,7 @@ function mount(host, ctx){
     /* aim: drag on the cloth; power: drag the side bar (kept from the 2D build) */
     var drag = null;
     S.ren.domElement.addEventListener('pointerdown', function(e){
-      if (S.run) return;
+      if (S.run || S.turn !== 0) return;
       var r = S.ren.domElement.getBoundingClientRect();
       drag = { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
       e.preventDefault();
@@ -650,6 +746,8 @@ function mount(host, ctx){
        of an error card */
     try { if (ctx && ctx.onExit) ctx.onExit(); } catch(e){}
     setTimeout(function(){ try { window.dispatchEvent(new CustomEvent('cafe-billiards-2d')); } catch(e){} }, 60);
+    /* no WebGL on this device: give the player the 2D table instead of the lobby */
+    setTimeout(function(){ try { if (window.CafeGames && CafeGames.openGameById) CafeGames.openGameById('billiards'); } catch(e){} }, 200);
   }
 }
 
