@@ -19,7 +19,8 @@ var CSS = `
 .sl-slot{position:absolute;left:0;right:0;top:0;height:calc(var(--cw) * 1.46);border-radius:calc(var(--cw) * .09);
   border:1.5px dashed rgba(255,255,255,.22);background:rgba(0,0,0,.16);box-sizing:border-box}
 .sl-slot.f{position:relative;width:var(--cw);height:calc(var(--cw) * 1.46);border-style:solid;border-color:rgba(255,255,255,.16)}
-.sl-slot.f .sl-ph{position:absolute;inset:0;display:grid;place-items:center;font:900 calc(var(--cw)*.42)/1 'Tajawal',sans-serif;color:rgba(255,255,255,.20)}
+.sl-slot.f{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.34)}
+.sl-slot.f .sl-ph{position:absolute;inset:0;display:grid;place-items:center;font:900 calc(var(--cw)*.46)/1 'Tajawal',sans-serif;color:rgba(255,255,255,.62);text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sl-card{position:absolute;left:0;right:0;height:calc(var(--cw) * 1.46);border-radius:calc(var(--cw) * .09);
   background:linear-gradient(160deg,#FFFDF6,#E9E2D2);border:1.5px solid rgba(0,0,0,.28);box-sizing:border-box;
   box-shadow:0 3px 8px rgba(0,0,0,.45);overflow:hidden}
@@ -66,7 +67,7 @@ function fresh(){
   for (var s=0;s<4;s++) for (var r=1;r<=13;r++) d.push({s:s,r:r,up:false});
   shuffle(d);
   S.cols=[[],[],[],[],[],[],[]]; S.found=[[],[],[],[]]; S.waste=[]; S.stock=[]; S.sel=null; S.moves=0; S.undo=[];
-  for (var c=0;c<7;c++) for (var k=0;k<=c;k++){ var card=d.pop(); card.up = (k===c); S.cols[c].push(card); }
+  for (var c=0;c<7;c++) for (var k=0;k<=c;k++){ var card=d.pop(); card.up = (k===c); S.cols[6-c].push(card); }
   while (d.length) S.stock.push(d.pop());
 }
 function snapshot(){ return JSON.stringify({s:S.stock,w:S.waste,f:S.found,c:S.cols,m:S.moves}); }
@@ -141,7 +142,7 @@ function render(){
       } else tapColumn(ci);
     });
   }
-  var downStep = Math.max(8, cw * 0.22), upStep = Math.max(13, cw * 0.36);
+  var downStep = Math.max(9, cw * 0.27), upStep = Math.max(14, cw * 0.38);
   for (var c=0; c<7; c++){
     var col = document.createElement('div'); col.className = 'sl-col';
     var ph2 = document.createElement('div'); ph2.className = 'sl-slot'; col.appendChild(ph2);
