@@ -3684,7 +3684,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '939';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '940';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5791,7 +5791,7 @@ function ensureHome2Css(){
 /* the machines stay in the build: one switch decides what the player sees, so putting
    any of them back is a one-line change and nothing is deleted */
 var SLOTS_ENABLED = true;
-var SLOTS_HIDDEN = { bass:1, olympus:1, five:1, vip:1, pharaoh:1, mythic:1, wild:1, sport:1 };
+var SLOTS_HIDDEN = { bass:1, olympus:1, five:1, vip:1, pharaoh:1, mythic:1, wild:1, sport:1, fruit:1, modern:1 };
 var SLOTS_TAB_HIDDEN = { dragon:1, apples:1, kora:1, warrior:1, sweets:1 };
 function slotsOn(k){ return SLOTS_ENABLED && !SLOTS_HIDDEN[k]; }
 function slotsTabOn(k){ return slotsOn(k) && !SLOTS_TAB_HIDDEN[k]; }
@@ -5843,9 +5843,9 @@ function renderHomeGrid(h){
   hall.style.cssText = 'width:100%;position:relative;overflow:hidden;display:block;margin-top:11px;flex:0 0 auto';
   hall.style.setProperty('height','112px','important');
   hall.appendChild(el('div','h2hallart'));
-  hall.appendChild(el('div','h2hallneon','٣ ماكينات'));
+  hall.appendChild(el('div','h2hallneon','ماكينة واحدة'));
   hall.appendChild(el('div','h2hallname','قاعة الألعاب'));
-  hall.appendChild(el('div','h2hallsub','فواكه كلاسيك · ألعاب حديثة · عجلة الحظ'));
+  hall.appendChild(el('div','h2hallsub','عجلة الحظ'));
   hall.appendChild(el('div','h2hallgo','ادخل القاعة'));
   hall.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('قاعة الألعاب بتفتح قريب'); });
   h.appendChild(hall);
@@ -5878,65 +5878,6 @@ function renderHomeGrid(h){
   tile('الشكاوي','كلّمنا','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M4 7l8 6 8-6"/></svg>', showComplaints);
   h.appendChild(row);
 
-  var CABS = [
-    {k:'fruit', f:'cab-fruit.webp',  n:'فواكه كلاسيك', d:'تلات ماكينات بتنزل الأول'},
-    {k:'five', f:'cab-five.webp',   n:'خمس بكرات',    d:'شاشة كبيرة وخمس بكرات'},
-    {k:'vip', f:'cab-vip.webp',    n:'VIP ذهبي',     d:'ماكينات VIP بذهبي'},
-    {k:'pharaoh', f:'cab-pharaoh.webp',n:'كنوز الفراعنة',d:'كنوز الصحراء وكتاب الكنز'},
-    {k:'mythic', f:'cab-mythic.webp', n:'بوابة الأولمب',d:'برق وسحاب وجايزة كبيرة'},
-    {k:'wild', f:'cab-wild.webp',   n:'الذئب الذهبي', d:'الذئب والجاموس'},
-    {k:'sport', f:'cab-sport.webp',  n:'رياضة',        d:'الكورة وعربيات السباق'},
-    {k:'modern', f:'cab-modern.webp', n:'ألعاب حديثة',  d:'تلفزيون وحلويات ونجوم وبحر'},
-    {k:'wheel', f:'cab-wheel.webp',  n:'عجلة الحظ',    d:'العجلة الخاصة'}
-  ];
-  h.appendChild(el('div','h2-title','ماكينات القاعة'));
-  var cg = el('div','h2-grid');
-  CABS.filter(function(c){ return slotsOn(c.k); }).forEach(function(c, ci, arr){
-    var last = (ci === arr.length - 1);
-    var b = el('div','h2card h2cab' + (last ? ' h2cablast' : ''));
-    b.style.cssText = 'width:100%;position:relative;overflow:hidden;display:flex;padding:0;flex:0 0 auto;'
-      + (last ? 'flex-direction:row;align-items:stretch;height:132px' : 'flex-direction:column;height:196px');
-    var box = el('div','h2cabbox');
-    box.style.cssText = 'position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:8px;'
-      + (last ? 'width:42%;flex:0 0 42%;height:100%' : 'width:100%;flex:0 0 112px;height:112px');
-    var img = el('img','h2cabimg');
-    img.src = 'assets/' + c.f; img.alt = ''; img.loading = 'lazy';
-    img.style.cssText = 'width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;display:block;position:static;margin:0';
-    box.appendChild(img);
-    b.appendChild(box);
-    var body = el('div','h2body');
-    body.style.cssText = (last ? 'flex:1 1 auto;margin:12px 4px 12px 14px;justify-content:center;' : 'flex:0 0 auto;margin:6px 8px 10px;') + 'position:relative;min-width:0';
-    body.appendChild(el('div','h2name', c.n));
-    body.appendChild(el('div','h2sub', c.d));
-    body.appendChild(el('div','h2go', 'قريب'));
-    b.appendChild(body);
-    var MKEY = { 'cab-fruit.webp':'fruit', 'cab-five.webp':'five', 'cab-vip.webp':'vip' }[c.f];
-    var RKEY = (c.f === 'cab-wheel.webp') ? 'roulette' : null;
-    if (RKEY){
-      b.addEventListener('click', function(){
-        CafeAudio.sfx('tap');
-        var rd = null;
-        for (var ri=0; ri<GAMES.length; ri++) if (GAMES[ri].id === 'roulette') rd = GAMES[ri];
-        if (rd) openGame(rd); else notice('العجلة لسه بتتحمّل');
-      });
-      var rgo = b.querySelector('.h2go'); if (rgo) rgo.textContent = 'العب';
-    }
-    if (MKEY){
-      b.addEventListener('click', function(){
-        CafeAudio.sfx('tap');
-        if (!window.SlotsGame){ notice('الماكينات لسه بتتحمّل'); return; }
-        window.SlotsGame.pick(MKEY);
-        var def = null;
-        for (var gi=0; gi<GAMES.length; gi++) if (GAMES[gi].id === 'slots') def = GAMES[gi];
-        if (def) openGame(def);
-      });
-      var go = b.querySelector('.h2go'); if (go) go.textContent = 'العب';
-    } else {
-      b.addEventListener('click', function(){ CafeAudio.sfx('tap'); notice('قاعة الألعاب بتفتح قريب'); });
-    }
-    cg.appendChild(b);
-  });
-  h.appendChild(cg);
 }
 
 var LOBBY_CSS = `
@@ -6614,7 +6555,6 @@ function renderLobbyHome(){
      nothing is lost by dropping their own door */
   var SECTIONS = [
     { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp', wide:true },
-    { key:'slots',  name:'ألعاب السلوتس', art:'assets/cards/card-fruits.webp', artP:'assets/cards/card-fruits.webp', half:true },
     { key:'mini',   name:'ألعاب مصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
     { key:'all',    name:'كل الألعاب', art:'assets/lobby/sections/sec-all.webp', artP:'assets/lobby/sections/sec-all-p.webp', wide:true }
   ];
@@ -6696,7 +6636,7 @@ function renderLobbyHome(){
     if (key === 'slots') return slotsShown;
     if (key === 'mini') return mini.concat(cards);
     if (key === 'cards') return cards;
-    return tables.concat(slotsShown, mini, cards);
+    return tables.concat(mini, cards);
   }
 
   function paintSection(){
@@ -7088,7 +7028,7 @@ function renderLobbyHome(){
   var rail = el('div','lb-rail');
   var RAIL = [
     { label:'الألعاب', sect:'tables',   svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>', fn:function(){ showSectionLobby(SECTIONS[0]); } },
-    { label:'الماكينات', sect:'machines', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3"/></svg>', fn:function(){ showSectionLobby(SECTIONS[1]); } },
+    { label:'المصغرة', sect:'mini', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3"/></svg>', fn:function(){ showSectionLobby(SECTIONS[1]); } },
     { label:'الباقات', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h16v12H4z"/><path d="M2 8h20v3H2zM12 8v12"/></svg>', fn:function(){ showVipShelf(); } },
     { label:'العضوية', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>', fn:function(){ showMyItems(); } }
   ];
