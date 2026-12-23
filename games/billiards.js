@@ -12,7 +12,9 @@ var CSS = `
    the seconds left inside */
 /* the ball strip: the balls still out for each side, in a row above the felt. a ball
    that has dropped keeps its place in the row and goes dark, so nothing is counted */
-.bi-strip{flex:0 0 100%;order:9;height:24px;display:flex;align-items:center;justify-content:center;gap:2px;direction:rtl}
+.bi-strip{flex:0 0 100%;order:9;height:24px;display:flex;align-items:center;justify-content:center;gap:4px;direction:rtl}
+.bi-strip .bi-half{display:flex;align-items:center;gap:2px}
+.bi-strip .bi-sep{width:1px;height:16px;background:linear-gradient(180deg,rgba(243,197,106,0),rgba(243,197,106,.85),rgba(243,197,106,0))}
 .bi-strip i{width:clamp(15px,1.35vw,21px);height:clamp(15px,1.35vw,21px);border-radius:50%;display:block;
   background-size:cover;background-position:center;
   box-shadow:0 1px 3px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
@@ -51,6 +53,8 @@ var CSS = `
 .bi-canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}
 .bi-balls{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .bi-balls img{position:absolute;display:block;image-rendering:auto;will-change:transform}
+.bi-balls .bi-shd{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.50),rgba(0,0,0,.26) 55%,rgba(0,0,0,0) 100%)}
 .bi-cue{position:absolute;z-index:3;pointer-events:none;display:none;transform-origin:100% 50%}
 .bi-canvas{position:absolute;left:8px;right:8px;top:4px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 8px);display:block;border-radius:14px;touch-action:none}
 .bi-msg{position:absolute;left:120px;top:10px;z-index:5;text-align:center;font:900 12px 'Tajawal',sans-serif;color:#FFE9A8;padding:5px 14px;border-radius:999px;background:rgba(4,8,6,.72);border:1px solid rgba(243,197,106,.28);white-space:nowrap;max-width:calc(100% - 136px);overflow:hidden;text-overflow:ellipsis}
@@ -84,7 +88,7 @@ var CSS = `
 .bi-spin i{position:absolute;width:11px;height:11px;border-radius:50%;background:#D8262A;left:50%;top:50%;
   margin:-5.5px 0 0 -5.5px;box-shadow:0 0 8px rgba(216,38,42,.95);pointer-events:none}
 .bi-spin.dim{opacity:.26}
-.bi-spin b{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:800 9.5px 'Tajawal',sans-serif;
+.bi-spin b{position:absolute;left:50%;top:-13px;transform:translateX(-50%);font:800 9.5px 'Tajawal',sans-serif;
   color:#C9BFA8;white-space:nowrap;text-shadow:0 1px 3px #000}
 /* the winner card at the end of a frame */
 .bi-end{position:absolute;inset:0;z-index:8;display:none;place-items:center;background:rgba(2,6,4,.72)}
@@ -166,11 +170,21 @@ function paintStrip(){
     if (!b || b.potted) d.className = 'out';
     return d;
   }
-  S.stripEl.appendChild(label('أنت', S.turn === 0));
-  stripIds(g0).forEach(function(id){ S.stripEl.appendChild(dot(id)); });
+  /* nothing is shown until a group belongs to each side: one row of every ball told
+     nobody which ball was whose */
+  if (!G[0] || !G[1]) return;
+  var mine = document.createElement('span'); mine.className = 'bi-half';
+  var theirs = document.createElement('span'); theirs.className = 'bi-half';
+  var sep = document.createElement('span'); sep.className = 'bi-sep';
+  mine.appendChild(label('أنت', S.turn === 0));
+  stripIds(g0).forEach(function(id){ mine.appendChild(dot(id)); });
+  theirs.appendChild(label('الخصم', S.turn === 1));
+  stripIds(g1).forEach(function(id){ theirs.appendChild(dot(id)); });
+  S.stripEl.appendChild(mine);
+  S.stripEl.appendChild(sep);
   S.stripEl.appendChild(dot(8));
-  stripIds(g1).forEach(function(id){ S.stripEl.appendChild(dot(id)); });
-  S.stripEl.appendChild(label('الخصم', S.turn === 1));
+  S.stripEl.appendChild(sep.cloneNode(false));
+  S.stripEl.appendChild(theirs);
 }
 /* eight ball: the first ball a player pots owns their group, and the black is only
    live once that whole group is off the table */
@@ -212,8 +226,12 @@ function setup(){
       im.src = 'assets/pool3d/' + (b.cue ? 'cue' : 'b' + (b.id < 10 ? '0' + b.id : b.id)) + '.webp';
       im.alt = '';
       im.draggable = false;
-      im.style.filter = 'drop-shadow(0 2px 2px rgba(0,0,0,.62))';
+      im.style.filter = 'none';
       b.el = im;
+      var shd = document.createElement('div');
+      shd.className = 'bi-shd';
+      b.shd = shd;
+      S.ballLayer.appendChild(shd);
       S.ballLayer.appendChild(im);
     });
   }
@@ -229,13 +247,20 @@ function paintBalls(){
   /* the photograph is 128 px wide and the ball inside it is 116 px across, so a ball
      of diameter D is drawn at D * 128 / 116 — the picture then matches the circle the
      physics uses, and a rack of touching balls looks touching */
-  var D = g.w * R * 2, size = D * 1400 / 1100;
+  var D = g.w * R * 2, size = D * 800 / 780;
   S.balls.forEach(function(b){
     if (!b.el) return;
     if (b.potted){ b.el.style.display = 'none'; return; }
     b.el.style.display = 'block';
     var sc = b.sinkP ? Math.max(0.05, 1 - b.sinkP) : 1;
     b.el.style.width = size + 'px'; b.el.style.height = size + 'px';
+    if (b.shd){
+      b.shd.style.width = (size * 0.70) + 'px';
+      b.shd.style.height = (size * 0.16) + 'px';
+      b.shd.style.left = (b.x - size * 0.35) + 'px';
+      b.shd.style.top = (b.y + size * 0.30) + 'px';
+      b.shd.style.opacity = b.sinkP ? '0' : '1';
+    }
     b.el.style.left = (b.x - size * 0.5) + 'px';
     b.el.style.top = (b.y - size * 0.5) + 'px';
     b.el.style.transformOrigin = '50% 50%';
