@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 var CSS = `
-.un-root{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+.un-root{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.30),rgba(10,6,3,.45)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .un-table{position:absolute;left:1.5%;right:1.5%;top:2%;bottom:2%;z-index:0;pointer-events:none;
   border-radius:38px;border:9px solid transparent;
