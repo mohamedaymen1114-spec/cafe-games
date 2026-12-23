@@ -413,7 +413,8 @@ function el(tag, cls, text){
   return n;
 }
 
-var ENTRY = 0, SPEED = 1.35;
+var ENTRY = 0, SPEED = 1.35, BASE_SPEED = 1.35, MODE = 'normal';
+var TURN_SECS = 20, turnClock = null, turnLeft = 0;
 /* ?dbg=1 leaves a step-by-step trace of the paid start in window.__log */
 var DBG = (typeof location !== 'undefined') && /[?&]dbg=1/.test(location.search);
 function dbg(){ if (!DBG) return; try { (window.__log = window.__log || []).push(Array.prototype.slice.call(arguments).join(' ')); } catch(e){} }
@@ -772,14 +773,52 @@ function updateDiceEnabled(on){
   else S.els.dice.classList.add('ld-disabled');
 }
 
+function paintClock(){
+  if (!S.els.clock) return;
+  S.els.clock.textContent = turnLeft + ' ث';
+  S.els.clock.style.color = turnLeft <= 5 ? '#FF8A7A' : '#FFE9A8';
+  S.els.clock.style.borderColor = turnLeft <= 5 ? 'rgba(255,138,122,.75)' : 'rgba(243,197,106,.55)';
+}
+function stopTurnClock(){
+  if (turnClock){ clearInterval(turnClock); turnClock = null; }
+  if (S.els.clock) S.els.clock.style.display = 'none';
+}
+/* the clock only runs on your own turn: when it hits zero the table plays for you -
+   the die if you have not rolled, the first legal stone if you have */
+function startTurnClock(){
+  stopTurnClock();
+  if (MODE !== 'timed' || !S.g || S.g.turn !== 0 || S.g.winner >= 0) return;
+  turnLeft = TURN_SECS;
+  if (S.els.clock) S.els.clock.style.display = '';
+  paintClock();
+  turnClock = setInterval(function(){
+    if (!S.g || S.g.turn !== 0 || S.g.winner >= 0){ stopTurnClock(); return; }
+    turnLeft--;
+    paintClock();
+    if (turnLeft > 0) return;
+    stopTurnClock();
+    if (S.moves && S.moves.length){
+      var mv = S.moves[0];
+      clearHighlights(); S.moves = [];
+      renderStatus('خلص الوقت — اتحركت أول حجر');
+      playMove(mv);
+    } else if (!S.busy){
+      renderStatus('خلص الوقت — الزهر بيرمي لوحده');
+      humanRoll();
+    }
+  }, 1000);
+}
+
 function turnStart(){
   var g = S.g;
   if (g.winner >= 0) return showWin();
+  stopTurnClock();
   renderPills();
   if (g.turn === 0){
     S.busy = false;
     updateDiceEnabled(true);
     renderStatus('دورك — ارمي الزهر');
+    startTurnClock();
     /* the bubble is the opponent's voice; the status line already says it is your turn */
   } else {
     S.busy = true;
@@ -841,6 +880,7 @@ function afterRoll(){
     highlightMoves(moves);
     renderStatus('اختار الحجر اللي تحرّكه');
     S.busy = false;
+    startTurnClock();
   } else {
     var mv = g.aiMove(g.turn, g.dice);
     /* a beat that changes with the choice in front of them, not a fixed tick */
@@ -889,6 +929,7 @@ function mountOpponent(){
 
 function playMove(move){
   var g = S.g, p = g.turn, t = move.token, steps, i;
+  stopTurnClock();
   clearHighlights();
   S.busy = true;
   S.moves = [];
@@ -1052,6 +1093,7 @@ function resumeMatch(){
 function fmtNum(n){ try { return Number(n || 0).toLocaleString('en-US'); } catch(e){ return String(n || 0); } }
 
 function showWin(){
+  stopTurnClock();
   var g = S.g, won = g.winner === 0;
   S.series[won ? 0 : 1]++;
   var need = Math.ceil((S.rounds || 1) / 2);
@@ -1145,6 +1187,13 @@ function mountModule(host, ctx){
     var go = window.CafeGames.gopts('ludo');
     if (go.difficulty) S.difficulty = go.difficulty;
     S.rounds = Number(go.rounds) || 1;
+    /* the play style picked on the lobby sheet: fast and slow are the same game at a
+       different pace, timed adds a clock on every one of your decisions */
+    /* the launch passes the style it just asked for; the stored one is only a fallback */
+    MODE = (ctx && ctx.mode) || go.mode || 'normal';
+    SPEED = BASE_SPEED;
+    if (MODE === 'fast') SPEED = BASE_SPEED * 0.45;
+    else if (MODE === 'slow') SPEED = BASE_SPEED * 1.7;
     window.CafeGames.applyTable(go.table);
   }
   host.classList.add('ld-root');
@@ -1198,6 +1247,12 @@ function mountModule(host, ctx){
   S.els.roll.type = 'button';
   S.els.roll.addEventListener('click', humanRoll);
   foot.appendChild(S.els.roll);
+  /* the clock chip only exists in the timed style */
+  if (MODE === 'timed'){
+    S.els.clock = el('div','ld-clock');
+    S.els.clock.style.cssText = 'font:900 13px Tajawal,sans-serif;color:#FFE9A8;background:linear-gradient(180deg,rgba(96,60,20,.95),rgba(56,34,12,.95));border:1px solid rgba(243,197,106,.55);border-radius:999px;padding:4px 12px;margin:0 8px;display:none;direction:ltr';
+    hud.appendChild(S.els.clock);
+  }
   S.gameEl.appendChild(foot);
 
   host.appendChild(S.homeEl);
