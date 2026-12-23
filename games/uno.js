@@ -32,7 +32,7 @@ var CSS = `
 .un-stack .un-card{position:absolute;inset:0}
 .un-stack.draw{cursor:pointer}
 .un-stack.draw:active{transform:scale(.97)}
-.un-lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:-15px;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8;white-space:nowrap}
+.un-lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:-16px;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8;white-space:nowrap}
 .un-dir{order:-1;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;text-shadow:0 2px 8px rgba(0,0,0,.75);text-align:center;background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;white-space:nowrap}
 .un-dir small{display:block;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8}
 .un-hand-wrap{display:flex;flex-direction:column;gap:4px;padding:0 8px 6px}
@@ -215,7 +215,7 @@ function render(){
   var availW = (root.clientWidth || window.innerWidth) * 0.94;
   var availH = (root.clientHeight || window.innerHeight);
   var byW = Math.floor(availW / (0.82 * Math.max(nHand,1) + 0.18));
-  var byH = Math.floor(availH * 0.205);
+  var byH = Math.floor(availH * 0.185);
   var cw = Math.max(30, Math.min(byW, byH, 104));
   root.style.setProperty('--cw', cw + 'px');
   var hand = root.querySelector('.un-hand'); hand.innerHTML = '';
@@ -356,7 +356,7 @@ function playBot(p, i){
 
 function mount(host){
   inject();
-  S.host = host; S.host.innerHTML = '';
+  S.host = host;
   fresh();
   var root = document.createElement('div'); root.className = 'un-root'; S.root = root;
   var table = document.createElement('div'); table.className = 'un-table';
