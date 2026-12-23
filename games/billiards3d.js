@@ -75,10 +75,10 @@ function build(){
   })();
   /* no fog: it dimmed the cafe and made the frame look black */
 
-  var cam = new THREE.PerspectiveCamera(46, 16/9, 0.05, 40);
+  var cam = new THREE.PerspectiveCamera(42, 16/9, 0.05, 40);
   /* far enough back that the near cushion and its rail are inside the frame */
-  cam.position.set(-2.16, 1.18, 0.02);
-  cam.lookAt(0.26, 0, 0.02);
+  cam.position.set(-2.05, 1.20, 0.0);
+  cam.lookAt(0.10, 0, 0.0);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
@@ -551,7 +551,28 @@ function build(){
   })();
 
   S.start = S.balls.map(function(b){ return { x: b.px, z: b.pz }; });
-  S.look = new THREE.Vector3(0, 0, 0.12);
+  /* six reusable sparks: the flash at the point where two balls meet */
+  S.flashes = [];
+  (function(){
+    var fg = new THREE.PlaneGeometry(0.10, 0.10);
+    for (var fi = 0; fi < 6; fi++){
+      var fm = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      fm.rotation.x = -Math.PI/2; fm.position.y = 0.014; fm.visible = false;
+      scene.add(fm); S.flashes.push({ m: fm, t: 0 });
+    }
+    S.spark = function(x, z){
+      for (var k = 0; k < S.flashes.length; k++){
+        var f = S.flashes[k];
+        if (f.t <= 0){
+          f.t = 0.16; f.m.position.x = x; f.m.position.z = z;
+          f.m.visible = true; f.m.material.opacity = 0.85;
+          return;
+        }
+      }
+    };
+  })();
+  S.look = new THREE.Vector3(0.10, 0, 0.0);
+  S.fixedLook = new THREE.Vector3(0.10, 0, 0.0);
   /* the cue: a long tapered stick that comes in from outside the frame */
   var cueGroup = new THREE.Group();
   var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0165, 1.15, 18),
@@ -892,7 +913,7 @@ function step(dt){
         var va = a.vx*nx + a.vz*nz, vb = b2.vx*nx + b2.vz*nz;
         if (va - vb > 0.05){
           snd('ball');
-          if (S.run && Math.abs(va - vb) > 2.4) S.shake = Math.min(1.2, Math.abs(va - vb) * 0.18);
+          if (S.run && Math.abs(va - vb) > 1.1 && S.spark) S.spark((a.px + b2.px)/2, (a.pz + b2.pz)/2);
           /* the first ball the white touches decides the foul: no contact at all is one */
           if (S.firstHit == null){
             if (a.cue) S.firstHit = b2.id;
@@ -1056,6 +1077,22 @@ function loop(){
     if (!alive){ S.run = false; S.shotT = 0; if (S.onEndShot) setTimeout(S.onEndShot, 260); }
     camFollow();
   }
+  if (S.flashes) S.flashes.forEach(function(f){
+    if (f.t <= 0) return;
+    f.t -= dt;
+    if (f.t <= 0){ f.m.visible = false; f.m.material.opacity = 0; return; }
+    f.m.material.opacity = 0.85 * (f.t / 0.16);
+    f.m.scale.setScalar(1 + (0.16 - f.t) * 5);
+  });
+  if (S.cueShot && S.cue){
+    S.cueShot.t += dt;
+    var ct = S.cueShot.t, ax2 = Math.cos(S.aim), az2 = Math.sin(S.aim), c0b = S.balls[0];
+    if (ct < 0.13 && c0b){
+      var push = Math.min(0.30, ct * 3.2);
+      S.cue.position.set(c0b.px - ax2*(R + 0.014 + S.pw*0.34 - push), R + 0.030, c0b.pz - az2*(R + 0.014 + S.pw*0.34 - push));
+      S.cue.visible = true;
+    } else { S.cue.visible = false; S.cueShot = null; }
+  }
   S.balls.forEach(function(b){
     if (!b.sink || !b.m) return;
     b.sink += dt * 4.5;
@@ -1065,56 +1102,18 @@ function loop(){
     if (k >= 1){ b.m.visible = false; b.sink = 0; }
   });
   if (!S.run) aimCam();
-  if (S.chips) S.balls.forEach(function(b){ var ch = S.chips[b.id]; if (ch) ch.style.opacity = (b.gone ? '.18' : '1'); });
+  if (S.chips) S.balls.forEach(function(b){
+    var ch = S.chips[b.id];
+    if (!ch) return;
+    var want = b.gone ? '.18' : '1';
+    if (ch.style.opacity !== want){ ch.classList.add('b3-chip'); ch.style.opacity = want; }
+  });
   if (S.ren) S.ren.render(S.scene, S.cam); else photoDraw();
 }
-/* while aiming, the camera drops in behind the cue ball on the shot line, like the
-   reference clip; it pulls back and follows once the ball is moving */
-function aimCam(){
-  if (!S.ren) return;
-  var c = S.balls[0];
-  if (!c || c.gone) return;
-  var ux = Math.cos(S.aim), uz = Math.sin(S.aim);
-  var px = c.px - ux*1.05, pz = c.pz - uz*1.05;
-  px = Math.max(-W/2 - 0.55, Math.min(W/2 + 0.55, px));
-  pz = Math.max(-H/2 - 0.85, Math.min(H/2 + 0.85, pz));
-  var py = 0.70;
-  S.cam.position.x += (px - S.cam.position.x) * 0.042;
-  S.cam.position.y += (py - S.cam.position.y) * 0.042;
-  S.cam.position.z += (pz - S.cam.position.z) * 0.042;
-  S.look.x += (c.px + ux*0.95 - S.look.x) * 0.042;
-  S.look.y += (0.01 - S.look.y) * 0.042;
-  S.look.z += (c.pz + uz*0.95 - S.look.z) * 0.042;
-  S.cam.lookAt(S.look);
-}
-/* while the balls run, the camera rides behind the white and closes in a little: that
-   movement is what makes the table feel alive. it never cuts - everything is a lerp. */
-function camFollow(){
-  if (!S.ren) return;
-  var c = S.balls[0];
-  if (!c) return;
-  var moving = S.balls.some(function(b){ return !b.gone && (b.vx || b.vz); });
-  if (!moving) return;
-  var cx = Math.max(-W/2, Math.min(W/2, c.px));
-  var cz = Math.max(-H/2, Math.min(H/2, c.pz));
-  var tx = -1.92 + (cx + W/2) * 0.10;
-  var ty = 1.02;
-  var tz = cz * 0.55;
-  S.cam.position.x += (tx - S.cam.position.x) * 0.06;
-  S.cam.position.y += (ty - S.cam.position.y) * 0.06;
-  S.cam.position.z += (tz - S.cam.position.z) * 0.06;
-  /* a soft shake on the hard hits: it dies out in a few frames */
-  if (S.shake > 0.001){
-    S.cam.position.x += (Math.random() - 0.5) * S.shake * 0.05;
-    S.cam.position.y += (Math.random() - 0.5) * S.shake * 0.04;
-    S.cam.position.z += (Math.random() - 0.5) * S.shake * 0.05;
-    S.shake *= 0.86;
-  }
-  S.look.x += (cx * 0.85 - S.look.x) * 0.07;
-  S.look.y += (0 - S.look.y) * 0.07;
-  S.look.z += (cz * 0.85 - S.look.z) * 0.07;
-  S.cam.lookAt(S.look);
-}
+/* the camera is bolted to one spot for the whole match: no tracking, no zoom, no
+   shake. the movement the player feels comes from the table itself. */
+function aimCam(){ if (S.ren && S.cam && S.fixedLook) S.cam.lookAt(S.fixedLook); }
+function camFollow(){ if (S.ren && S.cam && S.fixedLook) S.cam.lookAt(S.fixedLook); }
 
 function shoot(power){
   if (S.run) return;
@@ -1123,8 +1122,8 @@ function shoot(power){
   if (!c || c.gone) return;
   c.vx = Math.cos(S.aim) * power; c.vz = Math.sin(S.aim) * power;
   S.run = true; S.shotT = 0; S.firstHit = null;
+  S.cueShot = { t: 0 };
   clockReset();
-  if (S.cue) S.cue.visible = false;
   if (S.aimLine) S.aimLine.visible = false;
   if (S.ghost) S.ghost.visible = false;
 }
@@ -1146,6 +1145,18 @@ function mount(host, ctx){
   MODE = (ctx && ctx.mode) || 'normal';
   DECEL_M = MODE === 'fast' ? 0.62 : (MODE === 'slow' ? 1.7 : 1);
   SHOT_SECS = MODE === 'timed' ? 15 : 0;
+  if (!document.getElementById('b3-anim')){
+    var st0 = document.createElement('style'); st0.id = 'b3-anim';
+    st0.textContent = ''
+      + '@keyframes b3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,231,168,.0),inset 0 0 10px rgba(0,0,0,.45)}50%{box-shadow:0 0 14px 4px rgba(255,231,168,.85),inset 0 0 10px rgba(0,0,0,.45)}}'
+      + '.b3-pw-full{animation:b3pulse .7s ease-in-out infinite}'
+      + '@keyframes b3pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}'
+      + '.b3-pop{animation:b3pop .38s cubic-bezier(.2,.9,.3,1.2) both}'
+      + '@keyframes b3fall{0%{transform:translateY(-40px) rotate(0);opacity:1}100%{transform:translateY(420px) rotate(540deg);opacity:0}}'
+      + '.b3-conf{position:absolute;top:0;width:9px;height:14px;border-radius:2px;animation:b3fall 1.5s linear forwards;z-index:21}'
+      + '.b3-chip{transition:opacity .25s, transform .25s}';
+    document.head.appendChild(st0);
+  }
   var root = el('div','b3-root');
   root.style.cssText = 'position:absolute;inset:0;background:#3a2412;overflow:hidden';
   var canvasHost = el('div','b3-canvas');
@@ -1155,11 +1166,11 @@ function mount(host, ctx){
   /* ---- the bar across the top: two players, their ball rows, the turn dots, two gold buttons ---- */
   var GOLD = 'linear-gradient(180deg,#FFE7A8,#E7B54E 55%,#B8862E)';
   var bar = el('div','b3-bar');
-  bar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:60px;display:flex;align-items:center;gap:10px;padding:0 10px;direction:rtl;background:linear-gradient(180deg,rgba(84,52,16,.96),rgba(58,34,11,.80) 72%,rgba(52,30,10,0));border-bottom:1px solid rgba(243,197,106,.5);box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:6';
+  bar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:68px;display:flex;align-items:center;gap:10px;padding:0 10px;direction:rtl;background:linear-gradient(180deg,rgba(84,52,16,.96),rgba(58,34,11,.80) 72%,rgba(52,30,10,0));border-bottom:1px solid rgba(243,197,106,.5);box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:6';
   function goldBtn(txt, title, fn){
     var b = el('button', null, txt);
     b.title = title;
-    b.style.cssText = 'width:46px;height:46px;flex:0 0 46px;border-radius:12px;border:1px solid #8a6a24;background:' + GOLD + ';color:#3a2405;font:900 17px Tajawal,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)';
+    b.style.cssText = 'width:52px;height:52px;flex:0 0 52px;border-radius:13px;border:1px solid #8a6a24;background:' + GOLD + ';color:#3a2405;font:900 17px Tajawal,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)';
     b.addEventListener('click', fn);
     return b;
   }
@@ -1167,18 +1178,18 @@ function mount(host, ctx){
     var box = el('div','b3-pl');
     box.style.cssText = 'display:flex;align-items:center;gap:7px;min-width:0';
     var a = el('div', null, av);
-    a.style.cssText = 'width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:linear-gradient(160deg,#3b2a12,#12100b);border:2px solid #E7B54E;color:#FFE9A8;font:900 13px Tajawal,sans-serif;display:flex;align-items:center;justify-content:center';
+    a.style.cssText = 'width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:linear-gradient(160deg,#3b2a12,#12100b);border:2px solid #E7B54E;color:#FFE9A8;font:900 13px Tajawal,sans-serif;display:flex;align-items:center;justify-content:center';
     var col = el('div');
     col.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0';
     var nmn = el('div', null, name);
-    nmn.style.cssText = 'font:800 14px Tajawal,sans-serif;color:#F3E3BE;white-space:nowrap';
+    nmn.style.cssText = 'font:800 16px Tajawal,sans-serif;color:#F3E3BE;white-space:nowrap';
     var row = el('div');
     row.style.cssText = 'display:flex;gap:2px';
     var chipMap = {};
     ids.forEach(function(id){
       var c = el('span');
       var cc = ballColour(id);
-      c.style.cssText = 'width:17px;height:17px;border-radius:50%;border:1px solid rgba(255,226,160,.9);' +
+      c.style.cssText = 'width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,226,160,.9);' +
         'box-shadow:inset -1px -2px 3px rgba(0,0,0,.45),inset 2px 2px 3px rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.45);background:' +
         (id > 8 ? 'linear-gradient(180deg,#fff 0 28%,' + cc + ' 28% 72%,#fff 72%)' : cc);
       row.appendChild(c); chipMap[id] = c;
@@ -1256,7 +1267,12 @@ function mount(host, ctx){
   var pwPct = el('div','b3-pwpct','0%');
   pwPct.style.cssText = 'position:absolute;right:54px;bottom:16px;width:44px;text-align:center;font:900 15px Tajawal,sans-serif;color:#FFE9A8;background:rgba(30,18,6,.78);border:1px solid rgba(243,197,106,.55);border-radius:8px;padding:3px 0;z-index:6;pointer-events:none';
   root.appendChild(pwWrap); root.appendChild(pwTxt); root.appendChild(pwPct);
-  function setPw(v){ S.pw = Math.max(0, Math.min(1, v)); pwFill.style.height = (S.pw * 96) + '%'; pwPct.textContent = Math.round(S.pw * 100) + '%'; }
+  function setPw(v){
+    S.pw = Math.max(0, Math.min(1, v));
+    pwFill.style.height = (S.pw * 96) + '%';
+    pwPct.textContent = Math.round(S.pw * 100) + '%';
+    if (S.pw >= 0.995) pwWrap.classList.add('b3-pw-full'); else pwWrap.classList.remove('b3-pw-full');
+  }
   var pwDrag = false;
   function pwAt(e){
     var r = pwWrap.getBoundingClientRect();
@@ -1275,7 +1291,7 @@ function mount(host, ctx){
   var turnChip = null;
   if (!SHOT_SECS){
     turnChip = el('div','b3-turn');
-    turnChip.style.cssText = 'position:absolute;top:13px;left:50%;transform:translateX(-50%);z-index:9;font:900 15px Tajawal,sans-serif;color:#3a2405;background:linear-gradient(180deg,#FFE7A8,#E7B54E 60%,#C08E2E);border:1px solid #8a6a24;border-radius:5px;padding:2px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)';
+    turnChip.style.cssText = 'position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:9;font:900 17px Tajawal,sans-serif;color:#3a2405;background:linear-gradient(180deg,#FFE7A8,#E7B54E 60%,#C08E2E);border:1px solid #8a6a24;border-radius:5px;padding:2px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)';
     root.appendChild(turnChip);
   }
   function say(t){ if (turnChip) turnChip.textContent = t; }
@@ -1480,8 +1496,19 @@ function mount(host, ctx){
       try { back.parentNode.removeChild(back); } catch(e){}
       S.matchOver = false; resetRack(); askStake();
     });
+    card.className = 'b3-pop';
     card.appendChild(t); card.appendChild(m); card.appendChild(sub); card.appendChild(again);
     back.appendChild(card); root.appendChild(back);
+    if (win){
+      var cols = ['#E7B54E','#FFE7A8','#7BE39A','#FF8A7A','#8FD8A8'];
+      for (var ci = 0; ci < 22; ci++){
+        var cf = el('i','b3-conf');
+        cf.style.left = (Math.random()*100) + '%';
+        cf.style.background = cols[ci % cols.length];
+        cf.style.animationDelay = (Math.random()*0.5) + 's';
+        back.appendChild(cf);
+      }
+    }
   }
   function startMatch(st){
     S.stake = Number(st) || 0;
