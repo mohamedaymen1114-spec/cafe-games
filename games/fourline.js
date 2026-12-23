@@ -21,7 +21,14 @@ var CSS = `
 /* shared: the cafe scene behind every game screen */
 .fl-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 
-@media (orientation:landscape) and (max-height:560px){.fl-board{height:min(100%,78vh);max-height:78vh;}}
+@media (orientation:landscape) and (max-height:560px){
+ .fl-root{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"board top" "board msg" "board act";gap:8px 14px;padding:8px 12px;}
+ .fl-board{grid-area:board;height:100%;width:auto;max-height:100%;margin:0;justify-self:center;align-self:center;}
+ .fl-top{grid-area:top;padding:0;justify-content:flex-start;}
+ .fl-msg{grid-area:msg;align-self:center;padding:0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:15px;}
+ .fl-actions{grid-area:act;padding:0;}
+ .fl-btn{padding:12px 10px;}
+}
 `;
 function inject(){ if (document.getElementById('fl-css')) return; var s=document.createElement('style'); s.id='fl-css'; s.textContent=CSS; document.head.appendChild(s); }
 var ROWS = 6, COLS = 7;
