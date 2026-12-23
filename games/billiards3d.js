@@ -3,7 +3,7 @@
    الفيزياء هي نفس أرقام النسخة 2D (احتكاك الجوخ، ارتداد الحواف، تصادم متساوي الكتلة). */
 (function(){
 'use strict';
-var W = 2.54, H = 1.27, R = 0.0325, CUSH = 0.05;
+var W = 2.54, H = 1.27, R = 0.0365, CUSH = 0.05;
 var ROLL = 0.994, DECEL = 0.00042, REST = 0.94, CUSHION = 0.88;
 var S = { on:false, scene:null, cam:null, ren:null, balls:[], run:false, aim:0, pw:0, t:0 };
 
@@ -44,11 +44,18 @@ function build(){
   /* the cloth: a dark green plane with a woven normal map made in a canvas */
   var feltCanvas = document.createElement('canvas'); feltCanvas.width = feltCanvas.height = 128;
   var fc = feltCanvas.getContext('2d');
-  fc.fillStyle = '#0d5c37'; fc.fillRect(0,0,128,128);
-  for (var i=0;i<5000;i++){
-    fc.fillStyle = 'rgba(255,255,255,' + (Math.random()*0.05) + ')';
-    fc.fillRect(Math.random()*128, Math.random()*128, 1, 1);
-    fc.fillStyle = 'rgba(0,0,0,' + (Math.random()*0.07) + ')';
+  fc.fillStyle = '#0e5f39'; fc.fillRect(0,0,128,128);
+  /* the weave: a warp and a weft, each thread catching the light on one side */
+  for (var ty = 0; ty < 128; ty += 4){
+    fc.fillStyle = 'rgba(255,255,255,.030)'; fc.fillRect(0, ty, 128, 1);
+    fc.fillStyle = 'rgba(0,0,0,.055)'; fc.fillRect(0, ty + 2, 128, 1);
+  }
+  for (var tx = 0; tx < 128; tx += 4){
+    fc.fillStyle = 'rgba(255,255,255,.042)'; fc.fillRect(tx, 0, 1, 128);
+    fc.fillStyle = 'rgba(0,0,0,.062)'; fc.fillRect(tx + 2, 0, 1, 128);
+  }
+  for (var i=0;i<2600;i++){
+    fc.fillStyle = 'rgba(255,255,255,' + (Math.random()*0.04) + ')';
     fc.fillRect(Math.random()*128, Math.random()*128, 1, 1);
   }
   var nmC = document.createElement('canvas'); nmC.width = 128; nmC.height = 128;
@@ -66,15 +73,15 @@ function build(){
   }
   var feltNorm = new THREE.CanvasTexture(nmC);
   feltNorm.wrapS = feltNorm.wrapT = THREE.RepeatWrapping;
-  feltNorm.repeat.set(48, 24);
+  feltNorm.repeat.set(30, 16);
   var feltTex = new THREE.CanvasTexture(feltCanvas);
   feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping;
-  feltTex.repeat.set(22, 11);
+  feltTex.repeat.set(26, 14);
   feltTex.colorSpace = THREE.SRGBColorSpace;
 
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
-    new THREE.MeshStandardMaterial({ map: feltTex, normalMap: feltNorm, normalScale: new THREE.Vector2(0.55, 0.55), color: 0x2f8156, roughness: 0.9, metalness: 0.0 })
+    new THREE.MeshStandardMaterial({ map: feltTex, normalMap: feltNorm, normalScale: new THREE.Vector2(1.15, 1.15), color: 0x2f8156, roughness: 0.9, metalness: 0.0 })
   );
   felt.position.y = 0; felt.receiveShadow = true;
   scene.add(felt);
@@ -232,16 +239,16 @@ function build(){
   S.look = new THREE.Vector3(0, 0, 0.12);
   /* the cue: a long tapered stick that comes in from outside the frame */
   var cueGroup = new THREE.Group();
-  var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0125, 1.15, 16),
+  var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0165, 1.15, 18),
     new THREE.MeshStandardMaterial({ color: 0xC79A56, roughness: 0.42, metalness: 0.05 }));
   shaft.rotation.z = Math.PI/2;
   shaft.position.x = -0.60;
   cueGroup.add(shaft);
-  var butt = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.012, 0.42, 14),
+  var butt = new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0175, 0.42, 16),
     new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.5, metalness: 0.1 }));
   butt.rotation.z = Math.PI/2; butt.position.x = -1.36;
   cueGroup.add(butt);
-  var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 12),
+  var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.0098, 0.0098, 0.03, 14),
     new THREE.MeshStandardMaterial({ color: 0x2a6fa8, roughness: 0.6 }));
   tip.rotation.z = Math.PI/2; tip.position.x = -0.02;
   cueGroup.add(tip);
