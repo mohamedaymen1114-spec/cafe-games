@@ -3196,11 +3196,6 @@ function showAppIntroFilm(done){
   var cap = el('div','cg-gintro-cap','جار تحميل اللعبة');
   layer.appendChild(bg); layer.appendChild(v); layer.appendChild(bar); layer.appendChild(cap);
   document.body.appendChild(layer);
-  /* the way out, always on screen: a phone that stalls the film must never trap the
-     player on this layer */
-  var skipBtn = el('button','cg-gintro-skip','تخطي');
-  skipBtn.type = 'button';
-  layer.appendChild(skipBtn);
   var DUR = 10, t0 = Date.now(), closed = false, playing = false;
   var guardStart = null, guardEnd = null;
   function finish(){
@@ -3230,9 +3225,8 @@ function showAppIntroFilm(done){
     if (pc >= 100){ finish(); return; }
     setTimeout(tick, 90);
   }
-  /* tap anywhere, or the skip button, closes it at once */
-  layer.addEventListener('pointerdown', function(e){ e.preventDefault(); finish(); });
-  skipBtn.addEventListener('click', function(e){ e.stopPropagation(); finish(); });
+  /* the intro is mandatory: nothing the player does closes it. it leaves when the film
+     ends, and the guards below only step in when the film cannot play at all */
   function startFilm(){
     try { bg.muted = true; bg.play().catch(function(){}); } catch(e){}
     try {
@@ -3690,7 +3684,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '938';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '939';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

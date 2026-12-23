@@ -52,12 +52,13 @@
     <source src="videos/intro-16x9.mp4" type="video/mp4">
   </video>
   <div class="fbar"><i></i><b>0%</b></div>
-  <button class="fskip" type="button">تخطّي</button>
 </div>
 <script>
 /* the opening film: ten seconds of 16:9 art before the lobby, with the red bar filling
-   from the real playhead. a phone held upright, a blocked autoplay or a missing file all
-   skip straight to the app, so the film can never hold the game hostage */
+   from the real playhead. the film is mandatory - no skip button and no tap will close
+   it - and it leaves only when its own playhead reaches the end. a phone held upright,
+   a blocked autoplay or a missing file still release the app, because a broken film
+   must never lock the player out */
 (function(){
   var wrap = document.getElementById('film');
   if (!wrap) return;
@@ -76,8 +77,6 @@
   try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
   if (!wide || still){ wrap.parentNode.removeChild(wrap); return; }
   wrap.hidden = false;
-  wrap.querySelector('.fskip').addEventListener('click', close);
-  wrap.addEventListener('click', function(e){ if (e.target === v) close(); });
   v.addEventListener('timeupdate', function(){
     if (!v.duration) return;
     var pc = Math.min(100, Math.round(v.currentTime / v.duration * 100));
@@ -87,7 +86,6 @@
   v.addEventListener('error', close);
   /* the film may never hold the app: a tap anywhere closes it, a playhead that stops
      moving closes it after two seconds, and the ceiling closes it no matter what */
-  wrap.addEventListener('pointerdown', function(){ close(); });
   v.play().catch(function(){ close(); });
   var lastT = -1, stuck = 0;
   stall = setInterval(function(){
@@ -95,7 +93,8 @@
     else if (++stuck >= 8){ close(); }
   }, 250);
   setTimeout(function(){ if (v.currentTime < 0.2) close(); }, 1600);
-  setTimeout(close, 12000);
+  setTimeout(function(){ setTimeout(close, 12000 - 0); }, 0);
+  v.addEventListener('loadedmetadata', function(){ if (v.duration && v.duration * 1000 > 9000) setTimeout(close, v.duration * 1000 + 2500); });
 })();
 </script>
 <script>
@@ -137,36 +136,36 @@ setTimeout(function(){
     clean.then(function(){ location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + '&fresh=1'); });
   })();
 </script>
-<script src="art.js?v=938"></script>
-<script src="backend.js?v=938"></script>
-<script src="purchase.js?v=938"></script>
-<script src="game.js?v=938"></script>
-<script src="games/domino.js?v=938"></script>
-<script src="games/ludo-engine.js?v=938"></script>
-<script src="games/ludo.js?v=938"></script>
-<script src="online.js?v=938"></script>
-<script src="games/xo.js?v=938"></script>
-<script src="games/memory.js?v=938"></script>
-<script src="games/slotkit.js?v=938"></script>
-<script src="games/slots.js?v=938"></script>
-<script src="games/olympus.js?v=938"></script>
-<script src="games/dragon.js?v=938"></script>
-<script src="games/roulette.js?v=938"></script>
-<script src="games/cups.js?v=938"></script>
-<script src="games/goods.js?v=938"></script>
-<script src="games/balloons.js?v=938"></script>
-  <script src="games/mahjong.js?v=938"></script>
-<script src="games/apples.js?v=938"></script>
-<script src="games/ballsort.js?v=938"></script>
-<script src="games/fruitwheel.js?v=938"></script>
-<script src="games/snakeladder.js?v=938"></script>
-<script src="games/sudoku.js?v=938"></script>
-<script src="games/billiards.js?v=938"></script>
-<script src="games/backgammon.js?v=938"></script>
-<script src="games/fourline.js?v=938"></script>
-<script src="games/reversi.js?v=938"></script>
-<script src="games/chess.js?v=938"></script>
-<script src="games/draughts.js?v=938"></script>
+<script src="art.js?v=939"></script>
+<script src="backend.js?v=939"></script>
+<script src="purchase.js?v=939"></script>
+<script src="game.js?v=939"></script>
+<script src="games/domino.js?v=939"></script>
+<script src="games/ludo-engine.js?v=939"></script>
+<script src="games/ludo.js?v=939"></script>
+<script src="online.js?v=939"></script>
+<script src="games/xo.js?v=939"></script>
+<script src="games/memory.js?v=939"></script>
+<script src="games/slotkit.js?v=939"></script>
+<script src="games/slots.js?v=939"></script>
+<script src="games/olympus.js?v=939"></script>
+<script src="games/dragon.js?v=939"></script>
+<script src="games/roulette.js?v=939"></script>
+<script src="games/cups.js?v=939"></script>
+<script src="games/goods.js?v=939"></script>
+<script src="games/balloons.js?v=939"></script>
+  <script src="games/mahjong.js?v=939"></script>
+<script src="games/apples.js?v=939"></script>
+<script src="games/ballsort.js?v=939"></script>
+<script src="games/fruitwheel.js?v=939"></script>
+<script src="games/snakeladder.js?v=939"></script>
+<script src="games/sudoku.js?v=939"></script>
+<script src="games/billiards.js?v=939"></script>
+<script src="games/backgammon.js?v=939"></script>
+<script src="games/fourline.js?v=939"></script>
+<script src="games/reversi.js?v=939"></script>
+<script src="games/chess.js?v=939"></script>
+<script src="games/draughts.js?v=939"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
@@ -189,6 +188,6 @@ setTimeout(function(){
        look like a hang. A new worker serves the new files on the next open. */
   }
 </script>
-<script src="theme.js?v=938"></script>
+<script src="theme.js?v=939"></script>
 </body>
 </html>
