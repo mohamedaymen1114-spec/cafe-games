@@ -3,7 +3,25 @@
    الفيزياء هي نفس أرقام النسخة 2D (احتكاك الجوخ، ارتداد الحواف، تصادم متساوي الكتلة). */
 (function(){
 'use strict';
-function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
+var POOL_SND = {};
+function snd(n){
+  try {
+    if (n === 'ball' || n === 'pocket' || n === 'cue' || n === 'cushion'){
+      var a = POOL_SND[n];
+      if (!a){
+        a = new Audio('assets/audio/pool/' + n + '.wav');
+        a.preload = 'auto';
+        POOL_SND[n] = a;
+      }
+      var c = a.cloneNode();
+      c.volume = (n === 'ball' ? 0.42 : (n === 'cue' ? 0.5 : 0.62));
+      var pr = c.play();
+      if (pr && pr.catch) pr.catch(function(){});
+      return;
+    }
+  } catch(e){}
+  try { if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){}
+}
 var W = 2.54, H = 1.27, R = 0.042, CUSH = 0.05;
 var ROLL = 0.988, DECEL = 0.00095, REST = 0.95, CUSHION = 0.93;
 /* the play styles: a fast table runs longer, a slow one checks up sooner, and the
@@ -592,6 +610,30 @@ function build(){
   scene.add(cueGroup);
   S.cue = cueGroup;
 
+  /* the cue's own shadow on the cloth: a soft dark streak under the stick */
+  (function(){
+    var shc = document.createElement('canvas'); shc.width = 128; shc.height = 16;
+    var sx2 = shc.getContext('2d');
+    var lg = sx2.createLinearGradient(0, 0, 128, 0);
+    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(0.5, 'rgba(0,0,0,.55)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    sx2.fillStyle = lg; sx2.fillRect(0, 0, 128, 16);
+    var st2 = new THREE.CanvasTexture(shc);
+    var sm = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.07),
+      new THREE.MeshBasicMaterial({ map: st2, transparent: true, opacity: 0.5, depthWrite: false }));
+    sm.rotation.x = -Math.PI/2; sm.position.y = 0.012; sm.visible = false;
+    scene.add(sm); S.cueShadow = sm;
+  })();
+
+  /* the streak the white leaves when it is moving fast: a short fading line */
+  (function(){
+    var N = 12, geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N*3), 3));
+    var ln = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xfff4d8, transparent: true, opacity: 0.28, depthWrite: false }));
+    ln.frustumCulled = false; ln.visible = false;
+    scene.add(ln);
+    S.trail = { line: ln, geo: geo, n: N, pts: [] };
+  })();
+
   /* the aim line: a thin white line with a small circle where the cue ball would land */
   var aimGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(1,0,0)]);
   var aimLine = new THREE.Line(aimGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent:true, opacity:0.9 }));
@@ -857,7 +899,7 @@ function clampToTable(b){
   /* the table's outer edge is the rail line: nothing ever passes it. a ball that was
      pressed against it keeps its outward speed, so the edge turns it back the same way
      a rail would - otherwise it stays pinned there and the shot never comes to rest */
-  if (b.px < -W/2){ b.px = -W/2; if (b.vx < 0) b.vx = -b.vx*CUSHION; }
+  if (b.px < -W/2){ if (b.vx < -1.2) snd('cushion'); b.px = -W/2; if (b.vx < 0) b.vx = -b.vx*CUSHION; }
   else if (b.px > W/2){ b.px = W/2; if (b.vx > 0) b.vx = -b.vx*CUSHION; }
   if (b.pz < -H/2){ b.pz = -H/2; if (b.vz < 0) b.vz = -b.vz*CUSHION; }
   else if (b.pz > H/2){ b.pz = H/2; if (b.vz > 0) b.vz = -b.vz*CUSHION; }
@@ -1054,6 +1096,11 @@ function aimUpdate(){
   S.cue.position.set(c.px - ax*gap, R + 0.030, c.pz - az*gap);
   S.cue.rotation.y = Math.atan2(-az, ax);
   S.cue.rotation.z = 0;
+  if (S.cueShadow){
+    S.cueShadow.position.set(c.px - ax*(gap + 0.62), 0.012, c.pz - az*(gap + 0.62));
+    S.cueShadow.rotation.z = -Math.atan2(az, ax);
+    S.cueShadow.visible = S.cue.visible;
+  }
   S.cue.visible = true;
 }
 function loop(){
@@ -1101,6 +1148,26 @@ function loop(){
     if (b.m.material) b.m.material.opacity = 1 - k;
     if (k >= 1){ b.m.visible = false; b.sink = 0; }
   });
+  if (S.trail){
+    var tr = S.trail, cb = S.balls[0];
+    var spd = cb && !cb.gone ? Math.hypot(cb.vx, cb.vz) : 0;
+    if (spd > 2.2){
+      tr.pts.push(cb.px, 0.02, cb.pz);
+      while (tr.pts.length > tr.n * 3) tr.pts.splice(0, 3);
+    } else if (tr.pts.length) {
+      tr.pts.splice(0, 3);
+    }
+    if (tr.pts.length >= 6){
+      var arr = tr.geo.attributes.position.array;
+      for (var ti = 0; ti < tr.n; ti++){
+        var pi = Math.min(tr.pts.length/3 - 1, ti);
+        arr[ti*3] = tr.pts[pi*3]; arr[ti*3+1] = tr.pts[pi*3+1]; arr[ti*3+2] = tr.pts[pi*3+2];
+      }
+      tr.geo.attributes.position.needsUpdate = true;
+      tr.line.visible = true;
+      tr.line.material.opacity = 0.10 + Math.min(0.30, spd * 0.035);
+    } else tr.line.visible = false;
+  }
   if (!S.run) aimCam();
   if (S.chips) S.balls.forEach(function(b){
     var ch = S.chips[b.id];
@@ -1387,6 +1454,7 @@ function mount(host, ctx){
   S.onBallInHand = function(){
     try { say('الكورة في إيدك — دوس على الطاولة'); } catch(e){}
     if (S.cue) S.cue.visible = false;
+    if (S.cueShadow) S.cueShadow.visible = false;
     if (S.aimLine) S.aimLine.visible = false;
     if (S.ghost) S.ghost.visible = false;
     if (S.bihTimer) clearTimeout(S.bihTimer);
