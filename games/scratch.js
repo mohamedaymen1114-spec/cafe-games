@@ -1,0 +1,140 @@
+/* ورق الخدش: كارت فيه ٩ خانات مخفية، خدش ٣ رموز زي بعض تكسب. بلا فلوس. */
+(function(){
+'use strict';
+var CSS = `
+.sc-root{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  background:linear-gradient(rgba(10,6,3,.28),rgba(10,6,3,.44)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
+  color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
+.sc-table{position:absolute;left:1.2%;right:1.2%;top:1.5%;bottom:1.5%;z-index:0;pointer-events:none;border-radius:34px;border:8px solid transparent;
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.10),rgba(0,0,0,.16) 45%,rgba(0,0,0,.32)) padding-box,
+    radial-gradient(120% 90% at 50% 6%,#2C8A5F 0%,#1B6B49 42%,#0F4A33 74%,#082B1E 100%) padding-box,
+    linear-gradient(160deg,#8A6A34,#F0D79A 26%,#7A5A2A 58%,#E8CE92 82%,#6E5024) border-box;
+  box-shadow:0 24px 56px rgba(0,0,0,.6),inset 0 0 90px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.10)}
+.sc-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:6px 14px 0}
+.sc-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.3);
+  border-radius:999px;padding:3px 12px}
+.sc-mid{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:4px}
+.sc-card{position:relative;width:min(92%, calc(var(--ch) * 1.55));aspect-ratio:1.55/1;max-height:100%;
+  border-radius:18px;padding:10px;
+  background:linear-gradient(160deg,#FFE9A8,#E7BE62 34%,#C8922F 68%,#F3D89B);
+  box-shadow:0 18px 40px rgba(0,0,0,.62),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -8px 20px rgba(0,0,0,.22);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
+.sc-tile{position:relative;border-radius:12px;background:linear-gradient(160deg,#12251B,#0A1710);
+  box-shadow:inset 0 0 0 1px rgba(243,197,106,.30),inset 0 6px 14px rgba(0,0,0,.55);
+  display:grid;place-items:center;overflow:hidden;cursor:pointer;user-select:none}
+.sc-tile .sc-sym{font:900 calc(var(--ch) * .085)/1 'Tajawal',sans-serif;color:#FFE9A8;opacity:0;transform:scale(.6);transition:.18s}
+.sc-tile.open{background:linear-gradient(160deg,#FFFDF6,#E9E2D2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 4px 10px rgba(0,0,0,.35)}
+.sc-tile.open .sc-sym{opacity:1;transform:scale(1);color:#1C2430}
+.sc-tile.hit{box-shadow:inset 0 0 0 3px #5FE0A8,0 0 16px rgba(95,224,168,.55)}
+.sc-tile .sc-cover{position:absolute;inset:0;pointer-events:none;background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 2px,rgba(0,0,0,.12) 2px 5px),
+  linear-gradient(160deg,#C9A24A,#8A6A2C 40%,#B98F3C 70%,#6E5320)}
+.sc-tile.open .sc-cover{display:none}
+.sc-ctl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 10px 8px;flex-wrap:wrap}
+.sc-btn{border:0;border-radius:12px;padding:9px 16px;font:900 12.5px 'Tajawal',sans-serif;color:#2A1B04;
+  background:linear-gradient(180deg,#FFE9A8,#DFA63C);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sc-btn.ghost{background:rgba(243,197,106,.16);border:1px solid rgba(243,197,106,.35);color:#F6E3B4;box-shadow:none}
+.sc-msg{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);text-align:center;font:900 14px 'Tajawal',sans-serif;
+  color:#FFF3D2;background:rgba(6,16,11,.84);border:1px solid rgba(243,197,106,.4);border-radius:14px;padding:9px 18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.6);z-index:6;display:none}
+.sc-msg.show{display:block}
+.sc-msg b{color:#FFE9A8}
+@media (orientation:landscape) and (max-height:560px){
+  .sc-root{--ch:330px}
+  .sc-btn{padding:7px 12px;font-size:11.5px}
+}
+@media (orientation:portrait){ .sc-root{--ch:420px} }
+`;
+function inject(){ if (document.getElementById('sc-css')) return; var s=document.createElement('style'); s.id='sc-css'; s.textContent=CSS; document.head.appendChild(s); }
+var SYMS=['♠','♥','♦','♣','★','●','▲','◆','☕'];
+var S={ cells:[], open:[], done:false, wins:0, plays:0, root:null, host:null };
+function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function makeCard(){
+  var pool = shuffle(SYMS.slice());
+  var pick = pool.slice(0,3);
+  var cells = [pick[0], pick[1], pick[2]];
+  var rest = SYMS.filter(function(x){ return pick.indexOf(x)<0; });
+  while (cells.length<9) cells.push(rest[Math.floor(Math.random()*rest.length)]);
+  S.cells = shuffle(cells);
+  S.open = []; S.done=false;
+}
+function say(t,ms){
+  var el=S.root&&S.root.querySelector('.sc-msg'); if(!el) return;
+  el.innerHTML=t; el.classList.add('show');
+  if(ms){ clearTimeout(say._t); say._t=setTimeout(function(){ el.classList.remove('show'); },ms); }
+}
+function counts(){
+  var m={}; S.open.forEach(function(i){ m[S.cells[i]]=(m[S.cells[i]]||0)+1; });
+  return m;
+}
+function check(){
+  var m=counts(), best=0, sym='';
+  Object.keys(m).forEach(function(k){ if (m[k]>best){ best=m[k]; sym=k; } });
+  var tiles=S.root.querySelectorAll('.sc-tile');
+  Array.prototype.forEach.call(tiles, function(t){ t.classList.remove('hit'); });
+  if (best>=3){
+    S.done=true;
+    Array.prototype.forEach.call(tiles, function(t,i){ if (S.cells[i]===sym) t.classList.add('hit'); });
+    S.wins++;
+    say('<b>كسبت!</b> ٣ × ' + sym, 0);
+    render();
+    return true;
+  }
+  if (S.open.length>=9){ S.done=true; say('مفيش ٣ زي بعض · جرّب كارت جديد', 0); render(); return true; }
+  return false;
+}
+function openTile(i){
+  if (S.done || S.open.indexOf(i)>=0) return;
+  S.open.push(i);
+  var t=S.root.querySelectorAll('.sc-tile')[i];
+  if (t) t.classList.add('open');
+  check();
+}
+function render(){
+  var root=S.root; if(!root) return;
+  var card=root.querySelector('.sc-card'); card.innerHTML='';
+  S.cells.forEach(function(sym,i){
+    var d=document.createElement('div'); d.className='sc-tile'+(S.open.indexOf(i)>=0?' open':'');
+    var sp=document.createElement('div'); sp.className='sc-sym'; sp.textContent=sym;
+    var cv=document.createElement('div'); cv.className='sc-cover';
+    d.appendChild(cv); d.appendChild(sp);
+    d.onclick=function(){ openTile(i); };
+    card.appendChild(d);
+  });
+  var st=root.querySelector('.sc-score');
+  if (st) st.textContent='كسبت ' + S.wins + ' من ' + S.plays;
+  var left=root.querySelector('.sc-left');
+  if (left) left.textContent='فاضل ' + (9 - S.open.length) + ' خانة';
+}
+function newCard(){ S.plays++; hideMsg(); makeCard(); render(); }
+function hideMsg(){ var el=S.root&&S.root.querySelector('.sc-msg'); if (el) el.classList.remove('show'); }
+function mount(host){
+  inject();
+  S.host=host; makeCard(); S.wins=0; S.plays=0; S.open=[]; S.done=false;
+  var root=document.createElement('div'); root.className='sc-root'; S.root=root;
+  var table=document.createElement('div'); table.className='sc-table';
+  var top=document.createElement('div'); top.className='sc-top';
+  var t1=document.createElement('div'); t1.className='sc-tag'; t1.textContent='ورق الخدش · بلا فلوس';
+  var sc=document.createElement('div'); sc.className='sc-score sc-tag';
+  top.appendChild(t1); top.appendChild(sc);
+  var mid=document.createElement('div'); mid.className='sc-mid';
+  var card=document.createElement('div'); card.className='sc-card';
+  mid.appendChild(card);
+  var ctl=document.createElement('div'); ctl.className='sc-ctl';
+  var l=document.createElement('div'); l.className='sc-left sc-tag';
+  var bNew=document.createElement('button'); bNew.className='sc-btn'; bNew.textContent='كارت جديد'; bNew.onclick=newCard;
+  ctl.appendChild(l); ctl.appendChild(bNew);
+  var msg=document.createElement('div'); msg.className='sc-msg';
+  root.appendChild(table); root.appendChild(top); root.appendChild(mid); root.appendChild(ctl); root.appendChild(msg);
+  host.appendChild(root);
+  render();
+}
+window.CafeGames.register({
+  id:'scratch', name:'ورق الخدش',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="6" width="17" height="12" rx="2" stroke="#F3C56A" stroke-width="1.5"/><path d="M6 15l3-3 2.5 2.5L15 11l3 4" stroke="#F3C56A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  tagline:'٩ خانات · ٣ زي بعض',
+  mount: mount
+});
+window.ScratchGame={state:S, newCard:newCard};
+})(typeof window !== 'undefined' ? window : this);
