@@ -27,18 +27,25 @@ var CSS = `
 .un-nm{font:800 11px 'Tajawal',sans-serif;color:#EFE0C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px}
 .un-cnt{font:900 11px 'Tajawal',sans-serif;color:#0E1A14;background:#F3C56A;border-radius:999px;padding:1px 7px;flex:0 0 auto}
 .un-backrow{display:flex;gap:-6px}
-.un-mid{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 12px;min-height:0}
+.un-mid{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:2px 12px 0;min-height:0}
 .un-piles{display:flex;align-items:center;gap:14px}
-.un-stack{position:relative;width:calc(var(--cw) * 1.05);height:calc(var(--cw) * 1.52)}
+.un-stack{position:relative;width:calc(var(--pw, var(--cw)) * 1.30);height:calc(var(--pw, var(--cw)) * 1.95)}
 .un-stack .un-card{position:absolute;inset:0}
 .un-stack.draw{cursor:pointer}
 .un-stack.draw:active{transform:scale(.97)}
-.un-lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:-16px;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8;white-space:nowrap}
+.un-lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:-19px;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8;white-space:nowrap}
+/* a long hand takes two rows, so the piles move to the free left side of the table
+   instead of sitting behind it */
+.un-root.un-two .un-mid{position:absolute;left:2.5%;top:50%;transform:translateY(-50%);z-index:2;width:auto;align-items:center}
+.un-root.un-two .un-mark{display:none}
+.un-mark{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;
+  font:900 34px 'Tajawal',sans-serif;color:rgba(255,233,168,.10);letter-spacing:8px;border:2px solid rgba(255,233,168,.10);
+  border-radius:50%;width:112px;height:112px;display:grid;place-items:center}
 .un-dir{order:-1;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;text-shadow:0 2px 8px rgba(0,0,0,.75);text-align:center;background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.30);border-radius:999px;padding:3px 14px;white-space:nowrap}
 .un-dir small{display:block;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8}
 .un-hand-wrap{display:flex;flex-direction:column;gap:4px;padding:0 8px 6px}
-.un-hand{display:flex;justify-content:center;align-items:flex-end;min-height:calc(var(--cw) * 1.56);padding:4px 0 8px}
-.un-hand .un-card{margin-left:calc(var(--cw) * -.13);transition:transform .12s}
+.un-hand{display:flex;flex-wrap:wrap;direction:ltr;justify-content:center;align-items:flex-end;margin:0 auto;row-gap:calc(var(--cw) * .04);min-height:calc(var(--cw) * 1.56);max-height:calc(var(--cw) * 3.2);padding:2px 0 6px}
+.un-hand .un-card{margin-left:calc(var(--cw) * -.30);transition:transform .12s}
 .un-hand .un-card:first-child{margin-left:0}
 .un-hand .un-card.ok{box-shadow:0 0 0 2px #FFE9A8,0 6px 14px rgba(0,0,0,.55)}
 .un-hand .un-card.ok:hover{transform:translateY(-10px)}
@@ -92,13 +99,12 @@ var CSS = `
   color:#0E1A14;background:#FFE9A8;border-radius:999px;padding:5px 14px;opacity:0;transition:opacity .25s;z-index:7}
 .un-toast.show{opacity:1}
 @media (orientation:landscape) and (max-height:560px){
-  .un-root{--cw:58px}
   .un-top{padding:4px 8px 0}
   .un-ava{width:20px;height:20px;font-size:10px}
   .un-nm{max-width:58px;font-size:10px}
   .un-ctl{padding:0 8px 4px}
   .un-btn{padding:7px 13px;font-size:11.5px}
-  .un-hand .un-card{margin-left:calc(var(--cw) * -.26)}
+  .un-hand .un-card{margin-left:calc(var(--cw) * -.30)}
 }
 @media (orientation:portrait){ .un-root{--cw:62px} }
 `;
@@ -213,13 +219,22 @@ function render(){
   dirEl.innerHTML = (S.dir === 1 ? '↻' : '↺') + '<small>' + who + ' · لون ' + colorName(S.color) + '</small>';
   /* hand */
   var nHand = S.hands[0].length;
-  var availW = (root.clientWidth || window.innerWidth) * 0.94;
+  var availW = (root.clientWidth || window.innerWidth) * 0.90;
   var availH = (root.clientHeight || window.innerHeight);
-  var byW = Math.floor(availW / (0.82 * Math.max(nHand,1) + 0.18));
-  var byH = Math.floor(availH * 0.185);
-  var cw = Math.max(30, Math.min(byW, byH, 104));
+  /* the cards stay big: a long hand wraps onto a second row instead of shrinking the
+     whole hand into a strip of stamps */
+  var rows = nHand > 8 ? 2 : 1;
+  var perRow = Math.ceil(Math.max(nHand,1) / rows);
+  var byW = Math.floor(availW / (0.70 * perRow + 0.30));
+  var byH = Math.floor((availH * 0.64) / (rows * 1.5 + (rows - 1) * 0.06));
+  var cw = Math.max(46, Math.min(byW, byH, 104));
   root.style.setProperty('--cw', cw + 'px');
   var hand = root.querySelector('.un-hand'); hand.innerHTML = '';
+  /* a two-row hand is only two rows if the strip is narrow enough to break: without
+     this the browser keeps every card on one line and the size win is lost */
+  hand.style.maxWidth = rows === 2 ? Math.min(Math.round(availW), Math.round(cw * (0.70 * (perRow - 1) + 1))) + 'px' : '';
+  root.classList.toggle('un-two', rows === 2);
+  root.style.setProperty('--pw', Math.round(cw * (rows === 2 ? 0.60 : 1)) + 'px');
   S.hands[0].forEach(function(card, i){
     var ok = !S.over && S.turn === 0 && !S.busy && canPlay(card);
     var el = cardEl(card, ok ? 'ok' : '');
@@ -393,7 +408,8 @@ function mount(host){
     var b = document.createElement('button'); b.className = 'un-sw ' + c; b.setAttribute('data-c', c); pin.appendChild(b);
   });
   pick.appendChild(pin);
-  root.appendChild(table); root.appendChild(topRow); root.appendChild(mid); root.appendChild(wrap);
+  var mark = document.createElement('div'); mark.className = 'un-mark'; mark.textContent = 'UNO';
+  root.appendChild(table); root.appendChild(mark); root.appendChild(topRow); root.appendChild(mid); root.appendChild(wrap);
   root.appendChild(msg); root.appendChild(toastEl); root.appendChild(pick);
   host.appendChild(root);
   beginTurn();
@@ -405,5 +421,5 @@ window.CafeGames.register({
   tagline:'٤ لاعبين · +٢ · +٤ · عكس',
   mount: mount
 });
-window.UnoGame = { state: S, fresh: fresh };
+window.UnoGame = { state: S, fresh: fresh, render: render };
 })(typeof window !== 'undefined' ? window : this);
