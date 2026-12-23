@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
-var W = 2.54, H = 1.27, R = 0.046, CUSH = 0.05;
+var W = 2.54, H = 1.27, R = 0.042, CUSH = 0.05;
 var ROLL = 0.988, DECEL = 0.00095, REST = 0.95, CUSHION = 0.93;
 /* the play styles: a fast table runs longer, a slow one checks up sooner, and the
    clock style puts a shot clock on the player */
@@ -81,12 +81,12 @@ function build(){
   cam.lookAt(0.26, 0, 0.02);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
-  ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  ren.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
   ren.shadowMap.enabled = true;
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
   ren.outputColorSpace = THREE.SRGBColorSpace;
   ren.toneMapping = THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure = 1.12;
+  ren.toneMappingExposure = 0.90;
 
   /* the cloth: a dark green plane with a woven normal map made in a canvas */
   var feltCanvas = document.createElement('canvas'); feltCanvas.width = feltCanvas.height = 256;
@@ -131,9 +131,16 @@ function build(){
   feltTex.repeat.set(2.6, 1.5);
   feltTex.colorSpace = THREE.SRGBColorSpace;
 
+  var clothTex = new THREE.TextureLoader().load('assets/pool/cloth.jpg');
+  clothTex.colorSpace = THREE.SRGBColorSpace;
+  try { clothTex.anisotropy = 4; } catch(e){}
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
-    new THREE.MeshStandardMaterial({ map: feltTex, normalMap: feltNorm, normalScale: new THREE.Vector2(1.7, 1.7), color: 0x3aa86a, roughness: 0.72, metalness: 0.0 })
+    new THREE.MeshPhysicalMaterial({
+      map: clothTex, color: 0xffffff, roughness: 0.85, metalness: 0.0,
+      sheen: 0.12, sheenColor: new THREE.Color(0x7fc79a), sheenRoughness: 0.85,
+      envMapIntensity: 0.25
+    })
   );
   felt.position.y = 0; felt.receiveShadow = true;
   scene.add(felt);
@@ -182,14 +189,35 @@ function build(){
   woodTopTex.wrapS = woodTopTex.wrapT = THREE.RepeatWrapping;
   woodTopTex.repeat.set(2, 1);
   woodTopTex.colorSpace = THREE.SRGBColorSpace;
-  var woodSide = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a6a38, roughness: 0.80, metalness: 0.05 });
-  var woodTop  = new THREE.MeshStandardMaterial({ map: woodTopTex, color: 0xe0b070, roughness: 0.30, metalness: 0.16, envMapIntensity: 1.3 });
+  var woodPhoto = new THREE.TextureLoader().load('assets/pool/wood.jpg');
+  woodPhoto.colorSpace = THREE.SRGBColorSpace;
+  woodPhoto.wrapS = woodPhoto.wrapT = THREE.RepeatWrapping;
+  woodPhoto.repeat.set(1.6, 1);
+  var woodSide = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x5e3c22, roughness: 0.26, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.9 });
+  var woodTop  = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x8a5f38, roughness: 0.22, metalness: 0.06, clearcoat: 0.7, clearcoatRoughness: 0.16, envMapIntensity: 1.0 });
   var wood = woodSide;
   var woodMats = [woodSide, woodSide, woodTop, woodSide, woodSide, woodSide];
   var rw = 0.13, rh = 0.075;
+  /* every rail is a chamfered block: the 45 degree edge catches the lamp and the rail
+     stops looking like a flat painted box */
+  function railGeo(w, d){
+    var sh = new THREE.Shape();
+    var bev = 0.004;
+    sh.moveTo(-w/2 + bev, -d/2);
+    sh.lineTo(w/2 - bev, -d/2);
+    sh.lineTo(w/2, -d/2 + bev);
+    sh.lineTo(w/2, d/2 - bev);
+    sh.lineTo(w/2 - bev, d/2);
+    sh.lineTo(-w/2 + bev, d/2);
+    sh.lineTo(-w/2, d/2 - bev);
+    sh.lineTo(-w/2, -d/2 + bev);
+    sh.closePath();
+    return new THREE.ExtrudeGeometry(sh, { depth: rh - bev*2, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 1, curveSegments: 1 });
+  }
   function rail(w, d, x, z){
-    var m = new THREE.Mesh(new THREE.BoxGeometry(w, rh, d), woodMats);
-    m.position.set(x, rh/2 - 0.005, z);
+    var m = new THREE.Mesh(railGeo(w, d), woodMats);
+    m.rotation.x = -Math.PI/2;
+    m.position.set(x, -0.004, z);
     m.castShadow = true; m.receiveShadow = true;
     scene.add(m);
   }
@@ -216,7 +244,7 @@ function build(){
 
   /* the cushions: a real pool-table profile - a sloped face with a nose at the top, so the
      light catches an edge instead of a flat painted strip */
-  var cushMat = new THREE.MeshStandardMaterial({ map: feltTex, color: 0x2f9c60, roughness: 0.93, metalness: 0.0 });
+  var cushMat = new THREE.MeshStandardMaterial({ map: null, color: 0x0e4f2b, roughness: 0.9, metalness: 0.0 });
   var cushShape = new THREE.Shape();
   cushShape.moveTo(0, 0);
   cushShape.lineTo(0.054, 0);
@@ -272,7 +300,7 @@ function build(){
   /* six pockets. the frame is cut at each one, so a dark casting fills the cut and the
      hole is drilled through the casting: without it the gap shows green cloth and the
      black mouth floats over the bed like a puck */
-  var pockMat = new THREE.MeshStandardMaterial({ color: 0x0a0807, roughness: 0.9, metalness: 0.0 });
+  var pockMat = new THREE.MeshStandardMaterial({ color: 0x16110c, roughness: 0.9, metalness: 0.05 });
   var castMat = new THREE.MeshStandardMaterial({ color: 0x1c1613, roughness: 0.45, metalness: 0.35, envMapIntensity: 0.8 });
   var lipMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
   var pocketR = R * 2.2;
@@ -301,15 +329,16 @@ function build(){
     mouth.rotation.x = -Math.PI/2; mouth.position.set(p[0], rh - 0.004, p[1]);
     scene.add(mouth);
     /* a thin steel collar on the casting, the way a real pocket is trimmed */
-    var collar = new THREE.Mesh(new THREE.TorusGeometry(pocketR*1.02, 0.007, 8, 34),
-      new THREE.MeshStandardMaterial({ color: 0x8d8478, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.1 }));
+    var collar = new THREE.Mesh(new THREE.TorusGeometry(pocketR*1.02, 0.009, 10, 36),
+      new THREE.MeshStandardMaterial({ color: 0xE7B54E, roughness: 0.15, metalness: 1.0, envMapIntensity: 1.6 }));
     collar.rotation.x = Math.PI/2; collar.position.set(p[0], rh - 0.002, p[1]);
     scene.add(collar);
   });
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
-  var amb = new THREE.HemisphereLight(0xffe2b0, 0x7a5230, 1.55);
+  var amb = new THREE.HemisphereLight(0xffe2b0, 0x6b4a2c, 0.62);
+  amb.position.set(0, 2, 0);
   scene.add(amb);
   try {
     var pmrem = new THREE.PMREMGenerator(ren);
@@ -323,10 +352,10 @@ function build(){
     scene.environment = envRT.texture;
     pmrem.dispose();
   } catch(e){}
-  var lamp = new THREE.SpotLight(0xffd9a0, 62, 7.0, Math.PI/4.2, 0.55, 1.9);
+  var lamp = new THREE.SpotLight(0xffe0b0, 17, 7.5, Math.PI/4.0, 0.5, 1.9);
   lamp.position.set(0, 1.62, 0.10);
   lamp.castShadow = true;
-  lamp.shadow.mapSize.set(2048, 2048);
+  lamp.shadow.mapSize.set(1024, 1024);
   lamp.shadow.bias = -0.0009;
   lamp.shadow.camera.near = 0.6; lamp.shadow.camera.far = 6;
   scene.add(lamp);
@@ -390,7 +419,7 @@ function build(){
     try { t.anisotropy = 4; } catch(e){}
     return t;
   }
-  var geo = new THREE.SphereGeometry(R, 40, 28);
+  var geo = new THREE.SphereGeometry(R, 24, 16);
   var cue = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
     map: ballFace(0), color: 0xffffff, roughness: 0.09, metalness: 0.10, envMapIntensity: 1.2
   }));
@@ -440,6 +469,9 @@ function build(){
   (function(){
     var src = new Image();
     src.onload = function(){
+      /* the cloth and the wood are their own photographs now (assets/pool/cloth.jpg and
+         wood.jpg): the older crop pass that repainted them is retired */
+      return;
       function crop(x, y, w, h, rx, ry){
         var c = document.createElement('canvas'); c.width = w; c.height = h;
         c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, w, h);
@@ -458,7 +490,7 @@ function build(){
         felt.material.color.setHex(0x0d5c31); felt.material.roughness = 0.55;
         felt.material.needsUpdate = true;
         cushMat.map = null; cushMat.normalMap = null;
-        cushMat.color.setHex(0x106b3a);
+        cushMat.color.setHex(0x0a4a28);
         cushMat.needsUpdate = true;
         var woodReal = crop(250, 10, 150, 34, 8, 1);
         woodMats.forEach(function(m){ m.map = woodReal; m.color.setHex(0xffffff); m.roughness = 0.34; m.metalness = 0.12; m.needsUpdate = true; });
@@ -860,6 +892,7 @@ function step(dt){
         var va = a.vx*nx + a.vz*nz, vb = b2.vx*nx + b2.vz*nz;
         if (va - vb > 0.05){
           snd('ball');
+          if (S.run && Math.abs(va - vb) > 2.4) S.shake = Math.min(1.2, Math.abs(va - vb) * 0.18);
           /* the first ball the white touches decides the foul: no contact at all is one */
           if (S.firstHit == null){
             if (a.cue) S.firstHit = b2.id;
@@ -881,7 +914,13 @@ function step(dt){
     S.balls.forEach(function(b){
       if (b.gone) return;
       if (Math.hypot(b.px - p.x, b.pz - p.z) < POT_R){
-        b.gone = true; b.vx = 0; b.vz = 0; if (b.m) b.m.visible = false; snd('pocket');
+        b.gone = true; b.vx = 0; b.vz = 0;
+        if (b.m){
+          /* it sinks: shrink and fade into the mouth, then disappear */
+          b.sink = 0.0001;
+          try { b.m.material.transparent = true; } catch(e){}
+        }
+        snd('pocket');
         try { S.potted.push(b.id); } catch(e){}
         if (b.cue){
           /* a scratch is ball in hand: the white goes back where the player wants it.
@@ -1017,6 +1056,14 @@ function loop(){
     if (!alive){ S.run = false; S.shotT = 0; if (S.onEndShot) setTimeout(S.onEndShot, 260); }
     camFollow();
   }
+  S.balls.forEach(function(b){
+    if (!b.sink || !b.m) return;
+    b.sink += dt * 4.5;
+    var k = Math.min(1, b.sink);
+    b.m.scale.setScalar(1 - k * 0.85);
+    if (b.m.material) b.m.material.opacity = 1 - k;
+    if (k >= 1){ b.m.visible = false; b.sink = 0; }
+  });
   if (!S.run) aimCam();
   if (S.chips) S.balls.forEach(function(b){ var ch = S.chips[b.id]; if (ch) ch.style.opacity = (b.gone ? '.18' : '1'); });
   if (S.ren) S.ren.render(S.scene, S.cam); else photoDraw();
@@ -1040,16 +1087,33 @@ function aimCam(){
   S.look.z += (c.pz + uz*0.95 - S.look.z) * 0.042;
   S.cam.lookAt(S.look);
 }
+/* while the balls run, the camera rides behind the white and closes in a little: that
+   movement is what makes the table feel alive. it never cuts - everything is a lerp. */
 function camFollow(){
   if (!S.ren) return;
   var c = S.balls[0];
+  if (!c) return;
   var moving = S.balls.some(function(b){ return !b.gone && (b.vx || b.vz); });
   if (!moving) return;
-  var cx = c.px*0.35, cz = c.pz*0.45;
-  S.cam.position.x += (-2.16 + cx*0.25 - S.cam.position.x) * 0.035;
-  S.cam.position.z += (cz - S.cam.position.z) * 0.035;
-  S.cam.position.y += (1.18 - S.cam.position.y) * 0.035;
-  S.cam.lookAt(0.32 + cx*0.2, 0, cz*0.7);
+  var cx = Math.max(-W/2, Math.min(W/2, c.px));
+  var cz = Math.max(-H/2, Math.min(H/2, c.pz));
+  var tx = -1.92 + (cx + W/2) * 0.10;
+  var ty = 1.02;
+  var tz = cz * 0.55;
+  S.cam.position.x += (tx - S.cam.position.x) * 0.06;
+  S.cam.position.y += (ty - S.cam.position.y) * 0.06;
+  S.cam.position.z += (tz - S.cam.position.z) * 0.06;
+  /* a soft shake on the hard hits: it dies out in a few frames */
+  if (S.shake > 0.001){
+    S.cam.position.x += (Math.random() - 0.5) * S.shake * 0.05;
+    S.cam.position.y += (Math.random() - 0.5) * S.shake * 0.04;
+    S.cam.position.z += (Math.random() - 0.5) * S.shake * 0.05;
+    S.shake *= 0.86;
+  }
+  S.look.x += (cx * 0.85 - S.look.x) * 0.07;
+  S.look.y += (0 - S.look.y) * 0.07;
+  S.look.z += (cz * 0.85 - S.look.z) * 0.07;
+  S.cam.lookAt(S.look);
 }
 
 function shoot(power){
