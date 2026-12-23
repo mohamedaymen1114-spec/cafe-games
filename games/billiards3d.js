@@ -3,6 +3,7 @@
    الفيزياء هي نفس أرقام النسخة 2D (احتكاك الجوخ، ارتداد الحواف، تصادم متساوي الكتلة). */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var W = 2.54, H = 1.27, R = 0.0365, CUSH = 0.05;
 var ROLL = 0.994, DECEL = 0.00042, REST = 0.94, CUSHION = 0.88;
 var S = { on:false, scene:null, cam:null, ren:null, balls:[], run:false, aim:0, pw:0, t:0 };
@@ -365,7 +366,8 @@ function step(dt){
         a.px -= nx*overlap/2; a.pz -= nz*overlap/2;
         b2.px += nx*overlap/2; b2.pz += nz*overlap/2;
         var va = a.vx*nx + a.vz*nz, vb = b2.vx*nx + b2.vz*nz;
-        if (va - vb > 0){
+        if (va - vb > 0.05){
+          snd('ball');
           var imp = (va - vb) * (1 + REST) / 2;
           a.vx -= imp*nx; a.vz -= imp*nz;
           b2.vx += imp*nx; b2.vz += imp*nz;
@@ -378,7 +380,7 @@ function step(dt){
     S.balls.forEach(function(b){
       if (b.gone) return;
       if (Math.hypot(b.px - p.x, b.pz - p.z) < R*1.25){
-        b.gone = true; b.vx = 0; b.vz = 0; b.m.visible = false;
+        b.gone = true; b.vx = 0; b.vz = 0; b.m.visible = false; snd('pocket');
         if (b.cue){ setTimeout(function(){ b.gone=false; b.m.visible=true; b.px=-W*0.30; b.pz=0; b.vx=b.vz=0; place(); }, 600); }
       }
     });
@@ -461,6 +463,7 @@ function camFollow(){
 
 function shoot(power){
   if (S.run) return;
+  snd('cue');
   var c = S.balls[0];
   if (!c || c.gone) return;
   c.vx = Math.cos(S.aim) * power; c.vz = Math.sin(S.aim) * power;

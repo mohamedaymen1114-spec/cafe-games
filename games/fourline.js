@@ -2,6 +2,7 @@
    لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .fl-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .fl-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
@@ -71,10 +72,11 @@ function paint(){
 }
 function play(c){
   if (S.done) return;
-  var r = dropRow(c); if (r < 0) { say('العمود ملي'); return; }
+  var r = dropRow(c); if (r < 0) { snd('invalid'); say('العمود ملي'); return; }
+  snd('place');
   S.grid[r][c] = S.turn === 0 ? 1 : 2;
   var w = fours();
-  if (w){ S.win = w; S.done = true; paint(); say(w.v === 1 ? 'أربعة في صف — كسبت!' : 'الخصم عمل أربعة في صف'); return; }
+  if (w){ S.win = w; S.done = true; snd(w.v === 1 ? 'win' : 'lose'); paint(); say(w.v === 1 ? 'أربعة في صف — كسبت!' : 'الخصم عمل أربعة في صف'); return; }
   if (S.grid[0].every(function(v){ return v; })){ S.done = true; paint(); say('تعادل — الشبكة اتملت'); return; }
   S.turn = 1 - S.turn; paint();
   if (S.turn === 1) setTimeout(ai, 600);

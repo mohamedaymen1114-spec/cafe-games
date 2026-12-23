@@ -1,6 +1,7 @@
 /* سوليتير (كلوندايك): ٧ أعمدة، ٤ بيوت، كومة وورق مكشوف. لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .sl-root{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.28),rgba(10,6,3,.44)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
@@ -167,6 +168,7 @@ function render(){
   var bu = root.querySelector('.sl-btn.undo'); if (bu) bu.disabled = !S.undo.length;
 }
 function dealStock(){
+  snd('deal');
   hideSay();
   if (!S.stock.length){
     if (!S.waste.length) return;
@@ -242,13 +244,14 @@ function tryMoveToColumn(ci){
   return true;
 }
 function afterMove(){
+  snd('place');
   S.cols.forEach(function(col){
     if (col.length && !col[col.length-1].up) col[col.length-1].up = true;
   });
 }
 function checkWin(){
   var n = S.found.reduce(function(a,b){ return a + b.length; },0);
-  if (n === 52){ say('<b>كسبت!</b><br>٥٢ كارت في البيوت', 0); }
+  if (n === 52){ snd('win'); say('<b>كسبت!</b><br>٥٢ كارت في البيوت', 0); }
 }
 function autoFoundations(){
   hideSay();

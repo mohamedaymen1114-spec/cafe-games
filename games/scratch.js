@@ -1,6 +1,7 @@
 /* ورق الخدش: كارت فيه ٩ خانات مخفية، خدش ٣ رموز زي بعض تكسب. بلا فلوس. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .sc-root{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.28),rgba(10,6,3,.44)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
@@ -77,6 +78,7 @@ function check(){
     S.done=true;
     Array.prototype.forEach.call(tiles, function(t,i){ if (S.cells[i]===sym) t.classList.add('hit'); });
     S.wins++;
+    snd('win');
     say('<b>كسبت!</b> ٣ × ' + sym, 0);
     render();
     return true;
@@ -86,6 +88,7 @@ function check(){
 }
 function openTile(i){
   if (S.done || S.open.indexOf(i)>=0) return;
+  snd('tile');
   S.open.push(i);
   var t=S.root.querySelectorAll('.sc-tile')[i];
   if (t) t.classList.add('open');
@@ -107,7 +110,7 @@ function render(){
   var left=root.querySelector('.sc-left');
   if (left) left.textContent='فاضل ' + (9 - S.open.length) + ' خانة';
 }
-function newCard(){ S.plays++; hideMsg(); makeCard(); render(); }
+function newCard(){ S.plays++; snd('flip'); hideMsg(); makeCard(); render(); }
 function hideMsg(){ var el=S.root&&S.root.querySelector('.sc-msg'); if (el) el.classList.remove('show'); }
 function mount(host){
   inject();

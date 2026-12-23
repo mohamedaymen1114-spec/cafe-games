@@ -2,6 +2,7 @@
    لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .ch-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .ch-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
@@ -148,6 +149,7 @@ function paint(){
   if (S.turnEl) S.turnEl.textContent = S.turn === 'w' ? 'دورك' : 'الخصم';
 }
 function applyMove(from, to){
+  snd(S.b[to] ? 'hit' : 'place');
   S.b[to] = S.b[from]; S.b[from] = null;
   if (S.b[to].t === 'P' && (to < 8 || to >= 56)) S.b[to] = { t:'Q', c: S.b[to].c };
   S.last = [from, to];
@@ -159,6 +161,7 @@ function checkState(){
   var inCheck = k >= 0 && attacked(S.b, k, opp);
   if (!moves.length){
     S.done = true;
+    snd(inCheck ? (S.turn === 'w' ? 'lose' : 'win') : 'coin');
     say(inCheck ? (S.turn === 'w' ? 'كش مات — الخصم كسب' : 'كش مات — كسبت!') : 'تعادل — مفيش حركات');
     return true;
   }

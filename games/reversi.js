@@ -2,6 +2,7 @@
    لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .rv-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .rv-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
@@ -73,6 +74,7 @@ function paint(){
 function place(r, c){
   var f = flips(r, c, S.turn);
   if (!f.length) return false;
+  snd(f.length > 1 ? 'coin' : 'place');
   S.g[r][c] = S.turn;
   f.forEach(function(p){ S.g[p[0]][p[1]] = S.turn; });
   return true;
@@ -80,7 +82,7 @@ function place(r, c){
 function after(){
   var me = anyMove(1), op = anyMove(2);
   if (!me && !op){
-    S.done = true; var k = counts();
+    S.done = true; var k = counts(); snd(k[0] === k[1] ? 'coin' : (k[0] > k[1] ? 'win' : 'lose'));
     paint();
     say(k[0] === k[1] ? 'تعادل ' + k[0] + ' - ' + k[1] : (k[0] > k[1] ? 'كسبت ' : 'الخصم كسب ') + k[0] + ' - ' + k[1]);
     return;

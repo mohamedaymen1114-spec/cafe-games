@@ -1,6 +1,7 @@
 /* بكارات: لاعب ضد بنك، ٨ جوز ورق، قواعد السحب الرسمية. بلا فلوس — تجربة مهارة/تسلية. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .bc-root{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.28),rgba(10,6,3,.44)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
@@ -101,6 +102,7 @@ function hideSay(){ var el=S.root&&S.root.querySelector('.bc-msg'); if(el) el.cl
 function draw(){ if (!S.shoe.length) newShoe(); return S.shoe.pop(); }
 function deal(){
   if (S.busy) return;
+  snd('deal');
   hideSay();
   S.player=[]; S.banker=[]; S.busy=true; render();
   S.player.push(draw()); S.banker.push(draw()); S.player.push(draw()); S.banker.push(draw());
@@ -108,6 +110,7 @@ function deal(){
   setTimeout(function(){ thirdCards(); }, 520);
 }
 function thirdCards(){
+  snd('flip');
   var p=total(S.player), b=total(S.banker);
   var pNatural = p>=8, bNatural = b>=8;
   var pThird=null;
@@ -139,6 +142,7 @@ function settle(){
   else if (winner==='banker') S.tally.b++;
   else S.tally.t++;
   var youWin = (S.pick===winner);
+  snd(youWin ? 'win' : (winner==='tie' ? 'coin' : 'lose'));
   var pts = winner==='tie' ? 'تعادل' : (winner==='player'?'اللاعب كسب':'البنك كسب');
   say('<b>' + pts + '</b><br>لاعب ' + p + ' · بنك ' + b + '<br>' + (youWin?'اختيارك صح ✓':'اختيارك غلط'), 0);
   S.busy=false;

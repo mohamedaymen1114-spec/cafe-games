@@ -3611,6 +3611,71 @@ var CafeAudio = (function(){
   };
 })();
 
+/* ---------- one sound for every tap, and one mute button on every screen ---------- */
+(function(){
+  /* a game that already plays its own sound for a card or a piece would otherwise
+     get a second, wrong click on top of it, so the selector map comes first */
+  var MAP = [
+    ['.un-card','deal'], ['.sl-card','place'], ['.tn-card','deal'], ['.bc-card','flip'],
+    ['.bj-btn','tap'], ['.sc-tile','tile'], ['.ch-sq','place'], ['.dr-sq','place'],
+    ['.bg-sq','place'], ['.fl-cell','place']
+  ];
+  document.addEventListener('click', function(e){
+    var t = e.target; if (!t || !t.closest) return;
+    try {
+      for (var i=0;i<MAP.length;i++){
+        if (t.closest(MAP[i][0])){ CafeAudio.sfx(MAP[i][1]); return; }
+      }
+      if (t.closest('button, .cafe-btn, .gm-btn, .sec-buy, [role="button"]')) CafeAudio.sfx('tap');
+    } catch(x){}
+  }, true);
+})();
+
+(function(){
+  if (document.getElementById('cafe-mute-btn')) return;
+  var st = document.createElement('style');
+  st.textContent = `
+  #cafe-mute-btn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9000;
+    width:30px;height:48px;border:1px solid rgba(243,197,106,.45);border-left:0;border-radius:0 13px 13px 0;
+    background:rgba(8,12,9,.72);display:grid;place-items:center;padding:0;cursor:pointer;
+    box-shadow:2px 3px 12px rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  #cafe-mute-btn:active{transform:translateY(-50%) scale(.94)}
+  #cafe-mute-btn svg{width:17px;height:17px;display:block}
+  #cafe-mute-btn.off{border-color:rgba(226,104,92,.6)}
+  `;
+  document.head.appendChild(st);
+  var b = document.createElement('button');
+  b.id = 'cafe-mute-btn';
+  b.setAttribute('aria-label', 'كتم الصوت');
+  function paint(){
+    var muted = false;
+    try { muted = CafeAudio.state().muted; } catch(e){}
+    b.classList.toggle('off', muted);
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.title = muted ? 'الصوت مقفول · دوس تفتحه' : 'الصوت شغّال · دوس تقفله';
+    b.innerHTML = muted
+      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z" fill="#E2685C"/><path d="M15.5 9l5 6M20.5 9l-5 6" stroke="#E2685C" stroke-width="1.9" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z" fill="#F3C56A"/><path d="M15 8.6a4.6 4.6 0 010 6.8M17.6 6.2a8 8 0 010 11.6" stroke="#F3C56A" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  }
+  b.addEventListener('click', function(e){
+    e.stopPropagation();
+    var now = false;
+    try { now = CafeAudio.state().muted; } catch(err){}
+    try { CafeAudio.setMuted(!now); } catch(err){}
+    paint();
+    if (now){ try { CafeAudio.sfx('tap'); } catch(err){} }
+  });
+  function attach(){
+    if (!document.body.contains(b)) document.body.appendChild(b);
+    paint();
+  }
+  attach();
+  /* a screen that rebuilds the page (a game, a section, the admin view) can drop the
+     button with the rest of the body, so it is put back on any DOM change */
+  setInterval(attach, 1200);
+  window.CafeMuteBtn = { paint: paint, attach: attach };
+})();
+
 /* the phone refuses audio before a real touch: the first tap unlocks the engine
    and starts the music, and leaving the app stops it so nothing plays over a
    call or in the background */
@@ -3684,7 +3749,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '996';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '997';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6749,8 +6814,12 @@ function renderLobbyHome(){
 
   /* the section's own full screen: its art blurred behind, its name above, its games
      paging sideways with real space between them */
+  /* every section gets its own loop: the table games section the café table bed, the
+     mini games their own light one, the slots floor its bed, cards the cards bed */
+  var SECTION_MUSIC = { tables:'table', mini:'table', cards:'cards', slots:'slots' };
   function openSectionScreen(sec){
     CUR_SECTION = sec;
+    try { var _sm = SECTION_MUSIC[sec && sec.key]; if (_sm && window.CafeAudio) CafeAudio.playTrack(_sm); } catch(e){}
     window.CafeOpenSection = openSectionScreen;
     var scr = el('div','sec-screen sec-' + sec.key);
     scr.setAttribute('dir','rtl');
@@ -6766,6 +6835,7 @@ function renderLobbyHome(){
       CafeAudio.sfx('tap');
       try { dropGameBar(); } catch(e){}
       CUR_SECTION = null;
+      try { lobbyMusic(); } catch(e){}
       scr.classList.remove('in'); scr.classList.add('out');
       setTimeout(function(){ if (scr.parentNode) scr.parentNode.removeChild(scr); }, 240);
     });
@@ -7296,7 +7366,7 @@ function screenIn(node){
 function backHome(){
   try {
     var a0 = CafeAudio.state();
-    if (!a0.muted && !a0.musicOff){ CafeAudio.unlock(); CafeAudio.startMusic(); }
+    if (!a0.muted && !a0.musicOff){ CafeAudio.unlock(); lobbyMusic(); }
   } catch(e){}
   if (S.current && S.current.destroy) { try { S.current.destroy(); } catch(e){} }
   S.current = null;
@@ -7417,8 +7487,19 @@ function openGame(def){
   openGameNow(def);
 }
 /* which section a game belongs to: its own loop, never the same one for everything */
-var SECTION_OF = { domino:'table', ludo:'table', xo:'table', memory:'table', slots:'slots', koutshina:'cards', koushina:'cards' };
+var SECTION_OF = {
+  /* board games share the café table loop, card games the cards loop, the slots floor its own */
+  domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table',
+  backgammon:'table', reversi:'table', sudoku:'table', mahjong:'table', fourline:'table',
+  ballsort:'table', billiards:'table', billiards3d:'table', snakeladder:'table',
+  balloons:'table', apples:'table', cups:'table', goods:'table',
+  uno:'cards', solitaire:'cards', tarneeb:'cards', baccarat:'cards', blackjack:'cards',
+  scratch:'cards', koutshina:'cards', koushina:'cards',
+  slots:'slots', roulette:'slots', olympus:'slots', dragon:'slots', fruitwheel:'slots'
+};
 function sectionTrack(id){ return SECTION_OF[id] || null; }
+/* back on the home screen the section loops stop and the lobby bed returns */
+function lobbyMusic(){ try { if (window.CafeAudio){ CafeAudio.stopTrack(); CafeAudio.startMusic(); } } catch(e){} }
 function openGameNow(def){
   /* a game opens over the lobby, never under a section: a second launch from a section
      left the section screen on top of the game, so the player saw the grid instead */

@@ -1,6 +1,7 @@
 /* بلاك جاك: ٢١ بلا فلوس. الموزّع بياخد لحد ١٧، إنت اسحب أو قف. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .bj-root{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1.08fr) auto;overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.24),rgba(10,6,3,.42)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
@@ -87,12 +88,13 @@ function paint(){
   if (bH) bH.disabled=S.over; if (bS) bS.disabled=S.over;
 }
 function deal(){
+  snd('deal');
   if (S.shoe.length<15) refill();
   S.dealer=[draw(),draw()]; S.player=[draw(),draw()];
   S.down=true; S.over=false; S.rounds++; hideMsg(); paint();
   if (total(S.player)===21){ finish('blackjack'); }
 }
-function hit(){ if(S.over) return; S.player.push(draw()); paint(); var t=total(S.player); if(t>21) finish('bust'); else if(t===21) stand(); }
+function hit(){ if(S.over) return; snd('draw'); S.player.push(draw()); paint(); var t=total(S.player); if(t>21) finish('bust'); else if(t===21) stand(); }
 function stand(){ if(S.over) return; S.down=false; paint();
   var guard=0;
   while(total(S.dealer)<17 && guard++<12){ S.dealer.push(draw()); paint(); }
@@ -101,6 +103,7 @@ function stand(){ if(S.over) return; S.down=false; paint();
 function finish(kind){
   S.over=true; S.down=false;
   var p=total(S.player), d=total(S.dealer);
+  snd(kind==='bust' ? 'lose' : (kind==='blackjack' ? 'win' : 'flip'));
   if (kind==='blackjack'){ S.wins++; say('<b>بلاك جاك!</b> ٢١ من أول إيد'); }
   else if (kind==='bust'){ S.losses++; say('<b>زادت عن ٢١</b> · ' + p); }
   else if (d>21){ S.wins++; say('<b>الموزّع زاد</b> · ' + d + ' · كسبت'); }

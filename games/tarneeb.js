@@ -2,6 +2,7 @@
    ١٣ لفّة. لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .tn-root{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.28),rgba(10,6,3,.44)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
@@ -237,6 +238,7 @@ function winnerOfTrick(){
 }
 function endTrick(){
   var w=winnerOfTrick();
+  snd('place');
   S.tricks[TEAM[w]]++;
   S.trick=[]; S.turn=w; S.busy=false;
   if (S.hands[0].length===0 && S.hands[1].length===0 && S.hands[2].length===0 && S.hands[3].length===0){ render(); endRound(); return; }
@@ -249,6 +251,7 @@ function humanPlay(i){
   var c=S.hands[0][i];
   if (!c || !canFollow(c, lead)){ toast('لازم تتبع النوع ' + SUITS[lead]); return; }
   S.hands[0].splice(i,1);
+  snd('deal');
   S.trick.push({p:0, c:c});
   render();
   if (S.trick.length===4){ S.busy=true; setTimeout(endTrick, 520); return; }
@@ -298,6 +301,7 @@ function endRound(){
   var bTeam=TEAM[S.bidder];
   var made=S.tricks[bTeam]>=S.bid;
   var pts=made? S.bid : -S.bid;
+  snd(made ? 'win' : 'lose');
   say('<b>' + (made?'كسبتوا المزايدة':'خسرتوا المزايدة') + '</b><br>فريقك ' + S.tricks[0] + ' · خصمك ' + S.tricks[1] + '<br>النقط ' + (pts>0?'+':'') + pts, 0);
   S.phase='done'; render();
 }

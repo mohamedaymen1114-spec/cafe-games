@@ -2,6 +2,7 @@
    لعبة مهارة بلا فلوس: مفيش كوينز بتتحرك هنا. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .bg-root{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .bg-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
@@ -41,7 +42,7 @@ function fresh(){
 function roll(){
   if (S.busy || S.done) return;
   var a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
-  S.dice = [a, b]; S.used = [false, false];
+  S.dice = [a, b]; S.used = [false, false]; snd('dice');
   if (a === b){ S.dice = [a, a, a, a]; S.used = [false, false, false, false]; }
   S.sel = null;
   say('الزهر ' + a + ' و' + b + ' — اختار كورة');
@@ -109,18 +110,20 @@ function nextTurn(){
   else { say('دور الخصم'); paint(); setTimeout(aiMove, 700); }
 }
 function move(from, to, dieIdx){
+  snd('place');
   var side = S.turn === 0 ? 'me' : 'op';
   var other = side === 'me' ? 'op' : 'me';
   if (to === 0 || to === 25){
     if (from === 'bar') S.bar[side]--; else S.points[from][side]--;
     S.off[side]++; S.used[dieIdx] = true; S.sel = null; paint();
     say('كورة خرجت — ' + S.off[side] + ' من ١٥');
-    if (S.off[side] >= 15){ S.done = true; say(side === 'me' ? 'خرجت كل كورك — كسبت!' : 'الخصم خرج كل كورته'); }
+    if (S.off[side] >= 15){ S.done = true; snd(side === 'me' ? 'win' : 'lose'); say(side === 'me' ? 'خرجت كل كورك — كسبت!' : 'الخصم خرج كل كورته'); }
     else if (S.used.every(function(u){ return u; }) || !hasMove()) setTimeout(nextTurn, 500);
     return;
   }
   if (from === 'bar') S.bar[side]--; else S.points[from][side]--;
   if (S.points[to][other] === 1){
+    snd('hit');
     S.points[to][other] = 0; S.bar[other]++;
     say('ضربت كورة الخصم — راحت على البار');
   }

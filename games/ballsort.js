@@ -3,6 +3,7 @@
    not stake, and a paid entry is a decision for the owner. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .bs-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#12261C,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .bs-top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
@@ -72,22 +73,23 @@ function tap(i){
   if (S.over) return;
   var tubes = S.tubes;
   if (S.picked === null){
-    if (!tubes[i].length){ say('التنبورة دي فاضية — اختار تنبورة فيها كورة'); return; }
+    if (!tubes[i].length){ snd('invalid'); say('التنبورة دي فاضية — اختار تنبورة فيها كورة'); return; }
     if (isDone(tubes[i])){ say('التنبورة دي خلصت'); return; }
-    S.picked = i; say('اختار فين تحط الكورة'); paint(); return;
+    S.picked = i; snd('pick'); say('اختار فين تحط الكورة'); paint(); return;
   }
   if (S.picked === i){ S.picked = null; say(''); paint(); return; }
   var from = tubes[S.picked], to = tubes[i];
   var ball = from[from.length - 1];
   if (to.length >= 4){ say('التنبورة مليانة'); return; }
-  if (to.length && to[to.length - 1] !== ball){ say('لازم نفس اللون أو تنبورة فاضية'); return; }
+  if (to.length && to[to.length - 1] !== ball){ snd('invalid'); say('لازم نفس اللون أو تنبورة فاضية'); return; }
+  snd('place');
   to.push(from.pop());
   S.moves++;
   S.picked = null;
   say('');
   paint();
   if (solved()){
-    S.over = true;
+    S.over = true; snd('win');
     var over = document.createElement('div'); over.className = 'bs-over';
     var card = document.createElement('div'); card.className = 'bs-card';
     var h = document.createElement('h3'); h.textContent = 'خلصت الترتيب';

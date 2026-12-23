@@ -2,6 +2,7 @@
    يخلص قطع الخصم أو يقفل عليه. لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .dr-root{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .dr-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
@@ -91,6 +92,7 @@ function applyMove(from, to){
     jumped = ((r0 + r1) / 2) * 8 + ((c0 + c1) / 2);
     S.b[jumped] = null;
   }
+  snd(jumped ? 'hit' : 'place');
   S.b[to] = p; S.b[from] = null;
   if (!p.k && ((p.c === 'w' && r1 === 0) || (p.c === 'b' && r1 === 7))) p.k = true;
   return jumped;
@@ -133,6 +135,7 @@ function aiMove(){
 }
 
 function finish(winner){
+  snd(winner === 'w' ? 'win' : 'lose');
   S.done = true;
   say(winner === 'w' ? 'كسبت — خلصت قطع الخصم' : 'الخصم كسب');
   paint();

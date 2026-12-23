@@ -2,6 +2,7 @@
    لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .un-root{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.30),rgba(10,6,3,.45)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
@@ -246,10 +247,12 @@ function advance(step){
   beginTurn();
 }
 function afterPlay(card, p){
+  snd('deal');
   S.disc.push(card);
   if (card.c !== 'w') S.color = card.c;
   if (!S.hands[p].length){
     S.over = true; render();
+    snd(p === 0 ? 'win' : 'lose');
     say(p === 0 ? '<b>كسبت!</b><br>خلصت ورقك' : '<b>' + NAMES[p] + ' كسب</b><br>جرّب تاني', 0);
     return;
   }
@@ -269,7 +272,7 @@ function afterPlay(card, p){
 function humanPlay(i){
   if (S.over || S.turn !== 0 || S.busy) return;
   var card = S.hands[0][i]; if (!card) return;
-  if (!canPlay(card)){ toast('الكارت مش مطابق'); return; }
+  if (!canPlay(card)){ snd('invalid'); toast('الكارت مش مطابق'); return; }
   S.hands[0].splice(i,1);
   if (card.c === 'w'){
     S.busy = true; render();
@@ -293,11 +296,11 @@ function startUnoWindow(){
 }
 function callUno(){
   if (S.hands[0].length !== 1 || S.said[0]) return;
-  S.said[0] = true; clearTimeout(S.unoTimer); toast('أونو!'); render();
+  S.said[0] = true; clearTimeout(S.unoTimer); snd('coin'); toast('أونو!'); render();
 }
 function humanDraw(){
   if (S.over || S.turn !== 0 || S.busy || S.drawn) return;
-  drawTo(0, 1); S.drawn = true; render();
+  snd('draw'); drawTo(0, 1); S.drawn = true; render();
   var last = S.hands[0][S.hands[0].length-1];
   if (!canPlay(last)){ toast('مفيش مطابقة · الدور بيعدّي'); setTimeout(function(){ if (S.turn===0 && !S.over){ S.drawn=false; advance(1); } }, 900); }
   else toast('سحبت كارت ينفع تلعبه');

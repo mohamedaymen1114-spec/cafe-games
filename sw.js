@@ -1,4 +1,4 @@
-var SHELL = 'domino-cafe-shell-v996';
+var SHELL = 'domino-cafe-shell-v997';
 /* pictures, sounds and fonts never change name, so they are cached once and kept
    across every version. only the shell (html/js) is versioned. */
 var MEDIA = 'domino-cafe-media-v1';
@@ -41,7 +41,8 @@ var WARM = [
   './audio/flip.wav','./audio/coin.wav','./audio/win.wav','./audio/lose.wav',
   './audio/invalid.wav','./audio/back.wav','./audio/close.wav',
   './audio/dice.wav','./audio/dice2.wav','./audio/dice3.wav',
-  './audio/music-cafe.mp3'
+  './audio/music-cafe.mp3',
+  './assets/music/table.mp3','./assets/music/cards.mp3','./assets/music/slots.mp3','./assets/music/fish.mp3'
 ];
 
 self.addEventListener('install', function(e){

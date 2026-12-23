@@ -2,6 +2,7 @@
    لعبة مهارة بلا فلوس: مفيش كوينز بتتحرك هنا. */
 (function(){
 'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .sd-root{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .sd-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
@@ -164,11 +165,11 @@ function place(v){
   if (S.done) { say('خلصت اللوحة — «لعبة جديدة»'); return; }
   if (!S.sel) { say('دوس على خانة الأول'); return; }
   var r = S.sel[0], c = S.sel[1];
-  if (S.fixed[r][c]) { say('الخانة دي ثابتة'); return; }
+  if (S.fixed[r][c]) { snd('invalid'); say('الخانة دي ثابتة'); return; }
   S.grid[r][c] = v;
   S.tries++;
   paint();
-  if (solved()){ S.done = true; say('اللوحة كاملة صح · محاولات ' + S.tries); }
+  if (solved()){ S.done = true; snd('win'); say('اللوحة كاملة صح · محاولات ' + S.tries); }
   else if (v) say('');
 }
 
