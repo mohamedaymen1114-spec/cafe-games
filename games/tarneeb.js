@@ -24,13 +24,14 @@ var CSS = `
 .tn-nm{font:800 10.5px 'Tajawal',sans-serif;color:#EFE0C4}
 .tn-cnt{font:900 10.5px 'Tajawal',sans-serif;color:#0E1A14;background:#F3C56A;border-radius:999px;padding:1px 7px}
 .tn-mid{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
-.tn-trick{position:absolute;left:50%;top:44%;width:0;height:0}
+.tn-trick{position:absolute;left:50%;top:32%;width:0;height:0}
 .tn-play{position:absolute;width:calc(var(--cw)*.86);height:calc(var(--cw)*1.26);left:50%;top:50%;
   box-shadow:0 6px 14px rgba(0,0,0,.55)}
 .tn-play.p0{transform:translate(-50%,-50%) translate(0, calc(var(--cw) * .44));z-index:4}
 .tn-play.p1{transform:translate(-50%,-50%) translate(calc(var(--cw) * .62), 0);z-index:3}
 .tn-play.p2{transform:translate(-50%,-50%) translate(0, calc(var(--cw) * -.44));z-index:2}
 .tn-play.p3{transform:translate(-50%,-50%) translate(calc(var(--cw) * -.62), 0);z-index:3}
+.tn-hcount{position:absolute;left:12px;bottom:4px;z-index:3;font:900 10.5px 'Tajawal',sans-serif;color:#CFE6D8;background:rgba(6,20,13,.5);border-radius:999px;padding:2px 9px}
 .tn-hand-wrap{display:flex;flex-direction:column;gap:4px;padding:0 8px 6px}
 .tn-hand{display:flex;justify-content:center;align-items:flex-end;padding:4px 0 8px}
 .tn-card{width:var(--cw);height:calc(var(--cw)*1.46);border-radius:calc(var(--cw)*.09);position:relative;flex:0 0 auto;
@@ -144,6 +145,7 @@ function render(){
     el.onclick=function(){ humanPlay(i); };
     hand.appendChild(el);
   });
+  var hc=root.querySelector('.tn-hcount'); if (hc) hc.textContent='يدك ' + S.hands[0].length + ' كارت';
   var chip=root.querySelector('.tn-chip');
   if (chip) chip.textContent='فريقك '+S.tricks[0]+' · خصمك '+S.tricks[1]+' · المزايدة '+S.bid;
   var tr=root.querySelector('.tn-trump');
@@ -311,11 +313,12 @@ function mount(host){
   var tr=document.createElement('div'); tr.className='tn-trump';
   var wrap=document.createElement('div'); wrap.className='tn-hand-wrap';
   var hand=document.createElement('div'); hand.className='tn-hand';
+  var hcount=document.createElement('div'); hcount.className='tn-hcount';
   var ctl=document.createElement('div'); ctl.className='tn-ctl';
   var bNew=document.createElement('button'); bNew.className='tn-btn ghost'; bNew.textContent='لعبة جديدة';
   bNew.onclick=function(){ hideSay(); fresh(); startBid(); };
   ctl.appendChild(bNew);
-  wrap.appendChild(hand); wrap.appendChild(ctl);
+  wrap.appendChild(hcount); wrap.appendChild(hand); wrap.appendChild(ctl);
   var msg=document.createElement('div'); msg.className='tn-msg';
   var tst=document.createElement('div'); tst.className='tn-toast';
   var sheet=document.createElement('div'); sheet.className='tn-sheet';
