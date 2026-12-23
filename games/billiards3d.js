@@ -22,9 +22,9 @@ function build(){
   scene.background = new THREE.Color(0x0a0f0c);
   scene.fog = new THREE.Fog(0x0a0f0c, 5.5, 9);
 
-  var cam = new THREE.PerspectiveCamera(46, 16/9, 0.05, 40);
-  cam.position.set(0, 1.75, 2.05);
-  cam.lookAt(0, 0, 0);
+  var cam = new THREE.PerspectiveCamera(40, 16/9, 0.05, 40);
+  cam.position.set(0, 1.52, 2.02);
+  cam.lookAt(0, 0, -0.02);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -32,7 +32,7 @@ function build(){
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
   ren.outputColorSpace = THREE.SRGBColorSpace;
   ren.toneMapping = THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure = 1.05;
+  ren.toneMappingExposure = 0.98;
 
   /* the cloth: a dark green plane with a woven normal map made in a canvas */
   var feltCanvas = document.createElement('canvas'); feltCanvas.width = feltCanvas.height = 128;
@@ -51,7 +51,7 @@ function build(){
 
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
-    new THREE.MeshStandardMaterial({ map: feltTex, color: 0x2f7a4e, roughness: 0.96, metalness: 0.0 })
+    new THREE.MeshStandardMaterial({ map: feltTex, color: 0x1a5636, roughness: 0.95, metalness: 0.0 })
   );
   felt.position.y = 0; felt.receiveShadow = true;
   scene.add(felt);
@@ -72,23 +72,28 @@ function build(){
 
   /* six pockets: dark holes sunk into the cloth */
   var pockMat = new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 0.9, metalness: 0.0 });
-  var pocketR = R * 1.85;
+  var pocketR = R * 2.15;
   var pockets = [[-W/2,-H/2],[0,-H/2],[W/2,-H/2],[-W/2,H/2],[0,H/2],[W/2,H/2]];
   pockets.forEach(function(p){
-    var c = new THREE.Mesh(new THREE.CylinderGeometry(pocketR, pocketR*0.86, 0.06, 22), pockMat);
-    c.position.set(p[0], 0.002, p[1]);
+    var c = new THREE.Mesh(new THREE.CylinderGeometry(pocketR, pocketR*0.8, 0.09, 24), pockMat);
+    c.position.set(p[0], -0.012, p[1]);
     scene.add(c);
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(pocketR, 0.012, 8, 26),
+      new THREE.MeshStandardMaterial({ color: 0x2a1a0e, roughness: 0.6, metalness: 0.2 }));
+    rim.rotation.x = Math.PI/2; rim.position.set(p[0], 0.004, p[1]);
+    scene.add(rim);
   });
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
-  var amb = new THREE.HemisphereLight(0xbfd9ff, 0x123018, 0.55);
+  var amb = new THREE.HemisphereLight(0xbfd9ff, 0x123018, 0.38);
   scene.add(amb);
-  var lamp = new THREE.SpotLight(0xfff2d0, 42, 6, Math.PI/3.4, 0.42, 1.6);
+  var lamp = new THREE.SpotLight(0xfff4d6, 55, 7, Math.PI/3.1, 0.35, 1.4);
   lamp.position.set(0, 2.35, 0.15);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(1024, 1024);
-  lamp.shadow.bias = -0.0012;
+  lamp.shadow.bias = -0.0009;
+  lamp.shadow.camera.near = 0.6; lamp.shadow.camera.far = 6;
   scene.add(lamp);
   var lamp2 = new THREE.SpotLight(0xffe6b8, 18, 5, Math.PI/3.0, 0.5, 1.8);
   lamp2.position.set(-0.9, 1.9, -0.6);
@@ -100,7 +105,8 @@ function build(){
   var cue = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
     map: texFor('cue'), color: 0xffffff, roughness: 0.18, metalness: 0.05, envMapIntensity: 0.9
   }));
-  cue.position.set(-W*0.30, R, 0);
+  cue.position.set(-W*0.30, R + 0.011, 0);
+  cue.rotation.x = -Math.PI/2;
   cue.castShadow = true; cue.receiveShadow = true;
   scene.add(cue);
   S.balls = [{ m:cue, id:0, cue:true, vx:0, vz:0 }];
@@ -115,7 +121,8 @@ function build(){
         roughness: 0.16, metalness: 0.06, envMapIntensity: 1.0
       });
       var b = new THREE.Mesh(geo, mat);
-      b.position.set(W*0.30 + col*spacing*0.866, R, (row - col/2)*spacing);
+      b.position.set(W*0.30 + col*spacing*0.866, R + 0.011, (row - col/2)*spacing);
+      b.rotation.x = -Math.PI/2;
       b.castShadow = true; b.receiveShadow = true;
       scene.add(b);
       S.balls.push({ m:b, id:id, vx:0, vz:0 });
@@ -124,7 +131,7 @@ function build(){
 
   /* the cue: a long tapered stick that comes in from outside the frame */
   var cueGroup = new THREE.Group();
-  var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.0105, 1.15, 14),
+  var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0125, 1.15, 16),
     new THREE.MeshStandardMaterial({ color: 0xC79A56, roughness: 0.42, metalness: 0.05 }));
   shaft.rotation.z = Math.PI/2;
   shaft.position.x = -0.60;
@@ -241,9 +248,9 @@ function aimUpdate(){
   S.ghost.visible = !!hit;
   /* the cue waits behind the ball on the same line, tilted and coming from off frame */
   var back = 0.34 + S.pw * 0.42;
-  S.cue.position.set(c.px - ux*back, R*0.9 + 0.03, c.pz - uz*back);
-  S.cue.rotation.y = -a;
-  S.cue.rotation.z = 0.045;
+  S.cue.position.set(c.px - ux*back, R + 0.035, c.pz - uz*back);
+  S.cue.rotation.y = Math.atan2(-uz, ux);
+  S.cue.rotation.z = 0.03;
   S.cue.visible = true;
 }
 function loop(){
@@ -321,7 +328,11 @@ function mount(host, ctx){
     aimUpdate();
     loop();
   } catch(err){
-    root.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:#F3E3BE;font:900 14px Tajawal,sans-serif">مش قادرين نفتح الطاولة 3D</div>';
+    try { window.__b3dErr = String(err && (err.message || err)) + ' @ ' + String((err && err.stack) || '').split('\n').slice(0,3).join(' | '); } catch(e){}
+    /* a phone without WebGL still gets a game: hand the player the 2D table instead
+       of an error card */
+    try { if (ctx && ctx.onExit) ctx.onExit(); } catch(e){}
+    setTimeout(function(){ try { window.dispatchEvent(new CustomEvent('cafe-billiards-2d')); } catch(e){} }, 60);
   }
 }
 
