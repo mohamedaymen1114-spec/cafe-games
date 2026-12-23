@@ -88,7 +88,9 @@ var CSS = `
 }
 
 /* shared: the cafe scene behind every game screen */
-.mm-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
+.mm-root{background:linear-gradient(rgba(16,10,6,.10),rgba(16,10,6,.24)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
+.mm-root::before{background:none !important;}
+.mm-home,.mm-game{background:transparent !important;}
 `;
 
 function injectStyles(){

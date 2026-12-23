@@ -30,8 +30,8 @@ function build(){
   scene.fog = new THREE.Fog(0x0a0f0c, 5.5, 9);
 
   var cam = new THREE.PerspectiveCamera(45, 16/9, 0.05, 40);
-  cam.position.set(0, 2.18, 0.66);
-  cam.lookAt(0, 0, 0.05);
+  cam.position.set(0, 2.42, 1.02);
+  cam.lookAt(0, 0, 0.16);
 
   var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));

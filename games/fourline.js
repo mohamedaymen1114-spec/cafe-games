@@ -20,6 +20,8 @@ var CSS = `
 
 /* shared: the cafe scene behind every game screen */
 .fl-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
+
+@media (orientation:landscape) and (max-height:560px){.fl-board{height:min(100%,78vh);max-height:78vh;}}
 `;
 function inject(){ if (document.getElementById('fl-css')) return; var s=document.createElement('style'); s.id='fl-css'; s.textContent=CSS; document.head.appendChild(s); }
 var ROWS = 6, COLS = 7;
