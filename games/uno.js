@@ -27,17 +27,22 @@ var CSS = `
 .un-nm{font:800 11px 'Tajawal',sans-serif;color:#EFE0C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px}
 .un-cnt{font:900 11px 'Tajawal',sans-serif;color:#0E1A14;background:#F3C56A;border-radius:999px;padding:1px 7px;flex:0 0 auto}
 .un-backrow{display:flex;gap:-6px}
-.un-mid{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:2px 12px 0;min-height:0}
+.un-mid{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px 12px 0;min-height:0}
 .un-piles{display:flex;align-items:center;gap:14px}
 .un-stack{position:relative;width:calc(var(--pw, var(--cw)) * 1.30);height:calc(var(--pw, var(--cw)) * 1.95)}
 .un-stack .un-card{position:absolute;inset:0}
 .un-stack.draw{cursor:pointer}
 .un-stack.draw:active{transform:scale(.97)}
 .un-lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:-19px;font:800 9.5px 'Tajawal',sans-serif;color:#CFE6D8;white-space:nowrap}
-/* a long hand takes two rows, so the piles move to the free left side of the table
-   instead of sitting behind it */
-.un-root.un-two .un-mid{position:absolute;left:2.5%;top:50%;transform:translateY(-50%);z-index:2;width:auto;align-items:center}
+/* a long hand takes two rows: the rows overlap a hair and the felt mark steps aside so
+   the piles keep the middle of the table to themselves */
+
 .un-root.un-two .un-mark{display:none}
+.un-root.un-two .un-mid{padding-top:2px;overflow:hidden}
+.un-root.un-two .un-dir{position:absolute;left:6%;top:26%;transform:translateY(-50%);z-index:2;font-size:12px;padding:2px 12px;line-height:1.15}
+.un-root.un-two .un-dir small{font-size:9px}
+.un-root.un-two .un-lbl{display:none}
+
 .un-mark{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;
   font:900 34px 'Tajawal',sans-serif;color:rgba(255,233,168,.10);letter-spacing:8px;border:2px solid rgba(255,233,168,.10);
   border-radius:50%;width:112px;height:112px;display:grid;place-items:center}
@@ -227,14 +232,14 @@ function render(){
   var perRow = Math.ceil(Math.max(nHand,1) / rows);
   var byW = Math.floor(availW / (0.70 * perRow + 0.30));
   var byH = Math.floor((availH * 0.64) / (rows * 1.5 + (rows - 1) * 0.06));
-  var cw = Math.max(46, Math.min(byW, byH, 104));
+  var cw = Math.max(46, Math.min(byW, byH, rows === 2 ? 64 : 104));
   root.style.setProperty('--cw', cw + 'px');
   var hand = root.querySelector('.un-hand'); hand.innerHTML = '';
   /* a two-row hand is only two rows if the strip is narrow enough to break: without
      this the browser keeps every card on one line and the size win is lost */
   hand.style.maxWidth = rows === 2 ? Math.min(Math.round(availW), Math.round(cw * (0.70 * (perRow - 1) + 1))) + 'px' : '';
   root.classList.toggle('un-two', rows === 2);
-  root.style.setProperty('--pw', Math.round(cw * (rows === 2 ? 0.60 : 1)) + 'px');
+  root.style.setProperty('--pw', Math.round(cw * (rows === 2 ? 0.38 : 1)) + 'px');
   S.hands[0].forEach(function(card, i){
     var ok = !S.over && S.turn === 0 && !S.busy && canPlay(card);
     var el = cardEl(card, ok ? 'ok' : '');
