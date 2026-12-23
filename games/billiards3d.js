@@ -42,21 +42,26 @@ function build(){
   ren.toneMappingExposure = 0.86;
 
   /* the cloth: a dark green plane with a woven normal map made in a canvas */
-  var feltCanvas = document.createElement('canvas'); feltCanvas.width = feltCanvas.height = 128;
+  var feltCanvas = document.createElement('canvas'); feltCanvas.width = feltCanvas.height = 256;
   var fc = feltCanvas.getContext('2d');
-  fc.fillStyle = '#0e5f39'; fc.fillRect(0,0,128,128);
-  /* the weave: a warp and a weft, each thread catching the light on one side */
-  for (var ty = 0; ty < 128; ty += 4){
-    fc.fillStyle = 'rgba(255,255,255,.030)'; fc.fillRect(0, ty, 128, 1);
-    fc.fillStyle = 'rgba(0,0,0,.055)'; fc.fillRect(0, ty + 2, 128, 1);
+  fc.fillStyle = '#0e5f39'; fc.fillRect(0,0,256,256);
+  /* the weave: coarse warp and weft - each thread is 4px wide in the tile so it
+     still reads as a thread on a phone screen, with a light and a dark side */
+  for (var ty = 0; ty < 256; ty += 8){
+    fc.fillStyle = 'rgba(255,255,255,.085)'; fc.fillRect(0, ty, 256, 2);
+    fc.fillStyle = 'rgba(0,0,0,.150)'; fc.fillRect(0, ty + 4, 256, 2);
+    fc.fillStyle = 'rgba(255,255,255,.035)'; fc.fillRect(0, ty + 6, 256, 1);
   }
-  for (var tx = 0; tx < 128; tx += 4){
-    fc.fillStyle = 'rgba(255,255,255,.042)'; fc.fillRect(tx, 0, 1, 128);
-    fc.fillStyle = 'rgba(0,0,0,.062)'; fc.fillRect(tx + 2, 0, 1, 128);
+  for (var tx = 0; tx < 256; tx += 8){
+    fc.fillStyle = 'rgba(255,255,255,.075)'; fc.fillRect(tx, 0, 2, 256);
+    fc.fillStyle = 'rgba(0,0,0,.130)'; fc.fillRect(tx + 4, 0, 2, 256);
+    fc.fillStyle = 'rgba(255,255,255,.030)'; fc.fillRect(tx + 6, 0, 1, 256);
   }
-  for (var i=0;i<2600;i++){
-    fc.fillStyle = 'rgba(255,255,255,' + (Math.random()*0.04) + ')';
-    fc.fillRect(Math.random()*128, Math.random()*128, 1, 1);
+  /* fibre speckle so the threads never look printed */
+  for (var i=0;i<9000;i++){
+    var lum = Math.random();
+    fc.fillStyle = lum > 0.55 ? 'rgba(255,255,255,' + (Math.random()*0.10) + ')' : 'rgba(0,0,0,' + (Math.random()*0.10) + ')';
+    fc.fillRect(Math.random()*256, Math.random()*256, 1, 1);
   }
   var nmC = document.createElement('canvas'); nmC.width = 128; nmC.height = 128;
   var nmx = nmC.getContext('2d');
@@ -73,15 +78,15 @@ function build(){
   }
   var feltNorm = new THREE.CanvasTexture(nmC);
   feltNorm.wrapS = feltNorm.wrapT = THREE.RepeatWrapping;
-  feltNorm.repeat.set(30, 16);
+  feltNorm.repeat.set(7, 4);
   var feltTex = new THREE.CanvasTexture(feltCanvas);
   feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping;
-  feltTex.repeat.set(26, 14);
+  feltTex.repeat.set(7, 4);
   feltTex.colorSpace = THREE.SRGBColorSpace;
 
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
-    new THREE.MeshStandardMaterial({ map: feltTex, normalMap: feltNorm, normalScale: new THREE.Vector2(1.15, 1.15), color: 0x2f8156, roughness: 0.9, metalness: 0.0 })
+    new THREE.MeshStandardMaterial({ map: feltTex, normalMap: feltNorm, normalScale: new THREE.Vector2(1.7, 1.7), color: 0x2f8156, roughness: 0.74, metalness: 0.0 })
   );
   felt.position.y = 0; felt.receiveShadow = true;
   scene.add(felt);
@@ -105,18 +110,63 @@ function build(){
     wx2.fillStyle = 'rgba(255,220,170,.10)';
     wx2.beginPath(); wx2.ellipse(Math.random()*256, Math.random()*256, 6+Math.random()*10, 3+Math.random()*5, Math.random()*3, 0, 7); wx2.fill();
   }
+  /* fine grain streaks on top of the wide bands */
+  for (var fi = 0; fi < 420; fi++){
+    wx2.strokeStyle = 'rgba(' + (10 + Math.random()*30) + ',' + (6 + Math.random()*16) + ',2,' + (0.06 + Math.random()*0.20) + ')';
+    wx2.lineWidth = 0.4 + Math.random()*0.9;
+    wx2.beginPath();
+    var fy = Math.random()*256;
+    wx2.moveTo(0, fy);
+    for (var fx = 0; fx <= 256; fx += 8) wx2.lineTo(fx, fy + Math.sin((fx/256)*Math.PI*7 + fi)*1.4);
+    wx2.stroke();
+  }
   var woodTex = new THREE.CanvasTexture(woodC);
   woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
   woodTex.repeat.set(2, 1);
   woodTex.colorSpace = THREE.SRGBColorSpace;
-  var wood = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x6f4222, roughness: 0.78, metalness: 0.04 });
+  /* the same grain, one stop lighter, for the top face of the rail */
+  var woodTopC = document.createElement('canvas'); woodTopC.width = 256; woodTopC.height = 256;
+  var wtx = woodTopC.getContext('2d');
+  wtx.drawImage(woodC, 0, 0);
+  wtx.globalCompositeOperation = 'lighten';
+  wtx.fillStyle = 'rgba(150,96,44,.30)'; wtx.fillRect(0,0,256,256);
+  wtx.globalCompositeOperation = 'source-over';
+  var woodTopTex = new THREE.CanvasTexture(woodTopC);
+  woodTopTex.wrapS = woodTopTex.wrapT = THREE.RepeatWrapping;
+  woodTopTex.repeat.set(2, 1);
+  woodTopTex.colorSpace = THREE.SRGBColorSpace;
+  var woodSide = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a6a38, roughness: 0.80, metalness: 0.05 });
+  var woodTop  = new THREE.MeshStandardMaterial({ map: woodTopTex, color: 0xc79a5c, roughness: 0.55, metalness: 0.07 });
+  var wood = woodSide;
+  var woodMats = [woodSide, woodSide, woodTop, woodSide, woodSide, woodSide];
   var rw = 0.13, rh = 0.075;
   function rail(w, d, x, z){
-    var m = new THREE.Mesh(new THREE.BoxGeometry(w, rh, d), wood);
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, rh, d), woodMats);
     m.position.set(x, rh/2 - 0.005, z);
     m.castShadow = true; m.receiveShadow = true;
     scene.add(m);
   }
+  /* contact shadow: the rails throw a soft dark band onto the cloth */
+  (function(){
+    var sc = document.createElement('canvas'); sc.width = sc.height = 256;
+    var sx = sc.getContext('2d');
+    sx.clearRect(0,0,256,256);
+    var band = 34;
+    function edge(x0,y0,x1,y1){
+      var g = sx.createLinearGradient(x0,y0,x1,y1);
+      g.addColorStop(0,'rgba(0,0,0,.62)'); g.addColorStop(0.55,'rgba(0,0,0,.20)'); g.addColorStop(1,'rgba(0,0,0,0)');
+      sx.fillStyle = g;
+      if (x0===x1) sx.fillRect(0, Math.min(y0,y1), 256, band);
+      else sx.fillRect(Math.min(x0,x1), 0, band, 256);
+    }
+    edge(0,0,0,band); edge(0,255,0,255-band); edge(0,0,band,0); edge(255,0,255-band,0);
+    var st = new THREE.CanvasTexture(sc);
+    var sh = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.10, H - 0.10),
+      new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.95 }));
+    sh.rotation.x = -Math.PI/2; sh.position.set(0, 0.0112, 0);
+    scene.add(sh);
+  })();
+
   /* the cushions: a real pool-table profile - a sloped face with a nose at the top, so the
      light catches an edge instead of a flat painted strip */
   var cushMat = new THREE.MeshStandardMaterial({ map: feltTex, color: 0x1e5c3a, roughness: 0.95, metalness: 0.0 });
