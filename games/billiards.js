@@ -256,20 +256,21 @@ function paintBalls(){
     if (!b.el) return;
     if (b.potted){ b.el.style.display = 'none'; return; }
     b.el.style.display = 'block';
-    var sc = b.sinkP ? Math.max(0.05, 1 - b.sinkP) : 1;
+    var drop = b.sinkDrop || 0;
+    var sc = drop ? Math.max(0.06, 1 - drop * 0.94) : 1;
     b.el.style.width = size + 'px'; b.el.style.height = size + 'px';
     if (b.shd){
       b.shd.style.width = (size * 0.70) + 'px';
       b.shd.style.height = (size * 0.16) + 'px';
       b.shd.style.left = (b.x - size * 0.35) + 'px';
       b.shd.style.top = (b.y + size * 0.30) + 'px';
-      b.shd.style.opacity = b.sinkP ? '0' : '1';
+      b.shd.style.opacity = drop ? String(Math.max(0, 1 - drop * 1.8)) : '1';
     }
     b.el.style.left = (b.x - size * 0.5) + 'px';
     b.el.style.top = (b.y - size * 0.5) + 'px';
     b.el.style.transformOrigin = '50% 50%';
     b.el.style.transform = 'rotate(' + (b.rot || 0) + 'rad) scale(' + sc + ')';
-    b.el.style.opacity = b.sinkP ? String(Math.max(0, 1 - b.sinkP * 0.9)) : '1';
+    b.el.style.opacity = drop ? String(Math.max(0, 1 - drop * 0.92)) : '1';
   });
 }
 function draw(){
@@ -568,7 +569,7 @@ function step(){
       var mx = b.vx / n, my = b.vy / n;
       b.x += mx; b.y += my;
       /* rolling, not sliding: the picture turns as far as the ball travels */
-      if (!b.cue) b.rot = (b.rot || 0) + Math.sqrt(mx * mx + my * my) / rad;
+      if (!b.cue) b.rot = (b.rot || 0) + Math.min(0.55, Math.sqrt(mx * mx + my * my) / rad);
       b.vx *= fr; b.vy *= fr;
       if (Math.abs(b.vx) < 0.02) b.vx = 0;
       if (Math.abs(b.vy) < 0.02) b.vy = 0;
@@ -624,12 +625,20 @@ function step(){
   S.balls.forEach(function(b){
     if (b.potted) return;
     if (b.sinking){
-      b.sinkP = Math.min(1, b.sinkP + 0.17);
-      b.x = b.sx + (b.tx - b.sx) * b.sinkP;
-      b.y = b.sy + (b.ty - b.sy) * b.sinkP;
+      /* the ball rolls the last few pixels into the mouth at full size, slowing as the
+         cloth and the jaw eat the speed, and only then drops: the fall is short, quick
+         and it fades as it goes under the rail */
+      b.sinkT = Math.min(1, (b.sinkT || 0) + 0.062);
+      var st = b.sinkT, se = 0.62;
+      var sl = st < se ? 1 - Math.pow(1 - st / se, 2.1) : 1;
+      var dp = st <= se ? 0 : (st - se) / (1 - se);
+      b.x = b.sx + (b.tx - b.sx) * sl;
+      b.y = b.sy + (b.ty - b.sy) * sl + dp * dp * g.h * 0.030;
+      b.sinkDrop = dp;
+      b.sinkP = st;
       moving = true;
-      if (b.sinkP >= 1){
-        b.potted = true; b.sinking = false; b.sinkP = 0;
+      if (st >= 1){
+        b.potted = true; b.sinking = false; b.sinkP = 0; b.sinkT = 0; b.sinkDrop = 0;
         b.vx = 0; b.vy = 0;
         if (b.cue){ say('الكورة البيضاء وقعت — رجعت مكانها'); respotCue(); }
         else {
@@ -661,7 +670,7 @@ function step(){
     for (var k = 0; k < pockets.length; k++){
       var ddx = b.x - pockets[k][0], ddy = b.y - pockets[k][1];
       if (Math.sqrt(ddx * ddx + ddy * ddy) < pr * 1.05){
-        b.sinking = true; b.sinkP = 0;
+        b.sinking = true; b.sinkP = 0; b.sinkT = 0; b.sinkDrop = 0;
         b.sx = b.x; b.sy = b.y; b.tx = pockets[k][0]; b.ty = pockets[k][1];
         b.vx *= 0.3; b.vy *= 0.3;
         moving = true;
@@ -686,7 +695,7 @@ function step(){
 }
 function respotCue(){
   var g = S.g, c = S.balls[0];
-  c.potted = false; c.sinking = false; c.sinkP = 0; c.vx = 0; c.vy = 0;
+  c.potted = false; c.sinking = false; c.sinkP = 0; c.sinkT = 0; c.sinkDrop = 0; c.vx = 0; c.vy = 0;
   c.x = g.x + g.w / 2; c.y = g.y + g.h * 0.80;
 }
 
