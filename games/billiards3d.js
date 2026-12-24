@@ -45,6 +45,39 @@ var PH = { cv:null, ctx:null, img:null, M:null, box:null, w:0, h:0, dpr:1 };
 var S = { on:false, scene:null, cam:null, ren:null, balls:[], run:false, aim:0, pw:0, t:0,
           turn:0, potted:[], onEndShot:null, paintTurn:null };
 
+/* merge static parts into one geometry: every part keeps its own material group, so the
+   table looks exactly the same and costs a handful of draw calls instead of dozens */
+function mergeParts(parts){
+  var pos = [], nor = [], uv = [], groups = [], off = 0, I = new THREE.Matrix4();
+  parts.forEach(function(p){
+    var g = p.geo.index ? p.geo.toNonIndexed() : p.geo.clone();
+    g.applyMatrix4(p.m || I);
+    var P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
+    for (var i = 0; i < P.count; i++){
+      pos.push(P.getX(i), P.getY(i), P.getZ(i));
+      if (N) nor.push(N.getX(i), N.getY(i), N.getZ(i)); else nor.push(0, 1, 0);
+      if (U) uv.push(U.getX(i), U.getY(i)); else uv.push(0, 0);
+    }
+    var gs = (g.groups && g.groups.length) ? g.groups : [{ start: 0, count: P.count, materialIndex: 0 }];
+    gs.forEach(function(gr){ groups.push({ start: gr.start + off, count: gr.count, materialIndex: gr.materialIndex }); });
+    off += P.count;
+    g.dispose();
+  });
+  var out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  groups.forEach(function(gr){ out.addGroup(gr.start, gr.count, gr.materialIndex); });
+  return out;
+}
+function partOf(geo, x, y, z, ry){
+  var o = new THREE.Object3D();
+  o.position.set(x, y, z);
+  if (ry) o.rotation.y = ry;
+  o.updateMatrix();
+  return { geo: geo, m: o.matrix };
+}
+
 function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
 
 function texFor(name){
@@ -98,7 +131,23 @@ function build(){
   cam.position.set(-2.05, 1.20, 0.0);
   cam.lookAt(0.10, 0, 0.0);
 
-  var ren = new THREE.WebGLRenderer({ antialias:true, alpha:false });
+  /* a weak GPU is decided before the context is made, because antialias can never be
+     switched on a live WebGL context: a Mali-G52 with 2 cores is the phone this is for */
+  var gpuStr = '';
+  try {
+    var gpc = document.createElement('canvas');
+    var ggl = gpc.getContext('webgl') || gpc.getContext('experimental-webgl');
+    if (ggl){
+      var gex = ggl.getExtension('WEBGL_debug_renderer_info');
+      gpuStr = String(gex ? ggl.getParameter(gex.UNMASKED_RENDERER_WEBGL) : ggl.getParameter(ggl.RENDERER)) || '';
+      var glose = ggl.getExtension('WEBGL_lose_context'); if (glose) glose.loseContext();
+    }
+  } catch(e){}
+  var WEAK_GPU = /mali-4|mali-t[0-9]|mali-g3|mali-g5[0-3]|adreno.*\b[45][0-9][0-9]\b|powervr ge|videocore|swiftshader|software|llvmpipe/i;
+  var weakGpu = WEAK_GPU.test(gpuStr);
+  try { console.log('[billiards3d] gpu=' + gpuStr + (weakGpu ? ' (weak)' : '')); } catch(e){}
+  var ren = new THREE.WebGLRenderer({ antialias: !weakGpu, alpha:false, powerPreference: 'high-performance' });
+  S.weakGpu = weakGpu;
   ren.setPixelRatio(1);
   ren.shadowMap.enabled = true;
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -232,12 +281,14 @@ function build(){
     sh.closePath();
     return new THREE.ExtrudeGeometry(sh, { depth: rh - bev*2, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 1, curveSegments: 1 });
   }
+  var railParts = [];
   function rail(w, d, x, z){
-    var m = new THREE.Mesh(railGeo(w, d), woodMats);
-    m.rotation.x = -Math.PI/2;
-    m.position.set(x, -0.004, z);
-    m.castShadow = true; m.receiveShadow = true;
-    scene.add(m);
+    /* railGeo is extruded in the XY plane and laid flat by the mesh's x rotation */
+    var o = new THREE.Object3D();
+    o.position.set(x, -0.004, z);
+    o.rotation.x = -Math.PI/2;
+    o.updateMatrix();
+    railParts.push({ geo: railGeo(w, d), m: o.matrix });
   }
   /* contact shadow: the rails throw a soft dark band onto the cloth */
   (function(){
@@ -271,12 +322,9 @@ function build(){
   cushShape.lineTo(0, 0.0315);
   cushShape.lineTo(0, 0);
   function cushGeo(len){ return new THREE.ExtrudeGeometry(cushShape, { depth: len, bevelEnabled: false, curveSegments: 1 }); }
+  var cushParts = [];
   function cushionMesh(len, x, z, ry){
-    var m = new THREE.Mesh(cushGeo(len), cushMat);
-    m.position.set(x, 0.010, z);
-    m.rotation.y = ry;
-    m.castShadow = true; m.receiveShadow = true;
-    scene.add(m);
+    cushParts.push(partOf(cushGeo(len), x, 0.010, z, ry));
   }
   /* every cushion is cut at the pockets: a continuous rail buries half of each hole and
      the pocket reads as a dark crescent instead of a mouth */
@@ -292,6 +340,12 @@ function build(){
   cushionMesh(SSEG, -W/2,  GAP, 0);            /* left rail, z  GAP..H/2 */
   cushionMesh(SSEG,  W/2, -GAP, Math.PI);      /* right rail, z -H/2..-GAP (face -x) */
   cushionMesh(SSEG,  W/2,  H/2, Math.PI);      /* right rail, z  GAP..H/2 */
+  /* eight cushions become one mesh */
+  (function(){
+    var m = new THREE.Mesh(mergeParts(cushParts), cushMat);
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
+  })();
   /* the wooden frame is cut at the six pockets too, or the rail covers the outer half of
      every hole and the pocket reads as a dark crescent on the wood */
   var LRL = W/2 - 2*GAP, LRC = GAP + LRL/2, SRL = H - 2*GAP;
@@ -303,17 +357,19 @@ function build(){
   rail(rw, SRL, -W/2 - rw/2, 0);
   /* the four corners of the frame, so the cut rails still read as one table */
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
-    var cap = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, rw), woodMats);
-    cap.position.set(c[0]*(W/2 + rw/2), rh/2 - 0.005, c[1]*(H/2 + rw/2));
-    cap.castShadow = true; cap.receiveShadow = true; scene.add(cap);
+    railParts.push(partOf(new THREE.BoxGeometry(rw, rh, rw), c[0]*(W/2 + rw/2), rh/2 - 0.005, c[1]*(H/2 + rw/2), 0));
   });
-  /* a gold band across the front panel, like the lobby's plates */
+  /* the six rails and the four corners become one mesh, wood grain untouched */
   (function(){
-    var gold = new THREE.MeshStandardMaterial({ color: 0xE7B54E, roughness: 0.22, metalness: 0.95, envMapIntensity: 1.4 });
-    var strip = new THREE.Mesh(new THREE.BoxGeometry(W + rw*2 - 0.10, 0.016, 0.012), gold);
-    strip.position.set(0, rh*0.52, H/2 + rw + 0.004);
-    scene.add(strip);
+    var m = new THREE.Mesh(mergeParts(railParts), woodMats);
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
   })();
+  /* a gold band across the front panel, like the lobby's plates. it is merged with the
+     pocket collars below into one gold mesh */
+  var goldMat = new THREE.MeshStandardMaterial({ color: 0xE7B54E, roughness: 0.22, metalness: 0.95, envMapIntensity: 1.4 });
+  var goldParts = [];
+  goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.10, 0.016, 0.012), 0, rh*0.52, H/2 + rw + 0.004, 0));
 
   /* six pockets. the frame is cut at each one, so a dark casting fills the cut and the
      hole is drilled through the casting: without it the gap shows green cloth and the
@@ -322,6 +378,7 @@ function build(){
   var castMat = new THREE.MeshStandardMaterial({ color: 0x1c1613, roughness: 0.45, metalness: 0.35, envMapIntensity: 0.8 });
   var lipMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
   var pocketR = R * 2.2;
+  var castParts = [], wellParts = [], mouthParts = [];
   var pockets = [[-W/2,-H/2],[0,-H/2],[W/2,-H/2],[-W/2,H/2],[0,H/2],[W/2,H/2]];
   pockets.forEach(function(p){
     var corner = (p[0] !== 0);
@@ -335,23 +392,26 @@ function build(){
       cx = 0;
       cz = p[1] < 0 ? -(H/2 + rw/2 - 0.01) : (H/2 + rw/2 - 0.01);
     }
-    var cast = new THREE.Mesh(new THREE.BoxGeometry(cw, rh, cd), castMat);
-    cast.position.set(cx, rh/2 - 0.006, cz);
-    cast.castShadow = true; cast.receiveShadow = true;
-    scene.add(cast);
+    castParts.push(partOf(new THREE.BoxGeometry(cw, rh, cd), cx, rh/2 - 0.006, cz, 0));
     /* the hole itself: a black shaft whose mouth is flush with the top of the frame */
-    var well = new THREE.Mesh(new THREE.CylinderGeometry(pocketR, pocketR*0.80, 0.15, 30), pockMat);
-    well.position.set(p[0], -0.005, p[1]);
-    scene.add(well);
-    var mouth = new THREE.Mesh(new THREE.CircleGeometry(pocketR*0.99, 30), lipMat);
-    mouth.rotation.x = -Math.PI/2; mouth.position.set(p[0], rh - 0.004, p[1]);
-    scene.add(mouth);
+    wellParts.push(partOf(new THREE.CylinderGeometry(pocketR, pocketR*0.80, 0.15, 30), p[0], -0.005, p[1], 0));
+    var mo = new THREE.Object3D();
+    mo.position.set(p[0], rh - 0.004, p[1]); mo.rotation.x = -Math.PI/2; mo.updateMatrix();
+    mouthParts.push({ geo: new THREE.CircleGeometry(pocketR*0.99, 30), m: mo.matrix });
     /* a thin steel collar on the casting, the way a real pocket is trimmed */
-    var collar = new THREE.Mesh(new THREE.TorusGeometry(pocketR*1.02, 0.009, 10, 36),
-      new THREE.MeshStandardMaterial({ color: 0xE7B54E, roughness: 0.15, metalness: 1.0, envMapIntensity: 1.6 }));
-    collar.rotation.x = Math.PI/2; collar.position.set(p[0], rh - 0.002, p[1]);
-    scene.add(collar);
+    var co = new THREE.Object3D();
+    co.position.set(p[0], rh - 0.002, p[1]); co.rotation.x = Math.PI/2; co.updateMatrix();
+    goldParts.push({ geo: new THREE.TorusGeometry(pocketR*1.02, 0.009, 10, 36), m: co.matrix });
   });
+  /* six castings, six wells, six mouths and all the gold trim each become one mesh */
+  (function(){
+    var a = new THREE.Mesh(mergeParts(castParts), castMat);
+    a.castShadow = true; a.receiveShadow = true; scene.add(a);
+    scene.add(new THREE.Mesh(mergeParts(wellParts), pockMat));
+    scene.add(new THREE.Mesh(mergeParts(mouthParts), lipMat));
+    var g = new THREE.Mesh(mergeParts(goldParts), goldMat);
+    g.castShadow = true; scene.add(g);
+  })();
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
@@ -383,6 +443,7 @@ function build(){
   var lamp2 = new THREE.SpotLight(0xffd9a0, 22, 6, Math.PI/2.8, 0.5, 1.8);
   lamp2.position.set(-0.9, 1.9, -0.6);
   scene.add(lamp2);
+  S.lamp2 = lamp2;
 
   /* ---- what is left of the room: a dark glossy floor under the table, so the table
      stands on something instead of floating over the photograph ---- */
@@ -681,6 +742,26 @@ function resize(){
   S.ren.setSize(box.width, box.height, false);
   S.cam.aspect = box.width / box.height;
   S.cam.updateProjectionMatrix();
+}
+/* the light build: for a phone that cannot hold 45 fps the table keeps its look but drops
+   what costs the most per frame - the shadow map, the second lamp, the trail, the
+   antialias and a third of the pixels */
+function applyLowProfile(reason){
+  if (S.lowProfile || !S.ren) return;
+  S.lowProfile = true;
+  try {
+    S.ren.shadowMap.enabled = false;
+    if (S.scene) S.scene.traverse(function(o){
+      if (!o.material) return;
+      var ms = Array.isArray(o.material) ? o.material : [o.material];
+      for (var i = 0; i < ms.length; i++) ms[i].needsUpdate = true;
+    });
+    if (S.lamp2) S.lamp2.visible = false;
+    if (S.trail){ S.trailOff = true; S.trail.line.visible = false; }
+    S.ren.setPixelRatio(0.85);
+    resize();
+  } catch(e){}
+  try { console.log('[billiards3d] low profile on - ' + reason + ' (shadow map off, one lamp, no trail, no antialias, pixelRatio 0.85)'); } catch(e){}
 }
 function place(){
   if (!S.ren) return;
@@ -1141,6 +1222,37 @@ function loop(){
   requestAnimationFrame(loop);
   var now = performance.now(), dt = Math.min(0.033, (now - (S.t || now))/1000);
   S.t = now;
+  /* the first three seconds of play decide the profile. the first frames are thrown
+     away: shader compile and texture upload are slow on every phone, and one hitchy
+     start must not push a good device onto the light build */
+  if (!S.profiled){
+    S.pf = S.pf || { n: 0, t0: 0 };
+    S.pf.n++;
+    if (!S.pf.t0 && S.pf.n >= 12) S.pf.t0 = now;
+    var pfMs = S.pf.t0 ? (now - S.pf.t0) : 0;
+    if (pfMs > 3000){
+      S.profiled = true;
+      var startFps = (S.pf.n - 12) / (pfMs / 1000);
+      S.startFps = startFps;
+      if (startFps < 45) applyLowProfile('first 3s averaged ' + startFps.toFixed(1) + ' fps');
+    }
+  }
+  /* the perf readout: only on ?perf=1, hidden completely otherwise */
+  if (S.perfEl){
+    S.ft = S.ft || [];
+    if (S.prevNow) S.ft.push(now - S.prevNow);
+    S.prevNow = now;
+    if (S.ft.length > 60) S.ft.shift();
+    if (!S.perfT || now - S.perfT > 500){
+      S.perfT = now;
+      var fsum = 0, fworst = 0, fi;
+      for (fi = 0; fi < S.ft.length; fi++){ fsum += S.ft[fi]; if (S.ft[fi] > fworst) fworst = S.ft[fi]; }
+      var curMs = S.ft.length ? S.ft[S.ft.length - 1] : 16.7;
+      var avgMs = S.ft.length ? fsum / S.ft.length : 16.7;
+      S.perfEl.textContent = 'FPS ' + (1000/Math.max(1,curMs)).toFixed(0) + ' · متوسط ' + (1000/Math.max(1,avgMs)).toFixed(0) + ' · أسوأ ' + fworst.toFixed(0) + 'ms' + (S.lowProfile ? ' · خفيف' : '');
+      window.__b3perf = { fps: 1000/Math.max(1,curMs), avg: 1000/Math.max(1,avgMs), worst: fworst, low: !!S.lowProfile, calls: (S.ren && S.ren.info) ? S.ren.info.render.calls : 0 };
+    }
+  }
   if (S.run){
     /* a shot that keeps rolling forever would hold the turn: after twelve seconds the
        cloth bites harder so the table always comes to rest */
@@ -1181,7 +1293,7 @@ function loop(){
     if (b.m.material) b.m.material.opacity = 1 - k;
     if (k >= 1){ b.m.visible = false; b.sink = 0; }
   });
-  if (S.trail){
+  if (S.trail && !S.trailOff){
     var tr = S.trail, cb = S.balls[0];
     var spd = cb && !cb.gone ? Math.hypot(cb.vx, cb.vz) : 0;
     if (spd > 2.2){
@@ -1262,6 +1374,14 @@ function mount(host, ctx){
   var canvasHost = el('div','b3-canvas');
   canvasHost.style.cssText = 'position:absolute;inset:0 0 0 0';
   root.appendChild(canvasHost);
+  /* the perf readout: behind ?perf=1 only, invisible in the normal game */
+  if (/[?&]perf=1/.test(location.search + location.hash)){
+    var perfEl = el('div', 'b3-perf');
+    perfEl.style.cssText = 'position:absolute;bottom:6px;right:6px;z-index:40;font:700 11px ui-monospace,SFMono-Regular,monospace;color:#FFE9A8;background:rgba(0,0,0,.62);border:1px solid rgba(231,181,78,.5);border-radius:6px;padding:3px 7px;direction:ltr;pointer-events:none;white-space:nowrap';
+    perfEl.textContent = 'FPS …';
+    root.appendChild(perfEl);
+    S.perfEl = perfEl;
+  }
 
   /* ---- the bar across the top: two players, their ball rows, the turn dots, two gold buttons ---- */
   var GOLD = 'linear-gradient(180deg,#FFE7A8,#E7B54E 55%,#B8862E)';
