@@ -300,8 +300,8 @@ function build(){
     var vc = document.createElement('canvas'); vc.width = vc.height = 256;
     var vx = vc.getContext('2d');
     var rg = vx.createRadialGradient(128, 128, 40, 128, 128, 186);
-    rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(0.62, 'rgba(4,40,22,.10)');
-    rg.addColorStop(1, 'rgba(4,40,22,.42)');
+    rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(0.62, 'rgba(4,40,22,.05)');
+    rg.addColorStop(1, 'rgba(4,40,22,.20)');
     vx.fillStyle = rg; vx.fillRect(0, 0, 256, 256);
     var vt = new THREE.CanvasTexture(vc);
     var vm = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
@@ -405,10 +405,10 @@ function build(){
     var sc = document.createElement('canvas'); sc.width = sc.height = 256;
     var sx = sc.getContext('2d');
     sx.clearRect(0,0,256,256);
-    var band = 34;
+    var band = 26;
     function edge(x0,y0,x1,y1){
       var g = sx.createLinearGradient(x0,y0,x1,y1);
-      g.addColorStop(0,'rgba(0,0,0,.62)'); g.addColorStop(0.55,'rgba(0,0,0,.20)'); g.addColorStop(1,'rgba(0,0,0,0)');
+      g.addColorStop(0,'rgba(0,0,0,.32)'); g.addColorStop(0.55,'rgba(0,0,0,.10)'); g.addColorStop(1,'rgba(0,0,0,0)');
       sx.fillStyle = g;
       if (x0===x1) sx.fillRect(0, Math.min(y0,y1), 256, band);
       else sx.fillRect(Math.min(x0,x1), 0, band, 256);
@@ -416,14 +416,16 @@ function build(){
     edge(0,0,0,band); edge(0,255,0,255-band); edge(0,0,band,0); edge(255,0,255-band,0);
     var st = new THREE.CanvasTexture(sc);
     var sh = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.10, H - 0.10),
-      new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.95 }));
+      new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.75 }));
     sh.rotation.x = -Math.PI/2; sh.position.set(0, 0.0112, 0);
     scene.add(sh);
   })();
 
   /* the cushions: a real pool-table profile - a sloped face with a nose at the top, so the
      light catches an edge instead of a flat painted strip */
-  var cushMat = new THREE.MeshStandardMaterial({ map: null, color: 0x0e4f2b, roughness: 0.9, metalness: 0.0 });
+  /* the cushions are covered in the same cloth as the bed, so they take its material
+     rather than a flat dark green of their own */
+  var cushMat = felt.material.clone();
   var cushShape = new THREE.Shape();
   cushShape.moveTo(0, 0);
   cushShape.lineTo(0.054, 0);
@@ -467,7 +469,9 @@ function build(){
   rail(rw, SRL, -W/2 - rw/2, 0);
   /* the four corners of the frame, so the cut rails still read as one table */
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
-    railParts.push(partOf(new THREE.BoxGeometry(rw, rh, rw), c[0]*(W/2 + rw/2), rh/2 - 0.005, c[1]*(H/2 + rw/2), 0));
+    /* the corner blocks are cut like rails too: a plain box samples the wood at its own
+       scale and shows up as a flat tan square in the frame */
+    rail(rw, rw, c[0]*(W/2 + rw/2), c[1]*(H/2 + rw/2));
   });
   /* the six rails and the four corners become one mesh, wood grain untouched */
   (function(){
@@ -522,7 +526,15 @@ function build(){
       cx = 0;
       cz = p[1] < 0 ? -(H/2 + rw/2 - 0.01) : (H/2 + rw/2 - 0.01);
     }
-    castParts.push(partOf(new THREE.BoxGeometry(cw, rh, cd), cx, rh/2 - 0.006, cz, 0));
+    /* the block that closes the rail at a pocket is cut like a rail, not a plain box:
+       a box carries the wood as a flat rectangle painted on the frame */
+    (function(){
+      var bo = new THREE.Object3D();
+      bo.position.set(cx, -0.004, cz);
+      bo.rotation.x = -Math.PI/2;
+      bo.updateMatrix();
+      castParts.push({ geo: railGeo(cw, cd), m: bo.matrix });
+    })();
     /* the hole itself: a black shaft whose mouth is flush with the top of the frame */
     wellParts.push(partOf(new THREE.CylinderGeometry(pocketR, pocketR*0.80, 0.15, 30), p[0], -0.005, p[1], 0));
     var mo = new THREE.Object3D();
@@ -535,8 +547,9 @@ function build(){
   });
   /* six castings, six wells, six mouths and all the gold trim each become one mesh */
   (function(){
-    var a = new THREE.Mesh(mergeParts(castParts), castMat);
-    a.castShadow = true; a.receiveShadow = true; scene.add(a);
+    /* no casting mesh: the gap the rails leave at a pocket is the pocket opening, and
+       the black mouth and the gold collar sit in it. a block of any colour here read as
+       a rectangle painted on the frame */
     scene.add(new THREE.Mesh(mergeParts(wellParts), pockMat));
     scene.add(new THREE.Mesh(mergeParts(mouthParts), lipMat));
     var g = new THREE.Mesh(mergeParts(goldParts), goldMat);
@@ -800,13 +813,13 @@ function build(){
     cueGroup.add(m);
     return m;
   }
-  cuePart(new THREE.CylinderGeometry(0.0067, 0.0067, 0.022, 16), 0xf4f1e6, 0.55, -0.011);   /* tip */
-  cuePart(new THREE.CylinderGeometry(0.0069, 0.0069, 0.030, 16), 0x121110, 0.35, -0.037);   /* ferrule */
-  cuePart(new THREE.CylinderGeometry(0.0072, 0.0095, 0.62, 18), 0xe4cb9a, 0.34, -0.363);    /* maple front */
-  cuePart(new THREE.CylinderGeometry(0.0095, 0.0107, 0.42, 18), 0xd8b070, 0.36, -0.883);    /* maple back */
-  cuePart(new THREE.CylinderGeometry(0.0109, 0.0109, 0.012, 18), 0xd4af37, 0.28, -1.100, 0.9); /* gold joint */
-  cuePart(new THREE.CylinderGeometry(0.0111, 0.0121, 0.30, 18), 0x3a1c0e, 0.42, -1.260);    /* rosewood butt */
-  cuePart(new THREE.CylinderGeometry(0.0122, 0.0122, 0.010, 18), 0x1a1310, 0.5, -1.415);    /* butt cap */
+  cuePart(new THREE.CylinderGeometry(0.0075, 0.0075, 0.022, 16), 0xf4f1e6, 0.55, -0.011);   /* tip */
+  cuePart(new THREE.CylinderGeometry(0.0077, 0.0077, 0.030, 16), 0x121110, 0.35, -0.037);   /* ferrule */
+  cuePart(new THREE.CylinderGeometry(0.0081, 0.0106, 0.62, 18), 0xe4cb9a, 0.34, -0.363);    /* maple front */
+  cuePart(new THREE.CylinderGeometry(0.0106, 0.0120, 0.42, 18), 0xd8b070, 0.36, -0.883);    /* maple back */
+  cuePart(new THREE.CylinderGeometry(0.0122, 0.0122, 0.012, 18), 0xd4af37, 0.28, -1.100, 0.9); /* gold joint */
+  cuePart(new THREE.CylinderGeometry(0.0124, 0.0136, 0.30, 18), 0x3a1c0e, 0.42, -1.260);    /* rosewood butt */
+  cuePart(new THREE.CylinderGeometry(0.0137, 0.0137, 0.010, 18), 0x1a1310, 0.5, -1.415);    /* butt cap */
   cueGroup.visible = false;
   scene.add(cueGroup);
   S.cue = cueGroup;
