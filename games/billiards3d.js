@@ -120,19 +120,59 @@ function build(){
     var bC = document.createElement('canvas'); bC.width = 1024; bC.height = 512;
     var b = bC.getContext('2d');
     var vg = b.createLinearGradient(0, 0, 0, 512);
-    vg.addColorStop(0, '#241505'); vg.addColorStop(0.5, '#160d05'); vg.addColorStop(1, '#070402');
+    vg.addColorStop(0, '#1d1006'); vg.addColorStop(0.45, '#140c05'); vg.addColorStop(1, '#050302');
     b.fillStyle = vg; b.fillRect(0, 0, 1024, 512);
-    var pool = b.createRadialGradient(512, 300, 20, 512, 300, 430);
-    pool.addColorStop(0, 'rgba(150,92,32,.55)'); pool.addColorStop(0.5, 'rgba(96,56,20,.26)');
-    pool.addColorStop(1, 'rgba(60,34,12,0)');
-    b.fillStyle = pool; b.fillRect(0, 0, 1024, 512);
-    b.strokeStyle = 'rgba(212,175,55,.055)'; b.lineWidth = 2;
-    for (var px = -512; px < 1024; px += 26){
-      b.beginPath(); b.moveTo(px, 0); b.lineTo(px + 512, 512); b.stroke();
-    }
-    var vg2 = b.createRadialGradient(512, 270, 150, 512, 270, 620);
-    vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(0.6, 'rgba(0,0,0,.45)');
-    vg2.addColorStop(1, 'rgba(0,0,0,.88)');
+    /* a warm back wall, out of focus */
+    var wall = b.createRadialGradient(512, 200, 40, 512, 210, 620);
+    wall.addColorStop(0, 'rgba(120,72,26,.42)'); wall.addColorStop(0.55, 'rgba(72,42,16,.20)');
+    wall.addColorStop(1, 'rgba(40,22,8,0)');
+    b.fillStyle = wall; b.fillRect(0, 0, 1024, 512);
+    /* three hanging lamps: a cord, a cone of light and a hot centre */
+    [[300, 44],[560, 34],[790, 40]].forEach(function(l){
+      b.strokeStyle = 'rgba(28,18,10,.9)'; b.lineWidth = 3;
+      b.beginPath(); b.moveTo(l[0], 0); b.lineTo(l[0], l[1]); b.stroke();
+      b.fillStyle = '#20140a';
+      b.beginPath(); b.moveTo(l[0] - 34, l[1] + 26); b.lineTo(l[0] + 34, l[1] + 26);
+      b.lineTo(l[0] + 16, l[1]); b.lineTo(l[0] - 16, l[1]); b.closePath(); b.fill();
+      var cone = b.createLinearGradient(l[0], l[1] + 20, l[0], l[1] + 250);
+      cone.addColorStop(0, 'rgba(255,206,140,.30)'); cone.addColorStop(1, 'rgba(255,180,90,0)');
+      b.fillStyle = cone;
+      b.beginPath(); b.moveTo(l[0] - 22, l[1] + 24); b.lineTo(l[0] + 22, l[1] + 24);
+      b.lineTo(l[0] + 130, l[1] + 260); b.lineTo(l[0] - 130, l[1] + 260); b.closePath(); b.fill();
+      var hot = b.createRadialGradient(l[0], l[1] + 30, 2, l[0], l[1] + 30, 46);
+      hot.addColorStop(0, 'rgba(255,246,220,1)'); hot.addColorStop(0.35, 'rgba(255,206,140,.55)');
+      hot.addColorStop(1, 'rgba(255,170,80,0)');
+      b.fillStyle = hot; b.beginPath(); b.arc(l[0], l[1] + 30, 46, 0, 7); b.fill();
+    });
+    /* the far room: tables, chairs and a couple of people, all as dark shapes */
+    [[110, 330],[880, 336],[400, 318]].forEach(function(t, i){
+      b.fillStyle = 'rgba(12,8,4,.92)';
+      b.beginPath(); b.ellipse(t[0], t[1], 96, 26, 0, 0, 7); b.fill();
+      b.fillRect(t[0] - 8, t[1], 16, 120);
+      b.fillStyle = 'rgba(255,186,96,.55)';
+      b.beginPath(); b.arc(t[0] + 30, t[1] - 16, 5, 0, 7); b.fill();
+      b.fillStyle = 'rgba(10,7,3,.95)';
+      b.beginPath(); b.ellipse(t[0] - 120, t[1] + 40, 26, 46, 0, 0, 7); b.fill();
+      b.beginPath(); b.ellipse(t[0] + 132, t[1] + 34, 24, 42, 0, 0, 7); b.fill();
+    });
+    /* two people standing at the bar, far left */
+    [[196, 250],[236, 262]].forEach(function(p){
+      b.fillStyle = 'rgba(9,6,3,.95)';
+      b.beginPath(); b.arc(p[0], p[1] - 44, 13, 0, 7); b.fill();
+      b.beginPath(); b.ellipse(p[0], p[1] + 14, 19, 52, 0, 0, 7); b.fill();
+    });
+    /* bokeh: the room's lamps seen wide open */
+    [[70,150,26,'255,206,140'],[420,120,18,'255,180,110'],[660,160,30,'255,222,170'],
+     [930,140,22,'255,196,130'],[540,250,14,'255,170,90'],[250,196,12,'255,230,190']].forEach(function(k){
+      var g2 = b.createRadialGradient(k[0], k[1], 1, k[0], k[1], k[2]);
+      g2.addColorStop(0, 'rgba(' + k[3] + ',.55)'); g2.addColorStop(0.6, 'rgba(' + k[3] + ',.16)');
+      g2.addColorStop(1, 'rgba(' + k[3] + ',0)');
+      b.fillStyle = g2; b.beginPath(); b.arc(k[0], k[1], k[2], 0, 7); b.fill();
+    });
+    /* a heavy vignette keeps the table the brightest thing on screen */
+    var vg2 = b.createRadialGradient(512, 300, 170, 512, 300, 640);
+    vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(0.55, 'rgba(0,0,0,.42)');
+    vg2.addColorStop(1, 'rgba(0,0,0,.92)');
     b.fillStyle = vg2; b.fillRect(0, 0, 1024, 512);
     var bT = new THREE.CanvasTexture(bC);
     bT.colorSpace = THREE.SRGBColorSpace;
@@ -297,10 +337,12 @@ function build(){
   woodPhoto.repeat.set(1.6, 1);
   /* lacquer, but a soft one: at a grazing angle a mirror-clear coat blows the long rails
      out into a white streak, which reads as a glitch and not as shine */
-  var woodSide = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x6a3f1c, roughness: 0.34, metalness: 0.0, clearcoat: 0.40, clearcoatRoughness: 0.26, envMapIntensity: 0.55, specularIntensity: 0.6 });
+  /* the rails are satin wood: a polished coat turns the key light into a white streak
+     down the length of the rail, which is what kept reading as a glitch */
+  var woodSide = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x7a4a22, roughness: 0.62, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.55, envMapIntensity: 0.10, specularIntensity: 0.25 });
   /* the top face of the rail is seen almost edge-on, so any gloss there blows out into a
      white band: it stays a matte lacquer while the side faces keep the shine */
-  var woodTop  = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x8f5c2c, roughness: 0.55, metalness: 0.0, clearcoat: 0.15, clearcoatRoughness: 0.45, envMapIntensity: 0.22, specularIntensity: 0.35 });
+  var woodTop  = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x8f5c2c, roughness: 0.62, metalness: 0.0, clearcoat: 0.08, clearcoatRoughness: 0.55, envMapIntensity: 0.04, specularIntensity: 0.3 });
   var wood = woodSide;
   var woodMats = [woodSide, woodSide, woodTop, woodSide, woodSide, woodSide];
   var rw = 0.13, rh = 0.075;
@@ -410,16 +452,25 @@ function build(){
   var goldParts = [];
   goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.10, 0.016, 0.012), 0, rh*0.52, H/2 + rw + 0.004, 0));
   /* a thin gold line printed on the top edge of all four rails */
-  var gy = rh - 0.004, gw = 0.011;
-  /* the edge line is a satin gold, not a mirror: a mirror strip seen edge-on reflects the
-     bright band of the environment and reads as a white smear down the rail */
-  var goldLineMat = new THREE.MeshStandardMaterial({ color: 0xc79b30, roughness: 0.42, metalness: 0.85, envMapIntensity: 0.55 });
-  var goldLineParts = [];
-  goldLineParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.02, 0.009, gw), 0, gy,  H/2 + rw + 0.003, 0));
-  goldLineParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.02, 0.009, gw), 0, gy, -H/2 - rw - 0.003, 0));
-  goldLineParts.push(partOf(new THREE.BoxGeometry(gw, 0.009, H + rw*2 - 0.02),  W/2 + rw + 0.003, gy, 0, 0));
-  goldLineParts.push(partOf(new THREE.BoxGeometry(gw, 0.009, H + rw*2 - 0.02), -W/2 - rw - 0.003, gy, 0, 0));
-  scene.add(new THREE.Mesh(mergeParts(goldLineParts), goldLineMat));
+  /* the gold line on the rail edge is painted on, not a metal strip: a 3D strip has a
+     top face that catches the environment at a grazing angle and reads as a white band
+     running the length of the table. a flat unlit quad cannot do that */
+  (function(){
+    var goldLineMat = new THREE.MeshBasicMaterial({ color: 0xc9a13a });
+    var GLW = 0.013, GLY = rh - 0.0012;
+    var parts = [];
+    [[0,  H/2 + rw + 0.004, W + rw*2 - 0.03, GLW],
+     [0, -H/2 - rw - 0.004, W + rw*2 - 0.03, GLW],
+     [ W/2 + rw + 0.004, 0, GLW, H + rw*2 - 0.03],
+     [-W/2 - rw - 0.004, 0, GLW, H + rw*2 - 0.03]].forEach(function(q){
+      var o = new THREE.Object3D();
+      o.position.set(q[0], GLY, q[1]);
+      o.rotation.x = -Math.PI/2;
+      o.updateMatrix();
+      parts.push({ geo: new THREE.PlaneGeometry(q[2], q[3]), m: o.matrix });
+    });
+    scene.add(new THREE.Mesh(mergeParts(parts), goldLineMat));
+  })();
 
   /* six pockets. the frame is cut at each one, so a dark casting fills the cut and the
      hole is drilled through the casting: without it the gap shows green cloth and the
@@ -478,7 +529,7 @@ function build(){
     var eg = eq.createLinearGradient(0, 0, 0, 256);
     /* a dark sky with a few small bright lamps: a bright sky makes every up-facing
        surface reflect white, which is what put a white band down both rails */
-    eg.addColorStop(0, '#b9a279'); eg.addColorStop(0.22, '#a8895a');
+    eg.addColorStop(0, '#5e4d33'); eg.addColorStop(0.22, '#54422a');
     eg.addColorStop(0.44, '#7d5326'); eg.addColorStop(0.62, '#40260f');
     eg.addColorStop(0.82, '#150c05'); eg.addColorStop(1, '#050302');
     eq.fillStyle = eg; eq.fillRect(0, 0, 512, 256);
@@ -557,14 +608,17 @@ function build(){
     var col = id === 0 ? '#f7f3e9' : ballColour(id);
     x.fillStyle = '#f7f3e9'; x.fillRect(0, 0, 256, 128);
     if (id !== 0){
+      try { x.filter = 'saturate(1.25)'; } catch(e){}
       x.fillStyle = col;
       if (id > 8) x.fillRect(0, 30, 256, 68);
       else x.fillRect(0, 0, 256, 128);
+      try { x.filter = 'none'; } catch(e){}
       [64, 192].forEach(function(cx){
-        x.fillStyle = '#fbf8f0';
-        x.beginPath(); x.arc(cx, 64, 27, 0, 7); x.fill();
-        x.fillStyle = '#0d0d0d';
-        x.font = 'bold 36px Tajawal, Arial, sans-serif';
+        x.fillStyle = '#fdfbf4';
+        x.beginPath(); x.arc(cx, 64, 31, 0, 7); x.fill();
+        x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 2; x.stroke();
+        x.fillStyle = '#080808';
+        x.font = '900 48px Tajawal, Arial Black, Arial, sans-serif';
         x.textAlign = 'center'; x.textBaseline = 'middle';
         x.fillText(String(id), cx, 66);
       });
@@ -758,19 +812,24 @@ function build(){
   S.fixedLook = new THREE.Vector3(0.10, 0, 0.0);
   /* the cue: a long tapered stick that comes in from outside the frame */
   var cueGroup = new THREE.Group();
-  var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0165, 1.15, 18),
-    new THREE.MeshStandardMaterial({ color: 0xC79A56, roughness: 0.42, metalness: 0.05 }));
-  shaft.rotation.z = Math.PI/2;
-  shaft.position.x = -0.60;
-  cueGroup.add(shaft);
-  var butt = new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0175, 0.42, 16),
-    new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.5, metalness: 0.1 }));
-  butt.rotation.z = Math.PI/2; butt.position.x = -1.36;
-  cueGroup.add(butt);
-  var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.0098, 0.0098, 0.03, 14),
-    new THREE.MeshStandardMaterial({ color: 0x2a6fa8, roughness: 0.6 }));
-  tip.rotation.z = Math.PI/2; tip.position.x = -0.02;
-  cueGroup.add(tip);
+  /* a real cue: white tip, black ferrule, pale maple front, a gold joint ring and a dark
+     rosewood butt with a light wrap */
+  function cuePart(geo, col, rough, x, metal){
+    var m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+      color: col, roughness: rough, metalness: metal || 0.0,
+      clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.6
+    }));
+    m.rotation.z = Math.PI/2; m.position.x = x;
+    cueGroup.add(m);
+    return m;
+  }
+  cuePart(new THREE.CylinderGeometry(0.0098, 0.0098, 0.022, 16), 0xf4f1e6, 0.55, -0.011);   /* tip */
+  cuePart(new THREE.CylinderGeometry(0.0101, 0.0101, 0.030, 16), 0x121110, 0.35, -0.037);   /* ferrule */
+  cuePart(new THREE.CylinderGeometry(0.0106, 0.0140, 0.62, 18), 0xe4cb9a, 0.34, -0.363);    /* maple front */
+  cuePart(new THREE.CylinderGeometry(0.0140, 0.0158, 0.42, 18), 0xd8b070, 0.36, -0.883);    /* maple back */
+  cuePart(new THREE.CylinderGeometry(0.0161, 0.0161, 0.012, 18), 0xd4af37, 0.28, -1.100, 0.9); /* gold joint */
+  cuePart(new THREE.CylinderGeometry(0.0163, 0.0178, 0.30, 18), 0x3a1c0e, 0.42, -1.260);    /* rosewood butt */
+  cuePart(new THREE.CylinderGeometry(0.0179, 0.0179, 0.010, 18), 0x1a1310, 0.5, -1.415);    /* butt cap */
   cueGroup.visible = false;
   scene.add(cueGroup);
   S.cue = cueGroup;
@@ -812,6 +871,7 @@ function build(){
   S.ghost = ghost;
 
   S.scene = scene; S.cam = cam; S.ren = ren;
+  try { window.__b3scene = scene; } catch(e){}
   fitCamera();
   S.halfW = W/2 - R; S.halfH = H/2 - R;
 }
@@ -821,19 +881,15 @@ function build(){
 function fitCamera(){
   if (!S.cam || !S.ren) return;
   var asp = S.cam.aspect || 1;
-  if (asp >= 0.85){
-    S.cam.fov = 42;
-    S.cam.position.set(-2.05, 1.20, 0.0);
-    S.fixedLook = new THREE.Vector3(0.10, 0, 0.0);
-    S.cam.lookAt(S.fixedLook);
-    S.cam.updateProjectionMatrix();
-    return;
-  }
+  /* the whole table - rails, pockets and legs - has to be inside the picture in both
+     orientations, so the distance is solved from the eight corners of its box */
   var target = new THREE.Vector3(0, 0, 0);
-  var dir = new THREE.Vector3(-0.60, 0.80, 0).normalize();
+  var dir = (asp >= 0.85)
+    ? new THREE.Vector3(-0.88, 0.47, 0).normalize()
+    : new THREE.Vector3(-0.60, 0.80, 0).normalize();
   var corners = [], hw = W/2 + 0.17, hh = H/2 + 0.17;
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
-    corners.push(new THREE.Vector3(c[0]*hw, -0.03, c[1]*hh));
+    corners.push(new THREE.Vector3(c[0]*hw, -0.94, c[1]*hh));
     corners.push(new THREE.Vector3(c[0]*hw, 0.10, c[1]*hh));
   });
   var d = 4.0, i, k;
@@ -1502,7 +1558,8 @@ function mount(host, ctx){
       + '.b3-pl>div:last-child>div:first-child{font-size:11px!important}'
       + '.b3-pl>div:last-child>div:last-child{gap:1px!important}'
       + '.b3-pl span{width:7px!important;height:7px!important;flex:0 0 7px!important}'
-      + '.b3-bar>div[style*="flex:1"] i{display:none!important}'
+      + '.b3-bar>div[style*="flex:1"] i{display:none}'
+      + '.b3-turn{font-size:10px!important;padding:1px 7px!important;top:9px!important;border-radius:4px!important}'
       + '}';
     document.head.appendChild(st0);
   }
