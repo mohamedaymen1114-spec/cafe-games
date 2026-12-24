@@ -756,9 +756,21 @@ function build(){
   /* six reusable sparks: the flash at the point where two balls meet */
   S.flashes = [];
   (function(){
-    var fg = new THREE.PlaneGeometry(0.10, 0.10);
+    /* the flash is a soft glow, not a square: a flat plane with no texture read as a
+       lit rectangle sitting on the cloth whenever two balls met */
+    var fg = new THREE.PlaneGeometry(R*3.4, R*3.4);
+    var sparkTex = (function(){
+      var c = document.createElement('canvas'); c.width = c.height = 64;
+      var x = c.getContext('2d');
+      var g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,248,222,0.95)');
+      g.addColorStop(0.35, 'rgba(255,232,170,0.55)');
+      g.addColorStop(1, 'rgba(255,232,170,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(32, 32, 32, 0, 7); x.fill();
+      var t = new THREE.CanvasTexture(c); return t;
+    })();
     for (var fi = 0; fi < 6; fi++){
-      var fm = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      var fm = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: sparkTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
       fm.rotation.x = -Math.PI/2; fm.position.y = 0.014; fm.visible = false;
       scene.add(fm); S.flashes.push({ m: fm, t: 0 });
     }
