@@ -721,9 +721,10 @@ function build(){
   scene.add(ballKey);
   S.ballKey = ballKey;
 
-  /* the balls are drawn a third larger than life, so the rack is racked a third
-     wider too: otherwise the drawn balls would sit inside each other */
-  var spacing = R*2*1.52, idx = 0;
+  /* the balls are drawn at life size now, so the rack is racked at life size too: the
+     balls touch, the way they do on a real table, and a break passes the energy down
+     the whole triangle instead of hitting the first ball and stopping */
+  var spacing = R*2*1.02, idx = 0;
   for (var col=0; col<5; col++){
     for (var row=0; row<=col; row++){
       var id = order[idx++];
