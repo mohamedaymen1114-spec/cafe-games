@@ -824,14 +824,17 @@ function applyLowProfile(reason){
       var ms = Array.isArray(o.material) ? o.material : [o.material];
       for (var i = 0; i < ms.length; i++) ms[i].needsUpdate = true;
     });
-    if (S.lamp2) S.lamp2.visible = false;
+    /* both lamps stay: turning the second one off darkened the cloth by a third and
+       made the whole table read dead. it only comes down in intensity */
+    if (S.lamp2) S.lamp2.intensity *= 0.6;
+    if (S.lamp) S.lamp.intensity *= 1.1;
     if (S.trail){ S.trailOff = true; S.trail.line.visible = false; }
     /* the resolution never drops and the shadow stays: a soft picture is worse than a
        slow one. the savings come from the second lamp, the trail and a smaller shadow map */
     if (S.lamp && S.lamp.shadow && S.lamp.shadow.mapSize) S.lamp.shadow.mapSize.set(512, 512);
     resize();
   } catch(e){}
-  try { console.log('[billiards3d] low profile on - ' + reason + ' (one lamp, no trail, shadow map 512, full resolution kept)'); } catch(e){}
+  try { console.log('[billiards3d] low profile on - ' + reason + ' (second lamp dimmed not removed, no trail, shadow map 512, full resolution kept)'); } catch(e){}
 }
 function place(){
   if (!S.ren) return;
@@ -1436,7 +1439,16 @@ function mount(host, ctx){
       + '.b3-pop{animation:b3pop .38s cubic-bezier(.2,.9,.3,1.2) both}'
       + '@keyframes b3fall{0%{transform:translateY(-40px) rotate(0);opacity:1}100%{transform:translateY(420px) rotate(540deg);opacity:0}}'
       + '.b3-conf{position:absolute;top:0;width:9px;height:14px;border-radius:2px;animation:b3fall 1.5s linear forwards;z-index:21}'
-      + '.b3-chip{transition:opacity .25s, transform .25s}';
+      + '.b3-chip{transition:opacity .25s, transform .25s}'
+      + '.b3-pl{min-width:0}'
+      + '@media (max-width:560px){'
+      + '.b3-bar{height:56px!important;gap:5px!important;padding:0 5px!important}'
+      + '.b3-bar button{width:40px!important;height:40px!important;flex:0 0 40px!important;font-size:14px!important;border-radius:10px!important}'
+      + '.b3-pl>div:first-child{width:34px!important;height:34px!important;flex:0 0 34px!important;font-size:11px!important}'
+      + '.b3-pl>div:last-child>div:first-child{font-size:12px!important}'
+      + '.b3-pl>div:last-child>div:last-child{display:none!important}'
+      + '.b3-bar>div[style*="flex:1"] i{display:none}'
+      + '}';
     document.head.appendChild(st0);
   }
   var root = el('div','b3-root');
