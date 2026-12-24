@@ -112,17 +112,31 @@ function build(){
   bgx.fillStyle = halo; bgx.fillRect(0, 0, 512, 256);
   var bgTex = new THREE.CanvasTexture(bgC);
   bgTex.colorSpace = THREE.SRGBColorSpace;
-  /* the cafe behind the table is a photograph, not geometry: a warm interior with the
-     lamps, the bar and the chairs, softly out of focus. the table, the balls and the
-     cue are the only things built in 3D */
-  scene.background = new THREE.Color(0x2a1a10);
+  /* the room behind the table: a designed dark backdrop, not a photograph. a warm pool
+     of light sits behind the table, fine pinstripes give it a surface, and a heavy
+     vignette keeps the corners black so the table is the only bright thing on screen */
+  scene.background = new THREE.Color(0x0b0704);
   (function(){
-    var loader = new THREE.TextureLoader();
-    loader.load('assets/pool/cafe-bg.jpg', function(t){
-      t.colorSpace = THREE.SRGBColorSpace;
-      try { t.anisotropy = 4; } catch(e){}
-      scene.background = t;
-    });
+    var bC = document.createElement('canvas'); bC.width = 1024; bC.height = 512;
+    var b = bC.getContext('2d');
+    var vg = b.createLinearGradient(0, 0, 0, 512);
+    vg.addColorStop(0, '#241505'); vg.addColorStop(0.5, '#160d05'); vg.addColorStop(1, '#070402');
+    b.fillStyle = vg; b.fillRect(0, 0, 1024, 512);
+    var pool = b.createRadialGradient(512, 300, 20, 512, 300, 430);
+    pool.addColorStop(0, 'rgba(150,92,32,.55)'); pool.addColorStop(0.5, 'rgba(96,56,20,.26)');
+    pool.addColorStop(1, 'rgba(60,34,12,0)');
+    b.fillStyle = pool; b.fillRect(0, 0, 1024, 512);
+    b.strokeStyle = 'rgba(212,175,55,.055)'; b.lineWidth = 2;
+    for (var px = -512; px < 1024; px += 26){
+      b.beginPath(); b.moveTo(px, 0); b.lineTo(px + 512, 512); b.stroke();
+    }
+    var vg2 = b.createRadialGradient(512, 270, 150, 512, 270, 620);
+    vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(0.6, 'rgba(0,0,0,.45)');
+    vg2.addColorStop(1, 'rgba(0,0,0,.88)');
+    b.fillStyle = vg2; b.fillRect(0, 0, 1024, 512);
+    var bT = new THREE.CanvasTexture(bC);
+    bT.colorSpace = THREE.SRGBColorSpace;
+    scene.background = bT;
   })();
   /* no fog: it dimmed the cafe and made the frame look black */
 
@@ -143,22 +157,28 @@ function build(){
       var glose = ggl.getExtension('WEBGL_lose_context'); if (glose) glose.loseContext();
     }
   } catch(e){}
-  var WEAK_GPU = /mali-4|mali-t[0-9]|mali-g3|mali-g5[0-3]|adreno.*\b[45][0-9][0-9]\b|powervr ge|videocore|swiftshader|software|llvmpipe/i;
+  /* only the devices that really cannot draw this: a Mali-G52 with 8 draw calls for the
+     whole table is fine, and it must never be pushed onto the light build by name */
+  var WEAK_GPU = /mali-4|mali-t[0-9]|videocore|swiftshader|software|llvmpipe/i;
   var weakGpu = WEAK_GPU.test(gpuStr);
   try { console.log('[billiards3d] gpu=' + gpuStr + (weakGpu ? ' (weak)' : '')); } catch(e){}
   var ren = new THREE.WebGLRenderer({ antialias: !weakGpu, alpha:false, powerPreference: 'high-performance' });
   S.weakGpu = weakGpu;
-  ren.setPixelRatio(1);
+  /* draw at the screen's own pixel ratio: pixelRatio 1 on a 2x phone meant a buffer of
+     a quarter of the pixels, upscaled, and everything read soft and washed out */
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  ren.setPixelRatio(DPR);
+  S.dpr = DPR;
   ren.shadowMap.enabled = true;
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
   ren.outputColorSpace = THREE.SRGBColorSpace;
   ren.toneMapping = THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure = 0.90;
+  ren.toneMappingExposure = 1.04;
 
   /* the cloth: a dark green plane with a woven normal map made in a canvas */
   var feltCanvas = document.createElement('canvas'); feltCanvas.width = feltCanvas.height = 256;
   var fc = feltCanvas.getContext('2d');
-  fc.fillStyle = '#1f9a56'; fc.fillRect(0,0,256,256);
+  fc.fillStyle = '#1f9d55'; fc.fillRect(0,0,256,256);
   /* the weave: coarse warp and weft - each thread is 4px wide in the tile so it
      still reads as a thread on a phone screen, with a light and a dark side */
   for (var ty = 0; ty < 256; ty += 8){
@@ -204,13 +224,28 @@ function build(){
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
     new THREE.MeshPhysicalMaterial({
-      map: clothTex, color: 0xffffff, roughness: 0.85, metalness: 0.0,
-      sheen: 0.12, sheenColor: new THREE.Color(0x7fc79a), sheenRoughness: 0.85,
-      envMapIntensity: 0.25
+      map: clothTex, color: 0x9ae8b6, roughness: 0.80, metalness: 0.0,
+      sheen: 0.22, sheenColor: new THREE.Color(0x6fd79b), sheenRoughness: 0.8,
+      envMapIntensity: 0.35
     })
   );
   felt.position.y = 0; felt.receiveShadow = true;
   scene.add(felt);
+  /* the cloth falls off to a darker green at the rails: a soft vignette painted over the
+     bed, so the middle of the table reads bright and the edges sit back */
+  (function(){
+    var vc = document.createElement('canvas'); vc.width = vc.height = 256;
+    var vx = vc.getContext('2d');
+    var rg = vx.createRadialGradient(128, 128, 40, 128, 128, 186);
+    rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(0.62, 'rgba(4,40,22,.10)');
+    rg.addColorStop(1, 'rgba(4,40,22,.42)');
+    vx.fillStyle = rg; vx.fillRect(0, 0, 256, 256);
+    var vt = new THREE.CanvasTexture(vc);
+    var vm = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
+      new THREE.MeshBasicMaterial({ map: vt, transparent: true, depthWrite: false }));
+    vm.rotation.x = -Math.PI/2; vm.position.set(0, 0.0118, 0);
+    scene.add(vm);
+  })();
 
   /* the wooden frame: four rails, thick and bevelled, standing above the cloth */
   var woodC = document.createElement('canvas'); woodC.width = 256; woodC.height = 256;
@@ -260,8 +295,8 @@ function build(){
   woodPhoto.colorSpace = THREE.SRGBColorSpace;
   woodPhoto.wrapS = woodPhoto.wrapT = THREE.RepeatWrapping;
   woodPhoto.repeat.set(1.6, 1);
-  var woodSide = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x5e3c22, roughness: 0.26, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.9 });
-  var woodTop  = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x8a5f38, roughness: 0.22, metalness: 0.06, clearcoat: 0.7, clearcoatRoughness: 0.16, envMapIntensity: 1.0 });
+  var woodSide = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x6a3f1c, roughness: 0.16, metalness: 0.0, clearcoat: 0.85, clearcoatRoughness: 0.07, envMapIntensity: 1.25, specularIntensity: 1.0 });
+  var woodTop  = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x8f5c2c, roughness: 0.14, metalness: 0.0, clearcoat: 0.9, clearcoatRoughness: 0.06, envMapIntensity: 1.35, specularIntensity: 1.0 });
   var wood = woodSide;
   var woodMats = [woodSide, woodSide, woodTop, woodSide, woodSide, woodSide];
   var rw = 0.13, rh = 0.075;
@@ -367,9 +402,15 @@ function build(){
   })();
   /* a gold band across the front panel, like the lobby's plates. it is merged with the
      pocket collars below into one gold mesh */
-  var goldMat = new THREE.MeshStandardMaterial({ color: 0xE7B54E, roughness: 0.22, metalness: 0.95, envMapIntensity: 1.4 });
+  var goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.21, metalness: 1.0, envMapIntensity: 2.0 });
   var goldParts = [];
   goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.10, 0.016, 0.012), 0, rh*0.52, H/2 + rw + 0.004, 0));
+  /* a thin gold line printed on the top edge of all four rails */
+  var gy = rh - 0.004, gw = 0.011;
+  goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.02, 0.009, gw), 0, gy,  H/2 + rw + 0.003, 0));
+  goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.02, 0.009, gw), 0, gy, -H/2 - rw - 0.003, 0));
+  goldParts.push(partOf(new THREE.BoxGeometry(gw, 0.009, H + rw*2 - 0.02),  W/2 + rw + 0.003, gy, 0, 0));
+  goldParts.push(partOf(new THREE.BoxGeometry(gw, 0.009, H + rw*2 - 0.02), -W/2 - rw - 0.003, gy, 0, 0));
 
   /* six pockets. the frame is cut at each one, so a dark casting fills the cut and the
      hole is drilled through the casting: without it the gap shows green cloth and the
@@ -415,33 +456,52 @@ function build(){
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
-  var amb = new THREE.HemisphereLight(0xffe2b0, 0x6b4a2c, 0.62);
+  var amb = new THREE.HemisphereLight(0xffe2b0, 0x4a2f18, 0.40);
   amb.position.set(0, 2, 0);
   scene.add(amb);
+  /* a real environment map, made once from a small painted sky: bright lamps at the top
+     for the gold and the ball clearcoat to catch, a warm band at the horizon, a dark
+     floor. without this every metal reads flat grey */
   try {
     var pmrem = new THREE.PMREMGenerator(ren);
-    var envS = new THREE.Scene();
-    envS.background = new THREE.Color(0x6a4526);
-    var glow = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfff4d8 }));
-    glow.position.set(0, 2.4, 0.2); envS.add(glow);
-    var glow2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), new THREE.MeshBasicMaterial({ color: 0x9fc4ff }));
-    glow2.position.set(-2, 1.2, -1.4); envS.add(glow2);
-    var envRT = pmrem.fromScene(envS, 0.05);
+    var eqC = document.createElement('canvas'); eqC.width = 512; eqC.height = 256;
+    var eq = eqC.getContext('2d');
+    var eg = eq.createLinearGradient(0, 0, 0, 256);
+    eg.addColorStop(0, '#fffdf6'); eg.addColorStop(0.22, '#ffe7b8');
+    eg.addColorStop(0.44, '#d79b4e'); eg.addColorStop(0.62, '#7a4a1e');
+    eg.addColorStop(0.82, '#241608'); eg.addColorStop(1, '#080503');
+    eq.fillStyle = eg; eq.fillRect(0, 0, 512, 256);
+    [[128,34,34,'255,255,250'],[300,42,22,'255,236,190'],[430,30,26,'255,248,232'],
+     [60,150,34,'150,196,255'],[250,168,26,'255,190,120']].forEach(function(sp){
+      var g = eq.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], sp[2]);
+      g.addColorStop(0, 'rgba(' + sp[3] + ',1)');
+      g.addColorStop(0.35, 'rgba(' + sp[3] + ',.55)');
+      g.addColorStop(1, 'rgba(' + sp[3] + ',0)');
+      eq.fillStyle = g; eq.beginPath(); eq.arc(sp[0], sp[1], sp[2], 0, 7); eq.fill();
+    });
+    var eqT = new THREE.CanvasTexture(eqC);
+    eqT.mapping = THREE.EquirectangularReflectionMapping;
+    eqT.colorSpace = THREE.SRGBColorSpace;
+    var envRT = pmrem.fromEquirectangular(eqT);
     scene.environment = envRT.texture;
-    pmrem.dispose();
+    pmrem.dispose(); eqT.dispose();
+    S.envReady = true;
   } catch(e){}
-  var lamp = new THREE.SpotLight(0xffe0b0, 17, 7.5, Math.PI/4.0, 0.5, 1.9);
-  lamp.position.set(0, 1.62, 0.10);
+  var lamp = new THREE.SpotLight(0xffe6bd, 30, 7.5, Math.PI/4.2, 0.42, 1.9);
+  lamp.position.set(0.55, 1.80, 0.85);
   lamp.castShadow = true;
-  lamp.shadow.mapSize.set(1024, 1024);
+  /* 512 is enough for this table on a phone screen; a desktop gets 1024 */
+  var shadowRes = Math.min(screen.width, screen.height) <= 900 ? 512 : 1024;
+  lamp.shadow.mapSize.set(shadowRes, shadowRes);
   lamp.shadow.bias = -0.0009;
   lamp.shadow.camera.near = 0.8; lamp.shadow.camera.far = 4.2;
   lamp.shadow.camera.left = -W/2 - 0.25; lamp.shadow.camera.right = W/2 + 0.25;
   lamp.shadow.camera.top = H/2 + 0.25; lamp.shadow.camera.bottom = -H/2 - 0.25;
   lamp.shadow.camera.updateProjectionMatrix();
   scene.add(lamp);
-  var lamp2 = new THREE.SpotLight(0xffd9a0, 22, 6, Math.PI/2.8, 0.5, 1.8);
-  lamp2.position.set(-0.9, 1.9, -0.6);
+  S.lamp = lamp;
+  var lamp2 = new THREE.SpotLight(0xbcd4ff, 14, 6, Math.PI/2.8, 0.55, 1.8);
+  lamp2.position.set(1.75, 1.05, -0.55);
   scene.add(lamp2);
   S.lamp2 = lamp2;
 
@@ -546,6 +606,13 @@ function build(){
     }
     shInst.instanceMatrix.needsUpdate = true;
   };
+  /* a small light close to the bed puts one hard specular dot on every ball, which is
+     what makes them read as glossy spheres instead of flat discs */
+  var ballKey = new THREE.PointLight(0xfff4de, 5.0, 4.5, 2.0);
+  ballKey.position.set(0.25, 0.62, 0.42);
+  scene.add(ballKey);
+  S.ballKey = ballKey;
+
   /* the balls are drawn a third larger than life, so the rack is racked a third
      wider too: otherwise the drawn balls would sit inside each other */
   var spacing = R*2*1.52, idx = 0;
@@ -553,9 +620,10 @@ function build(){
     for (var row=0; row<=col; row++){
       var id = order[idx++];
       var name = 'b' + (id < 10 ? '0' + id : id);
-      var mat = new THREE.MeshStandardMaterial({
+      var mat = new THREE.MeshPhysicalMaterial({
         map: ballFace(id), color: 0xffffff,
-        roughness: 0.08, metalness: 0.12, envMapIntensity: 1.3
+        roughness: 0.08, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.03,
+        envMapIntensity: 1.35
       });
       var b = new THREE.Mesh(geo, mat);
       b.position.set(W*0.30 + col*spacing*0.866, R + 0.011, (row - col/2)*spacing);
@@ -758,10 +826,12 @@ function applyLowProfile(reason){
     });
     if (S.lamp2) S.lamp2.visible = false;
     if (S.trail){ S.trailOff = true; S.trail.line.visible = false; }
-    S.ren.setPixelRatio(0.85);
+    /* the resolution never drops and the shadow stays: a soft picture is worse than a
+       slow one. the savings come from the second lamp, the trail and a smaller shadow map */
+    if (S.lamp && S.lamp.shadow && S.lamp.shadow.mapSize) S.lamp.shadow.mapSize.set(512, 512);
     resize();
   } catch(e){}
-  try { console.log('[billiards3d] low profile on - ' + reason + ' (shadow map off, one lamp, no trail, no antialias, pixelRatio 0.85)'); } catch(e){}
+  try { console.log('[billiards3d] low profile on - ' + reason + ' (one lamp, no trail, shadow map 512, full resolution kept)'); } catch(e){}
 }
 function place(){
   if (!S.ren) return;
@@ -1386,11 +1456,16 @@ function mount(host, ctx){
   /* ---- the bar across the top: two players, their ball rows, the turn dots, two gold buttons ---- */
   var GOLD = 'linear-gradient(180deg,#FFE7A8,#E7B54E 55%,#B8862E)';
   var bar = el('div','b3-bar');
-  bar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:68px;display:flex;align-items:center;gap:10px;padding:0 10px;direction:rtl;background:linear-gradient(180deg,rgba(84,52,16,.96),rgba(58,34,11,.80) 72%,rgba(52,30,10,0));border-bottom:1px solid rgba(243,197,106,.5);box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:6';
+  bar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:68px;display:flex;align-items:center;gap:10px;padding:0 10px;direction:rtl;'
+    + 'background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 46%),linear-gradient(180deg,#3d2610 0%,#241406 58%,#170d05 100%);'
+    + 'border-bottom:1px solid rgba(212,175,55,.85);'
+    + 'box-shadow:inset 0 1px 0 rgba(255,236,180,.55),inset 0 -1px 0 rgba(0,0,0,.6),0 10px 26px rgba(0,0,0,.55);z-index:6';
   function goldBtn(txt, title, fn){
     var b = el('button', null, txt);
     b.title = title;
-    b.style.cssText = 'width:52px;height:52px;flex:0 0 52px;border-radius:13px;border:1px solid #8a6a24;background:' + GOLD + ';color:#3a2405;font:900 17px Tajawal,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)';
+    b.style.cssText = 'width:52px;height:52px;flex:0 0 52px;border-radius:13px;border:1px solid #7d5f1c;background:'
+      + 'linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),' + GOLD + ';color:#3a2405;font:900 17px Tajawal,sans-serif;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(120,78,10,.45),0 3px 10px rgba(0,0,0,.6),0 0 12px rgba(212,175,55,.35)';
     b.addEventListener('click', fn);
     return b;
   }
@@ -1398,18 +1473,21 @@ function mount(host, ctx){
     var box = el('div','b3-pl');
     box.style.cssText = 'display:flex;align-items:center;gap:7px;min-width:0';
     var a = el('div', null, av);
-    a.style.cssText = 'width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:linear-gradient(160deg,#3b2a12,#12100b);border:2px solid #E7B54E;color:#FFE9A8;font:900 13px Tajawal,sans-serif;display:flex;align-items:center;justify-content:center';
+    a.style.cssText = 'width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:'
+      + 'radial-gradient(circle at 32% 26%,rgba(255,240,200,.30),rgba(255,240,200,0) 55%),linear-gradient(160deg,#3b2a12,#12100b);'
+      + 'border:2px solid #d4af37;color:#FFE9A8;font:900 13px Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;'
+      + 'box-shadow:inset 0 0 0 1px rgba(255,240,190,.35),0 0 12px rgba(212,175,55,.45)';
     var col = el('div');
     col.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0';
     var nmn = el('div', null, name);
-    nmn.style.cssText = 'font:800 16px Tajawal,sans-serif;color:#F3E3BE;white-space:nowrap';
+    nmn.style.cssText = 'font:800 16px Tajawal,sans-serif;color:#FFE9A8;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.65)';
     var row = el('div');
     row.style.cssText = 'display:flex;gap:2px';
     var chipMap = {};
     ids.forEach(function(id){
       var c = el('span');
       var cc = ballColour(id);
-      c.style.cssText = 'width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,226,160,.9);' +
+      c.style.cssText = 'width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:1px solid rgba(255,226,160,.9);' +
         'box-shadow:inset -1px -2px 3px rgba(0,0,0,.45),inset 2px 2px 3px rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.45);background:' +
         (id > 8 ? 'linear-gradient(180deg,#fff 0 28%,' + cc + ' 28% 72%,#fff 72%)' : cc);
       row.appendChild(c); chipMap[id] = c;
