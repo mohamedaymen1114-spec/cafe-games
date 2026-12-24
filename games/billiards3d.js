@@ -22,13 +22,13 @@ function snd(n){
   } catch(e){}
   try { if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){}
 }
-var W = 2.54, H = 1.27, R = 0.042, CUSH = 0.05;
-var ROLL = 0.988, DECEL = 0.00095, REST = 0.95, CUSHION = 0.93;
+var W = 2.54, H = 1.27, R = 0.0285, CUSH = 0.05;
+var ROLL = 0.994, DECEL = 0.008, REST = 0.95, CUSHION = 0.93;
 /* the play styles: a fast table runs longer, a slow one checks up sooner, and the
    clock style puts a shot clock on the player */
 var MODE = 'normal', DECEL_M = 1, SHOT_SECS = 0;
 /* no ball may travel faster than this: a hard shot used to tunnel through a rail */
-var MAXV = 13.0, POT_R = 0.082, MOUTH_R = 0.118;
+var MAXV = 9.0, POT_R = 0.057, MOUTH_R = 0.082;
 var clockReset = function(){};
 /* the table is a photograph now. the picture carries the light, the wood, the cloth
    and the pockets; the balls are drawn over it through a homography built from the
@@ -644,9 +644,9 @@ function build(){
       try { x.filter = 'none'; } catch(e){}
       [64, 192].forEach(function(cx){
         x.fillStyle = '#fdfbf4';
-        x.beginPath(); x.arc(cx, 64, 34, 0, 7); x.fill();
+        x.beginPath(); x.arc(cx, 64, 40, 0, 7); x.fill();
         x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 3; x.stroke();
-        x.font = '900 58px Tajawal, Arial Black, Arial, sans-serif';
+        x.font = '900 68px Tajawal, Arial Black, Arial, sans-serif';
         x.textAlign = 'center'; x.textBaseline = 'middle';
         x.lineWidth = 6; x.strokeStyle = '#000'; x.strokeText(String(id), cx, 66);
         x.fillStyle = '#fff';
@@ -662,7 +662,7 @@ function build(){
   var cue = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
     map: ballFace(0), color: 0xffffff, roughness: 0.09, metalness: 0.10, envMapIntensity: 1.2
   }));
-  cue.position.set(-W*0.30, R + 0.011, 0);
+  cue.position.set(-W*0.30, R + 0.0075, 0);
   cue.rotation.x = -Math.PI/2;
   cue.castShadow = true; cue.receiveShadow = true;
   scene.add(cue);
@@ -721,7 +721,7 @@ function build(){
         envMapIntensity: 0.95
       });
       var b = new THREE.Mesh(geo, mat);
-      b.position.set(W*0.30 + col*spacing*0.866, R + 0.011, (row - col/2)*spacing);
+      b.position.set(W*0.30 + col*spacing*0.866, R + 0.0075, (row - col/2)*spacing);
       b.rotation.x = -Math.PI/2;
       b.castShadow = true; b.receiveShadow = true;
       scene.add(b);
@@ -788,13 +788,13 @@ function build(){
     cueGroup.add(m);
     return m;
   }
-  cuePart(new THREE.CylinderGeometry(0.0098, 0.0098, 0.022, 16), 0xf4f1e6, 0.55, -0.011);   /* tip */
-  cuePart(new THREE.CylinderGeometry(0.0101, 0.0101, 0.030, 16), 0x121110, 0.35, -0.037);   /* ferrule */
-  cuePart(new THREE.CylinderGeometry(0.0106, 0.0140, 0.62, 18), 0xe4cb9a, 0.34, -0.363);    /* maple front */
-  cuePart(new THREE.CylinderGeometry(0.0140, 0.0158, 0.42, 18), 0xd8b070, 0.36, -0.883);    /* maple back */
-  cuePart(new THREE.CylinderGeometry(0.0161, 0.0161, 0.012, 18), 0xd4af37, 0.28, -1.100, 0.9); /* gold joint */
-  cuePart(new THREE.CylinderGeometry(0.0163, 0.0178, 0.30, 18), 0x3a1c0e, 0.42, -1.260);    /* rosewood butt */
-  cuePart(new THREE.CylinderGeometry(0.0179, 0.0179, 0.010, 18), 0x1a1310, 0.5, -1.415);    /* butt cap */
+  cuePart(new THREE.CylinderGeometry(0.0067, 0.0067, 0.022, 16), 0xf4f1e6, 0.55, -0.011);   /* tip */
+  cuePart(new THREE.CylinderGeometry(0.0069, 0.0069, 0.030, 16), 0x121110, 0.35, -0.037);   /* ferrule */
+  cuePart(new THREE.CylinderGeometry(0.0072, 0.0095, 0.62, 18), 0xe4cb9a, 0.34, -0.363);    /* maple front */
+  cuePart(new THREE.CylinderGeometry(0.0095, 0.0107, 0.42, 18), 0xd8b070, 0.36, -0.883);    /* maple back */
+  cuePart(new THREE.CylinderGeometry(0.0109, 0.0109, 0.012, 18), 0xd4af37, 0.28, -1.100, 0.9); /* gold joint */
+  cuePart(new THREE.CylinderGeometry(0.0111, 0.0121, 0.30, 18), 0x3a1c0e, 0.42, -1.260);    /* rosewood butt */
+  cuePart(new THREE.CylinderGeometry(0.0122, 0.0122, 0.010, 18), 0x1a1310, 0.5, -1.415);    /* butt cap */
   cueGroup.visible = false;
   scene.add(cueGroup);
   S.cue = cueGroup;
@@ -858,7 +858,9 @@ function fitCamera(){
   var landscape = asp >= 0.85;
   var corners = [], hw = W/2 + 0.17, hh = H/2 + 0.17;
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
-    if (!landscape) corners.push(new THREE.Vector3(c[0]*hw, -0.94, c[1]*hh));
+    /* portrait frames the table itself: the legs only push the table away from the
+       camera and make it read small on a phone screen */
+    if (landscape) corners.push(new THREE.Vector3(c[0]*hw, -0.94, c[1]*hh));
     corners.push(new THREE.Vector3(c[0]*hw, 0.10, c[1]*hh));
   });
   /* portrait: everything in frame with a margin. landscape: the table has to fill the
@@ -1150,7 +1152,7 @@ function photoInit(host){
     .map(function(p){ return { x:p[0], z:p[1] }; });
   S.balls = [{ id:0, cue:true, vx:0, vz:0, px:-W*0.30, pz:0 }];
   var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-  var spacing = R*2 + 0.0025, idx = 0;
+  var spacing = R*2 + 0.0017, idx = 0;
   for (var col = 0; col < 5; col++){
     for (var row = 0; row <= col; row++){
       var id = order[idx++];
@@ -1200,7 +1202,9 @@ function step(dt){
     }
       var fr = Math.pow(ROLL, dt * 60);
       b.vx *= fr; b.vz *= fr;
-      var cut = DECEL * DECEL_M * dt * 60 * 60;
+      /* per-second loss must not depend on the frame rate: at 30 fps the old
+         dt*60*60 form doubled the friction and every break died in half a second */
+      var cut = DECEL * DECEL_M * dt * 60;
       if (sp > cut){ b.vx -= b.vx/sp*cut; b.vz -= b.vz/sp*cut; }
       else { b.vx = 0; b.vz = 0; }
     }
@@ -1298,7 +1302,7 @@ function dropCueAtHead(){
 function setCueBall(tx, tz){
   var c = S.balls[0];
   if (!c) return false;
-  var m = R + 0.006;
+  var m = R + 0.004;
   tx = Math.max(-W/2 + m, Math.min(W/2 - m, tx));
   tz = Math.max(-H/2 + m, Math.min(H/2 - m, tz));
   /* never on top of another ball: nudge it clear along the line between them */
@@ -1366,8 +1370,8 @@ function aimUpdate(){
   /* the stick lives on the shot line behind the white: it turns with the aim and pulls
      back as the power grows, the way a real cue does */
   var ax = Math.cos(a), az = Math.sin(a);
-  var gap = R + 0.014 + S.pw * 0.34;
-  S.cue.position.set(c.px - ax*gap, R + 0.030, c.pz - az*gap);
+  var gap = R + 0.0095 + S.pw * 0.34;
+  S.cue.position.set(c.px - ax*gap, R + 0.020, c.pz - az*gap);
   S.cue.rotation.y = Math.atan2(-az, ax);
   S.cue.rotation.z = 0;
   if (S.cueShadow){
@@ -1417,6 +1421,7 @@ function loop(){
       var curMs = S.ft.length ? S.ft[S.ft.length - 1] : 16.7;
       var avgMs = S.ft.length ? fsum / S.ft.length : 16.7;
       S.perfEl.textContent = 'FPS ' + (1000/Math.max(1,curMs)).toFixed(0) + ' · متوسط ' + (1000/Math.max(1,avgMs)).toFixed(0) + ' · أسوأ ' + fworst.toFixed(0) + 'ms' + (S.lowProfile ? ' · خفيف' : '');
+      try{ window.__b3state = S; }catch(e){}
       window.__b3perf = { fps: 1000/Math.max(1,curMs), avg: 1000/Math.max(1,avgMs), worst: fworst, low: !!S.lowProfile, calls: (S.ren && S.ren.info) ? S.ren.info.render.calls : 0 };
     }
   }
@@ -1448,7 +1453,7 @@ function loop(){
     var ct = S.cueShot.t, ax2 = Math.cos(S.aim), az2 = Math.sin(S.aim), c0b = S.balls[0];
     if (ct < 0.13 && c0b){
       var push = Math.min(0.30, ct * 3.2);
-      S.cue.position.set(c0b.px - ax2*(R + 0.014 + S.pw*0.34 - push), R + 0.030, c0b.pz - az2*(R + 0.014 + S.pw*0.34 - push));
+      S.cue.position.set(c0b.px - ax2*(R + 0.0095 + S.pw*0.34 - push), R + 0.020, c0b.pz - az2*(R + 0.0095 + S.pw*0.34 - push));
       S.cue.visible = true;
     } else { S.cue.visible = false; S.cueShot = null; }
   }
@@ -1512,7 +1517,7 @@ function resetRack(){
   S.balls.forEach(function(b, i){
     b.px = S.start[i].x; b.pz = S.start[i].z;
     b.vx = 0; b.vz = 0; b.gone = false;
-    if (b.m){ b.m.visible = true; b.m.position.y = R + 0.011; }
+    if (b.m){ b.m.visible = true; b.m.position.y = R + 0.0075; }
   });
   S.potted = []; S.turn = 0; S.ballInHand = false;
   S.groups = [null, null]; S.openTable = true; S.firstHit = null;
@@ -1870,7 +1875,7 @@ function mount(host, ctx){
     setPw(pw);
     setTimeout(function(){
       if (!S.on || S.turn !== 1 || S.run) return;
-      shoot(3.4 + pw*8.6); setPw(0);
+      shoot(2.6 + pw*5.4); setPw(0);
     }, 650);
   }
   paintTurn();
@@ -2007,7 +2012,7 @@ function mount(host, ctx){
       drag = null;
       var pw = S.pw;
       setPw(0);
-      if (pw > 0.05){ shoot(3.4 + pw * 8.6); }
+      if (pw > 0.05){ shoot(2.6 + pw * 5.4); }
       if (e) e.preventDefault();
     }
     surf.addEventListener('pointerup', endDrag);
