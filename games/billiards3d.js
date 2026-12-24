@@ -85,7 +85,7 @@ function texFor(name){
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-var COL = { 1:'#F2C81E',2:'#1D5FC4',3:'#C8261D',4:'#5B2A86',5:'#E8751A',6:'#1E7A46',7:'#7C1D22',8:'#161616' };
+var COL = { 1:'#F2C81E',2:'#1D5FC4',3:'#C8261D',4:'#5B2A86',5:'#E8751A',6:'#1E7A46',7:'#7C1D22',8:'#0a0a0a' };
 function ballColour(id){ return COL[id > 8 ? id - 8 : id] || '#dddddd'; }
 
 function build(){
@@ -173,7 +173,7 @@ function build(){
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
   ren.outputColorSpace = THREE.SRGBColorSpace;
   ren.toneMapping = THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure = 1.04;
+  ren.toneMappingExposure = 1.00;
 
   /* the cloth: a dark green plane with a woven normal map made in a canvas */
   var feltCanvas = document.createElement('canvas'); feltCanvas.width = feltCanvas.height = 256;
@@ -224,8 +224,8 @@ function build(){
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
     new THREE.MeshPhysicalMaterial({
-      map: clothTex, color: 0x9ae8b6, roughness: 0.80, metalness: 0.0,
-      sheen: 0.22, sheenColor: new THREE.Color(0x6fd79b), sheenRoughness: 0.8,
+      map: clothTex, color: 0x39a86c, roughness: 0.82, metalness: 0.0,
+      sheen: 0.12, sheenColor: new THREE.Color(0x2f9e63), sheenRoughness: 0.85,
       envMapIntensity: 0.35
     })
   );
@@ -456,7 +456,7 @@ function build(){
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
-  var amb = new THREE.HemisphereLight(0xffe2b0, 0x4a2f18, 0.40);
+  var amb = new THREE.HemisphereLight(0xffe2b0, 0x3d2612, 0.30);
   amb.position.set(0, 2, 0);
   scene.add(amb);
   /* a real environment map, made once from a small painted sky: bright lamps at the top
@@ -467,12 +467,12 @@ function build(){
     var eqC = document.createElement('canvas'); eqC.width = 512; eqC.height = 256;
     var eq = eqC.getContext('2d');
     var eg = eq.createLinearGradient(0, 0, 0, 256);
-    eg.addColorStop(0, '#fffdf6'); eg.addColorStop(0.22, '#ffe7b8');
+    eg.addColorStop(0, '#f7ecd4'); eg.addColorStop(0.22, '#f0cf98');
     eg.addColorStop(0.44, '#d79b4e'); eg.addColorStop(0.62, '#7a4a1e');
     eg.addColorStop(0.82, '#241608'); eg.addColorStop(1, '#080503');
     eq.fillStyle = eg; eq.fillRect(0, 0, 512, 256);
-    [[128,34,34,'255,255,250'],[300,42,22,'255,236,190'],[430,30,26,'255,248,232'],
-     [60,150,34,'150,196,255'],[250,168,26,'255,190,120']].forEach(function(sp){
+    [[128,34,17,'255,255,250'],[300,42,11,'255,236,190'],[430,30,13,'255,248,232'],
+     [60,150,16,'150,196,255'],[250,168,12,'255,190,120']].forEach(function(sp){
       var g = eq.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], sp[2]);
       g.addColorStop(0, 'rgba(' + sp[3] + ',1)');
       g.addColorStop(0.35, 'rgba(' + sp[3] + ',.55)');
@@ -487,7 +487,7 @@ function build(){
     pmrem.dispose(); eqT.dispose();
     S.envReady = true;
   } catch(e){}
-  var lamp = new THREE.SpotLight(0xffe6bd, 30, 7.5, Math.PI/4.2, 0.42, 1.9);
+  var lamp = new THREE.SpotLight(0xffe6bd, 24, 7.5, Math.PI/4.2, 0.42, 1.9);
   lamp.position.set(0.55, 1.80, 0.85);
   lamp.castShadow = true;
   /* 512 is enough for this table on a phone screen; a desktop gets 1024 */
@@ -500,8 +500,8 @@ function build(){
   lamp.shadow.camera.updateProjectionMatrix();
   scene.add(lamp);
   S.lamp = lamp;
-  var lamp2 = new THREE.SpotLight(0xbcd4ff, 14, 6, Math.PI/2.8, 0.55, 1.8);
-  lamp2.position.set(1.75, 1.05, -0.55);
+  var lamp2 = new THREE.SpotLight(0xbcd4ff, 7, 6, Math.PI/2.8, 0.55, 1.8);
+  lamp2.position.set(1.55, 1.60, -0.95);
   scene.add(lamp2);
   S.lamp2 = lamp2;
 
@@ -608,7 +608,7 @@ function build(){
   };
   /* a small light close to the bed puts one hard specular dot on every ball, which is
      what makes them read as glossy spheres instead of flat discs */
-  var ballKey = new THREE.PointLight(0xfff4de, 5.0, 4.5, 2.0);
+  var ballKey = new THREE.PointLight(0xfff4de, 4.0, 4.5, 2.0);
   ballKey.position.set(0.25, 0.62, 0.42);
   scene.add(ballKey);
   S.ballKey = ballKey;
@@ -622,8 +622,8 @@ function build(){
       var name = 'b' + (id < 10 ? '0' + id : id);
       var mat = new THREE.MeshPhysicalMaterial({
         map: ballFace(id), color: 0xffffff,
-        roughness: 0.08, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.03,
-        envMapIntensity: 1.35
+        roughness: 0.05, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.02,
+        envMapIntensity: 0.95
       });
       var b = new THREE.Mesh(geo, mat);
       b.position.set(W*0.30 + col*spacing*0.866, R + 0.011, (row - col/2)*spacing);
@@ -801,15 +801,58 @@ function build(){
   S.ghost = ghost;
 
   S.scene = scene; S.cam = cam; S.ren = ren;
+  fitCamera();
   S.halfW = W/2 - R; S.halfH = H/2 - R;
 }
+/* the framing. landscape keeps the head-on view he approved. in portrait the table is
+   fitted whole into the screen with a margin, seen from a steeper angle, so the wooden
+   rails and the pockets are always inside the picture instead of a green field */
+function fitCamera(){
+  if (!S.cam || !S.ren) return;
+  var asp = S.cam.aspect || 1;
+  if (asp >= 0.85){
+    S.cam.fov = 42;
+    S.cam.position.set(-2.05, 1.20, 0.0);
+    S.fixedLook = new THREE.Vector3(0.10, 0, 0.0);
+    S.cam.lookAt(S.fixedLook);
+    S.cam.updateProjectionMatrix();
+    return;
+  }
+  var target = new THREE.Vector3(0, 0, 0);
+  var dir = new THREE.Vector3(-0.60, 0.80, 0).normalize();
+  var corners = [], hw = W/2 + 0.17, hh = H/2 + 0.17;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
+    corners.push(new THREE.Vector3(c[0]*hw, -0.03, c[1]*hh));
+    corners.push(new THREE.Vector3(c[0]*hw, 0.10, c[1]*hh));
+  });
+  var d = 4.0, i, k;
+  S.cam.fov = 42;
+  for (k = 0; k < 20; k++){
+    S.cam.position.copy(target).addScaledVector(dir, d);
+    S.cam.lookAt(target);
+    S.cam.updateMatrixWorld(true);
+    S.cam.updateProjectionMatrix();
+    var m = 0;
+    for (i = 0; i < corners.length; i++){
+      var q = corners[i].clone().project(S.cam);
+      m = Math.max(m, Math.abs(q.x), Math.abs(q.y));
+    }
+    if (!isFinite(m) || m <= 0) break;
+    if (Math.abs(m - 0.90) < 0.005) break;
+    d *= m / 0.90;
+  }
+  S.fixedLook = target.clone();
+  S.cam.lookAt(target);
+  S.cam.updateProjectionMatrix();
+}
+
 function resize(){
   if (!S.ren){ photoResize(); return; }
   var box = S.ren.domElement.getBoundingClientRect();
   if (!box.width || !box.height) return;
   S.ren.setSize(box.width, box.height, false);
   S.cam.aspect = box.width / box.height;
-  S.cam.updateProjectionMatrix();
+  fitCamera();
 }
 /* the light build: for a phone that cannot hold 45 fps the table keeps its look but drops
    what costs the most per frame - the shadow map, the second lamp, the trail, the
@@ -1442,12 +1485,13 @@ function mount(host, ctx){
       + '.b3-chip{transition:opacity .25s, transform .25s}'
       + '.b3-pl{min-width:0}'
       + '@media (max-width:560px){'
-      + '.b3-bar{height:56px!important;gap:5px!important;padding:0 5px!important}'
-      + '.b3-bar button{width:40px!important;height:40px!important;flex:0 0 40px!important;font-size:14px!important;border-radius:10px!important}'
-      + '.b3-pl>div:first-child{width:34px!important;height:34px!important;flex:0 0 34px!important;font-size:11px!important}'
-      + '.b3-pl>div:last-child>div:first-child{font-size:12px!important}'
-      + '.b3-pl>div:last-child>div:last-child{display:none!important}'
-      + '.b3-bar>div[style*="flex:1"] i{display:none}'
+      + '.b3-bar{height:52px!important;gap:4px!important;padding:0 4px!important}'
+      + '.b3-bar button{width:36px!important;height:36px!important;flex:0 0 36px!important;font-size:13px!important;border-radius:9px!important}'
+      + '.b3-pl>div:first-child{width:30px!important;height:30px!important;flex:0 0 30px!important;font-size:10px!important}'
+      + '.b3-pl>div:last-child>div:first-child{font-size:11px!important}'
+      + '.b3-pl>div:last-child>div:last-child{gap:1px!important}'
+      + '.b3-pl span{width:7px!important;height:7px!important;flex:0 0 7px!important}'
+      + '.b3-bar>div[style*="flex:1"] i{display:none!important}'
       + '}';
     document.head.appendChild(st0);
   }
