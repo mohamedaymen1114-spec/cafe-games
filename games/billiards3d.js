@@ -186,13 +186,13 @@ function build(){
         try {
           var c2 = document.createElement('canvas'); c2.width = 1024; c2.height = 512;
           var x2 = c2.getContext('2d');
-          x2.filter = 'blur(9px) brightness(0.30) saturate(1.1)';
+          x2.filter = 'blur(7px) brightness(0.62) saturate(1.08)';
           var k = Math.max(1024/im.width, 512/im.height);
           x2.drawImage(im, (1024 - im.width*k)/2, (512 - im.height*k)/2, im.width*k, im.height*k);
           x2.filter = 'none';
           var vg = x2.createRadialGradient(512, 300, 140, 512, 300, 620);
-          vg.addColorStop(0, 'rgba(0,0,0,.22)'); vg.addColorStop(0.5, 'rgba(0,0,0,.62)');
-          vg.addColorStop(1, 'rgba(0,0,0,.97)');
+          vg.addColorStop(0, 'rgba(0,0,0,.06)'); vg.addColorStop(0.5, 'rgba(0,0,0,.42)');
+          vg.addColorStop(1, 'rgba(0,0,0,.88)');
           x2.fillStyle = vg; x2.fillRect(0, 0, 1024, 512);
           var t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace;
           scene.background = t2;
@@ -365,11 +365,14 @@ function build(){
   /* plain satin wood: no clearcoat at all. any specular lobe on a long rail at this
      angle becomes a bright streak, and a rough diffuse surface is what real lacquered
      wood looks like under a lamp */
-  var woodSide = new THREE.MeshStandardMaterial({ map: woodPhoto, color: 0x4a2c12, roughness: 0.74, metalness: 0.0, envMapIntensity: 0.12 });
+  var woodSide = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xffffff, roughness: 0.58, metalness: 0.0, envMapIntensity: 0.0 });
   /* the top face of the rail is seen almost edge-on, so any gloss there blows out into a
      white band: it stays a matte lacquer while the side faces keep the shine */
-  var woodTop  = new THREE.MeshStandardMaterial({ map: woodPhoto, color: 0x5f3a1a, roughness: 0.80, metalness: 0.0, envMapIntensity: 0.08 });
+  var woodTop  = new THREE.MeshStandardMaterial({ map: woodTopTex, color: 0xffffff, roughness: 0.62, metalness: 0.0, envMapIntensity: 0.0 });
   var wood = woodSide;
+  /* the grain has to read as lines along the rail, not as dots: the extrude's UVs are in
+     world units, so the repeat is set to stretch one grain band down the whole length */
+  woodTex.repeat.set(4.5, 0.55); woodTopTex.repeat.set(4.5, 0.55);
   var woodMats = [woodSide, woodSide, woodTop, woodSide, woodSide, woodSide];
   var rw = 0.13, rh = 0.075;
   /* every rail is a chamfered block: the 45 degree edge catches the lamp and the rail
@@ -876,8 +879,8 @@ function fitCamera(){
   }
   if (landscape){
     var dW = 4.0, dH = 4.0;
-    for (k = 0; k < 18; k++){ var mw = measure(dW); if (mw.x > 0.001) dW *= mw.x / 0.72; }
-    for (k = 0; k < 18; k++){ var mh = measure(dH); if (mh.y > 0.001) dH *= mh.y / 0.94; }
+    for (k = 0; k < 18; k++){ var mw = measure(dW); if (mw.x > 0.001) dW *= mw.x / 0.62; }
+    for (k = 0; k < 18; k++){ var mh = measure(dH); if (mh.y > 0.001) dH *= mh.y / 0.88; }
     d = Math.max(dW, dH);
   } else {
     for (k = 0; k < 20; k++){
