@@ -295,8 +295,12 @@ function build(){
   woodPhoto.colorSpace = THREE.SRGBColorSpace;
   woodPhoto.wrapS = woodPhoto.wrapT = THREE.RepeatWrapping;
   woodPhoto.repeat.set(1.6, 1);
-  var woodSide = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x6a3f1c, roughness: 0.16, metalness: 0.0, clearcoat: 0.85, clearcoatRoughness: 0.07, envMapIntensity: 1.25, specularIntensity: 1.0 });
-  var woodTop  = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x8f5c2c, roughness: 0.14, metalness: 0.0, clearcoat: 0.9, clearcoatRoughness: 0.06, envMapIntensity: 1.35, specularIntensity: 1.0 });
+  /* lacquer, but a soft one: at a grazing angle a mirror-clear coat blows the long rails
+     out into a white streak, which reads as a glitch and not as shine */
+  var woodSide = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x6a3f1c, roughness: 0.34, metalness: 0.0, clearcoat: 0.40, clearcoatRoughness: 0.26, envMapIntensity: 0.55, specularIntensity: 0.6 });
+  /* the top face of the rail is seen almost edge-on, so any gloss there blows out into a
+     white band: it stays a matte lacquer while the side faces keep the shine */
+  var woodTop  = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x8f5c2c, roughness: 0.55, metalness: 0.0, clearcoat: 0.15, clearcoatRoughness: 0.45, envMapIntensity: 0.22, specularIntensity: 0.35 });
   var wood = woodSide;
   var woodMats = [woodSide, woodSide, woodTop, woodSide, woodSide, woodSide];
   var rw = 0.13, rh = 0.075;
@@ -407,10 +411,15 @@ function build(){
   goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.10, 0.016, 0.012), 0, rh*0.52, H/2 + rw + 0.004, 0));
   /* a thin gold line printed on the top edge of all four rails */
   var gy = rh - 0.004, gw = 0.011;
-  goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.02, 0.009, gw), 0, gy,  H/2 + rw + 0.003, 0));
-  goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.02, 0.009, gw), 0, gy, -H/2 - rw - 0.003, 0));
-  goldParts.push(partOf(new THREE.BoxGeometry(gw, 0.009, H + rw*2 - 0.02),  W/2 + rw + 0.003, gy, 0, 0));
-  goldParts.push(partOf(new THREE.BoxGeometry(gw, 0.009, H + rw*2 - 0.02), -W/2 - rw - 0.003, gy, 0, 0));
+  /* the edge line is a satin gold, not a mirror: a mirror strip seen edge-on reflects the
+     bright band of the environment and reads as a white smear down the rail */
+  var goldLineMat = new THREE.MeshStandardMaterial({ color: 0xc79b30, roughness: 0.42, metalness: 0.85, envMapIntensity: 0.55 });
+  var goldLineParts = [];
+  goldLineParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.02, 0.009, gw), 0, gy,  H/2 + rw + 0.003, 0));
+  goldLineParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.02, 0.009, gw), 0, gy, -H/2 - rw - 0.003, 0));
+  goldLineParts.push(partOf(new THREE.BoxGeometry(gw, 0.009, H + rw*2 - 0.02),  W/2 + rw + 0.003, gy, 0, 0));
+  goldLineParts.push(partOf(new THREE.BoxGeometry(gw, 0.009, H + rw*2 - 0.02), -W/2 - rw - 0.003, gy, 0, 0));
+  scene.add(new THREE.Mesh(mergeParts(goldLineParts), goldLineMat));
 
   /* six pockets. the frame is cut at each one, so a dark casting fills the cut and the
      hole is drilled through the casting: without it the gap shows green cloth and the
@@ -467,9 +476,11 @@ function build(){
     var eqC = document.createElement('canvas'); eqC.width = 512; eqC.height = 256;
     var eq = eqC.getContext('2d');
     var eg = eq.createLinearGradient(0, 0, 0, 256);
-    eg.addColorStop(0, '#f7ecd4'); eg.addColorStop(0.22, '#f0cf98');
-    eg.addColorStop(0.44, '#d79b4e'); eg.addColorStop(0.62, '#7a4a1e');
-    eg.addColorStop(0.82, '#241608'); eg.addColorStop(1, '#080503');
+    /* a dark sky with a few small bright lamps: a bright sky makes every up-facing
+       surface reflect white, which is what put a white band down both rails */
+    eg.addColorStop(0, '#b9a279'); eg.addColorStop(0.22, '#a8895a');
+    eg.addColorStop(0.44, '#7d5326'); eg.addColorStop(0.62, '#40260f');
+    eg.addColorStop(0.82, '#150c05'); eg.addColorStop(1, '#050302');
     eq.fillStyle = eg; eq.fillRect(0, 0, 512, 256);
     [[128,34,17,'255,255,250'],[300,42,11,'255,236,190'],[430,30,13,'255,248,232'],
      [60,150,16,'150,196,255'],[250,168,12,'255,190,120']].forEach(function(sp){
