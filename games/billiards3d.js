@@ -177,6 +177,29 @@ function build(){
     var bT = new THREE.CanvasTexture(bC);
     bT.colorSpace = THREE.SRGBColorSpace;
     scene.background = bT;
+    /* a real cafe photograph behind the table: blurred, darkened and vignetted so it
+       stays a backdrop and never competes with the table. this replaces the painted
+       silhouettes, which read as ghosts rather than people */
+    (function(){
+      var im = new Image();
+      im.onload = function(){
+        try {
+          var c2 = document.createElement('canvas'); c2.width = 1024; c2.height = 512;
+          var x2 = c2.getContext('2d');
+          x2.filter = 'blur(9px) brightness(0.30) saturate(1.1)';
+          var k = Math.max(1024/im.width, 512/im.height);
+          x2.drawImage(im, (1024 - im.width*k)/2, (512 - im.height*k)/2, im.width*k, im.height*k);
+          x2.filter = 'none';
+          var vg = x2.createRadialGradient(512, 300, 140, 512, 300, 620);
+          vg.addColorStop(0, 'rgba(0,0,0,.22)'); vg.addColorStop(0.5, 'rgba(0,0,0,.62)');
+          vg.addColorStop(1, 'rgba(0,0,0,.97)');
+          x2.fillStyle = vg; x2.fillRect(0, 0, 1024, 512);
+          var t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace;
+          scene.background = t2;
+        } catch(e){}
+      };
+      im.src = 'assets/pool/cafe-bg.jpg';
+    })();
   })();
   /* no fog: it dimmed the cafe and made the frame look black */
 
@@ -339,10 +362,13 @@ function build(){
      out into a white streak, which reads as a glitch and not as shine */
   /* the rails are satin wood: a polished coat turns the key light into a white streak
      down the length of the rail, which is what kept reading as a glitch */
-  var woodSide = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x7a4a22, roughness: 0.62, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.55, envMapIntensity: 0.10, specularIntensity: 0.25 });
+  /* plain satin wood: no clearcoat at all. any specular lobe on a long rail at this
+     angle becomes a bright streak, and a rough diffuse surface is what real lacquered
+     wood looks like under a lamp */
+  var woodSide = new THREE.MeshStandardMaterial({ map: woodPhoto, color: 0x4a2c12, roughness: 0.74, metalness: 0.0, envMapIntensity: 0.12 });
   /* the top face of the rail is seen almost edge-on, so any gloss there blows out into a
      white band: it stays a matte lacquer while the side faces keep the shine */
-  var woodTop  = new THREE.MeshPhysicalMaterial({ map: woodPhoto, color: 0x8f5c2c, roughness: 0.62, metalness: 0.0, clearcoat: 0.08, clearcoatRoughness: 0.55, envMapIntensity: 0.04, specularIntensity: 0.3 });
+  var woodTop  = new THREE.MeshStandardMaterial({ map: woodPhoto, color: 0x5f3a1a, roughness: 0.80, metalness: 0.0, envMapIntensity: 0.08 });
   var wood = woodSide;
   var woodMats = [woodSide, woodSide, woodTop, woodSide, woodSide, woodSide];
   var rw = 0.13, rh = 0.075;
@@ -615,11 +641,12 @@ function build(){
       try { x.filter = 'none'; } catch(e){}
       [64, 192].forEach(function(cx){
         x.fillStyle = '#fdfbf4';
-        x.beginPath(); x.arc(cx, 64, 31, 0, 7); x.fill();
-        x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 2; x.stroke();
-        x.fillStyle = '#080808';
-        x.font = '900 48px Tajawal, Arial Black, Arial, sans-serif';
+        x.beginPath(); x.arc(cx, 64, 34, 0, 7); x.fill();
+        x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 3; x.stroke();
+        x.font = '900 58px Tajawal, Arial Black, Arial, sans-serif';
         x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.lineWidth = 6; x.strokeStyle = '#000'; x.strokeText(String(id), cx, 66);
+        x.fillStyle = '#fff';
         x.fillText(String(id), cx, 66);
       });
     }
@@ -703,41 +730,10 @@ function build(){
   /* the v908 table picture is a real photo of a real table: the cloth, the wood and
      the black leather pockets come out of it instead of generated noise, which is what
      made the 3D table look flat */
-  (function(){
-    var src = new Image();
-    src.onload = function(){
-      /* the cloth and the wood are their own photographs now (assets/pool/cloth.jpg and
-         wood.jpg): the older crop pass that repainted them is retired */
-      return;
-      function crop(x, y, w, h, rx, ry){
-        var c = document.createElement('canvas'); c.width = w; c.height = h;
-        c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, w, h);
-        var t = new THREE.CanvasTexture(c);
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        if (rx) t.repeat.set(rx, ry || rx);
-        try { t.anisotropy = 4; } catch(e){}
-        return t;
-      }
-      try {
-        var feltReal = crop(340, 250, 620, 330, 3, 2);
-        /* the cloth is one even colour: the woven normal map and the tiled photo both
-           read as printed lines on a phone screen */
-        felt.material.map = null; felt.material.normalMap = null;
-        felt.material.color.setHex(0x0d5c31); felt.material.roughness = 0.55;
-        felt.material.needsUpdate = true;
-        cushMat.map = null; cushMat.normalMap = null;
-        cushMat.color.setHex(0x0a4a28);
-        cushMat.needsUpdate = true;
-        var woodReal = crop(250, 10, 150, 34, 8, 1);
-        woodMats.forEach(function(m){ m.map = woodReal; m.color.setHex(0xffffff); m.roughness = 0.34; m.metalness = 0.12; m.needsUpdate = true; });
-        /* the pocket leather is a flat near-black: the photo crop around a pocket
-           carries the chrome ring with it and reads grey on the table */
-        pockMat.color.setHex(0x0f0c0a); pockMat.roughness = 0.9; pockMat.needsUpdate = true;
-      } catch(e){}
-    };
-    src.src = 'assets/billiards/table-top.webp';
-  })();
+  /* the old photo-crop pass that repainted the cloth and the wood is retired: the
+     art direction lives in the materials above, and this loader used to overwrite them
+     a second after the table appeared (white wood at roughness 0.28 - the bright band
+     on the rails) */
 
   /* every ball gets a hard gloss and a real reflection: they read as circles when the
      surface is flat */
@@ -751,41 +747,7 @@ function build(){
 
   /* the materials come out of the real table photograph: the cloth, the polished wood
      and the black leather pockets are crops of it, not generated noise */
-  (function(){
-    var im = new Image();
-    im.onload = function(){
-      function crop(fx, fy, fw, fh, rx, ry){
-        var iw = im.naturalWidth, ih = im.naturalHeight;
-        var x = Math.round(fx*iw), y = Math.round(fy*ih);
-        var w = Math.round(fw*iw), h = Math.round(fh*ih);
-        var c = document.createElement('canvas'); c.width = w; c.height = h;
-        c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h);
-        var t = new THREE.CanvasTexture(c);
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        if (rx) t.repeat.set(rx, ry || rx);
-        try { t.anisotropy = 4; } catch(e){}
-        return t;
-      }
-      try {
-        /* a small patch tiled many times: a big crop carries the photograph's own
-           light bands and shows up as stripes on the cloth */
-        var cloth = crop(0.445, 0.470, 0.020, 0.020, 26, 14);
-        felt.material.map = cloth; felt.material.normalMap = null;
-        felt.material.color.setHex(0x2b8f55); felt.material.roughness = 0.85; felt.material.needsUpdate = true;
-        cushMat.map = cloth; cushMat.normalMap = null;
-        cushMat.color.setHex(0x8fc9a2); cushMat.needsUpdate = true;
-        var wood = crop(0.26, 0.79, 0.14, 0.055, 3, 1);
-        woodMats.forEach(function(m){
-          m.map = wood; m.color.setHex(0xffffff); m.roughness = 0.28; m.metalness = 0.12;
-          m.envMapIntensity = 1.4; m.needsUpdate = true;
-        });
-        var leather = crop(0.085, 0.735, 0.055, 0.05, 1, 1);
-        pockMat.map = leather; pockMat.color.setHex(0x2a2320); pockMat.roughness = 0.8; pockMat.needsUpdate = true;
-      } catch(e){}
-    };
-    im.src = 'assets/pool/table1.jpg';
-  })();
+  /* second retired photo pass - see above */
 
   S.start = S.balls.map(function(b){ return { x: b.px, z: b.pz }; });
   /* six reusable sparks: the flash at the point where two balls meet */
@@ -871,7 +833,7 @@ function build(){
   S.ghost = ghost;
 
   S.scene = scene; S.cam = cam; S.ren = ren;
-  try { window.__b3scene = scene; } catch(e){}
+  try { window.__b3scene = scene; window.__b3cam = cam; } catch(e){}
   fitCamera();
   S.halfW = W/2 - R; S.halfH = H/2 - R;
 }
@@ -884,30 +846,49 @@ function fitCamera(){
   /* the whole table - rails, pockets and legs - has to be inside the picture in both
      orientations, so the distance is solved from the eight corners of its box */
   var target = new THREE.Vector3(0, 0, 0);
+  /* portrait looks down the table from the head end. landscape looks across it, because
+     a 2:1 table seen down its length can never fill 60-70% of a 2.28:1 screen: the length
+     would run off both ends. across it, the long axis lies along the screen */
   var dir = (asp >= 0.85)
-    ? new THREE.Vector3(-0.88, 0.47, 0).normalize()
+    ? new THREE.Vector3(0.0, 0.56, -0.83).normalize()
     : new THREE.Vector3(-0.60, 0.80, 0).normalize();
+  var landscape = asp >= 0.85;
   var corners = [], hw = W/2 + 0.17, hh = H/2 + 0.17;
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
-    corners.push(new THREE.Vector3(c[0]*hw, -0.94, c[1]*hh));
+    if (!landscape) corners.push(new THREE.Vector3(c[0]*hw, -0.94, c[1]*hh));
     corners.push(new THREE.Vector3(c[0]*hw, 0.10, c[1]*hh));
   });
+  /* portrait: everything in frame with a margin. landscape: the table has to fill the
+     width, so the fit solves for width and only pulls back if the height would overflow */
   var d = 4.0, i, k;
   S.cam.fov = 42;
-  for (k = 0; k < 20; k++){
-    S.cam.position.copy(target).addScaledVector(dir, d);
+  function measure(dd){
+    S.cam.position.copy(target).addScaledVector(dir, dd);
     S.cam.lookAt(target);
     S.cam.updateMatrixWorld(true);
     S.cam.updateProjectionMatrix();
-    var m = 0;
+    var mx = 0, my = 0;
     for (i = 0; i < corners.length; i++){
       var q = corners[i].clone().project(S.cam);
-      m = Math.max(m, Math.abs(q.x), Math.abs(q.y));
+      mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y));
     }
-    if (!isFinite(m) || m <= 0) break;
-    if (Math.abs(m - 0.90) < 0.005) break;
-    d *= m / 0.90;
+    return { x: mx, y: my };
   }
+  if (landscape){
+    var dW = 4.0, dH = 4.0;
+    for (k = 0; k < 18; k++){ var mw = measure(dW); if (mw.x > 0.001) dW *= mw.x / 0.72; }
+    for (k = 0; k < 18; k++){ var mh = measure(dH); if (mh.y > 0.001) dH *= mh.y / 0.94; }
+    d = Math.max(dW, dH);
+  } else {
+    for (k = 0; k < 20; k++){
+      var mm = measure(d);
+      var m = Math.max(mm.x, mm.y);
+      if (!isFinite(m) || m <= 0) break;
+      if (Math.abs(m - 0.90) < 0.005) break;
+      d *= m / 0.90;
+    }
+  }
+  measure(d);
   S.fixedLook = target.clone();
   S.cam.lookAt(target);
   S.cam.updateProjectionMatrix();
@@ -1559,7 +1540,7 @@ function mount(host, ctx){
       + '.b3-pl>div:last-child>div:last-child{gap:1px!important}'
       + '.b3-pl span{width:7px!important;height:7px!important;flex:0 0 7px!important}'
       + '.b3-bar>div[style*="flex:1"] i{display:none}'
-      + '.b3-turn{font-size:10px!important;padding:1px 7px!important;top:9px!important;border-radius:4px!important}'
+      + '.b3-turn{font-size:9px!important;padding:1px 5px!important;top:6px!important;border-radius:4px!important;max-width:84px!important;overflow:hidden!important;white-space:nowrap!important}'
       + '}';
     document.head.appendChild(st0);
   }
