@@ -3235,21 +3235,34 @@ function showAppIntroFilm(done){
      ends, and the guards below only step in when the film cannot play at all */
   function startFilm(){
     try { bg.muted = true; bg.play().catch(function(){}); } catch(e){}
+    /* a phone blocks sound until the first tap, and a play() with sound that is refused
+       never shows a frame: the film starts muted, which always plays, and the sound is
+       switched on the moment the picture is running. the first tap turns it on too. */
     try {
-      v.muted = false; v.volume = 1;
+      v.muted = true; v.volume = 1;
       var pr = v.play();
+      /* never unmute from script: chrome answers a scripted unmute by PAUSING the
+         element, which is why the film showed no picture at all. the sound comes on
+         from the first real tap, through unmute() below. */
       if (pr && pr.catch) pr.catch(function(){
-        /* a phone blocks sound until the first tap: the film still plays, silently */
         try { v.muted = true; var p2 = v.play(); if (p2 && p2.catch) p2.catch(function(){}); } catch(e){}
       });
     } catch(e){ try { v.muted = true; v.play(); } catch(x){} }
   }
+  function unmute(){
+    try { v.muted = false; } catch(e){}
+  }
+  try { document.addEventListener('pointerdown', unmute, {once:true}); document.addEventListener('touchstart', unmute, {once:true}); } catch(e){}
   v.addEventListener('ended', finish, {once:true});
   v.addEventListener('playing', function(){ playing = true; }, {once:true});
   /* nothing waits on loadeddata: the film shows if it arrives, and the layer leaves
      on its own clock either way */
   startFilm();
-  guardStart = setTimeout(function(){ if (!playing) finish(); }, 3000);
+  /* the film is allowed to load: three seconds was short enough that a phone on a slow
+     connection saw a flash and nothing else */
+  guardStart = setTimeout(function(){ if (!playing) finish(); }, 9000);
+  v.addEventListener('error', finish, {once:true});
+  bg.addEventListener('error', function(){}, {once:true});
   guardEnd = setTimeout(finish, 14000);
   setTimeout(tick, 90);
   return layer;
@@ -3755,7 +3768,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1028';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1029';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 var POOL_SND = {};
-function snd(n){
+function snd(n, lvl){
   try {
     if (n === 'ball' || n === 'pocket' || n === 'cue' || n === 'cushion'){
       var a = POOL_SND[n];
@@ -14,7 +14,7 @@ function snd(n){
         POOL_SND[n] = a;
       }
       var c = a.cloneNode();
-      c.volume = (n === 'ball' ? 0.42 : (n === 'cue' ? 0.5 : 0.62));
+      c.volume = (n === 'ball' ? Math.min(0.78, 0.30 + (lvl || 0) * 0.062) : (n === 'cue' ? 0.52 : 0.62));
       var pr = c.play();
       if (pr && pr.catch) pr.catch(function(){});
       return;
@@ -85,7 +85,7 @@ function texFor(name){
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-var COL = { 1:'#F2C81E',2:'#1D5FC4',3:'#C8261D',4:'#5B2A86',5:'#E8751A',6:'#1E7A46',7:'#7C1D22',8:'#0a0a0a' };
+var COL = { 1:'#EFB700',2:'#12459E',3:'#B81C12',4:'#481B70',5:'#DC6004',6:'#12703C',7:'#6B1418',8:'#080808' };
 function ballColour(id){ return COL[id > 8 ? id - 8 : id] || '#dddddd'; }
 
 function build(){
@@ -186,7 +186,7 @@ function build(){
         try {
           var c2 = document.createElement('canvas'); c2.width = 1024; c2.height = 512;
           var x2 = c2.getContext('2d');
-          x2.filter = 'blur(7px) brightness(0.62) saturate(1.08)';
+          x2.filter = 'blur(8px) brightness(0.22) saturate(1.10)';
           var k = Math.max(1024/im.width, 512/im.height);
           x2.drawImage(im, (1024 - im.width*k)/2, (512 - im.height*k)/2, im.width*k, im.height*k);
           x2.filter = 'none';
@@ -287,9 +287,9 @@ function build(){
   var felt = new THREE.Mesh(
     new THREE.BoxGeometry(W, 0.02, H),
     new THREE.MeshPhysicalMaterial({
-      map: clothTex, color: 0x39a86c, roughness: 0.82, metalness: 0.0,
-      sheen: 0.12, sheenColor: new THREE.Color(0x2f9e63), sheenRoughness: 0.85,
-      envMapIntensity: 0.35
+      map: clothTex, color: 0x0f7038, roughness: 0.74, metalness: 0.0,
+      sheen: 0.22, sheenColor: new THREE.Color(0x2f9e63), sheenRoughness: 0.62,
+      envMapIntensity: 0.14
     })
   );
   felt.position.y = 0; felt.receiveShadow = true;
@@ -300,8 +300,8 @@ function build(){
     var vc = document.createElement('canvas'); vc.width = vc.height = 256;
     var vx = vc.getContext('2d');
     var rg = vx.createRadialGradient(128, 128, 40, 128, 128, 186);
-    rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(0.62, 'rgba(4,40,22,.05)');
-    rg.addColorStop(1, 'rgba(4,40,22,.20)');
+    rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(0.55, 'rgba(3,26,15,.16)');
+    rg.addColorStop(1, 'rgba(3,26,15,.52)');
     vx.fillStyle = rg; vx.fillRect(0, 0, 256, 256);
     var vt = new THREE.CanvasTexture(vc);
     var vm = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
@@ -365,10 +365,10 @@ function build(){
   /* plain satin wood: no clearcoat at all. any specular lobe on a long rail at this
      angle becomes a bright streak, and a rough diffuse surface is what real lacquered
      wood looks like under a lamp */
-  var woodSide = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xffffff, roughness: 0.58, metalness: 0.0, envMapIntensity: 0.0 });
+  var woodSide = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xd2a97e, roughness: 0.58, metalness: 0.0, envMapIntensity: 0.0 });
   /* the top face of the rail is seen almost edge-on, so any gloss there blows out into a
      white band: it stays a matte lacquer while the side faces keep the shine */
-  var woodTop  = new THREE.MeshStandardMaterial({ map: woodTopTex, color: 0xffffff, roughness: 0.62, metalness: 0.0, envMapIntensity: 0.0 });
+  var woodTop  = new THREE.MeshStandardMaterial({ map: woodTopTex, color: 0xc79e75, roughness: 0.62, metalness: 0.0, envMapIntensity: 0.0 });
   var wood = woodSide;
   /* the grain has to read as lines along the rail, not as dots: the extrude's UVs are in
      world units, so the repeat is set to stretch one grain band down the whole length */
@@ -481,7 +481,7 @@ function build(){
   })();
   /* a gold band across the front panel, like the lobby's plates. it is merged with the
      pocket collars below into one gold mesh */
-  var goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.21, metalness: 1.0, envMapIntensity: 2.0 });
+  var goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.24, metalness: 1.0, envMapIntensity: 1.6 });
   var goldParts = [];
   goldParts.push(partOf(new THREE.BoxGeometry(W + rw*2 - 0.10, 0.016, 0.012), 0, rh*0.52, H/2 + rw + 0.004, 0));
   /* a thin gold line printed on the top edge of all four rails */
@@ -489,7 +489,7 @@ function build(){
      top face that catches the environment at a grazing angle and reads as a white band
      running the length of the table. a flat unlit quad cannot do that */
   (function(){
-    var goldLineMat = new THREE.MeshBasicMaterial({ color: 0xc9a13a });
+    var goldLineMat = new THREE.MeshBasicMaterial({ color: 0xc9a227 });
     var GLW = 0.013, GLY = rh - 0.0012;
     var parts = [];
     [[0,  H/2 + rw + 0.004, W + rw*2 - 0.03, GLW],
@@ -558,7 +558,7 @@ function build(){
   S.pockets = pockets.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
 
   /* the lamp over the table and a soft fill, with a real shadow map */
-  var amb = new THREE.HemisphereLight(0xffe2b0, 0x3d2612, 0.30);
+  var amb = new THREE.HemisphereLight(0xffdcae, 0x2a1a0c, 0.10);
   amb.position.set(0, 2, 0);
   scene.add(amb);
   /* a real environment map, made once from a small painted sky: bright lamps at the top
@@ -591,8 +591,10 @@ function build(){
     pmrem.dispose(); eqT.dispose();
     S.envReady = true;
   } catch(e){}
-  var lamp = new THREE.SpotLight(0xffe6bd, 24, 7.5, Math.PI/4.2, 0.42, 1.9);
-  lamp.position.set(0.55, 1.80, 0.85);
+  /* one warm lamp over the middle of the bed: the cloth is bright under it and falls off
+     to the rails, which is what makes a pool table read as a lit room */
+  var lamp = new THREE.SpotLight(0xffe3bb, 40, 7.0, Math.PI/5.2, 0.82, 1.45);
+  lamp.position.set(0.10, 1.95, 0.10);
   lamp.castShadow = true;
   /* 512 is enough for this table on a phone screen; a desktop gets 1024 */
   var shadowRes = Math.min(screen.width, screen.height) <= 900 ? 512 : 1024;
@@ -604,8 +606,8 @@ function build(){
   lamp.shadow.camera.updateProjectionMatrix();
   scene.add(lamp);
   S.lamp = lamp;
-  var lamp2 = new THREE.SpotLight(0xbcd4ff, 7, 6, Math.PI/2.8, 0.55, 1.8);
-  lamp2.position.set(1.55, 1.60, -0.95);
+  var lamp2 = new THREE.SpotLight(0xa8c4f0, 3.2, 5.5, Math.PI/2.6, 0.6, 1.9);
+  lamp2.position.set(1.75, 1.55, -1.15);
   scene.add(lamp2);
   S.lamp2 = lamp2;
 
@@ -688,12 +690,12 @@ function build(){
     var c = document.createElement('canvas'); c.width = c.height = 64;
     var x = c.getContext('2d');
     var g = x.createRadialGradient(32, 32, 2, 32, 32, 31);
-    g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(0.55, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0, 'rgba(0,0,0,.78)'); g.addColorStop(0.42, 'rgba(0,0,0,.46)'); g.addColorStop(0.72, 'rgba(0,0,0,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = g; x.beginPath(); x.arc(32, 32, 31, 0, 7); x.fill();
     var t = new THREE.CanvasTexture(c); return t;
   })();
   var shInst = new THREE.InstancedMesh(
-    new THREE.CircleGeometry(R*2.3, 18),
+    new THREE.CircleGeometry(R*2.9, 24),
     new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }),
     16
   );
@@ -708,7 +710,8 @@ function build(){
       var b = S.balls[i];
       shDummy.position.set(b.px, 0.011, b.pz);
       shDummy.rotation.set(-Math.PI/2, 0, 0);
-      shDummy.scale.setScalar(b.gone ? 0 : 1);
+      var sk2 = b.gone ? (b.sink ? Math.max(0, 1 - Math.min(1, b.sink)) : 0) : 1;
+      shDummy.scale.setScalar(sk2);
       shDummy.updateMatrix();
       shInst.setMatrixAt(i, shDummy.matrix);
     }
@@ -716,7 +719,7 @@ function build(){
   };
   /* a small light close to the bed puts one hard specular dot on every ball, which is
      what makes them read as glossy spheres instead of flat discs */
-  var ballKey = new THREE.PointLight(0xfff4de, 4.0, 4.5, 2.0);
+  var ballKey = new THREE.PointLight(0xfff0d2, 3.2, 3.2, 2.0);
   ballKey.position.set(0.25, 0.62, 0.42);
   scene.add(ballKey);
   S.ballKey = ballKey;
@@ -788,12 +791,15 @@ function build(){
       fm.rotation.x = -Math.PI/2; fm.position.y = 0.014; fm.visible = false;
       scene.add(fm); S.flashes.push({ m: fm, t: 0 });
     }
-    S.spark = function(x, z){
+    S.spark = function(x, z, str){
+      var p = Math.max(0, Math.min(1, ((str || 2) - 1) / 7));
       for (var k = 0; k < S.flashes.length; k++){
         var f = S.flashes[k];
         if (f.t <= 0){
           f.t = 0.16; f.m.position.x = x; f.m.position.z = z;
-          f.m.visible = true; f.m.material.opacity = 0.85;
+          f.a = 0.45 + p * 0.45; f.k = 0.75 + p * 0.85;
+          f.m.visible = true; f.m.material.opacity = f.a;
+          f.m.scale.setScalar(f.k);
           return;
         }
       }
@@ -915,11 +921,12 @@ function fitCamera(){
       var mm = measure(d);
       var m = Math.max(mm.x, mm.y);
       if (!isFinite(m) || m <= 0) break;
-      if (Math.abs(m - 0.90) < 0.005) break;
-      d *= m / 0.90;
+      if (Math.abs(m - 0.96) < 0.005) break;
+      d *= m / 0.96;
     }
   }
   measure(d);
+  S.camBase = S.cam.position.clone();
   S.fixedLook = target.clone();
   S.cam.lookAt(target);
   S.cam.updateProjectionMatrix();
@@ -1258,8 +1265,16 @@ function step(dt){
         b2.px += nx*overlap/2; b2.pz += nz*overlap/2;
         var va = a.vx*nx + a.vz*nz, vb = b2.vx*nx + b2.vz*nz;
         if (va - vb > 0.05){
-          snd('ball');
-          if (S.run && Math.abs(va - vb) > 1.1 && S.spark) S.spark((a.px + b2.px)/2, (a.pz + b2.pz)/2);
+          var hitV = Math.abs(va - vb);
+          snd('ball', hitV);
+          if (S.run && hitV > 1.1 && S.spark) S.spark((a.px + b2.px)/2, (a.pz + b2.pz)/2, hitV);
+          /* a hard hit kicks the camera for a tenth of a second: the table stays bolted
+             down, but the strike lands */
+          if (hitV > 3.0 && S.camBase){
+            S.shakeT = 0.09;
+            S.shakeA = Math.min(0.008, (hitV - 3.0) * 0.0016);
+            S.shakeOn = true;
+          }
           /* the first ball the white touches decides the foul: no contact at all is one */
           if (S.firstHit == null){
             if (a.cue) S.firstHit = b2.id;
@@ -1283,11 +1298,14 @@ function step(dt){
       if (Math.hypot(b.px - p.x, b.pz - p.z) < POT_R){
         b.gone = true; b.vx = 0; b.vz = 0;
         if (b.m){
-          /* it sinks: shrink and fade into the mouth, then disappear */
+          /* it falls in: the ball keeps its size and drops through the mouth, the way a
+             real ball disappears into a pocket */
           b.sink = 0.0001;
-          try { b.m.material.transparent = true; } catch(e){}
+          b.dropTo = { x: p.x, z: p.z };
+          try { b.m.material.transparent = false; } catch(e){}
         }
-        snd('pocket');
+        /* the knock comes when the ball lands in the pocket, not when it crosses the lip */
+        setTimeout(function(){ try { snd('pocket'); } catch(e){} }, 170);
         try { S.potted.push(b.id); } catch(e){}
         if (b.cue){
           /* a scratch is ball in hand: the white goes back where the player wants it.
@@ -1471,8 +1489,8 @@ function loop(){
     if (f.t <= 0) return;
     f.t -= dt;
     if (f.t <= 0){ f.m.visible = false; f.m.material.opacity = 0; return; }
-    f.m.material.opacity = 0.85 * (f.t / 0.16);
-    f.m.scale.setScalar(1 + (0.16 - f.t) * 5);
+    f.m.material.opacity = (f.a || 0.85) * (f.t / 0.16);
+    f.m.scale.setScalar((f.k || 1) * (1 + (0.16 - f.t) * 4));
   });
   if (S.cueShot && S.cue){
     S.cueShot.t += dt;
@@ -1485,12 +1503,27 @@ function loop(){
   }
   S.balls.forEach(function(b){
     if (!b.sink || !b.m) return;
-    b.sink += dt * 4.5;
+    b.sink += dt * 4.2;
     var k = Math.min(1, b.sink);
-    b.m.scale.setScalar(1 - k * 0.85);
-    if (b.m.material) b.m.material.opacity = 1 - k;
-    if (k >= 1){ b.m.visible = false; b.sink = 0; }
+    if (b.dropTo){ b.px += (b.dropTo.x - b.px) * 0.30; b.pz += (b.dropTo.z - b.pz) * 0.30; }
+    b.m.position.x = b.px; b.m.position.z = b.pz;
+    /* it falls straight through the bed and is gone: no shrinking, no fading */
+    b.m.position.y = (R + 0.0075) - k * (R * 4.0);
+    if (k >= 1){ b.m.visible = false; b.sink = 0; b.m.position.y = R + 0.0075; b.dropTo = null; }
   });
+  /* the strike shake: a couple of pixels for a tenth of a second */
+  if (S.shakeOn && S.camBase && S.cam){
+    S.shakeT -= dt;
+    if (S.shakeT > 0){
+      var sk = S.shakeA * (S.shakeT / 0.09);
+      S.cam.position.set(S.camBase.x + (Math.random()-0.5)*sk, S.camBase.y + (Math.random()-0.5)*sk, S.camBase.z + (Math.random()-0.5)*sk);
+      if (S.fixedLook) S.cam.lookAt(S.fixedLook);
+    } else {
+      S.cam.position.copy(S.camBase);
+      if (S.fixedLook) S.cam.lookAt(S.fixedLook);
+      S.shakeOn = false;
+    }
+  }
   if (S.trail && !S.trailOff){
     var tr = S.trail, cb = S.balls[0];
     var spd = cb && !cb.gone ? Math.hypot(cb.vx, cb.vz) : 0;
