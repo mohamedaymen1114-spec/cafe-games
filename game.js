@@ -3553,9 +3553,7 @@ var CafeAudio = (function(){
   /* ---------- the section music: four loops, one at a time, crossfaded ---------- */
   var TRACKS = {
     table: 'assets/music/table.mp3',
-    slots: 'assets/music/slots.mp3',
     cards: 'assets/music/cards.mp3',
-    fish:  'assets/music/fish.mp3'
   };
   var trackId = null, trackEl = null, lastTrack = null, trackEls = {};
 
@@ -3768,7 +3766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1029';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1030';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5880,7 +5878,9 @@ function ensureHome2Css(){
 var BILLIARDS_3D = true;
 /* the 3D table hands back to the 2D screen if the device cannot start WebGL */
 if (typeof window !== 'undefined'){ window.addEventListener('cafe-billiards-2d', function(){ try { launch('billiards'); } catch(e){} }); }   /* the 3D table; the 2D screen stays in the build behind this flag */
-var SLOTS_ENABLED = true;
+/* the slot machines are switched off in the interface at the owner's request (26 dec).
+   the files, the games and the code all stay: one flag brings them back. */
+var SLOTS_ENABLED = false;
 var SLOTS_HIDDEN = { bass:1, olympus:1, five:1, vip:1, pharaoh:1, mythic:1, wild:1, sport:1, fruit:1, modern:1 };
 var SLOTS_TAB_HIDDEN = { dragon:1, apples:1, kora:1, warrior:1, sweets:1 };
 function slotsOn(k){ return SLOTS_ENABLED && !SLOTS_HIDDEN[k]; }
@@ -6007,25 +6007,27 @@ var LOBBY_CSS = `
 .lb-hero-sub{font:700 10px 'Tajawal','Cairo',system-ui,sans-serif;color:#EDE3CF;opacity:.92}
 .lb-hero-go{flex:0 0 auto;padding:6px 14px;border-radius:999px;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 #FFF6D8}
-.lb-chips{display:flex;gap:6px;flex:0 0 auto;overflow-x:auto;padding-bottom:1px}
-.lb-chip{flex:0 0 auto;padding:5px 12px;border-radius:999px;border:1px solid rgba(243,197,106,.5);
-  background:rgba(12,20,16,.72);color:#E9DCC0;font:800 11px 'Tajawal','Cairo',system-ui,sans-serif}
+.lb-chips{display:flex;gap:9px;flex:0 0 auto;overflow-x:auto;padding:2px 0 4px}
+.lb-chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:10px 20px;border-radius:14px;border:1.5px solid rgba(243,197,106,.6);
+  background:rgba(12,20,16,.82);color:#F4E7CB;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;
+  box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 .lb-gamegrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:48px;gap:7px;align-content:start;padding-bottom:4px}
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:104px;gap:10px;align-content:start;padding-bottom:8px}
 .lb-gcard{position:relative;height:100%;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
   background:#0b1119 center/cover no-repeat;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
   filter:saturate(1.65) brightness(1.35) contrast(1.05);}
 .lb-gcard:active{transform:scale(.97);filter:saturate(1.7) brightness(1.45) contrast(1.05)}
-.lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;height:22%;min-height:16px;
+.lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;height:26%;min-height:26px;
   display:flex;align-items:center;justify-content:center;
   background:#000000;border-top:1px solid rgba(243,197,106,.7);
-  font:900 13px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF !important;text-align:center;
+  font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF !important;text-align:center;
   text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cafe-lobby .lb-gcard-plate,.cafe-lobby .lb-gcard-name{color:#FFFFFF !important}
-@media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (max-height:420px){ .lb-hero{flex-basis:62px} .lb-hero-name{font-size:17px} .lb-gamegrid{grid-auto-rows:58px} .lb-hero-sub{display:none} }
+@media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:118px} .lb-chip{font-size:15px;padding:9px 16px} }
+@media (max-height:420px){ .lb-hero{flex-basis:62px} .lb-hero-name{font-size:17px} .lb-gamegrid{grid-auto-rows:96px;grid-template-columns:repeat(4,minmax(0,1fr))} .lb-hero-sub{display:none} .lb-chip{min-height:36px;padding:7px 14px;font-size:13px} }
 
 /* the stack: half panels on top, full panels under them, all sharing the height */
 .lb-secs.lb-stack{display:flex;flex-direction:column;gap:9px;height:100%;min-height:0}
@@ -6646,6 +6648,7 @@ function renderLobbyHome(){
   var SECTIONS = [
     { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp', wide:true },
     { key:'mini',   name:'ألعاب مصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
+    { key:'cards',  name:'ألعاب الورق', art:'assets/lobby/sections/sec-cards.webp', artP:'assets/lobby/sections/sec-cards-p.webp', half:true },
     { key:'all',    name:'كل الألعاب', art:'assets/lobby/sections/sec-all.webp', artP:'assets/lobby/sections/sec-all-p.webp', wide:true }
   ];
   /* each section wears its own colour: the lobby header, the card ring and the
@@ -6745,19 +6748,10 @@ function renderLobbyHome(){
       { name:'أربعة في صف', art:'assets/cards/card-fourline.webp', go:function(){ launch('fourline'); } },
       { name:'ريفيرسي', art:'assets/cards/card-reversi.webp', go:function(){ launch('reversi'); } }
     ];
-    var slots = [
-      { name:'الصياد', art:'assets/cards/card-fishing.webp', go:function(){ launch('slots','bass'); } },
-      { name:'ملك أوليمبوس', art:'assets/cards/card-olympus.webp', go:function(){ launch('olympus'); } },
-      { name:'التنين', art:'assets/cards/card-dragon.png', go:function(){ launch('dragon'); } },
-      { name:'الحلوى', art:'assets/cards/card-sweets.png', go:function(){ launch('slots','sweets'); } },
-      { name:'التفاح', art:'assets/cards/card-apples.webp', go:function(){ launch('apples'); } },
-      { name:'خمس بكرات', art:'assets/cards/card-five.webp', go:function(){ launch('slots','five'); } },
-      { name:'VIP ذهبي', art:'assets/cards/card-vip.webp', go:function(){ launch('slots','vip'); } },
-      { name:'فواكه كلاسيك', art:'assets/cards/card-fruits.webp', go:function(){ launch('slots','fruit'); } },
-      { name:'بطل الكورة', art:'assets/cards/card-kora.webp', go:function(){ launch('slots','kora'); } },
-      { name:'الفرعون', art:'assets/cards/card-pharaoh.webp', go:function(){ launch('slots','pharaoh'); } },
-      { name:'المحارب', art:'assets/cards/card-warrior.webp', go:function(){ launch('slots','warrior'); } }
-    ];
+    /* the slot machines are gone from the app (owner's decision, 26 dec): the eleven
+       machines, the wheel cabinet and their art. the section below stays empty so the
+       door hides itself instead of opening on nothing. */
+    var slots = [];
     var mini = [
       { name:'ترتيب العناصر', art:'assets/items/honey.webp', go:function(){ launch('goods'); } },
       { name:'البالونات', art:'assets/cards/card-balloons.webp', go:function(){ launch('balloons'); } },
@@ -6795,7 +6789,16 @@ function renderLobbyHome(){
     if (key === 'slots') return slotsShown;
     if (key === 'mini') return mini.concat(cards);
     if (key === 'cards') return cards;
-    return tables.concat(mini, cards);
+    /* the everything door carries every single game, the slot machines included. the two
+       extra slot entries are the same games as cards that are already here, so they are
+       left out of this one list only - nothing is dropped from its own section */
+    var seen = {}, out = [];
+    tables.concat(slotsShown, mini, cards).forEach(function(g){
+      if (g.name === 'ألعاب حديثة' || g.name === 'عجلة الحظ') return;
+      if (seen[g.name]) return;
+      seen[g.name] = 1; out.push(g);
+    });
+    return out;
   }
 
   function paintSection(){
@@ -6825,7 +6828,7 @@ function renderLobbyHome(){
 
     /* the doors of the other families, as small equal chips, so nothing is lost */
     var chips = el('div','lb-chips');
-    SECTIONS.forEach(function(sec, si){
+    SECTIONS.filter(function(sec){ return sec.key !== 'slots' || SLOTS_ENABLED; }).forEach(function(sec, si){
       var c = el('button','lb-chip' + (si === 0 ? ' on' : ''), sec.name);
       c.type = 'button';
       c.addEventListener('click', function(){ CafeAudio.sfx('tap'); showSectionLobby(sec); });
@@ -6898,8 +6901,13 @@ function renderLobbyHome(){
     setTimeout(tick, 80);
   }
 
+  /* a section's own intro plays once per session: opening the same tab again should
+     not cost another five seconds */
+  var SECTION_INTRO_DONE = {};
   function showSectionLobby(sec){
     if (!sec) return;
+    if (SECTION_INTRO_DONE[sec.key]){ openSectionScreen(sec); return; }
+    SECTION_INTRO_DONE[sec.key] = 1;
     sectionIntro(sec, function(){ openSectionScreen(sec); });
   }
 
@@ -7189,14 +7197,20 @@ function renderLobbyHome(){
   nextB.addEventListener('click', function(){ CafeAudio.sfx('tap'); scrollRow(1); });
   wrap.appendChild(prevB); wrap.appendChild(nextB);
 
+  function secByKey(k){
+    for (var i = 0; i < SECTIONS.length; i++){ if (SECTIONS[i].key === k) return SECTIONS[i]; }
+    return SECTIONS[0];
+  }
   var rail = el('div','lb-rail');
   var RAIL = [
-    { label:'الألعاب', sect:'tables',   svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>', fn:function(){ showSectionLobby(SECTIONS[0]); } },
-    { label:'المصغرة', sect:'mini', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3"/></svg>', fn:function(){ showSectionLobby(SECTIONS[1]); } },
+    { label:'الألعاب', sect:'tables',   svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>', fn:function(){ showSectionLobby(secByKey('tables')); } },
+    { label:'السلوتس', sect:'slots', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/><circle cx="6" cy="9" r="1.1"/><circle cx="12" cy="9" r="1.1"/><circle cx="18" cy="9" r="1.1"/></svg>', fn:function(){ showSectionLobby(secByKey('slots')); } },
+    { label:'الورق', sect:'cards', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9.5 8.5c0 1.2 1 1.8 2.5 2.8 1.5-1 2.5-1.6 2.5-2.8a1.6 1.6 0 0 0-2.5-1.3 1.6 1.6 0 0 0-2.5 1.3Z"/></svg>', fn:function(){ showSectionLobby(secByKey('cards')); } },
+    { label:'المصغرة', sect:'mini', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3"/></svg>', fn:function(){ showSectionLobby(secByKey('mini')); } },
     { label:'الباقات', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h16v12H4z"/><path d="M2 8h20v3H2zM12 8v12"/></svg>', fn:function(){ showVipShelf(); } },
     { label:'العضوية', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>', fn:function(){ showMyItems(); } }
   ];
-  RAIL.forEach(function(item, ri){
+  RAIL.filter(function(item){ return item.sect !== 'slots' || SLOTS_ENABLED; }).forEach(function(item, ri){
     var rb = el('button','lb-railtab' + (ri === 0 ? ' on' : '') + (item.sect ? ' lb-sect' : ''));
     if (item.sect) rb.setAttribute('data-sect', item.sect);
     rb.innerHTML = item.svg;
@@ -7498,17 +7512,15 @@ window.CafeGames = window.CafeGames || {};
    plays, and there is no way past it until it is full */
 var GAME_INTRO = {
   domino:'videos/domino.mp4', ludo:'videos/ludo.mp4', xo:'videos/xo.mp4',
-  memory:'videos/memory.mp4', slots:'videos/fruits.mp4', olympus:'videos/olympus.mp4',
-  roulette:'videos/roulette.mp4', cups:'videos/cups.mp4', apples:'videos/apples.mp4'
+  memory:'videos/memory.mp4',
+  roulette:'videos/roulette.mp4', cups:'videos/cups.mp4'
 };
 /* the still behind the film: the game's own art, so the space around the frame is
    the machine the player tapped and never a black bar */
 var GAME_INTRO_ART = {
   domino:'assets/domino-surface.webp', ludo:'assets/ludo-board.webp', xo:'assets/xo-board.webp',
-  memory:'assets/bg-b.jpg', slots:'assets/machines/bass/bg-fish.webp',
-  olympus:'assets/machines/olympus/room-olympus.webp',
-  roulette:'assets/cards/card-roulette.webp', cups:'assets/cards/card-cups.webp',
-  apples:'assets/cards/card-apples.webp'
+  memory:'assets/bg-b.jpg',
+  roulette:'assets/cards/card-roulette.webp', cups:'assets/cards/card-cups.webp'
 };
 function playGameIntro(def, done){
   var src = GAME_INTRO[def && def.id];
