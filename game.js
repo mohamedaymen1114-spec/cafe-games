@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1035';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1036';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6014,6 +6014,12 @@ var LOBBY_CSS = `
   background:rgba(12,20,16,.82);color:#F4E7CB;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;
   box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
+.lb-groups{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px;padding-bottom:10px}
+.lb-group-h{display:flex;align-items:center;gap:8px;padding:9px 4px 3px}
+.lb-group-t{font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A;letter-spacing:.01em;white-space:nowrap}
+.lb-group-c{font:800 11px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A;background:rgba(243,197,106,.14);
+  border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:1px 7px;min-width:22px;text-align:center}
+.lb-group-h:after{content:'';flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(243,197,106,.38),rgba(243,197,106,0))}
 .lb-gamegrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:104px;gap:10px;align-content:start;padding-bottom:8px}
 .lb-gcard{position:relative;height:100%;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
@@ -6646,15 +6652,22 @@ function renderLobbyHome(){
   /* four doors, the way the lobby was asked for: the two game families, everything in
      one place, and the small games. the paper games live inside the small games door so
      nothing is lost by dropping their own door */
+  /* the seven families the owner asked for, plus the everything door. a family with
+     no game in it yet stays out of the list until its first game lands, so the app
+     never shows an empty tab. */
   var SECTIONS = [
     { key:'tables', name:'ألعاب الطاولة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp', wide:true },
-    { key:'mini',   name:'ألعاب مصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
     { key:'cards',  name:'ألعاب الورق', art:'assets/lobby/sections/sec-cards.webp', artP:'assets/lobby/sections/sec-cards-p.webp', half:true },
+    { key:'words',  name:'ألعاب الكلمات', art:'assets/lobby/sections/sec-cards.webp', artP:'assets/lobby/sections/sec-cards-p.webp', half:true },
+    { key:'quiz',   name:'مسابقات', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
+    { key:'mini',   name:'ألعاب مصغرة', art:'assets/lobby/sections/sec-mini.webp', artP:'assets/lobby/sections/sec-mini-p.webp', half:true },
+    { key:'arcade', name:'أركيد ورياضة', art:'assets/lobby/sections/sec-tables.webp', artP:'assets/lobby/sections/sec-tables-p.webp', half:true },
+    { key:'manage', name:'إدارة', art:'assets/lobby/sections/sec-all.webp', artP:'assets/lobby/sections/sec-all-p.webp', half:true },
     { key:'all',    name:'كل الألعاب', art:'assets/lobby/sections/sec-all.webp', artP:'assets/lobby/sections/sec-all-p.webp', wide:true }
   ];
   /* each section wears its own colour: the lobby header, the card ring and the
      play plate all take the section accent instead of one gold for everything */
-  var SECTION_ACCENT = { tables:'#F3C56A', slots:'#FF7BD5', mini:'#FF6B5A', cards:'#5BE3C8', all:'#F3C56A' };
+  var SECTION_ACCENT = { tables:'#F3C56A', cards:'#5BE3C8', words:'#8FA8FF', quiz:'#FFC65A', mini:'#FF6B5A', arcade:'#59D6FF', manage:'#B58CFF', all:'#F3C56A', slots:'#FF7BD5' };
 
   /* ---- extra play styles: a quick, a slow, a clock and a computer style per game ---- */
   var MODE_DEFS = {
@@ -6786,15 +6799,22 @@ function renderLobbyHome(){
     if (SLOTS_ENABLED && slotsTabOn('wheel') && !slotsShown.some(function(it){ return it.name === 'عجلة الحظ'; })){
       slotsShown.push({ name:'عجلة الحظ', art:'assets/cards/card-fruitwheel.webp', go:function(){ launch('fruitwheel'); } });
     }
+    /* words, quiz, arcade and management fill up as their games land: until then
+       they are empty and their door is hidden, never shown empty */
+    var words = [], quiz = [], arcade = [], manage = [];
     if (key === 'tables') return tables;
     if (key === 'slots') return slotsShown;
-    if (key === 'mini') return mini.concat(cards);
+    if (key === 'mini') return mini;
     if (key === 'cards') return cards;
+    if (key === 'words') return words;
+    if (key === 'quiz') return quiz;
+    if (key === 'arcade') return arcade;
+    if (key === 'manage') return manage;
     /* the everything door carries every single game, the slot machines included. the two
        extra slot entries are the same games as cards that are already here, so they are
        left out of this one list only - nothing is dropped from its own section */
     var seen = {}, out = [];
-    tables.concat(slotsShown, mini, cards).forEach(function(g){
+    tables.concat(slotsShown, mini, cards, words, quiz, arcade, manage).forEach(function(g){
       if (g.name === 'ألعاب حديثة' || g.name === 'عجلة الحظ') return;
       if (seen[g.name]) return;
       seen[g.name] = 1; out.push(g);
@@ -6829,7 +6849,9 @@ function renderLobbyHome(){
 
     /* the doors of the other families, as small equal chips, so nothing is lost */
     var chips = el('div','lb-chips');
-    SECTIONS.filter(function(sec){ return sec.key !== 'slots' || SLOTS_ENABLED; }).forEach(function(sec, si){
+    SECTIONS.filter(function(sec){ return sec.key !== 'slots' || SLOTS_ENABLED; })
+      .filter(function(sec){ return sec.key === 'all' || sectionGames(sec.key).length > 0; })
+      .forEach(function(sec, si){
       var c = el('button','lb-chip' + (si === 0 ? ' on' : ''), sec.name);
       c.type = 'button';
       c.addEventListener('click', function(){ CafeAudio.sfx('tap'); showSectionLobby(sec); });
@@ -6837,31 +6859,49 @@ function renderLobbyHome(){
     });
     row.appendChild(chips);
 
-    var grid = el('div','lb-gamegrid');
-    var list = sectionGames('all').filter(function(g){ return !g.soon; });
-    list.forEach(function(g){
-      var c = el('button','lb-gcard');
-      c.type = 'button';
-      if (g.art) c.style.backgroundImage = 'url("' + g.art + '")';
-      c.setAttribute('aria-label', g.name);
-      /* the whole game picture, never a slice of it: the picture is fitted inside the
-         card and the space at its sides is the same picture, blurred, so the card is
-         full and nothing of the art is lost */
-      if (g.art){
-        var art = document.createElement('img');
-        art.className = 'lb-gcard-art'; art.src = g.art; art.alt = '';
-        c.appendChild(art);
-      }
-      var plate = el('span','lb-gcard-plate');
-      plate.appendChild(el('span','lb-gcard-name', g.name));
-      c.appendChild(plate);
-      c.addEventListener('click', function(){
-        CafeAudio.sfx('tap');
-        if (g.go) g.go();
+    /* the home screen is divided by family, each family with its own heading, so the
+       page reads as sections instead of one long undivided list */
+    var groups = el('div','lb-groups');
+    var drawn = {};
+    SECTIONS.forEach(function(sec){
+      if (sec.key === 'all') return;
+      if (sec.key === 'slots' && !SLOTS_ENABLED) return;
+      var list = sectionGames(sec.key).filter(function(g){ return !g.soon; });
+      if (!list.length) return;
+      var head = el('div','lb-group-h');
+      head.appendChild(el('span','lb-group-t', sec.name));
+      head.appendChild(el('span','lb-group-c', fmtNum(list.length)));
+      groups.appendChild(head);
+      var grid = el('div','lb-gamegrid');
+      list.forEach(function(g){
+        if (drawn[g.name]) return;
+        drawn[g.name] = 1;
+        grid.appendChild(gameCard(g));
       });
-      grid.appendChild(c);
+      groups.appendChild(grid);
     });
-    row.appendChild(grid);
+    row.appendChild(groups);
+  }
+
+  /* one game card: the whole picture, the name on a soft shadow under it */
+  function gameCard(g){
+    var c = el('button','lb-gcard');
+    c.type = 'button';
+    if (g.art) c.style.backgroundImage = 'url("' + g.art + '")';
+    c.setAttribute('aria-label', g.name);
+    if (g.art){
+      var art = document.createElement('img');
+      art.className = 'lb-gcard-art'; art.src = g.art; art.alt = '';
+      c.appendChild(art);
+    }
+    var plate = el('span','lb-gcard-plate');
+    plate.appendChild(el('span','lb-gcard-name', g.name));
+    c.appendChild(plate);
+    c.addEventListener('click', function(){
+      CafeAudio.sfx('tap');
+      if (g.go) g.go();
+    });
+    return c;
   }
 
   /* the five seconds that open a section: its own art, its name, and the same red

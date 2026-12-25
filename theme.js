@@ -111,6 +111,11 @@ var CSS = `
   grid-template-rows:none !important;grid-auto-rows:150px !important;
   gap:10px !important;overflow-y:auto !important;overflow-x:hidden !important;
   align-content:start !important;padding-bottom:10px !important}
+/* the home is a stack of family groups now: each group's grid is laid out by the rule
+   above but the scrolling belongs to the wrapper, not to every group */
+.lb-groups .lb-gamegrid{overflow:visible !important;flex:0 0 auto !important}
+.lb-groups{scrollbar-width:thin}
+
 @media (max-width:700px){
   .lb-gamegrid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;
     grid-auto-rows:132px !important;gap:9px !important}
