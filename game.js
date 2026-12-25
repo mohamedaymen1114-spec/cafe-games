@@ -3766,7 +3766,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1030';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1031';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6007,9 +6007,9 @@ var LOBBY_CSS = `
 .lb-hero-sub{font:700 10px 'Tajawal','Cairo',system-ui,sans-serif;color:#EDE3CF;opacity:.92}
 .lb-hero-go{flex:0 0 auto;padding:6px 14px;border-radius:999px;font:900 12.5px 'Tajawal','Cairo',system-ui,sans-serif;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 #FFF6D8}
-.lb-chips{display:flex;gap:9px;flex:0 0 auto;overflow-x:auto;padding:2px 0 4px}
-.lb-chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;
-  padding:10px 20px;border-radius:14px;border:1.5px solid rgba(243,197,106,.6);
+.lb-chips{display:flex;flex-wrap:wrap;gap:9px;flex:0 0 auto;overflow:visible;padding:2px 0 4px}
+.lb-chip{flex:1 1 calc(50% - 5px);min-width:0;display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+  padding:10px 12px;border-radius:14px;border:1.5px solid rgba(243,197,106,.6);
   background:rgba(12,20,16,.82);color:#F4E7CB;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;
   box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}

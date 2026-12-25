@@ -101,18 +101,19 @@ var CSS = `
   padding:0 6px 3px !important;
   background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.30) 42%,rgba(0,0,0,.78) 100%) !important;
   border-top:0 !important}
-.lb-gcard-name{font-size:12px !important;background:none !important;
+.lb-gcard-name{font-size:13px !important;background:none !important;
   -webkit-background-clip:border-box !important;background-clip:border-box !important;
   color:#FFF3D2 !important;-webkit-text-fill-color:#FFF3D2 !important;-webkit-text-stroke:0 !important;
   text-shadow:0 1px 2px #000,0 2px 8px rgba(0,0,0,.95) !important;filter:none !important}
 /* six across and two rows: all twelve games on the screen at once, no row cut in
    half at the bottom, and each card is close to the shape of its own picture */
-.lb-gamegrid{grid-template-columns:repeat(6,minmax(0,1fr)) !important;
-  grid-template-rows:repeat(2,minmax(0,1fr)) !important;grid-auto-rows:0 !important;
-  gap:6px !important;overflow:hidden !important;align-content:stretch !important;padding-bottom:0 !important}
+.lb-gamegrid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  grid-template-rows:none !important;grid-auto-rows:150px !important;
+  gap:10px !important;overflow-y:auto !important;overflow-x:hidden !important;
+  align-content:start !important;padding-bottom:10px !important}
 @media (max-width:700px){
-  .lb-gamegrid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-    grid-template-rows:repeat(3,minmax(0,1fr)) !important}
+  .lb-gamegrid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    grid-auto-rows:132px !important;gap:9px !important}
 }
 
 /* ---------- شاشة الدخول على الشاشات القصيرة ---------- */
