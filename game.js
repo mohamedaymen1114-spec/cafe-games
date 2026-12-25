@@ -324,7 +324,8 @@ body.has-notice .cafe-full{padding-top:calc(var(--notice-h,42px) + 10px + env(sa
 .cv-mode .cv-mode-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
   background:rgba(255,255,255,.07);}
 .cv-mode .cv-mode-sub{display:block;font-size:12.6px;font-weight:600;color:#A6B6C4;margin-top:4px;line-height:1.75;letter-spacing:.1px;}
-html.cafe-nobuild .ap-ver,html.cafe-nobuild .rl-ver,html.cafe-nobuild .cp-ver,html.cafe-nobuild .cafe-ver,html.cafe-nobuild .cafe-build-row{display:none!important;}
+html.cafe-nobuild .ap-ver,html.cafe-nobuild .rl-ver,html.cafe-nobuild .cp-ver,html.cafe-nobuild .cafe-ver{display:none!important;}
+/* the version line in the settings screen stays visible: anyone can see which build the app is on */
 .cv-mode.cv-primary{border-color:rgba(243,197,106,.5);
   background:linear-gradient(160deg,rgba(243,197,106,.2),rgba(243,197,106,.05) 60%,#151D27);}
 .cv-mode.cv-primary .cv-mode-ico{background:linear-gradient(160deg,#FFD98A,#E0AC42);color:#2A1B04;}
@@ -3766,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1033';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1034';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
