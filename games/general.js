@@ -58,13 +58,18 @@ var CSS = `
 .gn-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
 .gn-track{width:100%;height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .gn-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
-.gn-diff{position:absolute;right:2px;top:84px;bottom:150px;width:30px;display:flex;flex-direction:column;
-  align-items:center;justify-content:flex-end;gap:6px;pointer-events:none;z-index:40}
-.gn-diff .rail{position:relative;width:9px;flex:1 1 auto;border-radius:999px;background:rgba(6,12,9,.75);
-  border:1px solid rgba(143,224,184,.35);overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,.6)}
-.gn-diff .fill{position:absolute;left:0;right:0;bottom:0;height:0%;border-radius:999px;
-  background:linear-gradient(180deg,#C8342C,#F3C56A 45%,#8FE0B8);transition:height .35s ease,background .35s ease}
-.gn-diff .tag{font:900 8px 'Tajawal',sans-serif;color:#8FE0B8;text-align:center;line-height:1.2;width:30px}
+.gn-lvl{display:flex;align-items:center;gap:7px;margin:2px auto 0;padding:5px 10px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(24,42,35,.95),rgba(8,15,12,.95));border:1px solid rgba(143,224,184,.3);
+  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);width:fit-content}
+.gn-lvl .lb{font:900 9.5px 'Tajawal',sans-serif;color:rgba(234,247,240,.7);letter-spacing:.2px}
+.gn-lvl .segs{display:flex;gap:4px}
+.gn-lvl .seg{width:26px;height:7px;border-radius:999px;background:rgba(255,255,255,.11);
+  box-shadow:inset 0 0 4px rgba(0,0,0,.5);transition:background .3s ease,box-shadow .3s ease,transform .18s ease}
+.gn-lvl .seg.on1{background:linear-gradient(90deg,#4FC08A,#8FE0B8);box-shadow:0 0 10px rgba(143,224,184,.65)}
+.gn-lvl .seg.on2{background:linear-gradient(90deg,#E0B24F,#F5D98A);box-shadow:0 0 10px rgba(240,200,110,.65)}
+.gn-lvl .seg.on3{background:linear-gradient(90deg,#D2503F,#F0907A);box-shadow:0 0 10px rgba(220,90,70,.6)}
+.gn-lvl .seg.pop{transform:scaleY(1.9)}
+.gn-lvl b{font:900 10px 'Tajawal',sans-serif;color:#EAF7F0;direction:ltr}
 .gn-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .gn-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
   font:700 11px 'Tajawal',sans-serif;color:rgba(236,250,244,.8);line-height:1.5}
@@ -104,7 +109,20 @@ function nextQ(){
     el.textContent = opts[i]; el.className = 'gn-o'; el.setAttribute('data-v', opts[i]);
   });
   if (S.idxEl) S.idxEl.textContent = num(S.idx + 1) + ' / ' + num(S.total);
-  if (S.diffFill){ var dq = (S.idx + 1) / S.total; S.diffFill.style.height = Math.round(dq*100) + '%'; if (S.diffTag) S.diffTag.textContent = 'صعوبة ' + num(Math.ceil(dq*3)); }
+  if (S.segs){
+    var dq = (S.idx + 1) / S.total;
+    var lv = Math.max(1, Math.min(3, Math.ceil(dq*3)));
+    if (S.lvlNum) S.lvlNum.textContent = num(lv) + '/٣';
+    S.segs.forEach(function(sg, i){
+      var on = i < lv;
+      sg.className = 'seg' + (on ? (' on' + lv) : '');
+      if (on && lv > (S.lastLvl||0) && i === lv-1){
+        sg.classList.add('pop');
+        setTimeout(function(){ sg.classList.remove('pop'); }, 220);
+      }
+    });
+    S.lastLvl = lv;
+  }
   S.t0 = Date.now();
   if (S.raf) cancelAnimationFrame(S.raf);
   tick();
@@ -192,13 +210,15 @@ function mount(host, ctx){
   again.onclick = function(){ start(); };
   acts.appendChild(again);
 
-  var diff = document.createElement('div'); diff.className='gn-diff';
-  var rail = document.createElement('div'); rail.className='rail';
-  var fill = document.createElement('i'); fill.className='fill'; rail.appendChild(fill);
-  var tag = document.createElement('div'); tag.className='tag'; tag.textContent='صعوبة';
-  diff.appendChild(rail); diff.appendChild(tag);
-  S.diffFill = fill; S.diffTag = tag;
-  root.appendChild(diff);
+  var lvl = document.createElement('div'); lvl.className='gn-lvl';
+  var lb = document.createElement('span'); lb.className='lb'; lb.textContent='المستوى';
+  var segs = document.createElement('div'); segs.className='segs';
+  S.segs = [];
+  for (var si=0; si<3; si++){ var sg = document.createElement('i'); sg.className='seg'; segs.appendChild(sg); S.segs.push(sg); }
+  var lvNum = document.createElement('b'); lvNum.textContent = '1/3';
+  lvl.appendChild(lb); lvl.appendChild(segs); lvl.appendChild(lvNum);
+  S.lvlNum = lvNum; S.lastLvl = 0;
+  top.appendChild(lvl);
   root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
   host.appendChild(root);
   start();
