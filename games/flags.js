@@ -91,7 +91,7 @@ function nextQ(){
   var q = S.bank[S.idx % S.bank.length];
   S.q = q;
   if (S.flagEl) S.flagEl.innerHTML = q.s;
-  var opts = q.w.concat([q.name]);
+  var opts = (window.CafeOpts && CafeOpts.build({a:q.name, w:q.w})) || q.w.concat([q.name]);
   for (var i = opts.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
   S.optEls.forEach(function(el, i){
     el.textContent = opts[i]; el.className = 'fg-o'; el.setAttribute('data-v', opts[i]);

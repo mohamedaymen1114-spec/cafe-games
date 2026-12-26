@@ -70,7 +70,7 @@ function nextQ(){
   var it = S.items[S.idx % S.items.length];
   S.q = it;
   if (S.imgEl){ S.imgEl.src = it.img; S.imgEl.alt = 'صورة'; }
-  var opts = it.w.concat([it.a]);
+  var opts = (window.CafeOpts && CafeOpts.build({a:it.a, w:it.w})) || it.w.concat([it.a]);
   for (var i = opts.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
   S.optEls.forEach(function(el, i){
     el.textContent = opts[i]; el.className = 'gp-o'; el.setAttribute('data-v', opts[i]);
