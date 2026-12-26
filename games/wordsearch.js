@@ -1,0 +1,213 @@
+/* وصل الكلمات: شبكة حروف فيها كلمات مخفية في أي اتجاه.
+   دوس على أول حرف وآخر حرف والكلمة تتعلّم عليها. */
+(function(){
+'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
+var WORDS = ['قهوة','سكر','حليب','تمر','عسل','نخل','بحر','قمر','شمس','مطر','كتاب','قلم','ورد','شجر','جبل','صديق','سلام','كلام','ليل','صبح','حلم','عقل','صبر','نور'];
+var LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+var CSS = `
+.ws-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
+  background:radial-gradient(120% 90% at 50% 0%,#141c18,#040706 76%)!important;
+  background-color:#040706!important;
+  color:#EAF6EF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.ws-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.ws-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#8FE0B8}
+.ws-scores{display:flex;gap:8px;justify-content:center}
+.ws-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
+  border:1px solid rgba(143,224,184,.28);background:rgba(7,12,10,.72)}
+.ws-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
+.ws-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
+.ws-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.ws-grid{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:100%;max-width:min(100%,50vh);aspect-ratio:1/1;
+  background:linear-gradient(180deg,#1c2a24,#0a1210);
+  box-shadow:inset 0 0 0 2px rgba(143,224,184,.18),0 14px 30px rgba(0,0,0,.55);touch-action:manipulation}
+.ws-c{position:relative;border:0;padding:0;border-radius:7px;display:grid;place-items:center;cursor:pointer;
+  background:linear-gradient(180deg,#2b3d36,#18251f);color:#EAF6EF;
+  font:900 15px 'Tajawal',sans-serif;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)}
+.ws-c.sel{box-shadow:inset 0 0 0 2px #8FE0B8}
+.ws-c.hit{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);color:#04160b;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),0 0 10px rgba(63,191,122,.4)}
+.ws-words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:min(100%,52vh)}
+.ws-w{padding:5px 10px;border-radius:9px;border:1px solid rgba(143,224,184,.28);background:rgba(8,14,12,.7);
+  font:800 11.5px 'Tajawal',sans-serif;color:#DFF5E9}
+.ws-w.done{background:rgba(63,191,122,.25);border-color:#3FBF7A;color:#B8F5D2;text-decoration:line-through}
+.ws-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
+.ws-tip{flex:0 0 auto;padding:9px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
+  font:700 11px 'Tajawal',sans-serif;color:rgba(236,250,244,.8);line-height:1.5}
+.ws-acts{flex:0 0 auto;display:flex;gap:8px}
+.ws-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(143,224,184,.4);
+  background:linear-gradient(180deg,#1d3f33,#0c1e18);color:#EFFFF8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+.ws-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,7,5,.88);border-radius:16px;z-index:5}
+.ws-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(143,224,184,.4);
+  background:rgba(9,16,13,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.ws-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#8FE0B8}
+.ws-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E6F8EE}
+`;
+function inject(){
+  if (document.getElementById('ws-css')) return;
+  var st = document.createElement('style'); st.id = 'ws-css'; st.textContent = CSS;
+  document.head.appendChild(st);
+}
+var DIRS = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+var S = { n:8, count:5, grid:[], placed:[], found:[], sel:null, cells:[], done:false,
+          gridEl:null, wordsEl:null, msgEl:null, rootEl:null, foundEl:null };
+function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function rnd(n){ return Math.floor(Math.random() * n); }
+function build(){
+  var n = S.n, i, j;
+  S.grid = [];
+  for (i = 0; i < n; i++){ var row = []; for (j = 0; j < n; j++) row.push(''); S.grid.push(row); }
+  var pool = WORDS.filter(function(w){ return w.length <= n; });
+  pool.sort(function(){ return Math.random() - 0.5; });
+  var chosen = pool.slice(0, Math.min(S.count, pool.length));
+  S.placed = [];
+  chosen.forEach(function(w){
+    var ok = false, tries = 0;
+    while (!ok && tries < 200){
+      tries++;
+      var d = DIRS[rnd(DIRS.length)];
+      var r0 = rnd(n), c0 = rnd(n);
+      var r1 = r0 + d[0] * (w.length - 1), c1 = c0 + d[1] * (w.length - 1);
+      if (r1 < 0 || r1 >= n || c1 < 0 || c1 >= n) continue;
+      var fits = true, k;
+      for (k = 0; k < w.length; k++){
+        var r = r0 + d[0] * k, c = c0 + d[1] * k;
+        if (S.grid[r][c] && S.grid[r][c] !== w[k]){ fits = false; break; }
+      }
+      if (!fits) continue;
+      for (k = 0; k < w.length; k++){
+        var rr = r0 + d[0] * k, cc = c0 + d[1] * k;
+        S.grid[rr][cc] = w[k];
+      }
+      S.placed.push(w); ok = true;
+    }
+  });
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++) if (!S.grid[i][j]) S.grid[i][j] = LETTERS[rnd(LETTERS.length)];
+  S.found = [];
+}
+function draw(){
+  S.gridEl.innerHTML = '';
+  S.cells = [];
+  S.gridEl.style.gridTemplateColumns = 'repeat(' + S.n + ',minmax(0,1fr))';
+  S.gridEl.style.gridTemplateRows = 'repeat(' + S.n + ',minmax(0,1fr))';
+  for (var r = 0; r < S.n; r++){
+    for (var c = 0; c < S.n; c++){
+      var b = document.createElement('button');
+      b.className = 'ws-c'; b.type = 'button'; b.textContent = S.grid[r][c];
+      b.setAttribute('data-r', r); b.setAttribute('data-c', c);
+      b.style.fontSize = (S.n >= 9 ? 12 : S.n >= 8 ? 14 : 16) + 'px';
+      S.gridEl.appendChild(b); S.cells.push(b);
+    }
+  }
+  drawWords();
+}
+function drawWords(){
+  S.wordsEl.innerHTML = '';
+  S.placed.forEach(function(w){
+    var d = document.createElement('div');
+    d.className = 'ws-w' + (S.found.indexOf(w) >= 0 ? ' done' : '');
+    d.textContent = w;
+    S.wordsEl.appendChild(d);
+  });
+  if (S.foundEl) S.foundEl.textContent = num(S.found.length) + ' / ' + num(S.placed.length);
+}
+function line(a, b){
+  var dr = Math.sign(b[0] - a[0]), dc = Math.sign(b[1] - a[1]);
+  var len = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) + 1;
+  var straight = (a[0] === b[0]) || (a[1] === b[1]) || (Math.abs(b[0] - a[0]) === Math.abs(b[1] - a[1]));
+  if (!straight) return null;
+  var out = [];
+  for (var k = 0; k < len; k++) out.push([a[0] + dr * k, a[1] + dc * k]);
+  return out;
+}
+function tap(r, c){
+  if (S.done) return;
+  if (!S.sel){ S.sel = [r, c]; markSel(); return; }
+  var a = S.sel, b = [r, c];
+  S.sel = null; markSel();
+  if (a[0] === b[0] && a[1] === b[1]) return;
+  var cells = line(a, b);
+  if (!cells){ if (S.msgEl) S.msgEl.textContent = 'لازم يكونوا في خط واحد'; return; }
+  var word = cells.map(function(p){ return S.grid[p[0]][p[1]]; }).join('');
+  var rev = word.split('').reverse().join('');
+  var hit = S.placed.filter(function(w){ return (w === word || w === rev) && S.found.indexOf(w) < 0; })[0];
+  if (!hit){
+    if (S.msgEl) S.msgEl.textContent = 'مش كلمة من الكلمات';
+    snd('lose');
+    return;
+  }
+  S.found.push(hit);
+  cells.forEach(function(p){ S.cells[p[0] * S.n + p[1]].classList.add('hit'); });
+  drawWords();
+  if (S.msgEl) S.msgEl.textContent = 'لقيت: ' + hit;
+  snd('win');
+  if (S.found.length === S.placed.length){ S.done = true; setTimeout(finish, 600); }
+}
+function markSel(){
+  S.cells.forEach(function(el){ el.classList.remove('sel'); });
+  if (S.sel){ S.cells[S.sel[0] * S.n + S.sel[1]].classList.add('sel'); }
+}
+function finish(){
+  var ov = document.createElement('div'); ov.className = 'ws-over';
+  var card = document.createElement('div'); card.className = 'ws-card';
+  var h = document.createElement('h3'); h.textContent = 'لقيت كل الكلمات';
+  var p = document.createElement('p'); p.textContent = num(S.placed.length) + ' كلمات';
+  var b = document.createElement('button'); b.className = 'ws-act'; b.textContent = 'من جديد';
+  b.onclick = function(){ start(); };
+  card.appendChild(h); card.appendChild(p); card.appendChild(b); ov.appendChild(card);
+  S.gridEl.appendChild(ov);
+}
+function start(){
+  S.sel = null; S.done = false;
+  build();
+  var ov = S.gridEl.querySelector('.ws-over'); if (ov) ov.remove();
+  draw();
+  if (S.msgEl) S.msgEl.textContent = '';
+}
+function mount(host, ctx){
+  inject();
+  try { var go = window.CafeGames.gopts('wordsearch'); if (go && go.size) S.n = Number(go.size); if (go && go.words) S.count = Number(go.words); } catch(e){}
+  var root = document.createElement('div'); root.className = 'ws-root'; S.rootEl = root;
+  var top = document.createElement('div'); top.className = 'ws-top';
+  var nm = document.createElement('div'); nm.className = 'ws-name'; nm.textContent = 'وصل الكلمات';
+  var sc = document.createElement('div'); sc.className = 'ws-scores';
+  var b1 = document.createElement('div'); b1.className = 'ws-box';
+  b1.innerHTML = '<span>لقيت</span><b>٠ / ٥</b>'; S.foundEl = b1.querySelector('b');
+  sc.appendChild(b1);
+  top.appendChild(nm); top.appendChild(sc);
+
+  var stage = document.createElement('div'); stage.className = 'ws-stage';
+  var grid = document.createElement('div'); grid.className = 'ws-grid'; S.gridEl = grid;
+  stage.appendChild(grid);
+  var words = document.createElement('div'); words.className = 'ws-words'; S.wordsEl = words;
+  stage.appendChild(words);
+
+  var msg = document.createElement('div'); msg.className = 'ws-msg'; S.msgEl = msg;
+  var tip = document.createElement('div'); tip.className = 'ws-tip';
+  tip.textContent = 'الكلمات مخفية في الشبكة في أي اتجاه. دوس على أول حرف وآخر حرف والكلمة تتعلم عليها.';
+  var acts = document.createElement('div'); acts.className = 'ws-acts';
+  var again = document.createElement('button'); again.className = 'ws-act'; again.textContent = 'شبكة جديدة';
+  again.onclick = function(){ start(); };
+  acts.appendChild(again);
+
+  root.appendChild(top); root.appendChild(stage); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
+  host.appendChild(root);
+
+  grid.addEventListener('click', function(e){
+    var c = e.target.closest('.ws-c');
+    if (!c) return;
+    tap(+c.getAttribute('data-r'), +c.getAttribute('data-c'));
+  });
+  start();
+  return {};
+}
+window.CafeGames.register({
+  id:'wordsearch', name:'وصل الكلمات',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FE0B8" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h5M3 12h8M3 18h4"/><path d="M15 4l4 4-8 8H7v-4z"/></svg>',
+  tagline:'شبكة حروف · كلمات مخفية · ٨ اتجاهات',
+  mount: mount
+});
+window.WordSearchGame = { state: S, tap: tap, start: start };
+})(typeof window !== 'undefined' ? window : this);
