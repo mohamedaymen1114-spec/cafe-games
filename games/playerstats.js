@@ -41,10 +41,11 @@ function todayBest(){
   return 0;
 }
 var CSS = `
-.ps-row-btns{position:absolute;top:calc(74px + env(safe-area-inset-top));bottom:132px;right:6px;width:38px;justify-content:space-between;padding:2px 0;z-index:70;
-  display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;padding:2px 2px 4px;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none}
-.ps-row-btns::-webkit-scrollbar{display:none}
+.ps-row-btns,.ps-col{position:absolute;z-index:70;display:flex;gap:7px;padding:0}
+.ps-col{flex-direction:column;justify-content:center;width:38px}
+.ps-col.ps-right{right:4px;top:calc(96px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
+.ps-col.ps-left{left:4px;top:calc(96px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
+.ps-row-btns{flex-direction:row;justify-content:space-between;align-items:center;left:46px;right:46px;bottom:calc(6px + env(safe-area-inset-bottom));height:36px}
 .ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 35%,#4a3410,#241703) !important;
   border:1px solid rgba(243,197,106,.65);
   background:linear-gradient(160deg,#5a4318 0%,#2a1f0b 45%,#161006 100%);
@@ -157,10 +158,13 @@ function attach(host, gameId){
   if (!host) return;
   inject(); hookAudio(); resetIfNewDay();
   if (gameId) S.gameId = gameId;
-  if (S.btnRow && S.btnRow.parentNode) S.btnRow.parentNode.removeChild(S.btnRow);
+  ['btnRow','btnRowL','btnRowB'].forEach(function(k){ if (S[k] && S[k].parentNode) S[k].parentNode.removeChild(S[k]); });
   S.host = host;
   var n = playsOf() + 1; gset('plays', n);
-  var row = document.createElement('div'); row.className = 'ps-row-btns';
+  var rowR = document.createElement('div'); rowR.className = 'ps-col ps-right';
+  var rowL = document.createElement('div'); rowL.className = 'ps-col ps-left';
+  var rowB = document.createElement('div'); rowB.className = 'ps-row-btns';
+  var GROUP = { buy:'R', missions:'R', badges:'R', rank:'R', top:'L', challenge:'L', season:'L', today:'B', best:'B', plays:'B' };
   var icons = null;
   try { if (window.CafeIcons3D) icons = CafeIcons3D.build(); } catch(e){ try{ window.__iconErr = String(e); }catch(x){} }
   var defs = [
@@ -191,10 +195,11 @@ function attach(host, gameId){
       if (d[0] === 'buy'){ try { if (typeof showCoins === 'function') showCoins(); } catch(err){} return; }
       openStat(d[0]);
     };
-    row.appendChild(b);
+    var g = GROUP[d[0]] || 'R';
+    (g === 'L' ? rowL : (g === 'B' ? rowB : rowR)).appendChild(b);
   });
-  host.appendChild(row);
-  S.btnRow = row;
+  host.appendChild(rowR); host.appendChild(rowL); host.appendChild(rowB);
+  S.btnRow = rowR; S.btnRowL = rowL; S.btnRowB = rowB;
 }
 function setBest(score){
   score = Number(score) || 0;
