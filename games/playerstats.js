@@ -46,10 +46,10 @@ var CSS = `
 .ps-col.ps-right{right:10px;top:calc(96px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
 .ps-col.ps-left{left:10px;top:calc(290px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
 .ps-row-btns{flex-direction:row;justify-content:space-between;align-items:center;left:52px;right:52px;bottom:calc(30px + env(safe-area-inset-bottom));height:36px}
-.ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 28%,#FFFDF4,#F6E7C4 55%,#E4CD9B) !important;
-  border:2px solid #C99A33;
+.ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:linear-gradient(180deg,#2E5BFF 0%,#1B3399 55%,#101E5C 100%) !important;
+  border:3px solid #F5C451;
   background:linear-gradient(160deg,#5a4318 0%,#2a1f0b 45%,#161006 100%);
-  box-shadow:0 3px 0 rgba(120,80,10,.55),0 8px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.9)}
+  box-shadow:0 3px 0 rgba(0,0,0,.45),0 8px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.35)}
 .ps-btn:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.45)}
 .ps-btn svg{width:16px;height:16px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.65))}
 .ps-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(3,5,4,.72);
@@ -185,7 +185,7 @@ function attach(host, gameId){
     if (icons && d[3] && icons[d[3]]){
       var img = document.createElement('img');
       img.src = icons[d[3]]; img.alt = d[2];
-      img.style.width = '30px'; img.style.height = '30px'; img.style.display = 'block';
+      img.style.width = '22px'; img.style.height = '22px'; img.style.display = 'block';
       b.appendChild(img);
     } else {
       b.innerHTML = d[1]();

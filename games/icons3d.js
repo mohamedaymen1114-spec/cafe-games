@@ -2,8 +2,8 @@
 (function(){
 'use strict';
 var cache = null;
-function gold(){ return new THREE.MeshStandardMaterial({ color:0xFFC22E, metalness:0.22, roughness:0.16, emissive:0x8A5A00, emissiveIntensity:0.35 }); }
-function darkGold(){ return new THREE.MeshStandardMaterial({ color:0xE89A12, metalness:0.20, roughness:0.24, emissive:0x6A3C00, emissiveIntensity:0.30 }); }
+function gold(){ return new THREE.MeshStandardMaterial({ color:0xFFD24A, metalness:0.25, roughness:0.16, emissive:0x7A4E00, emissiveIntensity:0.28 }); }
+function darkGold(){ return new THREE.MeshStandardMaterial({ color:0xC9922B, metalness:0.22, roughness:0.26, emissive:0x5A3600, emissiveIntensity:0.22 }); }
 function coinMesh(){
   var g = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.16, 48), gold());
   g.rotation.x = Math.PI/2;
@@ -312,13 +312,13 @@ function buildInner(){
   if (THREE.ACESFilmicToneMapping){ ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; }
   var scene = new THREE.Scene();
   var cam = new THREE.PerspectiveCamera(32, 1, 0.1, 30);
-  cam.position.set(0, 0.42, 3.95); cam.lookAt(0, 0, 0);
+  cam.position.set(-1.15, 1.05, 3.75); cam.lookAt(0, -0.05, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 1.35));
   scene.add(new THREE.HemisphereLight(0xFFF6E0, 0x2A3F8F, 0.9));
-  var key = new THREE.DirectionalLight(0xFFFFFF, 3.6); key.position.set(2.6, 3.4, 4.0); scene.add(key);
-  var spec = new THREE.PointLight(0xFFFFFF, 2.2, 12); spec.position.set(-1.6, 1.6, 3.4); scene.add(spec);
-  var fill = new THREE.DirectionalLight(0x8FE0B8, 1.1); fill.position.set(-3.2, 0.6, 2.4); scene.add(fill);
-  var rim = new THREE.DirectionalLight(0xFFD98A, 1.4); rim.position.set(-1.4, 2.4, -3.2); scene.add(rim);
+  var key = new THREE.DirectionalLight(0xFFFFFF, 3.4); key.position.set(-2.8, 3.6, 3.2); scene.add(key);
+  var spec = new THREE.PointLight(0xFFFFFF, 2.6, 12); spec.position.set(-1.9, 2.1, 3.0); scene.add(spec);
+  var fill = new THREE.DirectionalLight(0x9FC0FF, 0.55); fill.position.set(3.0, -0.4, 2.0); scene.add(fill);
+  var rim = new THREE.DirectionalLight(0xFFD98A, 0.9); rim.position.set(1.6, 2.0, -3.0); scene.add(rim);
   var out = {};
   function shot(name, obj, rot){
     obj.rotation.set(rot[0], rot[1], rot[2]);
