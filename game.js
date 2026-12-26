@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1088';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1089';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8167,16 +8167,42 @@ function openGameNow(def){
 }
 
 /* the one way out of every game: the same button, the same corner, always visible */
+
+/* الانسحاب: تأكيد صريح، وبعدها الجولة تتحسب خسارة */
+function confirmWithdraw(){
+  var old = document.getElementById('cafe-wd');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var ov = el('div'); ov.id = 'cafe-wd';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:950;display:grid;place-items:center;background:rgba(4,10,30,.72);padding:20px;font-family:Tajawal,Cairo,sans-serif';
+  var card = el('div');
+  card.style.cssText = 'width:min(86vw,320px);border-radius:20px;padding:20px 16px;text-align:center;color:#fff;background:linear-gradient(180deg,#2B4FC4,#16296E);border:3px solid #F5C451;box-shadow:0 22px 50px rgba(0,0,0,.6)';
+  card.innerHTML = '<div style="font:900 17px Tajawal,sans-serif;color:#FFD966;margin-bottom:6px">تنسحب من الجيم؟</div>' +
+                   '<div style="font:700 12.5px Tajawal,sans-serif;line-height:1.7;color:#EAF0FF">الجولة هتتحسب <b style="color:#FF8A8A">خسارة</b> ومش هتكسب كوينز ولا نقاط منها.</div>';
+  var row = el('div'); row.style.cssText = 'display:flex;gap:10px;margin-top:14px';
+  var keep = el('button'); keep.textContent = 'أكمّل'; keep.style.cssText = 'flex:1 1 0;padding:12px 0;border-radius:14px;border:2px solid #B9F5CE;background:linear-gradient(180deg,#3DE07F,#0E8C42);color:#04230F;font:900 13px Tajawal,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.4)';
+  var out = el('button'); out.textContent = 'أيوه، انسحاب'; out.style.cssText = 'flex:1 1 0;padding:12px 0;border-radius:14px;border:2px solid #F0A0A0;background:linear-gradient(180deg,#B93A3A,#6E1414);color:#fff;font:900 13px Tajawal,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.35)';
+  keep.onclick = function(){ ov.remove(); };
+  out.onclick = function(){
+    try { if (window.CafePlayerStats) CafePlayerStats.bump(false); } catch(e){}
+    try { CafeAudio.sfx('lose'); } catch(e){}
+    ov.remove(); backHome();
+  };
+  ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+  row.appendChild(keep); row.appendChild(out);
+  card.appendChild(row); ov.appendChild(card);
+  document.body.appendChild(ov);
+}
+
 function mountExitButton(def){
   var old = document.getElementById('cafe-exit-btn');
   if (old && old.parentNode) old.parentNode.removeChild(old);
   var b = el('button','cafe-exit');
   b.id = 'cafe-exit-btn';
-  b.setAttribute('aria-label','خروج للقاعة');
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11A2.5 2.5 0 0 1 17.5 20H14"/><path d="M9.5 8 5.5 12l4 4"/><path d="M5.5 12H15"/></svg><span>خروج</span>';
+  b.setAttribute('aria-label','انسحاب من الجيم');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11A2.5 2.5 0 0 1 17.5 20H14"/><path d="M9.5 8 5.5 12l4 4"/><path d="M5.5 12H15"/></svg><span>انسحاب من الجيم</span>';
   b.addEventListener('click', function(){
     try { CafeAudio.sfx('tap'); } catch(e){}
-    backHome();
+    confirmWithdraw();
   });
   document.body.appendChild(b);
   S.exitBtn = b;

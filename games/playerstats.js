@@ -43,10 +43,10 @@ function todayBest(){
 var CSS = `
 .ps-row-btns,.ps-col{position:absolute;z-index:70;display:flex;gap:7px;padding:0}
 .ps-col{flex-direction:column;justify-content:center;width:38px}
-.ps-col.ps-right{right:4px;top:calc(96px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
-.ps-col.ps-left{left:4px;top:calc(290px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
-.ps-row-btns{flex-direction:row;justify-content:space-between;align-items:center;left:46px;right:46px;bottom:calc(6px + env(safe-area-inset-bottom));height:36px}
-.ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 35%,#4a3410,#241703) !important;
+.ps-col.ps-right{right:10px;top:calc(96px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
+.ps-col.ps-left{left:10px;top:calc(290px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
+.ps-row-btns{flex-direction:row;justify-content:space-between;align-items:center;left:52px;right:52px;bottom:calc(30px + env(safe-area-inset-bottom));height:36px}
+.ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,rgba(255,240,200,.28),rgba(120,80,10,.35)) !important;
   border:1px solid rgba(243,197,106,.65);
   background:linear-gradient(160deg,#5a4318 0%,#2a1f0b 45%,#161006 100%);
   box-shadow:0 3px 0 rgba(0,0,0,.55),0 8px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.55)}

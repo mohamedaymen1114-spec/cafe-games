@@ -38,7 +38,7 @@ var CSS = `
   background:radial-gradient(120% 90% at 50% 0%,#14201c,#040806 76%)!important;
   background-color:#040806!important;
   color:#EAF7F0;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(42px + env(safe-area-inset-top)) 46px calc(44px + env(safe-area-inset-bottom))}
+  padding:calc(42px + env(safe-area-inset-top)) 56px calc(72px + env(safe-area-inset-bottom))}
 .gn-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .gn-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#8FE0B8}
 .gn-scores{display:flex;gap:8px;justify-content:center}
@@ -190,9 +190,7 @@ function finish(){
   var card = document.createElement('div'); card.className = 'gn-card';
   var h = document.createElement('h3'); h.textContent = num(S.right) + ' صح من ' + num(S.total);
   var p = document.createElement('p'); p.textContent = num(S.score) + ' نقطة' + (better ? ' · أحسن نتيجة ليك' : '');
-  var b = document.createElement('button'); b.className = 'gn-act'; b.textContent = 'من جديد';
-  b.onclick = function(){ start(); };
-  card.appendChild(h); card.appendChild(p); card.appendChild(b); ov.appendChild(card);
+  card.appendChild(h); card.appendChild(p); ov.appendChild(card);
   S.rootEl.appendChild(ov);
 }
 function start(){
@@ -240,10 +238,6 @@ function mount(host, ctx){
   var msg = document.createElement('div'); msg.className = 'gn-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'gn-tip';
   tip.textContent = 'أسئلة معلومات عامة من أربع إجابات قبل ما الشريط يخلص. الصح +١٠.';
-  var acts = document.createElement('div'); acts.className = 'gn-acts';
-  var again = document.createElement('button'); again.className = 'gn-act'; again.textContent = 'من جديد';
-  again.onclick = function(){ start(); };
-  acts.appendChild(again);
 
   var lvl = document.createElement('div'); lvl.className='gn-lvl';
   var lb = document.createElement('span'); lb.className='lb'; lb.textContent='المستوى';
@@ -254,7 +248,7 @@ function mount(host, ctx){
   lvl.appendChild(lb); lvl.appendChild(segs); lvl.appendChild(lvNum);
   S.lvlNum = lvNum; S.lastLvl = 0;
   top.appendChild(lvl);
-  root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
+  root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); 
   host.appendChild(root);
   start();
   return { destroy: function(){ if (S.raf) cancelAnimationFrame(S.raf); } };

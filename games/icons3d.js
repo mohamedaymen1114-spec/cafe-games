@@ -2,8 +2,8 @@
 (function(){
 'use strict';
 var cache = null;
-function gold(){ return new THREE.MeshStandardMaterial({ color:0xFFCB5A, metalness:0.45, roughness:0.28, emissive:0x3a2400, emissiveIntensity:0.5 }); }
-function darkGold(){ return new THREE.MeshStandardMaterial({ color:0xE39B33, metalness:0.4, roughness:0.36, emissive:0x2a1800, emissiveIntensity:0.4 }); }
+function gold(){ return new THREE.MeshStandardMaterial({ color:0xFFD75E, metalness:0.30, roughness:0.18, emissive:0x7A5400, emissiveIntensity:0.55 }); }
+function darkGold(){ return new THREE.MeshStandardMaterial({ color:0xF0AE2E, metalness:0.28, roughness:0.26, emissive:0x6A4200, emissiveIntensity:0.45 }); }
 function coinMesh(){
   var g = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.16, 48), gold());
   g.rotation.x = Math.PI/2;
@@ -304,17 +304,19 @@ function buildInner(){
   var size = 132;
   var cv = document.createElement('canvas');
   var ren;
-  try { ren = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:false, preserveDrawingBuffer:true }); }
+  try { ren = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, preserveDrawingBuffer:true }); }
   catch(e){ return null; }
   ren.setPixelRatio(1); ren.setSize(size, size, false);
   ren.shadowMap.enabled = true;
-  ren.setClearColor(0x6B4A12, 1);
+  ren.setClearColor(0x000000, 0);
   if (THREE.ACESFilmicToneMapping){ ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; }
   var scene = new THREE.Scene();
   var cam = new THREE.PerspectiveCamera(32, 1, 0.1, 30);
   cam.position.set(0, 0.45, 4.3); cam.lookAt(0, 0, 0);
-  scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-  var key = new THREE.DirectionalLight(0xFFF4D8, 3.2); key.position.set(2.6, 3.4, 4.0); scene.add(key);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+  scene.add(new THREE.HemisphereLight(0xFFF6E0, 0x2A3F8F, 0.9));
+  var key = new THREE.DirectionalLight(0xFFFFFF, 3.6); key.position.set(2.6, 3.4, 4.0); scene.add(key);
+  var spec = new THREE.PointLight(0xFFFFFF, 2.2, 12); spec.position.set(-1.6, 1.6, 3.4); scene.add(spec);
   var fill = new THREE.DirectionalLight(0x8FE0B8, 1.1); fill.position.set(-3.2, 0.6, 2.4); scene.add(fill);
   var rim = new THREE.DirectionalLight(0xFFD98A, 1.4); rim.position.set(-1.4, 2.4, -3.2); scene.add(rim);
   var out = {};
