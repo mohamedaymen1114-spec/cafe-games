@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1077';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1078';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4372,7 +4372,8 @@ var GOPTS_DEFAULTS = {
   krush:{ count:1, per:60, table:'green' },
   wasl:{ count:10, per:16, table:'green' },
   penalty:{ count:5, per:12, table:'green' },
-  darts:{ count:9, per:12, table:'green' }
+  darts:{ count:9, per:12, table:'green' },
+  bowling:{ count:3, per:12, table:'green' }
 };
 function playerKey(){
   var p = null;
@@ -7239,7 +7240,8 @@ function renderLobbyHome(){
     ];
     var arcade = [
       { name:'ضربات الترجيح', art:'assets/cards/card-penalty.webp', go:function(){ launch('penalty'); } },
-      { name:'دارت', art:'assets/cards/card-darts.webp', go:function(){ launch('darts'); } }
+      { name:'دارت', art:'assets/cards/card-darts.webp', go:function(){ launch('darts'); } },
+      { name:'بولينج', art:'assets/cards/card-bowling.webp', go:function(){ launch('bowling'); } }
     ], manage = [];
     if (key === 'tables') return tables;
     if (key === 'slots') return slotsShown;
