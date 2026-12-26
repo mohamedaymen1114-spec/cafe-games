@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1057';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1058';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4352,7 +4352,8 @@ var GOPTS_DEFAULTS = {
   pipes:  { size:5, table:'green' },
   numbers:{ size:4, table:'green' },
   weights:{ rounds:5, max:40, table:'green' },
-  wordle: { len:5, table:'green' }
+  wordle: { len:5, table:'green' },
+  anagram:{ rounds:5, table:'green' }
 };
 function playerKey(){
   var p = null;
@@ -7194,7 +7195,8 @@ function renderLobbyHome(){
     /* words, quiz, arcade and management fill up as their games land: until then
        they are empty and their door is hidden, never shown empty */
     var words = [
-      { name:'كلمة السر', art:'assets/cards/card-wordle.webp', go:function(){ launch('wordle'); } }
+      { name:'كلمة السر', art:'assets/cards/card-wordle.webp', go:function(){ launch('wordle'); } },
+      { name:'فك الحروف', art:'assets/cards/card-anagram.webp', go:function(){ launch('anagram'); } }
     ];
     var quiz = [], arcade = [], manage = [];
     if (key === 'tables') return tables;
