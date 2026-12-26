@@ -1,4 +1,4 @@
-/* ترتيب الأرقام: شبكة أرقام مبعترة، دوس عليها بالترتيب من ١ لآخر رقم.
+/* ترتيب الأرقام: شبكة أرقام مبعترة، دوس عليها بالترتيب من 1 لآخر رقم.
    الوقت بيتحسب وأحسن وقت بيتخزن. */
 (function(){
 'use strict';
@@ -55,7 +55,7 @@ function inject(){
 }
 var S = { n:4, nums:[], next:1, t0:0, timer:null, ms:0, done:false, errors:0,
           cells:[], boardEl:null, msgEl:null, timeEl:null, nextEl:null, barEl:null, barLbl:null, bestEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function fmt(ms){
   var s = Math.floor(ms / 1000), d = Math.floor((ms % 1000) / 100);
@@ -141,9 +141,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'nb-name'; nm.textContent = 'ترتيب الأرقام';
   var sc = document.createElement('div'); sc.className = 'nb-scores';
   var b1 = document.createElement('div'); b1.className = 'nb-box';
-  b1.innerHTML = '<span>الرقم المطلوب</span><b>١</b>'; S.nextEl = b1.querySelector('b');
+  b1.innerHTML = '<span>الرقم المطلوب</span><b>1</b>'; S.nextEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'nb-box';
-  b2.innerHTML = '<span>الوقت</span><b>٠.٠ ث</b>'; S.timeEl = b2.querySelector('b');
+  b2.innerHTML = '<span>الوقت</span><b>0.0 ث</b>'; S.timeEl = b2.querySelector('b');
   var b3 = document.createElement('div'); b3.className = 'nb-box';
   b3.innerHTML = '<span>أحسن وقت</span><b>—</b>'; S.bestEl = b3.querySelector('b');
   var best = Number(store(bestKey())) || 0;
@@ -166,7 +166,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'nb-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'nb-tip';
-  tip.textContent = 'الأرقام مبعترة. دوس عليها بالترتيب من ١ لآخر رقم، والوقت بيبدأ من أول دوسة. الرقم اللي في مكانه بيبقى أخضر، واللي عليك الدور عليه بيلمع دهبي.';
+  tip.textContent = 'الأرقام مبعترة. دوس عليها بالترتيب من 1 لآخر رقم، والوقت بيبدأ من أول دوسة. الرقم اللي في مكانه بيبقى أخضر، واللي عليك الدور عليه بيلمع دهبي.';
   var acts = document.createElement('div'); acts.className = 'nb-acts';
   var again = document.createElement('button'); again.className = 'nb-act'; again.textContent = 'من جديد';
   again.onclick = function(){ start(); };
@@ -186,7 +186,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'numbers', name:'ترتيب الأرقام',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7" stroke-linecap="round"><path d="M5 8h6M5 12h9M5 16h5"/><path d="M17 6l3 3-3 3"/></svg>',
-  tagline:'٤×٤ أو ٥×٥ · دوس بالترتيب · أحسن وقت',
+  tagline:'4×4 أو 5×5 · دوس بالترتيب · أحسن وقت',
   mount: mount
 });
 window.NumbersGame = { state: S, tap: tap, start: start };

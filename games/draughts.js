@@ -190,7 +190,7 @@ window.CafeGames.register({
   id: 'draughts',
   name: 'داما',
   art: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',
-  tagline: '٨×٨ · أكل بالتخطي',
+  tagline: '8×8 · أكل بالتخطي',
   mount: mount
 });
 window.DraughtsGame = { state: S };

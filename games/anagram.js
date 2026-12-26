@@ -84,7 +84,7 @@ function inject(){
 }
 var S = { rounds:5, round:1, solved:0, word:'', hint:'', letters:[], picked:[], done:false,
           slotEls:[], tileEls:[], msgEl:null, rootEl:null, hintEl:null, roundEl:null, scoreEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function shuffle(a){
   var out = a.slice();
@@ -184,9 +184,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'an-name'; nm.textContent = 'فك الحروف';
   var sc = document.createElement('div'); sc.className = 'an-scores';
   var b1 = document.createElement('div'); b1.className = 'an-box';
-  b1.innerHTML = '<span>الجولة</span><b>١ / ٥</b>'; S.roundEl = b1.querySelector('b');
+  b1.innerHTML = '<span>الجولة</span><b>1 / 5</b>'; S.roundEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'an-box';
-  b2.innerHTML = '<span>فكّيت</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>فكّيت</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 

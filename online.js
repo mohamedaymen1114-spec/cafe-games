@@ -310,7 +310,7 @@ function showOnline(){
   });
   sheet.appendChild(el('div','on-lbl','الدخول لكل واحد'));
   sheet.appendChild(sRow);
-  sheet.appendChild(el('p', null, 'الدخول بيتخصم من الاتنين. الكسبان ياخد دخوله + ٥٠٪ من الكافيه: ' +
+  sheet.appendChild(el('p', null, 'الدخول بيتخصم من الاتنين. الكسبان ياخد دخوله + 50٪ من الكافيه: ' +
     fmt(Math.floor(St.stake * 1.5)) + ' كوينز. الخسران مفيش له رجوع، ومفيش كوينز بتتنقل بين اللاعبين.'));
 
   var create = el('button','on-btn','اعمل غرفة وابعت الكود');
@@ -492,7 +492,7 @@ function showRoom(){
   var codeBox = el('div','on-code');
   codeBox.appendChild(el('b', null, R.code || '----'));
   sheet.appendChild(codeBox);
-  sheet.appendChild(el('p', null, 'ابعت الكود ده لصاحبك. الكسبان ياخد ' + fmt(R.pot || Math.floor(R.stake * 1.5)) + ' كوينز (دخوله + ٥٠٪).'));
+  sheet.appendChild(el('p', null, 'ابعت الكود ده لصاحبك. الكسبان ياخد ' + fmt(R.pot || Math.floor(R.stake * 1.5)) + ' كوينز (دخوله + 50٪).'));
 
   var shareRow = el('div','on-row on-share');
   var copy = el('button','on-btn on-ghost','انسخ الكود');

@@ -1,4 +1,4 @@
-/* ورق الخدش: كارت فيه ٩ خانات مخفية، خدش ٣ رموز زي بعض تكسب. بلا فلوس. */
+/* ورق الخدش: كارت فيه 9 خانات مخفية، خدش 3 رموز زي بعض تكسب. بلا فلوس. */
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
@@ -79,11 +79,11 @@ function check(){
     Array.prototype.forEach.call(tiles, function(t,i){ if (S.cells[i]===sym) t.classList.add('hit'); });
     S.wins++;
     snd('win');
-    say('<b>كسبت!</b> ٣ × ' + sym, 0);
+    say('<b>كسبت!</b> 3 × ' + sym, 0);
     render();
     return true;
   }
-  if (S.open.length>=9){ S.done=true; say('مفيش ٣ زي بعض · جرّب كارت جديد', 0); render(); return true; }
+  if (S.open.length>=9){ S.done=true; say('مفيش 3 زي بعض · جرّب كارت جديد', 0); render(); return true; }
   return false;
 }
 function openTile(i){
@@ -136,7 +136,7 @@ function mount(host){
 window.CafeGames.register({
   id:'scratch', name:'ورق الخدش',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="6" width="17" height="12" rx="2" stroke="#F3C56A" stroke-width="1.5"/><path d="M6 15l3-3 2.5 2.5L15 11l3 4" stroke="#F3C56A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  tagline:'٩ خانات · ٣ زي بعض',
+  tagline:'9 خانات · 3 زي بعض',
   mount: mount
 });
 window.ScratchGame={state:S, newCard:newCard};

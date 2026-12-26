@@ -37,7 +37,7 @@ var CSS = `
 `;
 function inject(){ if (document.getElementById('dt3-css')) return;
   var st=document.createElement('style'); st.id='dt3-css'; st.textContent=CSS; document.head.appendChild(st); }
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
 function boardTexture(){
@@ -225,8 +225,8 @@ function finish2(){
 function start(){
   var ov=S.rootEl.querySelector('.dt-over'); if (ov) ov.remove();
   S.thrown=0; S.score=0; S.locked=false; S.done=false; S.phase='x'; S.x=0.5; S.y=0.5;
-  if (S.scoreEl) S.scoreEl.textContent='٠';
-  if (S.dartBoxEl) S.dartBoxEl.textContent='٠ / '+num(S.darts);
+  if (S.scoreEl) S.scoreEl.textContent='0';
+  if (S.dartBoxEl) S.dartBoxEl.textContent='0 / '+num(S.darts);
   if (S.msgEl) S.msgEl.textContent='دوس للتصويب الأفقي';
   if (S.hEl) S.hEl.style.display='none';
   if (S.vEl) S.vEl.style.display='none';
@@ -243,9 +243,9 @@ function mount(host, ctx){
   var nm=document.createElement('div'); nm.className='dt-name'; nm.textContent='دارت';
   var sc=document.createElement('div'); sc.className='dt-scores';
   var b1=document.createElement('div'); b1.className='dt-box';
-  b1.innerHTML='<span>رمية</span><b>٠ / ٩</b>'; S.dartBoxEl=b1.querySelector('b');
+  b1.innerHTML='<span>رمية</span><b>0 / 9</b>'; S.dartBoxEl=b1.querySelector('b');
   var b2=document.createElement('div'); b2.className='dt-box';
-  b2.innerHTML='<span>نقط</span><b>٠</b>'; S.scoreEl=b2.querySelector('b');
+  b2.innerHTML='<span>نقط</span><b>0</b>'; S.scoreEl=b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2); top.appendChild(nm); top.appendChild(sc);
 
   var stage=document.createElement('div'); stage.className='dt-stage';
@@ -258,7 +258,7 @@ function mount(host, ctx){
 
   var msg=document.createElement('div'); msg.className='dt-msg'; S.msgEl=msg;
   var tip=document.createElement('div'); tip.className='dt-tip';
-  tip.textContent='دوسة تظبط الأفقي ودوسة تظبط الرأسي. ٩ رميات، والمضاعف والثلاثي بيضاعفوا نقط القطاع.';
+  tip.textContent='دوسة تظبط الأفقي ودوسة تظبط الرأسي. 9 رميات، والمضاعف والثلاثي بيضاعفوا نقط القطاع.';
   var acts=document.createElement('div'); acts.className='dt-acts';
   var again=document.createElement('button'); again.className='dt-act'; again.textContent='من جديد';
   again.onclick=function(){ start(); };
@@ -273,7 +273,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'darts', name:'دارت',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>',
-  tagline:'٩ رميات · القرص والمضاعف والثلاثي',
+  tagline:'9 رميات · القرص والمضاعف والثلاثي',
   mount: mount
 });
 window.DartsGame = { state: S, throwDart: throwDart, start: start, scoreFor: scoreFor };

@@ -81,7 +81,7 @@ function inject(){
 var S = { n:8, mines:10, grid:[], flags:0, opened:0, started:false, over:false, flagMode:false, progEl:null, progB:null,
           t0:0, timer:null, secs:0, best:0, cells:[], msgEl:null, gridEl:null, overEl:null,
           mineEl:null, timeEl:null, flagBtn:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function idx(r,c){ return r * S.n + c; }
 function nb(r,c){
@@ -257,7 +257,7 @@ function mount(host, ctx){
   }
   legend.appendChild(lgItem('<div class="mn-mine" style="width:78%;height:78%"><i></i><i class="m2"></i><u></u></div>', 'ده اللغم'));
   legend.appendChild(lgItem('<div class="mn-flag" style="width:70%;height:80%"><b></b></div>', 'ده العلم'));
-  legend.appendChild(lgItem('<span style="color:#FFD46A;font:900 15px Tajawal,sans-serif">٣</span>', 'عدد الألغام حواليك'));
+  legend.appendChild(lgItem('<span style="color:#FFD46A;font:900 15px Tajawal,sans-serif">3</span>', 'عدد الألغام حواليك'));
   stage.appendChild(legend);
 
   var msg = document.createElement('div'); msg.className = 'mn-msg'; S.msgEl = msg;

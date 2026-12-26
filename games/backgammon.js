@@ -1,4 +1,4 @@
-/* باكجامون: ٢٤ خانة، ١٥ كورة لكل لاعب، زهر، ضرب الكورة على البار، وإخراج لما كل كورك تبقى في البيت.
+/* باكجامون: 24 خانة، 15 كورة لكل لاعب، زهر، ضرب الكورة على البار، وإخراج لما كل كورك تبقى في البيت.
    لعبة مهارة بلا فلوس: مفيش كوينز بتتحرك هنا. */
 (function(){
 'use strict';
@@ -116,7 +116,7 @@ function move(from, to, dieIdx){
   if (to === 0 || to === 25){
     if (from === 'bar') S.bar[side]--; else S.points[from][side]--;
     S.off[side]++; S.used[dieIdx] = true; S.sel = null; paint();
-    say('كورة خرجت — ' + S.off[side] + ' من ١٥');
+    say('كورة خرجت — ' + S.off[side] + ' من 15');
     if (S.off[side] >= 15){ S.done = true; snd(side === 'me' ? 'win' : 'lose'); say(side === 'me' ? 'خرجت كل كورك — كسبت!' : 'الخصم خرج كل كورته'); }
     else if (S.used.every(function(u){ return u; }) || !hasMove()) setTimeout(nextTurn, 500);
     return;
@@ -280,7 +280,7 @@ window.CafeGames.register({
   id: 'backgammon',
   name: 'باكجامون',
   art: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><path d="M4 3l3 8-3 8M9 3l3 8-3 8M14 3l3 8-3 8M19 3l3 8-3 8"/></svg>',
-  tagline: '٢٤ خانة · زهر وضرب',
+  tagline: '24 خانة · زهر وضرب',
   mount: mount
 });
 window.BackgammonGame = { state: S };

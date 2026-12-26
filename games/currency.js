@@ -66,7 +66,7 @@ function inject(){
 }
 var S = { total:10, idx:0, right:0, score:0, locked:false, done:false, q:null, per:12000, t0:0, raf:null,
           qEl:null, optEls:[], msgEl:null, barEl:null, idxEl:null, scoreEl:null, rootEl:null, bank:[] };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function tick(){
   if (S.done || S.locked) return;
@@ -128,7 +128,7 @@ function start(){
   S.idx = 0; S.right = 0; S.score = 0; S.done = false; S.locked = false;
   S.bank = QS.slice();
   for (var i = S.bank.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = S.bank[i]; S.bank[i] = S.bank[j]; S.bank[j] = t; }
-  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();
 }
@@ -140,9 +140,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'cu-name'; nm.textContent = 'تخمين العملة';
   var sc = document.createElement('div'); sc.className = 'cu-scores';
   var b1 = document.createElement('div'); b1.className = 'cu-box';
-  b1.innerHTML = '<span>سؤال</span><b>١ / ١٠</b>'; S.idxEl = b1.querySelector('b');
+  b1.innerHTML = '<span>سؤال</span><b>1 / 10</b>'; S.idxEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'cu-box';
-  b2.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -164,7 +164,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'cu-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'cu-tip';
-  tip.textContent = 'سؤال عن عملة دولة من أربع إجابات قبل ما الشريط يخلص. الصح +١٠.';
+  tip.textContent = 'سؤال عن عملة دولة من أربع إجابات قبل ما الشريط يخلص. الصح +10.';
   var acts = document.createElement('div'); acts.className = 'cu-acts';
   var again = document.createElement('button'); again.className = 'cu-act'; again.textContent = 'من جديد';
   again.onclick = function(){ start(); };

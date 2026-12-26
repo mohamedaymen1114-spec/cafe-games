@@ -4,12 +4,12 @@
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var QS = [
   /* سهل */
-  { q:'كم عدد أضلاع المثلث؟', a:'٣', w:['٤','٥','٦'], d:1 },
+  { q:'كم عدد أضلاع المثلث؟', a:'3', w:['4','5','6'], d:1 },
   { q:'الشهر اللي بيجي بعد مارس؟', a:'أبريل', w:['مايو','فبراير','يونيو'], d:1 },
-  { q:'عدد أيام السنة الميلادية؟', a:'٣٦٥ يوم', w:['٣٦٠ يوم','٣٥٤ يوم','٣٧٠ يوم'], d:1 },
-  { q:'عدد ألوان قوس قزح؟', a:'٧', w:['٥','٦','٨'], d:1 },
-  { q:'كم قارة في العالم؟', a:'٧', w:['٥','٦','٨'], d:1 },
-  { q:'عدد لاعبي فريق كرة القدم؟', a:'١١', w:['٩','١٠','١٢'], d:1 },
+  { q:'عدد أيام السنة الميلادية؟', a:'365 يوم', w:['360 يوم','354 يوم','370 يوم'], d:1 },
+  { q:'عدد ألوان قوس قزح؟', a:'7', w:['5','6','8'], d:1 },
+  { q:'كم قارة في العالم؟', a:'7', w:['5','6','8'], d:1 },
+  { q:'عدد لاعبي فريق كرة القدم؟', a:'11', w:['9','10','12'], d:1 },
   { q:'عاصمة اليابان؟', a:'طوكيو', w:['بكين','سيول','بانكوك'], d:1 },
   { q:'العضو المسؤول عن ضخ الدم؟', a:'القلب', w:['الكبد','الرئة','الكلى'], d:1 },
   { q:'المعدن السائل في درجة حرارة الغرفة؟', a:'الزئبق', w:['الحديد','النحاس','الرصاص'], d:2 },
@@ -23,15 +23,15 @@ var QS = [
   { q:'أكبر كوكب في المجموعة الشمسية؟', a:'المشتري', w:['زحل','الأرض','المريخ'], d:2 },
   { q:'أكبر دولة في المساحة؟', a:'روسيا', w:['الصين','كندا','أمريكا'], d:2 },
   { q:'أطول عظمة في جسم الإنسان؟', a:'عظمة الفخذ', w:['عظمة الساق','العمود الفقري','عظمة العضد'], d:3 },
-  { q:'عدد غرف القلب في الإنسان؟', a:'٤', w:['٢','٣','٥'], d:3 },
+  { q:'عدد غرف القلب في الإنسان؟', a:'4', w:['2','3','5'], d:3 },
   { q:'أكبر عضو داخلي في جسم الإنسان؟', a:'الكبد', w:['الرئة','الكلى','القلب'], d:3 },
   { q:'الوحدة اللي بنقيس بيها شدة التيار الكهربي؟', a:'الأمبير', w:['الفولت','الواط','الأوم'], d:3 },
   { q:'العنصر الأكثر وفرة في الغلاف الجوي؟', a:'النيتروجين', w:['الأكسجين','ثاني أكسيد الكربون','الهيدروجين'], d:3 },
   { q:'مؤلف كتاب «مقدمة ابن خلدون»؟', a:'ابن خلدون', w:['ابن سينا','ابن رشد','ابن بطوطة'], d:3 },
-  { q:'السرعة اللي بيقطع بيها الضوء الفراغ في الثانية تقريبًا؟', a:'٣٠٠ ألف كم', w:['١٥٠ ألف كم','٦٠٠ ألف كم','٣ ملايين كم'], d:3 },
+  { q:'السرعة اللي بيقطع بيها الضوء الفراغ في الثانية تقريبًا؟', a:'300 ألف كم', w:['150 ألف كم','600 ألف كم','3 ملايين كم'], d:3 },
   { q:'أصغر كوكب في المجموعة الشمسية؟', a:'عطارد', w:['المريخ','الزهرة','الأرض'], d:3 },
   { q:'الغاز اللي بيكوّن أكبر نسبة من الشمس؟', a:'الهيدروجين', w:['الأكسجين','الهيليوم','النيتروجين'], d:3 },
-  { q:'عدد العظام في جسم الإنسان البالغ؟', a:'٢٠٦', w:['١٨٠','٢٤٠','٣٠٠'], d:3 }
+  { q:'عدد العظام في جسم الإنسان البالغ؟', a:'206', w:['180','240','300'], d:3 }
 ];
 var CSS = `
 .gn-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
@@ -124,7 +124,7 @@ function inject(){
 }
 var S = { total:10, idx:0, right:0, score:0, locked:false, done:false, q:null, per:12000, t0:0, raf:null,
           qEl:null, optEls:[], msgEl:null, barEl:null, idxEl:null, scoreEl:null, rootEl:null, bank:[] };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function tick(){
   if (S.done || S.locked) return;
@@ -175,7 +175,7 @@ function nextQ(){
   if (S.segs){
     var dq = (S.idx + 1) / S.total;
     var lv = Math.max(1, Math.min(3, Math.ceil(dq*3)));
-    if (S.lvlNum) S.lvlNum.textContent = num(lv) + '/٣';
+    if (S.lvlNum) S.lvlNum.textContent = num(lv) + '/3';
     S.segs.forEach(function(sg, i){
       var on = i < lv;
       sg.className = 'seg' + (on ? (' on' + lv) : '');
@@ -239,7 +239,7 @@ function finish(){
 function start(){
   var ov = S.rootEl.querySelector('.gn-over'); if (ov) ov.remove();
   S.idx = 0; S.right = 0; S.score = 0; S.done = false; S.locked = false;
-  /* الصعوبة بتزيد مع كل سؤال: ٣ سهل، ٣ متوسط، ٤ صعب */
+  /* الصعوبة بتزيد مع كل سؤال: 3 سهل، 3 متوسط، 4 صعب */
   var easy = QS.filter(function(q){ return (q.d||2) === 1; });
   var med  = QS.filter(function(q){ return (q.d||2) === 2; });
   var hard = QS.filter(function(q){ return (q.d||2) === 3; });
@@ -249,7 +249,7 @@ function start(){
     var used = {}; S.bank.forEach(function(q){ used[q.q] = 1; });
     QS.forEach(function(q){ if (S.bank.length < S.total && !used[q.q] && validQuestion(q)){ used[q.q] = 1; S.bank.push(q); } });
   }
-  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();
 }
@@ -261,9 +261,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'gn-name'; nm.textContent = 'المعلومات العامة';
   var sc = document.createElement('div'); sc.className = 'gn-scores';
   var b1 = document.createElement('div'); b1.className = 'gn-box';
-  b1.innerHTML = '<span>سؤال</span><b>١ / ١٠</b>'; S.idxEl = b1.querySelector('b');
+  b1.innerHTML = '<span>سؤال</span><b>1 / 10</b>'; S.idxEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'gn-box';
-  b2.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -285,7 +285,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'gn-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'gn-tip';
-  tip.textContent = 'أسئلة معلومات عامة من أربع إجابات قبل ما الشريط يخلص. الصح +١٠.';
+  tip.textContent = 'أسئلة معلومات عامة من أربع إجابات قبل ما الشريط يخلص. الصح +10.';
 
   var lvl = document.createElement('div'); lvl.className='gn-lvl';
   var lb = document.createElement('span'); lb.className='lb'; lb.textContent='المستوى';
@@ -304,7 +304,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'general', name:'المعلومات العامة',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FE0B8" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>',
-  tagline:'١٠ أسئلة · معلومات عامة · وقت لكل سؤال',
+  tagline:'10 أسئلة · معلومات عامة · وقت لكل سؤال',
   mount: mount
 });
 window.GeneralGame = { state: S, judge: judge, start: start };

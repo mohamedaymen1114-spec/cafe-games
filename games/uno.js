@@ -1,4 +1,4 @@
-/* أونو: ٤ لاعبين (أنت + ٣)، ١٠٨ كارت، +٢ و+٤ وتخطي وعكس وتغيير لون.
+/* أونو: 4 لاعبين (أنت + 3)، 108 كارت، +2 و+4 وتخطي وعكس وتغيير لون.
    لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
@@ -283,11 +283,11 @@ function afterPlay(card, p){
   if (card.v === 'S'){ toast(NAMES[nextIdx(p)] + ' اتخطّى'); S.turn = nextIdx(p); advance(1); return; }
   if (card.v === 'R'){ S.dir *= -1; toast('العكس!'); advance(1); return; }
   if (card.v === 'D2'){
-    var v = nextIdx(p); drawTo(v, 2); toast(NAMES[v] + ' سحب ٢');
+    var v = nextIdx(p); drawTo(v, 2); toast(NAMES[v] + ' سحب 2');
     S.turn = v; advance(1); return;
   }
   if (card.v === 'W4'){
-    var w = nextIdx(p); drawTo(w, 4); toast(NAMES[w] + ' سحب ٤');
+    var w = nextIdx(p); drawTo(w, 4); toast(NAMES[w] + ' سحب 4');
     S.turn = w; advance(1); return;
   }
   advance(1);
@@ -315,7 +315,7 @@ function startUnoWindow(){
   clearTimeout(S.unoTimer);
   S.unoTimer = setTimeout(function(){
     if (S.over || S.hands[0].length !== 1 || S.said[0]) return;
-    drawTo(0, 2); toast('مسكتش أونو · سحبت ٢'); render();
+    drawTo(0, 2); toast('مسكتش أونو · سحبت 2'); render();
   }, 3500);
 }
 function callUno(){
@@ -410,7 +410,7 @@ function mount(host, ctx){
   bNew.onclick = function(){ hideSay(); fresh(); beginTurn(); };
   ctl.appendChild(bDraw); ctl.appendChild(bUno); ctl.appendChild(bSort); ctl.appendChild(bPass); ctl.appendChild(bNew);
   wrap.appendChild(hand); wrap.appendChild(ctl);
-  /* ضد الوقت: ٢٠ ثانية لكل دور، ولما الوقت يخلص الكارت بيتسحب والدور بيعدّي */
+  /* ضد الوقت: 20 ثانية لكل دور، ولما الوقت يخلص الكارت بيتسحب والدور بيعدّي */
   if (MODE === 'timed'){
     var clk = document.createElement('div'); clk.className = 'un-clock'; clk.textContent = '20';
     root.appendChild(clk);
@@ -443,7 +443,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'uno', name:'أونو',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="3.5" width="11" height="17" rx="2" stroke="#F3C56A" stroke-width="1.6"/><path d="M9.5 17.5c2.2-2.6 2.2-6.4 0-9" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  tagline:'٤ لاعبين · +٢ · +٤ · عكس',
+  tagline:'4 لاعبين · +2 · +4 · عكس',
   mount: mount
 });
 window.UnoGame = { state: S, fresh: fresh, render: render };

@@ -1,4 +1,4 @@
-/* من سيربح: سلم أسئلة بيصعّد. كل سؤال ٤ إجابات، ومساعدة ٥٠:٥٠ ومساعدة القهوجي.
+/* من سيربح: سلم أسئلة بيصعّد. كل سؤال 4 إجابات، ومساعدة 50:50 ومساعدة القهوجي.
    غلطة واحدة وبتقف على آخر جائزة مضمونة. */
 (function(){
 'use strict';
@@ -6,11 +6,11 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var BANK = [
   { q:'إيه اللي بنشربه الصبح عادة؟', a:'قهوة', w:['بنزين','صابون','رمل'] },
   { q:'إيه لون السماء في يوم صافي؟', a:'أزرق', w:['أحمر','أخضر','أسود'] },
-  { q:'كام يوم في الأسبوع؟', a:'٧', w:['٥','٩','١٠'] },
+  { q:'كام يوم في الأسبوع؟', a:'7', w:['5','9','10'] },
   { q:'إيه اللي بيعمله النحل؟', a:'عسل', w:['خبز','جبنة','زيت'] },
   { q:'عاصمة مصر إيه؟', a:'القاهرة', w:['الإسكندرية','أسوان','طنطا'] },
   { q:'إيه أطول نهر في العالم (المعروف)؟', a:'النيل', w:['الدانوب','الأمازون','الفرات'] },
-  { q:'كام لاعب في فريق كورة القدم على الملعب؟', a:'١١', w:['٩','١٢','١٣'] },
+  { q:'كام لاعب في فريق كورة القدم على الملعب؟', a:'11', w:['9','12','13'] },
   { q:'إيه الغاز اللي بنتنفسه عشان نعيش؟', a:'أكسجين', w:['نيتروجين','هيليوم','ميثان'] },
   { q:'مين اللي كتب «الحرافيش»؟', a:'نجيب محفوظ', w:['طه حسين','توفيق الحكيم','يوسف إدريس'] },
   { q:'إيه أكبر كوكب في المجموعة الشمسية؟', a:'المشتري', w:['زحل','الأرض','نبتون'] }
@@ -67,7 +67,7 @@ function inject(){
 var S = { idx:0, prize:0, locked:false, done:false, bank:[], q:null, opts:[],
           fifty:true, chef:true, steps:[], rootEl:null, qEl:null, optEls:[], msgEl:null,
           prizeEl:null, stepEl:null, fiftyEl:null, chefEl:null, ladderEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function ladder(){
   S.ladderEl.innerHTML = '';
@@ -169,7 +169,7 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'ml-name'; nm.textContent = 'من سيربح';
   var sc = document.createElement('div'); sc.className = 'ml-scores';
   var b1 = document.createElement('div'); b1.className = 'ml-box';
-  b1.innerHTML = '<span>نقطك</span><b>٠</b>'; S.prizeEl = b1.querySelector('b');
+  b1.innerHTML = '<span>نقطك</span><b>0</b>'; S.prizeEl = b1.querySelector('b');
   sc.appendChild(b1);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -188,7 +188,7 @@ function mount(host, ctx){
   stage.appendChild(ladderEl); stage.appendChild(qEl); stage.appendChild(opts);
 
   var acts = document.createElement('div'); acts.className = 'ml-acts';
-  var fifty = document.createElement('button'); fifty.className = 'ml-act'; fifty.textContent = '٥٠:٥٠';
+  var fifty = document.createElement('button'); fifty.className = 'ml-act'; fifty.textContent = '50:50';
   fifty.onclick = function(){ useFifty(); }; S.fiftyEl = fifty;
   var chef = document.createElement('button'); chef.className = 'ml-act'; chef.textContent = 'اسأل القهوجي';
   chef.onclick = function(){ useChef(); }; S.chefEl = chef;
@@ -196,7 +196,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'ml-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'ml-tip';
-  tip.textContent = '١٠ أسئلة وكل سؤال أعلى من اللي قبله. غلطة واحدة بتوقف اللعب وبتاخد آخر نقطة وصلت لها. عندك مساعدتين: ٥٠:٥٠ و«اسأل القهوجي».';
+  tip.textContent = '10 أسئلة وكل سؤال أعلى من اللي قبله. غلطة واحدة بتوقف اللعب وبتاخد آخر نقطة وصلت لها. عندك مساعدتين: 50:50 و«اسأل القهوجي».';
 
   root.appendChild(top); root.appendChild(stage); root.appendChild(acts); root.appendChild(msg); root.appendChild(tip);
   host.appendChild(root);
@@ -206,7 +206,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'millionaire', name:'من سيربح',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>',
-  tagline:'١٠ أسئلة · سلم نقاط · مساعدتين',
+  tagline:'10 أسئلة · سلم نقاط · مساعدتين',
   mount: mount
 });
 window.MillionaireGame = { state: S, answer: answer, start: start };

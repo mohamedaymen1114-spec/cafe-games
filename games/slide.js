@@ -1,4 +1,4 @@
-/* انزلاق المربعات: ١٥-بازل كلاسيك. المربعات قطع حقيقية بملمس،
+/* انزلاق المربعات: 15-بازل كلاسيك. المربعات قطع حقيقية بملمس،
    والفراغ بيتحرك. دوس على قطعة جنب الفراغ تزحلق مكانه. */
 (function(){
 'use strict';
@@ -53,7 +53,7 @@ function inject(){
 }
 var S = { n:4, tiles:[], moves:0, t0:0, timer:null, secs:0, done:false,
           cells:[], boardEl:null, msgEl:null, movesEl:null, timeEl:null, barEl:null, barLbl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function solvedIdx(){
   var c = 0;
@@ -177,7 +177,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'sl-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'sl-tip';
-  tip.textContent = 'الفراغ هو المكان الفاضي. دوس على أي قطعة جنبه وهي بتزحلق مكانه. رتّب الأرقام من ١ لآخر رقم والفراغ يبقى في الركن. القطعة اللي في مكانها بتبقى خضرا.';
+  tip.textContent = 'الفراغ هو المكان الفاضي. دوس على أي قطعة جنبه وهي بتزحلق مكانه. رتّب الأرقام من 1 لآخر رقم والفراغ يبقى في الركن. القطعة اللي في مكانها بتبقى خضرا.';
   var acts = document.createElement('div'); acts.className = 'sl-acts';
   var again = document.createElement('button'); again.className = 'sl-act'; again.textContent = 'خلط من جديد';
   again.onclick = function(){ start(); };
@@ -197,7 +197,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'slide', name:'انزلاق المربعات',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FD3FF" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="13" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="13" width="7" height="7" rx="1.6"/><path d="M14 16.5h5"/></svg>',
-  tagline:'١٥-بازل · ٣×٣ لحد ٥×٥ · حركات ووقت',
+  tagline:'15-بازل · 3×3 لحد 5×5 · حركات ووقت',
   mount: mount
 });
 window.SlideGame = { state: S, move: move, start: start };

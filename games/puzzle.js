@@ -56,7 +56,7 @@ function inject(){
 }
 var S = { n:3, pic:0, order:[], sel:-1, moves:0, t0:0, timer:null, secs:0, done:false,
           cells:[], boardEl:null, msgEl:null, movesEl:null, timeEl:null, barEl:null, barLbl:null, prevEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function shuffle(){
   var a = [], i;
@@ -194,7 +194,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'puzzle', name:'بازل صور',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="1.6"/><rect x="13" y="3" width="8" height="8" rx="1.6"/><rect x="3" y="13" width="8" height="8" rx="1.6"/><path d="M16 13h2v2h-2z"/></svg>',
-  tagline:'صورة حقيقية · ٣×٣ لحد ٥×٥ · حركات ووقت',
+  tagline:'صورة حقيقية · 3×3 لحد 5×5 · حركات ووقت',
   mount: mount
 });
 window.PuzzleGame = { state: S, tap: tap, start: start, pics: PICS };

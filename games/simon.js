@@ -1,4 +1,4 @@
-/* سيمون: ٤ أزرار بأصوات، اللعبة بتوريك تسلسل وانت بتعيده.
+/* سيمون: 4 أزرار بأصوات، اللعبة بتوريك تسلسل وانت بتعيده.
    كل دور بيطول التسلسل خطوة. السرعه من الإعدادات، وأحسن نتيجة بتتخزن. */
 (function(){
 'use strict';
@@ -61,7 +61,7 @@ function inject(){
   document.head.appendChild(st);
 }
 var S = { seq:[], step:0, playing:false, over:false, speed:620, best:0, pads:[], msgEl:null, lenEl:null, bestEl:null, timers:[] };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function clearTimers(){ S.timers.forEach(function(t){ clearTimeout(t); }); S.timers = []; }
 function later(fn, ms){ S.timers.push(setTimeout(fn, ms)); }
@@ -156,7 +156,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'simon', name:'سيمون',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#C9B8FF" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
-  tagline:'٤ أزرار بأصوات · تسلسل بيطول · أحسن نتيجة',
+  tagline:'4 أزرار بأصوات · تسلسل بيطول · أحسن نتيجة',
   mount: mount
 });
 window.SimonGame = { state: S, press: press, start: start };

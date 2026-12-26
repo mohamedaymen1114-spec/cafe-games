@@ -91,7 +91,7 @@ function norm(ch){
 }
 var S = { tries:6, word:'', hint:'', used:{}, wrong:0, done:false, wins:0, plays:0,
           slotEls:[], keyEls:{}, msgEl:null, rootEl:null, cupEls:[], winsEl:null, triesEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function paint(){
   var w = S.word.split('');
@@ -153,9 +153,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'hg-name'; nm.textContent = 'تخمين الحروف';
   var sc = document.createElement('div'); sc.className = 'hg-scores';
   var b1 = document.createElement('div'); b1.className = 'hg-box';
-  b1.innerHTML = '<span>كوبايات فاضية</span><b>٠</b>'; S.triesEl = b1.querySelector('b');
+  b1.innerHTML = '<span>كوبايات فاضية</span><b>0</b>'; S.triesEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'hg-box';
-  b2.innerHTML = '<span>عرفتها</span><b>٠</b>'; S.winsEl = b2.querySelector('b');
+  b2.innerHTML = '<span>عرفتها</span><b>0</b>'; S.winsEl = b2.querySelector('b');
   S.winsEl.textContent = num(S.wins);
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
@@ -199,7 +199,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'hangman', name:'تخمين الحروف',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="15" r="3"/></svg>',
-  tagline:'كلمة مخفية · ٦ كوبايات · لغز بيوصفها',
+  tagline:'كلمة مخفية · 6 كوبايات · لغز بيوصفها',
   mount: mount
 });
 window.HangmanGame = { state: S, guess: guess, start: start };

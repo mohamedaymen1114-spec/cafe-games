@@ -1,4 +1,4 @@
-/* بولينج: مشهد three.js — لين خشب، ١٠ دبابيس، كورة لامعة، تصويب ثم قوة. */
+/* بولينج: مشهد three.js — لين خشب، 10 دبابيس، كورة لامعة، تصويب ثم قوة. */
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
@@ -37,7 +37,7 @@ var CSS = `
 `;
 function inject(){ if (document.getElementById('bw-css')) return;
   var st=document.createElement('style'); st.id='bw-css'; st.textContent=CSS; document.head.appendChild(st); }
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
 function woodTexture(){
@@ -257,8 +257,8 @@ function finish2(){
 function start(){
   var ov=S.rootEl.querySelector('.bw-over'); if (ov) ov.remove();
   S.rolled=0; S.pins=0; S.score=0; S.locked=false; S.done=false; S.phase='aim'; S.aim=0.5; S.power=0.6;
-  if (S.scoreEl) S.scoreEl.textContent='٠';
-  if (S.rollEl) S.rollEl.textContent='٠ / '+num(S.rolls);
+  if (S.scoreEl) S.scoreEl.textContent='0';
+  if (S.rollEl) S.rollEl.textContent='0 / '+num(S.rolls);
   if (S.msgEl) S.msgEl.textContent='دوس للتصويب';
   if (S.aimEl) S.aimEl.style.display='none';
   if (S.powEl) S.powEl.style.display='none';
@@ -275,9 +275,9 @@ function mount(host, ctx){
   var nm=document.createElement('div'); nm.className='bw-name'; nm.textContent='بولينج';
   var sc=document.createElement('div'); sc.className='bw-scores';
   var b1=document.createElement('div'); b1.className='bw-box';
-  b1.innerHTML='<span>رمية</span><b>٠ / ٣</b>'; S.rollEl=b1.querySelector('b');
+  b1.innerHTML='<span>رمية</span><b>0 / 3</b>'; S.rollEl=b1.querySelector('b');
   var b2=document.createElement('div'); b2.className='bw-box';
-  b2.innerHTML='<span>نقط</span><b>٠</b>'; S.scoreEl=b2.querySelector('b');
+  b2.innerHTML='<span>نقط</span><b>0</b>'; S.scoreEl=b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2); top.appendChild(nm); top.appendChild(sc);
 
   var stage=document.createElement('div'); stage.className='bw-stage';
@@ -291,7 +291,7 @@ function mount(host, ctx){
 
   var msg=document.createElement('div'); msg.className='bw-msg'; S.msgEl=msg;
   var tip=document.createElement('div'); tip.className='bw-tip';
-  tip.textContent='دوسة تظبط التصويب ودوسة تظبط القوة. ٣ رميات، وكل دبوس +١٠.';
+  tip.textContent='دوسة تظبط التصويب ودوسة تظبط القوة. 3 رميات، وكل دبوس +10.';
   var acts=document.createElement('div'); acts.className='bw-acts';
   var again=document.createElement('button'); again.className='bw-act'; again.textContent='من جديد';
   again.onclick=function(){ start(); };
@@ -306,7 +306,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'bowling', name:'بولينج',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FC8FF" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="15" r="5"/><circle cx="7.4" cy="13.6" r=".7" fill="#8FC8FF"/><circle cx="10" cy="13.2" r=".7" fill="#8FC8FF"/><circle cx="8.6" cy="16" r=".7" fill="#8FC8FF"/><path d="M15 4c1.6 1 2.2 2.4 2.2 4.2S16 11 16 12.5"/></svg>',
-  tagline:'٣ رميات · ١٠ دبابيس · تصويب وقوة',
+  tagline:'3 رميات · 10 دبابيس · تصويب وقوة',
   mount: mount
 });
 window.BowlingGame = { state: S, roll: roll, start: start };

@@ -1,4 +1,4 @@
-/* سوليتير (كلوندايك): ٧ أعمدة، ٤ بيوت، كومة وورق مكشوف. لعبة مهارة بلا فلوس. */
+/* سوليتير (كلوندايك): 7 أعمدة، 4 بيوت، كومة وورق مكشوف. لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
@@ -251,7 +251,7 @@ function afterMove(){
 }
 function checkWin(){
   var n = S.found.reduce(function(a,b){ return a + b.length; },0);
-  if (n === 52){ snd('win'); say('<b>كسبت!</b><br>٥٢ كارت في البيوت', 0); }
+  if (n === 52){ snd('win'); say('<b>كسبت!</b><br>52 كارت في البيوت', 0); }
 }
 function autoFoundations(){
   hideSay();
@@ -321,7 +321,7 @@ function mount(host){
 window.CafeGames.register({
   id:'solitaire', name:'سوليتير',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="10" height="14" rx="2" stroke="#F3C56A" stroke-width="1.5"/><rect x="10" y="4" width="10" height="14" rx="2" stroke="#F3C56A" stroke-width="1.5"/><path d="M15 8.5l1.2 2 1.2-2-1.2-1.6z" fill="#F3C56A"/></svg>',
-  tagline:'٥٢ كارت · ٧ أعمدة · ٤ بيوت',
+  tagline:'52 كارت · 7 أعمدة · 4 بيوت',
   mount: mount
 });
 window.SolitaireGame = { state: S, fresh: fresh };

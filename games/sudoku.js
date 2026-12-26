@@ -1,4 +1,4 @@
-/* سودوكو: شبكة ٩×٩، تدوس على خانة وتختار رقم، والأرقام الغلط بتتلوّن أحمر.
+/* سودوكو: شبكة 9×9، تدوس على خانة وتختار رقم، والأرقام الغلط بتتلوّن أحمر.
    لعبة مهارة بلا فلوس: مفيش كوينز بتتحرك هنا. */
 (function(){
 'use strict';
@@ -234,7 +234,7 @@ window.CafeGames.register({
   id: 'sudoku',
   name: 'سودوكو',
   art: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
-  tagline: '٩×٩ · اختار الرقم',
+  tagline: '9×9 · اختار الرقم',
   mount: mount
 });
 window.SudokuGame = { state: S };

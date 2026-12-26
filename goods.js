@@ -1,4 +1,4 @@
-/* ترتيب العناصر — رف منتجات: تدوس ٣ حاجات متشابهة فتنزل من الرف، واللي فوقهم يقع
+/* ترتيب العناصر — رف منتجات: تدوس 3 حاجات متشابهة فتنزل من الرف، واللي فوقهم يقع
    مكانهم. الرف يخلص قبل ما الحركات تخلص. الميكانيكا هنا، والصور من فن التطبيق نفسه
    (سِت فواكه من ماكينة الفواكه) عشان مفيش عنصر مخترع. */
 (function(){
@@ -78,7 +78,7 @@ function mount(host, ctx){
 
   var shelf = el('div','gd-shelf');
   root.appendChild(shelf);
-  var msg = el('div','gd-msg','دوس ٣ حاجات متشابهة');
+  var msg = el('div','gd-msg','دوس 3 حاجات متشابهة');
   root.appendChild(msg);
   var bar = el('div','gd-bar');
   var again = el('button','gd-btn ghost','من جديد');
@@ -119,7 +119,7 @@ function mount(host, ctx){
     S.left = SECONDS; S.log = []; S.t0 = Date.now();
     if (S.timer){ clearInterval(S.timer); }
     S.timer = setInterval(tick, 1000);
-    paint(); setMsg('دوس ٣ حاجات متشابهة');
+    paint(); setMsg('دوس 3 حاجات متشابهة');
   }
 
   function paint(){
@@ -250,7 +250,7 @@ function mount(host, ctx){
   deal();
   /* the first round is free practice: the stake is picked when the player asks for a
      paid round, so nobody is charged before he sees the board */
-  setMsg('لفّة تجريبية · دوس ٣ حاجات متشابهة');
+  setMsg('لفّة تجريبية · دوس 3 حاجات متشابهة');
 
   return { destroy: function(){
     if (S.timer){ clearInterval(S.timer); S.timer = null; }
@@ -265,7 +265,7 @@ if (window.CafeGames && window.CafeGames.register){
     id:'goods',
     name:'ترتيب العناصر',
     icon:'assets/items/honey.webp',
-    tagline:'دوس ٣ حاجات متشابهة وفضّي الرف',
+    tagline:'دوس 3 حاجات متشابهة وفضّي الرف',
     mount: mount
   });
 }

@@ -33,7 +33,7 @@
     if (document.getElementById('es-css')) return;
     var st = document.createElement('style'); st.id='es-css'; st.textContent = CSS; document.head.appendChild(st);
   }
-  function ar(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function ar(v){ return String(v); }
   function confetti(cv, win){
     var ctx = cv.getContext('2d');
     var W = cv.width = cv.offsetWidth * 2, H = cv.height = cv.offsetHeight * 2;

@@ -1,5 +1,5 @@
-/* ٢٠٤٨: شبكة ٤×٤، حرّك كل البلاطات في اتجاه واحد، البلاطتين المتساويين بيتجمعوا في واحدة
-   بقيمة الضعف. الهدف اللي في الإعدادات (٥١٢ / ١٠٢٤ / ٢٠٤٨). لعبة مهارة بلا فلوس. */
+/* 2048: شبكة 4×4، حرّك كل البلاطات في اتجاه واحد، البلاطتين المتساويين بيتجمعوا في واحدة
+   بقيمة الضعف. الهدف اللي في الإعدادات (512 / 1024 / 2048). لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
@@ -190,7 +190,7 @@ function mount(host, ctx){
   var root = document.createElement('div'); root.className = 'g2-root';
 
   var top = document.createElement('div'); top.className = 'g2-top';
-  var nm = document.createElement('div'); nm.className = 'g2-name'; nm.textContent = '٢٠٤٨';
+  var nm = document.createElement('div'); nm.className = 'g2-name'; nm.textContent = '2048';
   top.appendChild(nm);
 
   var scores = document.createElement('div'); scores.className = 'g2-scores';
@@ -278,9 +278,9 @@ function mount(host, ctx){
 }
 
 window.CafeGames.register({
-  id:'g2048', name:'٢٠٤٨',
+  id:'g2048', name:'2048',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>',
-  tagline:'٤×٤ · اجمع الأرقام · الهدف من الإعدادات',
+  tagline:'4×4 · اجمع الأرقام · الهدف من الإعدادات',
   mount: mount
 });
 window.Game2048 = { state: S, move: move, fresh: fresh };

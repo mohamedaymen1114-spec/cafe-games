@@ -77,7 +77,7 @@ function inject(){
 }
 var S = { total:10, idx:0, right:0, score:0, locked:false, done:false, q:null, per:14000, t0:0, raf:null,
           flagEl:null, optEls:[], msgEl:null, barEl:null, idxEl:null, scoreEl:null, rootEl:null, bank:[] };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function tick(){
   if (S.done || S.locked) return;
@@ -139,7 +139,7 @@ function start(){
   S.idx = 0; S.right = 0; S.score = 0; S.done = false; S.locked = false;
   S.bank = FLAGS.slice();
   for (var i = S.bank.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = S.bank[i]; S.bank[i] = S.bank[j]; S.bank[j] = t; }
-  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();
 }
@@ -151,9 +151,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'fg-name'; nm.textContent = 'تخمين العلم';
   var sc = document.createElement('div'); sc.className = 'fg-scores';
   var b1 = document.createElement('div'); b1.className = 'fg-box';
-  b1.innerHTML = '<span>علم</span><b>١ / ١٠</b>'; S.idxEl = b1.querySelector('b');
+  b1.innerHTML = '<span>علم</span><b>1 / 10</b>'; S.idxEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'fg-box';
-  b2.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 

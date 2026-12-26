@@ -1,4 +1,4 @@
-/* بلوك بلاست: شبكة ٨×٨، تلات قطع في السفل، تختار قطعة وتحطها في الشبكة.
+/* بلوك بلاست: شبكة 8×8، تلات قطع في السفل، تختار قطعة وتحطها في الشبكة.
    أي صف أو عمود يتملى بيتمسح، واللعبة تخلص لما مفيش قطعة تتحط. */
 (function(){
 'use strict';
@@ -249,7 +249,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'blocks', name:'بلوك بلاست',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1.4"/><rect x="10.5" y="3" width="6" height="6" rx="1.4"/><rect x="3" y="10.5" width="6" height="6" rx="1.4"/><rect x="10.5" y="10.5" width="6" height="6" rx="1.4"/><rect x="18" y="18" width="3" height="3" rx="1"/></svg>',
-  tagline:'٨×٨ · املأ الصفوف والخطوط · من غير وقت',
+  tagline:'8×8 · املأ الصفوف والخطوط · من غير وقت',
   mount: mount
 });
 window.BlocksGame = { state: S, place: place, start: start };

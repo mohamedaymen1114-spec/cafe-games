@@ -1,4 +1,4 @@
-/* بلاك جاك: ٢١ بلا فلوس. الموزّع بياخد لحد ١٧، إنت اسحب أو قف. */
+/* بلاك جاك: 21 بلا فلوس. الموزّع بياخد لحد 17، إنت اسحب أو قف. */
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
@@ -105,8 +105,8 @@ function finish(kind){
   S.over=true; S.down=false;
   var p=total(S.player), d=total(S.dealer);
   snd(kind==='bust' ? 'lose' : (kind==='blackjack' ? 'win' : 'flip'));
-  if (kind==='blackjack'){ S.wins++; say('<b>بلاك جاك!</b> ٢١ من أول إيد'); }
-  else if (kind==='bust'){ S.losses++; say('<b>زادت عن ٢١</b> · ' + p); }
+  if (kind==='blackjack'){ S.wins++; say('<b>بلاك جاك!</b> 21 من أول إيد'); }
+  else if (kind==='bust'){ S.losses++; say('<b>زادت عن 21</b> · ' + p); }
   else if (d>21){ S.wins++; say('<b>الموزّع زاد</b> · ' + d + ' · كسبت'); }
   else if (p>d){ S.wins++; say('<b>كسبت</b> · ' + p + ' ضد ' + d); }
   else if (p<d){ S.losses++; say('<b>الموزّع كسب</b> · ' + d + ' ضد ' + p); }
@@ -144,7 +144,7 @@ function mount(host){
 window.CafeGames.register({
   id:'blackjack', name:'بلاك جاك',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><rect x="7.5" y="4" width="9" height="13" rx="1.6" stroke="#F3C56A" stroke-width="1.5"/><path d="M9.5 8.5h5M9.5 11.5h5M9.5 14.5h3" stroke="#F3C56A" stroke-width="1.3" stroke-linecap="round"/><path d="M5.5 7v11.5a2 2 0 002 2h6" stroke="#F3C56A" stroke-width="1.3" stroke-linecap="round"/></svg>',
-  tagline:'٢١ · بلا فلوس',
+  tagline:'21 · بلا فلوس',
   mount: mount
 });
 window.BlackjackGame={state:S, deal:deal, hit:hit, stand:stand};

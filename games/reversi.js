@@ -1,4 +1,4 @@
-/* ريفيرسي: شبكة ٨×٨، بتنزل كورة فتقلب كور الخصم اللي بينهم. أكتر لون في الآخر بيكسب.
+/* ريفيرسي: شبكة 8×8، بتنزل كورة فتقلب كور الخصم اللي بينهم. أكتر لون في الآخر بيكسب.
    لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
@@ -133,7 +133,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'reversi', name:'ريفيرسي',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#F3C56A" stroke="none"/></svg>',
-  tagline:'٨×٨ · اقلب كور الخصم',
+  tagline:'8×8 · اقلب كور الخصم',
   mount: mount
 });
 window.ReversiGame = { state: S };

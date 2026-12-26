@@ -3,22 +3,22 @@
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var QS = [
-  { q:'عدد أركان الإسلام؟', a:'٥', w:['٣','٤','٦'] },
+  { q:'عدد أركان الإسلام؟', a:'5', w:['3','4','6'] },
   { q:'أول سورة في المصحف؟', a:'الفاتحة', w:['البقرة','الإخلاص','الكهف'] },
   { q:'أطول سورة في القرآن؟', a:'البقرة', w:['آل عمران','النساء','المائدة'] },
   { q:'شهر الصيام؟', a:'رمضان', w:['شعبان','رجب','محرم'] },
   { q:'القبلة اللي بيتجه ليها المسلمون؟', a:'الكعبة', w:['المسجد النبوي','المسجد الأقصى','جبل عرفات'] },
-  { q:'كم عدد الصلوات المفروضة في اليوم؟', a:'٥', w:['٣','٤','٦'] },
-  { q:'عدد أجزاء القرآن الكريم؟', a:'٣٠', w:['٢٠','٤٠','٦٠'] },
+  { q:'كم عدد الصلوات المفروضة في اليوم؟', a:'5', w:['3','4','6'] },
+  { q:'عدد أجزاء القرآن الكريم؟', a:'30', w:['20','40','60'] },
   { q:'أول الخلفاء الراشدين؟', a:'أبو بكر الصديق', w:['عمر بن الخطاب','عثمان بن عفان','علي بن أبي طالب'] },
   { q:'الشهر اللي فيه الحج؟', a:'ذو الحجة', w:['رمضان','شوال','محرم'] },
   { q:'أول ما نزل من القرآن؟', a:'اقرأ', w:['الفاتحة','الكوثر','يس'] },
-  { q:'كم عدد أركان الإيمان؟', a:'٦', w:['٤','٥','٧'] },
+  { q:'كم عدد أركان الإيمان؟', a:'6', w:['4','5','7'] },
   { q:'الصلاة اللي بتتصلى قبل الفجر؟', a:'العشاء', w:['المغرب','العصر','الظهر'] },
   { q:'أقصر سورة في القرآن؟', a:'الكوثر', w:['الإخلاص','العصر','الناس'] },
   { q:'في أي شهر بيقع يوم عرفة؟', a:'ذو الحجة', w:['رمضان','محرم','صفر'] },
   { q:'اسم أم النبي ﷺ؟', a:'آمنة', w:['خديجة','حليمة','فاطمة'] },
-  { q:'كم مرة بيطوف الحاج حول الكعبة في الطواف؟', a:'٧', w:['٣','٥','٩'] },
+  { q:'كم مرة بيطوف الحاج حول الكعبة في الطواف؟', a:'7', w:['3','5','9'] },
   { q:'السورة اللي بتتقال في كل ركعة؟', a:'الفاتحة', w:['الكهف','يس','الملك'] },
   { q:'أول مسجد بناه النبي ﷺ؟', a:'مسجد قباء', w:['المسجد النبوي','المسجد الأقصى','مسجد القبلتين'] }
 ];
@@ -66,7 +66,7 @@ function inject(){
 }
 var S = { total:10, idx:0, right:0, score:0, locked:false, done:false, q:null, per:12000, t0:0, raf:null,
           qEl:null, optEls:[], msgEl:null, barEl:null, idxEl:null, scoreEl:null, rootEl:null, bank:[] };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function tick(){
   if (S.done || S.locked) return;
@@ -128,7 +128,7 @@ function start(){
   S.idx = 0; S.right = 0; S.score = 0; S.done = false; S.locked = false;
   S.bank = QS.slice();
   for (var i = S.bank.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = S.bank[i]; S.bank[i] = S.bank[j]; S.bank[j] = t; }
-  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();
 }
@@ -140,9 +140,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'dn-name'; nm.textContent = 'مسابقة دينية';
   var sc = document.createElement('div'); sc.className = 'dn-scores';
   var b1 = document.createElement('div'); b1.className = 'dn-box';
-  b1.innerHTML = '<span>سؤال</span><b>١ / ١٠</b>'; S.idxEl = b1.querySelector('b');
+  b1.innerHTML = '<span>سؤال</span><b>1 / 10</b>'; S.idxEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'dn-box';
-  b2.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -164,7 +164,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'dn-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'dn-tip';
-  tip.textContent = 'أسئلة دينية من أربع إجابات قبل ما الشريط يخلص. الصح +١٠.';
+  tip.textContent = 'أسئلة دينية من أربع إجابات قبل ما الشريط يخلص. الصح +10.';
   var acts = document.createElement('div'); acts.className = 'dn-acts';
   var again = document.createElement('button'); again.className = 'dn-act'; again.textContent = 'من جديد';
   again.onclick = function(){ start(); };
@@ -178,7 +178,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'deeny', name:'مسابقة دينية',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FE0B8" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>',
-  tagline:'١٠ أسئلة · معلومات دينية · وقت لكل سؤال',
+  tagline:'10 أسئلة · معلومات دينية · وقت لكل سؤال',
   mount: mount
 });
 window.DeenyGame = { state: S, judge: judge, start: start };

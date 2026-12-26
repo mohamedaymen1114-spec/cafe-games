@@ -1,4 +1,4 @@
-/* كلمة السر: خمّن كلمة من ٥ حروف في ٦ محاولات. كل محاولة بتلوّن الحروف:
+/* كلمة السر: خمّن كلمة من 5 حروف في 6 محاولات. كل محاولة بتلوّن الحروف:
    أخضر = مكانه صح، دهبي = موجود في الكلمة بس في مكان تاني، رمادي = مش فيها. */
 (function(){
 'use strict';
@@ -73,7 +73,7 @@ function norm(ch){
 }
 var S = { len:5, tries:6, answer:'', cur:'', row:0, over:false, wins:0, plays:0,
           cells:[], keyEls:{}, msgEl:null, rootEl:null, gridEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function pick(){
   var pool = WORDS.filter(function(w){ return w.length === S.len; });
@@ -223,7 +223,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'wl-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'wl-tip';
-  tip.textContent = 'اكتب كلمة من ٥ حروف واضغط تأكيد. أخضر = الحرف في مكانه الصح، دهبي = الحرف في الكلمة بس مش في المكان ده، رمادي = الحرف مش في الكلمة.';
+  tip.textContent = 'اكتب كلمة من 5 حروف واضغط تأكيد. أخضر = الحرف في مكانه الصح، دهبي = الحرف في الكلمة بس مش في المكان ده، رمادي = الحرف مش في الكلمة.';
 
   root.appendChild(top); root.appendChild(stage); root.appendChild(keys); root.appendChild(msg); root.appendChild(tip);
   host.appendChild(root);
@@ -240,7 +240,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'wordle', name:'كلمة السر',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#9FB6FF" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="4" rx="1.4"/><rect x="3" y="10" width="18" height="4" rx="1.4"/><rect x="3" y="16" width="12" height="4" rx="1.4"/></svg>',
-  tagline:'٥ حروف · ٦ محاولات · ألوان بتقول لك الحرف فين',
+  tagline:'5 حروف · 6 محاولات · ألوان بتقول لك الحرف فين',
   mount: mount
 });
 window.WordleGame = { state: S, type: type, submit: submit, start: start };

@@ -82,7 +82,7 @@ function inject(){
 }
 var S = { rounds:5, round:1, solved:0, parts:[], hint:'', picked:[], done:false,
           slotEls:[], tileEls:[], msgEl:null, rootEl:null, hintEl:null, roundEl:null, scoreEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function shuffle(a){
   var o = a.slice();
   for (var i = o.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = o[i]; o[i] = o[j]; o[j] = t; }
@@ -167,9 +167,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'sy-name'; nm.textContent = 'مقاطع الكلمات';
   var sc = document.createElement('div'); sc.className = 'sy-scores';
   var b1 = document.createElement('div'); b1.className = 'sy-box';
-  b1.innerHTML = '<span>الجولة</span><b>١ / ٥</b>'; S.roundEl = b1.querySelector('b');
+  b1.innerHTML = '<span>الجولة</span><b>1 / 5</b>'; S.roundEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'sy-box';
-  b2.innerHTML = '<span>رتّبت</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>رتّبت</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -197,7 +197,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'syllables', name:'مقاطع الكلمات',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#B9E89F" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="6" width="8" height="12" rx="2"/><rect x="13" y="6" width="8" height="12" rx="2"/></svg>',
-  tagline:'مقاطع مبعترة · رتّبها كلمة · ٥ جولات',
+  tagline:'مقاطع مبعترة · رتّبها كلمة · 5 جولات',
   mount: mount
 });
 window.SyllablesGame = { state: S, start: start };

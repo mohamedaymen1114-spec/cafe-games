@@ -243,7 +243,7 @@ var CSS = `
 .ld-dice:active .ld-cube{transform:scale(.96);}
 .ld-dice.ld-six .ld-face{box-shadow:0 10px 20px rgba(0,0,0,.5),0 0 0 2px rgba(243,197,106,.55),0 0 22px rgba(243,197,106,.55),
   inset 0 3px 6px rgba(255,255,255,.95),inset 0 -7px 12px rgba(126,104,70,.28);}
-.ld-dice.ld-six::after{content:"٦";position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;
+.ld-dice.ld-six::after{content:"6";position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;
   display:grid;place-items:center;font-family:'Tajawal',sans-serif;font-weight:800;font-size:14px;color:#2A1B04;z-index:2;
   background:linear-gradient(180deg,#FFE08F,#E3AE44);box-shadow:0 5px 12px rgba(0,0,0,.5);}
 .ld-dice.ld-disabled{opacity:.55;pointer-events:none;}

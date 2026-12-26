@@ -56,7 +56,7 @@ function inject(){
 }
 var S = { total:8, idx:0, right:0, score:0, locked:false, done:false, q:null, per:15000, t0:0, raf:null,
           imgEl:null, optEls:[], msgEl:null, barEl:null, idxEl:null, scoreEl:null, rootEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function tick(){
   if (S.done || S.locked) return;
@@ -118,7 +118,7 @@ function start(){
   S.idx = 0; S.right = 0; S.score = 0; S.done = false; S.locked = false;
   S.items = ITEMS.slice();
   for (var i = S.items.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = S.items[i]; S.items[i] = S.items[j]; S.items[j] = t; }
-  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();
 }
@@ -130,9 +130,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'gp-name'; nm.textContent = 'خمّن الصورة';
   var sc = document.createElement('div'); sc.className = 'gp-scores';
   var b1 = document.createElement('div'); b1.className = 'gp-box';
-  b1.innerHTML = '<span>صورة</span><b>١ / ٨</b>'; S.idxEl = b1.querySelector('b');
+  b1.innerHTML = '<span>صورة</span><b>1 / 8</b>'; S.idxEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'gp-box';
-  b2.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -169,7 +169,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'guesspic', name:'خمّن الصورة',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#C9A6FF" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>',
-  tagline:'٨ صور · أربع إجابات · وقت لكل صورة',
+  tagline:'8 صور · أربع إجابات · وقت لكل صورة',
   mount: mount
 });
 window.GuessPicGame = { state: S, judge: judge, start: start };

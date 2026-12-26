@@ -60,7 +60,7 @@ function inject(){
 }
 var S = { n:5, mask:[], rot:[], moves:0, done:false, cells:[], boardEl:null, msgEl:null, movesEl:null,
           barEl:null, barLbl:null, onCount:0 };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function rotMask(m, r){
   var out = 0, i;
@@ -247,7 +247,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'pipes', name:'توصيل الأنابيب',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#7FE3C8" stroke-width="1.8" stroke-linecap="round"><path d="M4 20v-8a4 4 0 0 1 4-4h8a4 4 0 0 0 4-4V4"/><path d="M12 4h8v8"/></svg>',
-  tagline:'أنابيب نحاس · ٤×٤ لحد ٦×٦ · لفة لكل أنبوب',
+  tagline:'أنابيب نحاس · 4×4 لحد 6×6 · لفة لكل أنبوب',
   mount: mount
 });
 window.PipesGame = { state: S, turn: turn, start: start };

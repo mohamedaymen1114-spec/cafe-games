@@ -1,5 +1,5 @@
 /* تحدي الأوزان: ميزان حقيقي. حط أوزان نحاس على الكفة اليمين لحد ما الميزان يتعادل
-   مع الشوال اللي على الشمال. ٥ جولات، والوزن بيكبر كل جولة. */
+   مع الشوال اللي على الشمال. 5 جولات، والوزن بيكبر كل جولة. */
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
@@ -73,7 +73,7 @@ function inject(){
 }
 var S = { rounds:5, round:1, target:0, placed:[], solved:0, done:false, maxWeight:40,
           beamEl:null, rightPanEl:null, sumEl:null, roundEl:null, scoreEl:null, rootEl:null, msgEl:null, piecesEl:[] };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function sum(){ return S.placed.reduce(function(a,b){ return a + b; }, 0); }
 function tilt(){
@@ -156,9 +156,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'wt-name'; nm.textContent = 'تحدي الأوزان';
   var sc = document.createElement('div'); sc.className = 'wt-scores';
   var b1 = document.createElement('div'); b1.className = 'wt-box';
-  b1.innerHTML = '<span>الجولة</span><b>١ / ٥</b>'; S.roundEl = b1.querySelector('b');
+  b1.innerHTML = '<span>الجولة</span><b>1 / 5</b>'; S.roundEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'wt-box';
-  b2.innerHTML = '<span>اتعادلت</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>اتعادلت</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -208,7 +208,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'weights', name:'تحدي الأوزان',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><path d="M12 4v16M6 20h12"/><path d="M4 8h16"/><path d="M4 8l-2 5h4zM20 8l-2 5h4z"/></svg>',
-  tagline:'ميزان نحاس · ٥ جولات · وزن مخفي',
+  tagline:'ميزان نحاس · 5 جولات · وزن مخفي',
   mount: mount
 });
 window.WeightsGame = { state: S, add: addPiece, start: start };

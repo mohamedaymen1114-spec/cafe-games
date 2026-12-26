@@ -9,7 +9,7 @@ var QS = [
   { t:'العسل بيصنعه النحل', a:true },
   { t:'التمر بيتاكل مع القهوة', a:true },
   { t:'القمر بيضيء لوحده من غير الشمس', a:false },
-  { t:'المية بتغلي عند ١٠٠ درجة على مستوى البحر', a:true },
+  { t:'المية بتغلي عند 100 درجة على مستوى البحر', a:true },
   { t:'البطريق بيطير زي العصفور', a:false },
   { t:'الجمل بيخزّن المية في سنامه', a:false },
   { t:'الشاي الأخضر من نفس نبات الشاي الأسود', a:true },
@@ -79,7 +79,7 @@ function inject(){
 var S = { total:10, idx:0, score:0, right:0, wrong:0, q:null, done:false, locked:false,
           per:12000, t0:0, raf:null, qEl:null, barEl:null, msgEl:null, scoreEl:null,
           idxEl:null, rootEl:null, yesEl:null, noEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function tick(){
   if (S.done || S.locked) return;
@@ -132,7 +132,7 @@ function finish(){
 function start(){
   var ov = S.rootEl.querySelector('.tf-over'); if (ov) ov.remove();
   S.idx = 0; S.score = 0; S.right = 0; S.wrong = 0; S.done = false; S.locked = false;
-  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();
 }
@@ -144,9 +144,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'tf-name'; nm.textContent = 'صح ولا غلط';
   var sc = document.createElement('div'); sc.className = 'tf-scores';
   var b1 = document.createElement('div'); b1.className = 'tf-box';
-  b1.innerHTML = '<span>سؤال</span><b>١ / ١٠</b>'; S.idxEl = b1.querySelector('b');
+  b1.innerHTML = '<span>سؤال</span><b>1 / 10</b>'; S.idxEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'tf-box';
-  b2.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -165,7 +165,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'tf-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'tf-tip';
-  tip.textContent = 'عبارة بتظهر وانت تختار «صح» أو «غلط» قبل ما الشريط يخلص. الصح +١٠.';
+  tip.textContent = 'عبارة بتظهر وانت تختار «صح» أو «غلط» قبل ما الشريط يخلص. الصح +10.';
   var acts = document.createElement('div'); acts.className = 'tf-acts';
   var again = document.createElement('button'); again.className = 'tf-act'; again.textContent = 'من جديد';
   again.onclick = function(){ start(); };
@@ -179,7 +179,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'truefalse', name:'صح ولا غلط',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FD3FF" stroke-width="1.8" stroke-linecap="round"><path d="M4 13l4 4 8-9"/><path d="M16 16l4 4M20 16l-4 4"/></svg>',
-  tagline:'١٠ عبارات · صح ولا غلط · وقت لكل سؤال',
+  tagline:'10 عبارات · صح ولا غلط · وقت لكل سؤال',
   mount: mount
 });
 window.TrueFalseGame = { state: S, judge: judge, start: start };

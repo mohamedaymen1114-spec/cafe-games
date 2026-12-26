@@ -1,5 +1,5 @@
-/* طرنيب: ٤ لاعبين في فريقين، مزايدة من ٢ لـ١٣، الحاكم بيختار الطرنيب،
-   ١٣ لفّة. لعبة مهارة بلا فلوس. */
+/* طرنيب: 4 لاعبين في فريقين، مزايدة من 2 لـ13، الحاكم بيختار الطرنيب،
+   13 لفّة. لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
@@ -343,7 +343,7 @@ function startBid(){
 window.CafeGames.register({
   id:'tarneeb', name:'طرنيب',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><path d="M12 4l3 4a3 3 0 11-3 5 3 3 0 11-3-5z" stroke="#F3C56A" stroke-width="1.5"/><path d="M12 13v6M9 19h6" stroke="#F3C56A" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  tagline:'٤ لاعبين · فريقين · ١٣ لفّة',
+  tagline:'4 لاعبين · فريقين · 13 لفّة',
   mount: mount
 });
 window.TarneebGame={state:S, fresh:fresh};

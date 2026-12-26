@@ -46,7 +46,7 @@ function inject(){
   var st = document.createElement('style'); st.id = 'kc-css'; st.textContent = CSS;
   document.head.appendChild(st);
 }
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 var ROWS = 7, COLS = 6;
 var DICT = {};
@@ -175,7 +175,7 @@ function finish(){
 function start(){
   var ov = S.rootEl.querySelector('.kc-over'); if (ov) ov.remove();
   S.score = 0; S.found = 0; S.done = false; S.locked = false;
-  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   if (S.msgEl) S.msgEl.textContent = '';
   buildBoard(); render(); clearSel();
   S.t0 = Date.now();
@@ -190,9 +190,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'kc-name'; nm.textContent = 'كلمات كراش';
   var sc = document.createElement('div'); sc.className = 'kc-scores';
   var b1 = document.createElement('div'); b1.className = 'kc-box';
-  b1.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b1.querySelector('b');
+  b1.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'kc-box';
-  b2.innerHTML = '<span>وقت</span><b>٦٠</b>'; S.timeEl = b2.querySelector('b');
+  b2.innerHTML = '<span>وقت</span><b>60</b>'; S.timeEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -205,7 +205,7 @@ function mount(host, ctx){
   var bar = document.createElement('i'); track.appendChild(bar); S.barEl = bar;
   var msg = document.createElement('div'); msg.className = 'kc-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'kc-tip';
-  tip.textContent = 'اسحب بإصبعك على الحروف المتجاورة واعمل كلمة من ٣ حروف أو أكتر. الكلمة بتتكسر والحروف بتنزل.';
+  tip.textContent = 'اسحب بإصبعك على الحروف المتجاورة واعمل كلمة من 3 حروف أو أكتر. الكلمة بتتكسر والحروف بتنزل.';
   var acts = document.createElement('div'); acts.className = 'kc-acts';
   var again = document.createElement('button'); again.className = 'kc-act'; again.textContent = 'من جديد';
   again.onclick = function(){ start(); };

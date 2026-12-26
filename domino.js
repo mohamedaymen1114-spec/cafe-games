@@ -1226,8 +1226,8 @@ function pname(i){
   var g = S.g;
   if (!g) return '';
   if (g.mode === 'duo') return i === 0 ? 'أنت' : 'الخصم';
-  if (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six') return ['أنت','خصم ١','خصم ٢','خصم ٣','خصم ٤','خصم ٥'][i];
-  return ['أنت','خصم ١','شريكك','خصم ٢'][i];
+  if (g.mode === 'trio' || g.mode === 'four' || g.mode === 'six') return ['أنت','خصم 1','خصم 2','خصم 3','خصم 4','خصم 5'][i];
+  return ['أنت','خصم 1','شريكك','خصم 2'][i];
 }
 
 function renderGame(){
@@ -1239,11 +1239,11 @@ function renderGame(){
     try { S.els.chipMe.insertBefore(CafeGames.avatarNode(null,'ava-node'), S.els.chipMe.firstChild); } catch(e){}
   }
   S.els.chipMe.children[1].textContent = g.scores[0];
-  S.els.chipOpp.children[0].textContent = g.mode === 'teams' ? 'هم' : (soloMode ? 'خصم ١' : 'الخصم');
+  S.els.chipOpp.children[0].textContent = g.mode === 'teams' ? 'هم' : (soloMode ? 'خصم 1' : 'الخصم');
   S.els.chipOpp.children[1].textContent = g.scores[1];
   S.els.chipOpp.style.display = (g.mode === 'six') ? 'none' : '';
   S.els.oppChips = S.els.oppChips || [];
-  var NUMW = ['', '', '٢', '٣', '٤', '٥'];
+  var NUMW = ['', '', '2', '3', '4', '5'];
   for (var ci=2; ci<(soloMode ? g.players : 2); ci++){
     var ch = S.els.oppChips[ci-2];
     if (!ch){
@@ -1343,8 +1343,8 @@ function renderSeats(){
     strip.innerHTML = '';
     for (var si=1; si<g.players; si++){
       var sc = el('div','dm-sixchip' + (g.turn === si && !g.roundOver ? ' dm-active' : ''));
-      sc.appendChild(el('span','dm-ava', ['','١','٢','٣','٤','٥'][si]));
-      sc.appendChild(el('span','dm-sixname', 'خصم ' + ['','١','٢','٣','٤','٥'][si]));
+      sc.appendChild(el('span','dm-ava', ['','1','2','3','4','5'][si]));
+      sc.appendChild(el('span','dm-sixname', 'خصم ' + ['','1','2','3','4','5'][si]));
       var nums = el('span','dm-sixnums');
       nums.appendChild(el('b','dm-sixcount', String(g.hands[si].length)));
       nums.appendChild(el('span','dm-sixpts', ' · ' + g.scores[si]));
@@ -1361,11 +1361,11 @@ function renderSeats(){
     S.els.seatRight.style.display = 'none';
   } else if (g.mode === 'trio' || g.mode === 'four'){
     S.els.seatLeft.style.display = '';
-    seatFill(S.els.seatLeft, 1, 'خصم ١', 'side');
-    seatFill(S.els.seatTop, 2, 'خصم ٢', 'top');
+    seatFill(S.els.seatLeft, 1, 'خصم 1', 'side');
+    seatFill(S.els.seatTop, 2, 'خصم 2', 'top');
     if (g.mode === 'four'){
       S.els.seatRight.style.display = '';
-      seatFill(S.els.seatRight, 3, 'خصم ٣', 'side');
+      seatFill(S.els.seatRight, 3, 'خصم 3', 'side');
     } else {
       S.els.seatRight.style.display = 'none';
     }
@@ -1373,8 +1373,8 @@ function renderSeats(){
     S.els.seatLeft.style.display = '';
     S.els.seatRight.style.display = '';
     seatFill(S.els.seatTop, 2, 'شريكك', 'top');
-    seatFill(S.els.seatLeft, 1, 'خصم ١', 'side');
-    seatFill(S.els.seatRight, 3, 'خصم ٢', 'side');
+    seatFill(S.els.seatLeft, 1, 'خصم 1', 'side');
+    seatFill(S.els.seatRight, 3, 'خصم 2', 'side');
   }
 }
 
@@ -1735,7 +1735,7 @@ function showRoundOverlay(){
       return ln;
     };
     rows.appendChild(teamRow('إحنا (إنت + شريكك)', [0,2], 0));
-    rows.appendChild(teamRow('هم (خصم ١ + خصم ٢)', [1,3], 1));
+    rows.appendChild(teamRow('هم (خصم 1 + خصم 2)', [1,3], 1));
   }
   card.appendChild(rows);
 

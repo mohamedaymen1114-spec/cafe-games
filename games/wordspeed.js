@@ -71,7 +71,7 @@ function inject(){
 }
 var S = { dur:45000, t0:0, raf:null, score:0, streak:0, best:0, q:null, done:false, locked:false,
           qEl:null, optEls:[], barEl:null, msgEl:null, scoreEl:null, rootEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function left(){ return Math.max(0, S.dur - (Date.now() - S.t0)); }
 function tick(){
@@ -110,7 +110,7 @@ function answer(el){
     S.streak = 0;
     S.score = Math.max(0, S.score - 5);
     if (S.scoreEl) S.scoreEl.textContent = num(S.score);
-    if (S.msgEl) S.msgEl.textContent = 'غلط · ناقص ٥';
+    if (S.msgEl) S.msgEl.textContent = 'غلط · ناقص 5';
     snd('lose');
   }
 }
@@ -136,7 +136,7 @@ function start(){
   if (S.raf) cancelAnimationFrame(S.raf);
   S.score = 0; S.streak = 0; S.done = false; S.locked = false;
   S.t0 = Date.now();
-  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();
   tick();
@@ -149,7 +149,7 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'wsp-name'; nm.textContent = 'سرعة الكلمات';
   var sc = document.createElement('div'); sc.className = 'wsp-scores';
   var b1 = document.createElement('div'); b1.className = 'wsp-box';
-  b1.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b1.querySelector('b');
+  b1.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className = 'wsp-box';
   b2.innerHTML = '<span>الوقت</span><b>' + num(Math.round(S.dur / 1000)) + ' ث</b>';
   sc.appendChild(b1); sc.appendChild(b2);
@@ -173,7 +173,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'wsp-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'wsp-tip';
-  tip.textContent = 'سؤال بيظهر وأربع كلمات. دوس على الكلمة الصح قبل ما الشريط يخلص. الصح +١٠ والغلط −٥.';
+  tip.textContent = 'سؤال بيظهر وأربع كلمات. دوس على الكلمة الصح قبل ما الشريط يخلص. الصح +10 والغلط −5.';
   var acts = document.createElement('div'); acts.className = 'wsp-acts';
   var again = document.createElement('button'); again.className = 'wsp-act'; again.textContent = 'من جديد';
   again.onclick = function(){ start(); };
@@ -187,7 +187,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'wordspeed', name:'سرعة الكلمات',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#FFB4E0" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 13V9M12 4h3"/></svg>',
-  tagline:'٤٥ ثانية · اختار الصح · نقاط ومتتالية',
+  tagline:'45 ثانية · اختار الصح · نقاط ومتتالية',
   mount: mount
 });
 window.WordSpeedGame = { state: S, answer: answer, start: start };

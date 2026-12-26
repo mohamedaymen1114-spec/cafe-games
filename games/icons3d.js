@@ -2,8 +2,8 @@
 (function(){
 'use strict';
 var cache = null;
-function gold(){ return new THREE.MeshStandardMaterial({ color:0xFFD75E, metalness:0.30, roughness:0.18, emissive:0x7A5400, emissiveIntensity:0.55 }); }
-function darkGold(){ return new THREE.MeshStandardMaterial({ color:0xF0AE2E, metalness:0.28, roughness:0.26, emissive:0x6A4200, emissiveIntensity:0.45 }); }
+function gold(){ return new THREE.MeshStandardMaterial({ color:0xFFC22E, metalness:0.22, roughness:0.16, emissive:0x8A5A00, emissiveIntensity:0.35 }); }
+function darkGold(){ return new THREE.MeshStandardMaterial({ color:0xE89A12, metalness:0.20, roughness:0.24, emissive:0x6A3C00, emissiveIntensity:0.30 }); }
 function coinMesh(){
   var g = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.16, 48), gold());
   g.rotation.x = Math.PI/2;
@@ -312,7 +312,7 @@ function buildInner(){
   if (THREE.ACESFilmicToneMapping){ ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; }
   var scene = new THREE.Scene();
   var cam = new THREE.PerspectiveCamera(32, 1, 0.1, 30);
-  cam.position.set(0, 0.45, 4.3); cam.lookAt(0, 0, 0);
+  cam.position.set(0, 0.42, 3.95); cam.lookAt(0, 0, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 1.35));
   scene.add(new THREE.HemisphereLight(0xFFF6E0, 0x2A3F8F, 0.9));
   var key = new THREE.DirectionalLight(0xFFFFFF, 3.6); key.position.set(2.6, 3.4, 4.0); scene.add(key);

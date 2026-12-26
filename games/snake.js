@@ -35,7 +35,7 @@ var CSS = `
 `;
 function inject(){ if (document.getElementById('sn-css')) return;
   var st=document.createElement('style'); st.id='sn-css'; st.textContent=CSS; document.head.appendChild(st); }
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 var N=12, CELL=0.5;
 var S={ snake:[], dir:{x:1,z:0}, nextDir:{x:1,z:0}, food:{x:5,z:5}, score:0, apples:0,
@@ -55,8 +55,8 @@ function reset(){
   S.dir={x:1,z:0}; S.nextDir={x:1,z:0}; S.score=0; S.apples=0; S.stepMs=260; S.acc=0;
   S.done=false; S.running=true; S.started=false; S.last=Date.now();
   spawnFood();
-  if (S.scoreEl) S.scoreEl.textContent='٠';
-  if (S.appleEl) S.appleEl.textContent='٠';
+  if (S.scoreEl) S.scoreEl.textContent='0';
+  if (S.appleEl) S.appleEl.textContent='0';
   if (S.msgEl) S.msgEl.textContent='اسحب عشان تبدأ';
   if (S.three){ S.three.sync(S.snake, S.food); }
 }
@@ -181,9 +181,9 @@ function mount(host, ctx){
   var nm=document.createElement('div'); nm.className='sn-name'; nm.textContent='الثعبان';
   var sc=document.createElement('div'); sc.className='sn-scores';
   var b1=document.createElement('div'); b1.className='sn-box';
-  b1.innerHTML='<span>تفاح</span><b>٠</b>'; S.appleEl=b1.querySelector('b');
+  b1.innerHTML='<span>تفاح</span><b>0</b>'; S.appleEl=b1.querySelector('b');
   var b2=document.createElement('div'); b2.className='sn-box';
-  b2.innerHTML='<span>نقط</span><b>٠</b>'; S.scoreEl=b2.querySelector('b');
+  b2.innerHTML='<span>نقط</span><b>0</b>'; S.scoreEl=b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2); top.appendChild(nm); top.appendChild(sc);
 
   var stage=document.createElement('div'); stage.className='sn-stage';
@@ -213,7 +213,7 @@ function mount(host, ctx){
 
   var msg=document.createElement('div'); msg.className='sn-msg'; S.msgEl=msg;
   var tip=document.createElement('div'); tip.className='sn-tip';
-  tip.textContent='اسحب بإصبعك أو استخدم الأسهم. كل تفاحة +١٠، والسرعة بتزيد. خليك بعيد عن الحيطة ونفسك.';
+  tip.textContent='اسحب بإصبعك أو استخدم الأسهم. كل تفاحة +10، والسرعة بتزيد. خليك بعيد عن الحيطة ونفسك.';
   root.appendChild(top); root.appendChild(stage); root.appendChild(pad); root.appendChild(msg); root.appendChild(tip);
   host.appendChild(root);
 
@@ -227,7 +227,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'snake', name:'الثعبان',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FE0B8" stroke-width="1.7" stroke-linecap="round"><path d="M4 17c3 0 3-4 6-4s3 4 6 4 4-2 4-5-2-5-5-5"/><circle cx="7" cy="7" r="2.2"/></svg>',
-  tagline:'اسحب ولف · كل تفاحة +١٠',
+  tagline:'اسحب ولف · كل تفاحة +10',
   mount: mount
 });
 window.SnakeGame = { state: S, turn: turn, reset: reset, step: step };

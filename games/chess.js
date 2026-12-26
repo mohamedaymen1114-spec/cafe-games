@@ -1,4 +1,4 @@
-/* شطرنج: لوحة ٨×٨، حركات كل القطع كاملة (مع كش وترقّي البيادق)، والخصم بيلعب لوحده.
+/* شطرنج: لوحة 8×8، حركات كل القطع كاملة (مع كش وترقّي البيادق)، والخصم بيلعب لوحده.
    لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
@@ -225,7 +225,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'chess', name:'شطرنج',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><path d="M7 20h10M8 20v-3h8v3M9 17V9l3-3 3 3v8M12 6V3"/><path d="M6 9h12"/></svg>',
-  tagline:'٨×٨ · كش مات',
+  tagline:'8×8 · كش مات',
   mount: mount
 });
 window.ChessGame = { state: S };

@@ -728,7 +728,7 @@ function limitsCard(t){
     tb.appendChild(r);
   });
   c.appendChild(tb);
-  c.appendChild(el('div','sub','حد الاستلام = ٥ أضعاف نفس الدرجة.'));
+  c.appendChild(el('div','sub','حد الاستلام = 5 أضعاف نفس الدرجة.'));
   return c;
 }
 
@@ -855,7 +855,7 @@ async function noticeCard(){
   var line = el('div','sub','…');
   c.appendChild(line);
   var inp = document.createElement('input');
-  inp.className = 'gin'; inp.placeholder = 'مثال: صيانة الليلة من ١٢ لـ٢ — هنرجع أحسن';
+  inp.className = 'gin'; inp.placeholder = 'مثال: صيانة الليلة من 12 لـ2 — هنرجع أحسن';
   inp.maxLength = 120;
   c.appendChild(inp);
   var row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
@@ -1764,16 +1764,16 @@ async function renderBroadcast(){
   c.appendChild(el('div','sechead','رسالة للكل'));
   c.appendChild(el('div','sub','تختار مين يستلم، تشوف المعاينة، وتدوس إرسال. مفيش رجوع بعد الإرسال.'));
 
-  c.appendChild(el('div','pvhint','١) مين يستلم؟'));
+  c.appendChild(el('div','pvhint','1) مين يستلم؟'));
   var chips = el('div','tabs');
   var extra = el('div');
   var segDefs = [['all','كل اللاعيبة'],['vip','درجات VIP'],['packages','المشتركين في الباقات'],['ids','أرقام محددة']];
 
-  var tw = el('div','gfield'); tw.appendChild(el('label','glbl','٢) عنوان الرسالة'));
+  var tw = el('div','gfield'); tw.appendChild(el('label','glbl','2) عنوان الرسالة'));
   var ti = document.createElement('input'); ti.className = 'gin'; ti.maxLength = 80;
   ti.placeholder = 'مثال: صيانة الليلة'; tw.appendChild(ti);
 
-  var bw = el('div','gfield'); bw.appendChild(el('label','glbl','٣) نص الرسالة'));
+  var bw = el('div','gfield'); bw.appendChild(el('label','glbl','3) نص الرسالة'));
   var bi = document.createElement('textarea'); bi.maxLength = 600;
   bi.placeholder = 'اكتب الرسالة اللي هتوصل للاعيبة…'; bw.appendChild(bi);
 
@@ -2809,7 +2809,7 @@ async function paintLiveCounts(){
       [fmt(c.away || 0), 'برّه', ''],
       [fmt(c.total || 0), 'كل الحسابات', '']
     ], 2));
-    box.appendChild(el('div','meta','داخل دلوقتي = اتحرك خلال ٥ دقايق · بيتحدّث لوحده كل ٢٠ ثانية'));
+    box.appendChild(el('div','meta','داخل دلوقتي = اتحرك خلال 5 دقايق · بيتحدّث لوحده كل 20 ثانية'));
   } catch(e){
     box.innerHTML = '';
     box.appendChild(el('div','card empty','مش قادر أقرأ عدد المتصلين: ' + e.message));

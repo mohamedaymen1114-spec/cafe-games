@@ -39,7 +39,7 @@ function inject(){
   if (document.getElementById('pk3-css')) return;
   var st = document.createElement('style'); st.id='pk3-css'; st.textContent = CSS; document.head.appendChild(st);
 }
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
 /* ---------- نجيل بخطوط ---------- */
@@ -176,9 +176,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className='pk-name'; nm.textContent='ضربات الترجيح';
   var sc = document.createElement('div'); sc.className='pk-scores';
   var b1 = document.createElement('div'); b1.className='pk-box';
-  b1.innerHTML = '<span>تسديدة</span><b>٠ / ٥</b>'; S.shotEl = b1.querySelector('b');
+  b1.innerHTML = '<span>تسديدة</span><b>0 / 5</b>'; S.shotEl = b1.querySelector('b');
   var b2 = document.createElement('div'); b2.className='pk-box';
-  b2.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2); top.appendChild(nm); top.appendChild(sc);
 
   var stage = document.createElement('div'); stage.className='pk-stage';
@@ -192,7 +192,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className='pk-msg'; S.msgEl=msg;
   var tip = document.createElement('div'); tip.className='pk-tip';
-  tip.textContent='دوس على أي ركن في المرمى وضرب. ٥ تسديدات، وكل جول +١٠.';
+  tip.textContent='دوس على أي ركن في المرمى وضرب. 5 تسديدات، وكل جول +10.';
   var acts = document.createElement('div'); acts.className='pk-acts';
   var again = document.createElement('button'); again.className='pk-act'; again.textContent='من جديد';
   again.onclick=function(){ start(); };
@@ -345,15 +345,15 @@ function finish2(){
 function start(){
   var ov = S.rootEl.querySelector('.pk-over'); if (ov) ov.remove();
   S.taken = 0; S.goals = 0; S.score = 0; S.locked = false; S.done = false;
-  if (S.scoreEl) S.scoreEl.textContent='٠';
-  if (S.shotEl) S.shotEl.textContent='٠ / ' + num(S.shots);
+  if (S.scoreEl) S.scoreEl.textContent='0';
+  if (S.shotEl) S.shotEl.textContent='0 / ' + num(S.shots);
   if (S.msgEl) S.msgEl.textContent='';
   if (S.three) S.three.reset();
 }
 window.CafeGames.register({
   id:'penalty', name:'ضربات الترجيح',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#9BE8B8" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l2.6 1.9-1 3.1h-3.2l-1-3.1z"/><path d="M12 12v5M9 17h6"/></svg>',
-  tagline:'٥ تسديدات · اختار ركن والحارس بيطير',
+  tagline:'5 تسديدات · اختار ركن والحارس بيطير',
   mount: mount
 });
 window.PenaltyGame = { state: S, shoot: shoot, start: start };

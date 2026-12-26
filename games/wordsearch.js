@@ -53,7 +53,7 @@ function inject(){
 var DIRS = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
 var S = { n:8, count:5, grid:[], placed:[], found:[], sel:null, cells:[], done:false,
           gridEl:null, wordsEl:null, msgEl:null, rootEl:null, foundEl:null };
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function rnd(n){ return Math.floor(Math.random() * n); }
 function build(){
   var n = S.n, i, j;
@@ -174,7 +174,7 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'ws-name'; nm.textContent = 'وصل الكلمات';
   var sc = document.createElement('div'); sc.className = 'ws-scores';
   var b1 = document.createElement('div'); b1.className = 'ws-box';
-  b1.innerHTML = '<span>لقيت</span><b>٠ / ٥</b>'; S.foundEl = b1.querySelector('b');
+  b1.innerHTML = '<span>لقيت</span><b>0 / 5</b>'; S.foundEl = b1.querySelector('b');
   sc.appendChild(b1);
   top.appendChild(nm); top.appendChild(sc);
 
@@ -206,7 +206,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'wordsearch', name:'وصل الكلمات',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FE0B8" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h5M3 12h8M3 18h4"/><path d="M15 4l4 4-8 8H7v-4z"/></svg>',
-  tagline:'شبكة حروف · كلمات مخفية · ٨ اتجاهات',
+  tagline:'شبكة حروف · كلمات مخفية · 8 اتجاهات',
   mount: mount
 });
 window.WordSearchGame = { state: S, tap: tap, start: start };

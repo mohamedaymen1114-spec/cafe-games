@@ -1,4 +1,4 @@
-/* أربعة في صف: شبكة ٧×٦، بتنزّل كورة في عمود، أول واحد يعمل ٤ في صف بيكسب.
+/* أربعة في صف: شبكة 7×6، بتنزّل كورة في عمود، أول واحد يعمل 4 في صف بيكسب.
    لعبة مهارة بلا فلوس. */
 (function(){
 'use strict';
@@ -117,7 +117,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'fourline', name:'أربعة في صف',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="9" r="2.4"/><circle cx="12" cy="9" r="2.4"/><circle cx="18" cy="9" r="2.4"/><circle cx="6" cy="16" r="2.4"/><circle cx="12" cy="16" r="2.4"/><circle cx="18" cy="16" r="2.4"/></svg>',
-  tagline:'٧×٦ · أربعة في صف',
+  tagline:'7×6 · أربعة في صف',
   mount: mount
 });
 window.FourLineGame = { state: S };

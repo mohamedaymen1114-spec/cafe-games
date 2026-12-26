@@ -4,7 +4,7 @@
 var KEY = 'cafe.playerstats.v1';
 var S = { wins:0, losses:0, day:'', plays:0, gameId:'', host:null, modal:null, btn:null };
 function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
-function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function num(v){ return String(v); }
 function load(){
   try {
     var raw = localStorage.getItem(KEY);
@@ -46,10 +46,10 @@ var CSS = `
 .ps-col.ps-right{right:10px;top:calc(96px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
 .ps-col.ps-left{left:10px;top:calc(290px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
 .ps-row-btns{flex-direction:row;justify-content:space-between;align-items:center;left:52px;right:52px;bottom:calc(30px + env(safe-area-inset-bottom));height:36px}
-.ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,rgba(255,240,200,.28),rgba(120,80,10,.35)) !important;
-  border:1px solid rgba(243,197,106,.65);
+.ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 28%,#FFFDF4,#F6E7C4 55%,#E4CD9B) !important;
+  border:2px solid #C99A33;
   background:linear-gradient(160deg,#5a4318 0%,#2a1f0b 45%,#161006 100%);
-  box-shadow:0 3px 0 rgba(0,0,0,.55),0 8px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.55)}
+  box-shadow:0 3px 0 rgba(120,80,10,.55),0 8px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.9)}
 .ps-btn:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.45)}
 .ps-btn svg{width:16px;height:16px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.65))}
 .ps-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(3,5,4,.72);

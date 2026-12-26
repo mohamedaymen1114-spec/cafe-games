@@ -1,4 +1,4 @@
-/* مطابقة الحلويات: شبكة ٨×٨، تبدّل حلويتين متجاورتين، ٣ وأكتر في صف أو عمود بيتشالوا،
+/* مطابقة الحلويات: شبكة 8×8، تبدّل حلويتين متجاورتين، 3 وأكتر في صف أو عمود بيتشالوا،
    اللي فوق بينزل والفراغ بيتملى من فوق. عدد حركات محدود وهدف نقاط. */
 (function(){
 'use strict';
@@ -145,7 +145,7 @@ function trySwap(a, b){
   if (!m.length){
     setTimeout(function(){
       var t2 = S.grid[ar][ac]; S.grid[ar][ac] = S.grid[br][bc]; S.grid[br][bc] = t2;
-      paint(); S.busy = false; say('التبديل ده مش بيعمل ٣');
+      paint(); S.busy = false; say('التبديل ده مش بيعمل 3');
       snd('tap');
     }, 180);
     return;
@@ -174,7 +174,7 @@ function start(){
   makeGrid();
   S.sel = null; S.score = 0; S.moves = S.movesMax || 20; S.busy = false;
   if (S.overEl) S.overEl.style.display = 'none';
-  paint(); say('بدّل حلويتين متجاورتين تعمل ٣');
+  paint(); say('بدّل حلويتين متجاورتين تعمل 3');
 }
 function mount(host, ctx){
   inject();
@@ -208,7 +208,7 @@ function mount(host, ctx){
   S.progB = document.createElement('i'); bar.appendChild(S.progB);
   prog.appendChild(pl); prog.appendChild(bar);
   var tip = document.createElement('div'); tip.className = 'cd-tip';
-  tip.textContent = 'دوس على حلويتين متجاورتين تبدّلهم. لو التبديل عمل ٣ في صف أو عمود بيتشالوا والنقط بتزيد، واللي فوق بينزل. الحركات محدودة فخلي كل حركة بتحسب.';
+  tip.textContent = 'دوس على حلويتين متجاورتين تبدّلهم. لو التبديل عمل 3 في صف أو عمود بيتشالوا والنقط بتزيد، واللي فوق بينزل. الحركات محدودة فخلي كل حركة بتحسب.';
 
   var msg = document.createElement('div'); msg.className = 'cd-msg'; S.msgEl = msg;
   var acts = document.createElement('div'); acts.className = 'cd-acts';
@@ -239,7 +239,7 @@ function mount(host, ctx){
 window.CafeGames.register({
   id:'candy', name:'مطابقة الحلويات',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="9" r="3.2"/><circle cx="8" cy="16.5" r="3.2"/><circle cx="16" cy="16.5" r="3.2"/></svg>',
-  tagline:'٨×٨ · ٣ في صف · حركات محدودة',
+  tagline:'8×8 · 3 في صف · حركات محدودة',
   mount: mount
 });
 window.CandyGame = { state: S, start: start, swap: trySwap };

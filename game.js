@@ -2212,7 +2212,7 @@ function showVipShelf(startLevel){
       var badge = el('div','vpb2-badge');
       badge.appendChild(el('span','vpb2-badge-n','VIP' + lv));
       card.appendChild(badge);
-      card.appendChild(el('div','vpb2-sub','المستوى ' + lv + ' من ١٢'));
+      card.appendChild(el('div','vpb2-sub','المستوى ' + lv + ' من 12'));
       card.appendChild(el('div','vpb2-metalname', TIER === 'bronze' ? 'برونز' : TIER === 'silver' ? 'فضة'
         : TIER === 'gold' ? 'ذهبي' : TIER === 'platinum' ? 'بلاتين' : TIER === 'diamond' ? 'ماس'
         : TIER === 'ruby' ? 'ياقوت' : 'أونيكس'));
@@ -2414,7 +2414,7 @@ function showTransfer(){
     head.appendChild(bal);
     s.appendChild(head);
 
-    s.appendChild(el('div','tf-note','اكتب رقم اللاعب اللي هيستلم والمبلغ. المستلم بياخد ٩٧٪، والكافيه بياخد ٣٪ عمولة، والكامل بيتخصم منك. مفيش تحويل لنفسك ومفيش تحويل أكتر من رصيدك.'));
+    s.appendChild(el('div','tf-note','اكتب رقم اللاعب اللي هيستلم والمبلغ. المستلم بياخد 97٪، والكافيه بياخد 3٪ عمولة، والكامل بيتخصم منك. مفيش تحويل لنفسك ومفيش تحويل أكتر من رصيدك.'));
 
     s.appendChild(el('label','tf-lbl','رقم اللاعب المستلم'));
     toEl = document.createElement('input');
@@ -2426,7 +2426,7 @@ function showTransfer(){
     s.appendChild(el('label','tf-lbl','المبلغ'));
     amtEl = document.createElement('input');
     amtEl.className = 'tf-in'; amtEl.type = 'tel'; amtEl.inputMode = 'numeric';
-    amtEl.placeholder = 'أقل مبلغ ٥٠ كوينز'; amtEl.value = amtVal;
+    amtEl.placeholder = 'أقل مبلغ 50 كوينز'; amtEl.value = amtVal;
     amtEl.addEventListener('input', paint);
     s.appendChild(amtEl);
 
@@ -2439,7 +2439,7 @@ function showTransfer(){
     cb.type = 'checkbox'; cb.checked = !!st.agree;
     cb.addEventListener('change', function(){ st.agree = cb.checked; paint(); });
     agree.appendChild(cb);
-    agree.appendChild(el('span', null, 'شفت الحسبة دي وموافق على العمولة ٣٪'));
+    agree.appendChild(el('span', null, 'شفت الحسبة دي وموافق على العمولة 3٪'));
     s.appendChild(agree);
 
     var go = el('button','tf-go','تحويل');
@@ -2463,7 +2463,7 @@ function showTransfer(){
     var amt = digits(amtEl && amtEl.value);
     if (!amt){
       box.className = 'tf-prev';
-      box.textContent = 'العمولة ٣٪ بتظهر هنا قبل ما تحوّل.';
+      box.textContent = 'العمولة 3٪ بتظهر هنا قبل ما تحوّل.';
       if (go) go.disabled = true;
       return;
     }
@@ -2484,7 +2484,7 @@ function showTransfer(){
     st.cls = '';
     if (!no){ st.msg = 'اكتب رقم اللاعب المستلم'; st.cls = 'no'; render(); return; }
     if (!amt){ st.msg = 'اكتب المبلغ'; st.cls = 'no'; render(); return; }
-    if (amt < 50){ st.msg = 'أقل مبلغ ٥٠ كوينز'; st.cls = 'no'; render(); return; }
+    if (amt < 50){ st.msg = 'أقل مبلغ 50 كوينز'; st.cls = 'no'; render(); return; }
     if (amt > Coins.balance()){ st.msg = 'مش كفاية: رصيدك ' + money(Coins.balance()); st.cls = 'no'; render(); return; }
     var rid = 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     st.busy = true; st.msg = 'بنتحقق...'; render();
@@ -2517,7 +2517,7 @@ function showTransfer(){
         else if (/not enough coins/i.test(m)) st.msg = 'مش كفاية: رصيدك ' + money(Coins.balance());
         else if (/yourself/i.test(m)) st.msg = 'مش ممكن تحوّل لنفسك';
         else if (/no player/i.test(m)) st.msg = 'مفيش لاعب بالرقم ده';
-        else if (/smallest transfer/i.test(m)) st.msg = 'أقل مبلغ ٥٠ كوينز';
+        else if (/smallest transfer/i.test(m)) st.msg = 'أقل مبلغ 50 كوينز';
         else if (/signed in/i.test(m)) st.msg = 'سجّل دخول الأول';
         else st.msg = 'التحويل ماتمّش، جرّب تاني';
         st.cls = 'no';
@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1093';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1095';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -3780,12 +3780,12 @@ var CHANGELOG = [
   { v:'92', date:'16 ديسمبر', items:['إصلاح: زر بدء لودو كان بيفشل بعد اختيار كوينز الدخول.'], },
   { v:'91', date:'16 ديسمبر', items:['هدية اليوم بقت تتحسب على السيرفر تاني (كانت واقفة).','صورتك ظاهرة جنب اسمك جوه إكس أو والذاكرة ولودو.'], },
   { v:'90', date:'16 ديسمبر', items:['نصوص كروت الألعاب بقت تقول إن كوينز الدخول تختارها قبل الماتش.'], },
-  { v:'89', date:'16 ديسمبر', items:['كوينز الدخول: تختار ٥٠ أو ٧٥ أو ١٠٠ قبل الماتش، وتشوف هتاخد كام لو كسبت. الدخول بيتخصم على السيرفر.','الخسارة بتاكل كوينز الدخول، والفوز بيرجّعها ومعاها ٥٠٪ مكافأة.'], },
+  { v:'89', date:'16 ديسمبر', items:['كوينز الدخول: تختار 50 أو 75 أو 100 قبل الماتش، وتشوف هتاخد كام لو كسبت. الدخول بيتخصم على السيرفر.','الخسارة بتاكل كوينز الدخول، والفوز بيرجّعها ومعاها 50٪ مكافأة.'], },
   { v:'88', date:'16 ديسمبر', items:['صور الشخصيات ظهرت في الشبكة (كانت بتتحمّل كسولة ومش بتوصل).'], },
   { v:'87', date:'16 ديسمبر', items:['صور الشخصيات بقت متوسطة في دايرة البروفايل وفي شريط اللعبة.'], },
-  { v:'86', date:'16 ديسمبر', items:['١٦ شخصية جاهزة: ٨ مجاناً و٨ بالكوينز، وكل واحدة بصورتها.'], },
+  { v:'86', date:'16 ديسمبر', items:['16 شخصية جاهزة: 8 مجاناً و8 بالكوينز، وكل واحدة بصورتها.'], },
   { v:'85', date:'16 ديسمبر', items:['مفيش رسوم دخول خلاص: الخسارة مش بتكلفك كوينز، واللعب بقى مجاني.'], },
-  { v:'84', date:'16 ديسمبر', items:['شخصيات اللعيبة: ١٦ شخصية، ٨ مجاناً و٨ بالكوينز، بتظهر جنب اسمك.'], },
+  { v:'84', date:'16 ديسمبر', items:['شخصيات اللعيبة: 16 شخصية، 8 مجاناً و8 بالكوينز، بتظهر جنب اسمك.'], },
   { v:'83', date:'16 ديسمبر', items:['الألوان بقت زاهية: أخضر وأمبر واضحين في الخلفية، ولون كل لعبة بقى مشبع مش باهت.'], },
   { v:'69', date:'16 ديسمبر', items:['فقاعة الإيموجي بقت غامقة عشان الإيموجي يبان واضح عليها.'] },
   { v:'68', date:'16 ديسمبر', items:['إيموجي في الدومينو واللودو: زرار وش بيطلع 6 إيموجي، وإيموجي بيك يطلع فوق الطاولة والكمبيوتر بيرد عليك بواحد.'] },
@@ -4114,13 +4114,13 @@ var STRINGS = {
     'send.title': 'ابعت كوينز لصاحبك', 'send.sub': 'اكتب رقم اللاعب اللي في ملفه الشخصي، واختار المبلغ.',
     'send.number': 'رقم اللاعب', 'send.amount': 'المبلغ بالكوينز', 'send.send': 'ابعت', 'send.sending': 'بيبعت...',
     'send.sentBtn': 'اتبعت ✓', 'send.done': 'تمام',
-    'send.note': 'الحد اليومي ١٠٠٠ كوينز إرسال و ٢٠٠٠ استلام لكل لاعب. الكوينز جوه اللعبة بس، ملهاش فلوس ولا سحب.',
+    'send.note': 'الحد اليومي 1000 كوينز إرسال و 2000 استلام لكل لاعب. الكوينز جوه اللعبة بس، ملهاش فلوس ولا سحب.',
     'send.ok': 'اتبعت {amt} كوينز لـ {who} · رصيدك {bal}',
     'send.errNumber': 'اكتب رقم اللاعب صح', 'send.errAmount': 'اختار مبلغ أكبر من صفر',
     'send.errUnknown': 'مش عارف أبعت دلوقتي، جرّب تاني',
     'send.errSelf': 'مش ممكن تبعت كوينز لنفسك', 'send.errNoPlayer': 'مفيش لاعب بالرقم ده. راجع الرقم تاني.',
-    'send.errPoor': 'الكوينز مش كفاية', 'send.errSendCap': 'وصلت لحد الإرسال اليومي: ١٠٠٠ كوينز',
-    'send.errRecvCap': 'اللاعب ده وصل لحد الاستلام النهاردة: ٢٠٠٠ كوينز',
+    'send.errPoor': 'الكوينز مش كفاية', 'send.errSendCap': 'وصلت لحد الإرسال اليومي: 1000 كوينز',
+    'send.errRecvCap': 'اللاعب ده وصل لحد الاستلام النهاردة: 2000 كوينز',
     'opts.titleDomino': 'إعدادات الدومينو', 'opts.titleLudo': 'إعدادات اللودو', 'opts.title': 'إعدادات اللعبة',
     'opts.difficulty': 'مستوى الكمبيوتر', 'opts.table': 'لون الطاولة', 'opts.length': 'طول الماتش',
     'opts.rounds': 'عدد الجولات', 'opts.sound': 'الصوت', 'opts.music': 'الموسيقى', 'opts.sfx': 'المؤثرات',
@@ -4707,7 +4707,7 @@ function renderAuthServer(){
 
   async function submit(){
     var e = (email.value || '').trim(), p = pass.value || '';
-    if (!e || p.length < 6){ msg.textContent = 'اكتب بريد صحيح وكلمة سر ٦ حروف على الأقل'; return; }
+    if (!e || p.length < 6){ msg.textContent = 'اكتب بريد صحيح وكلمة سر 6 حروف على الأقل'; return; }
     msg.textContent = '';
     busy(true);
     try {
@@ -5539,7 +5539,7 @@ var SEND_ERRORS = [
   [/no player with number/i, 'مفيش لاعب بالرقم ده. راجع الرقم تاني.'],
   [/not enough coins/i, 'الكوينز مش كفاية'],
   [/daily send limit/i, 'وصلت لحد الإرسال اليومي بتاعك — الحد بيزيد مع مستوى VIP'],
-  [/cannot receive more today/i, 'اللاعب ده وصل لحد الاستلام النهاردة: ٢٠٠٠ كوينز']
+  [/cannot receive more today/i, 'اللاعب ده وصل لحد الاستلام النهاردة: 2000 كوينز']
 ];
 function arabicSendError(msg){
   for (var i = 0; i < SEND_ERRORS.length; i++) if (SEND_ERRORS[i][0].test(msg)) return SEND_ERRORS[i][1];
@@ -6784,25 +6784,25 @@ function renderLobbyHome(){
       { v:'normal', n:'عادي',  d:'طاولة عادية' },
       { v:'fast',   n:'سريع',  d:'الكور بتجري وبتوصل أسرع' },
       { v:'slow',   n:'بطيء',  d:'الكور بتقف أسرع · تحكم أدق' },
-      { v:'timed',  n:'ضد الوقت', d:'١٥ ثانية لكل ضربة' }
+      { v:'timed',  n:'ضد الوقت', d:'15 ثانية لكل ضربة' }
     ],
     billiards: [
       { v:'normal', n:'عادي',  d:'طاولة عادية' },
       { v:'fast',   n:'سريع',  d:'الكور بتجري وبتوصل أسرع' },
       { v:'slow',   n:'بطيء',  d:'الكور بتقف أسرع · تحكم أدق' },
-      { v:'timed',  n:'ضد الوقت', d:'١٥ ثانية لكل ضربة' }
+      { v:'timed',  n:'ضد الوقت', d:'15 ثانية لكل ضربة' }
     ],
     ludo: [
       { v:'normal', n:'عادي', d:'زهر عادي' },
       { v:'fast',   n:'سريع', d:'دور سريع وحركة أسرع' },
       { v:'slow',   n:'بطيء', d:'وقت أطول بين الأدوار' },
-      { v:'timed',  n:'ضد الوقت', d:'٢٠ ثانية لكل دور' }
+      { v:'timed',  n:'ضد الوقت', d:'20 ثانية لكل دور' }
     ],
     uno: [
       { v:'normal', n:'عادي', d:'سرعة اللعب العادية' },
       { v:'fast',   n:'سريع', d:'الخصوم بيلعبوا بسرعة' },
       { v:'slow',   n:'بطيء', d:'وقت أطول لكل دور' },
-      { v:'timed',  n:'ضد الوقت', d:'٢٠ ثانية لكل دور' }
+      { v:'timed',  n:'ضد الوقت', d:'20 ثانية لكل دور' }
     ]
   };
   function pickMode(id, cb){
@@ -6850,36 +6850,36 @@ function renderLobbyHome(){
      reads, and every shop card is a real item the server sells. */
   var TARGET_OPTS = {
     g2048: [
-      { v:512,  n:'٥١٢',  d:'أسهل' },
-      { v:1024, n:'١٠٢٤', d:'متوسط' },
-      { v:2048, n:'٢٠٤٨', d:'الهدف الكامل' }
+      { v:512,  n:'512',  d:'أسهل' },
+      { v:1024, n:'1024', d:'متوسط' },
+      { v:2048, n:'2048', d:'الهدف الكامل' }
     ]
   };
   var ROUNDS_OPTS = {
     rps: [
-      { v:3, n:'٣ جولات', d:'أسرع مباراة' },
-      { v:5, n:'٥ جولات', d:'متوسطة' },
-      { v:7, n:'٧ جولات', d:'مباراة طويلة' }
+      { v:3, n:'3 جولات', d:'أسرع مباراة' },
+      { v:5, n:'5 جولات', d:'متوسطة' },
+      { v:7, n:'7 جولات', d:'مباراة طويلة' }
     ]
   };
   var ROUNDS_OPTS_W = null;
   var MOVES_OPTS = {
     candy: [
-      { v:20, n:'٢٠ حركة', d:'سريعة' },
-      { v:30, n:'٣٠ حركة', d:'متوسطة' },
-      { v:40, n:'٤٠ حركة', d:'طويلة' }
+      { v:20, n:'20 حركة', d:'سريعة' },
+      { v:30, n:'30 حركة', d:'متوسطة' },
+      { v:40, n:'40 حركة', d:'طويلة' }
     ]
   };
   var SIZE_OPTS = {
     mines: [
-      { v:8,  n:'٨×٨ · ١٠ ألغام',  d:'سريعة' },
-      { v:10, n:'١٠×١٠ · ١٨ لغم',  d:'متوسطة' },
-      { v:12, n:'١٢×١٢ · ٢٨ لغم',  d:'صعبة' }
+      { v:8,  n:'8×8 · 10 ألغام',  d:'سريعة' },
+      { v:10, n:'10×10 · 18 لغم',  d:'متوسطة' },
+      { v:12, n:'12×12 · 28 لغم',  d:'صعبة' }
     ],
     blocks: [
-      { v:8,  n:'٨×٨',  d:'الكلاسيك' },
-      { v:9,  n:'٩×٩',  d:'مساحة أكبر' },
-      { v:10, n:'١٠×١٠', d:'أصعب' }
+      { v:8,  n:'8×8',  d:'الكلاسيك' },
+      { v:9,  n:'9×9',  d:'مساحة أكبر' },
+      { v:10, n:'10×10', d:'أصعب' }
     ]
   };
   var DIFF_OPTS = [
@@ -6895,17 +6895,17 @@ function renderLobbyHome(){
     if ('difficulty' in d) out.push({ key:'difficulty', title:'الصعوبة', opts: DIFF_OPTS });
     if ('target' in d){
       var TO = TARGET_OPTS[id] || [
-        { v:50,  n:'مباراة قصيرة', d:'أول ٥٠ نقطة' },
-        { v:100, n:'مباراة كاملة', d:'أول ١٠٠ نقطة' }
+        { v:50,  n:'مباراة قصيرة', d:'أول 50 نقطة' },
+        { v:100, n:'مباراة كاملة', d:'أول 100 نقطة' }
       ];
       out.push({ key:'target', title:'الهدف', opts: TO });
     }
-    if ('moves' in d) out.push({ key:'moves', title:'عدد الحركات', opts: MOVES_OPTS[id] || [{ v:20, n:'٢٠' }] });
-    if ('size' in d) out.push({ key:'size', title:'حجم الشبكة', opts: SIZE_OPTS[id] || [{ v:8, n:'٨×٨' }] });
+    if ('moves' in d) out.push({ key:'moves', title:'عدد الحركات', opts: MOVES_OPTS[id] || [{ v:20, n:'20' }] });
+    if ('size' in d) out.push({ key:'size', title:'حجم الشبكة', opts: SIZE_OPTS[id] || [{ v:8, n:'8×8' }] });
     if ('rounds' in d){
       var RO = ROUNDS_OPTS[id] || [
         { v:1, n:'جولة واحدة', d:'أسرع' },
-        { v:3, n:'٣ جولات',    d:'الأغلبية تكسب' }
+        { v:3, n:'3 جولات',    d:'الأغلبية تكسب' }
       ];
       out.push({ key:'rounds', title:'عدد الجولات', opts: RO });
     }
@@ -7170,7 +7170,7 @@ function renderLobbyHome(){
        door hides itself instead of opening on nothing. */
     var slots = [];
     var mini = [
-      { name:'٢٠٤٨', art:'assets/cards/card-2048.png', go:function(){ launch('g2048'); } },
+      { name:'2048', art:'assets/cards/card-2048.png', go:function(){ launch('g2048'); } },
       { name:'بلوك بلاست', art:'assets/cards/card-blocks.png', go:function(){ launch('blocks'); } },
       { name:'مطابقة الحلويات', art:'assets/cards/card-candy.webp', go:function(){ launch('candy'); } },
       { name:'كاسحة الألغام', art:'assets/cards/card-mines.webp', go:function(){ launch('mines'); } },
