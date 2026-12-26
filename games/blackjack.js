@@ -9,7 +9,7 @@ var CSS = `
 .bj-table{position:absolute;left:1.2%;right:1.2%;top:1.5%;bottom:1.5%;z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center;border-radius:34px;border:8px solid transparent;
   background:
     linear-gradient(160deg,rgba(255,255,255,.10),rgba(0,0,0,.16) 45%,rgba(0,0,0,.34)) padding-box,
-    radial-gradient(120% 90% at 50% 8%,#2C8A5F 0%,#1B6B49 42%,#0F4A33 74%,#082B1E 100%) padding-box,
+    radial-gradient(120% 90% at 50% 8%,#3F6BE8 0%,#2A4FC4 42%,#1B338F 74%,#0E1F63 100%) padding-box,
     linear-gradient(160deg,#8A6A34,#F0D79A 26%,#7A5A2A 58%,#E8CE92 82%,#6E5024) border-box;
   box-shadow:0 24px 56px rgba(0,0,0,.6),inset 0 0 90px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.10)}
 .bj-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:6px 14px 0}
@@ -18,11 +18,11 @@ var CSS = `
 .bj-lab{font:900 11px 'Tajawal',sans-serif;color:#CFEBD9;background:rgba(6,20,13,.5);border-radius:999px;padding:2px 11px;letter-spacing:.3px}
 .bj-lab b{color:#FFE9A8;font-size:12px}
 .bj-hand{position:relative;display:flex;align-items:center;justify-content:center;height:calc(var(--cw) * 1.42)}
-.bj-c{position:relative;width:var(--cw);height:calc(var(--cw) * 1.4);border-radius:9px;margin-left:calc(var(--cw) * -.30);
+.bj-c{position:relative;width:var(--cw);height:calc(var(--cw) * 1.4);border-radius:12px;margin-left:calc(var(--cw) * -.30);box-shadow:0 12px 20px rgba(0,0,0,.55),0 3px 0 rgba(0,0,0,.35);
   box-shadow:0 10px 22px rgba(0,0,0,.55);transform-origin:50% 100%;animation:bjIn .22s ease-out}
 .bj-c:first-child{margin-left:0}
 @keyframes bjIn{from{opacity:0;transform:translateY(-14px) scale(.92)}to{opacity:1;transform:none}}
-.bj-face{position:absolute;inset:0;border-radius:9px;background:linear-gradient(160deg,#FFFDF7,#EDE6D6 62%,#DCD3C0);
+.bj-face{position:absolute;inset:0;border-radius:12px;border:2px solid #F5C451;overflow:hidden;background:linear-gradient(160deg,#FFFDF7,#F3EDE0 55%,#DED5C1);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.8);overflow:hidden}
 .bj-corner{position:absolute;top:3px;right:5px;display:flex;flex-direction:column;align-items:center;line-height:.92}
 .bj-corner .bj-r{font:900 calc(var(--cw) * .27)/1 'Tajawal',sans-serif;color:#1C2430}
@@ -32,12 +32,12 @@ var CSS = `
 .bj-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;text-align:center;
   font:900 40px 'Tajawal',sans-serif;color:rgba(255,233,168,.09);letter-spacing:6px;border:2px solid rgba(255,233,168,.10);
   border-radius:50%;width:150px;height:150px;display:grid;place-items:center;box-shadow:inset 0 0 0 6px rgba(255,233,168,.04)}
-.bj-back{position:absolute;inset:0;border-radius:9px;
+.bj-back{position:absolute;inset:0;border-radius:12px;border:2px solid #F5C451;
   background:repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 2px,rgba(0,0,0,.12) 2px 5px),
     radial-gradient(120% 120% at 50% 0%,#1E7A54,#0C3B28 70%);
   box-shadow:inset 0 0 0 2px #D9B45C,inset 0 0 0 5px #0C3B28,inset 0 0 0 6px rgba(217,180,92,.5)}
-.bj-ctl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 10px 8px;flex-wrap:wrap}
-.bj-btn{border:0;border-radius:12px;padding:10px 20px;font:900 13px 'Tajawal',sans-serif;color:#2A1B04;
+.bj-ctl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 10px calc(58px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.bj-btn{border:2px solid #FFF0B8;border-radius:14px;padding:12px 22px;font:900 14px 'Tajawal',sans-serif;color:#22160A;
   background:linear-gradient(180deg,#FFE9A8,#DFA63C);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .bj-btn.ghost{background:rgba(243,197,106,.16);border:1px solid rgba(243,197,106,.35);color:#F6E3B4;box-shadow:none}
 .bj-btn[disabled]{opacity:.42}
@@ -46,11 +46,12 @@ var CSS = `
   box-shadow:0 12px 30px rgba(0,0,0,.6);z-index:6;display:none}
 .bj-msg.show{display:block}
 .bj-msg b{color:#FFE9A8}
-@media (orientation:landscape) and (max-height:560px){ .bj-root{--cw:62px} .bj-btn{padding:8px 14px;font-size:12px} }
-@media (orientation:landscape) and (min-height:561px){ .bj-root{--cw:74px} }
-@media (orientation:portrait){ .bj-root{--cw:62px} }
+@media (orientation:landscape) and (max-height:560px){ .bj-root{--cw:74px} .bj-btn{padding:8px 14px;font-size:12px} }
+@media (orientation:landscape) and (min-height:561px){ .bj-root{--cw:88px} }
+@media (orientation:portrait){ .bj-root{--cw:80px} }
 `;
-function inject(){ if (document.getElementById('bj-css')) return; var s=document.createElement('style'); s.id='bj-css'; s.textContent=CSS; document.head.appendChild(s); }
+var GLOSS = '.bj-face::after,.bj-back::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 26%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.35) 78%,rgba(255,255,255,.05) 100%)}';
+function inject(){ if (document.getElementById('bj-css')) return; var s=document.createElement('style'); s.id='bj-css'; s.textContent=CSS+GLOSS; document.head.appendChild(s); }
 var SUITS=[{s:'♠',r:0},{s:'♥',r:1},{s:'♦',r:1},{s:'♣',r:0}];
 var RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 var S={ shoe:[], dealer:[], player:[], down:true, over:true, wins:0, losses:0, pushes:0, rounds:0, root:null };
