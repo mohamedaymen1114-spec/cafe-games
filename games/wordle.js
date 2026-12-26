@@ -1,0 +1,247 @@
+/* كلمة السر: خمّن كلمة من ٥ حروف في ٦ محاولات. كل محاولة بتلوّن الحروف:
+   أخضر = مكانه صح، دهبي = موجود في الكلمة بس في مكان تاني، رمادي = مش فيها. */
+(function(){
+'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
+var WORDS = [
+  'مدرسة','ملعقة','طاولة','نافذة','سيارة','حقيبة',
+  'مكتبة','سفينة','حديقة','خريطة','فانوس','ملابس',
+  'مروحة','مقلاة','مدينة','عاصمة','رسالة','بطاقة',
+  'طماطم','ليمون','سجادة','ستارة','غلاية','ابريق',
+  'صينية','مفتاح','قهوجي','شمسية','دولاب','مسمار',
+  'مسطرة','مقصلة','بوصلة','زجاجة','مغرفة','جاكيت',
+  'صندوق','سحابة','بحيرة','جريدة','عصفور','مفتوح'
+];
+var KEYS = ['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي','ة','ء'];
+var CSS = `
+.wl-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
+  background:radial-gradient(120% 90% at 50% 0%,#171a24,#05060a 76%)!important;
+  background-color:#05060a!important;
+  color:#EDEFF7;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  padding:calc(42px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+.wl-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.wl-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#9FB6FF}
+.wl-scores{display:flex;gap:8px;justify-content:center}
+.wl-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
+  border:1px solid rgba(159,182,255,.28);background:rgba(9,10,16,.72)}
+.wl-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(159,182,255,.85)}
+.wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F6FF;direction:ltr}
+.wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.wl-grid{display:grid;gap:6px;width:100%;max-width:min(100%,44vh)}
+.wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wl-c{aspect-ratio:1/1;display:grid;place-items:center;border-radius:9px;
+  border:2px solid rgba(159,182,255,.28);background:rgba(255,255,255,.04);
+  font:900 22px 'Tajawal',sans-serif;color:#F4F6FF;text-transform:none;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .12s ease,background .18s ease}
+.wl-c.fill{border-color:rgba(159,182,255,.7);background:rgba(159,182,255,.12)}
+.wl-c.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),0 4px 10px rgba(63,191,122,.3)}
+.wl-c.near{background:linear-gradient(180deg,#E0B23A,#9C7412);border-color:#E0B23A;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),0 4px 10px rgba(224,178,58,.28)}
+.wl-c.no{background:linear-gradient(180deg,#3a3f4d,#23262f);border-color:#3a3f4d;color:#9aa1b1}
+.wl-c.pop{animation:wlp .18s}
+@keyframes wlp{0%{transform:scale(.9)}100%{transform:scale(1)}}
+.wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;width:100%;max-width:min(100%,52vh)}
+.wl-kr{display:flex;gap:4px;justify-content:center}
+.wl-k{flex:1 1 0;min-width:0;padding:10px 0;border-radius:9px;border:1px solid rgba(159,182,255,.25);
+  background:linear-gradient(180deg,#2a3040,#171a24);color:#EDEFF7;font:900 14px 'Tajawal',sans-serif;cursor:pointer}
+.wl-k.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
+.wl-k.near{background:linear-gradient(180deg,#E0B23A,#9C7412);border-color:#E0B23A;color:#231a03}
+.wl-k.no{background:linear-gradient(180deg,#2b2f3a,#14161c);color:#6b7280;border-color:#2b2f3a}
+.wl-k.wide{flex:0 0 26%;font-size:12px}
+.wl-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
+.wl-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(159,182,255,.2);background:rgba(6,7,12,.62);
+  font:700 11px 'Tajawal',sans-serif;color:rgba(236,240,255,.8);line-height:1.5}
+.wl-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,4,8,.88);border-radius:16px;z-index:5}
+.wl-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(159,182,255,.4);
+  background:rgba(10,12,20,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.wl-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#9FB6FF}
+.wl-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E9EDFA}
+.wl-act{padding:11px 22px;border-radius:13px;border:1px solid rgba(159,182,255,.4);
+  background:linear-gradient(180deg,#26304a,#121724);color:#EEF2FF;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+`;
+function inject(){
+  if (document.getElementById('wl-css')) return;
+  var st = document.createElement('style'); st.id = 'wl-css'; st.textContent = CSS;
+  document.head.appendChild(st);
+}
+function norm(ch){
+  if (ch === 'أ' || ch === 'إ' || ch === 'آ') return 'ا';
+  if (ch === 'ى') return 'ي';
+  if (ch === 'ؤ') return 'و';
+  if (ch === 'ئ') return 'ي';
+  if (ch === 'ة') return 'ه';
+  return ch;
+}
+var S = { len:5, tries:6, answer:'', cur:'', row:0, over:false, wins:0, plays:0,
+          cells:[], keyEls:{}, msgEl:null, rootEl:null, gridEl:null };
+function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+function pick(){
+  var pool = WORDS.filter(function(w){ return w.length === S.len; });
+  if (!pool.length) pool = WORDS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function paint(){
+  for (var r = 0; r < S.tries; r++){
+    for (var c = 0; c < S.len; c++){
+      var el = S.cells[r * S.len + c];
+      if (!el) continue;
+      var ch = (r === S.row) ? (S.cur[c] || '') : el.getAttribute('data-ch') || '';
+      el.textContent = ch;
+      el.classList.toggle('fill', !!ch && r === S.row);
+    }
+  }
+}
+function markKeys(guess, res){
+  guess.split('').forEach(function(ch, i){
+    var k = S.keyEls[norm(ch)];
+    if (!k) return;
+    var best = res[i];
+    if (best === 'ok'){ k.className = 'wl-k ok'; }
+    else if (best === 'near'){ if (!k.classList.contains('ok')) k.className = 'wl-k near'; }
+    else { if (!k.classList.contains('ok') && !k.classList.contains('near')) k.className = 'wl-k no'; }
+  });
+}
+function submit(){
+  if (S.over) return;
+  if (S.cur.length !== S.len){
+    if (S.msgEl) S.msgEl.textContent = 'الكلمة ناقصة ' + num(S.len) + ' حروف';
+    snd('lose');
+    return;
+  }
+  var guess = S.cur, ans = S.answer.split(''), g = guess.split(''), res = [];
+  var used = ans.map(function(){ return false; });
+  g.forEach(function(ch, i){
+    if (norm(ch) === norm(ans[i])){ res[i] = 'ok'; used[i] = true; }
+  });
+  g.forEach(function(ch, i){
+    if (res[i]) return;
+    var j = -1;
+    for (var k = 0; k < ans.length; k++){ if (!used[k] && norm(ans[k]) === norm(ch)){ j = k; break; } }
+    if (j >= 0){ res[i] = 'near'; used[j] = true; } else { res[i] = 'no'; }
+  });
+  for (var c = 0; c < S.len; c++){
+    var el = S.cells[S.row * S.len + c];
+    el.setAttribute('data-ch', guess[c]);
+    el.textContent = guess[c];
+    el.className = 'wl-c ' + res[c] + ' pop';
+  }
+  markKeys(guess, res);
+  if (guess === S.answer || norm(guess) === norm(S.answer)){
+    S.over = true; S.wins++;
+    store('cafe.wordle.wins', S.wins);
+    finish(true);
+    return;
+  }
+  S.row++;
+  S.cur = '';
+  if (S.row >= S.tries){ S.over = true; finish(false); return; }
+  paint();
+  if (S.msgEl) S.msgEl.textContent = 'باقي ' + num(S.tries - S.row) + ' محاولات';
+  snd('tap');
+}
+function type(ch){
+  if (S.over) return;
+  if (S.cur.length >= S.len) return;
+  S.cur += ch;
+  paint(); snd('tap');
+}
+function back(){
+  if (S.over) return;
+  S.cur = S.cur.slice(0, -1);
+  paint();
+}
+function finish(won){
+  var ov = document.createElement('div'); ov.className = 'wl-over';
+  var card = document.createElement('div'); card.className = 'wl-card';
+  var h = document.createElement('h3'); h.textContent = won ? 'عرفتها' : 'الكلمة كانت: ' + S.answer;
+  var p = document.createElement('p'); p.textContent = won ? ('حليتها في ' + num(S.row + 1) + ' محاولات') : 'جرّب كلمة تانية';
+  var b = document.createElement('button'); b.className = 'wl-act'; b.textContent = 'من جديد';
+  b.onclick = function(){ start(); };
+  card.appendChild(h); card.appendChild(p); card.appendChild(b); ov.appendChild(card);
+  S.rootEl.appendChild(ov);
+  snd(won ? 'win' : 'lose');
+}
+function start(){
+  var ov = S.rootEl.querySelector('.wl-over'); if (ov) ov.remove();
+  S.answer = pick(); S.cur = ''; S.row = 0; S.over = false;
+  S.gridEl.innerHTML = '';
+  S.cells = [];
+  for (var r = 0; r < S.tries; r++){
+    var row = document.createElement('div'); row.className = 'wl-row';
+    for (var c = 0; c < S.len; c++){
+      var el = document.createElement('div'); el.className = 'wl-c';
+      row.appendChild(el); S.cells.push(el);
+    }
+    S.gridEl.appendChild(row);
+  }
+  Object.keys(S.keyEls).forEach(function(k){ S.keyEls[k].className = 'wl-k'; });
+  if (S.msgEl) S.msgEl.textContent = '';
+  paint();
+}
+function mount(host, ctx){
+  inject();
+  try { var go = window.CafeGames.gopts('wordle'); if (go && go.len) S.len = Number(go.len); } catch(e){}
+  try { S.wins = Number(store('cafe.wordle.wins')) || 0; } catch(e){ S.wins = 0; }
+  var root = document.createElement('div'); root.className = 'wl-root'; S.rootEl = root;
+  var top = document.createElement('div'); top.className = 'wl-top';
+  var nm = document.createElement('div'); nm.className = 'wl-name'; nm.textContent = 'كلمة السر';
+  var sc = document.createElement('div'); sc.className = 'wl-scores';
+  var b1 = document.createElement('div'); b1.className = 'wl-box';
+  b1.innerHTML = '<span>حروف الكلمة</span><b>' + num(S.len) + '</b>';
+  var b2 = document.createElement('div'); b2.className = 'wl-box';
+  b2.innerHTML = '<span>حلّيتها</span><b>0</b>'; S.winsEl = b2.querySelector('b');
+  S.winsEl.textContent = num(S.wins);
+  sc.appendChild(b1); sc.appendChild(b2);
+  top.appendChild(nm); top.appendChild(sc);
+
+  var stage = document.createElement('div'); stage.className = 'wl-stage';
+  var grid = document.createElement('div'); grid.className = 'wl-grid'; S.gridEl = grid;
+  stage.appendChild(grid);
+
+  var keys = document.createElement('div'); keys.className = 'wl-keys';
+  var rows = [KEYS.slice(0, 10), KEYS.slice(10, 20), KEYS.slice(20)];
+  rows.forEach(function(rk, i){
+    var row = document.createElement('div'); row.className = 'wl-kr';
+    if (i === 2){
+      var bk = document.createElement('button'); bk.className = 'wl-k wide'; bk.textContent = 'مسح';
+      bk.onclick = function(){ back(); };
+      row.appendChild(bk);
+    }
+    rk.forEach(function(ch){
+      var b = document.createElement('button'); b.className = 'wl-k'; b.textContent = ch;
+      b.onclick = function(){ type(ch); };
+      S.keyEls[norm(ch)] = b;
+      row.appendChild(b);
+    });
+    if (i === 2){
+      var ek = document.createElement('button'); ek.className = 'wl-k wide'; ek.textContent = 'تأكيد';
+      ek.onclick = function(){ submit(); };
+      row.appendChild(ek);
+    }
+    keys.appendChild(row);
+  });
+
+  var msg = document.createElement('div'); msg.className = 'wl-msg'; S.msgEl = msg;
+  var tip = document.createElement('div'); tip.className = 'wl-tip';
+  tip.textContent = 'اكتب كلمة من ٥ حروف واضغط تأكيد. أخضر = الحرف في مكانه الصح، دهبي = الحرف في الكلمة بس مش في المكان ده، رمادي = الحرف مش في الكلمة.';
+
+  root.appendChild(top); root.appendChild(stage); root.appendChild(keys); root.appendChild(msg); root.appendChild(tip);
+  host.appendChild(root);
+
+  document.addEventListener('keydown', function(e){
+    if (!document.body.contains(root)) return;
+    if (e.key === 'Backspace'){ back(); e.preventDefault(); return; }
+    if (e.key === 'Enter'){ submit(); e.preventDefault(); return; }
+    if (e.key && e.key.length === 1) type(e.key);
+  });
+  start();
+  return {};
+}
+window.CafeGames.register({
+  id:'wordle', name:'كلمة السر',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#9FB6FF" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="4" rx="1.4"/><rect x="3" y="10" width="18" height="4" rx="1.4"/><rect x="3" y="16" width="12" height="4" rx="1.4"/></svg>',
+  tagline:'٥ حروف · ٦ محاولات · ألوان بتقول لك الحرف فين',
+  mount: mount
+});
+window.WordleGame = { state: S, type: type, submit: submit, start: start };
+})(typeof window !== 'undefined' ? window : this);
