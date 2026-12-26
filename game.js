@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1092';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1093';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8321,12 +8321,15 @@ var SHELL_CSS = `
 .cafe-gbar .g-fbtn:active{transform:scale(.94)}
 .cafe-gbar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cafe-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:900;
-  display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;cursor:pointer;
-  border:1px solid rgba(246,214,138,.62);background:linear-gradient(180deg,rgba(32,20,8,.96),rgba(10,6,2,.97));
-  color:#FFE9BE;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13px;line-height:1;
-  box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,236,180,.28)}
-.cafe-exit:active{transform:translateY(1px);filter:brightness(1.15)}
-.cafe-exit svg{display:block;flex:0 0 auto;color:#FFD98A}
+  display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:16px;cursor:pointer;
+  border:2px solid #FFE9A8;background:linear-gradient(180deg,#E24B4B 0%,#B32525 55%,#7E1414 100%);
+  color:#FFF6E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13.5px;line-height:1;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+  box-shadow:0 6px 0 rgba(90,12,12,.85),0 12px 22px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.45)}
+.cafe-exit::after{content:"";position:absolute;inset:2px;border-radius:13px;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.45),rgba(255,255,255,0) 45%,rgba(255,255,255,.22) 78%,rgba(255,255,255,0))}
+.cafe-exit:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(90,12,12,.85),0 8px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.4)}
+.cafe-exit svg{display:block;flex:0 0 auto;color:#FFF2CC;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .cafe-online-btn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right) + 78px);z-index:900;
   display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;cursor:pointer;
   border:1px solid rgba(120,230,160,.7);background:linear-gradient(180deg,rgba(12,44,26,.96),rgba(4,18,10,.97));

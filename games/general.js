@@ -38,7 +38,7 @@ var CSS = `
   background:radial-gradient(120% 90% at 50% 0%,#14201c,#040806 76%)!important;
   background-color:#040806!important;
   color:#EAF7F0;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(42px + env(safe-area-inset-top)) 56px calc(72px + env(safe-area-inset-bottom))}
+  padding:calc(66px + env(safe-area-inset-top)) 56px calc(72px + env(safe-area-inset-bottom))}
 .gn-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .gn-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#8FE0B8}
 .gn-scores{display:flex;gap:8px;justify-content:center}
