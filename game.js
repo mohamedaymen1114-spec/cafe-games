@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1060';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1061';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4355,7 +4355,8 @@ var GOPTS_DEFAULTS = {
   wordle: { len:5, table:'green' },
   anagram:{ rounds:5, table:'green' },
   wordsearch:{ size:8, words:5, table:'green' },
-  hangman:{ tries:6, table:'green' }
+  hangman:{ tries:6, table:'green' },
+  wordspeed:{ dur:45, table:'green' }
 };
 function playerKey(){
   var p = null;
@@ -7200,7 +7201,8 @@ function renderLobbyHome(){
       { name:'كلمة السر', art:'assets/cards/card-wordle.webp', go:function(){ launch('wordle'); } },
       { name:'فك الحروف', art:'assets/cards/card-anagram.webp', go:function(){ launch('anagram'); } },
       { name:'وصل الكلمات', art:'assets/cards/card-wordsearch.webp', go:function(){ launch('wordsearch'); } },
-      { name:'تخمين الحروف', art:'assets/cards/card-hangman.webp', go:function(){ launch('hangman'); } }
+      { name:'تخمين الحروف', art:'assets/cards/card-hangman.webp', go:function(){ launch('hangman'); } },
+      { name:'سرعة الكلمات', art:'assets/cards/card-wordspeed.webp', go:function(){ launch('wordspeed'); } }
     ];
     var quiz = [], arcade = [], manage = [];
     if (key === 'tables') return tables;
