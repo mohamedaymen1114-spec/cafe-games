@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1044';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1045';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4341,7 +4341,8 @@ var GOPTS_DEFAULTS = {
   uno:    { mode:'normal' },
   xo:     { difficulty:'medium', table:'green', rounds:3 },
   memory: { difficulty:'medium', table:'green' },
-  g2048:  { target:2048, table:'green' }
+  g2048:  { target:2048, table:'green' },
+  rps:    { rounds:3, table:'green' }
 };
 function playerKey(){
   var p = null;
@@ -6822,6 +6823,13 @@ function renderLobbyHome(){
       { v:2048, n:'٢٠٤٨', d:'الهدف الكامل' }
     ]
   };
+  var ROUNDS_OPTS = {
+    rps: [
+      { v:3, n:'٣ جولات', d:'أسرع مباراة' },
+      { v:5, n:'٥ جولات', d:'متوسطة' },
+      { v:7, n:'٧ جولات', d:'مباراة طويلة' }
+    ]
+  };
   var DIFF_OPTS = [
     { v:'easy',   n:'سهل',   d:'الخصم بيغلط أكتر' },
     { v:'medium', n:'متوسط', d:'المستوى العادي' },
@@ -6840,10 +6848,13 @@ function renderLobbyHome(){
       ];
       out.push({ key:'target', title:'الهدف', opts: TO });
     }
-    if ('rounds' in d) out.push({ key:'rounds', title:'عدد الجولات', opts:[
-      { v:1, n:'جولة واحدة', d:'أسرع' },
-      { v:3, n:'٣ جولات',    d:'الأغلبية تكسب' }
-    ]});
+    if ('rounds' in d){
+      var RO = ROUNDS_OPTS[id] || [
+        { v:1, n:'جولة واحدة', d:'أسرع' },
+        { v:3, n:'٣ جولات',    d:'الأغلبية تكسب' }
+      ];
+      out.push({ key:'rounds', title:'عدد الجولات', opts: RO });
+    }
     if (MODE_DEFS[id] && MODE_DEFS[id].length){
       out.push({ key:'mode', title:'نمط اللعب', opts: MODE_DEFS[id].map(function(m){
         return { v:m.v, n:m.n, d:m.d };
@@ -7106,6 +7117,7 @@ function renderLobbyHome(){
     var slots = [];
     var mini = [
       { name:'٢٠٤٨', art:'assets/cards/card-2048.png', go:function(){ launch('g2048'); } },
+      { name:'حجر ورقة مقص', art:'assets/cards/card-rps.png', go:function(){ launch('rps'); } },
       { name:'ترتيب العناصر', art:'assets/items/honey.webp', go:function(){ launch('goods'); } },
       { name:'البالونات', art:'assets/cards/card-balloons.webp', go:function(){ launch('balloons'); } },
       { name:'ما جونغ', art:'assets/cards/card-mahjong.webp', go:function(){ launch('mahjong'); } },
