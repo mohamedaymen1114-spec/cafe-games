@@ -4,13 +4,19 @@
 'use strict';
 var cache = null;
 function noisyRock(){
-  var g = new THREE.IcosahedronGeometry(1, 2);
+  /* a chipped stone: 20 big facets, every corner pushed a different amount, one flat
+     side it rests on, so the silhouette is never a ball */
+  var g = new THREE.IcosahedronGeometry(1, 0);
   var pos = g.attributes.position;
+  var seen = {};
   for (var i=0;i<pos.count;i++){
     var x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
-    var n = Math.sin(x*2.7+y*1.9)*Math.cos(z*2.3-y*1.1);
-    var k = 1 + n*0.12 + (Math.random()-0.5)*0.05;
-    pos.setXYZ(i, x*k, y*k*0.86, z*k);
+    var key = x.toFixed(3)+'|'+y.toFixed(3)+'|'+z.toFixed(3);
+    if (!(key in seen)) seen[key] = 0.80 + Math.random()*0.42;
+    var k = seen[key];
+    var yy = y*k;
+    if (yy < -0.60) yy = -0.60 + (yy + 0.60)*0.22;
+    pos.setXYZ(i, x*k*1.10, yy*0.92, z*k*1.02);
   }
   g.computeVertexNormals();
   return g;
@@ -113,19 +119,35 @@ function build(){
     var c = document.createElement('canvas'); c.width = 512; c.height = 640;
     var g = c.getContext('2d');
     g.fillStyle = '#FBF6E8'; g.fillRect(0,0,512,640);
-    g.strokeStyle = 'rgba(120,150,180,.55)'; g.lineWidth = 3;
-    for (var y=110; y<640; y+=62){ g.beginPath(); g.moveTo(46,y); g.lineTo(466,y); g.stroke(); }
-    g.strokeStyle = 'rgba(214,120,120,.75)'; g.lineWidth = 4;
-    g.beginPath(); g.moveTo(70,60); g.lineTo(70,620); g.stroke();
+    g.strokeStyle = 'rgba(96,132,168,.85)'; g.lineWidth = 4;
+    for (var y=112; y<640; y+=62){ g.beginPath(); g.moveTo(46,y); g.lineTo(466,y); g.stroke(); }
+    g.strokeStyle = 'rgba(206,96,96,.95)'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(74,60); g.lineTo(74,620); g.stroke();
+    /* two fold creases: a bright edge and a soft shadow next to it */
+    [[0,512,300,470],[0,512,540,470]].forEach(function(c){
+      g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(c[0],c[1]); g.lineTo(c[2],c[3]); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(c[0],c[1]+5); g.lineTo(c[2],c[3]+5); g.stroke();
+    });
+    /* inner shadow along the edges so the sheet reads as paper, not a white box */
+    var grd = g.createLinearGradient(0,0,512,0);
+    grd.addColorStop(0,'rgba(0,0,0,.20)'); grd.addColorStop(.12,'rgba(0,0,0,0)');
+    grd.addColorStop(.88,'rgba(0,0,0,0)'); grd.addColorStop(1,'rgba(0,0,0,.20)');
+    g.fillStyle = grd; g.fillRect(0,0,512,640);
+    var grd2 = g.createLinearGradient(0,0,0,640);
+    grd2.addColorStop(0,'rgba(0,0,0,.16)'); grd2.addColorStop(.10,'rgba(0,0,0,0)');
+    grd2.addColorStop(.90,'rgba(0,0,0,0)'); grd2.addColorStop(1,'rgba(0,0,0,.22)');
+    g.fillStyle = grd2; g.fillRect(0,0,512,640);
     var t = new THREE.CanvasTexture(c);
     t.anisotropy = 4;
     return t;
   }
   var rock = new THREE.Mesh(noisyRock(), stone);
-  shot('rock', rock, { scale:1.15, rot:[0.35, 0.6, 0.15], cam:5.4 });
+  shot('rock', rock, { scale:1.18, rot:[0.30, 0.55, 0.12], cam:5.6, look:-0.1 });
   var sheet = new THREE.Mesh(paperSheet(), paper);
-  shot('paper', sheet, { scale:1.0, rot:[-0.16, 0.26, 0.05], cam:5.2 });
-  shot('scissors', scissorsGroup(), { scale:1.0, rot:[0.10, 0.30, 0.06], cam:4.9 });
+  shot('paper', sheet, { scale:1.0, rot:[-0.14, 0.22, 0.04], cam:5.4, look:-0.05 });
+  shot('scissors', scissorsGroup(), { scale:1.0, rot:[0.08, 0.28, 0.05], cam:5.6, look:-0.05 });
   try { ren.dispose(); } catch(e){}
   cache = out;
   return out;

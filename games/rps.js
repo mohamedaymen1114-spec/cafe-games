@@ -20,7 +20,7 @@ var CSS = `
   box-shadow:0 12px 26px rgba(0,0,0,.45)}
 .rp-hand:before{content:attr(data-who);position:absolute;top:7px;inset-inline-start:13px;
   font:900 12px 'Tajawal',sans-serif;color:rgba(246,231,200,.6);letter-spacing:.01em}
-.rp-hand .rp-img{width:74%;height:78%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.rp-hand .rp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
 .rp-pick .rp-img.sm{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .rp-hand svg{width:44%;height:74%;stroke:#FFE9A8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rp-hand.you svg{stroke:#8FE8B8}
