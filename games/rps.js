@@ -20,6 +20,8 @@ var CSS = `
   box-shadow:0 12px 26px rgba(0,0,0,.45)}
 .rp-hand:before{content:attr(data-who);position:absolute;top:7px;inset-inline-start:13px;
   font:900 12px 'Tajawal',sans-serif;color:rgba(246,231,200,.6);letter-spacing:.01em}
+.rp-hand .rp-img{width:74%;height:78%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.rp-pick .rp-img.sm{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .rp-hand svg{width:44%;height:74%;stroke:#FFE9A8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rp-hand.you svg{stroke:#8FE8B8}
 .rp-hand.cpu svg{stroke:#FF9E8A}
@@ -52,8 +54,18 @@ var NAMES = { rock:'حجر', paper:'ورقة', scissors:'مقص' };
 var BEATS = { rock:'scissors', paper:'rock', scissors:'paper' };
 var S = { hist:[], histEl:null, you:0, cpu:0, target:3, done:false, youEl:null, cpuEl:null, msgEl:null, scoreEl:null };
 function num(v){ try { return fmtNum(v); } catch(e){ return String(v); } }
+var PROPS = null;
+function props(){
+  if (PROPS === null){ try { PROPS = (window.RpsProps && window.RpsProps.build()) || false; } catch(e){ PROPS = false; } }
+  return PROPS;
+}
+function art(pick, small){
+  var pr = props();
+  if (pr && pr[pick]) return '<img class="rp-img' + (small ? ' sm' : '') + '" src="' + pr[pick] + '" alt="">';
+  return ICON[pick] || '';
+}
 function setHand(el, pick){
-  el.innerHTML = ICON[pick] || '';
+  el.innerHTML = art(pick, false);
   el.classList.remove('throw');
   void el.offsetWidth;
   el.classList.add('throw');
@@ -109,7 +121,7 @@ function mount(host, ctx){
   var picks = document.createElement('div'); picks.className = 'rp-picks';
   ['rock','paper','scissors'].forEach(function(p){
     var b = document.createElement('button'); b.className = 'rp-pick';
-    b.innerHTML = ICON[p] + '<span>' + NAMES[p] + '</span>';
+    b.innerHTML = art(p, true) + '<span>' + NAMES[p] + '</span>';
     b.onclick = function(){ round(p); };
     picks.appendChild(b);
   });

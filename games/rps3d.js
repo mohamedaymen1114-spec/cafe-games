@@ -92,7 +92,7 @@ function build(){
   floor.rotation.x = -Math.PI/2; floor.position.y = -1.55; floor.receiveShadow = true; scene.add(floor);
 
   var stone = new THREE.MeshStandardMaterial({ color:0x9AA3A8, roughness:0.82, metalness:0.05, flatShading:true });
-  var paper = new THREE.MeshStandardMaterial({ color:0xFBF4E2, roughness:0.72, metalness:0.02, side:THREE.DoubleSide });
+  var paper = new THREE.MeshStandardMaterial({ map: ruledTexture(), color:0xFFFFFF, roughness:0.68, metalness:0.02, side:THREE.DoubleSide });
 
   var out = {};
   function shot(name, obj, opts){
@@ -100,15 +100,32 @@ function build(){
     scene.add(obj);
     if (opts && opts.scale) obj.scale.setScalar(opts.scale);
     if (opts && opts.rot) obj.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
+    if (opts && opts.pos) obj.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
+    cam.position.z = (opts && opts.cam) || 6.2;
+    cam.lookAt(0, (opts && opts.look) || 0, 0);
+    cam.updateProjectionMatrix();
     ren.render(scene, cam);
     out[name] = cv.toDataURL('image/png');
     scene.remove(obj);
   }
+  /* ruled paper so the sheet reads as paper and not as a white box */
+  function ruledTexture(){
+    var c = document.createElement('canvas'); c.width = 512; c.height = 640;
+    var g = c.getContext('2d');
+    g.fillStyle = '#FBF6E8'; g.fillRect(0,0,512,640);
+    g.strokeStyle = 'rgba(120,150,180,.55)'; g.lineWidth = 3;
+    for (var y=110; y<640; y+=62){ g.beginPath(); g.moveTo(46,y); g.lineTo(466,y); g.stroke(); }
+    g.strokeStyle = 'rgba(214,120,120,.75)'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(70,60); g.lineTo(70,620); g.stroke();
+    var t = new THREE.CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  }
   var rock = new THREE.Mesh(noisyRock(), stone);
-  shot('rock', rock, { scale:1.12, rot:[0.35, 0.6, 0.15] });
+  shot('rock', rock, { scale:1.15, rot:[0.35, 0.6, 0.15], cam:5.4 });
   var sheet = new THREE.Mesh(paperSheet(), paper);
-  shot('paper', sheet, { scale:0.92, rot:[-0.18, 0.28, 0.06] });
-  shot('scissors', scissorsGroup(), { scale:0.92, rot:[0.12, 0.35, 0] });
+  shot('paper', sheet, { scale:1.0, rot:[-0.16, 0.26, 0.05], cam:5.2 });
+  shot('scissors', scissorsGroup(), { scale:1.0, rot:[0.10, 0.30, 0.06], cam:4.9 });
   try { ren.dispose(); } catch(e){}
   cache = out;
   return out;
