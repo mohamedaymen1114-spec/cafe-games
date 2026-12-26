@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1067';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1068';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4360,7 +4360,8 @@ var GOPTS_DEFAULTS = {
   syllables:{ rounds:5, table:'green' },
   truefalse:{ count:10, per:12, table:'green' },
   guesspic:{ count:8, per:15, table:'green' },
-  capitals:{ count:10, per:12, table:'green' }
+  capitals:{ count:10, per:12, table:'green' },
+  flags:{ count:10, per:14, table:'green' }
 };
 function playerKey(){
   var p = null;
@@ -7213,7 +7214,8 @@ function renderLobbyHome(){
       { name:'صح ولا غلط', art:'assets/cards/card-truefalse.webp', go:function(){ launch('truefalse'); } },
       { name:'من سيربح', art:'assets/cards/card-millionaire.webp', go:function(){ launch('millionaire'); } },
       { name:'خمّن الصورة', art:'assets/cards/card-guesspic.webp', go:function(){ launch('guesspic'); } },
-      { name:'العواصم', art:'assets/cards/card-capitals.webp', go:function(){ launch('capitals'); } }
+      { name:'العواصم', art:'assets/cards/card-capitals.webp', go:function(){ launch('capitals'); } },
+      { name:'تخمين العلم', art:'assets/cards/card-flags.webp', go:function(){ launch('flags'); } }
     ];
     var arcade = [], manage = [];
     if (key === 'tables') return tables;
