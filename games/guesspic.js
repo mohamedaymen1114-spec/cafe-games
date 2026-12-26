@@ -26,9 +26,9 @@ var CSS = `
 .gp-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(201,166,255,.85)}
 .gp-box b{font:900 15px 'Tajawal',sans-serif;color:#F8F4FF;direction:ltr}
 .gp-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.gp-pic{width:100%;max-width:min(100%,44vh);aspect-ratio:1/1;border-radius:18px;overflow:hidden;
+.gp-pic{width:100%;max-width:min(100%,52vh);flex:0 0 auto;aspect-ratio:1/1;border-radius:18px;overflow:hidden;
   border:1px solid rgba(201,166,255,.3);background:#0a0812;box-shadow:0 14px 30px rgba(0,0,0,.55)}
-.gp-pic img{width:100%;height:100%;object-fit:contain;display:block}
+.gp-pic img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .gp-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:min(100%,48vh)}
 .gp-o{padding:16px 8px;border-radius:13px;border:1px solid rgba(201,166,255,.3);cursor:pointer;
   background:linear-gradient(180deg,#2a2140,#141020);color:#F6F1FF;font:900 15px 'Tajawal',sans-serif}
