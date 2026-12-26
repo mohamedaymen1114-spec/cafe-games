@@ -6833,7 +6833,7 @@ function renderLobbyHome(){
       bot.appendChild(mrow);
     }
     var stakeRow = el('div','ge-stake');
-    stakeRow.appendChild(el('span','ge-stake-l','الرهان'));
+    stakeRow.appendChild(el('span','ge-stake-l','قيمة الدخول'));
     stakeRow.appendChild(el('b','ge-stake-v', fmtNum(stakeCurrent()) + ' كوينز'));
     var change = el('button','ge-stake-b','تغيير');
     change.type = 'button';
