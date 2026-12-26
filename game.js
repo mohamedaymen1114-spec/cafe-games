@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1071';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1072';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4367,7 +4367,8 @@ var GOPTS_DEFAULTS = {
   deeny:{ count:10, per:14, table:'green' },
   animals:{ count:10, per:12, table:'green' },
   who:{ count:10, per:16, table:'green' },
-  wordminute:{ count:12, per:5, table:'green' }
+  wordminute:{ count:12, per:5, table:'green' },
+  chain:{ count:10, per:14, table:'green' }
 };
 function playerKey(){
   var p = null;
@@ -7227,7 +7228,8 @@ function renderLobbyHome(){
       { name:'مسابقة دينية', art:'assets/cards/card-deeny.webp', go:function(){ launch('deeny'); } },
       { name:'تخمين الحيوان', art:'assets/cards/card-animals.webp', go:function(){ launch('animals'); } },
       { name:'من أنا', art:'assets/cards/card-who.webp', go:function(){ launch('who'); } },
-      { name:'كلمة في دقيقة', art:'assets/cards/card-wordminute.webp', go:function(){ launch('wordminute'); } }
+      { name:'كلمة في دقيقة', art:'assets/cards/card-wordminute.webp', go:function(){ launch('wordminute'); } },
+      { name:'سلسلة الكلمات', art:'assets/cards/card-chain.webp', go:function(){ launch('chain'); } }
     ];
     var arcade = [], manage = [];
     if (key === 'tables') return tables;
