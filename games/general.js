@@ -133,13 +133,41 @@ function tick(){
   if (left <= 0){ judge(null); return; }
   S.raf = requestAnimationFrame(tick);
 }
+
+/* اختيارات نظيفة: مفيش تكرار، الإجابة الصح مرة واحدة، والترتيب بيتخلط كل مرة */
+function buildOptions(q){
+  var ans = String(q.a).trim();
+  var out = [ans];
+  var seen = {}; seen[ans] = 1;
+  (q.w || []).forEach(function(w){
+    var v = String(w == null ? '' : w).trim();
+    if (!v || seen[v]) return;
+    seen[v] = 1; out.push(v);
+  });
+  var numeric = /^-?\d+$/.test(ans);
+  var guard = 0;
+  while (out.length < 4 && numeric && guard++ < 40){
+    var base = parseInt(ans, 10);
+    var delta = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 6));
+    var cand = String(base + delta);
+    if (!seen[cand] && cand !== ans && parseInt(cand,10) >= 0){ seen[cand] = 1; out.push(cand); }
+  }
+  if (out.length < 4) return null;
+  out = out.slice(0, 4);
+  for (var i = out.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = out[i]; out[i] = out[j]; out[j] = t; }
+  return out;
+}
+function validQuestion(q){
+  try { return !!buildOptions(q); } catch(e){ return false; }
+}
+
 function nextQ(){
   S.locked = false;
   var q = S.bank[S.idx % S.bank.length];
   S.q = q;
   if (S.qEl) S.qEl.textContent = q.q;
-  var opts = q.w.concat([q.a]);
-  for (var i = opts.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+  var opts = buildOptions(q);
+  if (!opts){ S.idx++; if (S.idx >= S.total){ finish(); return; } nextQ(); return; }
   S.optEls.forEach(function(el, i){
     el.textContent = opts[i]; el.className = 'gn-o'; el.setAttribute('data-v', opts[i]);
   });
@@ -185,7 +213,22 @@ function finish(){
   S.done = true;
   var best = Number(store('cafe.general.best')) || 0;
   var better = S.score > best;
-  if (better) store('cafe.capitals.best', S.score);
+  if (better) store('cafe.general.best', S.score);
+  var win = S.right >= Math.ceil(S.total / 2);
+  try { if (window.CafePlayerStats) CafePlayerStats.bump(win); } catch(e){}
+  if (window.CafeEndScreen){
+    CafeEndScreen.show({
+      host: S.rootEl,
+      win: win,
+      title: win ? 'كسبت الجولة!' : 'خسرت الجولة',
+      sub: win ? 'أداء جامد — كمّل كده' : 'معوضة في الجولة الجاية',
+      stats: [ {label:'إجابات صح', value:S.right}, {label:'من', value:S.total},
+               {label:'النقاط', value:S.score}, {label:'أحسن نتيجة', value:Math.max(best,S.score)} ],
+      button: 'رجوع للألعاب',
+      onClose: function(){ try { backHome(); } catch(e){} }
+    });
+    return;
+  }
   var ov = document.createElement('div'); ov.className = 'gn-over';
   var card = document.createElement('div'); card.className = 'gn-card';
   var h = document.createElement('h3'); h.textContent = num(S.right) + ' صح من ' + num(S.total);
@@ -200,7 +243,12 @@ function start(){
   var easy = QS.filter(function(q){ return (q.d||2) === 1; });
   var med  = QS.filter(function(q){ return (q.d||2) === 2; });
   var hard = QS.filter(function(q){ return (q.d||2) === 3; });
-  S.bank = easy.slice(0,3).concat(med.slice(0,3)).concat(hard.slice(0,4));
+  var pick = function(arr, n){ return arr.filter(validQuestion).slice(0, n); };
+  S.bank = pick(easy,3).concat(pick(med,3)).concat(pick(hard,4));
+  if (S.bank.length < S.total){
+    var used = {}; S.bank.forEach(function(q){ used[q.q] = 1; });
+    QS.forEach(function(q){ if (S.bank.length < S.total && !used[q.q] && validQuestion(q)){ used[q.q] = 1; S.bank.push(q); } });
+  }
   if (S.scoreEl) S.scoreEl.textContent = '٠';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();

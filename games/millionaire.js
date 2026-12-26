@@ -91,7 +91,7 @@ function nextQ(){
   if (S.idx >= PRIZES.length){ finish(true); return; }
   var q = S.bank[S.idx % S.bank.length];
   S.q = q; S.locked = false;
-  var opts = q.w.concat([q.a]);
+  var opts = (window.CafeOpts && CafeOpts.build(q)) || q.w.concat([q.a]);
   for (var i = opts.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
   S.opts = opts;
   if (S.qEl) S.qEl.textContent = q.q;
