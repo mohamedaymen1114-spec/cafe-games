@@ -50,8 +50,9 @@ var CSS = `
 @media (orientation:landscape) and (min-height:561px){ .bj-root{--cw:88px} }
 @media (orientation:portrait){ .bj-root{--cw:80px} }
 `;
+var DEAL = '.bj-hand{perspective:900px}.bj-c.bj-deal{animation:bjDeal .42s cubic-bezier(.22,.9,.3,1.05) both}@keyframes bjDeal{0%{transform:translateY(-240px) rotate(-10deg) rotateY(165deg) scale(.82);opacity:0}60%{opacity:1}100%{transform:translateY(0) rotate(0) rotateY(0) scale(1);opacity:1}}';
 var GLOSS = '.bj-face::after,.bj-back::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 26%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.35) 78%,rgba(255,255,255,.05) 100%)}';
-function inject(){ if (document.getElementById('bj-css')) return; var s=document.createElement('style'); s.id='bj-css'; s.textContent=CSS+GLOSS; document.head.appendChild(s); }
+function inject(){ if (document.getElementById('bj-css')) return; var s=document.createElement('style'); s.id='bj-css'; s.textContent=CSS+GLOSS+DEAL; document.head.appendChild(s); }
 var SUITS=[{s:'♠',r:0},{s:'♥',r:1},{s:'♦',r:1},{s:'♣',r:0}];
 var RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 var S={ shoe:[], dealer:[], player:[], down:true, over:true, wins:0, losses:0, pushes:0, rounds:0, root:null };
@@ -77,8 +78,20 @@ function paint(){
   var root=S.root; if(!root) return;
   var dh=root.querySelector('.bj-dealer'), ph=root.querySelector('.bj-player');
   dh.innerHTML=''; ph.innerHTML='';
-  S.dealer.forEach(function(c,i){ dh.appendChild(cardEl(c, S.down && i===1)); });
-  S.player.forEach(function(c){ ph.appendChild(cardEl(c,false)); });
+  var dhPrev = S._dhPrev || 0, phPrev = S._phPrev || 0;
+  S.dealer.forEach(function(c,i){
+    var el = cardEl(c, S.down && i===1);
+    if (i >= dhPrev){ el.classList.add('bj-deal'); el.style.animationDelay = ((i - dhPrev) * 0.14) + 's'; }
+    dh.appendChild(el);
+  });
+  if (S.dealer.length > dhPrev){ try { CafeAudio.sfx('card'); } catch(e){ try{ CafeAudio.sfx('tap'); }catch(x){} } }
+  S.player.forEach(function(c,i){
+    var el = cardEl(c,false);
+    if (i >= phPrev){ el.classList.add('bj-deal'); el.style.animationDelay = ((i - phPrev) * 0.14) + 's'; }
+    ph.appendChild(el);
+  });
+  if (S.player.length > phPrev){ try { CafeAudio.sfx('card'); } catch(e){ try{ CafeAudio.sfx('tap'); }catch(x){} } }
+  S._dhPrev = S.dealer.length; S._phPrev = S.player.length;
   var dl=root.querySelector('.bj-dlab'), pl=root.querySelector('.bj-plab');
   var dt = S.down ? (total(S.dealer) - val(S.dealer[1]||{rank:'A'})) : total(S.dealer);
   dl.innerHTML = 'الموزّع <b>' + (S.dealer.length? dt : 0) + '</b>' + (S.down?' +':'');
@@ -92,6 +105,7 @@ function deal(){
   snd('deal');
   if (S.shoe.length<15) refill();
   S.dealer=[draw(),draw()]; S.player=[draw(),draw()];
+  S._dhPrev=0; S._phPrev=0;
   S.down=true; S.over=false; S.rounds++; hideMsg(); paint();
   if (total(S.player)===21){ finish('blackjack'); }
 }
