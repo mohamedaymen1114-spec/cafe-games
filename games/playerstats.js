@@ -44,7 +44,7 @@ var CSS = `
 .ps-row-btns,.ps-col{position:absolute;z-index:70;display:flex;gap:7px;padding:0}
 .ps-col{flex-direction:column;justify-content:center;width:38px}
 .ps-col.ps-right{right:4px;top:calc(96px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
-.ps-col.ps-left{left:4px;top:calc(96px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
+.ps-col.ps-left{left:4px;top:calc(290px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom))}
 .ps-row-btns{flex-direction:row;justify-content:space-between;align-items:center;left:46px;right:46px;bottom:calc(6px + env(safe-area-inset-bottom));height:36px}
 .ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 35%,#4a3410,#241703) !important;
   border:1px solid rgba(243,197,106,.65);
