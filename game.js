@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1091';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1092';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8134,10 +8134,14 @@ function openGameNow(def){
   S.gameId = def.id;
   /* the build number rides on every game too: a screenshot of any screen in the app
      can say which build it came from */
+  /* رقم النسخة يظهر في وضع الاختبار بس (?test=1 أو ?perf=1) — مش للاعب */
   try {
-    var _gv = el('span','game-ver','v' + BUILD_VERSION);
-    _gv.setAttribute('dir','ltr');
-    S.hostEl.appendChild(_gv);
+    var _testMode = /[?&](test|perf|qa)=1/.test(location.search);
+    if (_testMode){
+      var _gv = el('span','game-ver','v' + BUILD_VERSION);
+      _gv.setAttribute('dir','ltr');
+      S.hostEl.appendChild(_gv);
+    }
   } catch(e){}
   setLastGame(def.id);
   var ctx = {

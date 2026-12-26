@@ -12,8 +12,8 @@ var CSS = `
     radial-gradient(120% 90% at 50% 8%,#3F6BE8 0%,#2A4FC4 42%,#1B338F 74%,#0E1F63 100%) padding-box,
     linear-gradient(160deg,#8A6A34,#F0D79A 26%,#7A5A2A 58%,#E8CE92 82%,#6E5024) border-box;
   box-shadow:0 24px 56px rgba(0,0,0,.6),inset 0 0 90px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.10)}
-.bj-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:6px 14px 0}
-.bj-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:3px 12px}
+.bj-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:10px 152px 0 12px;flex-wrap:wrap}
+.bj-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(10,24,60,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:3px 12px;white-space:nowrap}
 .bj-row{position:relative;z-index:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .bj-lab{font:900 11px 'Tajawal',sans-serif;color:#CFEBD9;background:rgba(6,20,13,.5);border-radius:999px;padding:2px 11px;letter-spacing:.3px}
 .bj-lab b{color:#FFE9A8;font-size:12px}
