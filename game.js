@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1053';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1054';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4348,7 +4348,8 @@ var GOPTS_DEFAULTS = {
   mines:  { size:8, table:'green' },
   simon:  { speed:620, table:'green' },
   puzzle: { size:3, pic:0, table:'green' },
-  slide:  { size:4, table:'green' }
+  slide:  { size:4, table:'green' },
+  pipes:  { size:5, table:'green' }
 };
 function playerKey(){
   var p = null;
@@ -7150,6 +7151,7 @@ function renderLobbyHome(){
       { name:'سيمون', art:'assets/cards/card-simon.webp', go:function(){ launch('simon'); } },
       { name:'بازل صور', art:'assets/cards/card-puzzle.webp', go:function(){ launch('puzzle'); } },
       { name:'انزلاق المربعات', art:'assets/cards/card-slide.webp', go:function(){ launch('slide'); } },
+      { name:'توصيل الأنابيب', art:'assets/cards/card-pipes.webp', go:function(){ launch('pipes'); } },
       { name:'حجر ورقة مقص', art:'assets/cards/card-rps.png', go:function(){ launch('rps'); } },
       { name:'ترتيب العناصر', art:'assets/items/honey.webp', go:function(){ launch('goods'); } },
       { name:'البالونات', art:'assets/cards/card-balloons.webp', go:function(){ launch('balloons'); } },
