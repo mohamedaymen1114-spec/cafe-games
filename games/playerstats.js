@@ -41,7 +41,7 @@ function todayBest(){
   return 0;
 }
 var CSS = `
-.ps-row-btns{position:absolute;top:calc(74px + env(safe-area-inset-top));bottom:150px;right:2px;width:38px;z-index:70;
+.ps-row-btns{position:absolute;top:calc(74px + env(safe-area-inset-top));bottom:132px;right:6px;width:38px;justify-content:space-between;padding:2px 0;z-index:70;
   display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;padding:2px 2px 4px;
   -webkit-overflow-scrolling:touch;scrollbar-width:none}
 .ps-row-btns::-webkit-scrollbar{display:none}
@@ -164,16 +164,16 @@ function attach(host, gameId){
   var icons = null;
   try { if (window.CafeIcons3D) icons = CafeIcons3D.build(); } catch(e){ try{ window.__iconErr = String(e); }catch(x){} }
   var defs = [
-    ['today', svgCoin,  'أعلى مكسب النهاردة', 'coin'],
-    ['best',  svgTrophy,'أعلى نتيجة في اللعبة', 'trophy'],
-    ['plays', svgPlays, 'عدد مرات اللعب', 'plays'],
-    ['rank',  svgRank,  'الترتيب بين اللاعبين', 'rank'],
     ['buy',   svgCoin,  'شراء كوينز', 'buy'],
     ['missions', svgPlays, 'المهام اليومية', 'missions'],
     ['badges', svgTrophy, 'الإنجازات', 'badges'],
+    ['rank',  svgRank,  'الترتيب بين اللاعبين', 'rank'],
     ['top', svgRank, 'أفضل لاعيبة اللعبة', 'top'],
     ['challenge', svgPlays, 'تحدي صاحبك', 'challenge'],
-    ['season', svgTrophy, 'الموسم', 'season']
+    ['season', svgTrophy, 'الموسم', 'season'],
+    ['today', svgCoin,  'أعلى مكسب النهاردة', 'coin'],
+    ['best',  svgTrophy, 'أعلى نتيجة', 'trophy'],
+    ['plays', svgPlays, 'عدد مرات اللعب', 'plays']
   ];
   defs.forEach(function(d){
     var b = document.createElement('button'); b.className = 'ps-btn'; b.type = 'button';
