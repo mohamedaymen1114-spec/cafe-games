@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1081';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1082';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8156,7 +8156,7 @@ function openGameNow(def){
     return;
   }
   screenIn(S.hostEl);
-  try { if (window.CafePlayerStats) CafePlayerStats.attach(S.hostEl); } catch(e){}
+  try { if (window.CafePlayerStats) CafePlayerStats.attach(S.hostEl, def && def.id); } catch(e){}
   refreshPracticeBadge();
   /* a section lobby carries the icon bar; the game takes it away with it */
   try { dropGameBar(); } catch(e){}
