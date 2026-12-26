@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1037';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1038';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6014,6 +6014,48 @@ var LOBBY_CSS = `
   background:rgba(12,20,16,.82);color:#F4E7CB;font:900 16px 'Tajawal','Cairo',system-ui,sans-serif;
   box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
+/* the game's own page: three rows, nothing shared with the lobby or the sections */
+.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  gap:10px;background:#070a09;direction:rtl;color:#F6E7C8;
+  font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}
+.ge-root.ge-in{opacity:1;transform:none}
+.ge-root.ge-out{opacity:0;transform:translateY(6px)}
+.ge-top{display:flex;align-items:center;gap:8px}
+.ge-back{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1.5px solid rgba(243,197,106,.5);
+  background:rgba(10,16,20,.75);color:#F3C56A;font:900 20px/1 'Tajawal',system-ui,sans-serif}
+.ge-coins{min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;
+  border:1.5px solid rgba(243,197,106,.55);background:rgba(10,16,20,.75);
+  font:900 14px 'Tajawal',system-ui,sans-serif;color:#FFF3D2}
+.ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
+  background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
+.ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
+.ge-mid{position:relative;min-height:0;border-radius:20px;overflow:hidden;background-size:cover;background-position:center;
+  background-color:#0c1310;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
+.ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
+.ge-title{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14px 16px;text-align:center}
+.ge-name{margin:0;font:900 26px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF3D2;text-shadow:0 2px 12px #000}
+.ge-tag{margin:4px 0 0;font:700 13px 'Tajawal','Cairo',system-ui,sans-serif;color:rgba(255,243,210,.92);
+  line-height:1.55;text-shadow:0 2px 8px #000}
+.ge-bot{display:flex;flex-direction:column;gap:9px}
+.ge-modes{display:flex;flex-wrap:wrap;gap:8px}
+.ge-mode{flex:1 1 calc(50% - 4px);min-height:42px;border-radius:13px;border:1.5px solid rgba(243,197,106,.55);
+  background:rgba(12,20,16,.85);color:#F4E7CB;font:900 13.5px 'Tajawal',system-ui,sans-serif}
+.ge-mode.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
+.ge-stake{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;
+  border:1.5px solid rgba(243,197,106,.45);background:rgba(10,16,20,.85)}
+.ge-stake-l{font:800 12.5px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}
+.ge-stake-v{font:900 15px 'Tajawal',system-ui,sans-serif;color:#FFF3D2;margin-inline-start:auto}
+.ge-stake-b{min-height:32px;padding:0 14px;border-radius:10px;border:1.5px solid rgba(243,197,106,.6);
+  background:rgba(243,197,106,.14);color:#FFE9A8;font:800 12.5px 'Tajawal',system-ui,sans-serif}
+.ge-acts{display:flex;gap:10px}
+.ge-play{flex:1 1 auto;height:56px;border:0;border-radius:16px;color:#231703;
+  background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);
+  font:900 20px 'Tajawal','Cairo',system-ui,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 1px 0 #FFF6D8}
+.ge-shop{flex:0 0 38%;height:56px;border-radius:16px;border:1.5px solid rgba(243,197,106,.6);
+  background:rgba(12,20,16,.9);color:#F4E7CB;font:900 15px 'Tajawal','Cairo',system-ui,sans-serif}
 .lb-groups{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px;padding-bottom:10px}
 .lb-group-h{display:flex;align-items:center;gap:8px;padding:9px 4px 3px}
 .lb-group-t{font:900 14px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A;letter-spacing:.01em;white-space:nowrap}
@@ -6721,7 +6763,111 @@ function renderLobbyHome(){
     openOverlay(s);
   }
 
+  /* ---- the game's own page ----
+     a self-contained screen with three rows: the top bar, the game's picture with its
+     name and line, and the controls. it owns its layout completely, so nothing in the
+     lobby or the section screens can push it around. */
+  function gameArtFor(id){
+    try {
+      var all = sectionGames('all');
+      for (var i = 0; i < all.length; i++){
+        var r = /launch\('([A-Za-z0-9_]+)'/.exec(String(all[i].go || ''));
+        if (r && r[1] === id && all[i].art) return all[i].art;
+      }
+    } catch(e){}
+    try { if (GAME_INTRO_ART && GAME_INTRO_ART[id]) return GAME_INTRO_ART[id]; } catch(e){}
+    return 'assets/bg2-green-900x1600.jpg';
+  }
+  function openGameEntry(id, cab){
+    var g = null;
+    try { g = GAMES.filter(function(x){ return x.id === id; })[0] || null; } catch(e){}
+    if (!g || !g.name){ launch(id, cab, true); return; }
+    var root = el('div','ge-root');
+    root.setAttribute('dir','rtl');
+
+    var top = el('div','ge-top');
+    var back = el('button','ge-back','›');
+    back.type = 'button';
+    back.setAttribute('aria-label','رجوع');
+    back.addEventListener('click', function(){
+      CafeAudio.sfx('tap');
+      root.classList.add('ge-out');
+      setTimeout(function(){ if (root.parentNode) root.parentNode.removeChild(root); }, 200);
+    });
+    top.appendChild(back);
+    top.appendChild(el('span','ge-coins', fmtNum(Coins.balance()) + ' كوينز'));
+    var buy = el('button','ge-buy','شراء كوينز');
+    buy.type = 'button';
+    buy.addEventListener('click', function(){ try { CafeAudio.sfx('tap'); } catch(e){} showCoins(); });
+    top.appendChild(buy);
+    top.appendChild(el('span','ge-ver','v' + BUILD_VERSION));
+    root.appendChild(top);
+
+    var mid = el('div','ge-mid');
+    mid.style.backgroundImage = 'url("' + gameArtFor(id) + '")';
+    var title = el('div','ge-title');
+    title.appendChild(el('h2','ge-name', g.name));
+    if (g.tagline) title.appendChild(el('p','ge-tag', g.tagline));
+    mid.appendChild(title);
+    root.appendChild(mid);
+
+    var bot = el('div','ge-bot');
+    var modes = null;
+    try { modes = MODE_DEFS[id] || null; } catch(e){}
+    if (modes && modes.length){
+      var mrow = el('div','ge-modes');
+      var curMode = 'normal';
+      try { curMode = gopts(id).mode || 'normal'; } catch(e){}
+      modes.forEach(function(m){
+        var b = el('button','ge-mode' + (curMode === m.v ? ' on' : ''), m.n);
+        b.type = 'button';
+        b.addEventListener('click', function(){
+          try { setGopts(id, { mode: m.v }); } catch(e){}
+          try { CafeAudio.sfx('tap'); } catch(e){}
+          var all = mrow.querySelectorAll('.ge-mode');
+          for (var k = 0; k < all.length; k++) all[k].classList.remove('on');
+          b.classList.add('on');
+        });
+        mrow.appendChild(b);
+      });
+      bot.appendChild(mrow);
+    }
+    var stakeRow = el('div','ge-stake');
+    stakeRow.appendChild(el('span','ge-stake-l','الرهان'));
+    stakeRow.appendChild(el('b','ge-stake-v', fmtNum(stakeCurrent()) + ' كوينز'));
+    var change = el('button','ge-stake-b','تغيير');
+    change.type = 'button';
+    change.addEventListener('click', function(){
+      try { CafeAudio.sfx('tap'); } catch(e){}
+      try { showGameOptions({ game: id }); } catch(e){}
+    });
+    stakeRow.appendChild(change);
+    bot.appendChild(stakeRow);
+
+    var acts = el('div','ge-acts');
+    var play = el('button','ge-play','العب');
+    play.type = 'button';
+    play.addEventListener('click', function(){
+      try { CafeAudio.sfx('tap'); } catch(e){}
+      root.classList.add('ge-out');
+      setTimeout(function(){ if (root.parentNode) root.parentNode.removeChild(root); }, 180);
+      setTimeout(function(){ launch(id, cab, true); }, 220);
+    });
+    var shop = el('button','ge-shop','المتجر');
+    shop.type = 'button';
+    shop.addEventListener('click', function(){ try { CafeAudio.sfx('tap'); } catch(e){} showStore(); });
+    acts.appendChild(play);
+    acts.appendChild(shop);
+    bot.appendChild(acts);
+    root.appendChild(bot);
+
+    document.body.appendChild(root);
+    requestAnimationFrame(function(){ root.classList.add('ge-in'); });
+  }
+
   function launch(id, cab, skipMode){
+    /* the game's own page first: its picture, name, modes, stake and play button */
+    if (!skipMode){ openGameEntry(id, cab); return; }
     /* the play style first, then the table. The sheet is opened from this same tap, and
        the game opens after the sheet has finished closing: opening it from inside the
        sheet's own callback left the lobby on top of the game. */
