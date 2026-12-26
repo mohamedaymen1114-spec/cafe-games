@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1039';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1040';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6015,7 +6015,7 @@ var LOBBY_CSS = `
   box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 /* the game's own page: three rows, nothing shared with the lobby or the sections */
-.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto auto auto;align-content:space-between;
+.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;
   gap:10px;background:#070a09;direction:rtl;color:#F6E7C8;
   font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
@@ -6031,7 +6031,7 @@ var LOBBY_CSS = `
 .ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
 .ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
-.ge-mid{position:relative;aspect-ratio:4/3;max-height:52vh;min-height:0;border-radius:20px;overflow:hidden;background-color:#0c1310;
+.ge-mid{position:relative;height:100%;min-height:0;border-radius:20px;overflow:hidden;background-color:#0c1310;
   box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
 .ge-mid-art{position:absolute;inset:0;z-index:1;background-size:contain;background-repeat:no-repeat;background-position:center}
 .ge-mid-blur{position:absolute;inset:-12%;background-size:cover;background-position:center;
@@ -6047,6 +6047,15 @@ var LOBBY_CSS = `
 .ge-mode{flex:1 1 calc(50% - 4px);min-height:42px;border-radius:13px;border:1.5px solid rgba(243,197,106,.55);
   background:rgba(12,20,16,.85);color:#F4E7CB;font:900 13.5px 'Tajawal',system-ui,sans-serif}
 .ge-mode.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
+.ge-lbl{font:800 12px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}
+.ge-tables{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.ge-sw{display:flex;gap:8px;margin-inline-start:auto}
+.ge-tab{width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.ge-tab.on{border-color:#FFE9A8;box-shadow:0 0 0 2px rgba(255,233,168,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
+.ge-tab-green{background:linear-gradient(180deg,#127a3c,#0b4a25)}
+.ge-tab-blue{background:linear-gradient(180deg,#1d4f8f,#0e2c55)}
+.ge-tab-red{background:linear-gradient(180deg,#8f2230,#4f121b)}
+.ge-tab-night{background:linear-gradient(180deg,#2a2340,#120f1e)}
 .ge-stake{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;
   border:1.5px solid rgba(243,197,106,.45);background:rgba(10,16,20,.85)}
 .ge-stake-l{font:800 12.5px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}
@@ -6843,6 +6852,30 @@ function renderLobbyHome(){
       });
       bot.appendChild(mrow);
     }
+    /* the table colour: four swatches, the same choice the settings sheet offers, so the
+       page carries something real to do before the game starts */
+    try {
+      var curTable = (gopts(id).table) || 'green';
+      var trow = el('div','ge-tables');
+      trow.appendChild(el('span','ge-lbl','لون الطاولة'));
+      var sw = el('div','ge-sw');
+      TABLES.forEach(function(tb){
+        var b = el('button','ge-tab ge-tab-' + tb.id + (curTable === tb.id ? ' on' : ''));
+        b.type = 'button';
+        b.setAttribute('aria-label', tb.label);
+        b.addEventListener('click', function(){
+          try { setGopts(id, { table: tb.id }); } catch(e){}
+          try { CafeAudio.sfx('tap'); } catch(e){}
+          var all = sw.querySelectorAll('.ge-tab');
+          for (var k = 0; k < all.length; k++) all[k].classList.remove('on');
+          b.classList.add('on');
+        });
+        sw.appendChild(b);
+      });
+      trow.appendChild(sw);
+      bot.appendChild(trow);
+    } catch(e){}
+
     var stakeRow = el('div','ge-stake');
     stakeRow.appendChild(el('span','ge-stake-l','قيمة الدخول'));
     stakeRow.appendChild(el('b','ge-stake-v', fmtNum(stakeCurrent()) + ' كوينز'));
