@@ -58,13 +58,13 @@ var CSS = `
 .gn-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
 .gn-track{width:100%;max-width:min(100%,50vh);height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .gn-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
-.gn-diff{position:absolute;right:0;top:78px;bottom:150px;width:26px;display:flex;flex-direction:column;
+.gn-diff{position:absolute;right:2px;top:84px;bottom:150px;width:30px;display:flex;flex-direction:column;
   align-items:center;justify-content:flex-end;gap:6px;pointer-events:none;z-index:40}
 .gn-diff .rail{position:relative;width:9px;flex:1 1 auto;border-radius:999px;background:rgba(6,12,9,.75);
   border:1px solid rgba(143,224,184,.35);overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,.6)}
 .gn-diff .fill{position:absolute;left:0;right:0;bottom:0;height:0%;border-radius:999px;
   background:linear-gradient(180deg,#C8342C,#F3C56A 45%,#8FE0B8);transition:height .35s ease,background .35s ease}
-.gn-diff .tag{font:900 8.5px 'Tajawal',sans-serif;color:#8FE0B8;text-align:center;line-height:1.25;width:26px}
+.gn-diff .tag{font:900 8px 'Tajawal',sans-serif;color:#8FE0B8;text-align:center;line-height:1.2;width:30px}
 .gn-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .gn-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
   font:700 11px 'Tajawal',sans-serif;color:rgba(236,250,244,.8);line-height:1.5}
