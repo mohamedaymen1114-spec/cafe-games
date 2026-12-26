@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1036';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1037';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6957,7 +6957,41 @@ function renderLobbyHome(){
   /* every section gets its own loop: the table games section the café table bed, the
      mini games their own light one, the slots floor its bed, cards the cards bed */
   var SECTION_MUSIC = { tables:'table', mini:'table', cards:'cards', slots:'slots' };
+  /* one layout for the family screens, injected as the last stylesheet so no earlier
+     rule can win: a grid of square picture cards that scrolls, with the name plate
+     pinned to the bottom of every card */
+  var SEC_GRID_CSS = [
+    '.sec-screen .sec-row{display:flex !important;flex-wrap:wrap !important;align-items:flex-start !important;',
+    'justify-content:flex-start !important;gap:10px !important;overflow-y:auto !important;overflow-x:hidden !important;',
+    'height:auto !important;padding:2px 0 12px !important;scroll-snap-type:none !important}',
+    '.sec-screen .sec-card{position:relative !important;flex:0 0 calc(50% - 5px) !important;width:auto !important;',
+    'height:auto !important;min-height:0 !important;aspect-ratio:1/1 !important;border-radius:16px !important;',
+    '@media (min-width:620px){.sec-screen .sec-card{flex:0 0 calc(33.333% - 7px) !important}}',
+    'overflow:hidden !important;background-size:cover !important;background-repeat:no-repeat !important;',
+    'background-position:center !important;background-color:#0c1310 !important}',
+    '.sec-screen .sec-card-plate{position:absolute !important;left:0 !important;right:0 !important;bottom:0 !important;',
+    'height:auto !important;min-height:40px !important;display:flex !important;align-items:flex-end !important;',
+    'justify-content:space-between !important;gap:6px !important;padding:0 8px 6px !important;z-index:6 !important;',
+    'background:linear-gradient(180deg,rgba(6,9,14,0) 0%,rgba(5,7,11,.90) 40%,rgba(4,6,10,.98) 100%) !important}',
+    '.sec-screen .sec-card-name{display:-webkit-box !important;font-size:13px !important;line-height:1.15 !important;',
+    'color:#FFF3D2 !important;text-shadow:0 2px 6px rgba(0,0,0,.95) !important;',
+    '-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;',
+    'white-space:normal !important}',
+    '.sec-screen .sec-card-go{display:inline-flex !important;align-items:center !important;justify-content:center !important}'
+  ].join('');
+  var SEC_CSS_DONE = false;
+  function ensureSectionCss(){
+    if (SEC_CSS_DONE) return;
+    SEC_CSS_DONE = true;
+    try {
+      var st = document.createElement('style');
+      st.id = 'sec-grid-fix';
+      st.appendChild(document.createTextNode(SEC_GRID_CSS));
+      document.head.appendChild(st);
+    } catch(e){}
+  }
   function openSectionScreen(sec){
+    ensureSectionCss();
     CUR_SECTION = sec;
     try { var _sm = SECTION_MUSIC[sec && sec.key]; if (_sm && window.CafeAudio) CafeAudio.playTrack(_sm); } catch(e){}
     window.CafeOpenSection = openSectionScreen;
