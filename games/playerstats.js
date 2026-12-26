@@ -41,11 +41,11 @@ function todayBest(){
   return 0;
 }
 var CSS = `
-.ps-row-btns{position:absolute;top:calc(74px + env(safe-area-inset-top));bottom:150px;right:2px;width:30px;z-index:70;
+.ps-row-btns{position:absolute;top:calc(74px + env(safe-area-inset-top));bottom:150px;right:2px;width:38px;z-index:70;
   display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;padding:2px 2px 4px;
   -webkit-overflow-scrolling:touch;scrollbar-width:none}
 .ps-row-btns::-webkit-scrollbar{display:none}
-.ps-btn{flex:0 0 auto;width:26px;height:26px;border-radius:9px;padding:0;display:grid;place-items:center;cursor:pointer;
+.ps-btn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:0;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 35%,#4a3410,#241703) !important;
   border:1px solid rgba(243,197,106,.65);
   background:linear-gradient(160deg,#5a4318 0%,#2a1f0b 45%,#161006 100%);
   box-shadow:0 3px 0 rgba(0,0,0,.55),0 8px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.55)}
@@ -86,11 +86,15 @@ function svgBars(){ return '<svg viewBox="0 0 24 24"><defs><linearGradient id="g
 function paintBar(){
   if (!S.modal) return;
   var top = S.modal.querySelector('.ps-top');
+  var bottom = S.modal.querySelector('.ps-bottom');
   var total = S.wins + S.losses;
   var lossPct = total ? Math.round(S.losses / total * 100) : 0;
-  if (top) top.style.height = lossPct + '%';
-  var g = S.modal.querySelector('#ps-g'); if (g) g.textContent = num(S.wins);
-  var r = S.modal.querySelector('#ps-r'); if (r) r.textContent = num(S.losses);
+  if (top) top.style.height = total ? lossPct + '%' : '0%';
+  if (bottom) bottom.style.height = total ? (100 - lossPct) + '%' : '0%';
+  var g = S.modal.querySelector('#ps-g'); if (g) g.textContent = total ? num(S.wins) : '—';
+  var r = S.modal.querySelector('#ps-r'); if (r) r.textContent = total ? num(S.losses) : '—';
+  var note = S.modal.querySelector('#ps-note');
+  if (note) note.textContent = total ? '' : 'لسه مفيش نتائج النهاردة';
 }
 function close(){ if (S.modal && S.modal.parentNode) S.modal.parentNode.removeChild(S.modal); S.modal = null; }
 function openStat(kind){
@@ -121,7 +125,7 @@ function openStat(kind){
     var bottom = document.createElement('i'); bottom.className = 'ps-bottom';
     bar.appendChild(bottom); bar.appendChild(top);
     var legend = document.createElement('div'); legend.className = 'ps-legend';
-    legend.innerHTML = '<div class="g">مكسب <i></i><b id="ps-g">٠</b></div><div class="r">خسارة <i></i><b id="ps-r">٠</b></div>';
+    legend.innerHTML = '<div class="g">مكسب <i></i><b id="ps-g">—</b></div><div class="r">خسارة <i></i><b id="ps-r">—</b></div><div id="ps-note" style="font:700 10.5px Tajawal,sans-serif;color:rgba(234,247,240,.65);margin-top:4px"></div>';
     bw.appendChild(bar); bw.appendChild(legend); card.appendChild(bw);
   } else {
     var big = document.createElement('div'); big.className = 'ps-big'; big.textContent = meta.value;
@@ -165,11 +169,11 @@ function attach(host, gameId){
     ['plays', svgPlays, 'عدد مرات اللعب', 'plays'],
     ['rank',  svgRank,  'الترتيب بين اللاعبين', 'rank'],
     ['buy',   svgCoin,  'شراء كوينز', 'buy'],
-    ['missions', svgPlays, 'المهام اليومية', null],
-    ['badges', svgTrophy, 'الإنجازات', null],
-    ['top', svgRank, 'أفضل لاعيبة اللعبة', null],
-    ['challenge', svgPlays, 'تحدي صاحبك', null],
-    ['season', svgTrophy, 'الموسم', null]
+    ['missions', svgPlays, 'المهام اليومية', 'missions'],
+    ['badges', svgTrophy, 'الإنجازات', 'badges'],
+    ['top', svgRank, 'أفضل لاعيبة اللعبة', 'top'],
+    ['challenge', svgPlays, 'تحدي صاحبك', 'challenge'],
+    ['season', svgTrophy, 'الموسم', 'season']
   ];
   defs.forEach(function(d){
     var b = document.createElement('button'); b.className = 'ps-btn'; b.type = 'button';
@@ -177,7 +181,7 @@ function attach(host, gameId){
     if (icons && d[3] && icons[d[3]]){
       var img = document.createElement('img');
       img.src = icons[d[3]]; img.alt = d[2];
-      img.style.width = '22px'; img.style.height = '22px'; img.style.display = 'block';
+      img.style.width = '30px'; img.style.height = '30px'; img.style.display = 'block';
       b.appendChild(img);
     } else {
       b.innerHTML = d[1]();
