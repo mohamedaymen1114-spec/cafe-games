@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1043';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1044';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4340,7 +4340,8 @@ var GOPTS_DEFAULTS = {
   billiards3d: { mode:'normal' },
   uno:    { mode:'normal' },
   xo:     { difficulty:'medium', table:'green', rounds:3 },
-  memory: { difficulty:'medium', table:'green' }
+  memory: { difficulty:'medium', table:'green' },
+  g2048:  { target:2048, table:'green' }
 };
 function playerKey(){
   var p = null;
@@ -6814,6 +6815,13 @@ function renderLobbyHome(){
   /* ---- the middle of the game's page: its real settings and its own shop ----
      nothing here is decoration: every settings card writes a key the engine already
      reads, and every shop card is a real item the server sells. */
+  var TARGET_OPTS = {
+    g2048: [
+      { v:512,  n:'٥١٢',  d:'أسهل' },
+      { v:1024, n:'١٠٢٤', d:'متوسط' },
+      { v:2048, n:'٢٠٤٨', d:'الهدف الكامل' }
+    ]
+  };
   var DIFF_OPTS = [
     { v:'easy',   n:'سهل',   d:'الخصم بيغلط أكتر' },
     { v:'medium', n:'متوسط', d:'المستوى العادي' },
@@ -6825,10 +6833,13 @@ function renderLobbyHome(){
     var out = [];
     if (!d) return out;
     if ('difficulty' in d) out.push({ key:'difficulty', title:'الصعوبة', opts: DIFF_OPTS });
-    if ('target' in d) out.push({ key:'target', title:'طول المباراة', opts:[
-      { v:50,  n:'مباراة قصيرة', d:'أول ٥٠ نقطة' },
-      { v:100, n:'مباراة كاملة', d:'أول ١٠٠ نقطة' }
-    ]});
+    if ('target' in d){
+      var TO = TARGET_OPTS[id] || [
+        { v:50,  n:'مباراة قصيرة', d:'أول ٥٠ نقطة' },
+        { v:100, n:'مباراة كاملة', d:'أول ١٠٠ نقطة' }
+      ];
+      out.push({ key:'target', title:'الهدف', opts: TO });
+    }
     if ('rounds' in d) out.push({ key:'rounds', title:'عدد الجولات', opts:[
       { v:1, n:'جولة واحدة', d:'أسرع' },
       { v:3, n:'٣ جولات',    d:'الأغلبية تكسب' }
@@ -7094,6 +7105,7 @@ function renderLobbyHome(){
        door hides itself instead of opening on nothing. */
     var slots = [];
     var mini = [
+      { name:'٢٠٤٨', art:'assets/cards/card-2048.png', go:function(){ launch('g2048'); } },
       { name:'ترتيب العناصر', art:'assets/items/honey.webp', go:function(){ launch('goods'); } },
       { name:'البالونات', art:'assets/cards/card-balloons.webp', go:function(){ launch('balloons'); } },
       { name:'ما جونغ', art:'assets/cards/card-mahjong.webp', go:function(){ launch('mahjong'); } },
