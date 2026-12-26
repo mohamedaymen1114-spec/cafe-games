@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1038';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1039';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6015,7 +6015,7 @@ var LOBBY_CSS = `
   box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 /* the game's own page: three rows, nothing shared with the lobby or the sections */
-.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto auto auto;align-content:space-between;
   gap:10px;background:#070a09;direction:rtl;color:#F6E7C8;
   font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
@@ -6031,8 +6031,11 @@ var LOBBY_CSS = `
 .ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
 .ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
-.ge-mid{position:relative;min-height:0;border-radius:20px;overflow:hidden;background-size:cover;background-position:center;
-  background-color:#0c1310;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
+.ge-mid{position:relative;aspect-ratio:4/3;max-height:52vh;min-height:0;border-radius:20px;overflow:hidden;background-color:#0c1310;
+  box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
+.ge-mid-art{position:absolute;inset:0;z-index:1;background-size:contain;background-repeat:no-repeat;background-position:center}
+.ge-mid-blur{position:absolute;inset:-12%;background-size:cover;background-position:center;
+  filter:blur(18px) saturate(1.25) brightness(.55);transform:scale(1.06);z-index:0}
 .ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
 .ge-title{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14px 16px;text-align:center}
@@ -6804,7 +6807,15 @@ function renderLobbyHome(){
     root.appendChild(top);
 
     var mid = el('div','ge-mid');
-    mid.style.backgroundImage = 'url("' + gameArtFor(id) + '")';
+    var _art = gameArtFor(id);
+    /* the picture is never cropped: the whole art sits centred, and a blurred copy of it
+       fills the space around it, the same rule the game cards follow */
+    var _blur = el('div','ge-mid-blur');
+    _blur.style.backgroundImage = 'url("' + _art + '")';
+    mid.appendChild(_blur);
+    var _sharp = el('div','ge-mid-art');
+    _sharp.style.backgroundImage = 'url("' + _art + '")';
+    mid.appendChild(_sharp);
     var title = el('div','ge-title');
     title.appendChild(el('h2','ge-name', g.name));
     if (g.tagline) title.appendChild(el('p','ge-tag', g.tagline));
