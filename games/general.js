@@ -3,24 +3,35 @@
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var QS = [
-  { q:'أكبر كوكب في المجموعة الشمسية؟', a:'المشتري', w:['زحل','الأرض','المريخ'] },
-  { q:'عدد أيام السنة الميلادية؟', a:'٣٦٥ يوم', w:['٣٦٠ يوم','٣٥٤ يوم','٣٧٠ يوم'] },
-  { q:'المحيط الأكبر في العالم؟', a:'المحيط الهادي', w:['الأطلنطي','الهندي','المتجمد'] },
-  { q:'العضو المسؤول عن ضخ الدم؟', a:'القلب', w:['الكبد','الرئة','الكلى'] },
-  { q:'عاصمة اليابان؟', a:'طوكيو', w:['بكين','سيول','بانكوك'] },
-  { q:'كم قارة في العالم؟', a:'٧', w:['٥','٦','٨'] },
-  { q:'الغاز اللي بنتنفسه للعيش؟', a:'الأكسجين', w:['النيتروجين','ثاني أكسيد الكربون','الهيدروجين'] },
-  { q:'أطول نهر في العالم؟', a:'النيل', w:['الأمازون','دجلة','الفرات'] },
-  { q:'عدد لاعبي فريق كرة القدم؟', a:'١١', w:['٩','١٠','١٢'] },
-  { q:'المعدن السائل في درجة حرارة الغرفة؟', a:'الزئبق', w:['الحديد','النحاس','الرصاص'] },
-  { q:'أسرع حيوان بري؟', a:'الفهد', w:['الأسد','الحصان','الغزال'] },
-  { q:'عدد ألوان قوس قزح؟', a:'٧', w:['٥','٦','٨'] },
-  { q:'الجهاز اللي بيقيس الحرارة؟', a:'الترمومتر', w:['الباروميتر','الأميتر','التلسكوب'] },
-  { q:'أكبر دولة في المساحة؟', a:'روسيا', w:['الصين','كندا','أمريكا'] },
-  { q:'العنصر الكيميائي اللي رمزه O؟', a:'الأكسجين', w:['الذهب','الحديد','الفضة'] },
-  { q:'كم عدد أضلاع المثلث؟', a:'٣', w:['٤','٥','٦'] },
-  { q:'الشهر اللي بيجي بعد مارس؟', a:'أبريل', w:['مايو','فبراير','يونيو'] },
-  { q:'أكبر صحراء حارة في العالم؟', a:'الصحراء الكبرى', w:['الربع الخالي','صحراء جوبي','صحراء كالاهاري'] }
+  /* سهل */
+  { q:'كم عدد أضلاع المثلث؟', a:'٣', w:['٤','٥','٦'], d:1 },
+  { q:'الشهر اللي بيجي بعد مارس؟', a:'أبريل', w:['مايو','فبراير','يونيو'], d:1 },
+  { q:'عدد أيام السنة الميلادية؟', a:'٣٦٥ يوم', w:['٣٦٠ يوم','٣٥٤ يوم','٣٧٠ يوم'], d:1 },
+  { q:'عدد ألوان قوس قزح؟', a:'٧', w:['٥','٦','٨'], d:1 },
+  { q:'كم قارة في العالم؟', a:'٧', w:['٥','٦','٨'], d:1 },
+  { q:'عدد لاعبي فريق كرة القدم؟', a:'١١', w:['٩','١٠','١٢'], d:1 },
+  { q:'عاصمة اليابان؟', a:'طوكيو', w:['بكين','سيول','بانكوك'], d:1 },
+  { q:'العضو المسؤول عن ضخ الدم؟', a:'القلب', w:['الكبد','الرئة','الكلى'], d:1 },
+  { q:'المعدن السائل في درجة حرارة الغرفة؟', a:'الزئبق', w:['الحديد','النحاس','الرصاص'], d:2 },
+  { q:'الغاز اللي بنتنفسه للعيش؟', a:'الأكسجين', w:['النيتروجين','ثاني أكسيد الكربون','الهيدروجين'], d:2 },
+  { q:'أسرع حيوان بري؟', a:'الفهد', w:['الأسد','الحصان','الغزال'], d:2 },
+  { q:'أطول نهر في العالم؟', a:'النيل', w:['الأمازون','دجلة','الفرات'], d:2 },
+  { q:'أكبر صحراء حارة في العالم؟', a:'الصحراء الكبرى', w:['الربع الخالي','صحراء جوبي','صحراء كالاهاري'], d:2 },
+  { q:'العنصر الكيميائي اللي رمزه O؟', a:'الأكسجين', w:['الذهب','الحديد','الفضة'], d:2 },
+  { q:'الجهاز اللي بيقيس الحرارة؟', a:'الترمومتر', w:['الباروميتر','الأميتر','التلسكوب'], d:2 },
+  { q:'المحيط الأكبر في العالم؟', a:'المحيط الهادي', w:['الأطلنطي','الهندي','المتجمد'], d:2 },
+  { q:'أكبر كوكب في المجموعة الشمسية؟', a:'المشتري', w:['زحل','الأرض','المريخ'], d:2 },
+  { q:'أكبر دولة في المساحة؟', a:'روسيا', w:['الصين','كندا','أمريكا'], d:2 },
+  { q:'أطول عظمة في جسم الإنسان؟', a:'عظمة الفخذ', w:['عظمة الساق','العمود الفقري','عظمة العضد'], d:3 },
+  { q:'عدد غرف القلب في الإنسان؟', a:'٤', w:['٢','٣','٥'], d:3 },
+  { q:'أكبر عضو داخلي في جسم الإنسان؟', a:'الكبد', w:['الرئة','الكلى','القلب'], d:3 },
+  { q:'الوحدة اللي بنقيس بيها شدة التيار الكهربي؟', a:'الأمبير', w:['الفولت','الواط','الأوم'], d:3 },
+  { q:'العنصر الأكثر وفرة في الغلاف الجوي؟', a:'النيتروجين', w:['الأكسجين','ثاني أكسيد الكربون','الهيدروجين'], d:3 },
+  { q:'مؤلف كتاب «مقدمة ابن خلدون»؟', a:'ابن خلدون', w:['ابن سينا','ابن رشد','ابن بطوطة'], d:3 },
+  { q:'السرعة اللي بيقطع بيها الضوء الفراغ في الثانية تقريبًا؟', a:'٣٠٠ ألف كم', w:['١٥٠ ألف كم','٦٠٠ ألف كم','٣ ملايين كم'], d:3 },
+  { q:'أصغر كوكب في المجموعة الشمسية؟', a:'عطارد', w:['المريخ','الزهرة','الأرض'], d:3 },
+  { q:'الغاز اللي بيكوّن أكبر نسبة من الشمس؟', a:'الهيدروجين', w:['الأكسجين','الهيليوم','النيتروجين'], d:3 },
+  { q:'عدد العظام في جسم الإنسان البالغ؟', a:'٢٠٦', w:['١٨٠','٢٤٠','٣٠٠'], d:3 }
 ];
 var CSS = `
 .gn-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
@@ -47,6 +58,13 @@ var CSS = `
 .gn-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
 .gn-track{width:100%;max-width:min(100%,50vh);height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .gn-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
+.gn-diff{position:absolute;right:0;top:78px;bottom:150px;width:26px;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;gap:6px;pointer-events:none;z-index:40}
+.gn-diff .rail{position:relative;width:9px;flex:1 1 auto;border-radius:999px;background:rgba(6,12,9,.75);
+  border:1px solid rgba(143,224,184,.35);overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,.6)}
+.gn-diff .fill{position:absolute;left:0;right:0;bottom:0;height:0%;border-radius:999px;
+  background:linear-gradient(180deg,#C8342C,#F3C56A 45%,#8FE0B8);transition:height .35s ease,background .35s ease}
+.gn-diff .tag{font:900 8.5px 'Tajawal',sans-serif;color:#8FE0B8;text-align:center;line-height:1.25;width:26px}
 .gn-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .gn-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
   font:700 11px 'Tajawal',sans-serif;color:rgba(236,250,244,.8);line-height:1.5}
@@ -86,6 +104,7 @@ function nextQ(){
     el.textContent = opts[i]; el.className = 'gn-o'; el.setAttribute('data-v', opts[i]);
   });
   if (S.idxEl) S.idxEl.textContent = num(S.idx + 1) + ' / ' + num(S.total);
+  if (S.diffFill){ var dq = (S.idx + 1) / S.total; S.diffFill.style.height = Math.round(dq*100) + '%'; if (S.diffTag) S.diffTag.textContent = 'صعوبة ' + num(Math.ceil(dq*3)); }
   S.t0 = Date.now();
   if (S.raf) cancelAnimationFrame(S.raf);
   tick();
@@ -126,8 +145,11 @@ function finish(){
 function start(){
   var ov = S.rootEl.querySelector('.gn-over'); if (ov) ov.remove();
   S.idx = 0; S.right = 0; S.score = 0; S.done = false; S.locked = false;
-  S.bank = QS.slice();
-  for (var i = S.bank.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = S.bank[i]; S.bank[i] = S.bank[j]; S.bank[j] = t; }
+  /* الصعوبة بتزيد مع كل سؤال: ٣ سهل، ٣ متوسط، ٤ صعب */
+  var easy = QS.filter(function(q){ return (q.d||2) === 1; });
+  var med  = QS.filter(function(q){ return (q.d||2) === 2; });
+  var hard = QS.filter(function(q){ return (q.d||2) === 3; });
+  S.bank = easy.slice(0,3).concat(med.slice(0,3)).concat(hard.slice(0,4));
   if (S.scoreEl) S.scoreEl.textContent = '٠';
   if (S.msgEl) S.msgEl.textContent = '';
   nextQ();
@@ -170,6 +192,13 @@ function mount(host, ctx){
   again.onclick = function(){ start(); };
   acts.appendChild(again);
 
+  var diff = document.createElement('div'); diff.className='gn-diff';
+  var rail = document.createElement('div'); rail.className='rail';
+  var fill = document.createElement('i'); fill.className='fill'; rail.appendChild(fill);
+  var tag = document.createElement('div'); tag.className='tag'; tag.textContent='صعوبة';
+  diff.appendChild(rail); diff.appendChild(tag);
+  S.diffFill = fill; S.diffTag = tag;
+  root.appendChild(diff);
   root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
   host.appendChild(root);
   start();
