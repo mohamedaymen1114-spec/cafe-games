@@ -1,0 +1,185 @@
+/* تخمين الحيوان: سؤال عن الدولة وعاصمتها من أربع إجابات. وقت لكل سؤال ونقط. */
+(function(){
+'use strict';
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
+var QS = [
+  { q:'حيوان بسنامه وبيعيش في الصحراء؟', a:'الجمل', w:['الحصان','الفيل','الدب'] },
+  { q:'ملك الغابة؟', a:'الأسد', w:['النمر','الفيل','الذئب'] },
+  { q:'أكبر حيوان على الأرض؟', a:'الحوت الأزرق', w:['الفيل','الزرافة','الديناصور'] },
+  { q:'أطول حيوان في العالم؟', a:'الزرافة', w:['الفيل','الجمل','الحصان'] },
+  { q:'حيوان بيغير لونه؟', a:'الحرباء', w:['السلحفاة','الضفدع','السحلية'] },
+  { q:'الحيوان اللي بيقول «مواء»؟', a:'القطة', w:['الكلب','الحصان','البقرة'] },
+  { q:'حيوان بيشيل بيته على ضهره؟', a:'السلحفاة', w:['الحلزون','الأرنب','الضفدع'] },
+  { q:'أسرع حيوان بري؟', a:'الفهد', w:['الأسد','الحصان','الغزال'] },
+  { q:'حيوان بيغطي جسمه الريش ومش بيطير؟', a:'النعامة', w:['البطريق','الديك','الحمامة'] },
+  { q:'حيوان بيبني عشه من الخشب على الشجرة؟', a:'الطائر', w:['النملة','النحلة','الفراشة'] },
+  { q:'حيوان بياخد الهوا في خرطومه؟', a:'الفيل', w:['الجمل','الخروف','الحمار'] },
+  { q:'حيوان بيسكن في القطب الجنوبي وبيسبح؟', a:'البطريق', w:['الدب القطبي','الفيل','الجمل'] },
+  { q:'الحيوان اللي بيصحى بالليل؟', a:'البومة', w:['الحمامة','العصفور','الدجاجة'] },
+  { q:'حيوان بيعرق من لسانه؟', a:'الكلب', w:['القطة','الحصان','البقرة'] },
+  { q:'أكبر حيوان بري؟', a:'الفيل', w:['الزرافة','وحيد القرن','فرس النهر'] },
+  { q:'حيوان بيبيض ويرضع صغيره؟', a:'منقار البط', w:['التمساح','السلحفاة','البطريق'] },
+  { q:'الحيوان اللي بيقف على رجل واحدة في المية؟', a:'الفلامنجو', w:['البطة','النعامة','البجعة'] },
+  { q:'حيوان بيعيش في البحر وبينقذ الغرقان؟', a:'الدولفين', w:['القرش','السلحفاة','الأخطبوط'] }
+];
+var CSS = `
+.an-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
+  background:radial-gradient(120% 90% at 50% 0%,#14201c,#040806 76%)!important;
+  background-color:#040806!important;
+  color:#EAF7F0;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.an-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.an-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#8FE0B8}
+.an-scores{display:flex;gap:8px;justify-content:center}
+.an-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
+  border:1px solid rgba(143,224,184,.28);background:rgba(7,12,10,.72)}
+.an-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
+.an-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
+.an-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.an-q{width:100%;max-width:min(100%,50vh);padding:24px 16px;border-radius:18px;text-align:center;
+  border:1px solid rgba(143,224,184,.3);background:rgba(9,16,13,.9);
+  font:900 18px 'Tajawal',sans-serif;color:#F2FFF8;line-height:1.6}
+.an-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:min(100%,50vh)}
+.an-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(143,224,184,.3);cursor:pointer;
+  background:linear-gradient(180deg,#1c3029,#0d1a16);color:#EFFFFA;font:900 15px 'Tajawal',sans-serif}
+.an-o:active{transform:translateY(1px)}
+.an-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
+.an-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
+.an-track{width:100%;max-width:min(100%,50vh);height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.an-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
+.an-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
+.an-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
+  font:700 11px 'Tajawal',sans-serif;color:rgba(236,250,244,.8);line-height:1.5}
+.an-acts{flex:0 0 auto;display:flex;gap:8px}
+.an-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(143,224,184,.4);
+  background:linear-gradient(180deg,#1d3f33,#0c1e18);color:#EFFFF8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+.an-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,7,5,.9);border-radius:16px;z-index:5}
+.an-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(143,224,184,.4);
+  background:rgba(9,16,13,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.an-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#8FE0B8}
+.an-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E6F8EE}
+`;
+function inject(){
+  if (document.getElementById('an-css')) return;
+  var st = document.createElement('style'); st.id = 'an-css'; st.textContent = CSS;
+  document.head.appendChild(st);
+}
+var S = { total:10, idx:0, right:0, score:0, locked:false, done:false, q:null, per:12000, t0:0, raf:null,
+          qEl:null, optEls:[], msgEl:null, barEl:null, idxEl:null, scoreEl:null, rootEl:null, bank:[] };
+function num(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+function tick(){
+  if (S.done || S.locked) return;
+  var left = Math.max(0, S.per - (Date.now() - S.t0));
+  if (S.barEl) S.barEl.style.width = (left / S.per * 100) + '%';
+  if (left <= 0){ judge(null); return; }
+  S.raf = requestAnimationFrame(tick);
+}
+function nextQ(){
+  S.locked = false;
+  var q = S.bank[S.idx % S.bank.length];
+  S.q = q;
+  if (S.qEl) S.qEl.textContent = q.q;
+  var opts = q.w.concat([q.a]);
+  for (var i = opts.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+  S.optEls.forEach(function(el, i){
+    el.textContent = opts[i]; el.className = 'an-o'; el.setAttribute('data-v', opts[i]);
+  });
+  if (S.idxEl) S.idxEl.textContent = num(S.idx + 1) + ' / ' + num(S.total);
+  S.t0 = Date.now();
+  if (S.raf) cancelAnimationFrame(S.raf);
+  tick();
+}
+function judge(v){
+  if (S.done || S.locked) return;
+  S.locked = true;
+  if (S.raf) cancelAnimationFrame(S.raf);
+  var ok = v === S.q.a;
+  S.optEls.forEach(function(o){
+    if (o.getAttribute('data-v') === S.q.a) o.classList.add('ok');
+    else if (o.getAttribute('data-v') === v) o.classList.add('no');
+  });
+  if (ok){ S.right++; S.score += 10; snd('win'); if (S.msgEl) S.msgEl.textContent = 'صح'; }
+  else { snd('lose'); if (S.msgEl) S.msgEl.textContent = (v === null ? 'الوقت خلص · ' : 'غلط · ') + S.q.a; }
+  if (S.scoreEl) S.scoreEl.textContent = num(S.score);
+  S.idx++;
+  setTimeout(function(){
+    if (S.done) return;
+    if (S.idx >= S.total){ finish(); return; }
+    nextQ();
+  }, 900);
+}
+function finish(){
+  S.done = true;
+  var best = Number(store('cafe.animals.best')) || 0;
+  var better = S.score > best;
+  if (better) store('cafe.capitals.best', S.score);
+  var ov = document.createElement('div'); ov.className = 'an-over';
+  var card = document.createElement('div'); card.className = 'an-card';
+  var h = document.createElement('h3'); h.textContent = num(S.right) + ' صح من ' + num(S.total);
+  var p = document.createElement('p'); p.textContent = num(S.score) + ' نقطة' + (better ? ' · أحسن نتيجة ليك' : '');
+  var b = document.createElement('button'); b.className = 'an-act'; b.textContent = 'من جديد';
+  b.onclick = function(){ start(); };
+  card.appendChild(h); card.appendChild(p); card.appendChild(b); ov.appendChild(card);
+  S.rootEl.appendChild(ov);
+}
+function start(){
+  var ov = S.rootEl.querySelector('.an-over'); if (ov) ov.remove();
+  S.idx = 0; S.right = 0; S.score = 0; S.done = false; S.locked = false;
+  S.bank = QS.slice();
+  for (var i = S.bank.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = S.bank[i]; S.bank[i] = S.bank[j]; S.bank[j] = t; }
+  if (S.scoreEl) S.scoreEl.textContent = '٠';
+  if (S.msgEl) S.msgEl.textContent = '';
+  nextQ();
+}
+function mount(host, ctx){
+  inject();
+  try { var go = window.CafeGames.gopts('animals'); if (go && go.count) S.total = Number(go.count); if (go && go.per) S.per = Number(go.per) * 1000; } catch(e){}
+  var root = document.createElement('div'); root.className = 'an-root'; S.rootEl = root;
+  var top = document.createElement('div'); top.className = 'an-top';
+  var nm = document.createElement('div'); nm.className = 'an-name'; nm.textContent = 'تخمين الحيوان';
+  var sc = document.createElement('div'); sc.className = 'an-scores';
+  var b1 = document.createElement('div'); b1.className = 'an-box';
+  b1.innerHTML = '<span>سؤال</span><b>١ / ١٠</b>'; S.idxEl = b1.querySelector('b');
+  var b2 = document.createElement('div'); b2.className = 'an-box';
+  b2.innerHTML = '<span>نقط</span><b>٠</b>'; S.scoreEl = b2.querySelector('b');
+  sc.appendChild(b1); sc.appendChild(b2);
+  top.appendChild(nm); top.appendChild(sc);
+
+  var stage = document.createElement('div'); stage.className = 'an-stage';
+  var qEl = document.createElement('div'); qEl.className = 'an-q'; S.qEl = qEl;
+  var opts = document.createElement('div'); opts.className = 'an-opts';
+  S.optEls = [];
+  for (var i = 0; i < 4; i++){
+    (function(){
+      var b = document.createElement('button'); b.className = 'an-o'; b.type = 'button';
+      b.onclick = function(){ judge(b.getAttribute('data-v')); };
+      opts.appendChild(b); S.optEls.push(b);
+    })();
+  }
+  stage.appendChild(qEl); stage.appendChild(opts);
+
+  var track = document.createElement('div'); track.className = 'an-track';
+  var bar = document.createElement('i'); track.appendChild(bar); S.barEl = bar;
+
+  var msg = document.createElement('div'); msg.className = 'an-msg'; S.msgEl = msg;
+  var tip = document.createElement('div'); tip.className = 'an-tip';
+  tip.textContent = 'وصف حيوان من أربع إجابات قبل ما الشريط يخلص. الصح +١٠.';
+  var acts = document.createElement('div'); acts.className = 'an-acts';
+  var again = document.createElement('button'); again.className = 'an-act'; again.textContent = 'من جديد';
+  again.onclick = function(){ start(); };
+  acts.appendChild(again);
+
+  root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
+  host.appendChild(root);
+  start();
+  return { destroy: function(){ if (S.raf) cancelAnimationFrame(S.raf); } };
+}
+window.CafeGames.register({
+  id:'animals', name:'تخمين الحيوان',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FE0B8" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>',
+  tagline:'١٠ أسئلة · تخمين الحيوان · وقت لكل سؤال',
+  mount: mount
+});
+window.AnimalsGame = { state: S, judge: judge, start: start };
+})(typeof window !== 'undefined' ? window : this);
