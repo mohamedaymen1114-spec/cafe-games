@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1041';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1042';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6015,7 +6015,7 @@ var LOBBY_CSS = `
   box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 /* the game's own page: three rows, nothing shared with the lobby or the sections */
-.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto auto auto auto;align-content:space-between;
+.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto 1fr auto auto auto;align-content:stretch;
   gap:10px;background:#070a09;direction:rtl;color:#F6E7C8;
   font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
@@ -6031,11 +6031,13 @@ var LOBBY_CSS = `
 .ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
 .ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
-.ge-mid{position:relative;aspect-ratio:1/1;max-height:42vh;min-height:0;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:cover;background-position:center;background-repeat:no-repeat;
+.ge-mid{position:relative;aspect-ratio:1/1;max-height:40vh;min-height:0;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:cover;background-position:center;background-repeat:no-repeat;
   box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
 .ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
-.ge-title{position:static;padding:6px 4px 0;text-align:center}
+.ge-gap{min-height:0}
+.ge-hero-wrap{display:flex;flex-direction:column;gap:8px;min-height:0}
+.ge-title{position:static;padding:0 4px;text-align:center}
 .ge-name{margin:0;font:900 26px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF3D2;text-shadow:0 2px 12px #000}
 .ge-tag{margin:4px 0 0;font:700 13px 'Tajawal','Cairo',system-ui,sans-serif;color:rgba(255,243,210,.92);
   line-height:1.55;text-shadow:0 2px 8px #000}
@@ -6815,12 +6817,16 @@ function renderLobbyHome(){
     var _art = gameArtFor(id);
     var mid = el('div','ge-mid');
     mid.style.backgroundImage = 'url("' + _art + '")';
-    root.appendChild(mid);
-    /* the name sits directly under the picture, never floating in a gap */
+    /* picture and name are one block, so no space can open up between them */
+    var heroWrap = el('div','ge-hero-wrap');
+    heroWrap.appendChild(mid);
     var title = el('div','ge-title');
     title.appendChild(el('h2','ge-name', g.name));
     if (g.tagline) title.appendChild(el('p','ge-tag', g.tagline));
-    root.appendChild(title);
+    heroWrap.appendChild(title);
+    root.appendChild(heroWrap);
+    /* the big empty area stays here, in the middle, for the modes and the shop coming next */
+    root.appendChild(el('div','ge-gap'));
 
     var bot = el('div','ge-bot');
     var modes = null;
