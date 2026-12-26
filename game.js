@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1042';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1043';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6031,15 +6031,37 @@ var LOBBY_CSS = `
 .ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
 .ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
-.ge-mid{position:relative;aspect-ratio:1/1;max-height:40vh;min-height:0;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:cover;background-position:center;background-repeat:no-repeat;
+.ge-mid{position:relative;aspect-ratio:1/1;max-height:24vh;min-height:150px;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:cover;background-position:center;background-repeat:no-repeat;
   box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
 .ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
-.ge-gap{min-height:0}
-.ge-hero-wrap{display:flex;flex-direction:column;gap:8px;min-height:0}
+.ge-fill{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:2px 2px 4px}
+.ge-h{display:flex;align-items:center;gap:8px;font:900 13px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A;margin:2px 0 0}
+.ge-h:after{content:'';flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(243,197,106,.45),rgba(243,197,106,0))}
+.ge-setrow{display:flex;flex-direction:column;gap:4px}
+.ge-setl{font:800 11px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}
+.ge-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ge-mcard{display:flex;flex-direction:column;gap:2px;padding:9px 6px;border-radius:13px;text-align:center;align-items:center;justify-content:center;min-height:42px;
+  border:1.5px solid rgba(243,197,106,.35);background:linear-gradient(180deg,rgba(24,34,28,.95),rgba(10,16,13,.95));color:#F4E7CB}
+.ge-mcard b{font:900 14px 'Tajawal','Cairo',system-ui,sans-serif}
+.ge-mcard span{font:700 11.5px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.68);line-height:1.45}
+.ge-mcard.on{border-color:#FFE9A8;background:linear-gradient(180deg,rgba(255,233,168,.24),rgba(243,197,106,.08));
+  box-shadow:0 0 0 1px rgba(255,233,168,.25)}
+.ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+.ge-scard{flex:0 0 42%;min-width:118px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
+  border:1.5px solid rgba(243,197,106,.32);background:linear-gradient(180deg,rgba(20,28,24,.95),rgba(9,14,12,.95))}
+.ge-scard .sh-thumb{position:relative;height:56px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
+.ge-scard .sh-thumb img,.ge-scard .sh-thumb .sh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.ge-sname{font:800 11.5px 'Tajawal',system-ui,sans-serif;color:#F4E7CB;text-align:center;line-height:1.25;min-height:16px}
+.ge-sbuy{min-height:32px;border-radius:10px;border:0;color:#231703;
+  background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 11.5px 'Tajawal',system-ui,sans-serif}
+.ge-sbuy.arm{background:linear-gradient(180deg,#FFC9C0,#E86B52);color:#2a0b04}
+.ge-sbuy.own{background:rgba(255,255,255,.12);color:#CFE8D6;border:1px solid rgba(243,197,106,.35)}
+.ge-shopnote{font:800 12px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.6);margin:2px 0}
+.ge-hero-wrap{display:flex;flex-direction:column;gap:8px}
 .ge-title{position:static;padding:0 4px;text-align:center}
-.ge-name{margin:0;font:900 26px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF3D2;text-shadow:0 2px 12px #000}
-.ge-tag{margin:4px 0 0;font:700 13px 'Tajawal','Cairo',system-ui,sans-serif;color:rgba(255,243,210,.92);
+.ge-name{margin:0;font:900 24px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF3D2;text-shadow:0 2px 12px #000}
+.ge-tag{margin:3px 0 0;font:700 12px 'Tajawal','Cairo',system-ui,sans-serif;color:rgba(255,243,210,.92);
   line-height:1.55;text-shadow:0 2px 8px #000}
 .ge-bot{display:flex;flex-direction:column;gap:9px}
 .ge-modes{display:flex;flex-wrap:wrap;gap:8px}
@@ -6047,25 +6069,25 @@ var LOBBY_CSS = `
   background:rgba(12,20,16,.85);color:#F4E7CB;font:900 13.5px 'Tajawal',system-ui,sans-serif}
 .ge-mode.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 .ge-lbl{font:800 12px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}
-.ge-tables{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.ge-tables{display:flex;align-items:center;gap:10px;padding:3px 2px}
 .ge-sw{display:flex;gap:8px;margin-inline-start:auto}
-.ge-tab{width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.ge-tab{width:36px;height:36px;border-radius:12px;border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
 .ge-tab.on{border-color:#FFE9A8;box-shadow:0 0 0 2px rgba(255,233,168,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
 .ge-tab-green{background:linear-gradient(180deg,#127a3c,#0b4a25)}
 .ge-tab-blue{background:linear-gradient(180deg,#1d4f8f,#0e2c55)}
 .ge-tab-red{background:linear-gradient(180deg,#8f2230,#4f121b)}
 .ge-tab-night{background:linear-gradient(180deg,#2a2340,#120f1e)}
-.ge-stake{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;
+.ge-stake{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:13px;
   border:1.5px solid rgba(243,197,106,.45);background:rgba(10,16,20,.85)}
 .ge-stake-l{font:800 12.5px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}
 .ge-stake-v{font:900 15px 'Tajawal',system-ui,sans-serif;color:#FFF3D2;margin-inline-start:auto}
 .ge-stake-b{min-height:32px;padding:0 14px;border-radius:10px;border:1.5px solid rgba(243,197,106,.6);
   background:rgba(243,197,106,.14);color:#FFE9A8;font:800 12.5px 'Tajawal',system-ui,sans-serif}
 .ge-acts{display:flex;gap:10px}
-.ge-play{flex:1 1 auto;height:56px;border:0;border-radius:16px;color:#231703;
+.ge-play{flex:1 1 auto;height:52px;border:0;border-radius:16px;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);
   font:900 20px 'Tajawal','Cairo',system-ui,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 1px 0 #FFF6D8}
-.ge-shop{flex:0 0 38%;height:56px;border-radius:16px;border:1.5px solid rgba(243,197,106,.6);
+.ge-shop{flex:0 0 38%;height:52px;border-radius:16px;border:1.5px solid rgba(243,197,106,.6);
   background:rgba(12,20,16,.9);color:#F4E7CB;font:900 15px 'Tajawal','Cairo',system-ui,sans-serif}
 .lb-groups{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px;padding-bottom:10px}
 .lb-group-h{display:flex;align-items:center;gap:8px;padding:9px 4px 3px}
@@ -6789,6 +6811,144 @@ function renderLobbyHome(){
     try { if (GAME_INTRO_ART && GAME_INTRO_ART[id]) return GAME_INTRO_ART[id]; } catch(e){}
     return 'assets/bg2-green-900x1600.jpg';
   }
+  /* ---- the middle of the game's page: its real settings and its own shop ----
+     nothing here is decoration: every settings card writes a key the engine already
+     reads, and every shop card is a real item the server sells. */
+  var DIFF_OPTS = [
+    { v:'easy',   n:'سهل',   d:'الخصم بيغلط أكتر' },
+    { v:'medium', n:'متوسط', d:'المستوى العادي' },
+    { v:'hard',   n:'صعب',   d:'الخصم بأقصى تركيز' }
+  ];
+  function entrySettings(id){
+    var d = null;
+    try { d = GOPTS_DEFAULTS[id] || null; } catch(e){ d = null; }
+    var out = [];
+    if (!d) return out;
+    if ('difficulty' in d) out.push({ key:'difficulty', title:'الصعوبة', opts: DIFF_OPTS });
+    if ('target' in d) out.push({ key:'target', title:'طول المباراة', opts:[
+      { v:50,  n:'مباراة قصيرة', d:'أول ٥٠ نقطة' },
+      { v:100, n:'مباراة كاملة', d:'أول ١٠٠ نقطة' }
+    ]});
+    if ('rounds' in d) out.push({ key:'rounds', title:'عدد الجولات', opts:[
+      { v:1, n:'جولة واحدة', d:'أسرع' },
+      { v:3, n:'٣ جولات',    d:'الأغلبية تكسب' }
+    ]});
+    if (MODE_DEFS[id] && MODE_DEFS[id].length){
+      out.push({ key:'mode', title:'نمط اللعب', opts: MODE_DEFS[id].map(function(m){
+        return { v:m.v, n:m.n, d:m.d };
+      })});
+    }
+    return out;
+  }
+  function entryHead(txt){
+    return el('div','ge-h', txt);
+  }
+  function entryFill(id, g){
+    var fill = el('div','ge-fill');
+    var sets = entrySettings(id);
+    if (sets.length) fill.appendChild(entryHead('إعدادات اللعبة'));
+    sets.forEach(function(set){
+      var row = el('div','ge-setrow');
+      row.appendChild(el('span','ge-setl', set.title));
+      var grid = el('div','ge-mgrid');
+      grid.style.gridTemplateColumns = 'repeat(' + Math.min(set.opts.length, 3) + ',minmax(0,1fr))';
+      var cur = null;
+      try { cur = gopts(id)[set.key]; } catch(e){ cur = null; }
+      set.opts.forEach(function(o){
+        var b = el('button','ge-mcard' + (String(cur) === String(o.v) ? ' on' : ''));
+        b.type = 'button';
+        b.appendChild(el('b', null, o.n));
+        if (o.d && set.key === 'mode') b.appendChild(el('span', null, o.d));
+        b.addEventListener('click', function(){
+          var patch = {};
+          patch[set.key] = o.v;
+          try { setGopts(id, patch); } catch(e){}
+          try { CafeAudio.sfx('tap'); } catch(e){}
+          var all = grid.querySelectorAll('.ge-mcard');
+          for (var k = 0; k < all.length; k++) all[k].classList.remove('on');
+          b.classList.add('on');
+        });
+        grid.appendChild(b);
+      });
+      row.appendChild(grid);
+      fill.appendChild(row);
+    });
+    fill.appendChild(entryHead('متجر اللعبة'));
+    var strip = el('div','ge-shops');
+    fill.appendChild(strip);
+    fillGameShop(strip, id);
+    return fill;
+  }
+  function fillGameShop(strip, id){
+    var B = window.CafeBackend;
+    function note(txt){ strip.innerHTML = ''; strip.appendChild(el('p','ge-shopnote', txt)); }
+    function paint(items){
+      strip.innerHTML = '';
+      var mine = items.filter(function(it){ return it.game === id; });
+      if (!mine.length) mine = items.filter(function(it){ return !it.game; });
+      if (!mine.length) mine = items.slice(0, 3);
+      if (!mine.length){ note('المتجر فاضي دلوقتي.'); return; }
+      mine.slice(0, 6).forEach(function(it){
+        var card = el('div','ge-scard');
+        try { card.appendChild(shopThumb(it)); } catch(e){}
+        card.appendChild(el('div','ge-sname', it.name || it.key));
+        var price = fmtNum(Number(it.price_coins) || 0);
+        var act;
+        if (it.owned){
+          act = el('button','ge-sbuy own','عندك ✓');
+          act.type = 'button'; act.disabled = true;
+        } else {
+          act = el('button','ge-sbuy','شراء · ' + price);
+          act.type = 'button';
+          var armed = 0, timer = null;
+          act.addEventListener('click', function(){
+            if (act.disabled) return;
+            try { CafeAudio.sfx('tap'); } catch(e){}
+            if (!armed){
+              armed = 1;
+              act.classList.add('arm');
+              act.textContent = 'تأكيد؟';
+              timer = setTimeout(function(){
+                armed = 0; act.classList.remove('arm'); act.textContent = 'شراء · ' + price;
+              }, 3000);
+              return;
+            }
+            if (timer) clearTimeout(timer);
+            armed = 0;
+            act.classList.remove('arm');
+            act.disabled = true;
+            act.textContent = '...';
+            if (!B || !B.buyItem){ act.disabled = false; act.textContent = 'شراء · ' + price; note('المتجر محتاج نت.'); return; }
+            B.buyItem(it.key).then(function(r){
+              if (r && r.ok === false) throw new Error(String(r.error || 'failed'));
+              it.owned = true;
+              act.classList.add('own');
+              act.textContent = 'عندك ✓';
+              try { refreshWallet(); } catch(e){}
+              try { CafeAudio.sfx('win'); } catch(e){}
+              try { notice('اتشرى ✓'); } catch(e){}
+            }).catch(function(){
+              act.disabled = false;
+              act.textContent = 'شراء · ' + price;
+              try { notice('الشراء ما تمش'); } catch(e){}
+            });
+          });
+        }
+        card.appendChild(act);
+        strip.appendChild(card);
+      });
+    }
+    if (!B || !B.signedIn || !B.signedIn()){ note('سجّل دخول تشوف متجر اللعبة.'); return; }
+    if (!B.shopItems){ note('المتجر محتاج نت.'); return; }
+    note('بيتحمّل…');
+    B.shopItems().then(function(r){ paint(((r && r.items) || [])); }).catch(function(){
+      var cached = null;
+      try { cached = store('cg.shop.v1'); } catch(e){ cached = null; }
+      if (cached && cached.items && cached.items.length) paint(cached.items);
+      else note('المتجر محتاج نت.');
+    });
+  }
+
   function openGameEntry(id, cab){
     var g = null;
     try { g = GAMES.filter(function(x){ return x.id === id; })[0] || null; } catch(e){}
@@ -6825,30 +6985,10 @@ function renderLobbyHome(){
     if (g.tagline) title.appendChild(el('p','ge-tag', g.tagline));
     heroWrap.appendChild(title);
     root.appendChild(heroWrap);
-    /* the big empty area stays here, in the middle, for the modes and the shop coming next */
-    root.appendChild(el('div','ge-gap'));
+    /* the middle: the game's real settings and its own shop */
+    root.appendChild(entryFill(id, g));
 
     var bot = el('div','ge-bot');
-    var modes = null;
-    try { modes = MODE_DEFS[id] || null; } catch(e){}
-    if (modes && modes.length){
-      var mrow = el('div','ge-modes');
-      var curMode = 'normal';
-      try { curMode = gopts(id).mode || 'normal'; } catch(e){}
-      modes.forEach(function(m){
-        var b = el('button','ge-mode' + (curMode === m.v ? ' on' : ''), m.n);
-        b.type = 'button';
-        b.addEventListener('click', function(){
-          try { setGopts(id, { mode: m.v }); } catch(e){}
-          try { CafeAudio.sfx('tap'); } catch(e){}
-          var all = mrow.querySelectorAll('.ge-mode');
-          for (var k = 0; k < all.length; k++) all[k].classList.remove('on');
-          b.classList.add('on');
-        });
-        mrow.appendChild(b);
-      });
-      bot.appendChild(mrow);
-    }
     /* the table colour: four swatches, the same choice the settings sheet offers, so the
        page carries something real to do before the game starts */
     try {
