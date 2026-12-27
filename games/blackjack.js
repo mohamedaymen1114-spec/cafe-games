@@ -63,7 +63,7 @@ var CSS = `
 .bj-res.win{background:rgba(46,160,110,.9);color:#04170E}
 .bj-res.lose{background:rgba(200,58,52,.92);color:#FFF2E8}
 .bj-res.push{background:rgba(243,197,106,.92);color:#2A1B04}
-.bj-ctl{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 10px calc(56px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.bj-ctl{position:relative;z-index:40;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap;background:linear-gradient(180deg,rgba(4,14,10,0),rgba(4,14,10,.92) 40%)}
 .bj-btn{border:2px solid #FFF0B8;border-radius:13px;padding:10px 18px;font:900 13px 'Tajawal',sans-serif;color:#22160A;
   background:linear-gradient(180deg,#FFE9A8,#DFA63C);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .bj-btn.ghost{background:rgba(243,197,106,.16);border:1px solid rgba(243,197,106,.4);color:#F6E3B4;box-shadow:none}
