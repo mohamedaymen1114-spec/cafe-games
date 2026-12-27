@@ -29,6 +29,9 @@
     '.' + p + '-o.no{background:linear-gradient(180deg,#B93A3A,#6E1414) !important;border-color:#F0A0A0 !important}\n' +
     '.' + p + '-tip{background:linear-gradient(180deg,rgba(43,79,196,.95),rgba(14,32,96,.95)) !important;' +
       'border:2px solid rgba(245,196,81,.75) !important;color:#EAF0FF !important}\n' +
+    '.' + p + '-act,' + '.' + p + '-btn:not(.on){background:linear-gradient(180deg,#FFD966,#E0A21F) !important;color:#22160A !important;' +
+      'border:2px solid #FFF0B8 !important;border-radius:14px !important;' +
+      'box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.55) !important}\n' +
     '.' + p + '-act{background:linear-gradient(180deg,#FFD966,#E0A21F) !important;color:#22160A !important;' +
       'border:2px solid #FFF0B8 !important;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.55) !important;border-radius:14px !important}\n' +
     '.' + p + '-msg{color:#FFE9A8 !important;text-shadow:0 1px 3px rgba(0,0,0,.5)}\n';
@@ -38,15 +41,20 @@
     'html body .' + p + '-root, body .cafe-host .' + p + '-root{background:' +
       'radial-gradient(120% 60% at 50% -10%, #3C6BFF 0%, rgba(60,107,255,0) 62%),' +
       'linear-gradient(180deg,#18307E 0%,#0E2060 58%,#0A1746 100%) !important;' +
-      'padding:calc(62px + env(safe-area-inset-top)) 52px calc(74px + env(safe-area-inset-bottom)) !important;' +
+      'padding:calc(60px + env(safe-area-inset-top)) 42px calc(70px + env(safe-area-inset-bottom)) !important;' +
       'box-sizing:border-box !important}\n' +
     '.' + p + '-root .' + p + '-name{color:#FFD966 !important;text-shadow:0 2px 6px rgba(0,0,0,.55)}\n' +
-    '.' + p + '-act{background:linear-gradient(180deg,#FFD966,#E0A21F) !important;color:#22160A !important;' +
+    '.' + p + '-act,' + '.' + p + '-btn:not(.on){background:linear-gradient(180deg,#FFD966,#E0A21F) !important;color:#22160A !important;' +
       'border:2px solid #FFF0B8 !important;border-radius:14px !important;' +
       'box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.55) !important}\n' +
     '.' + p + '-tip{background:linear-gradient(180deg,rgba(43,79,196,.95),rgba(14,32,96,.95)) !important;' +
       'border:2px solid rgba(245,196,81,.7) !important;color:#EAF0FF !important}\n';
   });
+  // 2048: board must fill the screen, no dead space under the grid
+  css +=
+    'html body .g2-root{padding:calc(58px + env(safe-area-inset-top)) 40px calc(66px + env(safe-area-inset-bottom)) !important}\n' +
+    'html body .g2-stage{align-content:center !important;gap:14px !important}\n' +
+    'html body .g2-board{max-width:min(100%,86vh) !important}\n';
   function inject(){
     if (document.getElementById('bright-css')) return;
     var st = document.createElement('style'); st.id = 'bright-css'; st.textContent = css;
