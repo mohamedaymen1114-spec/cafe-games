@@ -62,6 +62,11 @@ var CSS = [
 '  color:#FFF3D2 !important;font-weight:900 !important;text-shadow:0 2px 5px rgba(0,0,0,.9) !important}',
 /* nothing hides under the bottom bar */
 '.cafe-lobby .lb-groups{padding-bottom:104px !important}',
+'.ge-root{overflow-y:auto !important;overflow-x:hidden !important;grid-template-rows:auto auto auto auto auto !important;',
+'  height:100% !important;padding-bottom:calc(18px + env(safe-area-inset-bottom)) !important}',
+'.ge-root .ge-fill{overflow:visible !important;min-height:0 !important;flex:0 0 auto !important}',
+'.ge-root .ge-mid{max-height:30vh !important}'
+,
 
 ].join('\n');
 function inject(){
