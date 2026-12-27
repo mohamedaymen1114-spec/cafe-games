@@ -90,8 +90,8 @@ function ringShape(w,h,r,iw,ih,ir){
 var TW=1.24, TD=0.62, TH=0.235, PR=0.064; /* طول، عرض، سماكة، نصف قطر النقطة */
 var MAT={};
 function buildMats(){
-  var ivory=tex(noiseTex(256,'#EFE3CB',0.10,1.6), 2,1);
-  MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, color:0xFFF8EA, roughness:0.34, metalness:0.0, clearcoat:0.4, clearcoatRoughness:0.28, sheen:0.35, sheenColor:new THREE.Color(0xFFF3DC), envMapIntensity:1.0 });
+  var ivory=tex(noiseTex(256,'#E9D9B8',0.13,1.7), 2,1);
+  MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, color:0xFBF0DA, roughness:0.30, metalness:0.0, clearcoat:0.6, clearcoatRoughness:0.16, sheen:0.4, sheenColor:new THREE.Color(0xFFF3DC), envMapIntensity:1.15 });
   MAT.ivoryDark=new THREE.MeshStandardMaterial({ color:0xB8A583, roughness:0.6, metalness:0.03 });
   MAT.wood=new THREE.MeshStandardMaterial({ map:tex(woodCanvas(),1,1), color:0x8A6A4A, roughness:0.58, metalness:0.06, envMapIntensity:0.5 });
   MAT.pip=new THREE.MeshStandardMaterial({ color:0x080605, roughness:0.55, metalness:0.08 });
@@ -253,32 +253,54 @@ function addTile(a,b,x,z,rotY,faceUp){
   D.tiles.add(sh);
   return t;
 }
-function demo(){
-  if(!D.ready) return;
-  clearBoard();
-  /* سلسلة على شكل L: أربع بلاطات لليسار، ركن، تلاتة لفوق، اتنين لليسار */
-  var chain=[[6,6],[6,3],[3,5],[5,2],[2,4],[4,1],[1,0],[0,3],[3,6],[6,2]];
-  var x=2.3, z=0.25;
-  addTile(chain[0][0],chain[0][1], x, z, 0);
-  for(var i=1;i<=4;i++){ x-=1.27; addTile(chain[i][0],chain[i][1], x, z, 0); }
-  var cornerX=x, cornerZ=z;
-  for(var j=5;j<=7;j++){ cornerZ-=1.27; addTile(chain[j][0],chain[j][1], cornerX, cornerZ, Math.PI/2); }
-  var topX=cornerX, topZ=cornerZ;
-  for(var k=8;k<10;k++){ topX+=1.27; addTile(chain[k][0],chain[k][1], topX, topZ, 0); }
-  /* إيد اللاعب: ٧ بلاطات واقفة قصاد الكاميرا */
-  var hand=[[6,5],[4,4],[3,1],[2,2],[5,0],[1,6],[0,0]];
-  hand.forEach(function(h,i){
-    var ht=addTile(h[0],h[1], -3.9+i*1.32, 2.7, Math.PI/2); ht.rotation.z=0.10; ht.rotation.x=-0.12;
+var STEP=TW+0.03, ROWZ=TD+0.22;
+/* أي سلسلة بترص في صفوف متعرجة (snake) متمركزة في نص الطاولة */
+function layoutChain(chain){
+  if(!chain || !chain.length) return;
+  var perRow=5, rows=Math.ceil(chain.length/perRow);
+  var startZ=0.20-(rows-1)*ROWZ/2;
+  chain.forEach(function(t,i){
+    var row=Math.floor(i/perRow), col=i%perRow;
+    var c=(row%2===1)?(perRow-1-col):col;
+    var x=(c-(perRow-1)/2)*STEP;
+    addTile(t.a!==undefined?t.a:t[0], t.b!==undefined?t.b:t[1], x, startZ+row*ROWZ, 0);
   });
-  /* مخزن الخصم: بلاطات مقلوبة فوق بعض */
-  for(var m=0;m<9;m++){
-    var t=addTile(0,0, 4.3+(m%3)*0.09, -2.5+(m%2)*0.07, 0, false);
+}
+function layoutHand(hand){
+  var n=Math.min((hand||[]).length, 9);
+  for(var i=0;i<n;i++){
+    var h=hand[i];
+    var a=h.a!==undefined?h.a:h[0], b=h.b!==undefined?h.b:h[1];
+    var t=addTile(a,b, -(n-1)*0.66+i*1.32, 2.62, Math.PI/2);
+    t.rotation.z=0.10; t.rotation.x=-0.12;
+  }
+}
+function layoutBoneyard(n){
+  n=Math.min(n||0, 14);
+  for(var m=0;m<n;m++){
+    var t=addTile(0,0, 4.55+(m%3)*0.09, -2.55+(m%2)*0.07, 0, false);
     t.position.y=TH/2+0.02+m*0.052;
     t.rotation.y=(Math.random()-0.5)*0.16;
   }
+}
+function setBoard(st){
+  if(!D.ready) return;
+  st=st||{};
+  clearBoard();
+  layoutChain(st.chain||[]);
+  layoutHand(st.hand||[]);
+  layoutBoneyard(st.boneyard||0);
   render();
 }
-window.Domino3D={ build:build, demo:demo, render:render, state:D, addTile:addTile, clear:clearBoard };
+function demo(){
+  if(!D.ready) return;
+  setBoard({
+    chain:[[6,6],[6,3],[3,5],[5,2],[2,4],[4,1],[1,0],[0,3],[3,6],[6,2],[2,5],[5,1]],
+    hand:[[6,5],[4,4],[3,1],[2,2],[5,0],[1,6],[0,0]],
+    boneyard:9
+  });
+}
+window.Domino3D={ build:build, demo:demo, setBoard:setBoard, render:render, state:D, addTile:addTile, clear:clearBoard };
 /* تسجيل مؤقت للمعاينة جوه التطبيق */
 try{
   if (window.CafeGames && CafeGames.register){
