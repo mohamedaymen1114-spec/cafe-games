@@ -153,6 +153,13 @@ var CSS = [
 '    box-shadow:0 2px 8px rgba(0,0,0,.35) !important}',
 '}',
 
+/* لودو: البورد كان بيتقص 84px زيادة عشان قاعدة «سيب مساحة لسطر الحالة» — لودو أصلاً
+   حاطط الحالة والزهر في عمود جانبي، فمش محتاج المساحة دي. وكمان الإيموجي جوه اللعب */
+'@media (orientation:landscape) and (max-height:560px){',
+'  .cafe-host .ld-board{max-height:none !important}',
+'}',
+'.cafe-host .cafe-emo-btn{display:none !important}',
+
 ].join('\n');
 function inject(){
   if (document.getElementById('cg-homefix-css')) return;
