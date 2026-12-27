@@ -42,7 +42,7 @@ function resetBoxes(){ S.boxes=[blankBox(),blankBox(),blankBox()]; S.sel=0; S.pl
 function chipsFor(bet){ var out=[], v=bet; while(v>=50 && out.length<10){ out.push(50); v-=50; } while(v>=10 && out.length<10){ out.push(10); v-=10; } return out; }
 function totalBets(){ return S.boxes.slice(0,S.nBoxes).reduce(function(a,b){ return a+(b.bet||0); },0); }
 function current(){ return S.boxes[S.play]; }
-function addChip(v){ if(S.phase!=='bet') return; if(S.sel>=S.nBoxes) return; var b=S.boxes[S.sel]; if(!b) return;
+function addChip(v){ if(S.phase==='done'){ S.phase='bet'; resetBoxes(); hideMsg(); } if(S.phase!=='bet') return; if(S.sel>=S.nBoxes) return; var b=S.boxes[S.sel]; if(!b) return;
   if(S.bank - totalBets() - v < 0){ say('<b>الشيبس مش كفاية</b>'); return; }
   b.bet += v; snd('tap'); hideMsg(); paint(); }
 function deal(){
@@ -559,8 +559,9 @@ function paint(){
   function show(k,on){ if(B[k]) B[k].style.display = on ? '' : 'none'; }
   var betPhase=S.phase==='bet', playPhase=S.phase==='play', donePhase=S.phase==='done';
   show('b1',betPhase); show('b2',betPhase); show('b3',betPhase);
-  show('c50',betPhase); show('c10',betPhase); show('clr',betPhase); show('deal',betPhase);
-  show('hit',playPhase); show('stand',playPhase); show('new',donePhase);
+  show('b1',betPhase||donePhase); show('b2',betPhase||donePhase); show('b3',betPhase||donePhase);
+  show('c50',betPhase||donePhase); show('c10',betPhase||donePhase); show('clr',betPhase||donePhase); show('deal',betPhase||donePhase);
+  show('hit',playPhase); show('stand',playPhase);
   if(B.b1){ B.b1.className='bj-btn'+(S.nBoxes===1?'':' ghost'); B.b2.className='bj-btn'+(S.nBoxes===2?'':' ghost'); B.b3.className='bj-btn'+(S.nBoxes===3?'':' ghost'); }
   if(B.deal) B.deal.disabled = totalBets()<=0 || totalBets()>S.bank;
   if(!T.ready) return;
@@ -659,7 +660,6 @@ function mount(host){
     mk('deal','bj-btn','وزّع',deal);
     mk('hit','bj-btn','اسحب',hit);
     mk('stand','bj-btn ghost','قف',stand);
-    mk('new','bj-btn','جولة تانية',function(){ S.phase='bet'; resetBoxes(); hideMsg(); paint(); });
     try {
       c50.style.backgroundImage='url('+chipFaceTex(50).image.toDataURL()+')';
       c10.style.backgroundImage='url('+chipFaceTex(10).image.toDataURL()+')';
