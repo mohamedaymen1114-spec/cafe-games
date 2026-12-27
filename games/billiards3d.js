@@ -1771,7 +1771,7 @@ function mount(host, ctx){
     var g0 = S.groups && S.groups[0];
     if (turnChip) turnChip.textContent = S.turn === 0
       ? ('دورك' + (g0 ? (' · ' + groupName(g0)) : ''))
-      : ('دور الخصم' + (g0 ? (' · ' + groupName(S.groups[1])) : ''));
+      : ('دور خصمك...' + (g0 ? (' · ' + groupName(S.groups[1])) : ''));
     if (S.dots) S.dots.forEach(function(d, i){
       var on = S.turn === 0 ? (i === 0) : (i === S.dots.length - 1);
       d.style.background = on ? '#FFE7A8' : 'rgba(255,231,168,.22)';

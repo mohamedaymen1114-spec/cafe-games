@@ -1938,7 +1938,8 @@ function renderStatus(){
     else if (g.mode !== 'teams' && g.boneyard.length){ txt = 'مفيش حجر ينفع - اسحب من الأرض'; warn = true; }
     else { txt = 'مفيش حجر ينفع - عدّي الدور'; warn = true; }
   } else {
-    txt = 'دور ' + pname(g.turn) + '...';
+    /* the opponent's turn always reads the same way on every table */
+    txt = (g.mode === 'duo') ? 'دور خصمك...' : ('دور ' + pname(g.turn) + '...');
   }
   if (practiceMode() && txt) txt = 'تدريب · ' + txt;
   S.els.status.textContent = txt;

@@ -68,7 +68,7 @@ function paint(){
     if (v){ var im = document.createElement('img'); im.alt = ''; im.src = 'assets/c4/' + (v === 1 ? 'red' : 'yellow') + '.webp'; d.appendChild(im); }
     S.board.appendChild(d);
   }
-  if (S.turnEl) S.turnEl.textContent = S.turn === 0 ? 'دورك' : 'الخصم';
+  if (S.turnEl) S.turnEl.textContent = S.turn === 0 ? 'دورك' : 'دور خصمك...';
 }
 function play(c){
   if (S.done) return;
@@ -79,10 +79,12 @@ function play(c){
   if (w){ S.win = w; S.done = true; snd(w.v === 1 ? 'win' : 'lose'); paint(); say(w.v === 1 ? 'أربعة في صف — كسبت!' : 'الخصم عمل أربعة في صف'); return; }
   if (S.grid[0].every(function(v){ return v; })){ S.done = true; paint(); say('تعادل — الشبكة اتملت'); return; }
   S.turn = 1 - S.turn; paint();
+  if (S.turn === 0) say('دورك');
   if (S.turn === 1) setTimeout(ai, 600);
 }
 function ai(){
   if (S.done) return;
+  say('دور خصمك...');
   /* win if possible, else block, else random */
   var c;
   for (c=0;c<COLS;c++){ var r1=dropRow(c); if (r1>=0){ S.grid[r1][c]=2; var w=fours(); S.grid[r1][c]=0; if (w&&w.v===2){ play(c); return; } } }

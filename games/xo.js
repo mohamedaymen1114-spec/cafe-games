@@ -476,13 +476,14 @@ function place(i, who){
 
 function aiTurn(){
   S.busy = true;
-  setStatus('الكمبيوتر بيلعب...');
+  setStatus('دور خصمك...');
   setTimeout(function(){
     S.busy = false;
     if (S.over || !S.board) return;
     var i = aiMove(S.board.slice(), S.difficulty);
     if (i >= 0){
       place(i, 'O');
+      if (!S.over) setStatus('دورك');
       if (S.mode === 'ai' && !S.over && Math.random() < 0.3){
         setTimeout(function(){ if (!S.over) bubble(AI_CASUAL[Math.floor(Math.random() * AI_CASUAL.length)], false); }, 500);
       }

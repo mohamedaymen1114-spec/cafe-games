@@ -88,9 +88,9 @@ function after(){
     return;
   }
   if (S.turn === 2 && !op){ S.turn = 1; say('الخصم مش عنده حركة — دورك'); paint(); return; }
-  if (S.turn === 1 && !me){ S.turn = 2; say('مفيش حركة ليك — دور الخصم'); paint(); setTimeout(ai, 700); return; }
+  if (S.turn === 1 && !me){ S.turn = 2; say('مفيش حركة ليك — دور خصمك...'); paint(); setTimeout(ai, 700); return; }
   paint();
-  if (S.turn === 2) setTimeout(ai, 650);
+  if (S.turn === 2){ say('دور خصمك...'); setTimeout(ai, 650); }
 }
 function ai(){
   if (S.done || S.turn !== 2) return;
@@ -102,6 +102,7 @@ function ai(){
   if (!best){ after(); return; }
   place(best[0], best[1]);
   S.turn = 1;
+  if (!S.done) say('دورك');
   after();
 }
 function mount(host, ctx){

@@ -107,7 +107,7 @@ function hasMove(){
 function nextTurn(){
   S.turn = 1 - S.turn; S.dice = []; S.used = []; S.sel = null;
   if (S.turn === 0){ say('دورك — ارمي الزهر'); paint(); }
-  else { say('دور الخصم'); paint(); setTimeout(aiMove, 700); }
+  else { say('دور خصمك...'); paint(); setTimeout(aiMove, 700); }
 }
 function move(from, to, dieIdx){
   snd('place');

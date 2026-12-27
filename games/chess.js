@@ -170,6 +170,7 @@ function checkState(){
 }
 function aiMove(){
   if (S.done) return;
+  say('دور خصمك...');
   var moves = allLegal(S.b, 'b');
   if (!moves.length) return;
   var best = null, bestScore = -1e9;

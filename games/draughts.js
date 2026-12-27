@@ -164,7 +164,7 @@ function mount(host, ctx){
       if (chain.length){ S.sel = i; S.moves = chain; paint(); say('كمّل الأكل'); return; }
       S.turn = 'b'; paint();
       if (!allMoves('b').length){ finish('w'); return; }
-      say('دور الخصم');
+      say('دور خصمك...');
       setTimeout(aiMove, 520);
       return;
     }

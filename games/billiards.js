@@ -700,7 +700,7 @@ function step(){
     if (!S.keepTurn) S.turn = 1 - S.turn;
     S.keepTurn = false;
     resetClock();
-    if (S.turnEl) S.turnEl.textContent = S.turn ? 'دور الخصم' : 'دورك';
+    if (S.turnEl) S.turnEl.textContent = S.turn ? 'دور خصمك...' : 'دورك';
     paintGroups();
     say('دور ' + (S.turn ? 'الخصم' : 'أنت') + ' — اسحب وفلت');
   }
