@@ -61,12 +61,17 @@ var CSS = [
 /* nothing hides under the bottom bar */
 '.cafe-lobby .lb-groups{padding-bottom:104px !important}',
 '.ge-root .ge-mid{max-height:30vh !important}',
-/* short screens: the game page scrolls as one sheet, so its settings and shop are
-   always reachable instead of being clipped under the action bar */
+/* the action bar sits on its own opaque plate, so a scrolled settings row can never
+   show through it and read as two things stacked */
+'.ge-root .ge-bot{position:relative !important;z-index:6 !important;background:#070a09 !important}',
+
+/* short screens: the game page becomes one scrolling sheet (flex column, every row at
+   its natural height) so its settings and shop are always reachable, never clipped */
 '@media (max-height:560px){',
-'.ge-root{grid-template-rows:auto auto auto auto auto !important;overflow-y:auto !important;',
-'  -webkit-overflow-scrolling:touch !important;align-content:start !important;gap:8px !important}',
-'.ge-root .ge-fill{overflow:visible !important;max-height:none !important;min-height:0 !important}',
+'.ge-root{display:flex !important;flex-direction:column !important;align-items:stretch !important;',
+'  overflow-y:auto !important;-webkit-overflow-scrolling:touch !important;gap:8px !important}',
+'.ge-root>*{flex:0 0 auto !important}',
+'.ge-root .ge-fill{overflow:visible !important;max-height:none !important;min-height:0 !important;height:auto !important}',
 '.ge-root .ge-mid{max-height:16vh !important;min-height:0 !important}',
 '.ge-root .ge-hero-wrap{min-height:0 !important}',
 '}',
