@@ -1,9 +1,9 @@
-var SHELL = 'domino-cafe-shell-v1041';
+var SHELL = 'domino-cafe-shell-v1107';   /* يتبع رقم البناء: كل نسخة كاش لوحدها */
 /* pictures, sounds and fonts never change name, so they are cached once and kept
    across every version. only the shell (html/js) is versioned. */
 var MEDIA = 'domino-cafe-media-v1';
 var CACHE = SHELL;
-var META = 'domino-cafe-meta-v172';
+var META = 'domino-cafe-meta-v1107';
 
 /* what a cold open truly needs: the shell, the fonts, the lobby pictures.
    everything else is cached the first time a screen asks for it. */
@@ -51,9 +51,10 @@ self.addEventListener('install', function(e){
       /* the shell only: html, the scripts and the manifest. the 35 MB of pictures and
          sounds are fetched the first time a screen asks for them, so a new version
          costs a megabyte, not the whole game */
+      /* always re-fetch the shell: this cache belongs to one build only, so a hit
+         here can only be a stale copy from an older worker with the same name */
       return Promise.allSettled(CORE.map(function(u){
-        return c.match(u).then(function(hit){ if (hit) return null;
-          return c.add(new Request(u, { cache: 'reload' })); });
+        return c.add(new Request(u, { cache: 'reload' })).catch(function(){ return null; });
       }));
     }).then(function(){ return self.skipWaiting(); })
   );
