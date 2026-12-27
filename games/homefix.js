@@ -60,7 +60,7 @@ var CSS = [
 '  color:#FFF3D2 !important;font-weight:900 !important;text-shadow:0 2px 5px rgba(0,0,0,.9) !important}',
 /* nothing hides under the bottom bar */
 '.cafe-lobby .lb-groups{padding-bottom:104px !important}',
-'.ge-root .ge-mid{max-height:30vh !important}'
+'.ge-root .ge-mid{max-height:30vh !important}',
 /* short screens: the game page scrolls as one sheet, so its settings and shop are
    always reachable instead of being clipped under the action bar */
 '@media (max-height:560px){',
