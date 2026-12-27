@@ -158,7 +158,7 @@ var CSS = [
 '@media (orientation:landscape) and (max-height:560px){',
 '  .cafe-host .ld-board{max-height:none !important}',
 '}',
-'.cafe-host .cafe-emo-btn{display:none !important}',
+'body.cg-playing .cafe-emo-btn{display:none !important}',
 
 ].join('\n');
 function inject(){
