@@ -6,6 +6,8 @@
 (function (global) {
 'use strict';
 
+/* بلاطات الوايلد: دلوقتي البلاطات اللي فيها صفر. بتتغير من هنا لو محمد قال غير كده. */
+var WILD_RULE = { blanks: true, doubles: false };
 var MODES = {
   normal: { id:'normal', target:100, singleRound:false, fives:false, wild:false },
   quick:  { id:'quick',  target:0,   singleRound:true,  fives:false, wild:false },
@@ -26,7 +28,7 @@ function fullSet(wild) {
   var out = [];
   for (var a = 0; a < 7; a++) for (var b = 0; b <= a; b++) {
     var t = { id: a + '-' + b, a: a, b: b };
-    if (wild) t.wild = (a === 0 || b === 0); // blanks act as the joker in wild mode
+    if (wild) t.wild = (WILD_RULE.blanks && (a === 0 || b === 0)) || (WILD_RULE.doubles && a === b);
     out.push(t);
   }
   return out;
@@ -217,6 +219,6 @@ Game.prototype.state = function () {
   };
 };
 
-global.DominoRules = { Game: Game, MODES: MODES, pips: pips, fullSet: fullSet };
+global.DominoRules = { Game: Game, MODES: MODES, WILD_RULE: WILD_RULE, pips: pips, fullSet: fullSet };
 if (typeof module !== 'undefined' && module.exports) module.exports = global.DominoRules;
 })(typeof window !== 'undefined' ? window : globalThis);

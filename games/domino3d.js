@@ -342,7 +342,7 @@ function drawChain(st, opts){
   if(!list.length){
     D.ends={l:{x:0,z:CHAIN_Z}, r:{x:0,z:CHAIN_Z}};
     if(opts&&opts.ends){
-      var hit0=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.2), new THREE.MeshBasicMaterial({visible:false}));
+      var hit0=new THREE.Mesh(new THREE.CircleGeometry(1.35,32), new THREE.MeshBasicMaterial({visible:false}));
       hit0.rotation.x=-Math.PI/2; hit0.position.set(0,0.05,CHAIN_Z);
       hit0.userData={kind:'end', end:'r'};
       D.fxG.add(hit0);
@@ -373,7 +373,7 @@ function marker(p, active, which){
   ring.userData.pulse=active?2.2:1.1;
   D.fxG.add(ring);
   if(active){
-    var hit=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.7), new THREE.MeshBasicMaterial({ visible:false }));
+    var hit=new THREE.Mesh(new THREE.CircleGeometry(1.05,28), new THREE.MeshBasicMaterial({ visible:false }));
     hit.rotation.x=-Math.PI/2; hit.position.set(p.x, 0.05, p.z);
     hit.userData={kind:'end', end:which};
     D.fxG.add(hit);
@@ -622,14 +622,25 @@ function onTap(ev){
   D.taps=(D.taps||0)+1;
   if(!G || G.roundOver || G.turn!==0) return;
   var u=pick(ev);
-  if(!u){ if(V.sel){ V.sel=null; renderAll(); } return; }
-  if(u.kind==='hand'){
+  if(u && u.kind==='hand'){
     var legal=G.legalMoves(0).filter(function(m){ return m.tile.id===u.id; });
     if(!legal.length){ snd('invalid'); V.hint='البلاطة دي مش بتنفع دلوقتي'; paintHud(); return; }
     V.sel=(V.sel===u.id)?null:u.id; snd('pick'); V.hint=''; renderAll(); return;
   }
-  if(u.kind==='end' && V.sel){ playerPlay(V.sel, u.end); return; }
-  if(u.kind==='bone'){ playerDraw(); return; }
+  /* لو فيه بلاطة مختارة: الضغطة بتروح لأقرب طرف مفتوح على الشاشة */
+  if(V.sel && D.ends){
+    var r=D.ren.domElement.getBoundingClientRect(), best=null, bd=1e9;
+    ['l','r'].forEach(function(k){
+      var p=D.ends[k]; if(!p) return;
+      var v=new THREE.Vector3(p.x,0.06,p.z).project(D.cam);
+      var sx=r.left+(v.x*0.5+0.5)*r.width, sy=r.top+(-v.y*0.5+0.5)*r.height;
+      var d=Math.sqrt(Math.pow(sx-ev.clientX,2)+Math.pow(sy-ev.clientY,2));
+      if(d<bd){ bd=d; best=k; }
+    });
+    if(best && bd<320){ playerPlay(V.sel,best); return; }
+  }
+  if(u && u.kind==='bone'){ playerDraw(); return; }
+  if(V.sel){ V.sel=null; renderAll(); }
 }
 
 /* ---------- الشاشة والربط ---------- */
