@@ -253,71 +253,449 @@ function addTile(a,b,x,z,rotY,faceUp){
   D.tiles.add(sh);
   return t;
 }
-var STEP=TW+0.03, ROWZ=TD+0.22;
-/* أي سلسلة بترص في صفوف متعرجة (snake) متمركزة في نص الطاولة */
-function layoutChain(chain){
-  if(!chain || !chain.length) return;
-  var perRow=5, rows=Math.ceil(chain.length/perRow);
-  var startZ=0.20-(rows-1)*ROWZ/2;
-  chain.forEach(function(t,i){
-    var row=Math.floor(i/perRow), col=i%perRow;
-    var c=(row%2===1)?(perRow-1-col):col;
-    var x=(c-(perRow-1)/2)*STEP;
-    addTile(t.a!==undefined?t.a:t[0], t.b!==undefined?t.b:t[1], x, startZ+row*ROWZ, 0);
-  });
+/* ============================================================
+   اللعب: محرك DominoRules + عرض 3D + تحكم باللمس
+   ============================================================ */
+function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
+
+var GAP=0.11, CSTEP=TW+GAP, ROW_TILES=6, ROWZ=TD+TW+0.14;
+var CHAIN_Z=0.15, HAND_Z=2.90, OPP_Z=-3.10;
+var MODE_INFO={
+  normal:{n:'عادي', s:'لحد ١٠٠ نقطة'},
+  quick: {n:'جولة سريعة', s:'جولة واحدة بس'},
+  fives: {n:'كل الخمسات', s:'مجموع الأطراف ÷ ٥ · لحد ٥١'},
+  wild:  {n:'وايلد', s:'جولة واحدة · بلاطات بأي رقم'}
+};
+var G=null;
+var V={ mode:'normal', sel:null, busy:false, timers:[], speed:1, lastEnd:null, hint:'' };
+
+function later(fn, ms){ var t=setTimeout(fn, Math.max(0, ms*V.speed)); V.timers.push(t); return t; }
+function clearTimers(){ V.timers.forEach(clearTimeout); V.timers=[]; }
+
+function ensureGroups(){
+  if(D.grp) return;
+  D.chainG=new THREE.Group(); D.scene.add(D.chainG);
+  D.handG =new THREE.Group(); D.scene.add(D.handG);
+  D.oppG  =new THREE.Group(); D.scene.add(D.oppG);
+  D.boneG =new THREE.Group(); D.scene.add(D.boneG);
+  D.fxG   =new THREE.Group(); D.scene.add(D.fxG);
+  D.grp=true;
+  var _r=render;
+  render=function(){ tickAnims(); _r(); };
 }
-function layoutHand(hand){
-  var n=Math.min((hand||[]).length, 9);
+
+/* ---------- تخطيط السلسلة: صفوف متصلة ببلاطة رأسية عند كل لفّة ---------- */
+function chainDisplay(chain){
+  var l=[], r=[];
+  for(var i=0;i<chain.length;i++){ var c=chain[i]; if(c.end==='l') l.unshift(c); else r.push(c); }
+  return l.concat(r);
+}
+function chainLayout(list){
+  var n=list.length, out=[];
+  if(!n) return out;
+  var per=ROW_TILES+1, rows=Math.ceil(n/per), z0=-(rows-1)*ROWZ/2;
   for(var i=0;i<n;i++){
-    var h=hand[i];
-    var a=h.a!==undefined?h.a:h[0], b=h.b!==undefined?h.b:h[1];
-    var t=addTile(a,b, -(n-1)*0.66+i*1.32, 2.62, Math.PI/2);
-    t.rotation.z=0.10; t.rotation.x=-0.12;
+    var row=Math.floor(i/per), idx=i%per, dir=(row%2===0)?1:-1, z=z0+row*ROWZ;
+    if(idx<ROW_TILES){
+      var x0=-dir*((ROW_TILES-1)/2)*CSTEP;
+      out.push({x:x0+dir*idx*CSTEP, z:z, rot:(dir===1?0:Math.PI)});
+    } else {
+      var lx=dir*((ROW_TILES-1)/2)*CSTEP;
+      out.push({x:lx+dir*TW/2, z:z+ROWZ/2, rot:-Math.PI/2});
+    }
+  }
+  var minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;
+  out.forEach(function(p){ minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x); minZ=Math.min(minZ,p.z); maxZ=Math.max(maxZ,p.z); });
+  var cx=(minX+maxX)/2, cz=(minZ+maxZ)/2;
+  out.forEach(function(p){ p.x-=cx; p.z=p.z-cz+CHAIN_Z; });
+  return out;
+}
+function faceAt(p, side){
+  var c=Math.cos(p.rot), s=Math.sin(p.rot), lx=side*TW/2;
+  return { x:p.x+lx*c, z:p.z-lx*s };
+}
+function clearGroup(g){ while(g.children.length){ var c=g.children.pop(); if(c.geometry && c.userData.tmp) c.geometry.dispose(); } }
+function shadowUnder(x,z,rot,w,h){
+  var sh=new THREE.Mesh(new THREE.PlaneGeometry(w||TW*1.02, h||TD*1.06),
+    new THREE.MeshBasicMaterial({ map:contactTex(), transparent:true, opacity:0.5, depthWrite:false }));
+  sh.rotation.x=-Math.PI/2; sh.rotation.z=-(rot||0);
+  sh.position.set(x-0.06, 0.006, z-0.08);
+  return sh;
+}
+
+/* ---------- عرض الحالة ---------- */
+function drawChain(st, opts){
+  clearGroup(D.chainG);
+  var list=chainDisplay(st.chain||[]);
+  var pos=chainLayout(list);
+  var meshes={};
+  list.forEach(function(c,i){
+    var p=pos[i]; if(!p) return;
+    var m=makeTile(c.left, c.right);
+    m.position.set(p.x, TH/2+0.02, p.z);
+    m.rotation.y=p.rot;
+    m.userData={kind:'chain', id:c.tile.id, end:c.end};
+    D.chainG.add(m); D.chainG.add(shadowUnder(p.x,p.z,p.rot));
+    meshes[c.tile.id]=m;
+  });
+  /* أول بلاطة في الجولة: خانة في نص الطاولة */
+  if(!list.length){
+    D.ends={l:{x:0,z:CHAIN_Z}, r:{x:0,z:CHAIN_Z}};
+    if(opts&&opts.ends){
+      var hit0=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.2), new THREE.MeshBasicMaterial({visible:false}));
+      hit0.rotation.x=-Math.PI/2; hit0.position.set(0,0.05,CHAIN_Z);
+      hit0.userData={kind:'end', end:'r'};
+      D.fxG.add(hit0);
+      var ring0=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.05,10,40),
+        new THREE.MeshStandardMaterial({ color:0x7BFFA8, emissive:0x7BFFA8, emissiveIntensity:1.4, roughness:0.35, metalness:0.4 }));
+      ring0.rotation.x=-Math.PI/2; ring0.position.set(0,0.05,CHAIN_Z);
+      ring0.userData.pulse=2.2;
+      D.fxG.add(ring0);
+    }
+    return meshes;
+  }
+  /* الطرفين المفتوحين */
+  if(pos.length){
+    var a=faceAt(pos[0],-1), b=faceAt(pos[pos.length-1],1);
+    var need=!!(opts&&opts.ends);
+    D.ends={ l:{x:a.x-Math.sign(Math.cos(pos[0].rot)||1)*0.0, z:a.z}, r:{x:b.x, z:b.z} };
+    D.ends.l={x:a.x, z:a.z}; D.ends.r={x:b.x, z:b.z};
+    marker(a, need && st.canL, 'l');
+    marker(b, need && st.canR, 'r');
+  } else D.ends=null;
+  return meshes;
+}
+function marker(p, active, which){
+  var col=active?0x7BFFA8:0xF3C56A;
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.045,10,32),
+    new THREE.MeshStandardMaterial({ color:col, emissive:col, emissiveIntensity:active?1.5:0.55, roughness:0.35, metalness:0.4 }));
+  ring.rotation.x=-Math.PI/2; ring.position.set(p.x, 0.05, p.z);
+  ring.userData.pulse=active?2.2:1.1;
+  D.fxG.add(ring);
+  if(active){
+    var hit=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.7), new THREE.MeshBasicMaterial({ visible:false }));
+    hit.rotation.x=-Math.PI/2; hit.position.set(p.x, 0.05, p.z);
+    hit.userData={kind:'end', end:which};
+    D.fxG.add(hit);
   }
 }
-function layoutBoneyard(n){
-  n=Math.min(n||0, 14);
-  for(var m=0;m<n;m++){
-    var t=addTile(0,0, 4.55+(m%3)*0.09, -2.55+(m%2)*0.07, 0, false);
-    t.position.y=TH/2+0.02+m*0.052;
-    t.rotation.y=(Math.random()-0.5)*0.16;
-  }
-}
-function setBoard(st){
-  if(!D.ready) return;
-  st=st||{};
-  clearBoard();
-  layoutChain(st.chain||[]);
-  layoutHand(st.hand||[]);
-  layoutBoneyard(st.boneyard||0);
-  render();
-}
-function demo(){
-  if(!D.ready) return;
-  setBoard({
-    chain:[[6,6],[6,3],[3,5],[5,2],[2,4],[4,1],[1,0],[0,3],[3,6],[6,2],[2,5],[5,1]],
-    hand:[[6,5],[4,4],[3,1],[2,2],[5,0],[1,6],[0,0]],
-    boneyard:9
+
+function drawHand(st){
+  clearGroup(D.handG);
+  var hand=G.hands[0]||[];
+  var n=hand.length, sp=1.52;
+  hand.forEach(function(t,i){
+    var m=makeTile(t.a,t.b);
+    var off=i-(n-1)/2;
+    var x=off*sp, z=HAND_Z+Math.abs(off)*0.10;
+    var sel=(V.sel===t.id);
+    m.position.set(x, TH/2+0.03+(sel?0.46:0), z-(sel?0.26:0));
+    m.rotation.set(-0.17-(sel?0.2:0), 0, -off*0.03);
+    m.scale.setScalar(1.14);
+    m.userData={kind:'hand', id:t.id};
+    D.handG.add(m);
+    D.handG.add(shadowUnder(x, z, 0, TW*1.1, TD*1.2));
   });
 }
-window.Domino3D={ build:build, demo:demo, setBoard:setBoard, render:render, state:D, addTile:addTile, clear:clearBoard };
-/* تسجيل مؤقت للمعاينة جوه التطبيق */
+function drawOpp(n){
+  clearGroup(D.oppG);
+  n=Math.min(n||0, 9);
+  for(var i=0;i<n;i++){
+    var m=makeTile(0,0);
+    var off=i-(n-1)/2;
+    m.position.set(off*1.02, TH/2+0.02, OPP_Z);
+    m.rotation.set(Math.PI, 0.04*off, 0);
+    m.scale.setScalar(0.78);
+    D.oppG.add(m);
+  }
+}
+function drawBoneyard(n){
+  clearGroup(D.boneG);
+  var k=Math.min(n||0, 8);
+  for(var i=0;i<k;i++){
+    var m=makeTile(0,0);
+    m.position.set(5.15+(i%2)*0.08, TH/2+0.02+i*0.058, -2.55+(i%3)*0.10);
+    m.rotation.set(Math.PI, (i%2?1:-1)*0.09, 0);
+    m.scale.setScalar(0.86);
+    m.userData={kind:'bone'};
+    D.boneG.add(m);
+  }
+}
+
+function renderAll(opts){
+  if(!G || !D.ready) return;
+  ensureGroups();
+  clearGroup(D.fxG);
+  var st=G.state();
+  var hand=G.hands[0]||[];
+  var legal=G.turn===0 && !G.roundOver ? G.legalMoves(0) : [];
+  var canL=false, canR=false;
+  if(V.sel){
+    for(var i=0;i<legal.length;i++) if(legal[i].tile.id===V.sel){ if(legal[i].end==='l') canL=true; else canR=true; }
+  }
+  st.canL=canL; st.canR=canR;
+  drawChain(st, {ends:!!V.sel});
+  drawHand(st);
+  drawOpp(G.hands[1]?G.hands[1].length:0);
+  drawBoneyard(G.boneyard.length);
+  paintHud();
+  if(opts && opts.animId){
+    var m=null;
+    D.chainG.children.forEach(function(c){ if(c.userData && c.userData.id===opts.animId && c.userData.kind==='chain') m=c; });
+    if(m && opts.from){ flyTo(m, opts.from); }
+  }
+}
+
+/* ---------- حركة البلاطة ---------- */
+var ANIMS=[];
+function flyTo(mesh, from){
+  var to=mesh.position.clone(), toR=mesh.rotation.y;
+  mesh.position.set(from.x, from.y, from.z);
+  mesh.rotation.y=from.ry||0;
+  mesh.scale.setScalar(from.s||1.14);
+  ANIMS.push({m:mesh, from:mesh.position.clone(), to:to, fromR:mesh.rotation.y, toR:toR, t0:performance.now(), dur:340, s0:from.s||1.14, s1:1});
+}
+function tickAnims(){
+  if(!ANIMS.length) return;
+  var now=performance.now(), keep=[];
+  for(var i=0;i<ANIMS.length;i++){
+    var a=ANIMS[i], k=Math.min(1,(now-a.t0)/a.dur), e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    a.m.position.lerpVectors(a.from, a.to, e);
+    a.m.position.y += Math.sin(Math.PI*k)*0.42;
+    a.m.rotation.y=a.fromR+(a.toR-a.fromR)*e;
+    a.m.scale.setScalar(a.s0+(a.s1-a.s0)*e);
+    if(k<1) keep.push(a);
+  }
+  ANIMS=keep;
+  D.fxG.children.forEach(function(c){ if(c.userData.pulse){ var t=performance.now()/380; c.scale.setScalar(1+Math.sin(t)*0.07*(c.userData.pulse/2)); } });
+}
+
+/* ---------- HUD ---------- */
+var HUD=null;
+function hudHtml(){
+  return '<div class="d3-top"><span class="d3-pill d3-mode"></span><span class="d3-pill d3-round"></span></div>'+
+         '<div class="d3-mid"><span class="d3-score d3-me">أنا <b>0</b></span><span class="d3-score d3-opp">الخصم <b>0</b></span></div>'+
+         '<div class="d3-status"></div>'+
+         '<button class="d3-pass" style="display:none">باص</button>';
+}
+function paintHud(){
+  if(!HUD||!G) return;
+  var st=G.state();
+  HUD.querySelector('.d3-mode').textContent=MODE_INFO[V.mode].n;
+  HUD.querySelector('.d3-round').textContent='جولة '+st.round;
+  HUD.querySelector('.d3-me b').textContent=st.scores[0];
+  HUD.querySelector('.d3-opp b').textContent=st.scores[1];
+  var s=HUD.querySelector('.d3-status');
+  var legal=G.turn===0 && !G.roundOver ? G.legalMoves(0) : [];
+  var txt=V.hint||'';
+  if(!txt){
+    if(G.roundOver) txt='';
+    else if(G.turn===1) txt='دور خصمك';
+    else if(!legal.length && G.boneyard.length) txt='مالكش حركة · اسحب من المخزن';
+    else txt='دورك';
+  }
+  if(V.mode==='fives' && st.left!==null && !G.roundOver) txt+=' · المجموع '+((st.left+st.right));
+  s.textContent=txt;
+  var pb=HUD.querySelector('.d3-pass');
+  var canPass=G.turn===0 && !G.roundOver && !legal.length && !G.boneyard.length;
+  pb.style.display=canPass?'block':'none';
+}
+
+/* ---------- تدفق اللعب ---------- */
+function startMatch(mode){
+  clearTimers(); ANIMS.length=0;
+  V.mode=MODE_INFO[mode]?mode:'normal';
+  V.sel=null; V.busy=false; V.hint='';
+  G=new window.DominoRules.Game({mode:V.mode, players:2, seed:(Date.now()&0x7fffffff)});
+  renderAll();
+  if(G.turn===1) aiTurn(); else { V.busy=false; paintHud(); }
+}
+
+function playerPlay(tileId, end){
+  if(!G || V.busy || G.roundOver || G.turn!==0) return false;
+  var handTile=null;
+  (G.hands[0]||[]).forEach(function(t){ if(t.id===tileId) handTile=t; });
+  if(!handTile) return false;
+  var idx=(G.hands[0]||[]).indexOf(handTile), n=(G.hands[0]||[]).length;
+  var off=idx-(n-1)/2, sp=n>7?1.12:1.26;
+  var from={x:off*sp, y:TH/2+0.5, z:HAND_Z-(V.sel===tileId?0.26:0), ry:0, s:1.14};
+  var before=G.chain.length;
+  var st=G.play(0, tileId, end);
+  if(!st) { snd('invalid'); return false; }
+  V.sel=null; V.lastEnd=end; V.hint='';
+  snd('tile');
+  renderAll({animId:tileId, from:from});
+  afterMove();
+  return true;
+}
+function playerDraw(){
+  if(!G || V.busy || G.turn!==0 || G.roundOver) return;
+  if(!G.boneyard.length) return;
+  snd('draw');
+  G.draw(0);
+  V.hint='';
+  renderAll();
+  var legal=G.legalMoves(0);
+  if(!legal.length && !G.boneyard.length) V.hint='مالكش حركة · باص';
+  paintHud();
+}
+function playerPass(){
+  if(!G || V.busy || G.turn!==0 || G.roundOver) return;
+  snd('pass');
+  G.pass(0);
+  V.hint='';
+  renderAll();
+  afterMove();
+}
+
+function aiTurn(){
+  if(!G || G.roundOver || G.over) return;
+  V.busy=true; V.hint=''; paintHud();
+  later(function step(){
+    if(!G || G.roundOver || G.over) return;
+    if(G.turn!==1) { V.busy=false; paintHud(); return; }
+    var mv=G.aiChoose(1);
+    if(!mv){
+      if(G.boneyard.length){ snd('draw'); G.draw(1); renderAll(); later(step, 420); return; }
+      snd('pass'); G.pass(1); renderAll(); afterMove(); return;
+    }
+    var id=mv.tile.id, end=mv.end;
+    var hand=G.hands[1]||[], idx=hand.map(function(t){return t.id;}).indexOf(id);
+    var off=(idx<0?0:idx)-(hand.length-1)/2;
+    var from={x:off*0.72, y:TH/2+0.35, z:OPP_Z, ry:Math.PI, s:0.72};
+    var st=G.play(1, id, end);
+    if(!st){ V.busy=false; return; }
+    snd('tile');
+    renderAll({animId:id, from:from});
+    afterMove();
+  }, 900);
+}
+
+function afterMove(){
+  if(!G) return;
+  if(G.roundOver){ V.busy=true; endRound(); return; }
+  if(G.turn===1){ aiTurn(); return; }
+  V.busy=false;
+  var legal=G.legalMoves(0);
+  if(!legal.length && !G.boneyard.length) V.hint='مالكش حركة · باص';
+  paintHud();
+}
+
+function endRound(){
+  var w=G.roundWinner, sc=G.state();
+  var msg = (w===0) ? 'كسبت الجولة' : (w===1 ? 'الخصم كسب الجولة' : 'الجولة خلصت');
+  snd(w===0?'win':'lose');
+  V.hint=msg+' · '+sc.scores[0]+' : '+sc.scores[1];
+  paintHud();
+  later(function(){
+    if(!G) return;
+    if(G.over){
+      var win=G.winner();
+      V.hint=(win===0?'كسبت الماتش':'الخصم كسب الماتش')+' · '+G.scores[0]+' : '+G.scores[1];
+      paintHud();
+      snd(win===0?'fanfare':'lose');
+      later(function(){ startMatch(V.mode); }, 2000);
+    } else {
+      G.startRound(); V.sel=null; V.busy=false; V.hint='';
+      renderAll();
+      if(G.turn===1) aiTurn(); else paintHud();
+    }
+  }, 1800);
+}
+
+/* ---------- اللمس ---------- */
+function pick(ev){
+  var r=D.ren.domElement.getBoundingClientRect();
+  var nx=((ev.clientX-r.left)/r.width)*2-1, ny=-((ev.clientY-r.top)/r.height)*2+1;
+  var ray=new THREE.Raycaster(); ray.setFromCamera({x:nx,y:ny}, D.cam);
+  var targets=[]; [D.handG,D.fxG,D.boneG].forEach(function(g){ targets=targets.concat(g.children); });
+  var hits=ray.intersectObjects(targets, true);
+  for(var i=0;i<hits.length;i++){
+    var o=hits[i].object, u=o.userData||{};
+    if(u.kind==='hand'||u.kind==='end'||u.kind==='bone') return u;
+    var p=o.parent; while(p && !(p.userData&&p.userData.kind)) p=p.parent;
+    if(p&&p.userData&&p.userData.kind) return p.userData;
+  }
+  return null;
+}
+function onTap(ev){
+  D.taps=(D.taps||0)+1;
+  if(!G || G.roundOver || G.turn!==0) return;
+  var u=pick(ev);
+  if(!u){ if(V.sel){ V.sel=null; renderAll(); } return; }
+  if(u.kind==='hand'){
+    var legal=G.legalMoves(0).filter(function(m){ return m.tile.id===u.id; });
+    if(!legal.length){ snd('invalid'); V.hint='البلاطة دي مش بتنفع دلوقتي'; paintHud(); return; }
+    V.sel=(V.sel===u.id)?null:u.id; snd('pick'); V.hint=''; renderAll(); return;
+  }
+  if(u.kind==='end' && V.sel){ playerPlay(V.sel, u.end); return; }
+  if(u.kind==='bone'){ playerDraw(); return; }
+}
+
+/* ---------- الشاشة والربط ---------- */
+var CSS3='.d3hud{position:absolute;inset:0;pointer-events:none;font-family:Cairo,system-ui,Tahoma,sans-serif;direction:rtl;z-index:5;}'+
+'.d3-top{position:absolute;top:10px;right:12px;left:12px;display:flex;gap:8px;justify-content:space-between;}'+
+'.d3-pill{background:rgba(6,20,15,.72);border:1px solid rgba(243,197,106,.45);color:#FFE9BE;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:999px;}'+
+'.d3-mid{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;}'+
+'.d3-score{background:rgba(6,20,15,.72);border:1px solid rgba(255,255,255,.14);color:#EAF3EF;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;}'+
+'.d3-score b{color:#FFD98A;font-size:14px;margin-right:4px;}'+
+'.d3-me{border-color:rgba(243,197,106,.6);}'+
+'.d3-status{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(6,20,15,.8);border:1px solid rgba(243,197,106,.4);color:#FFF3DC;font-size:14px;font-weight:800;padding:9px 18px;border-radius:999px;white-space:nowrap;}'+
+'.d3-pass{position:absolute;bottom:16px;left:14px;pointer-events:auto;background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#241703;border:0;font-family:inherit;font-size:14px;font-weight:900;padding:11px 22px;border-radius:14px;}'+
+'.d3-menu{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(120% 80% at 50% 0%,rgba(10,30,22,.92),rgba(4,10,8,.97));font-family:Cairo,system-ui,Tahoma,sans-serif;direction:rtl;}'+
+'.d3-menu h2{color:#FFE9BE;font-size:22px;font-weight:900;margin:0 0 4px;}'+
+'.d3-menu p{color:#9FB6AA;font-size:12.5px;margin:0 0 8px;}'+
+'.d3-menu button{width:min(86%,380px);text-align:right;background:linear-gradient(160deg,rgba(243,197,106,.18),rgba(255,255,255,.03));border:1px solid rgba(243,197,106,.4);color:#FFF3DC;font-family:inherit;font-size:16px;font-weight:900;padding:14px 18px;border-radius:18px;}'+
+'.d3-menu button span{display:block;font-size:11.5px;font-weight:700;color:#C7B48C;margin-top:5px;}';
+
+function mount(host){
+  host.innerHTML='';
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;inset:0;background:#050b08';
+  host.appendChild(wrap);
+  build(wrap);
+  ensureGroups();
+  var st=document.createElement('style'); st.textContent=CSS3; wrap.appendChild(st);
+  var hud=document.createElement('div'); hud.className='d3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
+  var menu=document.createElement('div'); menu.className='d3-menu';
+  var btns='';
+  ['normal','quick','fives','wild'].forEach(function(k){ btns+='<button data-m="'+k+'">'+MODE_INFO[k].n+'<span>'+MODE_INFO[k].s+'</span></button>'; });
+  menu.innerHTML='<h2>دومينو</h2><p>اختار النمط وهتبدأ الجولة على طول</p>'+btns;
+  wrap.appendChild(menu);
+  menu.addEventListener('click', function(ev){
+    var b=ev.target.closest('button'); if(!b) return;
+    menu.remove(); snd('tap');
+    startMatch(b.getAttribute('data-m'));
+  });
+  hud.querySelector('.d3-pass').addEventListener('click', function(){ playerPass(); });
+  D.ren.domElement.addEventListener('pointerdown', onTap);
+  render();
+  return { destroy:function(){
+    clearTimers(); ANIMS.length=0; D.ready=false; D.grp=false;
+    try{ D.ren.dispose(); }catch(e){}
+    host.innerHTML='';
+  }};
+}
+
+/* ---------- تسجيل اللعبة ---------- */
 try{
   if (window.CafeGames && CafeGames.register){
     CafeGames.register({
-      id:'domino3d', name:'دومينو 3D',
+      id:'domino3d', name:'دومينو',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><rect x="4" y="7" width="16" height="10" rx="2" stroke="#F3C56A" stroke-width="1.5"/><path d="M12 7v10" stroke="#F3C56A" stroke-width="1.3"/><circle cx="8" cy="10.5" r="1" fill="#F3C56A"/><circle cx="8" cy="13.5" r="1" fill="#F3C56A"/><circle cx="16" cy="12" r="1" fill="#F3C56A"/></svg>',
-      tagline:'طاولة عاج 3D · تجربة',
-      mount: function(host){
-        var wrap=document.createElement('div');
-        wrap.style.cssText='position:absolute;inset:0';
-        host.appendChild(wrap);
-        build(wrap);
-        demo();
-        return { destroy:function(){ D.ready=false; try{ D.ren.dispose(); }catch(e){} } };
-      }
+      tagline:'طاولة عاج 3D · ٤ أنماط',
+      mount: mount
     });
   }
 }catch(e){}
+
+window.Domino3D={
+  build:build, mount:mount, render:render, state:D,
+  startMatch:startMatch, play:playerPlay, draw:playerDraw, pass:playerPass,
+  game:function(){ return G; }, info:function(){ return G?G.state():null; },
+  setSpeed:function(s){ V.speed=s; }, select:function(id){ V.sel=id; renderAll(); },
+  legal:function(){ return G?G.legalMoves(0):[]; }, renderAll:renderAll,
+  sel:function(){ return V.sel; }, taps:function(){ return D.taps||0; }, ends:function(){ return D.ends||null; }, busy:function(){ return V.busy; }
+};
 
 })();
