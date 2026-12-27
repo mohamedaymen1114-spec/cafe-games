@@ -83,6 +83,23 @@ var CSS = [
 '  padding:0 !important;display:flex !important;gap:8px !important}',
 '.rv-btn{flex:0 0 auto !important;padding:11px 30px !important;border-radius:999px !important;font-size:14px !important}',
 '.rv-score{position:absolute !important;left:14px !important;top:10px !important}',
+/* the game's name sits on its own bar above the board, never behind it */
+'.rv-top{position:relative !important;z-index:12 !important;min-height:48px !important;',
+'  background:linear-gradient(180deg,rgba(4,8,6,.94),rgba(4,8,6,.66)) !important;',
+'  border-bottom:1px solid rgba(243,197,106,.32) !important;padding:8px 12px 10px !important;',
+'  box-shadow:0 8px 18px rgba(0,0,0,.45) !important}',
+'.rv-name{font:900 17px \'Tajawal\',sans-serif !important;color:#FFD966 !important;',
+'  text-shadow:0 2px 6px rgba(0,0,0,.85) !important;letter-spacing:.3px !important}',
+'.rv-board{max-height:calc(100% - 62px) !important;margin-bottom:6px !important}',
+/* every board game leaves room for its own status line and buttons: the board may never
+   grow past the screen and push them off the bottom */
+'.cafe-host [class*="-board"]{max-height:calc(100% - 84px) !important;min-height:0 !important;height:auto !important}',
+'.cafe-host [class*="-msg"]{position:relative !important;z-index:9 !important;',
+'  background:rgba(4,8,6,.58) !important;border-radius:10px !important;margin:2px auto !important;',
+'  max-width:min(92vw,520px) !important}',
+'.cafe-host [class*="-actions"]{position:relative !important;z-index:9 !important}',
+
+
 
 
 /* the action bar sits on its own opaque plate, so a scrolled settings row can never
@@ -115,6 +132,27 @@ try {
   var mo = new MutationObserver(function(){ inject(); var st=document.getElementById('cg-homefix-css');
     if (st && st.parentNode && st.parentNode.lastChild !== st) st.parentNode.appendChild(st); });
   mo.observe(document.head, { childList:true });
+} catch(e){}
+
+
+/* محمد: مفيش حاجة اسمها «جيم جديد» جوه اللعبة — الزرار بيتشال من أي لعبة، والانسحاب بس هو اللي يفضل */
+try {
+  function killNewGame(){
+    var host = document.querySelector('.cafe-host');
+    if (!host) return;
+    var bs = host.querySelectorAll('button');
+    for (var i=0;i<bs.length;i++){
+      var t = (bs[i].textContent || '').replace(/\s+/g,' ').trim();
+      if (t === 'لعبة جديدة' || t === 'جولة جديدة' || t === '⟲ لعبة جديدة'){
+        bs[i].parentNode && bs[i].parentNode.removeChild(bs[i]);
+      }
+    }
+  }
+  var host0 = document.querySelector('.cafe-host');
+  if (host0){
+    new MutationObserver(killNewGame).observe(host0, { childList:true, subtree:true });
+  }
+  setInterval(killNewGame, 900);
 } catch(e){}
 
 /* the game host is display:flex exactly while a game is on screen */
