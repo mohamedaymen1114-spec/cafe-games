@@ -660,6 +660,8 @@ function onTap(ev){
     if(best && bd<320){ playerPlay(V.sel,best); return; }
   }
   if(u && u.kind==='bone'){ playerDraw(); return; }
+  /* مفيش بلاطة بتنفع والمخزن فيه: أي ضغطة على الطاولة بتسحب */
+  if(!V.sel && !G.legalMoves(0).length && G.boneyard.length){ playerDraw(); return; }
   if(V.sel){ V.sel=null; renderAll(); }
 }
 
