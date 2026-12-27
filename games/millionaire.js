@@ -143,13 +143,22 @@ function useChef(){
 function finish(won){
   var best = Number(store('cafe.millionaire.best')) || 0;
   if (S.prize > best) store('cafe.millionaire.best', S.prize);
+  var win = S.right >= Math.ceil(S.total / 2);
+  try { if (window.CafePlayerStats) CafePlayerStats.bump(win); } catch(e){}
+  if (window.CafeEndScreen){
+    CafeEndScreen.show({ host: S.rootEl, win: win,
+      title: win ? 'كسبت الجولة!' : 'خسرت الجولة',
+      sub: win ? 'أداء جامد — كمّل كده' : 'معوضة في الجولة الجاية',
+      stats: [ {label:'إجابات صح', value:S.right}, {label:'من', value:S.total},
+               {label:'النقاط', value:S.score}, {label:'أحسن نتيجة', value:Math.max(best, S.score)} ],
+      button: 'رجوع للألعاب', onClose: function(){ try { backHome(); } catch(e){} } });
+    return;
+  }
   var ov = document.createElement('div'); ov.className = 'ml-over';
   var card = document.createElement('div'); card.className = 'ml-card';
-  var h = document.createElement('h3'); h.textContent = won ? 'كسبت السلم كله' : 'قفت هنا';
-  var p = document.createElement('p'); p.textContent = num(S.prize) + ' نقطة من ' + num(PRIZES[PRIZES.length - 1]);
-  var b = document.createElement('button'); b.className = 'ml-act'; b.textContent = 'من جديد';
-  b.onclick = function(){ start(); };
-  card.appendChild(h); card.appendChild(p); card.appendChild(b); ov.appendChild(card);
+  var h = document.createElement('h3'); h.textContent = num(S.right) + ' صح من ' + num(S.total);
+  var p = document.createElement('p'); p.textContent = num(S.score) + ' نقطة';
+  card.appendChild(h); card.appendChild(p); ov.appendChild(card);
   S.rootEl.appendChild(ov);
 }
 function start(){
@@ -198,7 +207,7 @@ function mount(host, ctx){
   var tip = document.createElement('div'); tip.className = 'ml-tip';
   tip.textContent = '10 أسئلة وكل سؤال أعلى من اللي قبله. غلطة واحدة بتوقف اللعب وبتاخد آخر نقطة وصلت لها. عندك مساعدتين: 50:50 و«اسأل القهوجي».';
 
-  root.appendChild(top); root.appendChild(stage); root.appendChild(acts); root.appendChild(msg); root.appendChild(tip);
+  root.appendChild(top); root.appendChild(stage);  root.appendChild(msg); root.appendChild(tip);
   host.appendChild(root);
   start();
   return {};

@@ -114,13 +114,22 @@ function finish(){
   var best = Number(store('cafe.who.best')) || 0;
   var better = S.score > best;
   if (better) store('cafe.capitals.best', S.score);
+  var win = S.right >= Math.ceil(S.total / 2);
+  try { if (window.CafePlayerStats) CafePlayerStats.bump(win); } catch(e){}
+  if (window.CafeEndScreen){
+    CafeEndScreen.show({ host: S.rootEl, win: win,
+      title: win ? 'كسبت الجولة!' : 'خسرت الجولة',
+      sub: win ? 'أداء جامد — كمّل كده' : 'معوضة في الجولة الجاية',
+      stats: [ {label:'إجابات صح', value:S.right}, {label:'من', value:S.total},
+               {label:'النقاط', value:S.score}, {label:'أحسن نتيجة', value:Math.max(best, S.score)} ],
+      button: 'رجوع للألعاب', onClose: function(){ try { backHome(); } catch(e){} } });
+    return;
+  }
   var ov = document.createElement('div'); ov.className = 'wh-over';
   var card = document.createElement('div'); card.className = 'wh-card';
   var h = document.createElement('h3'); h.textContent = num(S.right) + ' صح من ' + num(S.total);
-  var p = document.createElement('p'); p.textContent = num(S.score) + ' نقطة' + (better ? ' · أحسن نتيجة ليك' : '');
-  var b = document.createElement('button'); b.className = 'wh-act'; b.textContent = 'من جديد';
-  b.onclick = function(){ start(); };
-  card.appendChild(h); card.appendChild(p); card.appendChild(b); ov.appendChild(card);
+  var p = document.createElement('p'); p.textContent = num(S.score) + ' نقطة';
+  card.appendChild(h); card.appendChild(p); ov.appendChild(card);
   S.rootEl.appendChild(ov);
 }
 function start(){
@@ -165,12 +174,8 @@ function mount(host, ctx){
   var msg = document.createElement('div'); msg.className = 'wh-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'wh-tip';
   tip.textContent = 'ألغاز «من أنا» من أربع إجابات قبل ما الشريط يخلص. الصح +10.';
-  var acts = document.createElement('div'); acts.className = 'wh-acts';
-  var again = document.createElement('button'); again.className = 'wh-act'; again.textContent = 'من جديد';
-  again.onclick = function(){ start(); };
-  acts.appendChild(again);
 
-  root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
+  root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); 
   host.appendChild(root);
   start();
   return { destroy: function(){ if (S.raf) cancelAnimationFrame(S.raf); } };
