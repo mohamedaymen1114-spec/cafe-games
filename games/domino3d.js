@@ -528,6 +528,7 @@ function placeEnds(){
   var wrap=HUD.querySelector('.d3-handspots');
   if(!wrap) return;
   var hand=(G&&G.hands[0])||[], seen={};
+  for(var i0=0;i0<hand.length;i0++) seen[hand[i0].id]=1;
   for(var i=0;i<hand.length;i++){
     var id=hand[i].id, m=null;
     for(var k=0;k<D.handG.children.length;k++){ var c=D.handG.children[k]; if(c.userData&&c.userData.id===id){ m=c; break; } }
@@ -539,7 +540,6 @@ function placeEnds(){
     for(var q=0;q<kids.length;q++){ if(kids[q].getAttribute('data-id')===id){ b=kids[q]; break; } }
     if(!b){ b=document.createElement('button'); b.className='d3-hs'; b.setAttribute('data-id',id); wrap.appendChild(b); }
     b.style.display='block'; b.style.left=(sx-38)+'px'; b.style.top=(sy-38)+'px';
-    seen[id]=1;
   }
   var all=Array.prototype.slice.call(wrap.children);
   for(var z=0;z<all.length;z++){ if(!seen[all[z].getAttribute('data-id')]) all[z].remove(); }
