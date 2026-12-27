@@ -133,6 +133,17 @@ var CSS = [
 '  .fl-actions{width:100% !important;padding:0 !important;margin-top:2px !important}',
 '}',
 
+/* إكس أو على الشاشة الواسعة: البورد في النص وواخد الارتفاع كله، وشريط الإيموجي مش ظاهر جوه اللعب */
+'@media (orientation:landscape) and (max-height:560px){',
+'  .xo-chat{display:none !important}',
+'  .xo-stack{display:flex !important;flex-direction:column !important;align-items:center !important;',
+'    justify-content:center !important;height:100% !important;max-height:100% !important;gap:6px !important}',
+'  .xo-board{grid-column:auto !important;grid-row:auto !important;height:calc(100vh - 112px) !important;',
+'    max-height:none !important;width:auto !important;aspect-ratio:1/1 !important;margin:0 auto !important}',
+'  .xo-status{grid-column:auto !important;grid-row:auto !important;align-self:center !important;',
+'    text-align:center !important;min-height:0 !important}',
+'}',
+
 ].join('\n');
 function inject(){
   if (document.getElementById('cg-homefix-css')) return;
