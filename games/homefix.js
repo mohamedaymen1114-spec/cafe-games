@@ -119,6 +119,19 @@ var CSS = [
 '@media (max-height:430px){.ge-root .ge-mid{display:none !important}}',
 ,
 
+/* أربعة في صف على الشاشة الواسعة: البورد في النص تحت العنوان، زي الشطرنج والداما،
+   مش مزنوق على حرف الشاشة وسايب نص الشاشة فاضي */
+'@media (orientation:landscape) and (max-height:560px){',
+'  .fl-root{display:flex !important;flex-direction:column !important;align-items:center !important;',
+'    gap:4px !important;padding:6px 10px 4px !important}',
+'  .fl-top{width:100% !important;padding:0 !important;justify-content:flex-start !important}',
+'  .fl-board{grid-area:auto !important;flex:0 1 auto !important;height:auto !important;',
+'    width:auto !important;max-height:calc(100% - 78px) !important;aspect-ratio:1/1 !important;',
+'    margin:0 auto !important;justify-self:auto !important;align-self:auto !important}',
+'  .fl-msg{width:100% !important;padding:0 !important;min-height:0 !important;font-size:14px !important}',
+'  .fl-actions{width:100% !important;padding:0 !important;margin-top:2px !important}',
+'}',
+
 ].join('\n');
 function inject(){
   if (document.getElementById('cg-homefix-css')) return;
