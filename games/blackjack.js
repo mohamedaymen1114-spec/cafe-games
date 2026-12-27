@@ -16,8 +16,9 @@ var CSS = `
   box-shadow:0 14px 34px rgba(0,0,0,.66);display:none}
 .bj-msg.show{display:block}
 .bj-msg b{color:#FFE9A8}
-.bj-ctl{position:relative;z-index:40;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));flex-wrap:wrap;
-  background:linear-gradient(180deg,rgba(4,14,10,.2),rgba(4,14,10,.95) 34%)}
+.bj-ctl{position:absolute;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));flex-wrap:wrap;
+  background:linear-gradient(180deg,rgba(4,14,10,0),rgba(4,14,10,.86) 42%,rgba(4,14,10,.96))}
+.bj-btn.hero{padding:12px 30px;font-size:15px;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.4),0 0 26px rgba(255,214,102,.35)}
 .bj-btn{border:2px solid #FFF0B8;border-radius:13px;padding:10px 18px;font:900 13px 'Tajawal',sans-serif;color:#22160A;
   background:linear-gradient(180deg,#FFE9A8,#DFA63C);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .bj-btn.ghost{background:rgba(243,197,106,.16);border:1px solid rgba(243,197,106,.4);color:#F6E3B4;box-shadow:none}
@@ -127,10 +128,10 @@ function faceTex(card){
     if (flip){ g.translate(W,H); g.rotate(Math.PI); }
     g.textAlign='center'; g.textBaseline='top';
     g.fillStyle=col;
-    g.font='900 54px Tajawal, Arial, sans-serif';
-    g.fillText(card.rank, 38, 12);
-    g.font='900 46px Arial, sans-serif';
-    g.fillText(card.suit, 38, 66);
+    g.font='900 66px Tajawal, Arial, sans-serif';
+    g.fillText(card.rank, 40, 10);
+    g.font='900 54px Arial, sans-serif';
+    g.fillText(card.suit, 40, 74);
     g.restore();
   }
   corner(false); corner(true);
@@ -144,9 +145,9 @@ function faceTex(card){
     g.strokeStyle='#C9A24E'; g.lineWidth=3; g.stroke();
     roundRect(g,px+7,py+7,pw-14,ph-14,9); g.strokeStyle=card.red?'rgba(179,36,43,.55)':'rgba(22,32,42,.5)'; g.lineWidth=2; g.stroke();
     g.textAlign='center'; g.textBaseline='middle';
-    g.fillStyle=ink; g.font='900 92px Tajawal, Arial, sans-serif';
+    g.fillStyle=ink; g.font='900 106px Tajawal, Arial, sans-serif';
     g.fillText(card.rank, W/2, py+ph*0.38);
-    g.fillStyle=col; g.font='900 84px Arial, sans-serif';
+    g.fillStyle=col; g.font='900 96px Arial, sans-serif';
     g.fillText(card.suit, W/2, py+ph*0.72);
     /* small crown flourishes so the court card reads as a face card */
     g.strokeStyle='rgba(201,162,78,.75)'; g.lineWidth=2.5;
@@ -166,7 +167,7 @@ function faceTex(card){
       var x=p[0]*W, y=p[1]*H, flip = p[1] > .5;
       g.save(); g.translate(x,y); if(flip) g.rotate(Math.PI);
       g.textAlign='center'; g.textBaseline='middle';
-      g.fillStyle=col; g.font='900 62px Arial, sans-serif';
+      g.fillStyle=col; g.font='900 80px Arial, sans-serif';
       g.fillText(card.suit, 0, 0);
       g.restore();
     });
@@ -309,7 +310,7 @@ function ringShape(w,h,r,iw,ih,ir){
   s.holes.push(hole);
   return s;
 }
-var LAY = { boxesX:[-1.75,0,1.75], handZ:0.58, circleZ:1.24, labelZ:-0.14, dealerZ:-1.02, dealerLabZ:-1.5, tableW:5.9, tableH:3.2 };
+var LAY = { boxesX:[-1.5,0,1.5], handZ:0.06, circleZ:0.74, circleR:0.26, labelZ:-0.50, resZ:0.98, dealerZ:-1.20, dealerLabZ:-0.76, tableW:5.9, tableH:3.2 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -402,10 +403,10 @@ function build3D(){
   mark.rotation.x=-Math.PI/2; mark.position.y=0.004; mark.receiveShadow=false; scene.add(mark);
 
   /* الكروت والشيبس */
-  GEO.card=new THREE.ExtrudeGeometry(roundedShape(0.62,0.88,0.05), {depth:0.008, bevelEnabled:true, bevelThickness:0.0015, bevelSize:0.0015, bevelSegments:1, curveSegments:8});
+  GEO.card=new THREE.ExtrudeGeometry(roundedShape(0.66,0.92,0.05), {depth:0.008, bevelEnabled:true, bevelThickness:0.0015, bevelSize:0.0015, bevelSegments:1, curveSegments:8});
   GEO.card.translate(0,0,-0.004);
-  GEO.face=new THREE.PlaneGeometry(0.62,0.88);
-  GEO.chip=new THREE.CylinderGeometry(0.195,0.195,0.034,40);
+  GEO.face=new THREE.PlaneGeometry(0.66,0.92);
+  GEO.chip=new THREE.CylinderGeometry(0.165,0.165,0.030,40);
   MAT.paper=new THREE.MeshStandardMaterial({ color:0xF6F1E3, roughness:0.68, metalness:0.02, envMapIntensity:0.5 });
   MAT.cardEdge=new THREE.MeshStandardMaterial({ color:0xE8E0CC, roughness:0.7, metalness:0.02 });
 
@@ -415,9 +416,9 @@ function build3D(){
 
   /* دستة الكروت على الحرف */
   var deck=new THREE.Group();
-  var stack=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.16,0.9), MAT.paper); stack.position.y=0.08; stack.castShadow=true; stack.receiveShadow=true;
+  var stack=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.16,0.94), MAT.paper); stack.position.y=0.08; stack.castShadow=true; stack.receiveShadow=true;
   deck.add(stack);
-  var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.88), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
+  var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
   deck.position.set(2.42,0.0,-1.2); deck.rotation.y=-0.12;
   scene.add(deck);
@@ -436,22 +437,23 @@ function fitCamera(){
   var w=stage.clientWidth||900, h=stage.clientHeight||420;
   T.ren.setSize(w,h,false);
   T.cam.aspect=w/h;
-  /* نلاقي أبعد مسافة تخلّي الطاولة كلها جوه الكادر: بنجرب لحد ما الأركان الأربعة تدخل */
+  /* الطاولة تملأ الكادر: بنجيب مسافة «تحتوي» الطاولة كلها وبعدين نقرّب ٣٢٪ عشان الجوخ ياخد الشاشة */
   var corners=[[-3.32,-1.98],[3.32,-1.98],[-3.32,1.98],[3.32,1.98]];
-  var best=14;
-  for(var d=3.0; d<=14.0; d+=0.2){
+  var dFit=14;
+  for(var d=3.0; d<=14.0; d+=0.15){
     T.cam.position.set(0, d*1.12, d*0.55);
-    T.cam.lookAt(0, 0, 0.05);
+    T.cam.lookAt(0, 0, -0.05);
     T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
     var ok=true;
     for(var i=0;i<corners.length;i++){
       var v=new THREE.Vector3(corners[i][0], 0.05, corners[i][1]).project(T.cam);
-      if(Math.abs(v.x)>0.995 || Math.abs(v.y)>1.0){ ok=false; break; }
+      if(Math.abs(v.x)>0.99 || Math.abs(v.y)>0.99){ ok=false; break; }
     }
-    if(ok){ best=d; break; }
+    if(ok){ dFit=d; break; }
   }
-  T.cam.position.set(0, best*1.12, best*0.55);
-  T.cam.lookAt(0, 0, 0.05);
+  var dz=dFit*0.68;
+  T.cam.position.set(0, dz*1.12, dz*0.55);
+  T.cam.lookAt(0, 0, -0.05);
   T.cam.updateProjectionMatrix();
 }
 
@@ -459,53 +461,71 @@ function fitCamera(){
 function MX(x){ return (x/LAY.tableW + 0.5)*T.markW; }
 function MZ(z){ return (z/LAY.tableH + 0.5)*T.markH; }
 var WU = 2048/LAY.tableW; /* بكسل لكل وحدة عالم */
-var LABELS=['البيت الأول · بيتك','البيت التاني','البيت التالت'];
+var LABELS=['بيتك','البيت التاني','البيت التالت'];
 
 function drawMarks(){
   if(!T.markCtx) return;
   var g=T.markCtx, W=T.markW, H=T.markH;
   g.clearRect(0,0,W,H);
-  /* خط الموزّع */
-  g.strokeStyle='rgba(243,197,106,.22)'; g.lineWidth=3;
-  g.beginPath(); g.moveTo(MX(-2.55),MZ(-1.42)); g.lineTo(MX(2.55),MZ(-1.42)); g.stroke();
   g.textAlign='center'; g.textBaseline='middle';
-  /* اسم الموزّع + مجموعه */
-  var dl='الموزّع' + (S.dealer.length? '  ·  '+total(S.dealer) : '');
-  g.font='900 '+Math.round(0.115*WU)+'px Tajawal, Arial, sans-serif';
-  g.fillStyle='rgba(4,26,18,.55)';
-  var dw=g.measureText(dl).width+0.34*WU;
-  roundRect(g, MX(0)-dw/2, MZ(LAY.dealerLabZ)-0.11*WU, dw, 0.22*WU, 0.11*WU); g.fill();
-  g.fillStyle='#FFE9A8'; g.fillText(dl, MX(0), MZ(LAY.dealerLabZ)+1);
-  /* البيوت */
+  /* علامة الطاولة في النص: «21» دهبي باهت يملأ الفراغ من غير ما يزحم الكروت */
+  g.save();
+  g.globalAlpha=0.10; g.fillStyle='#F3C56A';
+  g.font='900 '+Math.round(1.55*WU)+'px Tajawal, Arial, sans-serif';
+  g.fillText('21', MX(0), MZ(-0.30));
+  g.globalAlpha=0.16; g.strokeStyle='#F3C56A'; g.lineWidth=6;
+  g.beginPath(); g.arc(MX(0), MZ(-0.30), 0.95*WU, 0.18*Math.PI, 0.82*Math.PI); g.stroke();
+  g.restore();
+  /* خط الموزّع */
+  g.strokeStyle='rgba(243,197,106,.20)'; g.lineWidth=3;
+  g.beginPath(); g.moveTo(MX(-2.45),MZ(-0.62)); g.lineTo(MX(2.45),MZ(-0.62)); g.stroke();
+  /* مجموع الموزّع تحت كروته، جوه الطاولة */
+  var dline='الموزّع' + (S.dealer.length? '  ·  '+total(S.dealer) : '');
+  g.font='900 '+Math.round(0.135*WU)+'px Tajawal, Arial, sans-serif';
+  var dw=g.measureText(dline).width+0.42*WU;
+  g.fillStyle='rgba(4,26,18,.78)';
+  roundRect(g, MX(0)-dw/2, MZ(LAY.dealerLabZ)-0.14*WU, dw, 0.28*WU, 0.14*WU); g.fill();
+  g.strokeStyle='rgba(243,197,106,.45)'; g.lineWidth=3; g.stroke();
+  g.fillStyle='#FFE9A8'; g.fillText(dline, MX(0), MZ(LAY.dealerLabZ)+2);
+  /* كل بيت في عمود لوحده: الاسم فوق، الدايره في النص، النتيجة تحت */
   for(var i=0;i<3;i++){
     var on = i<S.nBoxes;
     var cx=MX(LAY.boxesX[i]);
-    /* دايره الشيبس */
-    var r=0.42*WU;
+    var b=S.boxes[i], t=total(b.hand);
+    /* الاسم */
+    var nm = LABELS[i];
+    g.font='900 '+Math.round(0.105*WU)+'px Tajawal, Arial, sans-serif';
+    var nw=g.measureText(nm).width+0.30*WU;
+    g.fillStyle='rgba(4,26,18,.70)';
+    roundRect(g, cx-nw/2, MZ(LAY.labelZ)-0.11*WU, nw, 0.22*WU, 0.11*WU); g.fill();
+    g.fillStyle = on ? '#EAF6EC' : 'rgba(234,246,236,.42)';
+    g.fillText(nm, cx, MZ(LAY.labelZ)+1);
+    /* الدايره */
+    var r=LAY.circleR*WU;
     g.beginPath(); g.arc(cx, MZ(LAY.circleZ), r, 0, Math.PI*2);
     var rg=g.createRadialGradient(cx, MZ(LAY.circleZ)-r*0.3, r*0.1, cx, MZ(LAY.circleZ), r);
     rg.addColorStop(0, on? 'rgba(255,233,168,.10)' : 'rgba(255,255,255,.03)');
-    rg.addColorStop(1, 'rgba(0,0,0,.22)');
+    rg.addColorStop(1, 'rgba(0,0,0,.24)');
     g.fillStyle=rg; g.fill();
     g.setLineDash(on?[]:[8,10]);
     g.lineWidth = (S.phase==='bet' && on && i===S.sel) ? 7 : 4;
-    g.strokeStyle = on ? ((S.phase==='bet' && i===S.sel) ? 'rgba(255,232,150,.95)' : 'rgba(255,233,168,.6)') : 'rgba(255,233,168,.22)';
+    g.strokeStyle = on ? ((S.phase==='bet' && i===S.sel) ? 'rgba(255,232,150,.95)' : 'rgba(255,233,168,.55)') : 'rgba(255,233,168,.20)';
     g.stroke(); g.setLineDash([]);
-    /* اسم البيت + مجموعه + النتيجة */
-    var b=S.boxes[i], t=total(b.hand);
-    var line = LABELS[i] + (b.bet? '  ·  الشيبس '+b.bet : '') + (b.hand.length? '  ·  '+t : '');
-    if(b.res) line += '  ·  ' + (b.res==='win'?'كسبت':(b.res==='lose'?'خسرت':'تعادل'));
-    g.font='900 '+Math.round(0.10*WU)+'px Tajawal, Arial, sans-serif';
-    g.fillStyle='rgba(4,26,18,.55)';
-    var tw=g.measureText(line).width+0.3*WU;
-    roundRect(g, cx-tw/2, MZ(LAY.labelZ)-0.095*WU, tw, 0.19*WU, 0.095*WU); g.fill();
-    g.fillStyle = b.res==='win' ? '#9CF0C4' : (b.res==='lose' ? '#FFA9A0' : (on? '#EAF6EC' : 'rgba(234,246,236,.45)'));
-    g.fillText(line, cx, MZ(LAY.labelZ)+1);
+    /* النتيجة تحت الدايره */
+    if(b.res){
+      var rt = (b.res==='win'?'كسبت ':(b.res==='lose'?'خسرت ':'تعادل ')) + t;
+      g.font='900 '+Math.round(0.125*WU)+'px Tajawal, Arial, sans-serif';
+      var rw=g.measureText(rt).width+0.4*WU;
+      g.fillStyle = b.res==='win' ? 'rgba(46,160,110,.95)' : (b.res==='lose' ? 'rgba(200,58,52,.95)' : 'rgba(243,197,106,.95)');
+      roundRect(g, cx-rw/2, MZ(LAY.resZ)-0.13*WU, rw, 0.26*WU, 0.13*WU); g.fill();
+      g.fillStyle = b.res==='push' ? '#2A1B04' : '#04170E';
+      g.fillText(rt, cx, MZ(LAY.resZ)+1);
+    }
   }
   T.markTex.needsUpdate=true;
 }
 function cardSlotPos(n, cx, cz){
-  var step = n<=1 ? 0 : Math.min(0.34, 1.5/(n-1));
+  var step = n<=1 ? 0 : Math.min(0.40, 1.7/(n-1));
   var out=[];
   for(var i=0;i<n;i++){
     out.push({ x: cx + (i-(n-1)/2)*step, z: cz + i*0.02, rz: (i-(n-1)/2)*0.035 });
@@ -657,7 +677,7 @@ function mount(host){
     var c50=mk('c50','bj-chipbtn c50','50',function(){ addChip(50); });
     var c10=mk('c10','bj-chipbtn c10','10',function(){ addChip(10); });
     mk('clr','bj-btn ghost','امسح',function(){ S.boxes[S.sel].bet=0; paint(); });
-    mk('deal','bj-btn','وزّع',deal);
+    var db=mk('deal','bj-btn hero','وزّع',deal); if(db) db.className='bj-btn hero';
     mk('hit','bj-btn','اسحب',hit);
     mk('stand','bj-btn ghost','قف',stand);
     try {
@@ -665,7 +685,7 @@ function mount(host){
       c10.style.backgroundImage='url('+chipFaceTex(10).image.toDataURL()+')';
     } catch(e){}
   })();
-  root.appendChild(stage); root.appendChild(ctl);
+  root.appendChild(stage); stage.appendChild(ctl);
   host.appendChild(root);
   var ok=build3D();
   if(ok){
