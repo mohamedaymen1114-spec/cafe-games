@@ -476,6 +476,7 @@ function flyTo(mesh, from){
   ANIMS.push({m:mesh, from:mesh.position.clone(), to:to, fromR:mesh.rotation.y, toR:toR, t0:performance.now(), dur:340, s0:from.s||1.14, s1:1});
 }
 function tickAnims(){
+  placeEnds();
   if(!ANIMS.length) return;
   var now=performance.now(), keep=[];
   for(var i=0;i<ANIMS.length;i++){
@@ -496,6 +497,7 @@ function hudHtml(){
   return '<div class="d3-top"><span class="d3-pill d3-mode"></span><span class="d3-pill d3-round"></span></div>'+
          '<div class="d3-mid"><span class="d3-score d3-me">أنا <b>0</b></span><span class="d3-score d3-opp">الخصم <b>0</b></span></div>'+
          '<div class="d3-status"></div>'+
+         '<div class="d3-handspots"></div>'+
          '<button class="d3-end d3-end-l" aria-label="الشمال"></button>'+
          '<button class="d3-end d3-end-r" aria-label="اليمين"></button>'+
          '<button class="d3-end d3-end-c" aria-label="نص الطاولة"></button>'+
@@ -516,11 +518,31 @@ function placeEnds(){
     b.style.left=(sx-38)+'px'; b.style.top=(sy-38)+'px';
   }
   var on=!!V.sel && !!D.ends;
+  D.pe={sel:V.sel||null, ends:!!D.ends, on:on, t:Date.now()};
   put(btnL, on?D.ends.l:null);
   put(btnR, on?D.ends.r:null);
   /* أول بلاطة في الجولة: خانة واحدة في النص */
   put(btnC, (on && G && G.chain.length===0)?{x:0,z:CHAIN_Z}:null);
   if(on && G && G.chain.length===0){ btnL.style.display='none'; btnR.style.display='none'; }
+  /* منطقة لمس لكل بلاطة في الإيد: الضغط بيدخل هنا مش عن طريق الـraycast */
+  var wrap=HUD.querySelector('.d3-handspots');
+  if(!wrap) return;
+  var hand=(G&&G.hands[0])||[], seen={};
+  for(var i=0;i<hand.length;i++){
+    var id=hand[i].id, m=null;
+    for(var k=0;k<D.handG.children.length;k++){ var c=D.handG.children[k]; if(c.userData&&c.userData.id===id){ m=c; break; } }
+    if(!m) continue;
+    var wp=new THREE.Vector3(); m.getWorldPosition(wp);
+    var v=new THREE.Vector3(wp.x,wp.y+0.06,wp.z).project(D.cam);
+    var sx=r.left-host.left+(v.x*0.5+0.5)*r.width, sy=r.top-host.top+(-v.y*0.5+0.5)*r.height;
+    var b=null, kids=wrap.children;
+    for(var q=0;q<kids.length;q++){ if(kids[q].getAttribute('data-id')===id){ b=kids[q]; break; } }
+    if(!b){ b=document.createElement('button'); b.className='d3-hs'; b.setAttribute('data-id',id); wrap.appendChild(b); }
+    b.style.display='block'; b.style.left=(sx-38)+'px'; b.style.top=(sy-38)+'px';
+    seen[id]=1;
+  }
+  var all=Array.prototype.slice.call(wrap.children);
+  for(var z=0;z<all.length;z++){ if(!seen[all[z].getAttribute('data-id')]) all[z].remove(); }
 }
 
 function paintHud(){
@@ -703,6 +725,8 @@ var CSS3='.d3hud{position:absolute;inset:0;pointer-events:none;font-family:Cairo
 '.d3-score b{color:#FFD98A;font-size:14px;margin-right:4px;}'+
 '.d3-me{border-color:rgba(243,197,106,.6);}'+
 '.d3-status{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(6,20,15,.8);border:1px solid rgba(243,197,106,.4);color:#FFF3DC;font-size:14px;font-weight:800;padding:9px 18px;border-radius:999px;white-space:nowrap;}'+
+'.d3-handspots{position:absolute;inset:0;pointer-events:none;}'+
+'.d3-hs{position:absolute;width:76px;height:76px;padding:0;margin:0;border:0;background:transparent;border-radius:16px;pointer-events:auto;z-index:7;-webkit-tap-highlight-color:transparent;}'+
 '.d3-end{position:absolute;width:76px;height:76px;margin:0;padding:0;border-radius:50%;display:none;pointer-events:auto;border:3px solid rgba(123,255,168,.95);background:radial-gradient(circle,rgba(123,255,168,.42),rgba(123,255,168,.10));box-shadow:0 0 22px rgba(123,255,168,.55);z-index:6;-webkit-tap-highlight-color:transparent;}'+
 '.d3-end:active{background:radial-gradient(circle,rgba(123,255,168,.75),rgba(123,255,168,.25));}'+
 '.d3-pass{position:absolute;bottom:16px;left:14px;pointer-events:auto;background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#241703;border:0;font-family:inherit;font-size:14px;font-weight:900;padding:11px 22px;border-radius:14px;}'+
@@ -732,6 +756,16 @@ function mount(host){
     startMatch(b.getAttribute('data-m'));
   });
   hud.querySelector('.d3-pass').addEventListener('click', function(){ playerPass(); });
+  hud.querySelector('.d3-handspots').addEventListener('pointerdown', function(ev){
+    var b=ev.target.closest?ev.target.closest('.d3-hs'):null;
+    if(!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    if(!G || G.roundOver || G.turn!==0) return;
+    var id=b.getAttribute('data-id');
+    var legal=G.legalMoves(0).filter(function(m){ return m.tile.id===id; });
+    if(!legal.length){ snd('invalid'); V.hint='البلاطة دي مش بتنفع دلوقتي'; paintHud(); return; }
+    V.sel=(V.sel===id)?null:id; snd('pick'); V.hint=''; renderAll();
+  });
   hud.querySelector('.d3-end-l').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'l'); });
   hud.querySelector('.d3-end-r').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'r'); });
   hud.querySelector('.d3-end-c').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'r'); });
