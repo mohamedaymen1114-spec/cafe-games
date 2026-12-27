@@ -222,7 +222,7 @@ function build(host){
   D.ready=true;
   window.addEventListener('resize', function(){
     var w=host.clientWidth||900, h=host.clientHeight||480;
-    ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); fitRoot(); render();
+    ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); fitRoot(); placeEnds(); render();
   });
   render();
   (function loop(){ if(!D.ready) return; render(); requestAnimationFrame(loop); })();
@@ -496,8 +496,33 @@ function hudHtml(){
   return '<div class="d3-top"><span class="d3-pill d3-mode"></span><span class="d3-pill d3-round"></span></div>'+
          '<div class="d3-mid"><span class="d3-score d3-me">أنا <b>0</b></span><span class="d3-score d3-opp">الخصم <b>0</b></span></div>'+
          '<div class="d3-status"></div>'+
+         '<button class="d3-end d3-end-l" aria-label="الشمال"></button>'+
+         '<button class="d3-end d3-end-r" aria-label="اليمين"></button>'+
+         '<button class="d3-end d3-end-c" aria-label="نص الطاولة"></button>'+
          '<button class="d3-pass" style="display:none">باص</button>';
 }
+function placeEnds(){
+  if(!HUD||!D.ren) return;
+  var btnL=HUD.querySelector('.d3-end-l'), btnR=HUD.querySelector('.d3-end-r'), btnC=HUD.querySelector('.d3-end-c');
+  if(!btnL) return;
+  var r=D.ren.domElement.getBoundingClientRect();
+  var host=D.ren.domElement.parentNode.getBoundingClientRect();
+  function put(b,p){
+    if(!p){ b.style.display='none'; return; }
+    var v=new THREE.Vector3(p.x,0.06,p.z).project(D.cam);
+    var sx=r.left-host.left+(v.x*0.5+0.5)*r.width;
+    var sy=r.top-host.top+(-v.y*0.5+0.5)*r.height;
+    b.style.display='block';
+    b.style.left=(sx-38)+'px'; b.style.top=(sy-38)+'px';
+  }
+  var on=!!V.sel && !!D.ends;
+  put(btnL, on?D.ends.l:null);
+  put(btnR, on?D.ends.r:null);
+  /* أول بلاطة في الجولة: خانة واحدة في النص */
+  put(btnC, (on && G && G.chain.length===0)?{x:0,z:CHAIN_Z}:null);
+  if(on && G && G.chain.length===0){ btnL.style.display='none'; btnR.style.display='none'; }
+}
+
 function paintHud(){
   if(!HUD||!G) return;
   var st=G.state();
@@ -516,6 +541,7 @@ function paintHud(){
   }
   if(V.mode==='fives' && st.left!==null && !G.roundOver) txt+=' · المجموع '+((st.left+st.right));
   s.textContent=txt;
+  placeEnds();
   var pb=HUD.querySelector('.d3-pass');
   var canPass=G.turn===0 && !G.roundOver && !legal.length && !G.boneyard.length;
   pb.style.display=canPass?'block':'none';
@@ -532,16 +558,17 @@ function startMatch(mode){
 }
 
 function playerPlay(tileId, end){
-  if(!G || V.busy || G.roundOver || G.turn!==0) return false;
+  D.dbg={why:'start', id:tileId, end:end, turn:G?G.turn:-1, busy:V.busy, ro:G?G.roundOver:null};
+  if(!G || V.busy || G.roundOver || G.turn!==0){ D.dbg.why='guard'; return false; }
   var handTile=null;
   (G.hands[0]||[]).forEach(function(t){ if(t.id===tileId) handTile=t; });
-  if(!handTile) return false;
+  if(!handTile){ D.dbg.why='notile'; return false; }
   var idx=(G.hands[0]||[]).indexOf(handTile), n=(G.hands[0]||[]).length;
   var off=idx-(n-1)/2, sp=n>7?1.12:1.26;
   var from={x:off*sp, y:TH/2+0.5, z:HAND_Z-(V.sel===tileId?0.26:0), ry:0, s:1.14};
   var before=G.chain.length;
   var st=G.play(0, tileId, end);
-  if(!st) { snd('invalid'); return false; }
+  if(!st) { D.dbg.why='engine'; snd('invalid'); return false; }
   V.sel=null; V.lastEnd=end; V.hint='';
   snd('tile');
   renderAll({animId:tileId, from:from});
@@ -642,6 +669,7 @@ function onTap(ev){
   D.taps=(D.taps||0)+1;
   if(!G || G.roundOver || G.turn!==0) return;
   var u=pick(ev);
+  D.dbg={pick:u?u.kind:'none', sel:V.sel, ends:!!D.ends};
   if(u && u.kind==='hand'){
     var legal=G.legalMoves(0).filter(function(m){ return m.tile.id===u.id; });
     if(!legal.length){ snd('invalid'); V.hint='البلاطة دي مش بتنفع دلوقتي'; paintHud(); return; }
@@ -649,15 +677,16 @@ function onTap(ev){
   }
   /* لو فيه بلاطة مختارة: الضغطة بتروح لأقرب طرف مفتوح على الشاشة */
   if(V.sel && D.ends){
-    var r=D.ren.domElement.getBoundingClientRect(), best=null, bd=1e9;
+    var r=D.ren.domElement.getBoundingClientRect(), order=[];
     ['l','r'].forEach(function(k){
       var p=D.ends[k]; if(!p) return;
       var v=new THREE.Vector3(p.x,0.06,p.z).project(D.cam);
       var sx=r.left+(v.x*0.5+0.5)*r.width, sy=r.top+(-v.y*0.5+0.5)*r.height;
-      var d=Math.sqrt(Math.pow(sx-ev.clientX,2)+Math.pow(sy-ev.clientY,2));
-      if(d<bd){ bd=d; best=k; }
+      order.push({k:k, d:Math.sqrt(Math.pow(sx-ev.clientX,2)+Math.pow(sy-ev.clientY,2))});
     });
-    if(best && bd<320){ playerPlay(V.sel,best); return; }
+    order.sort(function(a,b){ return a.d-b.d; });
+    /* أقرب طرف الأول، ولو مش نافع جرّب التاني — الضغطة عمرها ما تضيع */
+    for(var q=0;q<order.length;q++){ if(playerPlay(V.sel, order[q].k)) return; }
   }
   if(u && u.kind==='bone'){ playerDraw(); return; }
   /* مفيش بلاطة بتنفع والمخزن فيه: أي ضغطة على الطاولة بتسحب */
@@ -674,6 +703,8 @@ var CSS3='.d3hud{position:absolute;inset:0;pointer-events:none;font-family:Cairo
 '.d3-score b{color:#FFD98A;font-size:14px;margin-right:4px;}'+
 '.d3-me{border-color:rgba(243,197,106,.6);}'+
 '.d3-status{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(6,20,15,.8);border:1px solid rgba(243,197,106,.4);color:#FFF3DC;font-size:14px;font-weight:800;padding:9px 18px;border-radius:999px;white-space:nowrap;}'+
+'.d3-end{position:absolute;width:76px;height:76px;margin:0;padding:0;border-radius:50%;display:none;pointer-events:auto;border:3px solid rgba(123,255,168,.95);background:radial-gradient(circle,rgba(123,255,168,.42),rgba(123,255,168,.10));box-shadow:0 0 22px rgba(123,255,168,.55);z-index:6;-webkit-tap-highlight-color:transparent;}'+
+'.d3-end:active{background:radial-gradient(circle,rgba(123,255,168,.75),rgba(123,255,168,.25));}'+
 '.d3-pass{position:absolute;bottom:16px;left:14px;pointer-events:auto;background:linear-gradient(180deg,#FFD98A,#E0AC42);color:#241703;border:0;font-family:inherit;font-size:14px;font-weight:900;padding:11px 22px;border-radius:14px;}'+
 '.d3-menu{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(120% 80% at 50% 0%,rgba(10,30,22,.92),rgba(4,10,8,.97));font-family:Cairo,system-ui,Tahoma,sans-serif;direction:rtl;}'+
 '.d3-menu h2{color:#FFE9BE;font-size:22px;font-weight:900;margin:0 0 4px;}'+
@@ -701,6 +732,9 @@ function mount(host){
     startMatch(b.getAttribute('data-m'));
   });
   hud.querySelector('.d3-pass').addEventListener('click', function(){ playerPass(); });
+  hud.querySelector('.d3-end-l').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'l'); });
+  hud.querySelector('.d3-end-r').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'r'); });
+  hud.querySelector('.d3-end-c').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'r'); });
   D.ren.domElement.addEventListener('pointerdown', onTap);
   render();
   return { destroy:function(){
