@@ -171,7 +171,7 @@ function faceTex(card){
       g.restore();
     });
   }
-  /* paper sheen so the face is not a flat white rectangle under the casino lights */
+  /* paper sheen so the face is not a flat white rectangle under the room lights */
   var sh=g.createLinearGradient(0,0,W,H);
   sh.addColorStop(0,'rgba(255,255,255,.42)'); sh.addColorStop(.34,'rgba(255,255,255,0)');
   sh.addColorStop(.72,'rgba(255,255,255,0)'); sh.addColorStop(1,'rgba(120,100,70,.10)');
@@ -218,7 +218,7 @@ function chipFaceTex(v){
   var rg=g.createRadialGradient(N/2,N*0.36,8,N/2,N/2,N*0.56);
   rg.addColorStop(0,base[0]); rg.addColorStop(.62,base[1]); rg.addColorStop(1,base[2]);
   g.beginPath(); g.arc(N/2,N/2,N/2-2,0,Math.PI*2); g.fillStyle=rg; g.fill();
-  /* edge spots: the white dashes real casino chips carry round the rim */
+  /* edge spots: the white dashes real poker chips carry round the rim */
   g.save(); g.translate(N/2,N/2);
   for(var i=0;i<8;i++){
     g.rotate(Math.PI/4);
@@ -392,7 +392,7 @@ function build3D(){
   var side=new THREE.PointLight(0xFFD9A0, 7.5, 7, 2.0);
   side.position.set(3.0,1.7,1.2); scene.add(side);
 
-  /* علامات الطاولة: دايره الرهان والأسماء والأرقام — بترسم على الجوخ نفسه */
+  /* علامات الطاولة: دايره الشيبس والأسماء والأرقام — بترسم على الجوخ نفسه */
   T.markW=2048; T.markH=Math.round(2048*LAY.tableH/LAY.tableW);
   T.markCv=cv(T.markW,T.markH);
   T.markCtx=T.markCv.getContext('2d');
@@ -446,7 +446,7 @@ function fitCamera(){
     var ok=true;
     for(var i=0;i<corners.length;i++){
       var v=new THREE.Vector3(corners[i][0], 0.05, corners[i][1]).project(T.cam);
-      if(Math.abs(v.x)>0.94 || Math.abs(v.y)>0.92){ ok=false; break; }
+      if(Math.abs(v.x)>0.995 || Math.abs(v.y)>1.0){ ok=false; break; }
     }
     if(ok){ best=d; break; }
   }
@@ -480,7 +480,7 @@ function drawMarks(){
   for(var i=0;i<3;i++){
     var on = i<S.nBoxes;
     var cx=MX(LAY.boxesX[i]);
-    /* دايره الرهان */
+    /* دايره الشيبس */
     var r=0.42*WU;
     g.beginPath(); g.arc(cx, MZ(LAY.circleZ), r, 0, Math.PI*2);
     var rg=g.createRadialGradient(cx, MZ(LAY.circleZ)-r*0.3, r*0.1, cx, MZ(LAY.circleZ), r);
@@ -493,7 +493,7 @@ function drawMarks(){
     g.stroke(); g.setLineDash([]);
     /* اسم البيت + مجموعه + النتيجة */
     var b=S.boxes[i], t=total(b.hand);
-    var line = LABELS[i] + (b.bet? '  ·  رهان '+b.bet : '') + (b.hand.length? '  ·  '+t : '');
+    var line = LABELS[i] + (b.bet? '  ·  الشيبس '+b.bet : '') + (b.hand.length? '  ·  '+t : '');
     if(b.res) line += '  ·  ' + (b.res==='win'?'كسبت':(b.res==='lose'?'خسرت':'تعادل'));
     g.font='900 '+Math.round(0.10*WU)+'px Tajawal, Arial, sans-serif';
     g.fillStyle='rgba(4,26,18,.55)';
