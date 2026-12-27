@@ -137,22 +137,14 @@ function paint(){
     (function(idx){ box.addEventListener('click', function(){ if(S.phase==='bet' && idx<S.nBoxes){ S.sel=idx; paint(); } }); })(i);
     wrap.appendChild(box);
   }
-  var ctl=root.querySelector('.bj-ctl'); ctl.innerHTML='';
-  try{
-  if(S.phase==='bet'){
-    [1,2,3].forEach(function(n){ var b=document.createElement('button'); b.className='bj-btn'+(S.nBoxes===n?'':' ghost'); b.textContent=n+' بيت'; b.onclick=function(){ S.nBoxes=n; if(S.sel>=n) S.sel=0; paint(); }; ctl.appendChild(b); });
-    [50,10].forEach(function(v){ var b=document.createElement('button'); b.className='bj-chipbtn c'+v; b.textContent=v; b.onclick=function(){ addChip(v); }; ctl.appendChild(b); });
-    var clr=document.createElement('button'); clr.className='bj-btn ghost'; clr.textContent='امسح'; clr.onclick=function(){ S.boxes[S.sel].bet=0; paint(); }; ctl.appendChild(clr);
-    var dl=document.createElement('button'); dl.className='bj-btn'; dl.textContent='وزّع'; dl.onclick=deal; ctl.appendChild(dl);
-  } else if(S.phase==='play'){
-    var b=current(); if(b && !b.done){
-      var h=document.createElement('button'); h.className='bj-btn'; h.textContent='اسحب'; h.onclick=hit; ctl.appendChild(h);
-      var s=document.createElement('button'); s.className='bj-btn ghost'; s.textContent='قف'; s.onclick=stand; ctl.appendChild(s);
-    }
-  } else {
-    var nb=document.createElement('button'); nb.className='bj-btn'; nb.textContent='جولة جديدة'; nb.onclick=function(){ S.phase='bet'; resetBoxes(); hideMsg(); paint(); }; ctl.appendChild(nb);
-  }
-  }catch(e){ window.__bjerr=(e&&e.message)||String(e); }
+  var B=S.btns||{};
+  function show(k,on){ if(B[k]) B[k].style.display = on ? '' : 'none'; }
+  var betPhase = S.phase==='bet', playPhase = S.phase==='play', donePhase = S.phase==='done';
+  show('b1',betPhase); show('b2',betPhase); show('b3',betPhase);
+  show('c50',betPhase); show('c10',betPhase); show('clr',betPhase); show('deal',betPhase);
+  show('hit',playPhase); show('stand',playPhase); show('new',donePhase);
+  if(B.b1){ B.b1.className='bj-btn'+(S.nBoxes===1?'':' ghost'); B.b2.className='bj-btn'+(S.nBoxes===2?'':' ghost'); B.b3.className='bj-btn'+(S.nBoxes===3?'':' ghost'); }
+  if(B.deal) B.deal.disabled = totalBets()<=0 || totalBets()>S.bank;
 }
 function addChip(v){ if(S.phase!=='bet') return; var b=S.boxes[S.sel]; if(!b) return;
   if(S.bank - totalBets() - v < 0){ say('<b>الشيبس مش كفاية</b>'); return; }
@@ -218,6 +210,20 @@ function mount(host){
   dRow.appendChild(dLab); dRow.appendChild(dHand);
   var boxes=document.createElement('div'); boxes.className='bj-boxes';
   var ctl=document.createElement('div'); ctl.className='bj-ctl';
+  S.btns={};
+  (function(){
+    function mk(key,cls,label,fn){ var b=document.createElement('button'); b.className=cls; b.textContent=label; b.onclick=fn; ctl.appendChild(b); S.btns[key]=b; return b; }
+    mk('b1','bj-btn','1 بيت',function(){ S.nBoxes=1; if(S.sel>0)S.sel=0; paint(); });
+    mk('b2','bj-btn','2 بيت',function(){ S.nBoxes=2; if(S.sel>1)S.sel=0; paint(); });
+    mk('b3','bj-btn','3 بيت',function(){ S.nBoxes=3; paint(); });
+    mk('c50','bj-chipbtn c50','50',function(){ addChip(50); });
+    mk('c10','bj-chipbtn c10','10',function(){ addChip(10); });
+    mk('clr','bj-btn ghost','امسح',function(){ S.boxes[S.sel].bet=0; paint(); });
+    mk('deal','bj-btn','وزّع',deal);
+    mk('hit','bj-btn','اسحب',hit);
+    mk('stand','bj-btn ghost','قف',stand);
+    mk('new','bj-btn','جولة جديدة',function(){ S.phase='bet'; resetBoxes(); hideMsg(); paint(); });
+  })();
   var msg=document.createElement('div'); msg.className='bj-msg';
   root.appendChild(table); root.appendChild(top); root.appendChild(dRow); root.appendChild(boxes); root.appendChild(msg); root.appendChild(ctl);
   host.appendChild(root);
