@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1107';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1108';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4919,6 +4919,8 @@ function enterGuest(){
   showNoNet();
 }
 
+/* test hook: ?perf=1 / ?test=1 can jump straight to the home screen for screenshots */
+try { if (/[?&](test|perf)=1/.test(location.search)) window.__enterApp = enterApp; } catch(e){}
 function enterApp(){
   S.homeEl.style.display = 'flex';
   renderHome();

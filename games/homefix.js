@@ -1,0 +1,80 @@
+/* الشاشة الرئيسية: شبكة مرتبة، تايلات أقسام شكلها 3D، وشريط سفلي مش راكب على الكروت */
+(function(){
+'use strict';
+var CSS = [
+/* the lobby scrolls: nothing is allowed to sit under the bottom bar */
+'.cafe-home.cafe-lobby{overflow-y:auto !important;-webkit-overflow-scrolling:touch;',
+'  padding-bottom:calc(92px + env(safe-area-inset-bottom)) !important}',
+'.cafe-lobby .lb-stage{overflow:visible !important;height:auto !important;min-height:0 !important}',
+'.cafe-lobby .lb-rowwrap{overflow:visible !important;height:auto !important}',
+'.cafe-lobby .lb-secs{height:auto !important;overflow:visible !important;display:flex !important;',
+'  flex-direction:column !important;gap:12px !important}',
+
+/* section doors: two columns of gold-framed 3D tiles with a name plate */
+'.cafe-lobby .lb-chips{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;height:auto !important}',
+'.cafe-lobby .lb-chips>*{position:relative !important;height:74px !important;min-height:0 !important;',
+'  border-radius:16px !important;border:2px solid #F5C451 !important;padding:0 12px !important;',
+'  display:flex !important;align-items:center !important;justify-content:center !important;',
+'  font:900 14.5px/1.2 Tajawal,sans-serif !important;color:#FFF3D2 !important;text-align:center !important;',
+'  background:linear-gradient(180deg,#3A63E8 0%,#23409F 55%,#1A2F7C 100%) !important;',
+'  box-shadow:0 6px 0 rgba(0,0,0,.34),0 12px 22px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.32) !important;',
+'  text-shadow:0 2px 5px rgba(0,0,0,.55) !important;overflow:hidden !important}',
+'.cafe-lobby .lb-chips>*:active{transform:translateY(2px) !important;box-shadow:0 3px 0 rgba(0,0,0,.34) !important}',
+
+/* the games grid: three compact cards per row, name on a plate, picture above */
+'.cafe-lobby .lb-groups{display:flex !important;flex-direction:column !important;gap:14px !important;height:auto !important}',
+'.cafe-lobby .lb-groups .lb-row,.cafe-lobby .lb-groups .lb-grid{display:grid !important;',
+'  grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:10px !important;height:auto !important;overflow:visible !important}',
+'.cafe-lobby .lb-groups .lb-card{flex:none !important;width:auto !important;min-width:0 !important;',
+'  height:auto !important;min-height:0 !important;aspect-ratio:1/1.12 !important;border-radius:14px !important;',
+'  overflow:hidden !important;border:1px solid rgba(245,196,81,.45) !important;',
+'  box-shadow:0 8px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18) !important}',
+'.cafe-lobby .lb-groups .lb-card .lb-plate,.cafe-lobby .lb-groups .lb-card .lb-name{',
+'  font-size:11.5px !important;line-height:1.15 !important;padding:4px 6px !important}',
+
+/* the bottom bar: one clean row of icons, never on top of the content */
+'.cafe-lobby .lb-foot{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;',
+'  display:grid !important;grid-template-columns:repeat(6,1fr) !important;gap:2px 0 !important;',
+'  padding:6px 4px calc(6px + env(safe-area-inset-bottom)) !important;height:auto !important;',
+'  background:linear-gradient(180deg,rgba(8,14,34,.86),rgba(5,9,22,.98)) !important;',
+'  border-top:2px solid rgba(245,196,81,.45) !important;z-index:40 !important}',
+'.cafe-lobby .lb-foot .lb-fbtn{height:auto !important;padding:3px 0 !important;gap:2px !important}',
+'.cafe-lobby .lb-foot .cafe-3d-ico{width:26px !important;height:26px !important}',
+'.cafe-lobby .lb-foot .lb-flab{font-size:9px !important;line-height:1.1 !important}',
+
+/* doors wear their section picture behind a dark scrim, so they read as doors not words */
+'.cafe-lobby .lb-chips>*{background-size:cover !important;background-position:center !important}',
+
+'.cafe-lobby .lb-chips>*:nth-child(1){background-image:linear-gradient(180deg,rgba(6,12,32,.30) 0%,rgba(6,12,32,.62) 55%,rgba(6,12,32,.88) 100%),url("assets/lobby/sections/sec-tables.webp") !important}',
+'.cafe-lobby .lb-chips>*:nth-child(2){background-image:linear-gradient(180deg,rgba(6,12,32,.30) 0%,rgba(6,12,32,.62) 55%,rgba(6,12,32,.88) 100%),url("assets/lobby/sections/sec-cards.webp") !important}',
+'.cafe-lobby .lb-chips>*:nth-child(3){background-image:linear-gradient(180deg,rgba(6,12,32,.30) 0%,rgba(6,12,32,.62) 55%,rgba(6,12,32,.88) 100%),url("assets/lobby/sections/sec-cards.webp") !important}',
+'.cafe-lobby .lb-chips>*:nth-child(4){background-image:linear-gradient(180deg,rgba(6,12,32,.30) 0%,rgba(6,12,32,.62) 55%,rgba(6,12,32,.88) 100%),url("assets/lobby/sections/sec-mini.webp") !important}',
+'.cafe-lobby .lb-chips>*:nth-child(5){background-image:linear-gradient(180deg,rgba(6,12,32,.30) 0%,rgba(6,12,32,.62) 55%,rgba(6,12,32,.88) 100%),url("assets/lobby/sections/sec-mini.webp") !important}',
+'.cafe-lobby .lb-chips>*:nth-child(6){background-image:linear-gradient(180deg,rgba(6,12,32,.30) 0%,rgba(6,12,32,.62) 55%,rgba(6,12,32,.88) 100%),url("assets/lobby/sections/sec-tables.webp") !important}',
+'.cafe-lobby .lb-chips>*:nth-child(7){background-image:linear-gradient(180deg,rgba(6,12,32,.30) 0%,rgba(6,12,32,.62) 55%,rgba(6,12,32,.88) 100%),url("assets/lobby/sections/sec-all.webp") !important}',
+'.cafe-lobby .lb-chips>*:nth-child(8){background-image:linear-gradient(180deg,rgba(6,12,32,.30) 0%,rgba(6,12,32,.62) 55%,rgba(6,12,32,.88) 100%),url("assets/lobby/sections/sec-all.webp") !important}',
+
+/* the name plate is a bar of its own, so the text never sits on the picture */
+'.cafe-lobby .lb-groups .lb-card{display:flex !important;flex-direction:column !important}',
+'.cafe-lobby .lb-groups .lb-card .lb-plate,.cafe-lobby .lb-groups .lb-card .lb-name{',
+'  position:relative !important;z-index:3 !important;margin-top:auto !important;width:100% !important;',
+'  background:linear-gradient(180deg,rgba(6,10,20,.10),rgba(6,10,20,.88) 45%,rgba(4,7,15,.97)) !important;',
+'  color:#FFF3D2 !important;font-weight:900 !important;text-shadow:0 2px 5px rgba(0,0,0,.9) !important}',
+/* nothing hides under the bottom bar */
+'.cafe-lobby .lb-groups{padding-bottom:104px !important}',
+
+].join('\n');
+function inject(){
+  if (document.getElementById('cg-homefix-css')) return;
+  var st=document.createElement('style'); st.id='cg-homefix-css'; st.textContent=CSS;
+  document.head.appendChild(st);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+else inject();
+/* the lobby is repainted on every return, so keep the sheet at the end of <head> */
+try {
+  var mo = new MutationObserver(function(){ inject(); var st=document.getElementById('cg-homefix-css');
+    if (st && st.parentNode && st.parentNode.lastChild !== st) st.parentNode.appendChild(st); });
+  mo.observe(document.head, { childList:true });
+} catch(e){}
+})();
