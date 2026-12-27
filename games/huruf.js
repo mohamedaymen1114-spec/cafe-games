@@ -37,9 +37,9 @@ var CSS = `
   border:2px solid rgba(245,196,81,.55)}
 .hr-time i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4ADE80,#FFD24A 60%,#FF6B6B);
   transition:width .25s linear}
-.hr-form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.hr-form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px;margin-inline-end:6px}
 .hr-f{display:flex;flex-direction:column;align-items:stretch;gap:3px}
-.hr-fl{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;padding-inline-start:2px}
+.hr-fl{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;text-align:left;padding-inline-start:4px}
 .hr-in{flex:1 1 auto;min-width:0;height:38px;border-radius:12px;padding:0 12px;
   border:2px solid rgba(245,196,81,.55);background:rgba(6,14,40,.6);color:#fff;
   font:700 15px 'Tajawal',sans-serif;outline:none}
