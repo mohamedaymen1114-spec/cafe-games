@@ -144,6 +144,15 @@ var CSS = [
 '    text-align:center !important;min-height:0 !important}',
 '}',
 
+/* دومينو على الشاشة الواسعة: شريط عدّاد الأرقام (pipStrip) كان قاعد على أزرار «ترتيب/اسحب»،
+   اتنقل فوق فوق البورد في مكان فاضي ولبس خلفية عشان يتقرأ كعدّاد مش كأحجار */
+'@media (orientation:landscape) and (max-height:560px){',
+'  .dm-board .dm-strip{top:23% !important;left:50% !important;right:auto !important;',
+'    transform:translateX(-50%) !important;z-index:5 !important;padding:3px 6px !important;',
+'    border-radius:8px !important;background:rgba(4,10,8,.55) !important;',
+'    box-shadow:0 2px 8px rgba(0,0,0,.35) !important}',
+'}',
+
 ].join('\n');
 function inject(){
   if (document.getElementById('cg-homefix-css')) return;
