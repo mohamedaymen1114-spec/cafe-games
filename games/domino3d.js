@@ -222,7 +222,7 @@ function build(host){
   D.ready=true;
   window.addEventListener('resize', function(){
     var w=host.clientWidth||900, h=host.clientHeight||480;
-    ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); render();
+    ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); fitRoot(); render();
   });
   render();
   (function loop(){ if(!D.ready) return; render(); requestAnimationFrame(loop); })();
@@ -274,11 +274,13 @@ function clearTimers(){ V.timers.forEach(clearTimeout); V.timers=[]; }
 
 function ensureGroups(){
   if(D.grp) return;
-  D.chainG=new THREE.Group(); D.scene.add(D.chainG);
-  D.handG =new THREE.Group(); D.scene.add(D.handG);
-  D.oppG  =new THREE.Group(); D.scene.add(D.oppG);
-  D.boneG =new THREE.Group(); D.scene.add(D.boneG);
-  D.fxG   =new THREE.Group(); D.scene.add(D.fxG);
+  D.root=new THREE.Group(); D.scene.add(D.root);
+  D.chainG=new THREE.Group(); D.root.add(D.chainG);
+  D.handG =new THREE.Group(); D.root.add(D.handG);
+  D.oppG  =new THREE.Group(); D.root.add(D.oppG);
+  D.boneG =new THREE.Group(); D.root.add(D.boneG);
+  D.fxG   =new THREE.Group(); D.root.add(D.fxG);
+  fitRoot();
   D.grp=true;
   var _r=render;
   render=function(){ tickAnims(); _r(); };
@@ -324,6 +326,12 @@ function chainLayout(list){
 function faceAt(p, side){
   var c=Math.cos(p.rot), s=Math.sin(p.rot), lx=side*TW/2;
   return { x:p.x+lx*c, z:p.z-lx*s };
+}
+/* شاشة ضيقة (موبايل بالطول): نصغّر الطاولة كلها عشان تبان كاملة */
+function fitRoot(){
+  if(!D.root||!D.cam) return;
+  var a=D.cam.aspect||1.8, vis=7.43*a, k=Math.min(1, vis/10.2);
+  D.root.scale.setScalar(k);
 }
 function clearGroup(g){ while(g.children.length){ var c=g.children.pop(); if(c.geometry && c.userData.tmp) c.geometry.dispose(); } }
 function shadowUnder(x,z,rot,w,h){
