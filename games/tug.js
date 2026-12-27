@@ -21,7 +21,7 @@ var CSS = `
 .tg-box span{font:800 10px 'Tajawal',sans-serif;color:#FFE9A8}
 .tg-box b{font:900 15px 'Tajawal',sans-serif;color:#fff;direction:ltr}
 .tg-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.tg-field{position:relative;width:100%;flex:0 0 auto;height:min(58vh,470px);border-radius:16px;overflow:hidden;
+.tg-field{position:relative;width:100%;flex:1 1 auto;min-height:0;max-height:64vh;border-radius:16px;overflow:hidden;
   border:2px solid rgba(245,196,81,.55);box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.18);
   background:linear-gradient(180deg,#8FD0FF 0%,#BFE4FF 38%,#7CBF6A 39%,#3E8B3A 62%,#2A6329 100%)}
 .tg-sky{position:absolute;inset:0 0 58% 0;background:radial-gradient(60% 80% at 22% 12%,#FFF6C9,rgba(255,246,201,0) 60%)}
@@ -160,8 +160,8 @@ function mount(host){
   var act=document.createElement('button'); act.className='tg-act'; act.textContent='اسحب!';
   acts.appendChild(act);
 
-  root.appendChild(top); root.appendChild(stage); root.appendChild(power);
-  root.appendChild(tip); root.appendChild(acts); host.appendChild(root);
+  stage.appendChild(power); stage.appendChild(tip); stage.appendChild(acts);
+  root.appendChild(top); root.appendChild(stage); host.appendChild(root);
 
   S.rootEl=root; S.el={knot:knot,fl:fl,msg:msg,mark:mark,power:power,act:act,bMe:bMe.val,bOpp:bOpp.val,field:field,pips:pips};
   S.pos=0; S.pulls=0; S.best=0;
