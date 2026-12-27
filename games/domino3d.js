@@ -89,15 +89,96 @@ function ringShape(w,h,r,iw,ih,ir){
 /* ---------- البلاطة ---------- */
 var TW=1.24, TD=0.62, TH=0.235, PR=0.064; /* طول، عرض، سماكة، نصف قطر النقطة */
 var MAT={};
+/* ---------- خامات حقيقية CC0 (ambientCG) + HDRI (Poly Haven) ---------- */
+var TEXB='assets/tex/', HDRIB='assets/hdri/brown_photostudio_02_1k.hdr';
+var RT={};
+function loadTex(url, srgb, rx, ry, rot){
+  try{
+    var t=new THREE.TextureLoader().load(url);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    t.repeat.set(rx||1, ry||1);
+    if(rot) t.rotation=rot;
+    if(srgb) t.colorSpace=THREE.SRGBColorSpace;
+    t.anisotropy=8;
+    return t;
+  }catch(e){ return null; }
+}
+function loadRealTextures(){
+  if(RT.done) return;
+  RT.done=true;
+  RT.feltColor=loadTex(TEXB+'felt_color.jpg', true, 9, 5.6);
+  RT.feltNormal=loadTex(TEXB+'felt_normal.jpg', false, 9, 5.6);
+  RT.feltRough=loadTex(TEXB+'felt_rough.jpg', false, 9, 5.6);
+  RT.woodColor=loadTex(TEXB+'wood_color.jpg', true, 4, 3);
+  RT.woodNormal=loadTex(TEXB+'wood_normal.jpg', false, 4, 3);
+  RT.woodRough=loadTex(TEXB+'wood_rough.jpg', false, 4, 3);
+  RT.ivoryColor=loadTex(TEXB+'ivory_color.jpg', true, 2.4, 2.4);
+  RT.ivoryNormal=loadTex(TEXB+'ivory_normal.jpg', false, 2.4, 2.4);
+  RT.ivoryRough=loadTex(TEXB+'ivory_rough.jpg', false, 2.4, 2.4);
+}
+/* قارئ HDR/RGBE صغير — مفيش RGBELoader في الريبو */
+function parseHDR(buf){
+  var bytes=new Uint8Array(buf), pos=0;
+  function line(){ var s=''; while(pos<bytes.length){ var c=bytes[pos++]; if(c===10) break; s+=String.fromCharCode(c); } return s; }
+  if(line().indexOf('#?')!==0) throw new Error('not hdr');
+  while(true){ var l=line(); if(!l.length) break; }
+  var res=line(), m=res.match(/-Y\s+(\d+)\s+\+X\s+(\d+)/);
+  if(!m) throw new Error('bad res');
+  var h=+m[1], w=+m[2], out=new Float32Array(w*h*4), scan=new Uint8Array(w*4);
+  for(var y=0;y<h;y++){
+    if(pos+4>bytes.length) break;
+    if(bytes[pos]===2&&bytes[pos+1]===2&&(((bytes[pos+2]<<8)|bytes[pos+3])===w)){
+      pos+=4;
+      for(var c=0;c<4;c++){
+        var x=0;
+        while(x<w){
+          var cnt=bytes[pos++];
+          if(cnt>128){ cnt-=128; var v=bytes[pos++]; for(var i=0;i<cnt;i++) scan[(x++)*4+c]=v; }
+          else { for(var j=0;j<cnt;j++) scan[(x++)*4+c]=bytes[pos++]; }
+        }
+      }
+    } else {
+      for(var x2=0;x2<w;x2++){ scan[x2*4]=bytes[pos++]; scan[x2*4+1]=bytes[pos++]; scan[x2*4+2]=bytes[pos++]; scan[x2*4+3]=bytes[pos++]; }
+    }
+    for(var x3=0;x3<w;x3++){
+      var e=scan[x3*4+3], f=e?Math.pow(2,e-136):0, o=(y*w+x3)*4;
+      out[o]=scan[x3*4]*f; out[o+1]=scan[x3*4+1]*f; out[o+2]=scan[x3*4+2]*f; out[o+3]=1;
+    }
+  }
+  return {w:w,h:h,data:out};
+}
+function loadHDRI(ren, scene){
+  fetch(HDRIB).then(function(r){ return r.arrayBuffer(); }).then(function(buf){
+    var img=parseHDR(buf);
+    var t=new THREE.DataTexture(img.data, img.w, img.h, THREE.RGBAFormat, THREE.FloatType);
+    t.mapping=THREE.EquirectangularReflectionMapping;
+    t.needsUpdate=true;
+    var pm=new THREE.PMREMGenerator(ren);
+    var env=pm.fromEquirectangular(t).texture;
+    scene.environment=env;
+    D.envReal=env;
+    t.dispose(); pm.dispose();
+    if(D.ready) renderAll();
+  }).catch(function(e){ /* fallback: الاستوديو المتولّد */ });
+}
+
 function buildMats(){
-  var ivory=tex(noiseTex(256,'#E9D9B8',0.13,1.7), 2,1);
-  MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, color:0xFBF0DA, roughness:0.30, metalness:0.0, clearcoat:0.6, clearcoatRoughness:0.16, sheen:0.4, sheenColor:new THREE.Color(0xFFF3DC), envMapIntensity:1.15 });
+  loadRealTextures();
+  var ivory=RT.ivoryColor||tex(noiseTex(256,'#E9D9B8',0.13,1.7), 2,1);
+  MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, normalMap:RT.ivoryNormal||null, roughnessMap:RT.ivoryRough||null,
+    normalScale:new THREE.Vector2(0.85,0.85), color:0xFBF3E4, roughness:0.40, metalness:0.0,
+    clearcoat:0.34, clearcoatRoughness:0.30, sheen:0.25, sheenColor:new THREE.Color(0xFFF3DC), envMapIntensity:1.0 });
   MAT.ivoryDark=new THREE.MeshStandardMaterial({ color:0xB8A583, roughness:0.6, metalness:0.03 });
-  MAT.wood=new THREE.MeshStandardMaterial({ map:tex(woodCanvas(),1,1), color:0x8A6A4A, roughness:0.58, metalness:0.06, envMapIntensity:0.5 });
+  MAT.wood=new THREE.MeshStandardMaterial({ map:RT.woodColor||tex(woodCanvas(),1,1), normalMap:RT.woodNormal||null, roughnessMap:RT.woodRough||null,
+    normalScale:new THREE.Vector2(0.7,0.7), color:0xFFFFFF, roughness:0.62, metalness:0.05, envMapIntensity:0.75 });
   MAT.pip=new THREE.MeshStandardMaterial({ color:0x080605, roughness:0.55, metalness:0.08 });
   MAT.pipHole=new THREE.MeshStandardMaterial({ color:0x050403, roughness:0.95, metalness:0.0 });
-  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(0.9,0.9), color:0x1A9C6A, roughness:0.88, metalness:0.0, sheen:0.25, sheenColor:new THREE.Color(0x2f9e63), sheenRoughness:0.7, envMapIntensity:0.16 });
-  MAT.rail=new THREE.MeshStandardMaterial({ map:tex(woodCanvas(),3,2), color:0x6B4A30, roughness:0.5, metalness:0.1, envMapIntensity:0.55 });
+  MAT.felt=new THREE.MeshPhysicalMaterial({ map:RT.feltColor||tex(feltCanvas(),6,4), normalMap:RT.feltNormal||tex(feltNormal(),6,4),
+    roughnessMap:RT.feltRough||null, normalScale:new THREE.Vector2(1.35,1.35), color:0x2A8055, roughness:0.95, metalness:0.0,
+    sheen:0.5, sheenColor:new THREE.Color(0x3fae74), sheenRoughness:0.85, envMapIntensity:0.35 });
+  MAT.rail=new THREE.MeshStandardMaterial({ map:RT.woodColor?loadTex(TEXB+'wood_color.jpg', true, 3, 2):tex(woodCanvas(),3,2),
+    normalMap:RT.woodNormal?loadTex(TEXB+'wood_normal.jpg', false, 3, 2):null, normalScale:new THREE.Vector2(0.8,0.8),
+    color:0x9A7A58, roughness:0.45, metalness:0.12, envMapIntensity:0.9 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.22, metalness:0.97, envMapIntensity:1.2 });
   MAT.shadowOnly=new THREE.ShadowMaterial({ opacity:0.34 });
 }
@@ -188,6 +269,7 @@ function build(host){
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x050b08);
   scene.environment=makeEnv(ren);
+  loadHDRI(ren, scene);
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 80);
   cam.position.set(0, 7.9, 6.9);
   cam.lookAt(0, 0, 0.45);
