@@ -5,8 +5,6 @@ var CSS = [
 /* the lobby scrolls: nothing is allowed to sit under the bottom bar */
 '.cafe-home.cafe-lobby{overflow-y:auto !important;-webkit-overflow-scrolling:touch;',
 '  padding-bottom:calc(92px + env(safe-area-inset-bottom)) !important}',
-'.cafe-lobby .lb-stage{overflow:visible !important;height:auto !important;min-height:0 !important}',
-'.cafe-lobby .lb-rowwrap{overflow:visible !important;height:auto !important}',
 '.cafe-lobby .lb-secs{height:auto !important;overflow:visible !important;display:flex !important;',
 '  flex-direction:column !important;gap:12px !important}',
 
@@ -62,9 +60,6 @@ var CSS = [
 '  color:#FFF3D2 !important;font-weight:900 !important;text-shadow:0 2px 5px rgba(0,0,0,.9) !important}',
 /* nothing hides under the bottom bar */
 '.cafe-lobby .lb-groups{padding-bottom:104px !important}',
-'.ge-root{overflow-y:auto !important;overflow-x:hidden !important;grid-template-rows:auto auto auto auto auto !important;',
-'  height:100% !important;padding-bottom:calc(18px + env(safe-area-inset-bottom)) !important}',
-'.ge-root .ge-fill{overflow:visible !important;min-height:0 !important;flex:0 0 auto !important}',
 '.ge-root .ge-mid{max-height:30vh !important}'
 ,
 
