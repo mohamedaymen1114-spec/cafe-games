@@ -5,7 +5,8 @@
 ## HDRI
 | ملف | الأصل | المصدر | الترخيص |
 |---|---|---|---|
-| `assets/hdri/brown_photostudio_02_1k.hdr` | Brown Photostudio 02 (1K HDR) | Poly Haven — https://polyhaven.com/a/brown_photostudio_02 | CC0 |
+| `assets/hdri/comfy_cafe_1k.hdr` | Comfy Cafe (1K HDR) — **المستخدم حالياً** | Poly Haven — https://polyhaven.com/a/comfy_cafe | CC0 |
+| `assets/hdri/brown_photostudio_02_1k.hdr` | Brown Photostudio 02 (1K HDR) — بديل محفوظ | Poly Haven — https://polyhaven.com/a/brown_photostudio_02 | CC0 |
 
 ## خامات PBR (1K JPG، من ambientCG)
 | ملفات | الأصل | المصدر | الترخيص |
