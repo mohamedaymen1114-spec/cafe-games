@@ -1,0 +1,18 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دومينو 3D</title>
+<style>html,body{margin:0;height:100%;background:#050b08;overflow:hidden}#stage{position:absolute;inset:0}</style>
+</head><body>
+<div id="stage"></div>
+<script src="vendor/three.min.js"></script>
+<script src="games/domino3d.js"></script>
+<script>
+window.addEventListener('load', function(){
+  var host=document.getElementById('stage');
+  window.__errs=[];
+  window.addEventListener('error', function(e){ window.__errs.push(e.message); });
+  Domino3D.build(host);
+  Domino3D.demo();
+});
+</script>
+</body></html>

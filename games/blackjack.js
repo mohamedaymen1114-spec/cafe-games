@@ -8,7 +8,7 @@ var CSS = `
 .bj-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#050d0a;color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .bj-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .bj-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.bj-top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:8px;padding:9px 12px;flex-wrap:wrap;pointer-events:none}
+.bj-top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:7px;padding:34px 12px 6px;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,9,.82),rgba(4,12,9,0))}
 .bj-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,20,14,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:3px 12px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .bj-tag b{color:#FFF6DE;font-size:13px}
 .bj-msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;width:max-content;max-width:92%;text-align:center;font:900 14px 'Tajawal',sans-serif;
@@ -310,7 +310,7 @@ function ringShape(w,h,r,iw,ih,ir){
   s.holes.push(hole);
   return s;
 }
-var LAY = { boxesX:[-1.5,0,1.5], handZ:0.06, circleZ:0.74, circleR:0.26, labelZ:-0.50, resZ:0.98, dealerZ:-1.20, dealerLabZ:-0.76, tableW:5.9, tableH:3.2 };
+var LAY = { boxesX:[-1.5,0,1.5], handZ:0.30, circleZ:1.02, circleR:0.25, labelZ:-0.28, resZ:1.30, dealerZ:-1.15, dealerLabX:0, dealerLabZ:-0.56, tableW:5.9, tableH:3.2 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -420,7 +420,7 @@ function build3D(){
   deck.add(stack);
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
-  deck.position.set(2.42,0.0,-1.2); deck.rotation.y=-0.12;
+  deck.position.set(-2.48,0.0,-1.52); deck.rotation.y=0.12;
   scene.add(deck);
   T.deck=deck;
 
@@ -470,11 +470,9 @@ function drawMarks(){
   g.textAlign='center'; g.textBaseline='middle';
   /* علامة الطاولة في النص: «21» دهبي باهت يملأ الفراغ من غير ما يزحم الكروت */
   g.save();
-  g.globalAlpha=0.10; g.fillStyle='#F3C56A';
-  g.font='900 '+Math.round(1.55*WU)+'px Tajawal, Arial, sans-serif';
-  g.fillText('21', MX(0), MZ(-0.30));
-  g.globalAlpha=0.16; g.strokeStyle='#F3C56A'; g.lineWidth=6;
-  g.beginPath(); g.arc(MX(0), MZ(-0.30), 0.95*WU, 0.18*Math.PI, 0.82*Math.PI); g.stroke();
+  g.globalAlpha=0.055; g.fillStyle='#F3C56A';
+  g.font='900 '+Math.round(0.62*WU)+'px Tajawal, Arial, sans-serif';
+  g.fillText('21', MX(2.35), MZ(0.55));
   g.restore();
   /* خط الموزّع */
   g.strokeStyle='rgba(243,197,106,.20)'; g.lineWidth=3;
@@ -482,11 +480,11 @@ function drawMarks(){
   /* مجموع الموزّع تحت كروته، جوه الطاولة */
   var dline='الموزّع' + (S.dealer.length? '  ·  '+total(S.dealer) : '');
   g.font='900 '+Math.round(0.135*WU)+'px Tajawal, Arial, sans-serif';
-  var dw=g.measureText(dline).width+0.42*WU;
+  var dw=g.measureText(dline).width+0.40*WU;
   g.fillStyle='rgba(4,26,18,.78)';
-  roundRect(g, MX(0)-dw/2, MZ(LAY.dealerLabZ)-0.14*WU, dw, 0.28*WU, 0.14*WU); g.fill();
+  roundRect(g, MX(LAY.dealerLabX)-dw/2, MZ(LAY.dealerLabZ)-0.13*WU, dw, 0.26*WU, 0.13*WU); g.fill();
   g.strokeStyle='rgba(243,197,106,.45)'; g.lineWidth=3; g.stroke();
-  g.fillStyle='#FFE9A8'; g.fillText(dline, MX(0), MZ(LAY.dealerLabZ)+2);
+  g.fillStyle='#FFE9A8'; g.fillText(dline, MX(LAY.dealerLabX), MZ(LAY.dealerLabZ)+2);
   /* كل بيت في عمود لوحده: الاسم فوق، الدايره في النص، النتيجة تحت */
   for(var i=0;i<3;i++){
     var on = i<S.nBoxes;
