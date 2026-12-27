@@ -1860,7 +1860,9 @@ function knock(){
 
 function boardTileSize(){
   var w = window.innerWidth || 390, h = window.innerHeight || 780;
-  if (h < 640) return 48;
+  /* a short but wide screen has the room: the played tiles were 48px on a 1230px-wide
+     table and read as specks. scale with the height, and never shrink below 48 */
+  if (h < 640) return Math.round(Math.min(72, Math.max(48, h * 0.115)));
   if (w >= 520) return 66;
   return 60;
 }
