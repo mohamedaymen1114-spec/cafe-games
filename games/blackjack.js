@@ -138,6 +138,7 @@ function paint(){
     wrap.appendChild(box);
   }
   var ctl=root.querySelector('.bj-ctl'); ctl.innerHTML='';
+  try{
   if(S.phase==='bet'){
     [1,2,3].forEach(function(n){ var b=document.createElement('button'); b.className='bj-btn'+(S.nBoxes===n?'':' ghost'); b.textContent=n+' بيت'; b.onclick=function(){ S.nBoxes=n; if(S.sel>=n) S.sel=0; paint(); }; ctl.appendChild(b); });
     [50,10].forEach(function(v){ var b=document.createElement('button'); b.className='bj-chipbtn c'+v; b.textContent=v; b.onclick=function(){ addChip(v); }; ctl.appendChild(b); });
@@ -151,6 +152,7 @@ function paint(){
   } else {
     var nb=document.createElement('button'); nb.className='bj-btn'; nb.textContent='جولة جديدة'; nb.onclick=function(){ S.phase='bet'; resetBoxes(); hideMsg(); paint(); }; ctl.appendChild(nb);
   }
+  }catch(e){ window.__bjerr=(e&&e.message)||String(e); }
 }
 function addChip(v){ if(S.phase!=='bet') return; var b=S.boxes[S.sel]; if(!b) return;
   if(S.bank - totalBets() - v < 0){ say('<b>الشيبس مش كفاية</b>'); return; }
