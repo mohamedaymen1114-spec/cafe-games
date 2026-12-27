@@ -61,6 +61,13 @@ var CSS = [
 /* nothing hides under the bottom bar */
 '.cafe-lobby .lb-groups{padding-bottom:104px !important}',
 '.ge-root .ge-mid{max-height:30vh !important}',
+/* a game takes the whole screen: the lobby's own bars get out of its way instead of
+   sitting on top of the board */
+'body.cg-playing .cafe-gbar{display:none !important}',
+'body.cg-playing .cafe-lobby{display:none !important}',
+'body.cg-playing .lb-rail{display:none !important}',
+'body.cg-playing .cafe-practice-badge{bottom:8px !important}',
+
 /* the action bar sits on its own opaque plate, so a scrolled settings row can never
    show through it and read as two things stacked */
 '.ge-root .ge-bot{position:relative !important;z-index:6 !important;background:#070a09 !important}',
@@ -91,5 +98,20 @@ try {
   var mo = new MutationObserver(function(){ inject(); var st=document.getElementById('cg-homefix-css');
     if (st && st.parentNode && st.parentNode.lastChild !== st) st.parentNode.appendChild(st); });
   mo.observe(document.head, { childList:true });
+} catch(e){}
+
+/* the game host is display:flex exactly while a game is on screen */
+try {
+  function syncPlaying(){
+    var h = document.querySelector('.cafe-host');
+    var on = !!(h && h.children.length && getComputedStyle(h).display !== 'none');
+    if (document.body.classList.contains('cg-playing') !== on) document.body.classList.toggle('cg-playing', on);
+  }
+  var h0 = document.querySelector('.cafe-host');
+  if (h0){
+    new MutationObserver(syncPlaying).observe(h0, { attributes:true, attributeFilter:['style','class'], childList:true });
+  }
+  document.addEventListener('DOMContentLoaded', syncPlaying);
+  setInterval(syncPlaying, 700);
 } catch(e){}
 })();
