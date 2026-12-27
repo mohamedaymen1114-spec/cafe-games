@@ -222,7 +222,7 @@ function mount(host){
     mk('deal','bj-btn','وزّع',deal);
     mk('hit','bj-btn','اسحب',hit);
     mk('stand','bj-btn ghost','قف',stand);
-    mk('new','bj-btn','جولة جديدة',function(){ S.phase='bet'; resetBoxes(); hideMsg(); paint(); });
+    mk('new','bj-btn','جولة تانية',function(){ S.phase='bet'; resetBoxes(); hideMsg(); paint(); });
   })();
   var msg=document.createElement('div'); msg.className='bj-msg';
   root.appendChild(table); root.appendChild(top); root.appendChild(dRow); root.appendChild(boxes); root.appendChild(msg); root.appendChild(ctl);
