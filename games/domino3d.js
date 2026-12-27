@@ -395,7 +395,7 @@ function marker(p, active, which){
 function drawHand(st){
   clearGroup(D.handG);
   var hand=G.hands[0]||[];
-  var n=hand.length, sp=1.52;
+  var n=hand.length, sp=Math.min(1.52, 12.2/Math.max(n,1));
   hand.forEach(function(t,i){
     var m=makeTile(t.a,t.b);
     var off=i-(n-1)/2;
@@ -403,7 +403,7 @@ function drawHand(st){
     var sel=(V.sel===t.id);
     m.position.set(x, TH/2+0.03+(sel?0.46:0), z-(sel?0.26:0));
     m.rotation.set(-0.17-(sel?0.2:0), 0, -off*0.03);
-    m.scale.setScalar(1.14);
+    m.scale.setScalar(n>7?1.06:1.14);
     m.userData={kind:'hand', id:t.id};
     D.handG.add(m);
     D.handG.add(shadowUnder(x, z, 0, TW*1.1, TD*1.2));
