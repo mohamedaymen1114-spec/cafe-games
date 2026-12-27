@@ -72,7 +72,7 @@ var CSS = `
   box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.4)}
 .bj-chipbtn.c50{background:radial-gradient(circle at 50% 36%,#E2564A,#A5271C 64%,#6E140C)}
 .bj-chipbtn.c10{background:radial-gradient(circle at 50% 36%,#4A8BF0,#1B4FB8 64%,#0C2C72)}
-.bj-msg{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:88vw;bottom:15%;text-align:center;font:900 14px 'Tajawal',sans-serif;
+.bj-msg{position:relative;z-index:3;margin:2px auto 0;width:max-content;max-width:90vw;text-align:center;font:900 14px 'Tajawal',sans-serif;
   color:#FFF3D2;background:rgba(4,14,10,.9);border:1px solid rgba(243,197,106,.4);border-radius:13px;padding:9px 18px;
   box-shadow:0 12px 30px rgba(0,0,0,.6);z-index:8;display:none}
 .bj-msg.show{display:block}
@@ -196,8 +196,8 @@ function settle(){
   }
   S.wins+=won; S.losses+=lost; S.pushes+=push;
   snd(won?'win':'lose');
-  var head = won>lost ? '<b>كسبت '+won+' بيت</b>' : (won<lost ? '<b>خسرت '+lost+' بيت</b>' : '<b>تعادل</b>');
-  say(head + ' · الموزّع ' + d);
+  var head = won>lost ? '<b>كسبت '+won+' بيت</b>' : (won<lost ? '<b>خسرت '+lost+' بيت</b>' : (won? '<b>بيت كسب وبيت خسر</b>' : '<b>تعادل</b>'));
+  say(head + (d>21 ? ' · الموزّع زاد عن 21 ('+d+')' : ' · الموزّع '+d));
   paint();
 }
 function mount(host){
@@ -217,7 +217,7 @@ function mount(host){
   var boxes=document.createElement('div'); boxes.className='bj-boxes';
   var ctl=document.createElement('div'); ctl.className='bj-ctl';
   var msg=document.createElement('div'); msg.className='bj-msg';
-  root.appendChild(table); root.appendChild(top); root.appendChild(dRow); root.appendChild(boxes); root.appendChild(ctl); root.appendChild(msg);
+  root.appendChild(table); root.appendChild(top); root.appendChild(dRow); root.appendChild(boxes); root.appendChild(msg); root.appendChild(ctl);
   host.appendChild(root);
   paint();
 }
