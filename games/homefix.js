@@ -61,6 +61,16 @@ var CSS = [
 /* nothing hides under the bottom bar */
 '.cafe-lobby .lb-groups{padding-bottom:104px !important}',
 '.ge-root .ge-mid{max-height:30vh !important}'
+/* short screens: the game page scrolls as one sheet, so its settings and shop are
+   always reachable instead of being clipped under the action bar */
+'@media (max-height:560px){',
+'.ge-root{grid-template-rows:auto auto auto auto auto !important;overflow-y:auto !important;',
+'  -webkit-overflow-scrolling:touch !important;align-content:start !important;gap:8px !important}',
+'.ge-root .ge-fill{overflow:visible !important;max-height:none !important;min-height:0 !important}',
+'.ge-root .ge-mid{max-height:16vh !important;min-height:0 !important}',
+'.ge-root .ge-hero-wrap{min-height:0 !important}',
+'}',
+'@media (max-height:430px){.ge-root .ge-mid{display:none !important}}',
 ,
 
 ].join('\n');
