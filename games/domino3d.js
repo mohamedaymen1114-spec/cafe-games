@@ -109,9 +109,9 @@ function loadRealTextures(){
   RT.feltColor=loadTex(TEXB+'felt_color.jpg', true, 9, 5.6);
   RT.feltNormal=loadTex(TEXB+'felt_normal.jpg', false, 9, 5.6);
   RT.feltRough=loadTex(TEXB+'felt_rough.jpg', false, 9, 5.6);
-  RT.woodColor=loadTex(TEXB+'wood_color.jpg', true, 4, 3);
-  RT.woodNormal=loadTex(TEXB+'wood_normal.jpg', false, 4, 3);
-  RT.woodRough=loadTex(TEXB+'wood_rough.jpg', false, 4, 3);
+  RT.woodColor=loadTex(TEXB+'wood_color.jpg', true, 2.6, 2.6);
+  RT.woodNormal=loadTex(TEXB+'wood_normal.jpg', false, 2.6, 2.6);
+  RT.woodRough=loadTex(TEXB+'wood_rough.jpg', false, 2.6, 2.6);
   RT.ivoryColor=loadTex(TEXB+'ivory_color.jpg', true, 2.4, 2.4);
   RT.ivoryNormal=loadTex(TEXB+'ivory_normal.jpg', false, 2.4, 2.4);
   RT.ivoryRough=loadTex(TEXB+'ivory_rough.jpg', false, 2.4, 2.4);
@@ -174,19 +174,41 @@ function pipAOTex(){
   MAT._ao=t; return t;
 }
 
+function pipFaceTex(){
+  var c=cv(256,256), g=c.getContext('2d');
+  g.clearRect(0,0,256,256);
+  var cx=128, cy=128, r=124;
+  var rg=g.createRadialGradient(cx,cy,0,cx,cy,r);
+  rg.addColorStop(0,'#050505'); rg.addColorStop(0.86,'#0A0A0A'); rg.addColorStop(0.97,'#141414'); rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fill();
+  g.strokeStyle='rgba(255,255,255,0.95)'; g.lineWidth=6; g.lineCap='round';
+  g.shadowColor='rgba(255,255,255,0.9)'; g.shadowBlur=6;
+  g.beginPath(); g.arc(cx,cy,r*0.82, Math.PI*1.04, Math.PI*1.60); g.stroke();
+  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+}
+function arcTex(){
+  var c=cv(128,128), g=c.getContext('2d');
+  g.clearRect(0,0,128,128);
+  g.strokeStyle='rgba(255,255,255,0.95)'; g.lineWidth=7; g.lineCap='round';
+  g.shadowColor='rgba(255,255,255,0.85)'; g.shadowBlur=7;
+  g.beginPath(); g.arc(64,64,50, Math.PI*1.02, Math.PI*1.62); g.stroke();
+  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
+}
 function buildMats(){
   loadRealTextures();
   var ivory=RT.ivoryColor||tex(noiseTex(256,'#E9D9B8',0.13,1.7), 2,1);
   MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, normalMap:RT.ivoryNormal||null, roughnessMap:RT.ivoryRough||null,
-    normalScale:new THREE.Vector2(0.7,0.7), color:0xF4EFE6, roughness:0.16, metalness:0.0,
-    clearcoat:1.0, clearcoatRoughness:0.10, sheen:0.0, envMapIntensity:1.5 });
-  MAT.ivoryDark=new THREE.MeshPhysicalMaterial({ color:0x171310, roughness:0.22, metalness:0.0, clearcoat:0.6, clearcoatRoughness:0.22 });
+    normalScale:new THREE.Vector2(0.7,0.7), color:0xEFE8DA, roughness:0.085, metalness:0.0,
+    clearcoat:1.0, clearcoatRoughness:0.02, sheen:0.0, envMapIntensity:1.15 });
+  MAT.ivoryDark=new THREE.MeshStandardMaterial({ color:0x111214, roughness:0.62, metalness:0.0 });
   MAT.wood=new THREE.MeshStandardMaterial({ map:RT.woodColor||tex(woodCanvas(),1,1), normalMap:RT.woodNormal||null, roughnessMap:RT.woodRough||null,
-    normalScale:new THREE.Vector2(0.7,0.7), color:0xFFFFFF, roughness:0.62, metalness:0.05, envMapIntensity:0.75 });
-  MAT.pipWall=new THREE.MeshStandardMaterial({ color:0x120E0B, roughness:0.62, metalness:0.0, envMapIntensity:0.35, side:THREE.BackSide });
-  MAT.pipFloor=new THREE.MeshPhysicalMaterial({ color:0x070504, roughness:0.10, metalness:0.0, clearcoat:1.0, clearcoatRoughness:0.04, envMapIntensity:0.9 });
-  MAT.pipAO=new THREE.MeshBasicMaterial({ map:pipAOTex(), transparent:true, opacity:0.75, depthWrite:false });
+    normalScale:new THREE.Vector2(0.7,0.7), color:0xCE8340, roughness:0.40, metalness:0.05, envMapIntensity:0.75 });
+  MAT.pipWall=new THREE.MeshBasicMaterial({ color:0x0A0908, side:THREE.BackSide });
+  MAT.pipFloor=new THREE.MeshBasicMaterial({ color:0x070606 });
+  MAT.pipAO=new THREE.MeshBasicMaterial({ map:pipAOTex(), transparent:true, opacity:0.55, depthWrite:false });
   MAT.pipEdge=new THREE.MeshStandardMaterial({ color:0xFFF6E6, roughness:0.35, metalness:0.0, transparent:true, opacity:0.55 });
+  MAT.pipArc=new THREE.MeshBasicMaterial({ map:arcTex(), transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending });
+  MAT.pipFace=new THREE.MeshBasicMaterial({ map:pipFaceTex(), transparent:true, depthWrite:false });
   MAT.pip=new THREE.MeshStandardMaterial({ color:0x080605, roughness:0.55, metalness:0.08 });
   MAT.pipHole=new THREE.MeshStandardMaterial({ color:0x050403, roughness:0.95, metalness:0.0 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:RT.feltColor||tex(feltCanvas(),6,4), normalMap:RT.feltNormal||tex(feltNormal(),6,4),
@@ -199,7 +221,7 @@ function buildMats(){
   MAT.shadowOnly=new THREE.ShadowMaterial({ opacity:0.34 });
 }
 var GEO={}, BODY_CACHE={};
-var BODY_TOP=(TH-0.05)/2+0.032;
+var BODY_TOP=(TH-0.084)/2+0.042;
 function pipXY(v, cx){
   var out=[]; (LAYOUT[v]||[]).forEach(function(p){ out.push([cx+p[0]*0.142, p[1]*0.130]); }); return out;
 }
@@ -210,8 +232,8 @@ function bodyGeo(a,b){
   pipXY(a,-TW*0.25).concat(pipXY(b,TW*0.25)).forEach(function(p){
     var h=new THREE.Path(); h.absarc(p[0], -p[1], PR, 0, Math.PI*2, true); sh.holes.push(h);
   });
-  var g=new THREE.ExtrudeGeometry(sh, { depth:TH-0.05, bevelEnabled:true, bevelThickness:0.032, bevelSize:0.032, bevelSegments:7, curveSegments:18 });
-  g.translate(0,0,-(TH-0.05)/2);
+  var g=new THREE.ExtrudeGeometry(sh, { depth:TH-0.084, bevelEnabled:true, bevelThickness:0.042, bevelSize:0.058, bevelSegments:12, curveSegments:18 });
+  g.translate(0,0,-(TH-0.084)/2);
   BODY_CACHE[key]=g; return g;
 }
 function buildGeo(){
@@ -223,6 +245,8 @@ function buildGeo(){
   GEO.pipFloor=new THREE.CircleGeometry(PR*1.0,22);
   GEO.pipAO=new THREE.PlaneGeometry(PR*2.7,PR*2.7);
   GEO.pipEdge=new THREE.TorusGeometry(PR*0.99,0.004,6,24);
+  GEO.pipArc=new THREE.PlaneGeometry(PR*2.3,PR*2.3);
+  GEO.pipFace=new THREE.PlaneGeometry(PR*2.12,PR*2.12);
   GEO.groove=new THREE.BoxGeometry(0.022,0.028,TD-0.17);
 }
 var LAYOUT={
@@ -274,6 +298,10 @@ function makeTile(a, b, opts){
       var ao=new THREE.Mesh(GEO.pipAO, MAT.pipAO);
       ao.rotation.x=-Math.PI/2; ao.position.set(px, BODY_TOP+0.0010, pz);
       g.add(ao);
+      /* وش النقطة: قرص غامق بيغطي حرف الحفرة + قوس لمعة على الحرف */
+      var face=new THREE.Mesh(GEO.pipFace, MAT.pipFace);
+      face.rotation.x=-Math.PI/2; face.position.set(px, BODY_TOP+0.0018, pz);
+      g.add(face);
     });
   }
   half(a, -TW*0.25);
@@ -311,7 +339,7 @@ function build(host){
   ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace;
   ren.toneMapping=THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure=0.80;
+  ren.toneMappingExposure=0.95;
   host.appendChild(ren.domElement);
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x050b08);
@@ -333,7 +361,7 @@ function build(host){
 
   /* إضاءة استوديو */
   scene.add(new THREE.HemisphereLight(0xFFF0D8, 0x14241A, 0.45));
-  var key=new THREE.SpotLight(0xFFF3DE, 175, 32, Math.PI/4.2, 0.42, 1.25);
+  var key=new THREE.SpotLight(0xFFE3BC, 175, 32, Math.PI/4.2, 0.42, 1.25);
   key.position.set(-5.0, 6.6, 3.6); key.target.position.set(0,0,0.2);
   key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.normalBias=0.02; key.shadow.radius=4; key.shadow.camera.near=2; key.shadow.camera.far=22;
   scene.add(key); scene.add(key.target);
@@ -345,6 +373,8 @@ function build(host){
   var rim=new THREE.SpotLight(0xA9C8FF, 120, 24, Math.PI/3.0, 0.9, 1.5);
   rim.position.set(-4.5,6.5,-6.5); rim.target.position.set(0,0,0); scene.add(rim); scene.add(rim.target);
   var spec=new THREE.PointLight(0xFFF6E2, 40, 10, 2.0); spec.position.set(-2.5,3.2,3.4); scene.add(spec);
+  /* لمعة: مصدر قريب من محور الكاميرا عشان السطح الأفقي يعكس نوره */
+  var glint=new THREE.PointLight(0xFFF4E6, 26, 9.0, 2.0); glint.position.set(0.4,5.6,3.4); scene.add(glint);
 
   D.ren=ren; D.scene=scene; D.cam=cam; D.host=host;
   D.tiles=new THREE.Group(); scene.add(D.tiles);
