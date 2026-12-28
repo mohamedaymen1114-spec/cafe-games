@@ -142,8 +142,9 @@ function cropOne(geo){
 }
 function loadModels(cb){
   if(GL.ready||GL.loading){ if(cb)cb(); return; }
+  /* القطع بقت مبنية بالكود — مفيش GLB للقطع */
+  GL.ready=false; if(cb)cb(); return;
   GL.loading=true;
-  var files={ meeple:'assets/models/meeple.glb' };
   var left=1;
   Object.keys(files).forEach(function(k){
     fetch(files[k]).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); })
@@ -357,29 +358,16 @@ function rollDice(){ return 1+Math.floor(Math.random()*6); }
 /* ---------- الرسم ---------- */
 var TOK_SCALE=null;
 function makeToken(p){
+  /* قطعة لودو مبنية بالكود: قاعدة + جسم + كورة — ارتفاعها ١.٢ خانة */
   var g=new THREE.Group();
-  if(false && GL.ready && GL.geo.meeple){   /* الميبِل اتقفل: القص الهندسي كسر الشكل — رجعنا البيدق */
-    var geo=GL.geo.meeple;
-    if(!TOK_SCALE){
-      var bb=geo.boundingBox;
-      geo.rotateX(-Math.PI/2);                 /* الميبل جاي نايم — نوقفه على رجليه */
-      geo.computeBoundingBox(); bb=geo.boundingBox;
-      var hh=bb.max.y-bb.min.y;
-      var k=(C*1.40)/hh;                       /* طول الميبِل ≈ ١.٣ خانة */
-      geo.scale(k,k,k);
-      geo.computeBoundingBox();
-      var bb2=geo.boundingBox;
-      geo.translate(-(bb2.max.x+bb2.min.x)/2, -bb2.min.y, -(bb2.max.z+bb2.min.z)/2);
-      geo.computeBoundingBox();
-      TOK_SCALE=true;
-    }
-    var m=new THREE.Mesh(geo, MAT.tok[p]);
-    m.castShadow=true; m.receiveShadow=true; g.add(m);
-  } else {
-    var cone=new THREE.Mesh(new THREE.ConeGeometry(C*0.28,C*0.7,20), MAT.tok[p]);
-    cone.position.y=C*0.35; cone.castShadow=true; g.add(cone);
-  }
-  g.add(contactShadow(C*0.72));
+  var R=C*0.25, bH=C*0.10, top=C*1.20, hR=C*0.145, bodyTop=C*0.86;
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(R,R,bH,28), MAT.tok[p]);
+  base.position.y=bH/2; base.castShadow=true; base.receiveShadow=true; g.add(base);
+  var body=new THREE.Mesh(new THREE.CylinderGeometry(C*0.085,C*0.155,bodyTop-bH,24), MAT.tok[p]);
+  body.position.y=bH+(bodyTop-bH)/2; body.castShadow=true; body.receiveShadow=true; g.add(body);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(hR,20,14), MAT.tok[p]);
+  head.position.y=top-hR; head.castShadow=true; g.add(head);
+  g.add(contactShadow(C*0.62));
   return g;
 }
 function layout(){
