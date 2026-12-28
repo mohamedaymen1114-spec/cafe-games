@@ -252,8 +252,7 @@ function build(host){
   scene.background=new THREE.Color(0x14301f);
   scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 120);
-  cam.position.set(0, 9.2, 11.4);
-  cam.lookAt(0, 0, 0.15);
+  fitCam(cam, W, H);
 
   /* أرضية تحت الطربيزة */
   /* نفس بيئة الدومينو: جوخ أخضر بيملأ الكادر + حرف خشب + شريط دهبي */
@@ -325,7 +324,19 @@ function build(host){
 function onResize(){
   if(!B.ren||!B.host) return;
   var W=B.host.clientWidth||900, H=B.host.clientHeight||480;
-  B.ren.setSize(W,H,false); B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
+  B.ren.setSize(W,H,false); fitCam(B.cam, W, H); render();
+}
+function fitCam(cam, W, H){
+  /* الكاميرا بتظبط نفسها: اللوح كله داخل الكادر مهما كان مقاس الشاشة */
+  var fov=40*Math.PI/180, vh=2*Math.tan(fov/2);
+  var aspect=(W||900)/(H||480);
+  var dW=(13.9*1.0)/(vh*aspect);
+  var dV=(8.2*1.0)/vh;
+  var d=Math.max(dW,dV);
+  cam.aspect=aspect;
+  cam.position.set(0, d*0.66, d*0.70);
+  cam.lookAt(0,0,0.22);
+  cam.updateProjectionMatrix();
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }
 
