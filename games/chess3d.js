@@ -149,12 +149,12 @@ function knightGeo(){
   sh.moveTo(P[0][0],P[0][1]);
   for(var i=1;i<P.length;i++) sh.lineTo(P[i][0],P[i][1]);
   sh.lineTo(P[0][0],P[0][1]);
-  var g=new THREE.ExtrudeGeometry(sh,{depth:0.34,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.025,bevelSegments:2,curveSegments:12});
+  var g=new THREE.ExtrudeGeometry(sh,{depth:0.30,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.025,bevelSegments:2,curveSegments:12});
   g.center();
   g.computeBoundingBox();
   g.translate(0,-g.boundingBox.min.y,0);
   g.computeBoundingBox();
-  var sc=(1.42*1.02)/Math.max(0.01,(g.boundingBox.max.y-g.boundingBox.min.y));
+  var sc=(1.30*1.02)/Math.max(0.01,(g.boundingBox.max.y-g.boundingBox.min.y));
   g.scale(sc,sc,1);
   g.computeVertexNormals();
   return g;
@@ -199,7 +199,7 @@ function makePiece(kind, white){
     var ch=add(new THREE.Mesh(GEO.crossH, MAT.gold)); ch.position.y=1.44;
   } else {
     var kb=add(new THREE.Mesh(GEO.knightBase, mat)); kb.position.y=0.10;
-    var kg=new THREE.Mesh(GEO.knight, mat); kg.position.y=0.20; add(kg);
+    var kg=new THREE.Mesh(GEO.knight, mat); kg.position.y=0.20; kg.rotation.y=0.12; add(kg);
   }
   return g;
 }
@@ -626,7 +626,14 @@ function onTapBoard(e){
   render();
 }
 
-window.Chess3D={ showcase:function(){ try{ if(B.pieces){ while(B.pieces.children.length) B.pieces.remove(B.pieces.children[0]); } var order=['r','n','b','q','k','p']; for(var i=0;i<6;i++){ var g=makePiece(order[i], i<5); g.position.set(squareX(i+1), 0.135, squareZ(6)); B.pieces.add(g); } B.cam.position.set(0, 4.0, 7.0); B.cam.lookAt(0, 0.55, 0.2); B.cam.updateProjectionMatrix(); render(); return 'ok'; }catch(e){ return 'e'+e.message } },
+window.Chess3D={ showcase:function(only){ try{
+    if(B.pieces){ while(B.pieces.children.length) B.pieces.remove(B.pieces.children[0]); }
+    var order=['r','n','b','q','k','p'];
+    if(only){ var g=makePiece(only,true); g.position.set(squareX(4), 0.135, squareZ(4)); B.pieces.add(g);
+      B.cam.position.set(0.9, 1.5, 2.6); B.cam.lookAt(squareX(4), 0.55, squareZ(4)); }
+    else { for(var i=0;i<6;i++){ var h=makePiece(order[i], i<5); h.position.set(squareX(i+1), 0.135, squareZ(6)); B.pieces.add(h); }
+      B.cam.position.set(0, 2.2, 6.2); B.cam.lookAt(0, 0.66, 0.40); }
+    B.cam.updateProjectionMatrix(); render(); return 'ok'; }catch(e){ return 'e'+e.message } },
   cam:function(px,py,pz,tx,ty,tz){ try{ B.cam.position.set(px,py,pz); B.cam.lookAt(tx,ty,tz); B.cam.updateProjectionMatrix(); render(); return 1; }catch(e){ return 'e'+e.message } },
   build:build, mount:mount, start:start, selfTest:selfTest,
   gameState:function(){ return GS?{ turn:GS.turn, over:GS.over, winner:GS.winner, check:inCheck(GS.b,GS.turn) }:null; },
