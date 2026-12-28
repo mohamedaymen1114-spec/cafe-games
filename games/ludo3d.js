@@ -120,6 +120,26 @@ function glbMat(g){
   if(pbr.baseColorTexture) o.map=glbTex(g, pbr.baseColorTexture.index);
   return new THREE.MeshStandardMaterial(o);
 }
+function cropOne(geo){
+  /* الموديل ورقة فيها أكتر من ميبِل — نقص ميبِل واحد بس */
+  var g2=geo.index?geo.toNonIndexed():geo;
+  var pos=g2.attributes.position, nrm=g2.attributes.normal;
+  var minX=1e9,minZ=1e9;
+  for(var i=0;i<pos.count;i++){ var x=pos.getX(i), z=pos.getZ(i); if(x<minX)minX=x; if(z<minZ)minZ=z; }
+  var limX=minX+0.0156, limZ=minZ+0.0298, P=[], N=[];
+  for(var t=0;t+2<pos.count;t+=3){
+    var cx=(pos.getX(t)+pos.getX(t+1)+pos.getX(t+2))/3;
+    var cz=(pos.getZ(t)+pos.getZ(t+1)+pos.getZ(t+2))/3;
+    if(cx<limX && cz<limZ){
+      for(var k2=0;k2<3;k2++){ P.push(pos.getX(t+k2),pos.getY(t+k2),pos.getZ(t+k2)); if(nrm) N.push(nrm.getX(t+k2),nrm.getY(t+k2),nrm.getZ(t+k2)); }
+    }
+  }
+  var ng=new THREE.BufferGeometry();
+  ng.setAttribute('position', new THREE.Float32BufferAttribute(P,3));
+  if(N.length) ng.setAttribute('normal', new THREE.Float32BufferAttribute(N,3));
+  ng.computeBoundingBox();
+  return ng;
+}
 function loadModels(cb){
   if(GL.ready||GL.loading){ if(cb)cb(); return; }
   GL.loading=true;
@@ -131,6 +151,7 @@ function loadModels(cb){
       var g={};
       parseGLB(buf, g, function(){
         var geo = glbGeo(g);
+        if(geo && k==='meeple'){ try{ geo=cropOne(geo); }catch(e){ GL.err='crop:'+e.message; } }
         if(geo){ GL.geo[k]=geo; GL.mat[k]=glbMat(g); }
         if(--left===0){ GL.ready=!!GL.geo.meeple; if(cb)cb(); }
       });
@@ -148,11 +169,13 @@ function buildMats(){
   MAT.plate=new THREE.MeshPhysicalMaterial({ color:0xC9B085, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
   MAT.track=new THREE.MeshPhysicalMaterial({ color:0xEFE0C2, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
   MAT.safe=new THREE.MeshPhysicalMaterial({ color:0xB99F73, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
+  MAT.outline=new THREE.MeshBasicMaterial({ color:0x101210, side:THREE.BackSide });
   MAT.rim=new THREE.MeshStandardMaterial({ color:0x6B5A3E, roughness:0.7, metalness:0.0 });
   MAT.col=[];
   for(var i=0;i<4;i++) MAT.col.push(new THREE.MeshPhysicalMaterial({ color:COLORS[i], roughness:0.38, clearcoat:0.4, clearcoatRoughness:0.3, envMapIntensity:0.9 }));
   MAT.tok=[];
-  for(var j=0;j<4;j++) MAT.tok.push(new THREE.MeshPhysicalMaterial({ color:COLORS[j], roughness:0.34, clearcoat:0.45, clearcoatRoughness:0.28, envMapIntensity:0.95 }));
+  for(var j=0;j<4;j++){ var c0=new THREE.Color(COLORS[j]); c0.multiplyScalar(0.62);
+    MAT.tok.push(new THREE.MeshPhysicalMaterial({ color:c0, roughness:0.3, clearcoat:0.5, clearcoatRoughness:0.25, envMapIntensity:1.0 })); }
   MAT.dice=new THREE.MeshPhysicalMaterial({ color:0xFAF6EC, roughness:0.4, clearcoat:0.35, envMapIntensity:0.8 });
 }
 function cx(col){ return (col-(N-1)/2)*C; }
@@ -342,7 +365,7 @@ function makeToken(p){
       geo.rotateX(-Math.PI/2);                 /* الميبل جاي نايم — نوقفه على رجليه */
       geo.computeBoundingBox(); bb=geo.boundingBox;
       var hh=bb.max.y-bb.min.y;
-      var k=(C*1.75)/hh;                       /* طول الميبِل ≈ ١.٣ خانة */
+      var k=(C*1.40)/hh;                       /* طول الميبِل ≈ ١.٣ خانة */
       geo.scale(k,k,k);
       geo.computeBoundingBox();
       var bb2=geo.boundingBox;
