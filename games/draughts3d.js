@@ -42,7 +42,7 @@ function tileCanvas(base, dark){
 }
 function feltCanvas(){
   var N=512, c=cv(N,N), g=c.getContext('2d');
-  g.fillStyle='#24583B'; g.fillRect(0,0,N,N);
+  g.fillStyle='#3E7E58'; g.fillRect(0,0,N,N);
   for(var i=0;i<60000;i++){
     g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.028)':'rgba(0,0,0,0.045)';
     g.fillRect(Math.random()*N,Math.random()*N,1,1);
@@ -119,7 +119,7 @@ function buildMats(){
     bumpMap:tex(tileCanvas('#5A3520',true),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, metalness:0.0,
     clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4),
-    normalScale:new THREE.Vector2(1.5,1.5), color:0x24583B, roughness:0.95, metalness:0.0,
+    normalScale:new THREE.Vector2(1.5,1.5), color:0xE6F5EA, roughness:0.95, metalness:0.0,
     sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
   MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58,
     roughness:0.45, metalness:0.1, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.9 });
@@ -161,14 +161,14 @@ function build(host){
   ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace;
   ren.toneMapping=THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure=0.86;
+  ren.toneMappingExposure=0.98;
   host.appendChild(ren.domElement);
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x14301f);
   scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 120);
-  cam.position.set(0, 10.6, 12.6);
-  cam.lookAt(0, 0, 0.1);
+  cam.position.set(0, 12.4, 8.5);
+  cam.lookAt(0, 0, 0.15);
 
   /* جوخ بيملأ الكادر */
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
@@ -206,7 +206,8 @@ function build(host){
   });
 
   /* إضاءة استوديو */
-  scene.add(new THREE.HemisphereLight(0xFFF0D8, 0x1A2A20, 0.66));
+  scene.add(new THREE.HemisphereLight(0xFFF6E4, 0x2E5A42, 0.85));
+  scene.add(new THREE.AmbientLight(0xE8FFF0, 0.18));
   var key=new THREE.SpotLight(0xFFE7C4, 160, 42, Math.PI/4.4, 0.45, 1.2);
   key.position.set(-6.2,8.6,5.6); key.target.position.set(0,0,0.1);
   key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004;
