@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1177';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1178';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7156,7 +7156,7 @@ function renderLobbyHome(){
     var tables = [
       { name:'دومينو', art:'assets/cards/card-domino.webp', go:function(){ launch('domino'); } },
       { name:'لودو', art:'assets/cards/card-ludo.webp', go:function(){ launch('ludo'); } },
-      { name:'إكس أو', art:'assets/cards/card-xo-3d.png', go:function(){ launch('xo'); } },
+      { name:'إكس أو', art:'assets/cards/card-xo-3d.png', go:function(){ launch('xo3d'); } },
       { name:'الذاكرة', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory'); } },
       { name:'بلياردو', art:'assets/cards/card-billiards.webp', go:function(){ launch(BILLIARDS_3D ? 'billiards3d' : 'billiards'); } },
       { name:'شطرنج', art:'assets/cards/card-chess-3d.png', go:function(){ launch('chess3d'); } },
@@ -8116,7 +8116,7 @@ function openGame(def){
 /* which section a game belongs to: its own loop, never the same one for everything */
 var SECTION_OF = {
   /* board games share the café table loop, card games the cards loop, the slots floor its own */
-  domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table', chess3d:'table', reversi3d:'table',
+  domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table', chess3d:'table', reversi3d:'table', xo3d:'table',
   backgammon:'table', reversi:'table', sudoku:'table', mahjong:'table', fourline:'table',
   ballsort:'table', billiards:'table', billiards3d:'table', snakeladder:'table',
   balloons:'table', apples:'table', cups:'table', goods:'table',
