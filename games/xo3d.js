@@ -185,16 +185,21 @@ function loadXO(cb){
     XG.geo.board=B0.g; XG.mat.board=glbMat(B0.mat);
     /* القطع: قطرها 0.60 من المربع، قاعدةها على 0.13 */
     function piece(o, targetDia){
-      var b=o.g.boundingBox, d=Math.max(b.max.x-b.min.x, b.max.z-b.min.z);
+      var b=o.g.boundingBox;
+      var cx0=(b.max.x+b.min.x)/2, cz0=(b.max.z+b.min.z)/2, minY=b.min.y;
+      var d=Math.max(b.max.x-b.min.x, b.max.z-b.min.z);
       var k=targetDia/d;
-      o.g.scale(k,k,k);
-      o.g.translate(-(b.max.x+b.min.x)/2*k, -b.min.y*k, -(b.max.z+b.min.z)/2*k);
+      o.g.scale(k,k,k);                        /* scale() بيعيد حساب boundingBox — لازم الأرقام تتاخد قبله */
+      o.g.translate(-cx0*k, -minY*k, -cz0*k);
       o.g.computeBoundingBox();
       return o;
     }
     piece(R0, SQ*0.62); piece(S0, SQ*0.58);
     XG.geo.o=R0.g; XG.mat.o=glbMat(R0.mat);
     XG.geo.x=S0.g; XG.mat.x=glbMat(S0.mat);
+    /* ألوان قوية مشبعة (Main ١:٤٦م): أحمر غامق للاعب، أزرق ملكي للخصم */
+    XG.mat.x.map=null; XG.mat.x.color.setHex(0xC1121F); XG.mat.x.roughness=0.34; XG.mat.x.metalness=0.0; XG.mat.x.needsUpdate=true;
+    XG.mat.o.map=null; XG.mat.o.color.setHex(0x14309E); XG.mat.o.roughness=0.34; XG.mat.o.metalness=0.0; XG.mat.o.needsUpdate=true;
     XG.ready=true;
     if(cb)cb();
   }).catch(function(e){ XG.err=String(e&&e.message||e); if(cb)cb(); });
@@ -248,8 +253,8 @@ function build(host){
   scene.background=new THREE.Color(0x2E6B4B);
   scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 120);
-  cam.position.set(0, 9.8, 7.0);
-  cam.lookAt(0, 0, 0.15);
+  cam.position.set(0, 11.0, 5.1);
+  cam.lookAt(0, 0, 0.0);
 
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.02; felt.receiveShadow=true; scene.add(felt);
