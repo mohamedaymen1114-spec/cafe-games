@@ -104,7 +104,7 @@ function build(host){
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.05; felt.receiveShadow=true; scene.add(felt);
 
   /* طاولة خشب بإطار دهبي */
-  var tw=7.4, td=11.4;
+  var tw=11.4, td=7.4;
   var table=new THREE.Mesh(new THREE.BoxGeometry(tw,0.5,td), MAT.wood);
   table.position.set(0,-0.28,0); table.receiveShadow=true; table.castShadow=true; scene.add(table);
   [[0,td/2-0.1,tw,0.24],[0,-td/2+0.1,tw,0.24],[-tw/2+0.1,0,0.24,td-0.4],[tw/2-0.1,0,0.24,td-0.4]].forEach(function(r){
@@ -128,11 +128,11 @@ function build(host){
 function fitCam(cam,W,H){
   var fov=40*Math.PI/180, vh=2*Math.tan(fov/2);
   var aspect=(W||900)/(H||480);
-  var dV=(11.9*1.02)/vh;
-  var dW=(7.6*1.02)/(vh*aspect);
+  var dV=(8.8*1.0)/vh;
+  var dW=(12.9*1.0)/(vh*aspect);
   var d=Math.max(dV,dW);
   cam.aspect=aspect;
-  cam.position.set(0, d*0.80, d*0.60);
+  cam.position.set(0, d*0.78, d*0.62);
   cam.lookAt(0,0.15,0);
   cam.updateProjectionMatrix();
 }
@@ -191,7 +191,7 @@ function deal(){
   layout(); paintHud();
 }
 function worldPos(t){
-  return { x:(t.x/2-2)*TILE, y:t.layer*TH, z:(t.y/2-4)*TILE };
+  return { x:(t.y/2-4)*TILE, y:t.layer*TH, z:(t.x/2-2)*TILE };   /* اللوح بالعرض عشان يملأ الشاشة */
 }
 function makeTile(t){
   var p=worldPos(t);
