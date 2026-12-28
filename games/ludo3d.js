@@ -358,7 +358,7 @@ function rollDice(){ return 1+Math.floor(Math.random()*6); }
 var TOK_SCALE=null;
 function makeToken(p){
   var g=new THREE.Group();
-  if(GL.ready && GL.geo.meeple){
+  if(false && GL.ready && GL.geo.meeple){   /* الميبِل اتقفل: القص الهندسي كسر الشكل — رجعنا البيدق */
     var geo=GL.geo.meeple;
     if(!TOK_SCALE){
       var bb=geo.boundingBox;
@@ -379,7 +379,7 @@ function makeToken(p){
     var cone=new THREE.Mesh(new THREE.ConeGeometry(C*0.28,C*0.7,20), MAT.tok[p]);
     cone.position.y=C*0.35; cone.castShadow=true; g.add(cone);
   }
-  g.add(contactShadow(C*1.05));
+  g.add(contactShadow(C*0.72));
   return g;
 }
 function layout(){
