@@ -90,7 +90,7 @@ function fitCam(cam,W,H){
     var ok=true;
     for(var i=0;i<pts.length;i++){
       var q=pts[i].clone().project(cam);
-      if(Math.abs(q.x)>0.99||Math.abs(q.y)>0.99){ ok=false; break; }
+      if(Math.abs(q.x)>0.90||Math.abs(q.y)>0.90){ ok=false; break; }
     }
     if(ok){ best=d; found=true; break; }
   }
