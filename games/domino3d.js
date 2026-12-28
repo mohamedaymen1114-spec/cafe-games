@@ -346,7 +346,7 @@ function loadTileGLB(url){
     GLB.json=json; GLB.bin=bin;
     var c0=(json.materials[0].pbrMetallicRoughness.baseColorFactor||[0.894,0.855,0.788,1]);
     var c1=(json.materials[1].pbrMetallicRoughness.baseColorFactor||[0.10,0.10,0.11,1]);
-    GLB.matIvory=new THREE.MeshStandardMaterial({ color:new THREE.Color(0xE4DAC9), roughness:0.44, metalness:0.0, envMapIntensity:0.85, side:THREE.DoubleSide });
+    GLB.matIvory=new THREE.MeshPhysicalMaterial({ color:new THREE.Color(0xDFD0B2), roughness:0.40, metalness:0.0, clearcoat:0.22, clearcoatRoughness:0.45, envMapIntensity:0.55, side:THREE.DoubleSide });
     GLB.matPip=new THREE.MeshStandardMaterial({ color:new THREE.Color(0x111111), roughness:0.55, metalness:0.0, envMapIntensity:0.12, side:THREE.DoubleSide });
     GLB.ok=true; GLB.ready=true;
     if(D.ready) renderAll();
@@ -435,7 +435,7 @@ function build(host){
   ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace;
   ren.toneMapping=THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure=0.88;
+  ren.toneMappingExposure=0.80;
   host.appendChild(ren.domElement);
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x050b08);
@@ -457,20 +457,20 @@ function build(host){
 
   /* إضاءة استوديو */
   scene.add(new THREE.HemisphereLight(0xFFF0D8, 0x14241A, 0.45));
-  var key=new THREE.SpotLight(0xFFE3BC, 175, 32, Math.PI/4.2, 0.42, 1.25);
+  var key=new THREE.SpotLight(0xFFE3BC, 140, 32, Math.PI/4.2, 0.42, 1.25);
   key.position.set(-5.0, 6.6, 3.6); key.target.position.set(0,0,0.2);
   key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.normalBias=0.02; key.shadow.radius=4; key.shadow.camera.near=2; key.shadow.camera.far=22;
   scene.add(key); scene.add(key.target);
   var fill=new THREE.DirectionalLight(0xFFF2E2, 0.32); fill.position.set(7,4,-2); scene.add(fill);
-  var top=new THREE.DirectionalLight(0xFFF6E8, 0.34); top.position.set(1.2, 12, 2.6);
+  var top=new THREE.DirectionalLight(0xFFF1DC, 0.26); top.position.set(1.2, 12, 2.6);
   top.castShadow=true; top.shadow.mapSize.set(2048,2048); top.shadow.radius=6; top.shadow.bias=-0.0004;
   top.shadow.camera.left=-7; top.shadow.camera.right=7; top.shadow.camera.top=6; top.shadow.camera.bottom=-6; top.shadow.camera.near=2; top.shadow.camera.far=22;
   scene.add(top);
   var rim=new THREE.SpotLight(0xA9C8FF, 120, 24, Math.PI/3.0, 0.9, 1.5);
   rim.position.set(-4.5,6.5,-6.5); rim.target.position.set(0,0,0); scene.add(rim); scene.add(rim.target);
-  var spec=new THREE.PointLight(0xFFF6E2, 40, 10, 2.0); spec.position.set(-2.5,3.2,3.4); scene.add(spec);
+  var spec=new THREE.PointLight(0xFFF6E2, 30, 10, 2.0); spec.position.set(-2.5,3.2,3.4); scene.add(spec);
   /* لمعة: مصدر قريب من محور الكاميرا عشان السطح الأفقي يعكس نوره */
-  var glint=new THREE.PointLight(0xFFF4E6, 26, 9.0, 2.0); glint.position.set(0.4,5.6,3.4); scene.add(glint);
+  var glint=new THREE.PointLight(0xFFF4E6, 16, 9.0, 2.0); glint.position.set(0.4,5.6,3.4); scene.add(glint);
 
   D.ren=ren; D.scene=scene; D.cam=cam; D.host=host;
   D.tiles=new THREE.Group(); scene.add(D.tiles);
@@ -640,23 +640,40 @@ function drawChain(st, opts){
     var need=!!(opts&&opts.ends);
     D.ends={ l:{x:a.x-Math.sign(Math.cos(pos[0].rot)||1)*0.0, z:a.z}, r:{x:b.x, z:b.z} };
     D.ends.l={x:a.x, z:a.z}; D.ends.r={x:b.x, z:b.z};
-    marker(a, need && st.canL, 'l');
-    marker(b, need && st.canR, 'r');
+    marker(a, need && st.canL, 'l', pos[0]);
+    marker(b, need && st.canR, 'r', pos[pos.length-1]);
   } else D.ends=null;
   return meshes;
 }
-function marker(p, active, which){ return; /* اتشالت: كانت بتقرا كخط بيج غريب على الجوخ */
-  var _unused=p;
-  /* خانة الطرف المفتوح: بتظهر بس لما اللاعب يختار بلاطة والطرف ده ينفع */
+function glowTex(){
+  if(MAT._glow) return MAT._glow;
+  var N=256, c=cv(N,N), g=c.getContext('2d');
+  g.clearRect(0,0,N,N);
+  var rg=g.createRadialGradient(N/2,N/2,0,N/2,N/2,N*0.5);
+  rg.addColorStop(0.00,'rgba(255,240,196,0.95)');
+  rg.addColorStop(0.34,'rgba(255,220,142,0.55)');
+  rg.addColorStop(0.66,'rgba(255,198,96,0.20)');
+  rg.addColorStop(1.00,'rgba(255,190,80,0)');
+  g.fillStyle=rg; g.fillRect(0,0,N,N);
+  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  MAT._glow=t; return t;
+}
+function marker(p, active, which, tp){
+  /* الطرف اللي ينفع تلعب فيه: نور دافي بيتسرّب من تحت حرف البلاطة، مش خط */
   if(!active) return;
   var g=new THREE.Group();
-  var line=new THREE.Mesh(new THREE.PlaneGeometry(TD*1.7,TD*1.7),
-    new THREE.MeshBasicMaterial({ map:ringTex(), transparent:true, opacity:0.95, depthWrite:false }));
-  line.rotation.x=-Math.PI/2;
-  g.add(line);
-  g.position.set(p.x, 0.012, p.z);
-  g.userData.pulse=active?1.6:0.9;
-  g.userData.quiet=true;
+  var gx=p.x, gz=p.z;
+  if(tp){ gx=tp.x+(p.x-tp.x)*0.62; gz=tp.z+(p.z-tp.z)*0.62; }
+  var wide=new THREE.Mesh(new THREE.PlaneGeometry(TD*3.6, TD*3.6),
+    new THREE.MeshBasicMaterial({ map:glowTex(), transparent:true, opacity:0.40, depthWrite:false, blending:THREE.AdditiveBlending }));
+  wide.rotation.x=-Math.PI/2; g.add(wide);
+  var core=new THREE.Mesh(new THREE.PlaneGeometry(TD*1.7, TD*1.7),
+    new THREE.MeshBasicMaterial({ map:glowTex(), transparent:true, opacity:0.50, depthWrite:false, blending:THREE.AdditiveBlending }));
+  core.rotation.x=-Math.PI/2; core.position.y=0.002; g.add(core);
+  var warm=new THREE.PointLight(0xFFD79A, 4.2, TD*3.6, 2.0);
+  warm.position.set(0,0.50,0); g.add(warm);
+  g.position.set(gx, 0.018, gz);
+  g.userData.pulse=true; g.userData.quiet=true;
   D.fxG.add(g);
 }
 
