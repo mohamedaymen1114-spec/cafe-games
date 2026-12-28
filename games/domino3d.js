@@ -180,7 +180,7 @@ function buildMats(){
   MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, normalMap:RT.ivoryNormal||null, roughnessMap:RT.ivoryRough||null,
     normalScale:new THREE.Vector2(0.7,0.7), color:0xF4EFE6, roughness:0.16, metalness:0.0,
     clearcoat:1.0, clearcoatRoughness:0.10, sheen:0.0, envMapIntensity:1.5 });
-  MAT.ivoryDark=new THREE.MeshPhysicalMaterial({ color:0x171310, roughness:0.18, metalness:0.0, clearcoat:1.0, clearcoatRoughness:0.08 });
+  MAT.ivoryDark=new THREE.MeshPhysicalMaterial({ color:0x171310, roughness:0.22, metalness:0.0, clearcoat:0.6, clearcoatRoughness:0.22 });
   MAT.wood=new THREE.MeshStandardMaterial({ map:RT.woodColor||tex(woodCanvas(),1,1), normalMap:RT.woodNormal||null, roughnessMap:RT.woodRough||null,
     normalScale:new THREE.Vector2(0.7,0.7), color:0xFFFFFF, roughness:0.62, metalness:0.05, envMapIntensity:0.75 });
   MAT.pipWall=new THREE.MeshStandardMaterial({ color:0x120E0B, roughness:0.62, metalness:0.0, envMapIntensity:0.35, side:THREE.BackSide });
@@ -337,7 +337,7 @@ function build(host){
   key.position.set(-5.0, 6.6, 3.6); key.target.position.set(0,0,0.2);
   key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.normalBias=0.02; key.shadow.radius=4; key.shadow.camera.near=2; key.shadow.camera.far=22;
   scene.add(key); scene.add(key.target);
-  var fill=new THREE.DirectionalLight(0xCFE2FF, 0.35); fill.position.set(7,4,-2); scene.add(fill);
+  var fill=new THREE.DirectionalLight(0xFFF2E2, 0.32); fill.position.set(7,4,-2); scene.add(fill);
   var top=new THREE.DirectionalLight(0xFFF6E8, 0.34); top.position.set(1.2, 12, 2.6);
   top.castShadow=true; top.shadow.mapSize.set(2048,2048); top.shadow.radius=6; top.shadow.bias=-0.0004;
   top.shadow.camera.left=-7; top.shadow.camera.right=7; top.shadow.camera.top=6; top.shadow.camera.bottom=-6; top.shadow.camera.near=2; top.shadow.camera.far=22;
