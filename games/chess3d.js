@@ -86,56 +86,61 @@ function buildMats(){
   MAT.tileLight=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#E3CB9E',false),1,1), bumpMap:tex(tileCanvas('#E3CB9E',false),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.tileDark=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#4E2C1A',true),1,1), bumpMap:tex(tileCanvas('#4E2C1A',true),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(1.5,1.5), color:0xE6F5EA, roughness:0.95, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
-  MAT.white=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#EFE6D2',false),1,1), color:0xFFFFFF, roughness:0.35, clearcoat:0.5, clearcoatRoughness:0.25, envMapIntensity:0.8 });
-  MAT.black=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#2A2622',true),1,1), color:0xFFFFFF, roughness:0.34, clearcoat:0.55, clearcoatRoughness:0.22, envMapIntensity:0.9 });
+  MAT.white=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#EFE6D2',false),1,1), color:0xFFFFFF, roughness:0.35, metalness:0.0, clearcoat:0.35, clearcoatRoughness:0.3, envMapIntensity:0.7 });
+  MAT.black=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#2A2622',true),1,1), color:0xFFFFFF, roughness:0.35, metalness:0.0, clearcoat:0.4, clearcoatRoughness:0.28, envMapIntensity:0.8 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
 }
 function lathe(pts,seg){
-  return new THREE.LatheGeometry(pts.map(function(p){ return new THREE.Vector2(p[0],p[1]); }), seg||36);
+  return new THREE.LatheGeometry(pts.map(function(p){ return new THREE.Vector2(p[0],p[1]); }), seg||64);
 }
+/* بروفايلات على طريقة قطع الشطرنج الحقيقية: قاعدة عريضة، حلقة، جسم، رقبة، راس */
+var PROF={
+  p:[[0,0],[0.215,0],[0.225,0.02],[0.225,0.055],[0.17,0.075],[0.135,0.10],[0.115,0.17],[0.10,0.26],
+     [0.115,0.29],[0.145,0.315],[0.145,0.335],[0.105,0.355],[0.115,0.40],[0.10,0.44],[0.065,0.475],[0.03,0.50],[0,0.505]],
+  r:[[0,0],[0.245,0],[0.255,0.025],[0.255,0.075],[0.19,0.10],[0.165,0.13],[0.155,0.34],[0.175,0.38],
+     [0.235,0.41],[0.235,0.47],[0.19,0.50],[0.185,0.545],[0.10,0.545],[0.10,0.50],[0,0.50]],
+  b:[[0,0],[0.245,0],[0.255,0.025],[0.255,0.075],[0.185,0.105],[0.15,0.14],[0.125,0.30],[0.145,0.36],
+     [0.175,0.40],[0.145,0.44],[0.115,0.48],[0.155,0.53],[0.145,0.58],[0.10,0.63],[0.045,0.685],[0,0.70]],
+  q:[[0,0],[0.27,0],[0.28,0.028],[0.28,0.085],[0.20,0.115],[0.165,0.15],[0.14,0.34],[0.16,0.42],
+     [0.215,0.47],[0.245,0.53],[0.21,0.57],[0.155,0.60],[0.19,0.65],[0.215,0.70],[0.19,0.735],[0.13,0.755],[0.06,0.775],[0,0.78]],
+  k:[[0,0],[0.285,0],[0.295,0.028],[0.295,0.09],[0.21,0.12],[0.175,0.16],[0.15,0.36],[0.17,0.44],
+     [0.225,0.50],[0.255,0.56],[0.22,0.60],[0.165,0.635],[0.20,0.69],[0.225,0.74],[0.20,0.775],[0.14,0.795],[0.07,0.815],[0,0.82]]
+};
 function buildGeo(){
   GEO.tile=new THREE.BoxGeometry(SQ*0.985,0.14,SQ*0.985);
-  GEO.pawn=lathe([[0,0],[0.20,0],[0.22,0.02],[0.22,0.05],[0.13,0.09],[0.11,0.16],[0.16,0.20],[0.17,0.26],[0.12,0.30],[0.09,0.33],[0,0.36]]);
-  GEO.rook=lathe([[0,0],[0.24,0],[0.26,0.03],[0.26,0.07],[0.17,0.11],[0.15,0.30],[0.20,0.36],[0.21,0.44],[0.17,0.46],[0,0.46]]);
-  GEO.bishop=lathe([[0,0],[0.24,0],[0.26,0.03],[0.26,0.07],[0.15,0.12],[0.13,0.24],[0.19,0.30],[0.14,0.36],[0.09,0.42],[0.13,0.46],[0.06,0.52],[0,0.54]]);
-  GEO.queen=lathe([[0,0],[0.26,0],[0.28,0.03],[0.28,0.08],[0.17,0.13],[0.14,0.30],[0.22,0.38],[0.24,0.46],[0.16,0.50],[0.10,0.56],[0.12,0.60],[0,0.62]]);
-  GEO.king=lathe([[0,0],[0.27,0],[0.29,0.03],[0.29,0.08],[0.18,0.13],[0.15,0.32],[0.23,0.40],[0.25,0.48],[0.17,0.52],[0.11,0.58],[0.13,0.62],[0,0.64]]);
-  /* knight: بروفايل حصان extruded */
-  var sh=new THREE.Shape();
-  sh.moveTo(-0.16,0); sh.lineTo(0.16,0); sh.lineTo(0.17,0.08);
-  sh.quadraticCurveTo(0.22,0.16,0.15,0.24);
-  sh.lineTo(0.06,0.30); sh.lineTo(0.13,0.36); sh.lineTo(0.05,0.40);
-  sh.lineTo(-0.02,0.36); sh.lineTo(-0.12,0.34);
-  sh.quadraticCurveTo(-0.20,0.28,-0.16,0.18);
-  sh.lineTo(-0.15,0.08); sh.lineTo(-0.16,0);
-  GEO.knight=new THREE.ExtrudeGeometry(sh,{depth:0.22,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.02,bevelSegments:2,curveSegments:8});
-  GEO.knight.center();
-  GEO.knight.computeBoundingBox();
-  GEO.knight.translate(0, -GEO.knight.boundingBox.min.y, 0);
-  GEO.crown=new THREE.TorusGeometry(0.10,0.022,8,20);
-  GEO.ball=new THREE.SphereGeometry(0.055,12,10);
-  GEO.cross1=new THREE.BoxGeometry(0.05,0.16,0.05);
-  GEO.cross2=new THREE.BoxGeometry(0.14,0.045,0.05);
+  GEO.p=lathe(PROF.p,64); GEO.r=lathe(PROF.r,64); GEO.b=lathe(PROF.b,64);
+  GEO.q=lathe(PROF.q,64); GEO.k=lathe(PROF.k,64);
+  GEO.crown=new THREE.TorusGeometry(0.115,0.022,10,32);
+  GEO.ball=new THREE.SphereGeometry(0.055,14,12);
+  GEO.cross1=new THREE.BoxGeometry(0.045,0.15,0.045);
+  GEO.cross2=new THREE.BoxGeometry(0.13,0.042,0.045);
+  GEO.kBase=lathe([[0,0],[0.245,0],[0.255,0.025],[0.255,0.075],[0.18,0.11],[0.16,0.20],[0,0.22]],48);
 }
 function makePiece(kind, white){
   var g=new THREE.Group();
   var mat = white?MAT.white:MAT.black;
-  var geo = kind==='p'?GEO.pawn: kind==='r'?GEO.rook: kind==='n'?GEO.knight: kind==='b'?GEO.bishop: kind==='q'?GEO.queen: GEO.king;
   if(kind==='n'){
-    var b1=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.29,0.09,28), mat); b1.position.y=0.045;
-    var b2=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.22,0.26,24), mat); b2.position.y=0.22;
-    var neck=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.30,0.17), mat); neck.position.set(0.02,0.45,0); neck.rotation.z=0.22;
-    var head=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.15,0.16), mat); head.position.set(0.09,0.60,0); head.rotation.z=-0.18;
-    var ear1=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.09,8), mat); ear1.position.set(0.02,0.68,0.045);
-    var ear2=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.09,8), mat); ear2.position.set(0.02,0.68,-0.045);
-    [b1,b2,neck,head,ear1,ear2].forEach(function(q){ q.castShadow=true; q.receiveShadow=true; g.add(q); });
+    var base=new THREE.Mesh(GEO.kBase, mat); base.position.y=0;
+    var neck=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.155,0.30,32), mat); neck.position.set(0.015,0.34,0); neck.rotation.z=0.20;
+    var head=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.155,0.165), mat); head.position.set(0.085,0.50,0); head.rotation.z=-0.22;
+    var mane=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.26,0.14), mat); mane.position.set(-0.06,0.42,0); mane.rotation.z=0.35;
+    var ear=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.10,10), mat); ear.position.set(0.01,0.58,0);
+    [base,neck,head,mane,ear].forEach(function(q){ q.castShadow=true; q.receiveShadow=true; g.add(q); });
+    g.scale.setScalar(0.65);
     return g;
   }
+  var geo = kind==='p'?GEO.p: kind==='r'?GEO.r: kind==='b'?GEO.b: kind==='q'?GEO.q: GEO.k;
   var m=new THREE.Mesh(geo, mat);
-  m.scale.setScalar(1.32);
   m.castShadow=true; m.receiveShadow=true; g.add(m);
-  if(kind==='q'){ var t=new THREE.Mesh(GEO.crown, MAT.gold); t.rotation.x=Math.PI/2; t.position.y=0.80; g.add(t); var b=new THREE.Mesh(GEO.ball,MAT.gold); b.position.y=0.865; g.add(b); }
-  if(kind==='k'){ var c1=new THREE.Mesh(GEO.cross1,MAT.gold); c1.position.y=0.90; g.add(c1); var c2=new THREE.Mesh(GEO.cross2,MAT.gold); c2.position.y=0.925; g.add(c2); }
+  if(kind==='q'){
+    var t=new THREE.Mesh(GEO.crown, MAT.gold); t.rotation.x=Math.PI/2; t.position.y=0.775; g.add(t);
+    var b2=new THREE.Mesh(GEO.ball, MAT.gold); b2.position.y=0.80; g.add(b2);
+  }
+  if(kind==='k'){
+    var c1=new THREE.Mesh(GEO.cross1, MAT.gold); c1.position.y=0.885; g.add(c1);
+    var c2=new THREE.Mesh(GEO.cross2, MAT.gold); c2.position.y=0.905; g.add(c2);
+  }
+  g.scale.setScalar(0.65);
   return g;
 }
 function squareX(c){ return (c-3.5)*SQ; }
