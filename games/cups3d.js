@@ -2,7 +2,7 @@
    الخلط ومابتتغيرش، والخلط حركة بس. تدريب بس: مفيش كوينز بتتحرك هنا. */
 (function(){
 'use strict';
-var SLOTS=[-1.78,0,1.78], CUP_R=0.60, CUP_H=1.15, CUP_Z=1.05;
+var SLOTS=[-2.55,0,2.55], CUP_R=0.96, CUP_H=1.84, CUP_Z=0.95, LIFT=1.55;
 var B={ready:false,scene:null,cam:null,ren:null,host:null,cups:[],ball:null,raf:0};
 var S={slotOf:[0,1,2], ballCup:1, phase:'idle', wins:0, rounds:0, msg:'دوس ابدأ الجولة', busy:false, picked:-1};
 var HUD=null, MAT={};
@@ -55,7 +55,7 @@ function makeCup(){
 function fitCam(cam,W,H){
   var aspect=(W||900)/(H||480);
   cam.aspect=aspect;
-  var pts=[], ex=4.42, ez=3.42, ey=1.30;
+  var pts=[], ex=4.42, ez=3.05, ey=2.10;
   [[-ex,0,-ez],[-ex,0,ez],[ex,0,-ez],[ex,0,ez],[-ex,ey,-ez],[-ex,ey,ez],[ex,ey,-ez],[ex,ey,ez]].forEach(function(c){
     pts.push(new THREE.Vector3(c[0],c[1],c[2]));
   });
@@ -91,7 +91,7 @@ function build(host){
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(140,140), MAT.felt);
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.06; felt.receiveShadow=true; scene.add(felt);
 
-  var tw=8.4, td=6.6;
+  var tw=8.4, td=5.9;
   var table=new THREE.Mesh(new THREE.BoxGeometry(tw,0.5,td), MAT.wood);
   table.position.set(0,-0.28,0); table.receiveShadow=true; table.castShadow=true; scene.add(table);
   [[0,td/2-0.09,tw,0.18],[0,-td/2+0.09,tw,0.18],[-tw/2+0.09,0,0.18,td-0.36],[tw/2-0.09,0,0.18,td-0.36]].forEach(function(r){
@@ -114,8 +114,8 @@ function build(host){
     c.userData={ idx:i };
     scene.add(c); B.cups.push(c);
   }
-  var ball=new THREE.Mesh(new THREE.SphereGeometry(0.21,22,16), MAT.ball);
-  ball.castShadow=true; ball.visible=false; ball.position.set(0,0.21,CUP_Z); scene.add(ball);
+  var ball=new THREE.Mesh(new THREE.SphereGeometry(0.34,24,18), MAT.ball);
+  ball.castShadow=true; ball.visible=false; ball.position.set(0,0.34,CUP_Z); scene.add(ball);
   B.ball=ball;
 
   B.scene=scene; B.cam=cam; B.ren=ren; B.host=host; B.ready=true;
@@ -165,12 +165,12 @@ function newRound(){
   S.phase='watch'; say('بص كويس — الكورة هنا');
   paintHud();
   var cup=B.cups[S.ballCup];
-  B.ball.position.set(SLOTS[S.slotOf[S.ballCup]],0.21,CUP_Z);
-  anim(320,function(e){ cup.position.y=e*1.0; }).then(function(){
+  B.ball.position.set(SLOTS[S.slotOf[S.ballCup]],0.34,CUP_Z);
+  anim(320,function(e){ cup.position.y=e*LIFT; }).then(function(){
     B.ball.visible=true; render();
     return sleep(650);
   }).then(function(){
-    return anim(300,function(e){ cup.position.y=1.0-e*1.0; });
+    return anim(300,function(e){ cup.position.y=LIFT-e*LIFT; });
   }).then(function(){
     S.phase='shuffle'; say('الخلط...');
     var n=0;
@@ -198,15 +198,15 @@ function pick(idx){
   S.busy=true; S.phase='reveal'; S.picked=idx; S.rounds++;
   var cup=B.cups[idx], win=(idx===S.ballCup);
   var ballSlot=SLOTS[S.slotOf[S.ballCup]];
-  B.ball.position.set(ballSlot,0.21,CUP_Z); B.ball.visible=true;
-  anim(300,function(e){ cup.position.y=e*1.0; }).then(function(){
+  B.ball.position.set(ballSlot,0.34,CUP_Z); B.ball.visible=true;
+  anim(300,function(e){ cup.position.y=e*LIFT; }).then(function(){
     return sleep(700);
   }).then(function(){
     if(win){ S.wins++; say('الكورة معاك — كسبت الجولة'); }
     else{ say('الكورة كانت في كوباية تانية'); }
     paintHud();
     var other=B.cups[S.ballCup];
-    return anim(300,function(e){ if(S.ballCup!==idx) other.position.y=e*1.0; });
+    return anim(300,function(e){ if(S.ballCup!==idx) other.position.y=e*LIFT; });
   }).then(function(){
     return sleep(900);
   }).then(function(){
