@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1171';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1172';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7161,7 +7161,7 @@ function renderLobbyHome(){
       { name:'بلياردو', art:'assets/cards/card-billiards.webp', go:function(){ launch(BILLIARDS_3D ? 'billiards3d' : 'billiards'); } },
       { name:'شطرنج', art:'assets/cards/card-chess-3d.png', go:function(){ launch('chess'); } },
       { name:'سلم وتعبان', art:'assets/cards/card-snakeladder.webp', go:function(){ launch('snakeladder'); } },
-      { name:'باكجامون', art:'assets/cards/card-backgammon.webp', go:function(){ launch('backgammon'); } },
+      { name:'باكجامون', art:'assets/cards/card-backgammon.webp', go:function(){ launch('backgammon3d'); } },
       { name:'داما', art:'assets/draughts/board-field.webp', go:function(){ launch('draughts'); } },
       { name:'سودوكو', art:'assets/cards/card-sudoku.webp', go:function(){ launch('sudoku'); } },
       { name:'أربعة في صف', art:'assets/cards/card-fourline.webp', go:function(){ launch('fourline'); } },

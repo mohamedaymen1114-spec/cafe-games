@@ -86,8 +86,8 @@ function checkerWoodCanvas(base, dark){
   var N=256, c=cv(N,N), g=c.getContext('2d');
   g.fillStyle=base; g.fillRect(0,0,N,N);
   /* حلقات خشب مخرّط */
-  for(var r=6;r<N*0.62;r+=3+Math.random()*5){
-    g.strokeStyle='rgba('+(dark?'255,214,170':'70,40,18')+','+(0.03+Math.random()*0.10)+')';
+  for(var r=6;r<N*0.62;r+=2+Math.random()*4){
+    g.strokeStyle='rgba('+(dark?'255,214,170':'70,40,18')+','+(0.06+Math.random()*0.20)+')';
     g.lineWidth=0.8+Math.random()*1.8;
     g.beginPath(); g.arc(N/2,N/2,r,0,6.283); g.stroke();
   }
@@ -98,6 +98,22 @@ function checkerWoodCanvas(base, dark){
   var rg=g.createRadialGradient(N/2,N/2,N*0.12,N/2,N/2,N*0.55);
   rg.addColorStop(0,'rgba(255,255,255,0.09)'); rg.addColorStop(1,'rgba(0,0,0,0.20)');
   g.fillStyle=rg; g.fillRect(0,0,N,N);
+  return c;
+}
+function boneCanvas(){
+  var N=256, c=cv(N,N), g=c.getContext('2d');
+  g.fillStyle='#EFE3CC'; g.fillRect(0,0,N,N);
+  for(var i=0;i<160;i++){
+    var y=Math.random()*N, h=0.6+Math.random()*1.8;
+    g.strokeStyle='rgba('+(Math.random()>.5?'214,196,166':'255,250,236')+','+(0.05+Math.random()*0.13)+')';
+    g.lineWidth=h; g.beginPath();
+    for(var x=0;x<=N;x+=8){ g.lineTo(x, y+Math.sin((x/N)*6.28*(0.6+Math.random()*0.2))*2.2); }
+    g.stroke();
+  }
+  for(var k=0;k<2600;k++){
+    g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.05)':'rgba(150,128,96,0.05)';
+    g.fillRect(Math.random()*N,Math.random()*N,1.2,1.2);
+  }
   return c;
 }
 function makeEnv(ren){
@@ -130,17 +146,17 @@ function buildMats(){
   MAT.pointLight=new THREE.MeshStandardMaterial({ color:0xE8DCC4, roughness:0.62, metalness:0.0, envMapIntensity:0.4, side:THREE.DoubleSide });
   MAT.pointDark=new THREE.MeshStandardMaterial({ color:0x6B2B24, roughness:0.62, metalness:0.0, envMapIntensity:0.4, side:THREE.DoubleSide });
   MAT.checkerLight=new THREE.MeshPhysicalMaterial({
-    map:tex(checkerWoodCanvas('#C89A62',false),1,1), color:0xDCB683, roughness:0.44, metalness:0.0,
+    map:tex(checkerWoodCanvas('#C89A62',false),1,1), bumpMap:tex(checkerWoodCanvas('#C89A62',false),1,1), bumpScale:0.02, color:0xFFFFFF, roughness:0.52, metalness:0.0,
     clearcoat:0.34, clearcoatRoughness:0.34, envMapIntensity:0.55 });
   MAT.checkerDark=new THREE.MeshPhysicalMaterial({
-    map:tex(checkerWoodCanvas('#4A2A18',true),1,1), color:0x6B3E24, roughness:0.46, metalness:0.0,
+    map:tex(checkerWoodCanvas('#4A2A18',true),1,1), bumpMap:tex(checkerWoodCanvas('#4A2A18',true),1,1), bumpScale:0.02, color:0xFFFFFF, roughness:0.54, metalness:0.0,
     clearcoat:0.34, clearcoatRoughness:0.34, envMapIntensity:0.55 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4),
     normalScale:new THREE.Vector2(1.5,1.5), color:0x24583B, roughness:0.95, metalness:0.0,
     sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
   MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58,
     roughness:0.45, metalness:0.1, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.9 });
-  MAT.dice=new THREE.MeshPhysicalMaterial({ color:0xF2EADA, roughness:0.30, metalness:0.0, clearcoat:0.5, clearcoatRoughness:0.22, envMapIntensity:0.8 });
+  MAT.dice=new THREE.MeshPhysicalMaterial({ map:tex(boneCanvas(),1,1), bumpMap:tex(boneCanvas(),1,1), bumpScale:0.012, color:0xFFFFFF, roughness:0.44, metalness:0.0, clearcoat:0.22, clearcoatRoughness:0.35, envMapIntensity:0.6 });
   MAT.pip=new THREE.MeshStandardMaterial({ color:0x14100E, roughness:0.5, metalness:0.05, envMapIntensity:0.2 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
 }
@@ -233,15 +249,15 @@ function build(host){
   ren.toneMappingExposure=0.82;
   host.appendChild(ren.domElement);
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x050b08);
+  scene.background=new THREE.Color(0x14301f);
   scene.environment=makeEnv(ren);
-  var cam=new THREE.PerspectiveCamera(34, W/H, 0.1, 90);
-  cam.position.set(0, 10.2, 8.2);
-  cam.lookAt(0, 0, 0.05);
+  var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 120);
+  cam.position.set(0, 9.2, 11.4);
+  cam.lookAt(0, 0, 0.15);
 
   /* أرضية تحت الطربيزة */
   /* نفس بيئة الدومينو: جوخ أخضر بيملأ الكادر + حرف خشب + شريط دهبي */
-  var felt=new THREE.Mesh(new THREE.PlaneGeometry(15,9.4,1,1), MAT.felt);
+  var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.02; felt.receiveShadow=true; scene.add(felt);
   var railGeo=new THREE.ExtrudeGeometry(ringShape(17.4,11.8,0.75, 15,9.4,0.55), { depth:0.34, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.03, bevelSegments:2, curveSegments:10 });
   var rail=new THREE.Mesh(railGeo, MAT.rail);
@@ -420,7 +436,7 @@ function start(){
   beginTurn();
   if(GS.turn===1) setTimeout(aiTurn, 600);
 }
-window.Backgammon3D={ build:build, mount:mount, start:start, state:B, layout:layout, reset:resetPosition,
+window.Backgammon3D={ cam:function(px,py,pz,tx,ty,tz){ try{ B.cam.position.set(px,py,pz); B.cam.lookAt(tx,ty,tz); B.cam.updateProjectionMatrix(); render(); return 1; }catch(e){ return 'e'+e.message } }, build:build, mount:mount, start:start, state:B, layout:layout, reset:resetPosition,
   info:function(){ return {ready:B.ready, pieces:B.pieces?B.pieces.children.length:0}; } };
 
 try{
