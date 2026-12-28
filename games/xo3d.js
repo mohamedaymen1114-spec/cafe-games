@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 var B={ ready:false, scene:null, cam:null, ren:null, host:null };
-var SQ=2.3, BOARD=SQ*3;
+var SQ=1.94, BOARD=SQ*3;
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 function woodCanvas(dark){
@@ -95,8 +95,126 @@ function buildGeo(){
   GEO.barX=new THREE.BoxGeometry(1.55,0.16,0.30);
   GEO.ring=new THREE.TorusGeometry(0.62,0.155,16,40);
 }
+
+/* ---------- طقم إكس أو حقيقي من GLB (CC0: Grab3D tic-tac-toe) ---------- */
+var XG={ready:false, loading:false, json:null, bin:null, geo:{}, mat:{}, err:null, board:null};
+function accArrC(ai){
+  var a=XG.json.accessors[ai], bv=XG.json.bufferViews[a.bufferView];
+  var start=(bv.byteOffset||0)+(a.byteOffset||0);
+  var per={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];
+  var Arr={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];
+  var esz=Arr.BYTES_PER_ELEMENT, stride=bv.byteStride||0;
+  if(!stride || stride===per*esz) return new Arr(XG.bin, start, a.count*per);
+  var out=new Arr(a.count*per), dv=new DataView(XG.bin);
+  for(var i=0;i<a.count;i++) for(var j=0;j<per;j++){ var o=start+i*stride+j*esz;
+    out[i*per+j]= Arr===Float32Array?dv.getFloat32(o,true): Arr===Uint32Array?dv.getUint32(o,true): Arr===Uint16Array?dv.getUint16(o,true): dv.getUint8(o); }
+  return out;
+}
+function geoFromMesh(mi){
+  var prim=XG.json.meshes[mi].primitives[0];
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(accArrC(prim.attributes.POSITION),3));
+  if(prim.attributes.NORMAL!=null) g.setAttribute('normal', new THREE.BufferAttribute(accArrC(prim.attributes.NORMAL),3));
+  if(prim.attributes.TEXCOORD_0!=null) g.setAttribute('uv', new THREE.BufferAttribute(accArrC(prim.attributes.TEXCOORD_0),2));
+  if(prim.indices!=null) g.setIndex(new THREE.BufferAttribute(accArrC(prim.indices),1));
+  if(prim.attributes.NORMAL==null) g.computeVertexNormals();
+  g.computeBoundingBox();
+  return { g:g, mat:prim.material };
+}
+function glbTex(ti, srgb){
+  try{
+    var t=XG.json.textures[ti]; if(!t||t.source==null) return null;
+    var img=XG.json.images[t.source]; if(!img||img.bufferView==null) return null;
+    var bv=XG.json.bufferViews[img.bufferView];
+    var bytes=new Uint8Array(XG.bin, bv.byteOffset||0, bv.byteLength);
+    var url=URL.createObjectURL(new Blob([bytes], {type: img.mimeType||'image/png'}));
+    var tex=new THREE.TextureLoader().load(url, function(){ try{ render(); }catch(e){} });
+    tex.flipY=false; if(srgb) tex.colorSpace=THREE.SRGBColorSpace;
+    return tex;
+  }catch(e){ return null; }
+}
+function glbMat(mi){
+  var md=(XG.json.materials&&XG.json.materials[mi])||{};
+  var pbr=md.pbrMetallicRoughness||{};
+  var col=pbr.baseColorFactor||[1,1,1,1];
+  var o={ color:new THREE.Color(col[0],col[1],col[2]), metalness:pbr.metallicFactor==null?0.1:pbr.metallicFactor,
+          roughness:pbr.roughnessFactor==null?0.6:pbr.roughnessFactor, envMapIntensity:0.8 };
+  if(pbr.baseColorTexture) o.map=glbTex(pbr.baseColorTexture.index, true);
+  if(md.normalTexture) o.normalMap=glbTex(md.normalTexture.index, false);
+  return new THREE.MeshStandardMaterial(o);
+}
+function loadXO(cb){
+  if(XG.ready||XG.loading){ if(cb)cb(); return; }
+  XG.loading=true;
+  fetch('assets/models/tic_tac_toe.glb').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); }).then(function(buf){
+    var dv=new DataView(buf), len=dv.getUint32(8,true), off=12, json=null, bin=null;
+    while(off<len){
+      var clen=dv.getUint32(off,true), ct=dv.getUint32(off+4,true); off+=8;
+      if(ct===0x4E4F534A) json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off,clen)));
+      else if(ct===0x004E4942) bin=buf.slice(off,off+clen);
+      off+=clen;
+    }
+    XG.json=json; XG.bin=bin;
+    var byName={};
+    for(var i=0;i<json.nodes.length;i++){ var n=json.nodes[i]; if(n.mesh!=null) byName[String(n.name||json.meshes[n.mesh].name||'')]=n.mesh; }
+    var bd=null, rg=null, st=null;
+    Object.keys(byName).forEach(function(nm){
+      if(nm==='tic-tac-toe_body') bd=byName[nm];
+      else if(/piece_ring_0$/.test(nm)) rg=byName[nm];
+      else if(/piece_star_0$/.test(nm)) st=byName[nm];
+    });
+    if(bd==null||rg==null||st==null) throw new Error('nodes missing');
+    var B0=geoFromMesh(bd), R0=geoFromMesh(rg), S0=geoFromMesh(st);
+    /* اللوح: يغطي 3×3 بالظبط، سمكه 0.14 وقمته على 0.13 */
+    var bb=B0.g.boundingBox;
+    /* مركز الشبكة = مركز خطوط الشبكة البارزة، مش مركز الصندوق */
+    var pos=B0.g.getAttribute('position');
+    var thr=bb.min.y+(bb.max.y-bb.min.y)*0.88;
+    var gx0=1e9,gx1=-1e9,gz0=1e9,gz1=-1e9;
+    for(var vi=0; vi<pos.count; vi++){
+      if(pos.getY(vi)>=thr){ var vx=pos.getX(vi), vz=pos.getZ(vi);
+        if(vx<gx0)gx0=vx; if(vx>gx1)gx1=vx; if(vz<gz0)gz0=vz; if(vz>gz1)gz1=vz; }
+    }
+    var pitch=(gx1-gx0)/3.08;
+    if(!(pitch>0)){ gx0=bb.min.x; gx1=bb.max.x; pitch=(gx1-gx0)/3.6; }
+    var kb=SQ/pitch;
+    var ys=0.16/((bb.max.y-bb.min.y)||0.025);
+    B0.g.scale(kb,ys,kb);
+    B0.g.translate(-(gx0+gx1)/2*kb, -bb.min.y*ys, -(gz0+gz1)/2*kb);
+    B0.g.computeBoundingBox();
+    XG.geo.board=B0.g; XG.mat.board=glbMat(B0.mat);
+    /* القطع: قطرها 0.60 من المربع، قاعدةها على 0.13 */
+    function piece(o, targetDia){
+      var b=o.g.boundingBox, d=Math.max(b.max.x-b.min.x, b.max.z-b.min.z);
+      var k=targetDia/d;
+      o.g.scale(k,k,k);
+      o.g.translate(-(b.max.x+b.min.x)/2*k, -b.min.y*k, -(b.max.z+b.min.z)/2*k);
+      o.g.computeBoundingBox();
+      return o;
+    }
+    piece(R0, SQ*0.62); piece(S0, SQ*0.58);
+    XG.geo.o=R0.g; XG.mat.o=glbMat(R0.mat);
+    XG.geo.x=S0.g; XG.mat.x=glbMat(S0.mat);
+    XG.ready=true;
+    if(cb)cb();
+  }).catch(function(e){ XG.err=String(e&&e.message||e); if(cb)cb(); });
+}
+function applyXO(){
+  if(!XG.ready||!B.scene) return;
+  if(B.tiles){ B.tiles.forEach(function(t){ t.visible=false; }); }
+  var m=new THREE.Mesh(XG.geo.board, XG.mat.board);
+  m.position.y=-0.03; m.receiveShadow=true; m.castShadow=true;
+  B.scene.add(m); XG.board=m;
+  layout(); render();
+}
+
 function makeMark(kind, first){
   var g=new THREE.Group();
+  if(XG.ready && XG.geo[kind]){
+    var mm=new THREE.Mesh(XG.geo[kind], kind==='x'?XG.mat.x:XG.mat.o);
+    mm.castShadow=true; mm.receiveShadow=true; g.add(mm);
+    return g;
+  }
   var mat = first?MAT.white:MAT.black;
   if(kind==='x'){
     var a=new THREE.Mesh(GEO.barX, mat); a.rotation.y=Math.PI/4; a.position.y=0.20;
@@ -150,10 +268,11 @@ function build(host){
   var base=new THREE.Mesh(new THREE.BoxGeometry(9.4,0.64,9.4), MAT.wood);
   base.position.y=-0.34; base.castShadow=true; base.receiveShadow=true; scene.add(base);
 
+  B.tiles=[];
   for(var r=0;r<3;r++) for(var c=0;c<3;c++){
     var dark=(r+c)%2===1;
     var t2=new THREE.Mesh(GEO.tile, dark?MAT.tileDark:MAT.tileLight);
-    t2.position.set(squareX(c),0.06,squareZ(r)); t2.receiveShadow=true; scene.add(t2);
+    t2.position.set(squareX(c),0.06,squareZ(r)); t2.receiveShadow=true; scene.add(t2); B.tiles.push(t2);
   }
   scene.add(new THREE.HemisphereLight(0xFFF6E4, 0x2E5A42, 0.85));
   scene.add(new THREE.AmbientLight(0xE8FFF0, 0.18));
@@ -188,7 +307,7 @@ function layout(){
   for(var i=0;i<9;i++){
     var v=GS.b[i]; if(!v) continue;
     var m=makeMark(v===1?'x':'o', v===1);
-    m.position.set(squareX(i%3), 0.135, squareZ((i/3)|0));
+    m.position.set(squareX(i%3), XG.ready?0.131:0.20, squareZ((i/3)|0));
     B.pieces.add(m);
   }
   render();
@@ -233,6 +352,7 @@ function mount(host){
   host.appendChild(wrap);
   var api=build(wrap);
   wrap.addEventListener('pointerup', function(e){ try{ onTapBoard(e); }catch(err){} });
+  loadXO(function(){ try{ applyXO(); }catch(e){} });
   var hud=document.createElement('div'); hud.className='xo3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var st=document.createElement('style'); st.textContent=CSS3; wrap.appendChild(st);
   hud.querySelector('.xo3-card button').addEventListener('click', function(){ start(); });
@@ -355,7 +475,15 @@ window.XO3D={
   autoPlay:function(){ if(!GS||GS.turn!==0) return 'noturn'; var ms=legalMoves(0); if(!ms.length) return 'none'; humanPlay(ms[0]); return 'ok'; },
   tap:onTapBoard,
   hudText:function(){ return HUD?HUD.innerText.replace(/\n+/g,' | '):'no'; },
-  info:function(){ return { ready:B.ready, pieces:B.pieces?B.pieces.children.length:0 }; }
+  dbg:function(){ try{
+      function proj(x,y,z){ var v=new THREE.Vector3(x,y,z).project(B.cam); return [Math.round((v.x+1)/2*1640), Math.round((1-v.y)/2*720)]; }
+      var o={pieces:[], lines:[], board:null};
+      B.pieces.children.forEach(function(g){ o.pieces.push([+g.position.x.toFixed(2), +g.position.z.toFixed(2), proj(g.position.x, 0.13, g.position.z)]); });
+      if(XG.board){ var bb=XG.geo.board.boundingBox;
+        o.board=[proj(bb.min.x,0.13,bb.min.z), proj(bb.max.x,0.13,bb.max.z), +(bb.max.x-bb.min.x).toFixed(2)]; }
+      [-SQ/2, SQ/2].forEach(function(f){ o.lines.push([+f.toFixed(2), proj(f,0.13,0)]); o.lines.push(['z',+f.toFixed(2), proj(0,0.13,f)]); });
+      return o; }catch(e){ return 'e'+e.message } },
+  info:function(){ return { ready:B.ready, pieces:B.pieces?B.pieces.children.length:0, glb:XG.ready, err:XG.err }; }
 };
 
 try{
