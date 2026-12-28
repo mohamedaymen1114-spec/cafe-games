@@ -87,8 +87,8 @@ function buildMats(){
   MAT.tileLight=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#E3CB9E',false),1,1), bumpMap:tex(tileCanvas('#E3CB9E',false),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.tileDark=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#4E2C1A',true),1,1), bumpMap:tex(tileCanvas('#4E2C1A',true),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(2.0,2.0), color:0xDDE9DC, roughness:0.96, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
-  MAT.white=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#E6D3A8',false),1,1), color:0xFFF3DA, roughness:0.42, metalness:0.0, clearcoat:0.22, clearcoatRoughness:0.35, envMapIntensity:0.45 });
-  MAT.black=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#2A2622',true),1,1), color:0xFFFFFF, roughness:0.35, metalness:0.0, clearcoat:0.4, clearcoatRoughness:0.28, envMapIntensity:0.8 });
+  MAT.white=new THREE.MeshPhysicalMaterial({ color:0xF1EAD7, roughness:0.36, metalness:0.0, clearcoat:0.45, clearcoatRoughness:0.25, envMapIntensity:0.55 });
+  MAT.black=new THREE.MeshPhysicalMaterial({ color:0x3F444C, roughness:0.36, metalness:0.0, clearcoat:0.45, clearcoatRoughness:0.25, envMapIntensity:0.7 });
   MAT.engrave=new THREE.MeshStandardMaterial({ color:0x5A3A1F, roughness:0.95, metalness:0.0 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
 }
@@ -162,11 +162,100 @@ function knightGeo(){
   g.computeVertexNormals();
   return g;
 }
+/* ---------- سيت شطرنج CC0/CC-BY جاهز (Pia Leung via Poly Pizza) ---------- */
+var CGLB={ready:false, json:null, bin:null, geo:{}, k:1, err:null};
+function accArrC(ai){
+  var a=CGLB.json.accessors[ai], bv=CGLB.json.bufferViews[a.bufferView];
+  var start=(bv.byteOffset||0)+(a.byteOffset||0);
+  var per={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];
+  var Arr={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];
+  var esz=Arr.BYTES_PER_ELEMENT, stride=bv.byteStride||0;
+  if(!stride || stride===per*esz) return new Arr(CGLB.bin, start, a.count*per);
+  var out=new Arr(a.count*per), dv=new DataView(CGLB.bin);
+  for(var i=0;i<a.count;i++) for(var j=0;j<per;j++){
+    var o=start+i*stride+j*esz;
+    out[i*per+j]= Arr===Float32Array?dv.getFloat32(o,true): Arr===Uint32Array?dv.getUint32(o,true): Arr===Uint16Array?dv.getUint16(o,true): dv.getUint8(o);
+  }
+  return out;
+}
+function glbMeshC(name){
+  var json=CGLB.json, node=null, i;
+  for(i=0;i<json.nodes.length;i++){ if(json.nodes[i].name===name){ node=json.nodes[i]; break; } }
+  if(!node || node.mesh==null) return null;
+  var prim=json.meshes[node.mesh].primitives[0];
+  if(!prim || !prim.attributes || prim.attributes.POSITION==null) return null;
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(accArrC(prim.attributes.POSITION),3));
+  if(prim.attributes.NORMAL!=null) g.setAttribute('normal', new THREE.BufferAttribute(accArrC(prim.attributes.NORMAL),3));
+  if(prim.indices!=null) g.setIndex(new THREE.BufferAttribute(accArrC(prim.indices),1));
+  if(prim.attributes.NORMAL==null) g.computeVertexNormals();
+  g.computeBoundingBox();
+  return g;
+}
+var PIECE_NODES={
+  w:{k:'chess-set_piece_white_king_e', q:'chess-set_piece_white_queen_d', r:'chess-set_piece_white_rook_a',
+     b:'chess-set_piece_white_bishop_c', n:'chess-set_piece_white_knight_b', p:'chess-set_piece_white_pawn_a'},
+  b:{k:'chess-set_piece_black_king_e', q:'chess-set_piece_black_queen_d', r:'chess-set_piece_black_rook_a',
+     b:'chess-set_piece_black_bishop_c', n:'chess-set_piece_black_knight_b', p:'chess-set_piece_black_pawn_a'}
+};
+function buildPieceGeos(){
+  var kinds=['k','q','r','b','n','p'], kh=0;
+  var tmp={};
+  for(var c=0;c<2;c++){
+    var side=c?'b':'w';
+    for(var i=0;i<kinds.length;i++){
+      var kd=kinds[i], g=glbMeshC(PIECE_NODES[side][kd]);
+      if(!g){ CGLB.err='missing '+side+kd; continue; }
+      var bb=g.boundingBox, h=bb.max.y-bb.min.y;
+      g.translate(-(bb.max.x+bb.min.x)/2, -bb.min.y, -(bb.max.z+bb.min.z)/2);
+      tmp[side+kd]={g:g,h:h};
+      if(side==='w' && kd==='k') kh=h;
+    }
+  }
+  if(!kh){ CGLB.err='no king'; return; }
+  CGLB.k=(H.k*SQ)/kh;          /* real set proportions: one scale for all pieces */
+  for(var key in tmp){ tmp[key].g.scale(CGLB.k,CGLB.k,CGLB.k); CGLB.geo[key]=tmp[key].g; }
+  CGLB.ready=true;
+}
+function loadChessGLB(cb){
+  if(CGLB.ready||CGLB.loading) return; CGLB.loading=true;
+  fetch('assets/models/chess_set.glb').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); }).then(function(buf){
+    var dv=new DataView(buf), len=dv.getUint32(8,true), off=12, json=null, bin=null;
+    while(off<len){
+      var clen=dv.getUint32(off,true), ct=dv.getUint32(off+4,true); off+=8;
+      if(ct===0x4E4F534A) json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off,clen)));
+      else if(ct===0x004E4942) bin=buf.slice(off,off+clen);
+      off+=clen;
+    }
+    CGLB.json=json; CGLB.bin=bin; buildPieceGeos();
+    if(cb) cb();
+  }).catch(function(e){ CGLB.err=String(e && e.message || e); if(cb) cb(); });
+}
+var SHADOW_TEX=null;
+function contactShadow(){
+  if(!SHADOW_TEX){
+    var N=128, c=cv(N,N), g=c.getContext('2d');
+    var gr=g.createRadialGradient(N/2,N/2,2,N/2,N/2,N/2);
+    gr.addColorStop(0,'rgba(0,0,0,0.55)'); gr.addColorStop(0.55,'rgba(0,0,0,0.22)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr; g.fillRect(0,0,N,N);
+    SHADOW_TEX=new THREE.CanvasTexture(c);
+  }
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(SQ*1.15,SQ*1.15), new THREE.MeshBasicMaterial({map:SHADOW_TEX, transparent:true, depthWrite:false}));
+  m.rotation.x=-Math.PI/2; m.position.y=0.002; m.renderOrder=1;
+  return m;
+}
 function makePiece(kind, white){
   var g=new THREE.Group();
   var mat = white?MAT.white:MAT.black;
   var dark = white?MAT.black:MAT.white;
   function add(m){ m.castShadow=true; m.receiveShadow=true; g.add(m); return m; }
+  var gkey=(white?'w':'b')+kind;
+  if(CGLB.ready && CGLB.geo[gkey]){
+    var mm=add(new THREE.Mesh(CGLB.geo[gkey], mat));
+    if(kind==='n' && !white) mm.rotation.y=Math.PI;   /* الخيول تواجه بعضها زي الطقم الحقيقي */
+    g.add(contactShadow());
+    return g;
+  }
   if(kind==='p'){
     add(new THREE.Mesh(GEO.p, mat));
     var head=add(new THREE.Mesh(GEO.pawnHead, mat)); head.position.y=0.74;
@@ -204,6 +293,7 @@ function makePiece(kind, white){
     var kb=add(new THREE.Mesh(GEO.knightBase, mat)); kb.position.y=0.11;
     var kg=new THREE.Mesh(GEO.knight, mat); kg.position.y=0.20; kg.rotation.y=0.12; add(kg);
   }
+  g.add(contactShadow());
   return g;
 }
 function squareX(c){ return (c-3.5)*SQ; }
@@ -289,7 +379,7 @@ function layout(){
     var white = p===p.toUpperCase();
     var kind = p.toLowerCase();
     var g=makePiece(kind, white);
-    g.position.set(squareX(i%8), 0.135, squareZ((i/8)|0));
+    g.position.set(squareX(i%8), 0.13, squareZ((i/8)|0));
     B.pieces.add(g);
   }
   render();
@@ -333,6 +423,7 @@ function mount(host){
   wrap.style.cssText='position:absolute;inset:0;background:#2E6B4B';
   host.appendChild(wrap);
   var api=build(wrap);
+  loadChessGLB(function(){ try{ if(GS) layout(); }catch(e){} });
   wrap.addEventListener('pointerup', function(e){ try{ onTapBoard(e); }catch(err){} });
   var hud=document.createElement('div'); hud.className='ch3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var st=document.createElement('style'); st.textContent=CSS3; wrap.appendChild(st);
@@ -340,7 +431,7 @@ function mount(host){
   var menu=document.createElement('div');
   menu.className='ch3-menu';
   menu.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,10,8,.82);z-index:5;font-family:inherit;color:#F3C56A;text-align:center;padding:24px';
-  menu.innerHTML='<h2 style="font-size:28px;margin:0">شطرنج</h2><p style="margin:0;color:#cfd8d2;font-size:15px">لوح ٨×٨ · ٣٢ قطعة رخام · قواعد كاملة</p>'+
+  menu.innerHTML='<h2 style="font-size:28px;margin:0">شطرنج</h2><p style="margin:0;color:#cfd8d2;font-size:15px">لوح ٨×٨ · ٣٢ قطعة · قواعد كاملة</p>'+
     '<button style="margin-top:8px;padding:12px 28px;border-radius:14px;border:0;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-weight:800;font-size:17px">ابدأ</button>';
   wrap.appendChild(menu);
   menu.querySelector('button').addEventListener('click', function(){ menu.remove(); start(); });
@@ -632,9 +723,9 @@ function onTapBoard(e){
 window.Chess3D={ showcase:function(only){ try{
     if(B.pieces){ while(B.pieces.children.length) B.pieces.remove(B.pieces.children[0]); }
     var order=['r','n','b','q','k','p'];
-    if(only){ var g=makePiece(only,true); g.position.set(squareX(4), 0.135, squareZ(4)); B.pieces.add(g);
+    if(only){ var g=makePiece(only,true); g.position.set(squareX(4), 0.13, squareZ(4)); B.pieces.add(g);
       B.cam.position.set(0.9, 1.5, 2.6); B.cam.lookAt(squareX(4), 0.55, squareZ(4)); }
-    else { for(var i=0;i<6;i++){ var h=makePiece(order[i], i<5); h.position.set(squareX(i+1), 0.135, squareZ(6)); B.pieces.add(h); }
+    else { for(var i=0;i<6;i++){ var h=makePiece(order[i], i<5); h.position.set(squareX(i+1), 0.13, squareZ(6)); B.pieces.add(h); }
       B.cam.position.set(0, 2.2, 6.2); B.cam.lookAt(0, 0.66, 0.40); }
     B.cam.updateProjectionMatrix(); render(); return 'ok'; }catch(e){ return 'e'+e.message } },
   cam:function(px,py,pz,tx,ty,tz){ try{ B.cam.position.set(px,py,pz); B.cam.lookAt(tx,ty,tz); B.cam.updateProjectionMatrix(); render(); return 1; }catch(e){ return 'e'+e.message } },
