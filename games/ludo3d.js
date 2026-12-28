@@ -19,10 +19,16 @@ var NAMES=['أنت','أخضر','أصفر','أزرق'];
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 function feltCanvas(){
-  var c=cv(256,256), g=c.getContext('2d');
-  g.fillStyle='#2E6B4B'; g.fillRect(0,0,256,256);
-  for(var i=0;i<9000;i++){ g.fillStyle='rgba('+(20+Math.random()*40|0)+','+(80+Math.random()*50|0)+','+(50+Math.random()*40|0)+',.20)';
-    g.fillRect(Math.random()*256,Math.random()*256,2,2); }
+  var N=512,c=cv(N,N),g=c.getContext('2d');
+  g.fillStyle='#2F6B4A'; g.fillRect(0,0,N,N);
+  for(var i=0;i<90000;i++){ g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.035)':'rgba(0,0,0,0.06)'; g.fillRect(Math.random()*N,Math.random()*N,1.2,1.2); }
+  for(var k=0;k<900;k++){ g.strokeStyle='rgba('+(Math.random()>.5?'190,220,200':'20,40,28')+','+(0.02+Math.random()*0.05)+')'; g.lineWidth=0.8; g.beginPath(); var yy=Math.random()*N, xx=Math.random()*N; g.moveTo(xx,yy); g.lineTo(xx+6+Math.random()*10, yy+(Math.random()-0.5)*3); g.stroke(); }
+  return c;
+}
+function feltNormal(){
+  var N=256,c=cv(N,N),g=c.getContext('2d');
+  g.fillStyle='#8080ff'; g.fillRect(0,0,N,N);
+  for(var i=0;i<26000;i++){ var v=120+Math.random()*30; g.fillStyle='rgb('+v+','+v+',255)'; g.fillRect(Math.random()*N,Math.random()*N,1.4,1.4); }
   return c;
 }
 function tex(c,rx,ry){ var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx||1,ry||1); t.anisotropy=4; return t; }
@@ -117,16 +123,16 @@ function glbMat(g){
 function loadModels(cb){
   if(GL.ready||GL.loading){ if(cb)cb(); return; }
   GL.loading=true;
-  var files={ meeple:'assets/models/meeple.glb', pawn:'assets/models/chess_set.glb' };
-  var left=2;
+  var files={ meeple:'assets/models/meeple.glb' };
+  var left=1;
   Object.keys(files).forEach(function(k){
     fetch(files[k]).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); })
     .then(function(buf){
       var g={};
       parseGLB(buf, g, function(){
-        var geo = (k==='pawn') ? glbGeoByName(g, /pawn/i) : glbGeo(g);
+        var geo = glbGeo(g);
         if(geo){ GL.geo[k]=geo; GL.mat[k]=glbMat(g); }
-        if(--left===0){ GL.ready=!!GL.geo.pawn||!!GL.geo.meeple; if(cb)cb(); }
+        if(--left===0){ GL.ready=!!GL.geo.meeple; if(cb)cb(); }
       });
     }).catch(function(e){ GL.err=String(e&&e.message||e); if(--left===0){ if(cb)cb(); } });
   });
@@ -135,14 +141,14 @@ function loadModels(cb){
 /* ---------- المشهد ---------- */
 var MAT={}, GEO={};
 function buildMats(){
-  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),5,5), color:0xDDE9DC, roughness:0.96, sheen:0.3, sheenColor:new THREE.Color(0x2f8f5e), envMapIntensity:0.3 });
-  MAT.wood=new THREE.MeshPhysicalMaterial({ color:0x8A5A32, roughness:0.45, metalness:0.05, clearcoat:0.3, envMapIntensity:0.8 });
-  MAT.rail=new THREE.MeshPhysicalMaterial({ color:0x5E3A1E, roughness:0.4, metalness:0.1, clearcoat:0.35, envMapIntensity:0.9 });
+  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(2.0,2.0), color:0x5D625C, roughness:0.96, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
+  MAT.wood=new THREE.MeshPhysicalMaterial({ color:0x4E2E16, roughness:0.45, metalness:0.05, clearcoat:0.3, envMapIntensity:0.8 });
+  MAT.rail=new THREE.MeshPhysicalMaterial({ color:0x33200E, roughness:0.4, metalness:0.1, clearcoat:0.35, envMapIntensity:0.9 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
-  MAT.plate=new THREE.MeshPhysicalMaterial({ color:0xEFE1C4, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
-  MAT.track=new THREE.MeshPhysicalMaterial({ color:0xFFFFFF, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
-  MAT.safe=new THREE.MeshPhysicalMaterial({ color:0xD8C49A, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
-  MAT.rim=new THREE.MeshStandardMaterial({ color:0x8C7A5C, roughness:0.7, metalness:0.0 });
+  MAT.plate=new THREE.MeshPhysicalMaterial({ color:0xC9B085, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
+  MAT.track=new THREE.MeshPhysicalMaterial({ color:0xEFE0C2, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
+  MAT.safe=new THREE.MeshPhysicalMaterial({ color:0xB99F73, roughness:0.5, clearcoat:0.25, envMapIntensity:0.6 });
+  MAT.rim=new THREE.MeshStandardMaterial({ color:0x6B5A3E, roughness:0.7, metalness:0.0 });
   MAT.col=[];
   for(var i=0;i<4;i++) MAT.col.push(new THREE.MeshPhysicalMaterial({ color:COLORS[i], roughness:0.38, clearcoat:0.4, clearcoatRoughness:0.3, envMapIntensity:0.9 }));
   MAT.tok=[];
@@ -162,6 +168,17 @@ function contactShadow(size){
   m.rotation.x=-Math.PI/2; m.position.y=0.004; m.renderOrder=1; return m;
 }
 var BOARD_TOP=0.16;
+function fitCam(cam, W, H){
+  var fov=38*Math.PI/180, vh=2*Math.tan(fov/2);
+  var aspect=(W||900)/(H||480);
+  var dV=(BOARD*1.16)/vh;                 /* الكادر بالطول */
+  var dW=(BOARD*1.10)/(vh*aspect);        /* الكادر بالعرض */
+  var d=Math.max(dV,dW);
+  cam.aspect=aspect;
+  cam.position.set(0, d*0.74, d*0.68);
+  cam.lookAt(0,0,0.05);
+  cam.updateProjectionMatrix();
+}
 function build(host){
   if(!MAT.wood) buildMats();
   var W=host.clientWidth||900, H=host.clientHeight||480;
@@ -172,7 +189,7 @@ function build(host){
   host.appendChild(ren.domElement);
   var scene=new THREE.Scene(); scene.background=new THREE.Color(0x2E6B4B); scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(38, W/H, 0.1, 140);
-  cam.position.set(0, 7.6, 8.6); cam.lookAt(0,0,0.35);
+  fitCam(cam, W, H);
 
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(60,60), MAT.felt);
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.02; felt.receiveShadow=true; scene.add(felt);
@@ -210,7 +227,8 @@ function build(host){
     var m=new THREE.Mesh(cellGeo, SAFE.indexOf(t)>=0?MAT.safe:MAT.track);
     m.position.set(cx(c),0.152,cz(r)); m.receiveShadow=true; scene.add(m);
     for(var q=0;q<4;q++) if(START[q]===t){
-      var sm=new THREE.Mesh(cellGeo, MAT.col[q]); sm.position.set(cx(c),0.155,cz(r)); sm.receiveShadow=true; scene.add(sm);
+      var sm=new THREE.Mesh(new THREE.BoxGeometry(C*0.99,C*0.06,C*0.99), MAT.col[q]);
+      sm.position.set(cx(c),0.178,cz(r)); sm.receiveShadow=true; scene.add(sm);
     }
   }
   /* أعمدة البيت الملونة */
@@ -255,7 +273,7 @@ function build(host){
 function onResize(){
   if(!B.ren||!B.host) return;
   var W=B.host.clientWidth||900, H=B.host.clientHeight||480;
-  B.ren.setSize(W,H,false); B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
+  B.ren.setSize(W,H,false); fitCam(B.cam, W, H); render();
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }
 
@@ -308,8 +326,8 @@ function applyMove(p, ti, d, cb){
     if(i>=steps){ capture(p,ti); layout(); paintHud(); if(cb)cb(); return; }
     i++; GS.t[p][ti]=Math.min(56, from+i); layout(); setTimeout(tick, 105);
   }
-  if(v<0){ GS.t[p][ti]=0; layout(); setTimeout(tick, 160); }
-  else tick();
+  if(v<0){ GS.t[p][ti]=0; layout(); paintHud(); if(cb)cb(); return; }  /* الدخول = خانة البداية الملونة */
+  tick();
 }
 function rollDice(){ return 1+Math.floor(Math.random()*6); }
 
@@ -317,27 +335,14 @@ function rollDice(){ return 1+Math.floor(Math.random()*6); }
 var TOK_SCALE=null;
 function makeToken(p){
   var g=new THREE.Group();
-  if(GL.geo.pawn){
-    if(!makeToken.pawn){
-      var pg=GL.geo.pawn, pb=pg.boundingBox;
-      var ph=pb.max.y-pb.min.y, pk=(C*1.75)/ph;
-      pg.scale(pk,pk,pk); pg.computeBoundingBox(); pb=pg.boundingBox;
-      pg.translate(-(pb.max.x+pb.min.x)/2, -pb.min.y, -(pb.max.z+pb.min.z)/2);
-      pg.computeBoundingBox(); makeToken.pawn=true;
-    }
-    var pm=new THREE.Mesh(GL.geo.pawn, MAT.tok[p]);
-    pm.castShadow=true; pm.receiveShadow=true; g.add(pm);
-    g.add(contactShadow(C*1.0));
-    return g;
-  }
   if(GL.ready && GL.geo.meeple){
     var geo=GL.geo.meeple;
     if(!TOK_SCALE){
       var bb=geo.boundingBox;
       geo.rotateX(-Math.PI/2);                 /* الميبل جاي نايم — نوقفه على رجليه */
       geo.computeBoundingBox(); bb=geo.boundingBox;
-      var w=Math.max(bb.max.x-bb.min.x, bb.max.z-bb.min.z);
-      var k=(C*0.92)/w;                        /* عرض القطعة ≈ ٠.٩ من الخانة */
+      var hh=bb.max.y-bb.min.y;
+      var k=(C*1.75)/hh;                       /* طول الميبِل ≈ ١.٣ خانة */
       geo.scale(k,k,k);
       geo.computeBoundingBox();
       var bb2=geo.boundingBox;
@@ -517,7 +522,7 @@ window.Ludo3D={
     while(GS && !GS.over && guard<4000){
       guard++;
       var p=GS.turn, d=rollDice(), lg=legal(p,d);
-      if(lg.length){ var ti=lg[0], v=GS.t[p][ti]; GS.t[p][ti]=(v<0)?0:v+d; capture(p,ti); }
+      if(lg.length){ var ti=lg[0], v=GS.t[p][ti]; GS.t[p][ti]=(v<0)?d:v+d; capture(p,ti); }
       GS.turn=(GS.turn+1)%4;
     }
     layout(); paintHud();
