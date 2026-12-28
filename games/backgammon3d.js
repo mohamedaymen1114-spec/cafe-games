@@ -152,7 +152,7 @@ function buildMats(){
     map:tex(checkerWoodCanvas('#4A2A18',true),1,1), bumpMap:tex(checkerWoodCanvas('#4A2A18',true),1,1), bumpScale:0.02, color:0xFFFFFF, roughness:0.54, metalness:0.0,
     clearcoat:0.34, clearcoatRoughness:0.34, envMapIntensity:0.55 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4),
-    normalScale:new THREE.Vector2(1.5,1.5), color:0x24583B, roughness:0.95, metalness:0.0,
+    normalScale:new THREE.Vector2(1.5,1.5), color:0x2F6B4A, roughness:0.95, metalness:0.0,
     sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
   MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58,
     roughness:0.45, metalness:0.1, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.9 });
@@ -180,7 +180,7 @@ function buildGeo(){
   GEO.pipGeo=new THREE.CylinderGeometry(0.048,0.048,0.02,14);
   /* مثلث الخانة */
   GEO.point=(function(){
-    var w=TW*1.01, l=2.62, sh=new THREE.Shape();
+    var w=TW*1.16, l=2.72, sh=new THREE.Shape();
     sh.moveTo(-w/2,0); sh.lineTo(w/2,0); sh.lineTo(0,l); sh.lineTo(-w/2,0);
     return new THREE.ShapeGeometry(sh);
   })();
@@ -249,7 +249,7 @@ function build(host){
   ren.toneMappingExposure=0.82;
   host.appendChild(ren.domElement);
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x14301f);
+  scene.background=new THREE.Color(0x2E5A42);   /* ممنوع أسود في الكادر */
   scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 120);
   fitCam(cam, W, H);
@@ -297,7 +297,7 @@ function build(host){
   barTop.position.set(0,0.30,0); scene.add(barTop);
 
   /* إضاءة استوديو */
-  scene.add(new THREE.HemisphereLight(0xFFF0D8, 0x101A14, 0.42));
+  scene.add(new THREE.HemisphereLight(0xFFF0D8, 0x2E5A42, 0.95));
   var key=new THREE.SpotLight(0xFFE7C4, 150, 40, Math.PI/4.6, 0.45, 1.2);
   key.position.set(-6.2,8.4,5.2); key.target.position.set(0,0,0.1);
   key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004;
@@ -330,11 +330,11 @@ function fitCam(cam, W, H){
   /* الكاميرا بتظبط نفسها: اللوح كله داخل الكادر مهما كان مقاس الشاشة */
   var fov=40*Math.PI/180, vh=2*Math.tan(fov/2);
   var aspect=(W||900)/(H||480);
-  var dW=(13.9*1.0)/(vh*aspect);
-  var dV=(8.2*1.0)/vh;
+  var dW=(20.4*1.0)/(vh*aspect);
+  var dV=(12.6*1.0)/vh;
   var d=Math.max(dW,dV);
   cam.aspect=aspect;
-  cam.position.set(0, d*0.66, d*0.70);
+  cam.position.set(0, d*0.70, d*0.66);
   cam.lookAt(0,0,0.22);
   cam.updateProjectionMatrix();
 }
