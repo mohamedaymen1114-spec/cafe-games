@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1204';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1205';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7190,6 +7190,7 @@ function renderLobbyHome(){
       { name:'ما جونغ 3D', art:'assets/cards/card-mahjong.webp', go:function(){ launch('mahjong3d'); } },
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
+      { name:'الكوبايات 3D', art:'assets/cards/card-cups.webp', go:function(){ launch('cups3d'); } },
       { name:'عجلة الفواكه', art:'assets/cards/card-fruitwheel.webp', go:function(){ launch('fruitwheel'); } },
       { name:'كورة الألوان 3D', art:'assets/cards/card-ballsort.webp', go:function(){ launch('ballsort3d'); } },
       { name:'بلاك جاك', art:'assets/cards/card-blackjack.webp', go:function(){ launch('blackjack'); } },
@@ -8121,7 +8122,7 @@ var SECTION_OF = {
   domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table', chess3d:'table', reversi3d:'table', xo3d:'table',
   backgammon:'table', reversi:'table', sudoku:'table', sudoku3d:'table', mahjong:'table', mahjong3d:'table', fourline:'table', fourline3d:'table',
   ballsort:'table', ballsort3d:'table', billiards:'table', billiards3d:'table', snakeladder:'table', snakeladder3d:'table',
-  balloons:'table', balloons3d:'table', apples:'table', cups:'table', goods:'table',
+  balloons:'table', balloons3d:'table', apples:'table', cups:'table', cups3d:'table', goods:'table',
   uno:'cards', solitaire:'cards', tarneeb:'cards', baccarat:'cards', blackjack:'cards',
   scratch:'cards', koutshina:'cards', koushina:'cards',
   slots:'slots', roulette:'slots', olympus:'slots', dragon:'slots', fruitwheel:'slots'
