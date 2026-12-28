@@ -197,11 +197,11 @@ function arcTex(){
 function buildMats(){
   loadRealTextures();
   var ivory=RT.ivoryColor||tex(noiseTex(256,'#E9D9B8',0.13,1.7), 2,1);
-  MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, color:0xFFFFFF, roughness:0.52, metalness:0.0,
+  MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, color:0xF1E7D3, roughness:0.52, metalness:0.0,
     clearcoat:0.28, clearcoatRoughness:0.38, sheen:0.0, envMapIntensity:0.85 });
   try{ new THREE.TextureLoader().load('img/face-blank.png?v=1164', function(t){ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; MAT.ivory.map=t; MAT.ivory.needsUpdate=true; if(typeof TILE_MATS!=='undefined'&&TILE_MATS){ TILE_MATS.forEach(function(m){ m.map=t; m.needsUpdate=true; }); } }); }catch(e){}
   MAT.ivorySide=new THREE.MeshPhysicalMaterial({ color:0xF3EAD8, roughness:0.42, metalness:0.0, clearcoat:0.3, clearcoatRoughness:0.35, envMapIntensity:0.8 });
-  MAT.ivoryDark=new THREE.MeshStandardMaterial({ color:0x0A0A0C, roughness:0.78, metalness:0.0, envMapIntensity:0.45 });
+  MAT.ivoryDark=new THREE.MeshStandardMaterial({ color:0x050506, roughness:0.9, metalness:0.0, envMapIntensity:0.15 });
   MAT.wood=new THREE.MeshStandardMaterial({ map:RT.woodColor||tex(woodCanvas(),1,1), normalMap:RT.woodNormal||null, roughnessMap:RT.woodRough||null,
     normalScale:new THREE.Vector2(0.7,0.7), color:0xCE8340, roughness:0.40, metalness:0.05, envMapIntensity:0.75 });
   MAT.pipWall=new THREE.MeshBasicMaterial({ color:0x0A0908, side:THREE.BackSide });
@@ -269,7 +269,7 @@ function tileMats(){
   for(var i=0;i<6;i++){
     var m=MAT.ivory.clone();
     var k=1+(i-2.5)*0.012;
-    m.color=new THREE.Color(0xFFFFFF).multiplyScalar(k);
+    m.color=new THREE.Color(0xF4EBDC).multiplyScalar(k);
     m.roughness=0.50+((i%3)*0.02);
     TILE_MATS.push(m);
   }
