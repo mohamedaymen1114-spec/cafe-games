@@ -76,13 +76,13 @@ function cellZ(r){ return ((ROWS-1)/2-r)*SY; }
 function fitCam(cam,W,H){
   var aspect=(W||900)/(H||480);
   cam.aspect=aspect;
-  var ex=COLS*SX/2+0.62, ez=ROWS*SY/2+0.62, ey=1.55;
+  var ex=COLS*SX/2+0.30, ez=ROWS*SY/2+0.30, ey=1.15;
   var pts=[];
   [[-ex,-ez],[-ex,ez],[ex,-ez],[ex,ez]].forEach(function(p){
     pts.push(new THREE.Vector3(p[0],0,p[1]));
     pts.push(new THREE.Vector3(p[0],ey,p[1]));
   });
-  var tgt=new THREE.Vector3(0,0.55,0), dir=new THREE.Vector3(0,0.92,1).normalize();
+  var tgt=new THREE.Vector3(0,0.42,0), dir=new THREE.Vector3(0,1.37,1).normalize();
   var best=34, found=false;
   for(var d=3; d<=34; d+=0.2){
     cam.position.copy(tgt).addScaledVector(dir,d); cam.lookAt(tgt);
@@ -90,7 +90,7 @@ function fitCam(cam,W,H){
     var ok=true;
     for(var i=0;i<pts.length;i++){
       var q=pts[i].clone().project(cam);
-      if(Math.abs(q.x)>0.95||Math.abs(q.y)>0.95){ ok=false; break; }
+      if(Math.abs(q.x)>0.99||Math.abs(q.y)>0.99){ ok=false; break; }
     }
     if(ok){ best=d; found=true; break; }
   }
