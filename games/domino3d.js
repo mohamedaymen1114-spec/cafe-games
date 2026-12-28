@@ -174,6 +174,20 @@ function pipAOTex(){
   MAT._ao=t; return t;
 }
 
+function ringTex(){
+  if(MAT._ring) return MAT._ring;
+  var N=128, c=cv(N,N), g=c.getContext('2d');
+  g.clearRect(0,0,N,N);
+  var rg=g.createRadialGradient(N/2,N/2,N*0.18,N/2,N/2,N*0.48);
+  rg.addColorStop(0,'rgba(255,214,130,0.18)');
+  rg.addColorStop(0.72,'rgba(255,214,130,0.10)');
+  rg.addColorStop(1,'rgba(255,214,130,0)');
+  g.fillStyle=rg; g.beginPath(); g.arc(N/2,N/2,N*0.48,0,Math.PI*2); g.fill();
+  g.strokeStyle='rgba(255,226,164,0.98)'; g.lineWidth=7;
+  g.beginPath(); g.arc(N/2,N/2,N*0.38,0,Math.PI*2); g.stroke();
+  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  MAT._ring=t; return t;
+}
 function pipFaceTex(){
   var c=cv(256,256), g=c.getContext('2d');
   g.clearRect(0,0,256,256);
@@ -333,7 +347,7 @@ function loadTileGLB(url){
     var c0=(json.materials[0].pbrMetallicRoughness.baseColorFactor||[0.894,0.855,0.788,1]);
     var c1=(json.materials[1].pbrMetallicRoughness.baseColorFactor||[0.10,0.10,0.11,1]);
     GLB.matIvory=new THREE.MeshStandardMaterial({ color:new THREE.Color(0xE4DAC9), roughness:0.44, metalness:0.0, envMapIntensity:0.85, side:THREE.DoubleSide });
-    GLB.matPip=new THREE.MeshStandardMaterial({ color:new THREE.Color(0x090909), roughness:0.62, metalness:0.0, envMapIntensity:0.0, side:THREE.DoubleSide });
+    GLB.matPip=new THREE.MeshStandardMaterial({ color:new THREE.Color(0x111111), roughness:0.55, metalness:0.0, envMapIntensity:0.12, side:THREE.DoubleSide });
     GLB.ok=true; GLB.ready=true;
     if(D.ready) renderAll();
   }).catch(function(e){ GLB.err=String((e&&e.message)||e); });
@@ -412,7 +426,7 @@ function makeEnv(ren){
   return env;
 }
 function build(host){
-  if(!MAT.felt){ buildMats(); buildGeo(); loadTileGLB('assets/models/domino-set-28.glb?v=1166'); }
+  if(!MAT.felt){ buildMats(); buildGeo(); loadTileGLB('assets/models/domino-set-28.glb?v=1167'); }
   var W=host.clientWidth||900, H=host.clientHeight||480;
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -427,9 +441,9 @@ function build(host){
   scene.background=new THREE.Color(0x050b08);
   scene.environment=makeEnv(ren);
   loadHDRI(ren, scene);
-  var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 80);
-  cam.position.set(0, 5.75, 4.95);
-  cam.lookAt(0, 0, 0.55);
+  var cam=new THREE.PerspectiveCamera(32, W/H, 0.1, 80);
+  cam.position.set(0, 5.85, 5.05);
+  cam.lookAt(0, 0, -0.15);
 
   /* الطاولة: جوخ بيملأ الشاشة + حرف خشب بحلية دهبي */
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(15,9.4,1,1), MAT.felt);
@@ -478,7 +492,7 @@ function contactTex(){
   D.ct=new THREE.CanvasTexture(c); D.ct.colorSpace=THREE.SRGBColorSpace;
   return D.ct;
 }
-function render(){ if(D.ready) D.ren.render(D.scene, D.cam); }
+function render(){ if(D.ready){ camUpdate(); D.ren.render(D.scene, D.cam); } }
 
 /* ---------- لوحة تجريبية: سلسلة في النص، إيد اللاعب تحت، مخزن فوق ---------- */
 function clearBoard(){ while(D.tiles.children.length) D.tiles.remove(D.tiles.children[0]); }
@@ -500,7 +514,7 @@ function addTile(a,b,x,z,rotY,faceUp){
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 
 var GAP=0.11, CSTEP=TW+GAP, ROW_TILES=6, ROWZ=TD+TW+0.14;
-var CHAIN_Z=0.05, HAND_Z=2.75, OPP_Z=-3.85;
+var CHAIN_Z=0.00, HAND_Z=1.60, OPP_Z=-2.30;
 var MODE_INFO={
   normal:{n:'عادي', s:'لحد ١٠٠ نقطة'},
   quick: {n:'جولة سريعة', s:'جولة واحدة بس'},
@@ -509,6 +523,8 @@ var MODE_INFO={
 };
 var G=null;
 var V={ mode:'normal', sel:null, busy:false, timers:[], speed:1, lastEnd:null, hint:'' };
+var PAN={x:0, tx:0, drag:false, sx:0, moved:0};
+function camUpdate(){ if(!D.cam) return; PAN.x+=(PAN.tx-PAN.x)*0.16; D.cam.position.x=PAN.x; D.cam.lookAt(PAN.x, 0, -0.15); }
 
 function later(fn, ms){ var t=setTimeout(fn, Math.max(0, ms*V.speed)); V.timers.push(t); return t; }
 function clearTimers(){ V.timers.forEach(clearTimeout); V.timers=[]; }
@@ -617,6 +633,9 @@ function drawChain(st, opts){
   }
   /* الطرفين المفتوحين */
   if(pos.length){
+    var xsv=pos.map(function(p){return p.x;});
+    var mid=(Math.min.apply(null,xsv)+Math.max.apply(null,xsv))/2;
+    PAN.tx=Math.max(-4.6, Math.min(4.6, mid));
     var a=faceAt(pos[0],-1), b=faceAt(pos[pos.length-1],1);
     var need=!!(opts&&opts.ends);
     D.ends={ l:{x:a.x-Math.sign(Math.cos(pos[0].rot)||1)*0.0, z:a.z}, r:{x:b.x, z:b.z} };
@@ -626,12 +645,13 @@ function drawChain(st, opts){
   } else D.ends=null;
   return meshes;
 }
-function marker(p, active, which){
-  /* علامة هادية: خط دهبي رفيع على الجوخ بره طرف البلاطة، من غير توهج */
+function marker(p, active, which){ return; /* اتشالت: كانت بتقرا كخط بيج غريب على الجوخ */
+  var _unused=p;
+  /* خانة الطرف المفتوح: بتظهر بس لما اللاعب يختار بلاطة والطرف ده ينفع */
+  if(!active) return;
   var g=new THREE.Group();
-  var w=0.78, h=active?0.10:0.06;
-  var line=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-    new THREE.MeshBasicMaterial({ color:active?0xFFE0A0:0xD9B36A, transparent:true, opacity:active?0.95:0.6, depthWrite:false }));
+  var line=new THREE.Mesh(new THREE.PlaneGeometry(TD*1.7,TD*1.7),
+    new THREE.MeshBasicMaterial({ map:ringTex(), transparent:true, opacity:0.95, depthWrite:false }));
   line.rotation.x=-Math.PI/2;
   g.add(line);
   g.position.set(p.x, 0.012, p.z);
@@ -1015,7 +1035,16 @@ function mount(host){
   hud.querySelector('.d3-end-l').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'l'); });
   hud.querySelector('.d3-end-r').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'r'); });
   hud.querySelector('.d3-end-c').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if(V.sel) playerPlay(V.sel,'r'); });
-  D.ren.domElement.addEventListener('pointerdown', onTap);
+  D.ren.domElement.addEventListener('pointerdown', function(e){ PAN.drag=true; PAN.sx=e.clientX; PAN.moved=0; });
+  D.ren.domElement.addEventListener('pointermove', function(e){
+    if(!PAN.drag) return;
+    var dx=e.clientX-PAN.sx; PAN.moved+=Math.abs(dx); PAN.sx=e.clientX;
+    var wpx=D.ren.domElement.clientWidth||1;
+    PAN.tx=Math.max(-5.2, Math.min(5.2, PAN.tx - dx*(10.5/wpx)));
+  });
+  window.addEventListener('pointerup', function(){ PAN.drag=false; });
+  window.addEventListener('pointercancel', function(){ PAN.drag=false; });
+  D.ren.domElement.addEventListener('pointerup', function(e){ if(PAN.moved<10) onTap(e); });
   render();
   return { destroy:function(){
     clearTimers(); ANIMS.length=0; D.ready=false; D.grp=false;
