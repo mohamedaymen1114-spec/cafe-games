@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1198';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1199';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7185,7 +7185,7 @@ function renderLobbyHome(){
       { name:'حجر ورقة مقص', art:'assets/cards/card-rps.png', go:function(){ launch('rps'); } },
       { name:'ترتيب العناصر', art:'assets/items/honey.webp', go:function(){ launch('goods'); } },
       { name:'البالونات', art:'assets/cards/card-balloons.webp', go:function(){ launch('balloons'); } },
-      { name:'ما جونغ', art:'assets/cards/card-mahjong.webp', go:function(){ launch('mahjong'); } },
+      { name:'ما جونغ 3D', art:'assets/cards/card-mahjong.webp', go:function(){ launch('mahjong3d'); } },
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
       { name:'عجلة الفواكه', art:'assets/cards/card-fruitwheel.webp', go:function(){ launch('fruitwheel'); } },
@@ -8117,7 +8117,7 @@ function openGame(def){
 var SECTION_OF = {
   /* board games share the café table loop, card games the cards loop, the slots floor its own */
   domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table', chess3d:'table', reversi3d:'table', xo3d:'table',
-  backgammon:'table', reversi:'table', sudoku:'table', mahjong:'table', fourline:'table', fourline3d:'table',
+  backgammon:'table', reversi:'table', sudoku:'table', mahjong:'table', mahjong3d:'table', fourline:'table', fourline3d:'table',
   ballsort:'table', billiards:'table', billiards3d:'table', snakeladder:'table',
   balloons:'table', apples:'table', cups:'table', goods:'table',
   uno:'cards', solitaire:'cards', tarneeb:'cards', baccarat:'cards', blackjack:'cards',
