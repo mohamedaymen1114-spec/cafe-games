@@ -89,19 +89,93 @@ function buildMats(){
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(2.0,2.0), color:0xDDE9DC, roughness:0.96, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
   MAT.white=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#EFE6D2',false),1,1), color:0xFFFFFF, roughness:0.35, clearcoat:0.5, clearcoatRoughness:0.25, envMapIntensity:0.8 });
   MAT.black=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#2A2622',true),1,1), color:0xFFFFFF, roughness:0.34, clearcoat:0.55, clearcoatRoughness:0.22, envMapIntensity:0.9 });
+  MAT.discDark=new THREE.MeshPhysicalMaterial({ color:0x1A1A1C, roughness:0.42, clearcoat:0.45, clearcoatRoughness:0.25, envMapIntensity:0.9 });
+  MAT.discLight=new THREE.MeshPhysicalMaterial({ color:0xE4D8C0, roughness:0.48, clearcoat:0.35, clearcoatRoughness:0.3, envMapIntensity:0.75 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
 }
 function buildGeo(){
   GEO.tile=new THREE.BoxGeometry(SQ*0.985,0.14,SQ*0.985);
   GEO.disc=new THREE.CylinderGeometry(0.345,0.36,0.17,44,1,false);
 }
+/* ---------- قرص الريفرسي من موديل GLB حقيقي (وجهين) ---------- */
+var RV={ready:false, loading:false, json:null, bin:null, half:{}, thick:0.28, err:null};
+function accArrC(ai){
+  var a=RV.json.accessors[ai], bv=RV.json.bufferViews[a.bufferView];
+  var start=(bv.byteOffset||0)+(a.byteOffset||0);
+  var per={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];
+  var Arr={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];
+  var esz=Arr.BYTES_PER_ELEMENT, stride=bv.byteStride||0;
+  if(!stride || stride===per*esz) return new Arr(RV.bin, start, a.count*per);
+  var out=new Arr(a.count*per), dv=new DataView(RV.bin);
+  for(var i=0;i<a.count;i++) for(var j=0;j<per;j++){ var o=start+i*stride+j*esz;
+    out[i*per+j]= Arr===Float32Array?dv.getFloat32(o,true): Arr===Uint32Array?dv.getUint32(o,true): Arr===Uint16Array?dv.getUint16(o,true): dv.getUint8(o); }
+  return out;
+}
+function geoFromPrim(prim){
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(accArrC(prim.attributes.POSITION),3));
+  if(prim.attributes.NORMAL!=null) g.setAttribute('normal', new THREE.BufferAttribute(accArrC(prim.attributes.NORMAL),3));
+  if(prim.indices!=null) g.setIndex(new THREE.BufferAttribute(accArrC(prim.indices),1));
+  if(prim.attributes.NORMAL==null) g.computeVertexNormals();
+  g.computeBoundingBox();
+  return g;
+}
+function loadDisc(cb){
+  if(RV.ready||RV.loading){ if(cb)cb(); return; }
+  RV.loading=true;
+  fetch('assets/models/checkers_red.glb').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); }).then(function(buf){
+    var dv=new DataView(buf), len=dv.getUint32(8,true), off=12, json=null, bin=null;
+    while(off<len){
+      var clen=dv.getUint32(off,true), ct=dv.getUint32(off+4,true); off+=8;
+      if(ct===0x4E4F534A) json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off,clen)));
+      else if(ct===0x004E4942) bin=buf.slice(off,off+clen);
+      off+=clen;
+    }
+    RV.json=json; RV.bin=bin;
+    var gB=null;
+    for(var i=0;i<json.nodes.length;i++){
+      var n=json.nodes[i]; if(n.mesh==null) continue;
+      var prim=json.meshes[n.mesh].primitives[0]; if(!prim||prim.attributes.POSITION==null) continue;
+      gB=geoFromPrim(prim); break;
+    }
+    if(!gB) throw new Error('mesh missing');
+    var bb=gB.boundingBox;
+    var cx=(bb.max.x+bb.min.x)/2, cz=(bb.max.z+bb.min.z)/2;
+    var dia=Math.max(bb.max.x-bb.min.x, bb.max.z-bb.min.z);
+    var k=(SQ*0.80)/dia;
+    var thick=dia*k*0.30;
+    var ys=thick/((bb.max.y-bb.min.y)||0.001);
+    gB.scale(k,ys,k);
+    gB.translate(-cx*k, -bb.min.y*ys, -cz*k);
+    gB.computeBoundingBox();
+    RV.half.black=gB; RV.half.white=gB;
+    RV.thick=thick; RV.ready=true;
+    if(cb)cb();
+  }).catch(function(e){ RV.err=String(e&&e.message||e); if(cb)cb(); });
+}
+var SHADOW_TEX=null;
+function contactShadow(){
+  if(!SHADOW_TEX){
+    var N=128, c=cv(N,N), g=c.getContext('2d');
+    var gr=g.createRadialGradient(N/2,N/2,2,N/2,N/2,N/2);
+    gr.addColorStop(0,'rgba(0,0,0,0.46)'); gr.addColorStop(0.58,'rgba(0,0,0,0.18)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr; g.fillRect(0,0,N,N); SHADOW_TEX=new THREE.CanvasTexture(c);
+  }
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(SQ*0.98,SQ*0.98), new THREE.MeshBasicMaterial({map:SHADOW_TEX, transparent:true, depthWrite:false}));
+  m.rotation.x=-Math.PI/2; m.position.y=-0.126; m.renderOrder=1; return m;
+}
 function makeDisc(light){
+  var g=new THREE.Group();
+  if(RV.ready && RV.half.black && RV.half.white){
+    var m0=new THREE.Mesh(light?RV.half.white:RV.half.black, light?MAT.discLight:MAT.discDark);
+    m0.castShadow=true; m0.receiveShadow=true; g.add(m0);
+    g.add(contactShadow());
+    return g;
+  }
   var side=new THREE.MeshStandardMaterial({ color: light?0xC9A87A:0x2A2118, roughness:0.55, metalness:0.05, envMapIntensity:0.5 });
-  var top = light?MAT.white:MAT.black;
-  var bot = light?MAT.black:MAT.white;
-  var m=new THREE.Mesh(GEO.disc, [side, top, bot]);
-  m.castShadow=true; m.receiveShadow=true;
-  return m;
+  var m=new THREE.Mesh(GEO.disc, [side, light?MAT.white:MAT.black, light?MAT.black:MAT.white]);
+  m.castShadow=true; m.receiveShadow=true; g.add(m);
+  return g;
 }
 function squareX(c){ return (c-3.5)*SQ; }
 function squareZ(r){ return (r-3.5)*SQ; }
@@ -184,7 +258,7 @@ function layout(){
   for(var i=0;i<64;i++){
     var v=GS.b[i]; if(!v) continue;
     var d=makeDisc(v===1);
-    d.position.set(squareX(i%8), 0.135, squareZ((i/8)|0));
+    d.position.set(squareX(i%8), 0.131, squareZ((i/8)|0));
     B.pieces.add(d);
   }
   render();
@@ -237,6 +311,7 @@ function mount(host){
   host.appendChild(wrap);
   var api=build(wrap);
   wrap.addEventListener('pointerup', function(e){ try{ onTapBoard(e); }catch(err){} });
+  loadDisc(function(){ try{ if(GS) layout(); }catch(e){} });
   var hud=document.createElement('div'); hud.className='rv3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var st=document.createElement('style'); st.textContent=CSS3; wrap.appendChild(st);
   hud.querySelector('.rv3-card button').addEventListener('click', function(){ start(); });
@@ -435,7 +510,12 @@ window.Reversi3D={
   autoPlay:function(){ if(!GS||GS.turn!==0) return 'noturn'; var mv=bestMove(0,2); if(!mv) return 'none'; humanPlay(mv); return 'ok'; },
   tap:onTapBoard,
   hudText:function(){ return HUD?HUD.innerText.replace(/\n+/g,' | '):'no'; },
-  info:function(){ return { ready:B.ready, pieces:B.pieces?B.pieces.children.length:0 }; }
+  dbg:function(){ try{ return B.pieces.children.map(function(g){
+      var o={p:[+g.position.x.toFixed(2),+g.position.y.toFixed(2),+g.position.z.toFixed(2)], s:[g.scale.x,g.scale.y,g.scale.z], m:[]};
+      g.children.forEach(function(c){ if(!c.geometry){o.m.push('nogeo');return;} c.geometry.computeBoundingBox(); var b=c.geometry.boundingBox;
+        o.m.push([c.type, +b.min.x.toFixed(2),+b.max.x.toFixed(2),+b.min.y.toFixed(2),+b.max.y.toFixed(2), c.material&&c.material.color?c.material.color.getHexString():'-']); });
+      return o; }); }catch(e){ return 'e'+e.message } },
+  info:function(){ return { ready:B.ready, pieces:B.pieces?B.pieces.children.length:0, glb:RV.ready, err:RV.err }; }
 };
 
 try{
