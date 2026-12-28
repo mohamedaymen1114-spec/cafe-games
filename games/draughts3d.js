@@ -140,14 +140,92 @@ function buildGeo(){
   GEO.tile=new THREE.BoxGeometry(SQ*0.985,0.14,SQ*0.985);
   GEO.crown=new THREE.TorusGeometry(0.255,0.028,10,36);
 }
+/* ---------- قطع داما حقيقية CC0 (GLB) ---------- */
+var CGLB={ready:false, loading:false, json:null, bin:null, geo:{}, h:0.20, err:null};
+function accArrC(ai){
+  var a=CGLB.json.accessors[ai], bv=CGLB.json.bufferViews[a.bufferView];
+  var start=(bv.byteOffset||0)+(a.byteOffset||0);
+  var per={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];
+  var Arr={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];
+  var esz=Arr.BYTES_PER_ELEMENT, stride=bv.byteStride||0;
+  if(!stride || stride===per*esz) return new Arr(CGLB.bin, start, a.count*per);
+  var out=new Arr(a.count*per), dv=new DataView(CGLB.bin);
+  for(var i=0;i<a.count;i++) for(var j=0;j<per;j++){ var o=start+i*stride+j*esz;
+    out[i*per+j]= Arr===Float32Array?dv.getFloat32(o,true): Arr===Uint32Array?dv.getUint32(o,true): Arr===Uint16Array?dv.getUint16(o,true): dv.getUint8(o); }
+  return out;
+}
+function glbGeoFirst(){
+  var json=CGLB.json;
+  for(var i=0;i<json.nodes.length;i++){
+    var n=json.nodes[i]; if(n.mesh==null) continue;
+    var prim=json.meshes[n.mesh].primitives[0];
+    if(!prim||!prim.attributes||prim.attributes.POSITION==null) continue;
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(accArrC(prim.attributes.POSITION),3));
+    if(prim.attributes.NORMAL!=null) g.setAttribute('normal', new THREE.BufferAttribute(accArrC(prim.attributes.NORMAL),3));
+    if(prim.indices!=null) g.setIndex(new THREE.BufferAttribute(accArrC(prim.indices),1));
+    if(prim.attributes.NORMAL==null) g.computeVertexNormals();
+    g.computeBoundingBox();
+    return g;
+  }
+  return null;
+}
+function loadCheckers(cb){
+  if(CGLB.ready||CGLB.loading){ if(cb)cb(); return; }
+  CGLB.loading=true;
+  var files={light:'assets/models/checkers_red.glb', dark:'assets/models/checkers_black.glb'};
+  var left=2;
+  Object.keys(files).forEach(function(side){
+    fetch(files[side]).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); }).then(function(buf){
+      var dv=new DataView(buf), len=dv.getUint32(8,true), off=12, json=null, bin=null;
+      while(off<len){
+        var clen=dv.getUint32(off,true), ct=dv.getUint32(off+4,true); off+=8;
+        if(ct===0x4E4F534A) json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off,clen)));
+        else if(ct===0x004E4942) bin=buf.slice(off,off+clen);
+        off+=clen;
+      }
+      CGLB.json=json; CGLB.bin=bin;
+      var g=glbGeoFirst();
+      if(g){
+        var bb=g.boundingBox, dia=Math.max(bb.max.x-bb.min.x, bb.max.z-bb.min.z);
+        var k=(SQ*0.88)/dia;
+        g.translate(-(bb.max.x+bb.min.x)/2, -bb.min.y, -(bb.max.z+bb.min.z)/2);
+        g.scale(k,k,k);
+        g.computeBoundingBox();
+        CGLB.geo[side]=g; CGLB.h=g.boundingBox.max.y;
+      }
+      if(--left===0){ CGLB.ready=!!(CGLB.geo.light&&CGLB.geo.dark); if(cb)cb(); }
+    }).catch(function(e){ CGLB.err=String(e&&e.message||e); if(--left===0){ if(cb)cb(); } });
+  });
+}
+var SHADOW_TEX=null;
+function contactShadow(){
+  if(!SHADOW_TEX){
+    var N=128, c=cv(N,N), g=c.getContext('2d');
+    var gr=g.createRadialGradient(N/2,N/2,2,N/2,N/2,N/2);
+    gr.addColorStop(0,'rgba(0,0,0,0.50)'); gr.addColorStop(0.55,'rgba(0,0,0,0.20)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr; g.fillRect(0,0,N,N); SHADOW_TEX=new THREE.CanvasTexture(c);
+  }
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(SQ*1.12,SQ*1.12), new THREE.MeshBasicMaterial({map:SHADOW_TEX, transparent:true, depthWrite:false}));
+  m.rotation.x=-Math.PI/2; m.position.y=0.002; m.renderOrder=1; return m;
+}
 function makePiece(light, king){
   var g=new THREE.Group();
+  var side=light?'light':'dark';
+  if(CGLB.ready && CGLB.geo[side]){
+    var gm=new THREE.Mesh(CGLB.geo[side], light?MAT.pieceLight:MAT.pieceDark);
+    gm.castShadow=true; gm.receiveShadow=true; g.add(gm);
+    if(king){ var kt=new THREE.Mesh(GEO.crown, MAT.gold); kt.rotation.x=-Math.PI/2; kt.position.y=CGLB.h+0.012; kt.castShadow=true; g.add(kt); }
+    g.add(contactShadow());
+    return g;
+  }
   var m=new THREE.Mesh(GEO.piece, light?MAT.pieceLight:MAT.pieceDark);
   m.castShadow=true; m.receiveShadow=true; g.add(m);
   if(king){
     var t=new THREE.Mesh(GEO.crown, MAT.gold);
     t.rotation.x=-Math.PI/2; t.position.y=0.176; t.castShadow=true; g.add(t);
   }
+  g.add(contactShadow());
   return g;
 }
 
@@ -252,7 +330,7 @@ function layout(){
     var v=GS.b[i]; if(!v) continue;
     var light=v>0, king=Math.abs(v)===2;
     var g=makePiece(light, king);
-    g.position.set(squareX(i%8), 0.135, squareZ((i/8)|0));
+    g.position.set(squareX(i%8), 0.13, squareZ((i/8)|0));
     B.pieces.add(g);
   }
   render();
@@ -302,6 +380,7 @@ function mount(host){
   wrap.style.cssText='position:absolute;inset:0;background:#0A0F0C';
   host.appendChild(wrap);
   var api=build(wrap);
+  loadCheckers(function(){ try{ if(GS) layout(); }catch(e){} });
   wrap.addEventListener('pointerup', function(e){ try{ onTapBoard(e); }catch(err){} });
   var hud=document.createElement('div'); hud.className='dr3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var st=document.createElement('style'); st.textContent=CSS3; wrap.appendChild(st);
