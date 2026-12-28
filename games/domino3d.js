@@ -441,9 +441,9 @@ function build(host){
   scene.background=new THREE.Color(0x050b08);
   scene.environment=makeEnv(ren);
   loadHDRI(ren, scene);
-  var cam=new THREE.PerspectiveCamera(32, W/H, 0.1, 80);
-  cam.position.set(0, 5.85, 5.05);
-  cam.lookAt(0, 0, -0.15);
+  var cam=new THREE.PerspectiveCamera(33, W/H, 0.1, 80);
+  cam.position.set(0, 6.10, 5.40);
+  cam.lookAt(0, 0, -0.55);
 
   /* الطاولة: جوخ بيملأ الشاشة + حرف خشب بحلية دهبي */
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(15,9.4,1,1), MAT.felt);
@@ -514,7 +514,7 @@ function addTile(a,b,x,z,rotY,faceUp){
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 
 var GAP=0.11, CSTEP=TW+GAP, ROW_TILES=6, ROWZ=TD+TW+0.14;
-var CHAIN_Z=0.00, HAND_Z=1.60, OPP_Z=-2.30;
+var CHAIN_Z=0.00, HAND_Z=1.55, OPP_Z=-2.05;
 var MODE_INFO={
   normal:{n:'عادي', s:'لحد ١٠٠ نقطة'},
   quick: {n:'جولة سريعة', s:'جولة واحدة بس'},
@@ -524,7 +524,7 @@ var MODE_INFO={
 var G=null;
 var V={ mode:'normal', sel:null, busy:false, timers:[], speed:1, lastEnd:null, hint:'' };
 var PAN={x:0, tx:0, drag:false, sx:0, moved:0};
-function camUpdate(){ if(!D.cam) return; PAN.x+=(PAN.tx-PAN.x)*0.16; D.cam.position.x=PAN.x; D.cam.lookAt(PAN.x, 0, -0.15); }
+function camUpdate(){ if(!D.cam) return; PAN.x+=(PAN.tx-PAN.x)*0.16; D.cam.position.x=PAN.x; D.cam.lookAt(PAN.x, 0, -0.55); }
 
 function later(fn, ms){ var t=setTimeout(fn, Math.max(0, ms*V.speed)); V.timers.push(t); return t; }
 function clearTimers(){ V.timers.forEach(clearTimeout); V.timers=[]; }
@@ -640,8 +640,8 @@ function drawChain(st, opts){
     var need=!!(opts&&opts.ends);
     D.ends={ l:{x:a.x-Math.sign(Math.cos(pos[0].rot)||1)*0.0, z:a.z}, r:{x:b.x, z:b.z} };
     D.ends.l={x:a.x, z:a.z}; D.ends.r={x:b.x, z:b.z};
-    marker(a, need && st.canL, 'l', pos[0]);
-    marker(b, need && st.canR, 'r', pos[pos.length-1]);
+    marker(a, need && st.canL, 'l', meshes[list[0].tile.id]);
+    marker(b, need && st.canR, 'r', meshes[list[list.length-1].tile.id]);
   } else D.ends=null;
   return meshes;
 }
@@ -658,21 +658,31 @@ function glowTex(){
   var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
   MAT._glow=t; return t;
 }
-function marker(p, active, which, tp){
-  /* الطرف اللي ينفع تلعب فيه: نور دافي بيتسرّب من تحت حرف البلاطة، مش خط */
-  if(!active) return;
+function frameTex(){
+  if(MAT._frame) return MAT._frame;
+  var N=256, c=cv(N,N), g=c.getContext('2d');
+  g.clearRect(0,0,N,N);
+  g.strokeStyle='rgba(255,214,132,0.30)'; g.lineWidth=30;
+  g.strokeRect(24,24,N-48,N-48);
+  g.strokeStyle='rgba(255,222,150,0.95)'; g.lineWidth=9;
+  g.strokeRect(11,11,N-22,N-22);
+  g.strokeStyle='rgba(255,246,214,1)'; g.lineWidth=3;
+  g.strokeRect(8,8,N-16,N-16);
+  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  MAT._frame=t; return t;
+}
+function marker(p, active, which, mesh){
+  /* الطرف اللي ينفع تلعب فيه: إطار ذهبي رفيع على وش البلاطة نفسها — مش إضاءة على الجوخ */
+  if(!active || !mesh) return;
   var g=new THREE.Group();
-  var gx=p.x, gz=p.z;
-  if(tp){ gx=tp.x+(p.x-tp.x)*0.62; gz=tp.z+(p.z-tp.z)*0.62; }
-  var wide=new THREE.Mesh(new THREE.PlaneGeometry(TD*3.6, TD*3.6),
-    new THREE.MeshBasicMaterial({ map:glowTex(), transparent:true, opacity:0.40, depthWrite:false, blending:THREE.AdditiveBlending }));
-  wide.rotation.x=-Math.PI/2; g.add(wide);
-  var core=new THREE.Mesh(new THREE.PlaneGeometry(TD*1.7, TD*1.7),
-    new THREE.MeshBasicMaterial({ map:glowTex(), transparent:true, opacity:0.50, depthWrite:false, blending:THREE.AdditiveBlending }));
-  core.rotation.x=-Math.PI/2; core.position.y=0.002; g.add(core);
-  var warm=new THREE.PointLight(0xFFD79A, 4.2, TD*3.6, 2.0);
-  warm.position.set(0,0.50,0); g.add(warm);
-  g.position.set(gx, 0.018, gz);
+  var fr=new THREE.Mesh(new THREE.PlaneGeometry(TW*1.06, TD*1.06),
+    new THREE.MeshBasicMaterial({ map:frameTex(), transparent:true, opacity:0.96, depthWrite:false }));
+  fr.rotation.x=-Math.PI/2;
+  g.add(fr);
+  var msc=(mesh.scale&&mesh.scale.x)?mesh.scale.x:1;
+  var wp=new THREE.Vector3(); mesh.getWorldPosition(wp); D.fxG.worldToLocal(wp);
+  g.position.set(wp.x, wp.y + TH*0.5*msc + 0.010, wp.z);
+  g.rotation.y=mesh.rotation.y||0;
   g.userData.pulse=true; g.userData.quiet=true;
   D.fxG.add(g);
 }
@@ -733,11 +743,12 @@ function renderAll(opts){
   var hand=G.hands[0]||[];
   var legal=G.turn===0 && !G.roundOver ? G.legalMoves(0) : [];
   var canL=false, canR=false;
-  if(V.sel){
-    for(var i=0;i<legal.length;i++) if(legal[i].tile.id===V.sel){ if(legal[i].end==='l') canL=true; else canR=true; }
+  for(var i=0;i<legal.length;i++){
+    if(V.sel && legal[i].tile.id!==V.sel) continue;
+    if(legal[i].end==='l') canL=true; else canR=true;
   }
   st.canL=canL; st.canR=canR;
-  drawChain(st, {ends:!!V.sel});
+  drawChain(st, {ends: !!(G.turn===0 && !G.roundOver)});
   drawHand(st);
   drawOpp(G.hands[1]?G.hands[1].length:0);
   drawBoneyard(G.boneyard.length);
