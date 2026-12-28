@@ -42,7 +42,7 @@ function tileCanvas(base, dark){
 }
 function feltCanvas(){
   var N=512, c=cv(N,N), g=c.getContext('2d');
-  g.fillStyle='#3E7E58'; g.fillRect(0,0,N,N);
+  g.fillStyle='#2F6B4A'; g.fillRect(0,0,N,N);
   for(var i=0;i<60000;i++){
     g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.028)':'rgba(0,0,0,0.045)';
     g.fillRect(Math.random()*N,Math.random()*N,1,1);
@@ -119,7 +119,7 @@ function buildMats(){
     bumpMap:tex(tileCanvas('#5A3520',true),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, metalness:0.0,
     clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4),
-    normalScale:new THREE.Vector2(1.5,1.5), color:0xE6F5EA, roughness:0.95, metalness:0.0,
+    normalScale:new THREE.Vector2(2.0,2.0), color:0xDDE9DC, roughness:0.96, metalness:0.0,
     sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
   MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58,
     roughness:0.45, metalness:0.1, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.9 });

@@ -49,8 +49,9 @@ function marbleCanvas(base, dark){
 }
 function feltCanvas(){
   var N=512,c=cv(N,N),g=c.getContext('2d');
-  g.fillStyle='#3E7E58'; g.fillRect(0,0,N,N);
-  for(var i=0;i<60000;i++){ g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.028)':'rgba(0,0,0,0.045)'; g.fillRect(Math.random()*N,Math.random()*N,1,1); }
+  g.fillStyle='#2F6B4A'; g.fillRect(0,0,N,N);
+  for(var i=0;i<90000;i++){ g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.035)':'rgba(0,0,0,0.06)'; g.fillRect(Math.random()*N,Math.random()*N,1.2,1.2); }
+  for(var k=0;k<900;k++){ g.strokeStyle='rgba('+(Math.random()>.5?'190,220,200':'20,40,28')+','+(0.02+Math.random()*0.05)+')'; g.lineWidth=0.8; g.beginPath(); var yy=Math.random()*N, xx=Math.random()*N; g.moveTo(xx,yy); g.lineTo(xx+6+Math.random()*10, yy+(Math.random()-0.5)*3); g.stroke(); }
   return c;
 }
 function feltNormal(){
@@ -85,7 +86,7 @@ function buildMats(){
   MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58, roughness:0.45, metalness:0.1, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.9 });
   MAT.tileLight=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#E3CB9E',false),1,1), bumpMap:tex(tileCanvas('#E3CB9E',false),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.tileDark=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#4E2C1A',true),1,1), bumpMap:tex(tileCanvas('#4E2C1A',true),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
-  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(1.5,1.5), color:0xE6F5EA, roughness:0.95, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
+  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(2.0,2.0), color:0xDDE9DC, roughness:0.96, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
   MAT.white=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#EFE6D2',false),1,1), color:0xFFFFFF, roughness:0.35, metalness:0.0, clearcoat:0.35, clearcoatRoughness:0.3, envMapIntensity:0.7 });
   MAT.black=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#2A2622',true),1,1), color:0xFFFFFF, roughness:0.35, metalness:0.0, clearcoat:0.4, clearcoatRoughness:0.28, envMapIntensity:0.8 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
@@ -126,7 +127,7 @@ function makePiece(kind, white){
     var mane=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.26,0.14), mat); mane.position.set(-0.06,0.42,0); mane.rotation.z=0.35;
     var ear=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.10,10), mat); ear.position.set(0.01,0.58,0);
     [base,neck,head,mane,ear].forEach(function(q){ q.castShadow=true; q.receiveShadow=true; g.add(q); });
-    g.scale.setScalar(0.65);
+    g.scale.set(1.45,2.10,1.45);
     return g;
   }
   var geo = kind==='p'?GEO.p: kind==='r'?GEO.r: kind==='b'?GEO.b: kind==='q'?GEO.q: GEO.k;
@@ -140,7 +141,7 @@ function makePiece(kind, white){
     var c1=new THREE.Mesh(GEO.cross1, MAT.gold); c1.position.y=0.885; g.add(c1);
     var c2=new THREE.Mesh(GEO.cross2, MAT.gold); c2.position.y=0.905; g.add(c2);
   }
-  g.scale.setScalar(0.65);
+  g.scale.set(1.45,2.10,1.45);
   return g;
 }
 function squareX(c){ return (c-3.5)*SQ; }
