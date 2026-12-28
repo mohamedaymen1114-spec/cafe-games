@@ -513,7 +513,7 @@ function addTile(a,b,x,z,rotY,faceUp){
    ============================================================ */
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 
-var GAP=0.11, CSTEP=TW+GAP, ROW_TILES=6, ROWZ=TD+TW+0.14;
+var GAP=0.015, CSTEP=TW+GAP, ROW_TILES=6, ROWZ=TD+TW+0.04;
 var CHAIN_Z=0.00, HAND_Z=1.55, OPP_Z=-2.05;
 var MODE_INFO={
   normal:{n:'عادي', s:'لحد ١٠٠ نقطة'},
@@ -524,7 +524,7 @@ var MODE_INFO={
 var G=null;
 var V={ mode:'normal', sel:null, busy:false, timers:[], speed:1, lastEnd:null, hint:'' };
 var PAN={x:0, tx:0, drag:false, sx:0, moved:0};
-function camUpdate(){ if(!D.cam) return; PAN.x+=(PAN.tx-PAN.x)*0.16; D.cam.position.x=PAN.x; D.cam.lookAt(PAN.x, 0, -0.55); }
+function camUpdate(){ if(!D.cam) return; PAN.x+=(PAN.tx-PAN.x)*0.16; D.cam.position.x=PAN.x; D.cam.lookAt(PAN.x, 0, -0.55); if(D.handG) D.handG.position.x=PAN.x; }
 
 function later(fn, ms){ var t=setTimeout(fn, Math.max(0, ms*V.speed)); V.timers.push(t); return t; }
 function clearTimers(){ V.timers.forEach(clearTimeout); V.timers=[]; }
@@ -560,7 +560,7 @@ function chainLayout(list){
       out.push({x:x0+dir*idx*CSTEP, z:z, rot:(dir===1?0:Math.PI)});
     } else {
       var lx=dir*((ROW_TILES-1)/2)*CSTEP;
-      out.push({x:lx+dir*TW/2, z:z+ROWZ/2, rot:-Math.PI/2});
+      out.push({x:lx+dir*(TW/2+TD/2), z:z+ROWZ/2, rot:-Math.PI/2});
     }
   }
   var minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;
@@ -690,7 +690,8 @@ function marker(p, active, which, mesh){
 function drawHand(st){
   clearGroup(D.handG);
   var hand=G.hands[0]||[];
-  var n=hand.length, sp=Math.min(1.52, 9.4/Math.max(n,1));
+  var n=hand.length, sp=Math.min(1.52, 6.4/Math.max(n,1));
+  var hsc=Math.min(1.14, (sp/TW)*0.99);
   hand.forEach(function(t,i){
     var m=makeTile(t.a,t.b);
     var off=i-(n-1)/2;
@@ -698,7 +699,7 @@ function drawHand(st){
     var sel=(V.sel===t.id);
     m.position.set(x, TH/2+0.03+(sel?0.46:0), z-(sel?0.26:0));
     m.rotation.set(-0.17-(sel?0.2:0), 0, -off*0.03);
-    m.scale.setScalar(n>8?0.94:(n>6?1.04:1.14));
+    m.scale.setScalar(hsc);
     m.userData={kind:'hand', id:t.id};
     D.handG.add(m);
     D.handG.add(shadowUnder(x, z, 0, TW*1.1, TD*1.2));
@@ -749,6 +750,7 @@ function renderAll(opts){
   }
   st.canL=canL; st.canR=canR;
   drawChain(st, {ends: !!(G.turn===0 && !G.roundOver)});
+  if(D.handG) D.handG.position.x=PAN.x;
   drawHand(st);
   drawOpp(G.hands[1]?G.hands[1].length:0);
   drawBoneyard(G.boneyard.length);
