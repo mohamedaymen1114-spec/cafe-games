@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1176';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1177';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7165,7 +7165,7 @@ function renderLobbyHome(){
       { name:'داما', art:'assets/draughts/board-field.webp', go:function(){ launch('draughts3d'); } },
       { name:'سودوكو', art:'assets/cards/card-sudoku.webp', go:function(){ launch('sudoku'); } },
       { name:'أربعة في صف', art:'assets/cards/card-fourline.webp', go:function(){ launch('fourline'); } },
-      { name:'ريفيرسي', art:'assets/cards/card-reversi.webp', go:function(){ launch('reversi'); } }
+      { name:'ريفيرسي', art:'assets/cards/card-reversi.webp', go:function(){ launch('reversi3d'); } }
     ];
     /* the slot machines are gone from the app (owner's decision, 26 dec): the eleven
        machines, the wheel cabinet and their art. the section below stays empty so the
@@ -8116,7 +8116,7 @@ function openGame(def){
 /* which section a game belongs to: its own loop, never the same one for everything */
 var SECTION_OF = {
   /* board games share the café table loop, card games the cards loop, the slots floor its own */
-  domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table', chess3d:'table',
+  domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table', chess3d:'table', reversi3d:'table',
   backgammon:'table', reversi:'table', sudoku:'table', mahjong:'table', fourline:'table',
   ballsort:'table', billiards:'table', billiards3d:'table', snakeladder:'table',
   balloons:'table', apples:'table', cups:'table', goods:'table',
