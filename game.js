@@ -7158,6 +7158,7 @@ function renderLobbyHome(){
       { name:'لودو', art:'assets/cards/card-ludo.webp', go:function(){ launch('ludo3d'); } },
       { name:'إكس أو', art:'assets/cards/card-xo-3d.png', go:function(){ launch('xo3d'); } },
       { name:'الذاكرة', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory'); } },
+      { name:'الذاكرة 3D', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory3d'); } },
       { name:'بلياردو', art:'assets/cards/card-billiards.webp', go:function(){ launch(BILLIARDS_3D ? 'billiards3d' : 'billiards'); } },
       { name:'شطرنج', art:'assets/cards/card-chess-3d.png', go:function(){ launch('chess3d'); } },
       { name:'سلم وتعبان', art:'assets/cards/card-snakeladder.webp', go:function(){ launch('snakeladder'); } },
@@ -8123,7 +8124,7 @@ var SECTION_OF = {
   domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table', chess3d:'table', reversi3d:'table', xo3d:'table',
   backgammon:'table', reversi:'table', sudoku:'table', sudoku3d:'table', mahjong:'table', mahjong3d:'table', fourline:'table', fourline3d:'table',
   ballsort:'table', ballsort3d:'table', billiards:'table', billiards3d:'table', snakeladder:'table', snakeladder3d:'table',
-  balloons:'table', balloons3d:'table', apples:'table', cups:'table', cups3d:'table', goods:'table', goods3d:'table',
+  memory3d:'table', balloons:'table', balloons3d:'table', apples:'table', cups:'table', cups3d:'table', goods:'table', goods3d:'table',
   uno:'cards', solitaire:'cards', tarneeb:'cards', baccarat:'cards', blackjack:'cards',
   scratch:'cards', koutshina:'cards', koushina:'cards',
   slots:'slots', roulette:'slots', olympus:'slots', dragon:'slots', fruitwheel:'slots'
