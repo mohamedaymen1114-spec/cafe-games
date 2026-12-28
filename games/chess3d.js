@@ -87,8 +87,9 @@ function buildMats(){
   MAT.tileLight=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#E3CB9E',false),1,1), bumpMap:tex(tileCanvas('#E3CB9E',false),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.tileDark=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#4E2C1A',true),1,1), bumpMap:tex(tileCanvas('#4E2C1A',true),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(2.0,2.0), color:0xDDE9DC, roughness:0.96, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
-  MAT.white=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#EFE6D2',false),1,1), color:0xFFFFFF, roughness:0.35, metalness:0.0, clearcoat:0.35, clearcoatRoughness:0.3, envMapIntensity:0.7 });
+  MAT.white=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#F2E5C4',false),1,1), color:0xFFFFFF, roughness:0.35, metalness:0.0, clearcoat:0.35, clearcoatRoughness:0.3, envMapIntensity:0.7 });
   MAT.black=new THREE.MeshPhysicalMaterial({ map:tex(marbleCanvas('#2A2622',true),1,1), color:0xFFFFFF, roughness:0.35, metalness:0.0, clearcoat:0.4, clearcoatRoughness:0.28, envMapIntensity:0.8 });
+  MAT.engrave=new THREE.MeshStandardMaterial({ color:0x5A3A1F, roughness:0.95, metalness:0.0 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
 }
 function lathe(pts,seg){
@@ -108,11 +109,12 @@ function profRook(){
   return lathe([[0,0],[R,0],[R,0.04],[R*0.95,0.07],[R*0.78,0.11],[R*0.70,0.16],
     [0.215,0.22],[0.20,0.62],[0.215,0.68],[0.26,0.74],[0.275,0.80],[0.275,0.86],[0.22,0.88],[0,0.88]],64);
 }
+var PB=[[0,0],[BASE_R,0],[BASE_R,0.04],[BASE_R*0.94,0.07],[BASE_R*0.76,0.115],[BASE_R*0.66,0.17],
+  [0.185,0.24],[0.155,0.55],[0.175,0.66],[0.235,0.76],[0.245,0.86],[0.215,0.94],
+  [0.15,1.00],[0.115,1.05],[0.10,1.10],[0,1.12]];
+function rB(y){ for(var i=1;i<PB.length;i++){ if(y<=PB[i][1]){ var a=PB[i-1],b=PB[i]; var t=(y-a[1])/Math.max(1e-6,b[1]-a[1]); return a[0]+(b[0]-a[0])*t; } } return 0.10; }
 function profBishop(){
-  var h=H.b, R=BASE_R;
-  return lathe([[0,0],[R,0],[R,0.04],[R*0.94,0.07],[R*0.76,0.115],[R*0.66,0.17],
-    [0.185,0.24],[0.155,0.55],[0.175,0.66],[0.235,0.76],[0.245,0.86],[0.215,0.94],
-    [0.15,1.00],[0.115,1.05],[0.10,1.10],[0,1.12]],64);
+  return lathe(PB,64);
 }
 function profQueen(){
   var h=H.q, R=BASE_R;
@@ -136,8 +138,9 @@ function buildGeo(){
   GEO.ballS=new THREE.SphereGeometry(0.062,18,14);
   GEO.crossV=new THREE.BoxGeometry(0.058,0.20,0.058);
   GEO.crossH=new THREE.BoxGeometry(0.155,0.058,0.058);
-  GEO.slit=new THREE.BoxGeometry(0.022,0.22,0.14);
-  GEO.knightBase=new THREE.CylinderGeometry(0.24,0.30,0.20,40);
+  GEO.slit=new THREE.BoxGeometry(0.013,0.34,0.030);
+  GEO.bead=new THREE.SphereGeometry(0.019,10,8);
+  GEO.knightBase=new THREE.CylinderGeometry(0.29,0.35,0.22,44);
   GEO.knight=knightGeo();
 }
 /* راس حصان: بروفايل ٢د + ExtrudeGeometry */
@@ -149,7 +152,7 @@ function knightGeo(){
   sh.moveTo(P[0][0],P[0][1]);
   for(var i=1;i<P.length;i++) sh.lineTo(P[i][0],P[i][1]);
   sh.lineTo(P[0][0],P[0][1]);
-  var g=new THREE.ExtrudeGeometry(sh,{depth:0.30,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.025,bevelSegments:2,curveSegments:12});
+  var g=new THREE.ExtrudeGeometry(sh,{depth:0.355,bevelEnabled:true,bevelThickness:0.032,bevelSize:0.032,bevelSegments:3,curveSegments:14});
   g.center();
   g.computeBoundingBox();
   g.translate(0,-g.boundingBox.min.y,0);
@@ -177,8 +180,8 @@ function makePiece(kind, white){
     }
   } else if(kind==='b'){
     add(new THREE.Mesh(GEO.b, mat));
-    var top=add(new THREE.Mesh(GEO.ballS, mat)); top.position.y=1.20;
-    var slit=add(new THREE.Mesh(GEO.slit, dark)); slit.position.set(0.0,0.84,0.17); slit.rotation.z=0.55;
+    var top=add(new THREE.Mesh(GEO.ballS, mat)); top.position.y=1.16;
+    var slit=add(new THREE.Mesh(GEO.slit, MAT.engrave)); slit.position.set(0.0,0.82,0.232); slit.rotation.z=0.62;
     var collar=add(new THREE.Mesh(GEO.collar, mat)); collar.rotation.x=Math.PI/2; collar.position.y=0.98;
   } else if(kind==='q'){
     add(new THREE.Mesh(GEO.q, mat));
@@ -187,7 +190,7 @@ function makePiece(kind, white){
       var tip=add(new THREE.Mesh(GEO.tip, mat));
       tip.position.set(Math.cos(ang)*0.245, 1.20, Math.sin(ang)*0.245);
     }
-    var qb=add(new THREE.Mesh(new THREE.SphereGeometry(0.045,14,12), MAT.gold)); qb.position.y=1.30;
+    var qb=add(new THREE.Mesh(new THREE.SphereGeometry(0.045,14,12), MAT.gold)); qb.position.y=1.272;
   } else if(kind==='k'){
     add(new THREE.Mesh(GEO.k, mat));
     for(var t2=0;t2<8;t2++){
@@ -195,10 +198,10 @@ function makePiece(kind, white){
       var tip2=add(new THREE.Mesh(GEO.tip, mat));
       tip2.position.set(Math.cos(ang2)*0.255, 1.23, Math.sin(ang2)*0.255);
     }
-    var cv=add(new THREE.Mesh(GEO.crossV, MAT.gold)); cv.position.y=1.42;
-    var ch=add(new THREE.Mesh(GEO.crossH, MAT.gold)); ch.position.y=1.44;
+    var cv=add(new THREE.Mesh(GEO.crossV, MAT.gold)); cv.position.y=1.365;
+    var ch=add(new THREE.Mesh(GEO.crossH, MAT.gold)); ch.position.y=1.405;
   } else {
-    var kb=add(new THREE.Mesh(GEO.knightBase, mat)); kb.position.y=0.10;
+    var kb=add(new THREE.Mesh(GEO.knightBase, mat)); kb.position.y=0.11;
     var kg=new THREE.Mesh(GEO.knight, mat); kg.position.y=0.20; kg.rotation.y=0.12; add(kg);
   }
   return g;
