@@ -121,12 +121,21 @@ function makePiece(kind, white){
   var g=new THREE.Group();
   var mat = white?MAT.white:MAT.black;
   var geo = kind==='p'?GEO.pawn: kind==='r'?GEO.rook: kind==='n'?GEO.knight: kind==='b'?GEO.bishop: kind==='q'?GEO.queen: GEO.king;
+  if(kind==='n'){
+    var b1=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.29,0.09,28), mat); b1.position.y=0.045;
+    var b2=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.22,0.26,24), mat); b2.position.y=0.22;
+    var neck=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.30,0.17), mat); neck.position.set(0.02,0.45,0); neck.rotation.z=0.22;
+    var head=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.15,0.16), mat); head.position.set(0.09,0.60,0); head.rotation.z=-0.18;
+    var ear1=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.09,8), mat); ear1.position.set(0.02,0.68,0.045);
+    var ear2=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.09,8), mat); ear2.position.set(0.02,0.68,-0.045);
+    [b1,b2,neck,head,ear1,ear2].forEach(function(q){ q.castShadow=true; q.receiveShadow=true; g.add(q); });
+    return g;
+  }
   var m=new THREE.Mesh(geo, mat);
-  m.scale.setScalar(kind==='n'?1.45:1.32);
+  m.scale.setScalar(1.32);
   m.castShadow=true; m.receiveShadow=true; g.add(m);
   if(kind==='q'){ var t=new THREE.Mesh(GEO.crown, MAT.gold); t.rotation.x=Math.PI/2; t.position.y=0.80; g.add(t); var b=new THREE.Mesh(GEO.ball,MAT.gold); b.position.y=0.865; g.add(b); }
   if(kind==='k'){ var c1=new THREE.Mesh(GEO.cross1,MAT.gold); c1.position.y=0.90; g.add(c1); var c2=new THREE.Mesh(GEO.cross2,MAT.gold); c2.position.y=0.925; g.add(c2); }
-  if(kind==='n'){ g.rotation.y=Math.PI/2; }
   return g;
 }
 function squareX(c){ return (c-3.5)*SQ; }
