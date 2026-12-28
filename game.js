@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1174';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1175';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7159,7 +7159,7 @@ function renderLobbyHome(){
       { name:'إكس أو', art:'assets/cards/card-xo-3d.png', go:function(){ launch('xo'); } },
       { name:'الذاكرة', art:'assets/cards/card-memory-3d.png', go:function(){ launch('memory'); } },
       { name:'بلياردو', art:'assets/cards/card-billiards.webp', go:function(){ launch(BILLIARDS_3D ? 'billiards3d' : 'billiards'); } },
-      { name:'شطرنج', art:'assets/cards/card-chess-3d.png', go:function(){ launch('chess'); } },
+      { name:'شطرنج', art:'assets/cards/card-chess-3d.png', go:function(){ launch('chess3d'); } },
       { name:'سلم وتعبان', art:'assets/cards/card-snakeladder.webp', go:function(){ launch('snakeladder'); } },
       { name:'باكجامون', art:'assets/cards/card-backgammon.webp', go:function(){ launch('backgammon3d'); } },
       { name:'داما', art:'assets/draughts/board-field.webp', go:function(){ launch('draughts3d'); } },
@@ -8116,7 +8116,7 @@ function openGame(def){
 /* which section a game belongs to: its own loop, never the same one for everything */
 var SECTION_OF = {
   /* board games share the café table loop, card games the cards loop, the slots floor its own */
-  domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table',
+  domino:'table', ludo:'table', xo:'table', memory:'table', chess:'table', draughts:'table', draughts3d:'table', chess3d:'table',
   backgammon:'table', reversi:'table', sudoku:'table', mahjong:'table', fourline:'table',
   ballsort:'table', billiards:'table', billiards3d:'table', snakeladder:'table',
   balloons:'table', apples:'table', cups:'table', goods:'table',
