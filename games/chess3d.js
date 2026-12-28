@@ -88,7 +88,7 @@ function buildMats(){
   MAT.tileDark=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#4E2C1A',true),1,1), bumpMap:tex(tileCanvas('#4E2C1A',true),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(2.0,2.0), color:0xDDE9DC, roughness:0.96, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
   MAT.white=new THREE.MeshPhysicalMaterial({ color:0xF1EAD7, roughness:0.36, metalness:0.0, clearcoat:0.45, clearcoatRoughness:0.25, envMapIntensity:0.55 });
-  MAT.black=new THREE.MeshPhysicalMaterial({ color:0x3F444C, roughness:0.36, metalness:0.0, clearcoat:0.45, clearcoatRoughness:0.25, envMapIntensity:0.7 });
+  MAT.black=new THREE.MeshPhysicalMaterial({ color:0x17181A, roughness:0.45, metalness:0.0, clearcoat:0.35, clearcoatRoughness:0.35, envMapIntensity:0.6 });
   MAT.engrave=new THREE.MeshStandardMaterial({ color:0x5A3A1F, roughness:0.95, metalness:0.0 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
 }
@@ -213,7 +213,7 @@ function buildPieceGeos(){
     }
   }
   if(!kh){ CGLB.err='no king'; return; }
-  CGLB.k=(H.k*SQ)/kh;          /* real set proportions: one scale for all pieces */
+  CGLB.k=((H.k*SQ)/kh)*1.15;          /* real set proportions: one scale for all pieces */
   for(var key in tmp){ tmp[key].g.scale(CGLB.k,CGLB.k,CGLB.k); CGLB.geo[key]=tmp[key].g; }
   CGLB.ready=true;
 }
