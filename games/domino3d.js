@@ -197,18 +197,20 @@ function arcTex(){
 function buildMats(){
   loadRealTextures();
   var ivory=RT.ivoryColor||tex(noiseTex(256,'#E9D9B8',0.13,1.7), 2,1);
-  MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, normalMap:RT.ivoryNormal||null, roughnessMap:RT.ivoryRough||null,
-    normalScale:new THREE.Vector2(0.7,0.7), color:0xEFE8DA, roughness:0.085, metalness:0.0,
-    clearcoat:1.0, clearcoatRoughness:0.02, sheen:0.0, envMapIntensity:1.15 });
-  MAT.ivoryDark=new THREE.MeshStandardMaterial({ color:0x111214, roughness:0.62, metalness:0.0 });
+  MAT.ivory=new THREE.MeshPhysicalMaterial({ map:ivory, color:0xFFFFFF, roughness:0.52, metalness:0.0,
+    clearcoat:0.28, clearcoatRoughness:0.38, sheen:0.0, envMapIntensity:0.85 });
+  try{ new THREE.TextureLoader().load('img/face-blank.png?v=1164', function(t){ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; MAT.ivory.map=t; MAT.ivory.needsUpdate=true; if(typeof TILE_MATS!=='undefined'&&TILE_MATS){ TILE_MATS.forEach(function(m){ m.map=t; m.needsUpdate=true; }); } }); }catch(e){}
+  MAT.ivorySide=new THREE.MeshPhysicalMaterial({ color:0xF3EAD8, roughness:0.42, metalness:0.0, clearcoat:0.3, clearcoatRoughness:0.35, envMapIntensity:0.8 });
+  MAT.ivoryDark=new THREE.MeshStandardMaterial({ color:0x0A0A0C, roughness:0.78, metalness:0.0, envMapIntensity:0.45 });
   MAT.wood=new THREE.MeshStandardMaterial({ map:RT.woodColor||tex(woodCanvas(),1,1), normalMap:RT.woodNormal||null, roughnessMap:RT.woodRough||null,
     normalScale:new THREE.Vector2(0.7,0.7), color:0xCE8340, roughness:0.40, metalness:0.05, envMapIntensity:0.75 });
   MAT.pipWall=new THREE.MeshBasicMaterial({ color:0x0A0908, side:THREE.BackSide });
   MAT.pipFloor=new THREE.MeshBasicMaterial({ color:0x070606 });
-  MAT.pipAO=new THREE.MeshBasicMaterial({ map:pipAOTex(), transparent:true, opacity:0.55, depthWrite:false });
+  MAT.pipAO=new THREE.MeshBasicMaterial({ map:pipAOTex(), transparent:true, opacity:0.32, depthWrite:false });
   MAT.pipEdge=new THREE.MeshStandardMaterial({ color:0xFFF6E6, roughness:0.35, metalness:0.0, transparent:true, opacity:0.55 });
   MAT.pipArc=new THREE.MeshBasicMaterial({ map:arcTex(), transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending });
   MAT.pipFace=new THREE.MeshBasicMaterial({ map:pipFaceTex(), transparent:true, depthWrite:false });
+  try{ new THREE.TextureLoader().load('img/pip-photo.png?v=1164', function(t){ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; MAT.pipFace.map=t; MAT.pipFace.needsUpdate=true; }); }catch(e){}
   MAT.pip=new THREE.MeshStandardMaterial({ color:0x080605, roughness:0.55, metalness:0.08 });
   MAT.pipHole=new THREE.MeshStandardMaterial({ color:0x050403, roughness:0.95, metalness:0.0 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:RT.feltColor||tex(feltCanvas(),6,4), normalMap:RT.feltNormal||tex(feltNormal(),6,4),
@@ -234,6 +236,12 @@ function bodyGeo(a,b){
   });
   var g=new THREE.ExtrudeGeometry(sh, { depth:TH-0.084, bevelEnabled:true, bevelThickness:0.042, bevelSize:0.058, bevelSegments:12, curveSegments:18 });
   g.translate(0,0,-(TH-0.084)/2);
+  /* UVs: الوش بياخد الصورة كاملة مرة واحدة (٢:١) بدل تكرار الإحداثيات الخام */
+  var pos=g.attributes.position, uv=g.attributes.uv;
+  for(var i=0;i<pos.count;i++){
+    uv.setXY(i, pos.getX(i)/TW+0.5, pos.getY(i)/TD+0.5);
+  }
+  uv.needsUpdate=true;
   BODY_CACHE[key]=g; return g;
 }
 function buildGeo(){
@@ -243,11 +251,11 @@ function buildGeo(){
   GEO.pip=new THREE.CylinderGeometry(PR,PR*0.92,0.055,22);
   GEO.pipWall=new THREE.CylinderGeometry(PR*1.02,PR*0.98,0.10,22,1,true);
   GEO.pipFloor=new THREE.CircleGeometry(PR*1.0,22);
-  GEO.pipAO=new THREE.PlaneGeometry(PR*2.7,PR*2.7);
+  GEO.pipAO=new THREE.PlaneGeometry(PR*2.08,PR*2.08);
   GEO.pipEdge=new THREE.TorusGeometry(PR*0.99,0.004,6,24);
   GEO.pipArc=new THREE.PlaneGeometry(PR*2.3,PR*2.3);
   GEO.pipFace=new THREE.PlaneGeometry(PR*2.12,PR*2.12);
-  GEO.groove=new THREE.BoxGeometry(0.022,0.028,TD-0.17);
+  GEO.groove=new THREE.BoxGeometry(0.013,0.020,TD-0.155);
 }
 var LAYOUT={
   0:[], 1:[[0,0]], 2:[[0,-1],[0,1]], 3:[[0,-1],[0,0],[0,1]],
@@ -261,8 +269,8 @@ function tileMats(){
   for(var i=0;i<6;i++){
     var m=MAT.ivory.clone();
     var k=1+(i-2.5)*0.012;
-    m.color=new THREE.Color(0xFDF6E7).multiplyScalar(k);
-    m.roughness=0.30+((i%3)*0.03);
+    m.color=new THREE.Color(0xFFFFFF).multiplyScalar(k);
+    m.roughness=0.50+((i%3)*0.02);
     TILE_MATS.push(m);
   }
   return TILE_MATS;
@@ -271,7 +279,7 @@ function makeTile(a, b, opts){
   opts=opts||{};
   var g=new THREE.Group();
   var M=tileMats()[(a*7+b)%6];
-  var body=new THREE.Mesh(bodyGeo(a,b), M);
+  var body=new THREE.Mesh(bodyGeo(a,b), [M, MAT.ivorySide]);
   body.rotation.x=-Math.PI/2;
   body.castShadow=true; body.receiveShadow=true;
   g.add(body);
@@ -339,7 +347,7 @@ function build(host){
   ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace;
   ren.toneMapping=THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure=0.95;
+  ren.toneMappingExposure=0.88;
   host.appendChild(ren.domElement);
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x050b08);
