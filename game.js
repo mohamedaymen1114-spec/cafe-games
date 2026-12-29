@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1210';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1211';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8208,11 +8208,30 @@ function confirmWithdraw(){
   document.body.appendChild(ov);
 }
 
+/* محمد ٥:٤٨ص: «انسحاب من الجميع» مالوش لازمة في لعبة لاعب واحد (ذاكرة، سودوكو،
+   ٢٠٤٨، بازل...). في الألعاب دي الزرار الأحمر بيتشال ويفضل زرار رجوع هادي،
+   عشان اللعبة متبقاش طريق مسدود. */
+var TABLE_GAMES = { ludo:1, backgammon:1, domino:1, tarneeb:1, uno:1, billiards:1, billiards3d:1,
+  chess:1, chess3d:1, draughts:1, draughts3d:1, reversi:1, reversi3d:1, xo:1, xo3d:1,
+  baloot:1, concan:1, trix:1 };
 function mountExitButton(def){
   var old = document.getElementById('cafe-exit-btn');
   if (old && old.parentNode) old.parentNode.removeChild(old);
   var b = el('button','cafe-exit');
   b.id = 'cafe-exit-btn';
+  var solo = !(def && TABLE_GAMES[def.id]);
+  if (solo){
+    b.className = 'cafe-exit cafe-exit-solo';
+    b.setAttribute('aria-label','رجوع للقاعة');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/><path d="M14.5 8l4 4-4 4"/><path d="M18.5 12H9"/></svg><span>رجوع</span>';
+    b.addEventListener('click', function(){
+      try { CafeAudio.sfx('tap'); } catch(e){}
+      backHome();
+    });
+    document.body.appendChild(b);
+    S.exitBtn = b;
+    return;
+  }
   b.setAttribute('aria-label','انسحاب من الجيم');
   b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11A2.5 2.5 0 0 1 17.5 20H14"/><path d="M9.5 8 5.5 12l4 4"/><path d="M5.5 12H15"/></svg><span>انسحاب من الجيم</span>';
   b.addEventListener('click', function(){
@@ -8337,6 +8356,9 @@ var SHELL_CSS = `
   color:#FFF6E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13.5px;line-height:1;
   text-shadow:0 1px 2px rgba(0,0,0,.5);
   box-shadow:0 6px 0 rgba(90,12,12,.85),0 12px 22px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.45)}
+.cafe-exit-solo{border-color:rgba(243,197,106,.55);background:linear-gradient(180deg,rgba(30,46,36,.96),rgba(12,24,18,.97));color:#E8F0E4;
+  box-shadow:0 4px 0 rgba(6,14,10,.8),0 10px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+.cafe-exit-solo svg{color:#F3C56A}
 .cafe-exit::after{content:"";position:absolute;inset:2px;border-radius:13px;pointer-events:none;
   background:linear-gradient(115deg,rgba(255,255,255,.45),rgba(255,255,255,0) 45%,rgba(255,255,255,.22) 78%,rgba(255,255,255,0))}
 .cafe-exit:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(90,12,12,.85),0 8px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.4)}

@@ -334,14 +334,24 @@ function paintHud(){
   var f=HUD.querySelector('#mm3new'); if(f) f.style.opacity=(S.busy||S.over)?'0.45':'1';
 }
 function say(t){ S.msg=t; paintHud(); }
+function showOver(win){
+  if(!HUD) return;
+  var ov=HUD.querySelector('#mm3over'); if(!ov) return;
+  var t=HUD.querySelector('#mm3ot'), l=HUD.querySelector('#mm3ol');
+  if(t) t.textContent = win ? 'تمام! لاقيت كل الأزواج' : 'خلص الوقت';
+  if(l) l.textContent = win ? ('خلصتها في '+S.moves+' حركة و'+S.left+' ثانية فاضلة') : ('لقيت '+S.pairs+' من '+PAIRS+' زوج — جرّب تاني');
+  ov.classList.add('on');
+}
+function hideOver(){ if(HUD){ var ov=HUD.querySelector('#mm3over'); if(ov) ov.classList.remove('on'); } }
 function tick(){
   if(S.over) return;
   S.left--;
-  if(S.left<=0){ S.over=true; say('خلص الوقت'); }
+  if(S.left<=0){ S.over=true; say('خلص الوقت'); showOver(false); }
   paintHud();
 }
 function start(){
   if(timer) clearInterval(timer);
+  hideOver();
   deal();
   timer=setInterval(tick,1000);
 }
@@ -361,8 +371,8 @@ function tap(i){
         /* matched cards stay face up; no material mutation here */
       });
       S.pairs++; S.busy=false;
-      say('زوج — '+S.pairs+' من '+PAIRS); paintHud();
-      if(S.pairs>=PAIRS){ S.over=true; say('تمام — لاقيت كل الأزواج'); paintHud(); }
+      say('زوج! كمّل'); paintHud();
+      if(S.pairs>=PAIRS){ S.over=true; say('خلصت اللعبة'); paintHud(); showOver(true); }
       render();
     },340);
   } else {
@@ -382,12 +392,20 @@ var CSS='<style>'+
 '.mm3-btn{pointer-events:auto;cursor:pointer;display:inline-block;text-align:center;border:0;border-radius:14px;padding:10px 24px;font-weight:900;font-size:14px;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.4)}'+
 '.mm3-newbtn{position:absolute;top:12px;left:12px;padding:9px 18px;font-size:13px}'+
 '#mm3start{position:absolute;bottom:12px;left:50%;transform:translateX(-50%)}'+
+'.mm3-over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,12,8,.62);z-index:9;pointer-events:auto}'+
+'.mm3-over.on{display:flex}'+
+'.mm3-card{background:linear-gradient(180deg,#153A26,#0A1D14);border:2px solid rgba(243,197,106,.65);border-radius:20px;padding:20px 34px;text-align:center;color:#F6EDD6;box-shadow:0 18px 40px rgba(0,0,0,.55)}'+
+'.mm3-card h3{margin:0 0 6px;font-size:20px;font-weight:900;color:#FFE9A8}'+
+'.mm3-card p{margin:0 0 14px;font-size:14px;font-weight:700;color:#DCE8DA}'+
+'.mm3-card .mm3-btn{padding:10px 28px}'+
 '</style>';
 function hudHtml(){
   return '<div class="mm3-top"><div class="mm3-pill">أزواج <b id="mm3pairs">0/10</b> · حركات <b id="mm3moves">0</b> · وقت <b id="mm3time">120</b></div>'+
          '<div class="mm3-msg" id="mm3msg">اقلب كرتين ولاقي الزوج</div></div>'+
          '<div class="mm3-btn mm3-newbtn" id="mm3new" role="button">من جديد</div>'+
-         '<div class="mm3-btn" id="mm3start" role="button">لعبة جديدة</div>';
+         '<div class="mm3-btn" id="mm3start" role="button">لعبة جديدة</div>'+
+         '<div class="mm3-over" id="mm3over"><div class="mm3-card"><h3 id="mm3ot"></h3><p id="mm3ol"></p>'+
+         '<div class="mm3-btn" id="mm3again" role="button">من جديد</div></div></div>';
 }
 function mount(host){
   host.innerHTML='';
@@ -399,6 +417,7 @@ function mount(host){
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
   hud.querySelector('#mm3new').addEventListener('click', start);
   hud.querySelector('#mm3start').addEventListener('click', start);
+  hud.querySelector('#mm3again').addEventListener('click', start);
   window.addEventListener('resize', onResize);
   wrap.addEventListener('pointerup', function(e){
     if(!B.ready||S.over) return;
@@ -421,6 +440,7 @@ function mount(host){
 
 window.Memory3D={
   mount:mount, build:build, start:start, tap:tap,
+  endNow:function(){ S.left=1; return 'ok'; },
   dbg:function(){ return { anims:anims.length, tick:!!raf, cards:B.cards.length }; },
   info:function(){ return { ready:B.ready, pairs:S.pairs, moves:S.moves, left:S.left, over:S.over, msg:S.msg, up:B.cards.filter(function(c){return c.userData.up;}).length }; },
   auto:function(){
