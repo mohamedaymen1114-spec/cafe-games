@@ -12,8 +12,11 @@ var CSS = `
 .ch-name{position:absolute;left:0;right:0;text-align:center;font:900 17px 'Tajawal',sans-serif;color:#FFE9A8;pointer-events:none;
   text-shadow:0 2px 6px rgba(0,0,0,.75)}
 .ch-turn{position:relative;font:900 12.5px 'Tajawal',sans-serif;color:#F3E3BE;text-align:left}
-.ch-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);margin:8px 8px;border-radius:6px;overflow:hidden;
-  background:url(assets/chess/board-field.webp) center/100% 100% no-repeat;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.ch-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);margin:8px 8px;border-radius:8px;overflow:visible;
+  padding:6px;box-sizing:border-box;background-color:#2A1A0C;
+  background-image:url(assets/chess/board-field.webp);background-size:100% 100%;background-repeat:no-repeat;
+  background-origin:content-box;background-clip:content-box;
+  box-shadow:inset 0 0 0 1px rgba(243,197,106,.45),0 10px 26px rgba(0,0,0,.55)}
 .ch-sq{position:relative;display:grid;place-items:center;font-size:26px;line-height:1;user-select:none}
 .ch-sq.lt{background:transparent}
 .ch-sq.dk{background:transparent}
@@ -21,7 +24,7 @@ var CSS = `
 .ch-sq.mv::after{content:'';width:26%;height:26%;border-radius:50%;background:rgba(95,224,168,.75);position:absolute}
 .ch-sq.cap::after{content:'';position:absolute;inset:6%;border-radius:50%;border:3px solid rgba(224,90,79,.85)}
 .ch-pc{position:absolute;inset:0;z-index:2;display:grid;place-items:center;margin:auto}
-.ch-pc img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.ch-pc img{width:94%;height:94%;object-fit:contain;object-position:center;display:block}
 /* the black pieces carry their own pale rim; the white ones get a thin dark rim so they
    keep an edge on the light squares */
 .ch-pc.b img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
@@ -30,9 +33,13 @@ var CSS = `
   background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px;font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;overflow:hidden}
 .ch-caps b{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;margin-left:4px}
 .ch-caps img{width:19px;height:19px;object-fit:contain;display:block;opacity:.9}
-.ch-moves{flex:0 0 auto;margin:0 8px;padding:6px 12px;background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;direction:ltr;
-  font:800 11.5px 'Tajawal',sans-serif;color:#D9CFB6}
+.ch-moves{position:relative;flex:1 1 auto;min-height:0;margin:0 8px;padding:26px 12px 8px;background:#0E1913;
+  border:1px solid rgba(243,197,106,.22);border-radius:12px;display:grid;grid-template-columns:1fr 1fr;
+  gap:3px 14px;align-content:start;overflow:hidden;
+  font:800 11.5px 'Tajawal',sans-serif;color:#D9CFB6;direction:ltr;text-align:left}
+.ch-moves::before{content:'سجل الحركات';position:absolute;top:6px;right:12px;font:900 11px 'Tajawal',sans-serif;color:rgba(243,197,106,.9)}
+.ch-moves i{font-style:normal;opacity:.5;margin-right:4px}
+.ch-moves .ch-empty{grid-column:1 / -1;justify-self:center;align-self:center;opacity:.5;padding-top:40px}
 .ch-moves i{font-style:normal;opacity:.55;margin-right:4px}
 .ch-msg:empty{display:none}
 .ch-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE9A8;min-height:30px;margin:0 8px;
@@ -189,9 +196,16 @@ function paintCaps(){
 function paintMoves(){
   if (!S.movesEl) return;
   var h = S.hist;
-  if (!h.length){ S.movesEl.textContent = 'دوس على قطعة بيضا'; S.movesEl.style.opacity = '.7'; return; }
-  S.movesEl.style.opacity = '1';
-  S.movesEl.textContent = 'آخر الحركات: ' + h.slice(-6).join(' · ');
+  S.movesEl.innerHTML = '';
+  if (!h.length){
+    var e = document.createElement('span'); e.className = 'ch-empty'; e.textContent = 'دوس على قطعة بيضا — الحركات هتتسجل هنا';
+    S.movesEl.appendChild(e); return;
+  }
+  for (var i=0;i<h.length;i++){
+    var sp = document.createElement('span'); var num = document.createElement('i'); num.textContent = (i+1) + '.';
+    sp.appendChild(num); sp.appendChild(document.createTextNode(h[i])); S.movesEl.appendChild(sp);
+  }
+  S.movesEl.scrollTop = S.movesEl.scrollHeight;
 }
 function sqName(i){
   var r = rc(i)[0], c = rc(i)[1];
