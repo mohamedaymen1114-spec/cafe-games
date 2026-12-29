@@ -310,7 +310,7 @@ function ringShape(w,h,r,iw,ih,ir){
   s.holes.push(hole);
   return s;
 }
-var LAY = { boxesX:[-1.5,0,1.5], handZ:0.30, circleZ:1.02, circleR:0.25, labelZ:-0.28, resZ:1.30, dealerZ:-1.15, dealerLabX:0, dealerLabZ:-0.56, tableW:5.9, tableH:3.2 };
+var LAY = { boxesX:[-1.5,0,1.5], handZ:0.30, circleZ:1.02, circleR:0.25, labelZ:-0.28, resZ:1.30, dealerZ:-1.15, dealerLabX:0, dealerLabZ:-0.56, tableW:5.9, tableH:3.9 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -364,27 +364,27 @@ function build3D(){
 
   /* الحرف: جلد غامق بحلية دهبي */
   MAT.rail=new THREE.MeshStandardMaterial({ color:0x1A120C, roughness:0.62, metalness:0.12, envMapIntensity:0.35 });
-  var railGeo=new THREE.ExtrudeGeometry(ringShape(6.62,3.92,0.52, LAY.tableW, LAY.tableH, 0.34), {depth:0.13, bevelEnabled:true, bevelThickness:0.015, bevelSize:0.015, bevelSegments:2, curveSegments:14});
+  var railGeo=new THREE.ExtrudeGeometry(ringShape(6.62,4.62,0.52, LAY.tableW, LAY.tableH, 0.34), {depth:0.13, bevelEnabled:true, bevelThickness:0.015, bevelSize:0.015, bevelSegments:2, curveSegments:14});
   var rail=new THREE.Mesh(railGeo, MAT.rail);
   rail.rotation.x=-Math.PI/2; rail.position.y=-0.02; rail.castShadow=true; rail.receiveShadow=true; scene.add(rail);
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD8B267, roughness:0.24, metalness:0.96, envMapIntensity:1.1 });
-  var trimGeo=new THREE.ExtrudeGeometry(ringShape(6.62,3.92,0.52, 6.44,3.74,0.5), {depth:0.022, bevelEnabled:false, curveSegments:14});
+  var trimGeo=new THREE.ExtrudeGeometry(ringShape(6.62,4.62,0.52, 6.44,4.44,0.5), {depth:0.022, bevelEnabled:false, curveSegments:14});
   var trim=new THREE.Mesh(trimGeo, MAT.gold);
   trim.rotation.x=-Math.PI/2; trim.position.y=0.11; trim.castShadow=true; scene.add(trim);
 
   /* الجسم تحت الطاولة + أرضية الصالة */
-  var body=new THREE.Mesh(new THREE.BoxGeometry(6.0,0.55,3.3), new THREE.MeshStandardMaterial({color:0x120d09, roughness:0.8, metalness:0.05}));
+  var body=new THREE.Mesh(new THREE.BoxGeometry(6.0,0.55,4.0), new THREE.MeshStandardMaterial({color:0x120d09, roughness:0.8, metalness:0.05}));
   body.position.y=-0.42; body.castShadow=true; body.receiveShadow=true; scene.add(body);
   var floorC=cv(256,256), fg=floorC.getContext('2d');
   var fgr=fg.createRadialGradient(128,128,10,128,128,128);
-  fgr.addColorStop(0,'#14100b'); fgr.addColorStop(1,'#050706');
+  fgr.addColorStop(0,'#2b5741'); fgr.addColorStop(.55,'#1d4132'); fgr.addColorStop(1,'#12291f');
   fg.fillStyle=fgr; fg.fillRect(0,0,256,256);
   var floorTex=mkTex(floorC); floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(3,3);
   var floor=new THREE.Mesh(new THREE.PlaneGeometry(26,26), new THREE.MeshStandardMaterial({map:floorTex, roughness:0.92, metalness:0.02}));
-  floor.rotation.x=-Math.PI/2; floor.position.y=-0.75; floor.receiveShadow=true; scene.add(floor);
+  floor.rotation.x=-Math.PI/2; floor.position.y=-0.60; floor.receiveShadow=true; scene.add(floor);
 
   /* إضاءة كازينو */
-  scene.add(new THREE.HemisphereLight(0xffdcae, 0x0a140f, 0.22));
+  scene.add(new THREE.HemisphereLight(0xffdcae, 0x14301f, 0.55));
   var lamp=new THREE.SpotLight(0xFFE7C0, 105, 14, Math.PI/4.4, 0.62, 1.5);
   lamp.position.set(0, 4.3, 1.5); lamp.target.position.set(0,0,0.15);
   lamp.castShadow=!weak; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.bias=-0.0008; lamp.shadow.radius=2.5;
@@ -439,9 +439,9 @@ function fitCamera(){
   T.ren.setSize(w,h,false);
   T.cam.aspect=w/h;
   /* الطاولة تملأ الكادر: بنجيب مسافة «تحتوي» الطاولة كلها وبعدين نقرّب ٣٢٪ عشان الجوخ ياخد الشاشة */
-  var corners=[[-3.32,-1.98],[3.32,-1.98],[-3.32,1.98],[3.32,1.98]];
+  var corners=[[-2.98,-1.96],[2.98,-1.96],[-2.98,1.96],[2.98,1.96]];
   var dFit=14;
-  for(var d=3.0; d<=14.0; d+=0.15){
+  for(var d=5.0; d<=30.0; d+=0.15){
     T.cam.position.set(0, d*1.12, d*0.55);
     T.cam.lookAt(0, 0, -0.05);
     T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
@@ -452,7 +452,7 @@ function fitCamera(){
     }
     if(ok){ dFit=d; break; }
   }
-  var dz=dFit*0.68;
+  var dz=dFit*((w/h)<1.15?1.0:0.68);
   T.cam.position.set(0, dz*1.12, dz*0.55);
   T.cam.lookAt(0, 0, -0.05);
   T.cam.updateProjectionMatrix();
