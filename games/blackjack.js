@@ -311,7 +311,7 @@ function ringShape(w,h,r,iw,ih,ir){
   return s;
 }
 var CARD_S = 2.05;
-var LAY = { boxesX:[-1.5,0,1.5], handZ:0.90, circleZ:3.70, circleR:0.40, labelZ:2.95, resZ:4.30, dealerZ:-3.00, dealerLabX:0, dealerLabZ:-2.10, tableW:5.9, tableH:12.0 };
+var LAY = { boxesX:[-1.5,0,1.5], handZ:-0.10, circleZ:2.15, circleR:0.40, labelZ:1.55, resZ:2.85, dealerZ:-3.00, dealerLabX:0, dealerLabZ:-2.10, tableW:5.9, tableH:12.0 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -424,7 +424,7 @@ function build3D(){
   deck.add(stack);
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
-  deck.position.set(-1.55,0.0,-2.10); deck.rotation.y=0.10; deck.scale.setScalar(1.9);
+  deck.position.set(-2.35,0.0,-2.35); deck.rotation.y=0.14; deck.scale.setScalar(1.9);
   scene.add(deck);
   T.deck=deck;
 
@@ -527,10 +527,10 @@ function drawMarks(){
   T.markTex.needsUpdate=true;
 }
 function cardSlotPos(n, cx, cz){
-  var step = n<=1 ? 0 : Math.min(0.95, 3.6/(n-1));
+  var step = n<=1 ? 0 : Math.min(1.45, 4.6/(n-1));
   var out=[];
   for(var i=0;i<n;i++){
-    out.push({ x: cx + (i-(n-1)/2)*step, z: cz + i*0.02, rz: (i-(n-1)/2)*0.035 });
+    out.push({ x: cx + (i-(n-1)/2)*step, z: cz + i*0.055, rz: 0 });
   }
   return out;
 }
