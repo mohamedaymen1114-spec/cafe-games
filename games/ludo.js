@@ -318,7 +318,7 @@ var CSS = `
 
 
 .ld-hud .cafe-emo{position:static !important;margin-inline-start:6px}
-@media (orientation:landscape) and (max-height:560px){
+@media (min-aspect-ratio:4/3){
   .cafe-emo-btn{width:34px;height:34px;font-size:17px}
 }
 .ld-me{display:flex;align-items:center;gap:8px;justify-content:center;width:100%}
@@ -333,7 +333,7 @@ var CSS = `
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);
   box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 #FFF6D8}
 .ld-roll:active{transform:scale(.97)}
-@media (orientation:landscape) and (max-height:560px){
+@media (min-aspect-ratio:4/3){
   /* wide layout: square board takes the full height on one side, seats stay on top
      and the status + dice move to a side column instead of eating board height */
   .ld-game{display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto minmax(0,1fr);
@@ -347,7 +347,7 @@ var CSS = `
   .ld-hud .ld-chip .ld-chip-v{font-size:12px;}
   .ld-hud .ld-pill{padding:4px 8px;font-size:10.5px;}
   .ld-boardwrap{grid-area:board;min-height:0;padding:0 4px 4px;display:flex;align-items:center;justify-content:center;}
-  .ld-board{width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:1/1;border-radius:14px;}
+  .ld-board{width:auto;height:100%;max-height:min(100%,600px);max-width:100%;aspect-ratio:1/1;border-radius:14px;}
   .ld-game{background:url(assets/style1/ludo/ludo-scene.png) center center / cover no-repeat !important;}
   .ld-hud .ld-chip{background:rgba(18,10,6,.78) !important;color:#FFE9C0 !important;border:1px solid rgba(243,197,106,.5) !important;}
   .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;
@@ -364,8 +364,8 @@ var CSS = `
 /* the rendered board surface. Flip to false to fall back to the CSS board. */
 var RENDER_BOARD = true;
 /* the café board's order: green top-left, yellow top-right, red bottom-left, blue bottom-right */
-var COLORS = ['#B21A22', '#166E3A', '#F0B214', '#144496'];
-var PAWNS = ['red', 'green', 'yellow', 'blue'];
+var COLORS = ['#B21A22', '#166E3A', '#F0B214', '#B05B33'];
+var PAWNS = ['red', 'green', 'yellow', 'terracotta'];
 /* the four home slots in each well, as % of the 15x15 grid box (from the board map) */
 /* the four painted sockets of each well, in % of the 15x15 grid box, measured on the
    new 1500px board the owner sent */
