@@ -6,6 +6,9 @@ var B = { ready:false, scene:null, cam:null, ren:null, root:null };
 var TW=0.86, BARW=0.5, ROWZ=1.45, BOARDW=10.9, BOARDD=5.7;
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+/* كل تكستشر بيتولّد مرة واحدة في الجلسة: التوليد المتكرر كان بيقفل المين ثريد عند أول فتح */
+var CANCACHE={};
+function cached(k,fn){ if(!CANCACHE[k]) CANCACHE[k]=fn(); return CANCACHE[k]; }
 
 function woodCanvas(dark){
   var N=1024, c=cv(N,N), g=c.getContext('2d');
@@ -135,28 +138,28 @@ function makeEnv(ren){
 var MAT={}, GEO={};
 function buildMats(){
   MAT.wood=new THREE.MeshPhysicalMaterial({
-    map:tex(woodCanvas(true),2,1), roughness:0.42, metalness:0.0,
+    map:tex(cached('woodD',function(){return woodCanvas(true)}),2,1), roughness:0.42, metalness:0.0,
     clearcoat:0.35, clearcoatRoughness:0.35, envMapIntensity:0.75, color:0xC69A6E });
   MAT.woodLight=new THREE.MeshPhysicalMaterial({
-    map:tex(woodCanvas(false),2,1), roughness:0.38, metalness:0.0,
+    map:tex(cached('woodL',function(){return woodCanvas(false)}),2,1), roughness:0.38, metalness:0.0,
     clearcoat:0.4, clearcoatRoughness:0.3, envMapIntensity:0.8, color:0xD8AE80 });
   MAT.leather=new THREE.MeshPhysicalMaterial({
-    map:tex(leatherCanvas(),3,1.6), roughness:0.82, metalness:0.0,
+    map:tex(cached('leather',leatherCanvas),3,1.6), roughness:0.82, metalness:0.0,
     clearcoat:0.12, clearcoatRoughness:0.7, envMapIntensity:0.35, color:0x2C6E4E });
   MAT.pointLight=new THREE.MeshStandardMaterial({ color:0xE8DCC4, roughness:0.62, metalness:0.0, envMapIntensity:0.4, side:THREE.DoubleSide });
   MAT.pointDark=new THREE.MeshStandardMaterial({ color:0x6B2B24, roughness:0.62, metalness:0.0, envMapIntensity:0.4, side:THREE.DoubleSide });
   MAT.checkerLight=new THREE.MeshPhysicalMaterial({
-    map:tex(checkerWoodCanvas('#C89A62',false),1,1), bumpMap:tex(checkerWoodCanvas('#C89A62',false),1,1), bumpScale:0.02, color:0xFFFFFF, roughness:0.52, metalness:0.0,
+    map:tex(cached('ckL',function(){return checkerWoodCanvas('#C89A62',false)}),1,1), bumpMap:tex(cached('ckL',function(){return checkerWoodCanvas('#C89A62',false)}),1,1), bumpScale:0.02, color:0xFFFFFF, roughness:0.52, metalness:0.0,
     clearcoat:0.34, clearcoatRoughness:0.34, envMapIntensity:0.55 });
   MAT.checkerDark=new THREE.MeshPhysicalMaterial({
-    map:tex(checkerWoodCanvas('#4A2A18',true),1,1), bumpMap:tex(checkerWoodCanvas('#4A2A18',true),1,1), bumpScale:0.02, color:0xFFFFFF, roughness:0.54, metalness:0.0,
+    map:tex(cached('ckD',function(){return checkerWoodCanvas('#4A2A18',true)}),1,1), bumpMap:tex(cached('ckD',function(){return checkerWoodCanvas('#4A2A18',true)}),1,1), bumpScale:0.02, color:0xFFFFFF, roughness:0.54, metalness:0.0,
     clearcoat:0.34, clearcoatRoughness:0.34, envMapIntensity:0.55 });
-  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4),
+  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(cached('felt',feltCanvas),6,4), normalMap:tex(cached('feltN',feltNormal),6,4),
     normalScale:new THREE.Vector2(1.5,1.5), color:0x2F6B4A, roughness:0.95, metalness:0.0,
     sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
-  MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58,
+  MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(cached('woodD',function(){return woodCanvas(true)}),3,2), color:0x9A7A58,
     roughness:0.45, metalness:0.1, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.9 });
-  MAT.dice=new THREE.MeshPhysicalMaterial({ map:tex(boneCanvas(),1,1), bumpMap:tex(boneCanvas(),1,1), bumpScale:0.012, color:0xFFFFFF, roughness:0.44, metalness:0.0, clearcoat:0.22, clearcoatRoughness:0.35, envMapIntensity:0.6 });
+  MAT.dice=new THREE.MeshPhysicalMaterial({ map:tex(cached('bone',boneCanvas),1,1), bumpMap:tex(cached('bone',boneCanvas),1,1), bumpScale:0.012, color:0xFFFFFF, roughness:0.44, metalness:0.0, clearcoat:0.22, clearcoatRoughness:0.35, envMapIntensity:0.6 });
   MAT.pip=new THREE.MeshStandardMaterial({ color:0x14100E, roughness:0.5, metalness:0.05, envMapIntensity:0.2 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
 }
@@ -300,12 +303,12 @@ function build(host){
   scene.add(new THREE.HemisphereLight(0xFFF0D8, 0x2E5A42, 0.95));
   var key=new THREE.SpotLight(0xFFE7C4, 150, 40, Math.PI/4.6, 0.45, 1.2);
   key.position.set(-6.2,8.4,5.2); key.target.position.set(0,0,0.1);
-  key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004;
+  key.castShadow=true; key.shadow.mapSize.set(1024,1024); key.shadow.bias=-0.0004;
   key.shadow.normalBias=0.02; key.shadow.radius=4; key.shadow.camera.near=2; key.shadow.camera.far=30;
   scene.add(key); scene.add(key.target);
   var fill=new THREE.DirectionalLight(0xFFF2E2, 0.30); fill.position.set(7.5,5,-3); scene.add(fill);
   var top=new THREE.DirectionalLight(0xFFF1DC, 0.24); top.position.set(0.8,14,2.2);
-  top.castShadow=true; top.shadow.mapSize.set(2048,2048); top.shadow.radius=6; top.shadow.bias=-0.0004;
+  top.castShadow=true; top.shadow.mapSize.set(1024,1024); top.shadow.radius=6; top.shadow.bias=-0.0004;
   top.shadow.camera.left=-8; top.shadow.camera.right=8; top.shadow.camera.top=6; top.shadow.camera.bottom=-6;
   top.shadow.camera.near=2; top.shadow.camera.far=30;
   scene.add(top);
@@ -427,19 +430,27 @@ function mount(host){
   var wrap=document.createElement('div');
   wrap.style.cssText='position:absolute;inset:0;background:#0A0F0C';
   host.appendChild(wrap);
-  var api=build(wrap);
-  wrap.addEventListener('pointerup', function(e){ try{ onTapBoard(e); }catch(err){} });
-  var hud=document.createElement('div'); hud.className='bg3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
-  var stEl=document.createElement('style'); stEl.textContent=CSS3; wrap.appendChild(stEl);
-  hud.querySelector('.bg3-card button').addEventListener('click', function(){ start(); });
   var menu=document.createElement('div');
   menu.className='bg3-menu';
   menu.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,10,8,.82);z-index:5;font-family:inherit;color:#F3C56A;text-align:center;padding:24px';
   menu.innerHTML='<h2 style="font-size:28px;margin:0">باكجامون</h2><p style="margin:0;color:#cfd8d2;font-size:15px">٢٤ خانة · ٣٠ قطعة · زهر حقيقي</p>'+
     '<button style="margin-top:8px;padding:12px 28px;border-radius:14px;border:0;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-weight:800;font-size:17px">ابدأ</button>';
   wrap.appendChild(menu);
-  menu.querySelector('button').addEventListener('click', function(){ menu.remove(); start(); });
-  return { destroy:function(){ api.destroy(); } };
+  var api=null, booted=false;
+  function boot(){
+    if(booted) return; booted=true;
+    api=build(wrap);
+    wrap.addEventListener('pointerup', function(e){ try{ onTapBoard(e); }catch(err){} });
+    var hud=document.createElement('div'); hud.className='bg3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
+    var stEl=document.createElement('style'); stEl.textContent=CSS3; wrap.appendChild(stEl);
+    hud.querySelector('.bg3-card button').addEventListener('click', function(){ start(); });
+  }
+  menu.querySelector('button').addEventListener('click', function(){
+    /* الشاشة بترسم الأول (حالة تحميل) وبعدين المشهد بيتبني — عشان التاب ما يعلّقش */
+    menu.innerHTML='<h2 style="font-size:26px;margin:0">باكجامون</h2><p style="margin:0;color:#cfd8d2;font-size:15px">بيتظبط… ثانية واحدة</p>';
+    setTimeout(function(){ boot(); if(menu.parentNode) menu.remove(); start(); }, 30);
+  });
+  return { destroy:function(){ if(api) api.destroy(); } };
 }
 function start(){
   newGame();
@@ -602,6 +613,7 @@ function beginTurn(){
   rollDice();
   if(!legalMoves(GS.turn).length){ setTimeout(endTurn, 620); return; }
   syncDice();
+  if(GS.turn===0) markLegalSources(); else if(B.pickG){ while(B.pickG.children.length) B.pickG.remove(B.pickG.children[0]); render(); }
 }
 function endTurn(){
   if(GS.over){ paintHud(); return; }
@@ -626,7 +638,7 @@ function humanPlay(mv){
   applyMove(ok,0);
   syncLayout(); syncDice();
   if(GS.over) return true;
-  if(!legalMoves(0).length) setTimeout(endTurn, 420);
+  if(!legalMoves(0).length) setTimeout(endTurn, 420); else markLegalSources();
   return true;
 }
 function aiTurn(){
@@ -693,6 +705,15 @@ function markPoint(p, color, lift){
   ring.position.set(a.x, 0.012+(lift||0), a.z);
   B.pickG.add(ring);
 }
+/* علامة على كل قطعة تقدر تتحرك بالزهر الحالي — من غيرها اللوحة بتبان «مش بتستجيب» */
+function markLegalSources(){
+  if(!B.pickG||!GS) return;
+  while(B.pickG.children.length) B.pickG.remove(B.pickG.children[0]);
+  if(GS.over||GS.turn!==0){ render(); return; }
+  var ms=legalMoves(0), seen={};
+  ms.forEach(function(m){ if(seen[m.from]) return; seen[m.from]=1; markPoint(m.from, 0x7BFFA8, 0.003); });
+  render();
+}
 function onTapBoard(ev2){
   if(!B.ready||!GS||GS.over||GS.turn!==0) return;
   var r=B.ren.domElement.getBoundingClientRect();
@@ -710,7 +731,12 @@ function onTapBoard(ev2){
   }
   var ms=legalMoves(0), from=-1;
   ms.forEach(function(m){ if(m.from===p) from=p; });
-  if(from<0){ clearPick(); return; }
+  if(from<0){
+    clearPick();
+    if(HUD){ var stEl2=HUD.querySelector('.bg3-status'); if(stEl2) stEl2.textContent='القطعة دي مش متحركة بالزهر ده — المس واحدة من اللي عليها دايرة'; }
+    markLegalSources();
+    return;
+  }
   PICK.from=p; PICK.moves=ms.filter(function(m){ return m.from===p; });
   if(B.pickG){ while(B.pickG.children.length) B.pickG.remove(B.pickG.children[0]); }
   markPoint(p, 0xF3C56A, 0.004);

@@ -11,7 +11,7 @@ var CSS = `
 .bg-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:64px;text-align:left}
 .bg-board{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:2px 8px;min-height:0}
 .bg-frame{position:relative;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:16/9;
-  background:url(assets/backgammon/board.png) center/100% 100% no-repeat;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+  background:url(assets/backgammon/board.webp?v=1252) center/100% 100% no-repeat;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
 .bg-point{position:absolute;min-width:0;padding:0;cursor:pointer}
 .bg-point.sel{box-shadow:inset 0 0 0 2px #FFE9A8;border-radius:4px}
 .bg-point.hint{box-shadow:inset 0 0 0 2px rgba(95,224,168,.75);border-radius:4px}
