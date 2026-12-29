@@ -112,13 +112,23 @@ function build(host){
 }
 function fitCam(cam,W,H){
   var fov=38*Math.PI/180, vh=2*Math.tan(fov/2);
-  var aspect=(W||900)/(H||480);
-  var dV=(BOARD+2.6)/vh;
-  var dW=(BOARD+5.2)/(vh*aspect);     /* اللوح + لوحة الأرقام جنبه */
-  var d=Math.max(dV,dW);
+  var Wp=W||900, Hp=H||480, aspect=Wp/Hp;
+  var gl=46, gr=8;                                   /* زرار الصوت على الشمال */
+  var usable=Math.max(140,Wp-gl-gr);
+  var dW=BOARD/(vh*aspect*(usable/Wp));
+  var topPad=8, botPad=Math.min(284,Math.round(Hp*0.34));
+  var bandH=Math.max(160,Hp-topPad-botPad);
+  var dV=(BOARD+0.5)/(vh*(bandH/Hp));
+  var d=Math.max(dW,dV);
   cam.aspect=aspect;
-  cam.position.set(0.55, d*0.95, d*0.34);
-  cam.lookAt(0.55,0,0.35);
+  var pxPerUnit=Hp/(vh*d);
+  var boardPx=BOARD*pxPerUnit;
+  var wantTop=topPad+Math.max(0,(bandH-boardPx)/2);
+  var curTop=Hp/2-boardPx/2;
+  var dz=((curTop-wantTop)/pxPerUnit)/0.94;
+  var dx=-(((gl+(Wp-gr))/2)-(Wp/2))/pxPerUnit;
+  cam.position.set(dx,d*0.95,dz+d*0.34);
+  cam.lookAt(dx,0,dz);
   cam.updateProjectionMatrix();
 }
 function onResize(){
@@ -215,26 +225,9 @@ function layout(){
   render();
 }
 function layoutTray(){
+  /* لوحة الأرقام بقت أزرار تحت اللوح — أسهل في الدوس ومش بتتقص على شاشة ضيقة */
   if(!B.tray) return;
   while(B.tray.children.length) B.tray.remove(B.tray.children[0]);
-  var baseX=BOARD/2+2.0, baseZ=-1.9;
-  for(var d=1;d<=9;d++){
-    var i=d-1, col=i%3, row=Math.floor(i/3);
-    var geo=new THREE.CylinderGeometry(0.42,0.42,0.26,28);
-    var faceMat=new THREE.MeshPhysicalMaterial({ map:digitTex(d,'user'), roughness:0.4, metalness:0.0, clearcoat:0.35, envMapIntensity:0.6 });
-    var m=new THREE.Mesh(geo,[MAT.side,faceMat,MAT.side]);
-    m.position.set(baseX+col*1.02, 0.16, baseZ+row*1.02);
-    m.castShadow=true; m.receiveShadow=true;
-    m.userData={ digit:d };
-    B.tray.add(m);
-  }
-  var eg=new THREE.CylinderGeometry(0.42,0.42,0.26,28);
-  var em=new THREE.Mesh(eg,[MAT.side,new THREE.MeshStandardMaterial({color:0xB0361E,roughness:0.4}),MAT.side]);
-  em.position.set(baseX+1.02,0.16,baseZ+3.06); em.castShadow=true; em.userData={digit:0};
-  B.tray.add(em);
-  var tray=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.3,4.6), MAT.woodLight);
-  tray.position.set(baseX+1.02,-0.05,baseZ+1.02); tray.receiveShadow=true; tray.castShadow=true;
-  B.tray.add(tray);
   render();
 }
 
@@ -273,12 +266,17 @@ var CSS='<style>'+
 '.sd3-top{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:10px}'+
 '.sd3-pill{background:rgba(8,20,14,.75);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}'+
 '.sd3-pill b{color:#F3C56A;margin-inline-start:6px}'+
-'.sd3-bottom{position:absolute;bottom:12px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px}'+
+'.sd3-bottom{position:absolute;bottom:16px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px}'+
 '.sd3-msg{background:rgba(8,20,14,.72);border:1px solid rgba(243,197,106,.35);color:#FFE9A8;border-radius:999px;padding:7px 18px;font-size:14px;font-weight:800}'+
 '.sd3-btn{pointer-events:auto;border:0;border-radius:14px;padding:10px 22px;font:900 13.5px inherit;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.35)}'+
+'.sd3-pad{position:absolute;left:0;right:0;bottom:116px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 12px;pointer-events:auto;direction:ltr}'+
+'.sd3-key{border:0;border-radius:16px;height:80px;font:900 26px inherit;background:linear-gradient(180deg,#FFF3CE,#E3B357);color:#2A1B04;box-shadow:0 5px 0 #8A6A1E,0 8px 16px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}'+
+'.sd3-key:active{transform:translateY(2px);box-shadow:0 3px 0 #8A6A1E,0 5px 10px rgba(0,0,0,.3)}'+
+'.sd3-key.clr{background:linear-gradient(180deg,#F6D6B4,#C8794A);color:#2A1206;font-size:15px;box-shadow:0 5px 0 #7E4622,0 8px 16px rgba(0,0,0,.35)}'+
 '</style>';
 function hudHtml(){
   return '<div class="sd3-top"><div class="sd3-pill">أخطاء <b id="sd3e">0</b></div><div class="sd3-pill">الخانة <b id="sd3s">—</b></div></div>'+
+         '<div class="sd3-pad">'+[1,2,3,4,5,6,7,8,9].map(function(d){return '<button class="sd3-key" data-d="'+d+'">'+d+'</button>'}).join('')+'<button class="sd3-key clr" data-d="0">مسح</button></div>'+
          '<div class="sd3-bottom"><div class="sd3-msg" id="sd3m">اختار خانة بعدين الرقم</div>'+
          '<button class="sd3-btn" id="sd3new">لغز جديد</button></div>';
 }
@@ -315,6 +313,7 @@ function mount(host){
   var hud=document.createElement('div'); hud.className='sd3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
   hud.querySelector('#sd3new').addEventListener('click',function(){ newGame(); });
+  [].slice.call(hud.querySelectorAll('.sd3-key')).forEach(function(b){ b.addEventListener('click',function(){ try{ placeDigit(parseInt(b.getAttribute('data-d'),10)); }catch(e){} }); });
   newGame();
   window.addEventListener('resize', onResize);
   wrap.addEventListener('pointerup', function(e){ try{ tapAt(e, wrap); }catch(err){} });
