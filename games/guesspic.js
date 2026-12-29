@@ -30,8 +30,8 @@ var CSS = `
   border:1px solid rgba(201,166,255,.3);background:#0a0812;box-shadow:0 14px 30px rgba(0,0,0,.55)}
 .gp-pic img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .gp-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:min(100%,48vh)}
-.gp-o{padding:16px 8px;border-radius:13px;border:1px solid rgba(201,166,255,.3);cursor:pointer;
-  background:linear-gradient(180deg,#2a2140,#141020);color:#F6F1FF;font:900 15px 'Tajawal',sans-serif}
+.gp-o{padding:16px 8px;border-radius:13px;border:1px solid rgba(243,197,106,.3);cursor:pointer;
+  background:linear-gradient(180deg,#173026,#0B1712);color:#FFE9A8;font:900 15px 'Tajawal',sans-serif}
 .gp-o:active{transform:translateY(1px)}
 .gp-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .gp-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
@@ -41,10 +41,10 @@ var CSS = `
 .gp-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(201,166,255,.2);background:rgba(6,5,10,.6);
   font:700 11px 'Tajawal',sans-serif;color:rgba(240,236,255,.8);line-height:1.5}
 .gp-acts{flex:0 0 auto;display:flex;gap:8px}
-.gp-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(201,166,255,.4);
-  background:linear-gradient(180deg,#332a5c,#1a1630);color:#F1ECFF;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+.gp-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(243,197,106,.4);
+  background:linear-gradient(180deg,#1E3A2C,#0B1712);color:#FFE9A8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
 .gp-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,3,8,.9);border-radius:16px;z-index:5}
-.gp-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(201,166,255,.4);
+.gp-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(243,197,106,.4);
   background:rgba(14,10,22,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .gp-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#C9A6FF}
 .gp-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#EFE9FF}

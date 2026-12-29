@@ -112,6 +112,8 @@ var CSS = [
   'html body .cafe-host .sm-3{background:radial-gradient(circle at 40% 30%,#FFF7E2,#DCC793 62%,#8E7440) !important}',
   'html body .cafe-host .sm-act{background:linear-gradient(180deg,#1E3A2C,#0B1712) !important;border-color:rgba(243,197,106,.4) !important;color:#FFE9A8 !important}',
   'html body .cafe-host .sm-tip{background:rgba(10,18,13,.7) !important;border-color:rgba(243,197,106,.2) !important;color:rgba(240,236,255,.85) !important}',
+  'html body .cafe-host [class$="-track"]{background:rgba(243,197,106,.16) !important;box-shadow:inset 0 0 0 1px rgba(243,197,106,.3) !important}',
+  'html body .cafe-host [class$="-track"] i{background:linear-gradient(90deg,#B98726,#F3C56A) !important}',
   'html body .cafe-host .bk-c2{background:linear-gradient(180deg,#D9B26A,#8E6430) !important}',
   'html body .cafe-host .bk-c3{background:linear-gradient(180deg,#8FE8B8,#2E7A52) !important}',
   'html body .cafe-host .bk-c4{background:linear-gradient(180deg,#F3C56A,#A9701F) !important}',

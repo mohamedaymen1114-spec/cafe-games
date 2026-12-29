@@ -45,7 +45,7 @@ var CSS = `
 .tf-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F9FF;direction:ltr}
 .tf-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .tf-q{width:100%;max-width:min(100%,52vh);padding:22px 16px;border-radius:18px;text-align:center;
-  border:1px solid rgba(143,211,255,.3);background:rgba(10,16,24,.9);
+  border:1px solid rgba(243,197,106,.32);background:rgba(10,22,16,.92);
   font:900 17px 'Tajawal',sans-serif;color:#F2F8FF;line-height:1.6}
 .tf-btns{display:flex;gap:12px;width:100%;max-width:min(100%,52vh)}
 .tf-b{flex:1 1 0;padding:22px 0;border-radius:16px;border:0;cursor:pointer;

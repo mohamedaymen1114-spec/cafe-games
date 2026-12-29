@@ -20,7 +20,7 @@
     '.' + p + '-o{border:3px solid #F5C451 !important;color:#FFFFFF !important;text-shadow:0 2px 4px rgba(0,0,0,.4);' +
       'border-radius:15px !important;box-shadow:0 8px 0 rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.3) !important}\n' +
     '.' + p + '-o:nth-child(1){background:linear-gradient(180deg,#FF6B6B 0%,#D92D2D 100%) !important}\n' +
-    '.' + p + '-o:nth-child(2){background:linear-gradient(180deg,#4FC3E8 0%,#1C7A96 100%) !important}\n' +
+    '.' + p + '-o:nth-child(2){background:linear-gradient(180deg,#F7EBCB 0%,#B48F4E 100%) !important;color:#2A1C08 !important;text-shadow:none !important}\n' +
     '.' + p + '-o:nth-child(3){background:linear-gradient(180deg,#4ADE80 0%,#159C4B 100%) !important}\n' +
     '.' + p + '-o:nth-child(4){background:linear-gradient(180deg,#FFC44D 0%,#E08A00 100%) !important}\n' +
     '.' + p + '-o.ok{background:linear-gradient(180deg,#3DE07F,#0E8C42) !important;border-color:#B9F5CE !important;color:#04230F !important;text-shadow:none}\n' +
