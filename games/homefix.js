@@ -101,6 +101,13 @@ var CSS = [
   'html body .cafe-host .sl-t{background:linear-gradient(180deg,#F7EBCB,#DCC28C 55%,#B48F4E) !important;color:#2A1C08 !important}',
   'html body .cafe-host .sl-t.hole{background:rgba(0,0,0,.45) !important;color:transparent !important}',
   'html body .cafe-host .sl-t.ok{background:linear-gradient(180deg,#b9f5cf,#5ec98a 52%,#3a9a63) !important;color:#08210f !important}',
+  'html body .cafe-host .sl-board.sl-board{background:linear-gradient(180deg,#2A1C0E,#140C06) !important;box-shadow:inset 0 0 0 2px rgba(243,197,106,.22),0 14px 30px rgba(0,0,0,.55) !important}',
+  'html body .cafe-host .sl-t.hole{background:linear-gradient(180deg,#0E0904,#1C1208) !important;box-shadow:inset 0 3px 10px rgba(0,0,0,.85) !important}',
+  'html body .cafe-host .bk-c2{background:linear-gradient(180deg,#D9B26A,#8E6430) !important}',
+  'html body .cafe-host .bk-c3{background:linear-gradient(180deg,#8FE8B8,#2E7A52) !important}',
+  'html body .cafe-host .bk-c4{background:linear-gradient(180deg,#F3C56A,#A9701F) !important}',
+  'html body .cafe-host .bk-tray{background:linear-gradient(180deg,#123024,#0B1712) !important;border:1px solid rgba(243,197,106,.25) !important;border-radius:14px !important}',
+  'html body .cafe-host .bk-msg{padding-top:2px !important;min-height:20px !important}',
 'body.cg-playing .ps-col,body.cg-playing .ps-row-btns{display:none !important}',
 /* board games: the board takes every pixel it can, and the turn line rides on top of it
    instead of being pushed under the buttons */
