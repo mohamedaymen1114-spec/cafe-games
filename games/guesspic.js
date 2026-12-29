@@ -10,7 +10,7 @@ var ITEMS = [
   { img:'assets/cards/card-balloons.webp', a:'بالونات', w:['كراتين','أقلام','صحون'] },
   { img:'assets/cards/card-mahjong.webp', a:'قطع ما جونغ', w:['دومينو','شطرنج','أوراق'] },
   { img:'assets/cards/card-kora.webp', a:'كاس كورة', w:['كوباية','فازة','طبق'] },
-  { img:'assets/coin-brass.png', a:'عملة', w:['زر','خاتم','مفتاح'] }
+  { img:'assets/coin-brass-2.png', a:'عملة', w:['زر','خاتم','مفتاح'] }
 ];
 var CSS = `
 .gp-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
