@@ -21,9 +21,9 @@ var CSS = `
 .g2-stage{flex:1 1 auto;min-height:0;display:grid;place-items:start center;gap:10px;align-content:start}
 .g2-board{position:relative;width:100%;max-width:min(100%,62vh);aspect-ratio:1/1;display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;padding:8px;
-  border-radius:16px;background:rgba(6,12,9,.72);box-shadow:inset 0 0 0 2px rgba(243,197,106,.28),0 14px 30px rgba(0,0,0,.5);
+  border-radius:16px;background:#0B1712;box-shadow:inset 0 0 0 2px rgba(243,197,106,.30),0 14px 30px rgba(0,0,0,.55);
   touch-action:none;user-select:none}
-.g2-cell{position:relative;border-radius:11px;background:rgba(255,246,220,.05);display:grid;place-items:center;overflow:hidden}
+.g2-cell{position:relative;border-radius:11px;background:rgba(255,246,220,.07);display:grid;place-items:center;overflow:hidden}
 .g2-tile{width:100%;height:100%;display:grid;place-items:center;border-radius:11px;
   font:900 30px 'Tajawal',system-ui,sans-serif;direction:ltr;color:#2A1B04;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.35);
