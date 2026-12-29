@@ -5,42 +5,47 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var WORDS = ['بحر','نهر','قمر','شمس','بيت','باب','كتاب','علم','عمل','عين','حوت','جمل','رمل','نور','نار','ورد','موز','زيت','تين','لبن','خبز','تمر','سكر','ملح','بصل','ثوم','لحم','سمك','طير','فيل','نمل','اسد','حصان','جبل','حجر','قلم','ورق','سوق','بنت','ولد','رجل','يد','دم','شعر','وجه','قلب','كبد','راس','شجر','زهر','مطر','سحاب','نجم','فجر','ليل','صبح','ظل','برد','حر','سلك','حبل','طبق','كوب','ملع','قدر','سكين','فرن','ثلج','عسل','زبد','جبن','عيش','ارز','شاي','قهو','حليب','مفتاح','قفل','باب','سور','حوش','غرف','سرير','كرسي','طاول','سجاد','ستار','لمب','مراي','ساع','شنط','جزم','قميص','بنطل','طرحة','خاتم','سلسل','حلق','نظار'];
 var POOL = ['ا','ل','م','ن','ر','ب','ت','ع','س','ي','ه','ك','د','ج','ح','ف','ق','و','ش','ص','ز','ا','ل','م','ن','ر','ب','ي','ت','ع','ا','ل','م','ن','ر','ه','و','ي','س','ك'];
 var CSS = `
-.kc-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
-  background:radial-gradient(120% 90% at 50% 0%,#1b1730,#05040a 76%)!important;
-  background-color:#05040a!important;
-  color:#EDE9FF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+.kc-root{position:absolute;inset:0;box-shadow:inset 0 0 0 2000px #0A2E1F;display:flex;flex-direction:column;gap:8px;
+  background:radial-gradient(120% 90% at 50% 0%,#17553D,#0B3323 76%)!important;
+  background-color:#0B3323!important;
+  color:#F6F3E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .kc-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
-.kc-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#C0B0FF}
+.kc-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#F3C56A}
 .kc-scores{display:flex;gap:8px;justify-content:center}
 .kc-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
-  border:1px solid rgba(192,176,255,.28);background:rgba(9,7,18,.72)}
-.kc-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(192,176,255,.85)}
-.kc-box b{font:900 15px 'Tajawal',sans-serif;color:#F6F3FF;direction:ltr}
-.kc-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  border:1px solid rgba(243,197,106,.35);background:rgba(6,26,18,.72)}
+.kc-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
+.kc-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6DE;direction:ltr}
+.kc-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:radial-gradient(120% 90% at 50% 18%,#1B6446,#0C3524 80%);border:1px solid rgba(243,197,106,.28);
+  border-radius:18px;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.35);padding:10px 6px}
 .kc-word{height:34px;display:flex;align-items:center;justify-content:center;font:900 20px 'Tajawal',sans-serif;
   color:#FFE9A8;letter-spacing:2px;min-width:60px}
 .kc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;max-width:min(100%,46vh);
   touch-action:none;user-select:none;-webkit-user-select:none}
 .kc-tile{aspect-ratio:1/1;display:grid;place-items:center;border-radius:12px;
-  background:linear-gradient(180deg,#2a2350,#150f2c);border:1px solid rgba(192,176,255,.22);
-  font:900 20px 'Tajawal',sans-serif;color:#EDE9FF;transition:transform .08s,background .12s}
-.kc-tile.on{background:linear-gradient(180deg,#6b53d6,#3a2a8c);border-color:#C0B0FF;transform:scale(.94);color:#fff}
+  background:linear-gradient(180deg,#FFEFC4,#E0A63A);border:1px solid #F3C56A;
+  box-shadow:0 3px 0 #8A6A1E,0 5px 12px rgba(0,0,0,.35);
+  font:900 21px 'Tajawal',sans-serif;color:#123322;transition:transform .08s,background .12s}
+.kc-tile.on{background:linear-gradient(180deg,#FFF9DC,#F6C94F);border-color:#FFF6DE;transform:scale(.94);
+  color:#0C2417;box-shadow:0 0 0 2px rgba(255,246,222,.55),0 0 16px rgba(243,197,106,.7)}
 .kc-tile.gone{opacity:0;transform:scale(.4)}
-.kc-track{width:100%;max-width:min(100%,46vh);height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
-.kc-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#4b3aa8,#C0B0FF)}
+.kc-track{width:100%;max-width:min(100%,46vh);height:9px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.kc-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#2E9E63,#F3C56A)}
 .kc-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
-.kc-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(192,176,255,.2);background:rgba(5,4,10,.6);
-  font:700 11px 'Tajawal',sans-serif;color:rgba(240,236,255,.8);line-height:1.5}
+.kc-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(243,197,106,.22);background:rgba(4,22,15,.6);
+  font:700 11px 'Tajawal',sans-serif;color:rgba(255,246,222,.82);line-height:1.5}
 .kc-acts{flex:0 0 auto;display:flex;gap:8px}
-.kc-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(192,176,255,.4);
-  background:linear-gradient(180deg,#2c2450,#130f26);color:#F2EEFF;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
-.kc-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,2,8,.9);border-radius:16px;z-index:5}
-.kc-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(192,176,255,.4);
-  background:rgba(9,7,18,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.kc-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#C0B0FF}
-.kc-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#EFEAFF}
+.kc-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(243,197,106,.45);
+  background:linear-gradient(180deg,#1C5A3E,#0B2C1E);color:#FFE9A8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+.kc-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,16,10,.9);border-radius:16px;z-index:5}
+.kc-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(243,197,106,.45);
+  background:rgba(6,26,18,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.kc-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#F3C56A}
+.kc-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#FFEFCB}
 `;
+
 function inject(){
   if (document.getElementById('kc-css')) return;
   var st = document.createElement('style'); st.id = 'kc-css'; st.textContent = CSS;
@@ -235,7 +240,7 @@ function mount(host, ctx){
 }
 window.CafeGames.register({
   id:'krush', name:'كلمات كراش',
-  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#C0B0FF" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
   tagline:'دقيقة واحدة · اسحب على الحروف واعمل كلمات',
   mount: mount
 });
