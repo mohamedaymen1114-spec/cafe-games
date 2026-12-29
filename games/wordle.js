@@ -41,11 +41,11 @@ var CSS = `
 @keyframes wlp{0%{transform:scale(.9)}100%{transform:scale(1)}}
 .wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;width:100%;max-width:min(100%,52vh)}
 .wl-kr{display:flex;gap:4px;justify-content:center}
-.wl-k{flex:1 1 0;min-width:0;padding:10px 0;border-radius:9px;border:1px solid rgba(159,182,255,.25);
-  background:linear-gradient(180deg,#2a3040,#171a24);color:#EDEFF7;font:900 14px 'Tajawal',sans-serif;cursor:pointer}
+.wl-k{flex:1 1 0;min-width:0;padding:10px 0;border-radius:9px;border:1px solid rgba(243,197,106,.28);
+  background:linear-gradient(180deg,#1E3A2C,#0B1712);color:#FFE9A8;font:900 14px 'Tajawal',sans-serif;cursor:pointer}
 .wl-k.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .wl-k.near{background:linear-gradient(180deg,#E0B23A,#9C7412);border-color:#E0B23A;color:#231a03}
-.wl-k.no{background:linear-gradient(180deg,#2b2f3a,#14161c);color:#6b7280;border-color:#2b2f3a}
+.wl-k.no{background:linear-gradient(180deg,#20211a,#141610);color:#8a8778;border-color:#20211a}
 .wl-k.wide{flex:0 0 26%;font-size:12px}
 .wl-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .wl-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(159,182,255,.2);background:rgba(6,7,12,.62);
