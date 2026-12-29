@@ -5,10 +5,13 @@
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .ch-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
-.ch-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.ch-top{position:relative;display:flex;align-items:center;gap:8px;padding:14px 96px 12px 14px;
+  background:linear-gradient(180deg,#15241C,#0B1410);border-bottom:1px solid rgba(243,197,106,.30);
+  box-shadow:0 8px 20px rgba(0,0,0,.5)}
 .ch-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
-.ch-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.ch-turn{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
+.ch-name{position:absolute;left:0;right:0;text-align:center;font:900 17px 'Tajawal',sans-serif;color:#FFE9A8;pointer-events:none;
+  text-shadow:0 2px 6px rgba(0,0,0,.75)}
+.ch-turn{position:relative;font:900 12.5px 'Tajawal',sans-serif;color:#F3E3BE;text-align:left}
 .ch-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);margin:8px 8px;border-radius:6px;overflow:hidden;
   background:url(assets/chess/board-field.webp) center/100% 100% no-repeat;box-shadow:0 10px 26px rgba(0,0,0,.55)}
 .ch-sq{position:relative;display:grid;place-items:center;font-size:26px;line-height:1;user-select:none}
@@ -22,18 +25,18 @@ var CSS = `
 /* the black pieces carry their own pale rim; the white ones get a thin dark rim so they
    keep an edge on the light squares */
 .ch-pc.b img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-.ch-pc.w img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.ch-pc.w img{filter:saturate(.45) brightness(1.32) contrast(1.12) drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 .ch-caps{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:5px 12px;min-height:34px;margin:0 8px;
-  background:rgba(8,14,10,.45);border-radius:12px;font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;overflow:hidden}
+  background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px;font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;overflow:hidden}
 .ch-caps b{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;margin-left:4px}
 .ch-caps img{width:19px;height:19px;object-fit:contain;display:block;opacity:.9}
-.ch-moves{position:relative;flex:1 1 auto;min-height:0;margin:0 8px;padding:24px 12px 6px;background:rgba(8,14,10,.45);border-radius:12px;
-  display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;align-content:start;overflow:hidden;
-  font:800 11.5px 'Tajawal',sans-serif;color:#D9CFB6;direction:ltr}
+.ch-moves{flex:0 0 auto;margin:0 8px;padding:6px 12px;background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;direction:ltr;
+  font:800 11.5px 'Tajawal',sans-serif;color:#D9CFB6}
 .ch-moves i{font-style:normal;opacity:.55;margin-right:4px}
-.ch-moves::before{content:'سجل الحركات';position:absolute;top:5px;right:12px;font:900 11px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
-.ch-moves .ch-empty{grid-column:1 / -1;align-self:center;justify-self:center;text-align:center;opacity:.5;padding-top:60px}
-.ch-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
+.ch-msg:empty{display:none}
+.ch-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE9A8;min-height:30px;margin:0 8px;
+  padding:6px 12px;background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px}
 .ch-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .ch-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 /* held sideways the board is a square that fits the height it is given, centred, so no
@@ -186,18 +189,9 @@ function paintCaps(){
 function paintMoves(){
   if (!S.movesEl) return;
   var h = S.hist;
-  S.movesEl.innerHTML = '';
-  if (!h.length){
-    var e = document.createElement('span'); e.className = 'ch-empty'; e.textContent = 'لسه مفيش حركات — ابدأ بقطعة بيضا';
-    S.movesEl.appendChild(e); return;
-  }
-  for (var i=0;i<h.length;i++){
-    var sp = document.createElement('span');
-    var num = document.createElement('i'); num.textContent = (i+1) + '.';
-    sp.appendChild(num); sp.appendChild(document.createTextNode(h[i]));
-    S.movesEl.appendChild(sp);
-  }
-  S.movesEl.scrollTop = S.movesEl.scrollHeight;
+  if (!h.length){ S.movesEl.textContent = 'دوس على قطعة بيضا'; S.movesEl.style.opacity = '.7'; return; }
+  S.movesEl.style.opacity = '1';
+  S.movesEl.textContent = 'آخر الحركات: ' + h.slice(-6).join(' · ');
 }
 function sqName(i){
   var r = rc(i)[0], c = rc(i)[1];
@@ -249,11 +243,9 @@ function mount(host, ctx){
   inject(); fresh();
   var root = document.createElement('div'); root.className = 'ch-root';
   var top = document.createElement('div'); top.className = 'ch-top';
-  var back = document.createElement('button'); back.className = 'ch-back'; back.textContent = 'خروج';
-  back.onclick = function(){ if (ctx && ctx.onExit) ctx.onExit(); };
   var nm = document.createElement('div'); nm.className = 'ch-name'; nm.textContent = 'شطرنج';
   var tn = document.createElement('div'); tn.className = 'ch-turn'; S.turnEl = tn;
-  top.appendChild(back); top.appendChild(nm); top.appendChild(tn);
+  top.appendChild(tn); top.appendChild(nm);
   var board = document.createElement('div'); board.className = 'ch-board'; S.boardEl = board;
   board.onclick = function(e){
     var sq = e.target.closest('.ch-sq'); if (!sq) return;
@@ -280,7 +272,7 @@ function mount(host, ctx){
   acts.appendChild(again);
   root.appendChild(top); root.appendChild(capT); root.appendChild(board); root.appendChild(msg); root.appendChild(capB); root.appendChild(mv); root.appendChild(acts);
   host.appendChild(root);
-  paint(); say('دوس على قطعة بيضا');
+  paint(); say('');
 }
 window.CafeGames.register({
   id:'chess', name:'شطرنج',

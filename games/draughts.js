@@ -5,28 +5,29 @@
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .dr-root{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
-.dr-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.dr-top{position:relative;display:flex;align-items:center;gap:8px;padding:14px 96px 12px 14px;
+  background:linear-gradient(180deg,#15241C,#0B1410);border-bottom:1px solid rgba(243,197,106,.30);box-shadow:0 8px 20px rgba(0,0,0,.5)}
 .dr-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
-.dr-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.dr-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
+.dr-name{position:absolute;left:0;right:0;text-align:center;font:900 17px 'Tajawal',sans-serif;color:#FFE9A8;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75)}
+.dr-score{position:relative;font:900 12.5px 'Tajawal',sans-serif;color:#F3E3BE;direction:ltr}
 .dr-board{flex:1 1 auto;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);margin:8px 8px;border-radius:6px;overflow:hidden;
   background:url(assets/draughts/board-field.webp) center/100% 100% no-repeat;box-shadow:0 10px 26px rgba(0,0,0,.55)}
 .dr-sq{position:relative;display:grid;place-items:center;user-select:none}
 .dr-sq.sel{box-shadow:inset 0 0 0 3px #FFE9A8}
 .dr-sq.mv::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(95,224,168,.75)}
 .dr-pc{position:absolute;inset:6%;z-index:2}
-.dr-pc img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.dr-pc img{width:100%;height:100%;object-fit:contain;display:block;filter:saturate(.45) brightness(1.25) contrast(1.1) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .dr-caps{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:5px 12px;min-height:34px;margin:0 8px;
-  background:rgba(8,14,10,.45);border-radius:12px;font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;overflow:hidden}
+  background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px;font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;overflow:hidden}
 .dr-caps b{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;margin-left:4px}
 .dr-caps img{width:19px;height:19px;object-fit:contain;display:block;opacity:.9}
-.dr-moves{position:relative;flex:1 1 auto;min-height:0;margin:0 8px;padding:24px 12px 6px;background:rgba(8,14,10,.45);border-radius:12px;
-  display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;align-content:start;overflow:hidden;
-  font:800 11.5px 'Tajawal',sans-serif;color:#D9CFB6;direction:ltr}
+.dr-moves{flex:0 0 auto;margin:0 8px;padding:6px 12px;background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;direction:ltr;
+  font:800 11.5px 'Tajawal',sans-serif;color:#D9CFB6}
 .dr-moves i{font-style:normal;opacity:.55;margin-right:4px}
-.dr-moves::before{content:'سجل الحركات';position:absolute;top:5px;right:12px;font:900 11px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
-.dr-moves .dr-empty{grid-column:1 / -1;align-self:center;justify-self:center;text-align:center;opacity:.5;padding-top:60px}
-.dr-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
+.dr-msg:empty{display:none}
+.dr-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE9A8;min-height:30px;margin:0 8px;
+  padding:6px 12px;background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px}
 .dr-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .dr-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 .dr-btn.ghost{background:rgba(243,197,106,.1);border:1px solid rgba(243,197,106,.3);color:#F3E3BE}
@@ -146,16 +147,9 @@ function paintCaps(wn, bn){
 }
 function paintMoves(){
   if (!S.movesEl) return;
-  S.movesEl.innerHTML = '';
-  if (!S.hist || !S.hist.length){
-    var e = document.createElement('span'); e.className = 'dr-empty'; e.textContent = 'لسه مفيش حركات — حرّك قطعة بيضا';
-    S.movesEl.appendChild(e); return;
-  }
-  for (var i=0;i<S.hist.length;i++){
-    var sp = document.createElement('span'); var num = document.createElement('i'); num.textContent = (i+1) + '.';
-    sp.appendChild(num); sp.appendChild(document.createTextNode(S.hist[i])); S.movesEl.appendChild(sp);
-  }
-  S.movesEl.scrollTop = S.movesEl.scrollHeight;
+  if (!S.hist || !S.hist.length){ S.movesEl.textContent = 'حرّك قطعة بيضا'; S.movesEl.style.opacity = '.7'; return; }
+  S.movesEl.style.opacity = '1';
+  S.movesEl.textContent = 'آخر الحركات: ' + S.hist.slice(-6).join(' · ');
 }
 function aiMove(){
   if (S.done || S.turn !== 'b') return;
@@ -180,11 +174,9 @@ function mount(host, ctx){
   fresh();
   var root = document.createElement('div'); root.className = 'dr-root';
   var top = document.createElement('div'); top.className = 'dr-top';
-  var back = document.createElement('button'); back.className = 'dr-back'; back.textContent = 'خروج';
-  back.onclick = function(){ if (ctx && ctx.onExit) ctx.onExit(); };
   var nm = document.createElement('div'); nm.className = 'dr-name'; nm.textContent = 'داما';
   var sc = document.createElement('div'); sc.className = 'dr-score'; S.scoreEl = sc; sc.textContent = '12 · 12';
-  top.appendChild(back); top.appendChild(nm); top.appendChild(sc);
+  top.appendChild(sc); top.appendChild(nm);
 
   var board = document.createElement('div'); board.className = 'dr-board'; S.boardEl = board;
   board.onclick = function(e){
@@ -220,7 +212,7 @@ function mount(host, ctx){
 
   root.appendChild(top); root.appendChild(capT); root.appendChild(board); root.appendChild(msg); root.appendChild(capB); root.appendChild(mv); root.appendChild(acts);
   host.appendChild(root);
-  paint(); say('دورك — حرّك قطعة بيضا');
+  paint(); say('');
 }
 
 window.CafeGames.register({

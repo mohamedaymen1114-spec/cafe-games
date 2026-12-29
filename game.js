@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1215';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1216';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8212,7 +8212,7 @@ function confirmWithdraw(){
    ٢٠٤٨، بازل...). في الألعاب دي الزرار الأحمر بيتشال ويفضل زرار رجوع هادي،
    عشان اللعبة متبقاش طريق مسدود. */
 var TABLE_GAMES = { ludo:1, backgammon:1, domino:1, tarneeb:1, uno:1, billiards:1, billiards3d:1,
-  chess:1, chess3d:1, draughts:1, draughts3d:1, reversi:1, reversi3d:1, xo:1, xo3d:1,
+  reversi:1, reversi3d:1, xo:1, xo3d:1,
   baloot:1, concan:1, trix:1 };
 function mountExitButton(def){
   var old = document.getElementById('cafe-exit-btn');
