@@ -8,9 +8,11 @@ var CSS = `
   background:radial-gradient(120% 90% at 50% 0%,#16241b,#050907 74%);
   color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(46px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
-.g2-top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.g2-top{position:relative;display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:52px;
+  padding:12px 96px 12px 14px;background:linear-gradient(180deg,#15241C,#0B1410);
+  border-bottom:1px solid rgba(243,197,106,.30);box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .g2-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
-.g2-name{flex:1 1 auto;text-align:center;font:900 17px 'Tajawal',sans-serif;color:#FFE9A8}
+.g2-name{position:absolute;left:0;right:0;text-align:center;font:900 18px 'Tajawal',sans-serif;color:#FFE9A8;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75)}
 .g2-scores{display:flex;gap:8px;flex:0 0 auto}
 .g2-box{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 10px;border-radius:12px;
   border:1px solid rgba(243,197,106,.28);background:rgba(8,14,10,.72)}
