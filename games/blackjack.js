@@ -214,7 +214,7 @@ var chipFaceCache={}, chipSideCache={};
 function chipFaceTex(v){
   if(chipFaceCache[v]) return chipFaceCache[v];
   var N=256,c=cv(N,N),g=c.getContext('2d');
-  var base = v>=50 ? ['#E2564A','#A5271C','#6E140C'] : ['#4A8BF0','#1B4FB8','#0C2C72'];
+  var base = v>=50 ? ['#F3D28A','#C79A3C','#8A6420'] : ['#4FA57C','#256B4C','#123D2B'];
   g.clearRect(0,0,N,N);
   var rg=g.createRadialGradient(N/2,N*0.36,8,N/2,N/2,N*0.56);
   rg.addColorStop(0,base[0]); rg.addColorStop(.62,base[1]); rg.addColorStop(1,base[2]);
@@ -240,7 +240,7 @@ function chipFaceTex(v){
 function chipSideTex(v){
   if(chipSideCache[v]) return chipSideCache[v];
   var W=512,H=64,c=cv(W,H),g=c.getContext('2d');
-  var base = v>=50 ? ['#B93024','#7C1A11'] : ['#2E6ED2','#123A82'];
+  var base = v>=50 ? ['#D9B160','#8A6420'] : ['#3C8F68','#1A5238'];
   var lg=g.createLinearGradient(0,0,0,H);
   lg.addColorStop(0,base[0]); lg.addColorStop(.5,base[1]); lg.addColorStop(1,base[0]);
   g.fillStyle=lg; g.fillRect(0,0,W,H);
@@ -327,6 +327,7 @@ function build3D(){
   var ren=new THREE.WebGLRenderer({ antialias:!weak, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
   ren.setSize(W,H,false);
+  try{ ren.setClearColor(0x0A1512,1); }catch(e){}
   ren.shadowMap.enabled=!weak;
   ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace;
@@ -334,7 +335,7 @@ function build3D(){
   ren.toneMappingExposure=1.06;
   stage.appendChild(ren.domElement);
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x040b08);
+  scene.background=new THREE.Color(0x16302A);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 70);
 
   /* انعكاسات: صالة كازينو داكنة بلمبات دافية فوق */

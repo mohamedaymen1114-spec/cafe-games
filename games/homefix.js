@@ -137,6 +137,7 @@ var CSS = [
 'html body .cafe-host .wt-pan{width:40% !important}',
 'html body .cafe-host .wt-pan.l{left:0 !important}',
 'html body .cafe-host .wt-pan.r{right:0 !important}',
+'html body .cafe-host .bj-top{padding-top:58px !important;padding-right:96px !important;flex-wrap:wrap !important;gap:5px !important}',
 'html body .cafe-host .cp-top{padding-top:4px !important}',
 'html body .cafe-host .sn-panel .sn-msg,html body .cafe-host .sn-panel .sn-tries{color:#F3E9D2 !important;background:transparent !important}',
   'html body .cafe-host .sn-btn.ghost{background:linear-gradient(180deg,#FFD966,#E0A21F) !important;color:#22160A !important;border-color:#FFF0B8 !important}',
