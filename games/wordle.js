@@ -30,7 +30,7 @@ var CSS = `
 .wl-grid{display:grid;gap:6px;width:100%;max-width:min(100%,44vh)}
 .wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wl-c{aspect-ratio:1/1;display:grid;place-items:center;border-radius:9px;
-  border:2px solid rgba(159,182,255,.28);background:rgba(255,255,255,.04);
+  border:2px solid rgba(243,197,106,.30);background:rgba(255,255,255,.04);
   font:900 22px 'Tajawal',sans-serif;color:#F4F6FF;text-transform:none;
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .12s ease,background .18s ease}
 .wl-c.fill{border-color:rgba(159,182,255,.7);background:rgba(159,182,255,.12)}

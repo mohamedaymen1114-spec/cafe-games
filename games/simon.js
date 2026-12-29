@@ -34,7 +34,7 @@ var CSS = `
 .sm-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .sm-pad{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;
   width:100%;max-width:min(100%,58vh);aspect-ratio:1/1;padding:14px;border-radius:26px;
-  background:linear-gradient(180deg,#211c38,#0d0b16);
+  background:linear-gradient(180deg,#173026,#0B1712);
   box-shadow:inset 0 0 0 2px rgba(201,184,255,.18),0 16px 34px rgba(0,0,0,.6)}
 .sm-btn{position:relative;border:0;border-radius:18px;cursor:pointer;overflow:hidden;
   box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.45),0 6px 14px rgba(0,0,0,.45);
