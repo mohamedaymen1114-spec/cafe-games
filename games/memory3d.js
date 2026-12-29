@@ -221,6 +221,17 @@ function build(host){
   B.root=new THREE.Group(); scene.add(B.root);
   B.scene=scene; B.cam=cam; B.ren=ren; B.host=host; B.ready=true;
   fitCam(cam,W,H);
+  try{ ren.compile(scene,cam); }catch(e){}
+  /* draw one tiny quad per card face for a single frame: uploads the printed
+     textures at mount time, so the first flipped card never stalls a frame */
+  try{
+    var wg=new THREE.Group(), wd=cam.getWorldDirection(new THREE.Vector3());
+    for(var k=0;k<PAIRS;k++){
+      var wm=new THREE.Mesh(new THREE.PlaneGeometry(0.02,0.02), MAT.face[k]);
+      wm.position.copy(cam.position).addScaledVector(wd,0.25); wg.add(wm);
+    }
+    scene.add(wg); ren.render(scene,cam); scene.remove(wg);
+  }catch(e){}
   return { destroy:function(){ try{ if(timer){clearInterval(timer);timer=null;} if(raf){clearInterval(raf);raf=0;} ren.dispose(); }catch(e){} host.innerHTML=''; B.ready=false; } };
 }
 function render(){ if(B.ready&&B.ren){ B.ren.render(B.scene,B.cam); } }
@@ -230,7 +241,13 @@ function onResize(){
   B.ren.setSize(W,H,false); fitCam(B.cam,W,H); render();
 }
 /* ---------- حركة القلب ---------- */
-function pump(){ if(!raf) raf=setInterval(step,16); }
+function pump(){
+  if(raf) return;
+  raf=setInterval(function(){
+    try{ step(); }catch(e){ anims.length=0; }
+    if(!anims.length){ if(raf){ clearInterval(raf); raf=0; } lastTs=0; }
+  },16);
+}
 var lastTs=0;
 function step(){
   var now=(window.performance&&performance.now)?performance.now():Date.now();
@@ -244,7 +261,6 @@ function step(){
     if(p>=1){ u.flip=a.to; u.busy=false; anims.splice(i,1); if(a.cb) a.cb(); }
   }
   render();
-  if(!anims.length){ lastTs=0; if(raf){ clearInterval(raf); raf=0; } }
 }
 function setFlip(card,to,cb){
   card.userData.busy=true;
@@ -296,7 +312,7 @@ function tap(i){
   var c=B.cards[i];
   if(!c||c.userData.done||c.userData.up||c.userData.busy) return;
   c.userData.up=true; S.moves++;
-  setFlip(c,1); sfx('tap'); paintHud();
+  setFlip(c,1); paintHud();
   var ups=B.cards.filter(function(x){ return x.userData.up&&!x.userData.done; });
   if(ups.length<2){ say('اخترت ١ من ٢'); return; }
   var a=ups[0], b=ups[1]; S.busy=true;
@@ -304,7 +320,7 @@ function tap(i){
     setTimeout(function(){
       [a,b].forEach(function(x){
         x.userData.done=true;
-        try{ x.userData.edge.emissive=new THREE.Color(0x6B4A10); x.userData.edge.emissiveIntensity=0.55; }catch(e){}
+        /* matched cards stay face up; no material mutation here */
       });
       S.pairs++; S.busy=false;
       say('زوج — '+S.pairs+' من '+PAIRS); paintHud();
@@ -367,6 +383,7 @@ function mount(host){
 
 window.Memory3D={
   mount:mount, build:build, start:start, tap:tap,
+  dbg:function(){ return { anims:anims.length, tick:!!raf, cards:B.cards.length }; },
   info:function(){ return { ready:B.ready, pairs:S.pairs, moves:S.moves, left:S.left, over:S.over, msg:S.msg, up:B.cards.filter(function(c){return c.userData.up;}).length }; },
   auto:function(){
     var map={};
