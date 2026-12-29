@@ -226,9 +226,9 @@ var CSS = `
 
 .ld-dice::before{content:"";position:absolute;left:50%;bottom:-12px;width:calc(var(--d) + 8px);height:20px;transform:translateX(-50%);
   border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 72%);z-index:0;}
-.ld-dice{perspective:none;}
-.ld-cube-tilt{position:absolute;inset:0;z-index:2;transform:none;}
-.ld-cube{position:absolute;inset:0;}
+.ld-dice{perspective:700px;}
+.ld-cube-tilt{position:absolute;inset:0;z-index:2;transform:rotateX(-14deg) rotateY(17deg) rotateZ(-3deg);transform-style:preserve-3d;}
+.ld-cube{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.3,1);}
 .ld-cf{position:absolute;inset:0;border-radius:13px;box-sizing:border-box;
   display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:11px;gap:2px;
   background:linear-gradient(155deg,#FFFDF7 0%,#FAF4E6 48%,#EFE5CC 76%,#E2D6B8 100%);
@@ -243,6 +243,14 @@ var CSS = `
 .ld-dice:active .ld-dieimg{transform:scale(.94)}
 .ld-dice.ld-rolling .ld-dieimg{animation:ld-toss .82s cubic-bezier(.3,.7,.4,1);}
 .ld-dice.ld-rolling{animation:ld-toss .82s cubic-bezier(.3,.7,.4,1);}
+@keyframes ld-tumble{
+  0%{transform:rotateX(-14deg) rotateY(17deg) rotateZ(-3deg) translateY(0);}
+  22%{transform:rotateX(190deg) rotateY(150deg) rotateZ(55deg) translateY(-22px);}
+  46%{transform:rotateX(360deg) rotateY(300deg) rotateZ(-35deg) translateY(-4px);}
+  68%{transform:rotateX(540deg) rotateY(470deg) rotateZ(28deg) translateY(-14px);}
+  86%{transform:rotateX(660deg) rotateY(640deg) rotateZ(-8deg) translateY(2px);}
+  100%{transform:rotateX(706deg) rotateY(737deg) rotateZ(-3deg) translateY(0);}}
+.ld-cube-tilt.ld-tumble{animation:ld-tumble .8s cubic-bezier(.32,.68,.42,1);}
 @keyframes ld-toss{
   0%{transform:translateY(0) scale(1);}
   22%{transform:translateY(-26px) scale(1.07);}
@@ -336,18 +344,27 @@ var CSS = `
 @media (min-aspect-ratio:4/3){
   /* wide layout: square board takes the full height on one side, seats stay on top
      and the status + dice move to a side column instead of eating board height */
-  .ld-game{display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto minmax(0,1fr);
-           grid-template-areas:"hud hud" "board foot";height:100%;padding:0;gap:0;}
+  .ld-game{display:grid;grid-template-columns:210px minmax(0,1fr) 210px;grid-template-rows:auto minmax(0,1fr);
+           grid-template-areas:"hud hud hud" "side board foot";height:100%;padding:0;gap:0;}
+  /* a second panel on the far side: the board sits dead centre and neither half is empty */
+  .ld-side{grid-area:side;min-height:0;display:flex;flex-direction:column;gap:10px;margin:0 0 6px 6px;padding:14px 10px 12px;border-radius:18px;
+    background:linear-gradient(168deg,#FFF4D6,#F0DDB0 62%,#E2C687) !important;border:3px solid #B8862B;
+    box-shadow:inset 0 0 0 1px rgba(255,235,190,.35),0 14px 30px rgba(0,0,0,.6),0 0 26px rgba(243,197,106,.28);}
+  .ld-side-t{font:800 13px 'Tajawal','Cairo',system-ui,sans-serif;color:#7A4E12;text-align:center;letter-spacing:.2px}
+  .ld-side .ld-seatbar{flex-direction:column;align-items:stretch;gap:8px;justify-content:flex-start}
+  .ld-side .ld-pill{justify-content:center;padding:9px 10px;font-size:12.5px;background:rgba(255,255,255,.6) !important;
+    border:1px solid rgba(150,110,40,.45) !important;color:#3A2405 !important;}
+  .ld-side .ld-pill.ld-active{background:linear-gradient(180deg,#FFE9A8,#F3C56A) !important;border-color:#B8862B !important;}
   .ld-boardwrap{position:relative;}
   /* the die is small and lives in the side card, not on the board */
-  .ld-dice{position:static;width:104px;height:104px;margin:2px auto 0;transform:none;z-index:6;}
+  .ld-dice{--d:104px;position:static;width:104px;height:104px;margin:2px auto 0;transform:none;z-index:6;}
   .ld-dice::before{display:none;}
   .ld-hud{grid-area:hud;padding:2px 10px 0;gap:6px;}
   .ld-hud .ld-chip{padding:4px 9px;font-size:11px;}
   .ld-hud .ld-chip .ld-chip-v{font-size:12px;}
   .ld-hud .ld-pill{padding:4px 8px;font-size:10.5px;}
   .ld-boardwrap{grid-area:board;min-height:0;padding:0 4px 4px;display:flex;align-items:center;justify-content:center;}
-  .ld-board{width:auto;height:100%;max-height:min(100%,600px);max-width:100%;aspect-ratio:1/1;border-radius:14px;}
+  .ld-board{width:auto;height:min(100%,600px);max-height:min(100%,600px);max-width:100%;aspect-ratio:1/1;border-radius:14px;}
   .ld-game{background:url(assets/style1/ludo/ludo-scene.png) center center / cover no-repeat !important;}
   .ld-hud .ld-chip{background:rgba(18,10,6,.78) !important;color:#FFE9C0 !important;border:1px solid rgba(243,197,106,.5) !important;}
   .ld-foot{grid-area:foot;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;
@@ -592,22 +609,40 @@ var FACE_TF = {
 };
 var FACE_SHOW = { 1:[0,0], 2:[-90,0], 3:[0,-90], 4:[0,90], 5:[90,0], 6:[0,-180] };
 function buildDie(node){
-  /* a rendered die: six photographs of the same ivory die, so the face that lands is
-     the number that was rolled */
+  /* a real die: six ivory faces on a cube, each face carrying its own pips, so the
+     face that lands is the number that was rolled */
   node.innerHTML = '';
-  var img = document.createElement('img');
-  img.className = 'ld-dieimg';
-  img.alt = '';
-  img.src = 'assets/ludo/die-1.png';
-  node.appendChild(img);
-  node._img = img;
+  var tilt = document.createElement('div'); tilt.className = 'ld-cube-tilt';
+  var cube = document.createElement('div'); cube.className = 'ld-cube';
+  var n, k, f, i;
+  for (n = 1; n <= 6; n++){
+    f = document.createElement('div'); f.className = 'ld-cf';
+    f.style.transform = FACE_TF[n];
+    var on = DIE_PIPS[n] || [];
+    for (k = 0; k < 9; k++){
+      i = document.createElement('i');
+      if (on.indexOf(k) >= 0) i.className = 'on';
+      f.appendChild(i);
+    }
+    cube.appendChild(f);
+  }
+  tilt.appendChild(cube);
+  node.appendChild(tilt);
+  node._img = null;
   node._face = null;
-  node._cube = null;
+  node._tilt = tilt;
+  node._cube = cube;
   node._spins = 0;
+  setPips(node, 1);
 }
 /* the flat die: the pips of the rolled number are switched on */
 function setPips(node, n){
   if (!node) return;
+  if (node._cube){
+    var sh = FACE_SHOW[n] || [0,0];
+    node._cube.style.transform = 'rotateX(' + sh[0] + 'deg) rotateY(' + sh[1] + 'deg)';
+    return;
+  }
   if (node._img){ node._img.src = 'assets/ludo/die-' + n + '.png'; return; }
   var face = node._face; if (!face) return;
   var on = DIE_PIPS[n] || [], dots = face.children, i;
@@ -620,7 +655,21 @@ function renderDice(n){
 }
 /* the roll: the pips flick through the numbers, then settle on the rolled one */
 function spinCube(node, value, ms){
-  if (!node || (!node._face && !node._img)) return;
+  if (!node) return;
+  if (node._cube && node._tilt){
+    /* the die tumbles in the air, then settles on the rolled face */
+    if (node._spinTimer){ clearTimeout(node._spinTimer); node._spinTimer = null; }
+    node._tilt.classList.remove('ld-tumble');
+    void node._tilt.offsetWidth;
+    node._tilt.classList.add('ld-tumble');
+    node._spinTimer = setTimeout(function(){
+      node._tilt.classList.remove('ld-tumble');
+      setPips(node, value);
+      node._spinTimer = null;
+    }, Math.max(200, Math.min(ms || 800, 800)));
+    return;
+  }
+  if (!node._face && !node._img) return;
   if (node._spinTimer){ clearInterval(node._spinTimer); node._spinTimer = null; }
   var t0 = Date.now();
   node._spinTimer = setInterval(function(){
@@ -1254,6 +1303,13 @@ function mountModule(host, ctx){
     hud.appendChild(S.els.clock);
   }
   S.gameEl.appendChild(foot);
+  /* wide layout: the players panel takes the far side so the board is exactly centred */
+  if (window.innerWidth > window.innerHeight * 1.15){
+    var side = el('div','ld-side');
+    side.appendChild(el('div','ld-side-t','اللاعبين'));
+    side.appendChild(S.els.seatbar);
+    S.gameEl.appendChild(side);
+  }
 
   host.appendChild(S.homeEl);
   host.appendChild(S.gameEl);
