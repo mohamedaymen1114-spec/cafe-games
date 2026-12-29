@@ -117,6 +117,8 @@ var CSS = [
   'html body .cafe-host .cu-stage,html body .cafe-host .gp-stage,html body .cafe-host .cp-stage,html body .cafe-host .fg-stage,html body .cafe-host .dn-stage,html body .cafe-host .an-stage,html body .cafe-host .ml-stage,html body .cafe-host .ws-stage,html body .cafe-host .wh-stage,html body .cafe-host .wm-stage,html body .cafe-host .wsp-stage,html body .cafe-host .tf-stage{justify-content:flex-start !important}',
   'html body .cafe-host .cu-opts,html body .cafe-host .gp-opts,html body .cafe-host .cp-opts,html body .cafe-host .fg-opts,html body .cafe-host .dn-opts,html body .cafe-host .an-opts,html body .cafe-host .ml-opts,html body .cafe-host .ws-opts,html body .cafe-host .wh-opts,html body .cafe-host .wm-opts,html body .cafe-host .wsp-opts{flex:1 1 auto !important;grid-auto-rows:1fr !important;align-content:stretch !important;margin-top:12px !important}',
   'html body .cafe-host .cu-o,html body .cafe-host .gp-o,html body .cafe-host .cp-o,html body .cafe-host .fg-o,html body .cafe-host .dn-o,html body .cafe-host .an-o,html body .cafe-host .ml-o,html body .cafe-host .ws-o,html body .cafe-host .wh-o,html body .cafe-host .wm-o,html body .cafe-host .wsp-o{display:grid !important;align-content:center !important;justify-items:center !important;min-height:64px !important}',
+  'html body .cafe-host .cu-opts,html body .cafe-host .gp-opts,html body .cafe-host .cp-opts,html body .cafe-host .fg-opts,html body .cafe-host .dn-opts,html body .cafe-host .an-opts,html body .cafe-host .ml-opts,html body .cafe-host .ws-opts,html body .cafe-host .wh-opts,html body .cafe-host .wm-opts,html body .cafe-host .wsp-opts,html body .cafe-host .tf-opts{gap:11px !important}',
+  'html body .cafe-host .cu-o,html body .cafe-host .gp-o,html body .cafe-host .cp-o,html body .cafe-host .fg-o,html body .cafe-host .dn-o,html body .cafe-host .an-o,html body .cafe-host .ml-o,html body .cafe-host .ws-o,html body .cafe-host .wh-o,html body .cafe-host .wm-o,html body .cafe-host .wsp-o,html body .cafe-host .tf-o{border-radius:16px !important;border:2px solid rgba(245,196,81,.85) !important;box-shadow:inset 0 3px 0 rgba(255,255,255,.30),inset 0 -10px 16px rgba(0,0,0,.28),0 8px 0 rgba(0,0,0,.32),0 12px 22px rgba(0,0,0,.35) !important;font-size:20px !important;text-shadow:0 2px 4px rgba(0,0,0,.45) !important;letter-spacing:0 !important}',
   'html body .cafe-host .bk-c2{background:linear-gradient(180deg,#D9B26A,#8E6430) !important}',
   'html body .cafe-host .bk-c3{background:linear-gradient(180deg,#8FE8B8,#2E7A52) !important}',
   'html body .cafe-host .bk-c4{background:linear-gradient(180deg,#F3C56A,#A9701F) !important}',
@@ -276,4 +278,28 @@ try {
   document.addEventListener('DOMContentLoaded', syncPlaying);
   setInterval(syncPlaying, 700);
 } catch(e){}
+})();
+
+/* كروت أزرار الأسئلة: تدرّج جوه اللون + لمعة فوق + ظل تحت (نفس عيلة زرار «من جديد») */
+(function(){
+  try{
+    var P=['cu','gp','cp','fg','dn','an','ml','ws','wh','wm','wsp','tf'];
+    var G=[
+      'linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 44%,rgba(0,0,0,.22)),linear-gradient(180deg,#FF7A6B 0%,#C9271F 100%)',
+      'linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 44%,rgba(0,0,0,.14)),linear-gradient(180deg,#FBF0D2 0%,#B48F4E 100%)',
+      'linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 44%,rgba(0,0,0,.22)),linear-gradient(180deg,#57E28C 0%,#12833F 100%)',
+      'linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 44%,rgba(0,0,0,.18)),linear-gradient(180deg,#FFCF63 0%,#D88400 100%)'
+    ];
+    var css='';
+    P.forEach(function(p){
+      G.forEach(function(g,i){
+        css+='html body .cafe-host .'+p+'-o:nth-child('+(i+1)+'){background:'+g+' !important}\n';
+      });
+      css+='html body .cafe-host .'+p+'-o.ok{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 44%,rgba(0,0,0,.16)),linear-gradient(180deg,#3DE07F 0%,#0E8C42 100%) !important}\n';
+      css+='html body .cafe-host .'+p+'-o.no{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 44%,rgba(0,0,0,.22)),linear-gradient(180deg,#B93A3A 0%,#6E1414 100%) !important}\n';
+      css+='html body .cafe-host .'+p+'-o{text-shadow:0 2px 0 rgba(0,0,0,.22),0 1px 4px rgba(0,0,0,.45) !important}\n';
+    });
+    var s=document.createElement('style'); s.id='cafe-quiz-cards'; s.textContent=css;
+    (document.head||document.documentElement).appendChild(s);
+  }catch(e){}
 })();
