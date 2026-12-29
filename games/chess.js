@@ -23,6 +23,16 @@ var CSS = `
    keep an edge on the light squares */
 .ch-pc.b img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .ch-pc.w img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.ch-caps{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:5px 12px;min-height:34px;margin:0 8px;
+  background:rgba(8,14,10,.45);border-radius:12px;font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;overflow:hidden}
+.ch-caps b{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;margin-left:4px}
+.ch-caps img{width:19px;height:19px;object-fit:contain;display:block;opacity:.9}
+.ch-moves{position:relative;flex:1 1 auto;min-height:0;margin:0 8px;padding:24px 12px 6px;background:rgba(8,14,10,.45);border-radius:12px;
+  display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;align-content:start;overflow:hidden;
+  font:800 11.5px 'Tajawal',sans-serif;color:#D9CFB6;direction:ltr}
+.ch-moves i{font-style:normal;opacity:.55;margin-right:4px}
+.ch-moves::before{content:'سجل الحركات';position:absolute;top:5px;right:12px;font:900 11px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
+.ch-moves .ch-empty{grid-column:1 / -1;align-self:center;justify-self:center;text-align:center;opacity:.5;padding-top:60px}
 .ch-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
 .ch-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .ch-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
@@ -46,7 +56,7 @@ var CSS = `
 `;
 function inject(){ if (document.getElementById('ch-css')) return; var s=document.createElement('style'); s.id='ch-css'; s.textContent=CSS; document.head.appendChild(s); }
 /* board: 64 array, index 0 = a8 ... 63 = h1. pieces: 'P','N','B','R','Q','K' + colour 'w'/'b' */
-var S = { b:null, turn:'w', sel:null, moves:[], done:false, msgEl:null, turnEl:null, boardEl:null, last:null };
+var S = { b:null, turn:'w', sel:null, moves:[], done:false, msgEl:null, turnEl:null, boardEl:null, last:null, hist:[], capTop:null, capBot:null, movesEl:null };
 var GLYPH = { K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟' };
 function fresh(){
   var back = 'rnbqkbnr'.split(''), pawns = 'pppppppp'.split('');
@@ -56,7 +66,7 @@ function fresh(){
   for (var k=0;k<32;k++) S.b.push(null);
   for (var l=0;l<8;l++) S.b.push({ t:'P', c:'w' });
   for (var m=0;m<8;m++) S.b.push({ t:back[m].toUpperCase(), c:'w' });
-  S.turn = 'w'; S.sel = null; S.moves = []; S.done = false; S.last = null;
+  S.turn = 'w'; S.sel = null; S.moves = []; S.done = false; S.last = null; S.hist = [];
 }
 function idx(r,c){ return r*8 + c; }
 function rc(i){ return [Math.floor(i/8), i%8]; }
@@ -147,9 +157,55 @@ function paint(){
     S.boardEl.appendChild(d);
   }
   if (S.turnEl) S.turnEl.textContent = S.turn === 'w' ? 'دورك' : 'الخصم';
+  paintCaps(); paintMoves();
+}
+/* القطع اللي اتقبضت: نقارن اللي على اللوحة بالعدد الأصلي */
+function paintCaps(){
+  if (!S.capTop || !S.capBot) return;
+  var base = { P:8, N:2, B:2, R:2, Q:1 };
+  var have = { w:{P:0,N:0,B:0,R:0,Q:0}, b:{P:0,N:0,B:0,R:0,Q:0} };
+  for (var i=0;i<64;i++){ var p=S.b[i]; if (p && have[p.c] && have[p.c][p.t] !== undefined) have[p.c][p.t]++; }
+  function draw(el, colour, label){
+    el.innerHTML = '';
+    var lb = document.createElement('b'); lb.textContent = label; el.appendChild(lb);
+    var n = 0;
+    ['Q','R','B','N','P'].forEach(function(k){
+      var miss = base[k] - have[colour][k];
+      for (var j=0;j<miss;j++){
+        var im = document.createElement('img');
+        im.src = 'assets/pieces/' + colour + k + '.webp'; im.alt = '';
+        el.appendChild(im); n++;
+      }
+    });
+    if (!n){ var sp = document.createElement('span'); sp.textContent = '—'; sp.style.opacity = '.5'; el.appendChild(sp); }
+  }
+  draw(S.capTop, 'w', 'الخصم قبض');
+  draw(S.capBot, 'b', 'أنت قبضت');
+}
+/* سجل الحركات: يملأ المساحة الفاضية تحت اللوحة */
+function paintMoves(){
+  if (!S.movesEl) return;
+  var h = S.hist;
+  S.movesEl.innerHTML = '';
+  if (!h.length){
+    var e = document.createElement('span'); e.className = 'ch-empty'; e.textContent = 'لسه مفيش حركات — ابدأ بقطعة بيضا';
+    S.movesEl.appendChild(e); return;
+  }
+  for (var i=0;i<h.length;i++){
+    var sp = document.createElement('span');
+    var num = document.createElement('i'); num.textContent = (i+1) + '.';
+    sp.appendChild(num); sp.appendChild(document.createTextNode(h[i]));
+    S.movesEl.appendChild(sp);
+  }
+  S.movesEl.scrollTop = S.movesEl.scrollHeight;
+}
+function sqName(i){
+  var r = rc(i)[0], c = rc(i)[1];
+  return 'abcdefgh'[c] + (8 - r);
 }
 function applyMove(from, to){
   snd(S.b[to] ? 'hit' : 'place');
+  S.hist.push(sqName(from) + '-' + sqName(to));
   S.b[to] = S.b[from]; S.b[from] = null;
   if (S.b[to].t === 'P' && (to < 8 || to >= 56)) S.b[to] = { t:'Q', c: S.b[to].c };
   S.last = [from, to];
@@ -214,12 +270,15 @@ function mount(host, ctx){
     if (S.b[i] && S.b[i].c === 'w'){ S.sel = i; S.moves = legal(S.b, i, 'w'); paint(); }
     else { S.sel = null; S.moves = []; paint(); }
   };
+  var capT = document.createElement('div'); capT.className = 'ch-caps'; S.capTop = capT;
+  var capB = document.createElement('div'); capB.className = 'ch-caps'; S.capBot = capB;
+  var mv = document.createElement('div'); mv.className = 'ch-moves'; S.movesEl = mv;
   var msg = document.createElement('div'); msg.className = 'ch-msg'; S.msgEl = msg;
   var acts = document.createElement('div'); acts.className = 'ch-actions';
   var again = document.createElement('button'); again.className = 'ch-btn'; again.textContent = 'لعبة جديدة';
   again.onclick = function(){ fresh(); paint(); say('دوس على قطعة بيضا'); };
   acts.appendChild(again);
-  root.appendChild(top); root.appendChild(board); root.appendChild(msg); root.appendChild(acts);
+  root.appendChild(top); root.appendChild(capT); root.appendChild(board); root.appendChild(msg); root.appendChild(capB); root.appendChild(mv); root.appendChild(acts);
   host.appendChild(root);
   paint(); say('دوس على قطعة بيضا');
 }

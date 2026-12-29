@@ -16,6 +16,16 @@ var CSS = `
 .dr-sq.mv::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(95,224,168,.75)}
 .dr-pc{position:absolute;inset:6%;z-index:2}
 .dr-pc img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.dr-caps{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:5px 12px;min-height:34px;margin:0 8px;
+  background:rgba(8,14,10,.45);border-radius:12px;font:800 11.5px 'Tajawal',sans-serif;color:#C9BFA8;overflow:hidden}
+.dr-caps b{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;margin-left:4px}
+.dr-caps img{width:19px;height:19px;object-fit:contain;display:block;opacity:.9}
+.dr-moves{position:relative;flex:1 1 auto;min-height:0;margin:0 8px;padding:24px 12px 6px;background:rgba(8,14,10,.45);border-radius:12px;
+  display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;align-content:start;overflow:hidden;
+  font:800 11.5px 'Tajawal',sans-serif;color:#D9CFB6;direction:ltr}
+.dr-moves i{font-style:normal;opacity:.55;margin-right:4px}
+.dr-moves::before{content:'سجل الحركات';position:absolute;top:5px;right:12px;font:900 11px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
+.dr-moves .dr-empty{grid-column:1 / -1;align-self:center;justify-self:center;text-align:center;opacity:.5;padding-top:60px}
 .dr-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
 .dr-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 .dr-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
@@ -34,7 +44,7 @@ var CSS = `
 function inject(){ if (document.getElementById('dr-css')) return; var s=document.createElement('style'); s.id='dr-css'; s.textContent=CSS; document.head.appendChild(s); }
 
 /* board: 64 cells, index 0 = a8 ... 63 = h1. a piece is {c:'w'|'b', k:bool} */
-var S = { b:null, turn:'w', sel:null, moves:[], done:false, msgEl:null, boardEl:null };
+var S = { hist:[], capTop:null, capBot:null, movesEl:null, b:null, turn:'w', sel:null, moves:[], done:false, msgEl:null, boardEl:null };
 var DIRS = [[-1,-1],[-1,1],[1,-1],[1,1]];
 
 function fresh(){
@@ -46,7 +56,7 @@ function fresh(){
       else if (r > 4) S.b[r * 8 + c] = { c:'w', k:false };
     }
   }
-  S.turn = 'w'; S.sel = null; S.moves = []; S.done = false;
+  S.turn = 'w'; S.sel = null; S.moves = []; S.done = false; S.hist = [];
 }
 function at(r, c){ return (r < 0 || r > 7 || c < 0 || c > 7) ? null : S.b[r * 8 + c]; }
 function fwd(p){ return p.c === 'w' ? -1 : 1; }
@@ -85,6 +95,8 @@ function allMoves(color){
   return out;
 }
 function applyMove(from, to){
+  if (!S.hist) S.hist = [];
+  S.hist.push(sqName(from) + '-' + sqName(to));
   var p = S.b[from], r0 = Math.floor(from / 8), c0 = from % 8;
   var r1 = Math.floor(to / 8), c1 = to % 8;
   var jumped = null;
@@ -121,8 +133,30 @@ function paint(){
   var wn = 0, bn = 0;
   S.b.forEach(function(p){ if (p) (p.c === 'w' ? wn++ : bn++); });
   if (S.scoreEl) S.scoreEl.textContent = wn + ' · ' + bn;
+  paintCaps(wn, bn); paintMoves();
 }
 
+function sqName(i){ return 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8)); }
+function paintCaps(wn, bn){
+  if (!S.capTop || !S.capBot) return;
+  S.capTop.innerHTML = '<b>الخصم قبض</b>';
+  S.capBot.innerHTML = '<b>أنت قبضت</b>';
+  for (var k = 12 - wn; k > 0; k--){ var a = document.createElement('img'); a.src = 'assets/draughts/white.webp'; a.alt = ''; S.capTop.appendChild(a); }
+  for (var m = 12 - bn; m > 0; m--){ var b2 = document.createElement('img'); b2.src = 'assets/draughts/black.webp'; b2.alt = ''; S.capBot.appendChild(b2); }
+}
+function paintMoves(){
+  if (!S.movesEl) return;
+  S.movesEl.innerHTML = '';
+  if (!S.hist || !S.hist.length){
+    var e = document.createElement('span'); e.className = 'dr-empty'; e.textContent = 'لسه مفيش حركات — حرّك قطعة بيضا';
+    S.movesEl.appendChild(e); return;
+  }
+  for (var i=0;i<S.hist.length;i++){
+    var sp = document.createElement('span'); var num = document.createElement('i'); num.textContent = (i+1) + '.';
+    sp.appendChild(num); sp.appendChild(document.createTextNode(S.hist[i])); S.movesEl.appendChild(sp);
+  }
+  S.movesEl.scrollTop = S.movesEl.scrollHeight;
+}
 function aiMove(){
   if (S.done || S.turn !== 'b') return;
   var all = allMoves('b');
@@ -173,6 +207,9 @@ function mount(host, ctx){
     S.sel = null; S.moves = []; paint();
   };
 
+  var capT = document.createElement('div'); capT.className = 'dr-caps'; S.capTop = capT;
+  var capB = document.createElement('div'); capB.className = 'dr-caps'; S.capBot = capB;
+  var mv = document.createElement('div'); mv.className = 'dr-moves'; S.movesEl = mv;
   var msg = document.createElement('div'); msg.className = 'dr-msg'; S.msgEl = msg;
   var acts = document.createElement('div'); acts.className = 'dr-actions';
   var again = document.createElement('button'); again.className = 'dr-btn'; again.textContent = 'لعبة جديدة';
@@ -181,7 +218,7 @@ function mount(host, ctx){
   hint.onclick = function(){ say('الأبيض تحت، بيتحرك لفوق'); };
   acts.appendChild(again); acts.appendChild(hint);
 
-  root.appendChild(top); root.appendChild(board); root.appendChild(msg); root.appendChild(acts);
+  root.appendChild(top); root.appendChild(capT); root.appendChild(board); root.appendChild(msg); root.appendChild(capB); root.appendChild(mv); root.appendChild(acts);
   host.appendChild(root);
   paint(); say('دورك — حرّك قطعة بيضا');
 }

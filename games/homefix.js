@@ -77,7 +77,7 @@ var CSS = [
 '.ch-board,.dr-board,.sd-board,.g2-board{flex:0 0 auto !important;width:min(97vw,calc(100vh - 200px)) !important;',
 '  height:min(97vw,calc(100vh - 200px)) !important;max-width:97vw !important;max-height:calc(100vh - 200px) !important;',
 '  aspect-ratio:1/1 !important;margin:0 auto !important;align-self:center !important}',
-'.ch-root,.dr-root,.sd-root{justify-content:center !important;gap:6px !important;padding:4px 0 2px !important}',
+'.ch-root,.dr-root,.sd-root{justify-content:center !important;gap:6px !important;padding:46px 0 2px !important}',
 'html body .g2-root.g2-root{justify-content:space-between !important;gap:6px !important;padding:calc(46px + env(safe-area-inset-top)) 4px calc(8px + env(safe-area-inset-bottom)) !important}',
 'html body .g2-stage.g2-stage{align-content:start !important;place-items:start center !important;gap:10px !important}',
 'html body .g2-board.g2-board{width:min(97vw,calc(100vh - 300px)) !important;height:min(97vw,calc(100vh - 300px)) !important;',
