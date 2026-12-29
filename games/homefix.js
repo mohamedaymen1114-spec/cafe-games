@@ -72,7 +72,7 @@ var CSS = [
 /* board games: the board takes every pixel it can, and the turn line rides on top of it
    instead of being pushed under the buttons */
 '.rv-root{padding-bottom:0 !important}',
-'.rv-board{flex:1 1 auto !important;height:auto !important;width:auto !important;min-height:0 !important;',
+'.rv-board{flex:0 0 auto !important;height:auto !important;width:min(94vw,calc(100vh - 250px)) !important;min-height:0 !important;',
 '  max-height:100% !important;aspect-ratio:1/1 !important;margin:auto !important}',
 '.rv-msg{position:absolute !important;left:50% !important;transform:translateX(-50%) !important;',
 '  bottom:calc(58px + env(safe-area-inset-bottom)) !important;z-index:9 !important;',
@@ -81,7 +81,7 @@ var CSS = [
 '.rv-actions{position:absolute !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;',
 '  bottom:calc(6px + env(safe-area-inset-bottom)) !important;z-index:9 !important;',
 '  padding:0 !important;display:flex !important;gap:8px !important}',
-'.rv-btn{flex:0 0 auto !important;padding:11px 30px !important;border-radius:999px !important;font-size:14px !important}',
+'.rv-btn{flex:0 0 auto !important;padding:11px 16px !important;border-radius:999px !important;font-size:13px !important}',
 '.rv-score{position:absolute !important;left:14px !important;top:10px !important}',
 /* the game's name sits on its own bar above the board, never behind it */
 '.rv-top{position:relative !important;z-index:12 !important;min-height:48px !important;',
@@ -90,7 +90,7 @@ var CSS = [
 '  box-shadow:0 8px 18px rgba(0,0,0,.45) !important}',
 '.rv-name{font:900 17px \'Tajawal\',sans-serif !important;color:#FFD966 !important;',
 '  text-shadow:0 2px 6px rgba(0,0,0,.85) !important;letter-spacing:.3px !important}',
-'.rv-board{max-height:calc(100% - 62px) !important;margin-bottom:6px !important}',
+'.rv-board{max-height:calc(100% - 130px) !important;margin:auto !important}',
 /* every board game leaves room for its own status line and buttons: the board may never
    grow past the screen and push them off the bottom */
 '.cafe-host [class*="-board"]{max-height:calc(100% - 84px) !important}',

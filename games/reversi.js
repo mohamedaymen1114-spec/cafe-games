@@ -9,7 +9,7 @@ var CSS = `
 .rv-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .rv-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .rv-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
-.rv-board{flex:1 1 auto;position:relative;aspect-ratio:1/1;max-height:100%;margin:auto;width:auto;height:100%;
+.rv-board{flex:0 0 auto;position:relative;aspect-ratio:1/1;width:min(94vw, calc(100vh - 250px));height:min(94vw, calc(100vh - 250px));max-width:100%;max-height:calc(100vh - 250px);margin:auto;
   background:url(assets/reversi/board.webp) center/100% 100% no-repeat;border:0;border-radius:8px;
   box-shadow:0 16px 30px rgba(0,0,0,.55);min-height:0}
 .rv-cell{position:absolute;width:10.4583%;height:10.4583%;display:grid;place-items:center;min-height:0;border-radius:3px}
@@ -23,8 +23,8 @@ var CSS = `
 .rv-card p{margin:0 0 14px;font:700 14px 'Tajawal',sans-serif;color:#DCE8DA}
 .rv-card .rv-btn{padding:11px 26px}
 .rv-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:2px 14px 6px}
-.rv-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
-.rv-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
+.rv-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:9;width:min(96vw,420px)}
+.rv-btn{min-width:0;border:0;border-radius:14px;padding:11px 6px;font:900 12.5px 'Tajawal',sans-serif;white-space:nowrap;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
 
 /* shared: the cafe scene behind every game screen */
 .rv-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
@@ -80,7 +80,7 @@ function paint(){
     S.boardEl.appendChild(d);
   }
   var k = counts();
-  if (S.scoreEl) S.scoreEl.textContent = k[0] + ' - ' + k[1];
+  if (S.scoreEl) S.scoreEl.textContent = 'أنت ' + k[0] + ' · الخصم ' + k[1];
 }
 function place(r, c){
   var f = flips(r, c, S.turn);
@@ -228,14 +228,14 @@ function mount(host, ctx){
     S.turn = 2; after();
   };
   var msg = document.createElement('div'); msg.className = 'rv-msg'; S.msgEl = msg;
-  var acts = document.createElement('div'); acts.className = 'rv-actions';
-  var again = document.createElement('button'); again.className = 'rv-btn'; again.textContent = 'لعبة جديدة';
+  var acts = document.createElement('div'); acts.className = 'rv-tools';
+  var again = document.createElement('button'); again.className = 'rv-btn'; again.textContent = 'جديدة';
   again.onclick = function(){ fresh(); paint(); say('الخانات الخضرا هي حركاتك'); };
   var und = document.createElement('button'); und.className = 'rv-btn'; und.textContent = 'رجّع حركة';
-  und.style.flex = '0 0 auto'; und.style.padding = '13px 16px';
+  
   und.onclick = function(){ if (!undo()) say('مفيش حركة ترجعها'); };
   var lvl = document.createElement('button'); lvl.className = 'rv-btn'; lvl.textContent = 'صعوبة: متوسط';
-  lvl.style.flex = '0 0 auto'; lvl.style.padding = '13px 14px';
+  
   lvl.onclick = function(){
     S.level = S.level === 1 ? 2 : (S.level === 2 ? 3 : 1);
     lvl.textContent = 'صعوبة: ' + (S.level === 1 ? 'سهل' : (S.level === 2 ? 'متوسط' : 'صعب'));
