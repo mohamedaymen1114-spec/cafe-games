@@ -4,12 +4,12 @@
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
-.rv-root{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
+.rv-root{position:absolute;inset:0;display:flex;flex-direction:column;padding-bottom:58px;background:radial-gradient(120% 90% at 50% 0%,#1B2B21,#060A08 72%);color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .rv-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
 .rv-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .rv-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
 .rv-score{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:70px;text-align:left}
-.rv-board{flex:0 0 auto;position:relative;aspect-ratio:1/1;width:min(94vw, calc(100vh - 250px));height:min(94vw, calc(100vh - 250px));max-width:100%;max-height:calc(100vh - 250px);margin:auto;
+.rv-board{flex:0 0 auto;position:relative;aspect-ratio:1/1;width:min(97vw, calc(100vh - 190px));height:min(97vw, calc(100vh - 190px));max-width:100%;max-height:calc(100vh - 190px);margin:auto;
   background:url(assets/reversi/board.webp) center/100% 100% no-repeat;border:0;border-radius:8px;
   box-shadow:0 16px 30px rgba(0,0,0,.55);min-height:0}
 .rv-cell{position:absolute;width:10.4583%;height:10.4583%;display:grid;place-items:center;min-height:0;border-radius:3px}
@@ -242,6 +242,20 @@ function mount(host, ctx){
     say('مستوى الخصم: ' + (S.level === 1 ? 'سهل' : (S.level === 2 ? 'متوسط' : 'صعب')));
   };
   acts.appendChild(again); acts.appendChild(und); acts.appendChild(lvl);
+  /* الترتيب تحت اللوحة على طول، مش ملزوق في آخر الشاشة: محمد عايز الفراغ
+     يتوزع بالتساوي فوق وتحت اللوحة، مش يبان فراغ ميت في نص الشاشة */
+  [msg, acts].forEach(function(elm){
+    elm.style.setProperty('position','relative','important');
+    elm.style.setProperty('bottom','auto','important');
+    elm.style.setProperty('left','auto','important');
+    elm.style.setProperty('right','auto','important');
+    elm.style.setProperty('transform','none','important');
+    elm.style.setProperty('margin','0 auto','important');
+  });
+  acts.style.setProperty('display','grid','important');
+  acts.style.setProperty('grid-template-columns','repeat(3,1fr)','important');
+  acts.style.setProperty('gap','8px','important');
+  acts.style.setProperty('width','min(97vw,420px)','important');
   var over = document.createElement('div'); over.className = 'rv-over';
   over.innerHTML = '<div class="rv-card"><h3></h3><p></p><button class="rv-btn" type="button">من جديد</button></div>';
   over.querySelector('button').onclick = function(){ fresh(); paint(); say('الخانات الخضرا هي حركاتك'); };
