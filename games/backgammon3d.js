@@ -700,10 +700,16 @@ function clearPick(){
 function markPoint(p, color, lift){
   if(!B.pickG) return;
   var a = p===0 ? {x:0,z:(GS.turn===0?0.42:-0.42)} : pointAnchor(p);
-  var ring=new THREE.Mesh(new THREE.RingGeometry(0.30,0.40,32), new THREE.MeshBasicMaterial({ color:color, transparent:true, opacity:0.85, side:THREE.DoubleSide, depthWrite:false }));
+  var ring=new THREE.Mesh(new THREE.RingGeometry(0.40,0.52,36), new THREE.MeshBasicMaterial({ color:color, transparent:true, opacity:0.95, side:THREE.DoubleSide, depthWrite:false, depthTest:false }));
   ring.rotation.x=-Math.PI/2;
-  ring.position.set(a.x, 0.012+(lift||0), a.z);
+  ring.position.set(a.x, 0.60+(lift||0), a.z);
+  ring.renderOrder=12;
   B.pickG.add(ring);
+  var glow=new THREE.Mesh(new THREE.CircleGeometry(0.40,28), new THREE.MeshBasicMaterial({ color:color, transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false, depthTest:false }));
+  glow.rotation.x=-Math.PI/2;
+  glow.position.set(a.x, 0.59+(lift||0), a.z);
+  glow.renderOrder=11;
+  B.pickG.add(glow);
 }
 /* علامة على كل قطعة تقدر تتحرك بالزهر الحالي — من غيرها اللوحة بتبان «مش بتستجيب» */
 function markLegalSources(){
