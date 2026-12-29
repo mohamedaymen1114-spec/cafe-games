@@ -90,7 +90,7 @@ var CSS = [
 '  box-shadow:0 8px 18px rgba(0,0,0,.45) !important}',
 '.rv-name{font:900 17px \'Tajawal\',sans-serif !important;color:#FFD966 !important;',
 '  text-shadow:0 2px 6px rgba(0,0,0,.85) !important;letter-spacing:.3px !important}',
-'.rv-board{max-height:calc(100% - 120px) !important;margin:auto !important}',
+'.rv-board{max-height:calc(100% - 120px) !important;margin:0 auto !important}',
 /* every board game leaves room for its own status line and buttons: the board may never
    grow past the screen and push them off the bottom */
 '.cafe-host [class*="-board"]{max-height:calc(100% - 84px) !important}',
