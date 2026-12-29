@@ -375,7 +375,7 @@ function tap(i){
 }
 var CSS='<style>'+
 '.mm3hud{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:inherit}'+
-'.mm3-top{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;padding:0 150px}'+
+'.mm3-top{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;flex-direction:row;align-items:center;gap:8px;width:max-content;max-width:70%}'+
 '.mm3-pill{background:rgba(8,20,14,.78);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;white-space:nowrap}'+
 '.mm3-pill b{color:#F3C56A;margin-inline-start:6px}'+
 '.mm3-msg{background:rgba(8,20,14,.74);border:1px solid rgba(243,197,106,.35);color:#FFE9A8;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:800;white-space:nowrap}'+
