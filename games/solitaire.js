@@ -30,7 +30,7 @@ var CSS = `
 .sl-card .sl-big{position:absolute;inset:0;display:grid;place-items:center;font:900 calc(var(--cw)*.62)/1 'Tajawal',sans-serif;opacity:.92}
 .sl-card.red{color:#C4203A}
 .sl-card.blk{color:#1C2430}
-.sl-card.down{background:linear-gradient(150deg,#1B2233,#0B0F18);border-color:rgba(255,255,255,.22)}
+.sl-card.down{background:linear-gradient(150deg,#1E3A2C,#0B1712);border-color:rgba(243,197,106,.45)}
 .sl-card.down::after{content:"";position:absolute;inset:12%;border-radius:calc(var(--cw)*.06);
   background:repeating-linear-gradient(45deg,#F3C56A 0 2px,transparent 2px 7px);opacity:.5}
 .sl-card.sel{box-shadow:0 0 0 3px #FFE9A8,0 6px 16px rgba(0,0,0,.6);transform:translateY(-6px)}
