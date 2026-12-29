@@ -311,7 +311,7 @@ function ringShape(w,h,r,iw,ih,ir){
   return s;
 }
 var CARD_S = 2.05;
-var LAY = { boxesX:[-1.5,0,1.5], handZ:-0.10, circleZ:2.15, circleR:0.40, labelZ:1.55, resZ:2.85, dealerZ:-3.00, dealerLabX:0, dealerLabZ:-2.10, tableW:5.9, tableH:12.0 };
+var LAY = { boxesX:[-1.5,0,1.5], handZ:1.10, circleZ:4.00, circleR:0.40, labelZ:3.40, resZ:4.65, dealerZ:-1.80, dealerLabX:0, dealerLabZ:-0.90, tableW:5.9, tableH:12.0 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -424,7 +424,7 @@ function build3D(){
   deck.add(stack);
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
-  deck.position.set(-2.35,0.0,-2.35); deck.rotation.y=0.14; deck.scale.setScalar(1.9);
+  deck.position.set(-2.25,0.0,-1.90); deck.rotation.y=0.14; deck.scale.setScalar(1.9);
   scene.add(deck);
   T.deck=deck;
 

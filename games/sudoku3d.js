@@ -25,7 +25,7 @@ function makeEnv(ren){
   try{
     var s=new THREE.Scene(); var g=new THREE.SphereGeometry(50,16,12), m=new THREE.MeshBasicMaterial({side:THREE.BackSide});
     var c=cv(64,64), ctx=c.getContext('2d'); var gr=ctx.createLinearGradient(0,0,0,64);
-    gr.addColorStop(0,'#dfe8ff'); gr.addColorStop(.45,'#7d8fa8'); gr.addColorStop(1,'#141a18');
+    gr.addColorStop(0,'#F6EBD0'); gr.addColorStop(.45,'#8A7A58'); gr.addColorStop(1,'#141a18');
     ctx.fillStyle=gr; ctx.fillRect(0,0,64,64); m.map=new THREE.CanvasTexture(c); s.add(new THREE.Mesh(g,m));
     var pm=new THREE.PMREMGenerator(ren); pm.compileEquirectangularShader();
     var rt=pm.fromScene(s,0.04); pm.dispose(); return rt.texture;
@@ -42,7 +42,7 @@ function digitTex(v, mode){
   g.fillStyle=bg; g.fillRect(0,0,128,128);
   g.strokeStyle='#D8C9A4'; g.lineWidth=5; g.strokeRect(3,3,122,122);
   if(v){
-    g.fillStyle = mode==='given' ? '#2A1B08' : (mode==='bad' ? '#A32017' : '#1B4F9C');
+    g.fillStyle = mode==='given' ? '#2A1B08' : (mode==='bad' ? '#A32017' : '#9A6410');
     g.font='bold 82px Tajawal, Arial, sans-serif';
     g.textAlign='center'; g.textBaseline='middle';
     g.fillText(String(v), 64, 68);
