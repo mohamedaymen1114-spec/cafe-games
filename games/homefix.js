@@ -122,6 +122,8 @@ var CSS = [
   'html body .cafe-host .sn-board{width:100% !important;height:auto !important;max-height:none !important;max-width:100% !important}',
   'html body .cafe-host .sn-panel{flex:1 1 auto !important;flex-direction:column !important;flex-wrap:nowrap !important;justify-content:flex-start !important;align-items:stretch !important;gap:10px !important;background:linear-gradient(180deg,#173026,#0B1712) !important;border:1px solid rgba(243,197,106,.35) !important;border-radius:16px !important;padding:12px !important;margin-top:8px !important}',
 'html body .cafe-host .sl-mid{align-items:flex-start !important;justify-content:flex-start !important;padding-top:6px !important}',
+'html body .cafe-host .cp-name{display:none !important}',
+'html body .cafe-host .cp-top{padding-top:4px !important}',
 'html body .cafe-host .sn-panel .sn-msg,html body .cafe-host .sn-panel .sn-tries{color:#F3E9D2 !important;background:transparent !important}',
   'html body .cafe-host .sn-btn.ghost{background:linear-gradient(180deg,#FFD966,#E0A21F) !important;color:#22160A !important;border-color:#FFF0B8 !important}',
   'html body .cafe-host .sl-slot.f{background:linear-gradient(180deg,#1E3A2C,#0B1712) !important;border:2px solid rgba(243,197,106,.8) !important}',
