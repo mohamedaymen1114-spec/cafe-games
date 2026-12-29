@@ -37,12 +37,12 @@ var CSS = `
   border:2px solid rgba(245,196,81,.55)}
 .hr-time i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4ADE80,#FFD24A 60%,#FF6B6B);
   transition:width .25s linear}
-.hr-form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px;margin-inline-end:6px;
+.hr-form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px;margin-inline-end:6px;direction:rtl;
   background:radial-gradient(120% 90% at 50% 10%,#1B6446,#0C3524 85%);border:1px solid rgba(243,197,106,.26);
   border-radius:18px;padding:12px 10px;box-shadow:inset 0 0 36px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.35)}
 .hr-f{display:flex;flex-direction:column;align-items:stretch;gap:3px}
-.hr-fl{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;text-align:left;padding-inline-start:4px}
-.hr-in{flex:1 1 auto;min-width:0;height:38px;border-radius:12px;padding:0 12px;
+.hr-fl{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;text-align:right;padding-inline-start:0;padding-inline-end:6px}
+.hr-in{flex:1 1 auto;min-width:0;height:38px;border-radius:12px;padding:0 12px;direction:rtl;text-align:right;
   border:2px solid rgba(245,196,81,.55);background:rgba(6,26,18,.6);color:#FFF6DE;
   font:700 15px 'Tajawal',sans-serif;outline:none}
 .hr-in:focus{border-color:#FFD966;box-shadow:0 0 0 3px rgba(255,217,102,.25)}

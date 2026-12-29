@@ -20,22 +20,22 @@ function tone(i, ms){
 }
 var CSS = `
 .sm-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
-  background:radial-gradient(120% 90% at 50% 0%,#1a1630,#06050b 76%)!important;
-  background-color:#06050b!important;
-  color:#EDE9FF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  background:radial-gradient(120% 90% at 50% 0%,#17553D,#0B3323 76%)!important;
+  background-color:#0B3323!important;box-shadow:inset 0 0 0 2000px #0A2E1F;
+  color:#F6F3E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .sm-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
-.sm-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#C9B8FF}
+.sm-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#F3C56A}
 .sm-scores{display:flex;gap:8px;justify-content:center}
 .sm-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
-  border:1px solid rgba(201,184,255,.28);background:rgba(10,8,18,.72)}
-.sm-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(201,184,255,.85)}
-.sm-box b{font:900 15px 'Tajawal',sans-serif;color:#F6F2FF;direction:ltr}
+  border:1px solid rgba(243,197,106,.35);background:rgba(6,26,18,.72)}
+.sm-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
+.sm-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6DE;direction:ltr}
 .sm-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .sm-pad{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;
   width:100%;max-width:min(100%,58vh);aspect-ratio:1/1;padding:14px;border-radius:26px;
-  background:linear-gradient(180deg,#173026,#0B1712);
-  box-shadow:inset 0 0 0 2px rgba(201,184,255,.18),0 16px 34px rgba(0,0,0,.6)}
+  background:linear-gradient(180deg,#17553D,#0B3323);
+  box-shadow:inset 0 0 0 2px rgba(243,197,106,.35),0 16px 34px rgba(0,0,0,.6)}
 .sm-btn{position:relative;border:0;border-radius:18px;cursor:pointer;overflow:hidden;
   box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.45),0 6px 14px rgba(0,0,0,.45);
   transition:transform .08s ease,filter .12s ease;filter:saturate(.95) brightness(.95)}
@@ -47,13 +47,13 @@ var CSS = `
 .sm-0{background:radial-gradient(circle at 40% 30%,#8CF5C0,#1FA968 62%,#0C6B41)}
 .sm-1{background:radial-gradient(circle at 40% 30%,#FFB4B0,#E23B45 62%,#8E1420)}
 .sm-2{background:radial-gradient(circle at 40% 30%,#FFE3A0,#EFA22B 62%,#94600C)}
-.sm-3{background:radial-gradient(circle at 40% 30%,#B7CBFF,#3F62E0 62%,#1B2E8E)}
+.sm-3{background:radial-gradient(circle at 40% 30%,#FFF6DC,#E4D3A0 62%,#9A8551)}
 .sm-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px}
-.sm-tip{flex:0 0 auto;padding:9px 12px;border-radius:13px;border:1px solid rgba(201,184,255,.2);background:rgba(6,4,12,.62);
-  font:700 11.5px 'Tajawal',sans-serif;color:rgba(240,236,255,.82);line-height:1.55}
+.sm-tip{flex:0 0 auto;margin-top:auto;padding:0 10px 8px;border:0;background:transparent;text-align:center;
+  font:700 11.5px 'Tajawal',sans-serif;color:rgba(255,246,222,.82);line-height:1.55}
 .sm-acts{flex:0 0 auto;display:flex;gap:8px}
-.sm-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(201,184,255,.4);
-  background:linear-gradient(180deg,#332a5c,#1a1630);color:#F1ECFF;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+.sm-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(243,197,106,.45);
+  background:linear-gradient(180deg,#1C5A3E,#0B2C1E);color:#FFE9A8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
 `;
 function inject(){
   if (document.getElementById('sm-css')) return;
@@ -155,7 +155,7 @@ function mount(host, ctx){
 }
 window.CafeGames.register({
   id:'simon', name:'سيمون',
-  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#C9B8FF" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
   tagline:'4 أزرار بأصوات · تسلسل بيطول · أحسن نتيجة',
   mount: mount
 });
