@@ -347,7 +347,7 @@ var CSS = `
   .ld-game{display:grid;grid-template-columns:210px minmax(0,1fr) 210px;grid-template-rows:auto minmax(0,1fr);
            grid-template-areas:"hud hud hud" "side board foot";height:100%;padding:0;gap:0;}
   /* a second panel on the far side: the board sits dead centre and neither half is empty */
-  .ld-side{grid-area:side;min-height:0;display:flex;flex-direction:column;gap:10px;margin:0 0 6px 6px;padding:14px 10px 12px;border-radius:18px;
+  .ld-side{grid-area:side;min-height:0;display:flex;flex-direction:column;gap:10px;margin:46px 0 6px 6px;padding:14px 10px 12px;border-radius:18px;
     background:linear-gradient(168deg,#FFF4D6,#F0DDB0 62%,#E2C687) !important;border:3px solid #B8862B;
     box-shadow:inset 0 0 0 1px rgba(255,235,190,.35),0 14px 30px rgba(0,0,0,.6),0 0 26px rgba(243,197,106,.28);}
   .ld-side-t{font:800 13px 'Tajawal','Cairo',system-ui,sans-serif;color:#7A4E12;text-align:center;letter-spacing:.2px}
