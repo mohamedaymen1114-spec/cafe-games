@@ -3,7 +3,7 @@
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
-.sl-root{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
+.sl-root{--cw:min(11vw,15vh);position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.28),rgba(10,6,3,.44)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
   color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .sl-table{position:absolute;left:1.2%;right:1.2%;top:1.5%;bottom:1.5%;z-index:0;pointer-events:none;border-radius:34px;border:8px solid transparent;
@@ -51,12 +51,12 @@ var CSS = `
 .sl-score{position:absolute;right:14px;top:10px;z-index:3;font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;
   background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:3px 12px}
 @media (orientation:landscape) and (max-height:560px){
-  .sl-root{--cw:62px}
+  .sl-root{--cw:min(12vw,16vh)}
   .sl-top{gap:6px;padding:4px 8px 0}
   .sl-mid{gap:5px;padding:4px 6px 0}
   .sl-btn{padding:6px 12px;font-size:11px}
 }
-@media (orientation:portrait){ .sl-root{--cw:60px} }
+@media (orientation:portrait){ .sl-root{--cw:min(12vw,16vh)} }
 `;
 function inject(){ if (document.getElementById('sl-css')) return; var s=document.createElement('style'); s.id='sl-css'; s.textContent=CSS; document.head.appendChild(s); }
 var SUITS = ['♠','♥','♦','♣'];

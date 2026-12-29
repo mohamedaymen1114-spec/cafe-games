@@ -4,36 +4,36 @@
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .bw-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
-  background:radial-gradient(120% 80% at 50% 0%,#101a2a,#04060a 78%)!important;background-color:#04060a!important;
-  color:#EAF2FF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  background:radial-gradient(120% 80% at 50% 0%,#17553D,#0B3323 78%)!important;background-color:#0B3323!important;box-shadow:inset 0 0 0 2000px #0A2E1F;
+  color:#F6F3E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .bw-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
-.bw-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#8FC8FF}
+.bw-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#F3C56A}
 .bw-scores{display:flex;gap:8px;justify-content:center}
 .bw-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
-  border:1px solid rgba(143,200,255,.28);background:rgba(5,10,18,.72)}
-.bw-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,200,255,.85)}
-.bw-box b{font:900 15px 'Tajawal',sans-serif;color:#F2F8FF;direction:ltr}
+  border:1px solid rgba(243,197,106,.35);background:rgba(6,26,18,.72)}
+.bw-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
+.bw-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6DE;direction:ltr}
 .bw-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
 .bw-field{position:relative;width:100%;max-width:min(100%,52vh);aspect-ratio:3/4;border-radius:14px;overflow:hidden;
-  border:1px solid rgba(143,200,255,.22);background:#04070c;touch-action:manipulation}
+  border:1px solid rgba(243,197,106,.3);background:#0A2E1F;touch-action:manipulation}
 .bw-field canvas{display:block;width:100%;height:100%}
-.bw-aim{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#9BE8FF,transparent);
+.bw-aim{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#F3C56A,transparent);
   box-shadow:0 0 12px rgba(155,232,255,.9);display:none;z-index:4}
 .bw-pow{position:absolute;left:6%;right:6%;bottom:6%;height:10px;border-radius:999px;
   background:rgba(255,255,255,.12);overflow:hidden;display:none;z-index:4}
-.bw-pow i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2f7a4a,#9BE8FF,#F3C56A)}
+.bw-pow i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2E9E63,#F3C56A)}
 .bw-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px}
 .bw-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,200,255,.2);background:rgba(4,8,14,.6);
   font:700 11px 'Tajawal',sans-serif;color:rgba(234,242,255,.8);line-height:1.5}
 .bw-acts{flex:0 0 auto;display:flex;gap:8px}
 .bw-act{flex:1 1 0;padding:12px 0;border-radius:13px;border:1px solid rgba(143,200,255,.4);
-  background:linear-gradient(180deg,#1b2f4a,#0a1520);color:#EFF8FF;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+  background:linear-gradient(180deg,#1C5A3E,#0B2C1E);color:#FFE9A8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
 .bw-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(2,4,7,.9);border-radius:16px;z-index:9}
 .bw-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(143,200,255,.4);
   background:rgba(6,11,18,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.bw-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#8FC8FF}
-.bw-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E8F2FF}
+.bw-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#F3C56A}
+.bw-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#FFEFCB}
 `;
 function inject(){ if (document.getElementById('bw-css')) return;
   var st=document.createElement('style'); st.id='bw-css'; st.textContent=CSS; document.head.appendChild(st); }
@@ -79,7 +79,7 @@ function ballTexture(){
   var c=document.createElement('canvas'); c.width=256; c.height=128;
   var g=c.getContext('2d');
   var grd=g.createLinearGradient(0,0,0,128);
-  grd.addColorStop(0,'#2b1f6b'); grd.addColorStop(.5,'#4a34b8'); grd.addColorStop(1,'#221650');
+  grd.addColorStop(0,'#1B6446'); grd.addColorStop(.5,'#2E9E63'); grd.addColorStop(1,'#0B3323');
   g.fillStyle=grd; g.fillRect(0,0,256,128);
   g.fillStyle='rgba(255,255,255,.12)';
   for (var i=0;i<60;i++) g.fillRect(Math.random()*256, Math.random()*128, 2, 2);
@@ -105,8 +105,8 @@ function buildScene(field){
   ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
   if (THREE.ACESFilmicToneMapping){ ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.05; }
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x060a12);
-  scene.fog=new THREE.Fog(0x060a12, 8, 26);
+  scene.background=new THREE.Color(0x0A2E1F);
+  scene.fog=new THREE.Fog(0x0A2E1F, 10, 30);
   var cam=new THREE.PerspectiveCamera(42, 0.75, 0.1, 60);
   cam.position.set(0, 1.28, 3.35); cam.lookAt(0, 0.30, -7.5);
 
@@ -305,7 +305,7 @@ function mount(host, ctx){
 }
 window.CafeGames.register({
   id:'bowling', name:'بولينج',
-  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8FC8FF" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="15" r="5"/><circle cx="7.4" cy="13.6" r=".7" fill="#8FC8FF"/><circle cx="10" cy="13.2" r=".7" fill="#8FC8FF"/><circle cx="8.6" cy="16" r=".7" fill="#8FC8FF"/><path d="M15 4c1.6 1 2.2 2.4 2.2 4.2S16 11 16 12.5"/></svg>',
+  art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="15" r="5"/><circle cx="7.4" cy="13.6" r=".7" fill="#F3C56A"/><circle cx="10" cy="13.2" r=".7" fill="#F3C56A"/><circle cx="8.6" cy="16" r=".7" fill="#F3C56A"/><path d="M15 4c1.6 1 2.2 2.4 2.2 4.2S16 11 16 12.5"/></svg>',
   tagline:'3 رميات · 10 دبابيس · تصويب وقوة',
   mount: mount
 });

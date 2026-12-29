@@ -5,7 +5,7 @@
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 
 var CSS = `
-.bj-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#050d0a;color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
+.bj-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#14412F;box-shadow:inset 0 0 0 2000px #14412F;color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .bj-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .bj-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bj-top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:7px;padding:34px 12px 6px;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,9,.82),rgba(4,12,9,0))}
@@ -328,15 +328,15 @@ function build3D(){
   var ren=new THREE.WebGLRenderer({ antialias:!weak, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
   ren.setSize(W,H,false);
-  try{ ren.setClearColor(0x0A1512,1); }catch(e){}
+  try{ ren.setClearColor(0x1E5B42,1); }catch(e){}
   ren.shadowMap.enabled=!weak;
   ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace;
   ren.toneMapping=THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure=0.94;
+  ren.toneMappingExposure=1.16;
   stage.appendChild(ren.domElement);
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x16302A);
+  scene.background=new THREE.Color(0x2A6B4E);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 70);
 
   /* انعكاسات: صالة كازينو داكنة بلمبات دافية فوق */
@@ -357,44 +357,44 @@ function build3D(){
   /* الجوخ */
   MAT.felt=new THREE.MeshPhysicalMaterial({
     map:weaveTex(), normalMap:weaveNorm(), normalScale:new THREE.Vector2(0.5,0.5),
-    color:0x0d6b46, roughness:0.86, metalness:0.0, sheen:0.2, sheenColor:new THREE.Color(0x2f9e63), sheenRoughness:0.65, envMapIntensity:0.18
+    color:0x1E9A63, roughness:0.84, metalness:0.0, sheen:0.24, sheenColor:new THREE.Color(0x7BE8B0), sheenRoughness:0.6, envMapIntensity:0.3
   });
   var feltGeo=new THREE.ExtrudeGeometry(roundedShape(LAY.tableW,LAY.tableH,0.34), {depth:0.12, bevelEnabled:true, bevelThickness:0.02, bevelSize:0.02, bevelSegments:2, curveSegments:14});
   var felt=new THREE.Mesh(feltGeo, MAT.felt);
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.14; felt.receiveShadow=true; scene.add(felt);
 
   /* الحرف: جلد غامق بحلية دهبي */
-  MAT.rail=new THREE.MeshStandardMaterial({ color:0x1A120C, roughness:0.62, metalness:0.12, envMapIntensity:0.35 });
+  MAT.rail=new THREE.MeshStandardMaterial({ color:0x7A4E28, roughness:0.55, metalness:0.10, envMapIntensity:0.5 });
   var railGeo=new THREE.ExtrudeGeometry(ringShape(6.62,12.72,0.52, LAY.tableW, LAY.tableH, 0.34), {depth:0.13, bevelEnabled:true, bevelThickness:0.015, bevelSize:0.015, bevelSegments:2, curveSegments:14});
   var rail=new THREE.Mesh(railGeo, MAT.rail);
   rail.rotation.x=-Math.PI/2; rail.position.y=-0.02; rail.castShadow=true; rail.receiveShadow=true; scene.add(rail);
-  MAT.gold=new THREE.MeshStandardMaterial({ color:0xD8B267, roughness:0.24, metalness:0.96, envMapIntensity:1.1 });
+  MAT.gold=new THREE.MeshStandardMaterial({ color:0xF3C978, roughness:0.22, metalness:0.92, envMapIntensity:1.35 });
   var trimGeo=new THREE.ExtrudeGeometry(ringShape(6.62,12.72,0.52, 6.44,12.54,0.5), {depth:0.022, bevelEnabled:false, curveSegments:14});
   var trim=new THREE.Mesh(trimGeo, MAT.gold);
   trim.rotation.x=-Math.PI/2; trim.position.y=0.11; trim.castShadow=true; scene.add(trim);
 
   /* الجسم تحت الطاولة + أرضية الصالة */
-  var body=new THREE.Mesh(new THREE.BoxGeometry(6.0,0.55,12.2), new THREE.MeshStandardMaterial({color:0x120d09, roughness:0.8, metalness:0.05}));
+  var body=new THREE.Mesh(new THREE.BoxGeometry(6.0,0.55,12.2), new THREE.MeshStandardMaterial({color:0x54321A, roughness:0.75, metalness:0.05}));
   body.position.y=-0.42; body.castShadow=true; body.receiveShadow=true; scene.add(body);
   var floorC=cv(256,256), fg=floorC.getContext('2d');
   var fgr=fg.createRadialGradient(128,128,10,128,128,128);
-  fgr.addColorStop(0,'#2b5741'); fgr.addColorStop(.55,'#1d4132'); fgr.addColorStop(1,'#12291f');
+  fgr.addColorStop(0,'#4E9C74'); fgr.addColorStop(.55,'#357A57'); fgr.addColorStop(1,'#1F533C');
   fg.fillStyle=fgr; fg.fillRect(0,0,256,256);
   var floorTex=mkTex(floorC); floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(3,3);
   var floor=new THREE.Mesh(new THREE.PlaneGeometry(26,26), new THREE.MeshStandardMaterial({map:floorTex, roughness:0.92, metalness:0.02}));
   floor.rotation.x=-Math.PI/2; floor.position.y=-0.60; floor.receiveShadow=true; scene.add(floor);
 
   /* إضاءة كازينو */
-  scene.add(new THREE.HemisphereLight(0xffe6c4, 0x1b3f2c, 0.95));
-  var lamp=new THREE.SpotLight(0xFFE7C0, 80, 24, Math.PI/3.0, 0.6, 1.0);
+  scene.add(new THREE.HemisphereLight(0xfff0d6, 0x357A57, 1.25));
+  var lamp=new THREE.SpotLight(0xFFF0D0, 115, 26, Math.PI/3.0, 0.55, 1.0);
   lamp.position.set(0, 5.4, 0.8); lamp.target.position.set(0,0,-0.2);
   lamp.castShadow=!weak; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.bias=-0.0008; lamp.shadow.radius=2.5;
   scene.add(lamp); scene.add(lamp.target);
-  var rim=new THREE.SpotLight(0x9FC4FF, 26, 12, Math.PI/3.2, 0.85, 1.7);
+  var rim=new THREE.SpotLight(0xFFDCA8, 34, 14, Math.PI/3.2, 0.85, 1.7);
   rim.position.set(-3.4,3.4,-2.4); rim.target.position.set(0,0,0); scene.add(rim); scene.add(rim.target);
-  var fill=new THREE.PointLight(0xFFE3B4, 9, 30, 1.4);
+  var fill=new THREE.PointLight(0xFFEFCF, 15, 32, 1.4);
   fill.position.set(0,10.0,5.0); scene.add(fill);
-  var side=new THREE.PointLight(0xFFD9A0, 7.5, 7, 2.0);
+  var side=new THREE.PointLight(0xFFE3B4, 12, 9, 2.0);
   side.position.set(3.0,1.7,1.2); scene.add(side);
 
   /* علامات الطاولة: دايره الشيبس والأسماء والأرقام — بترسم على الجوخ نفسه */
@@ -424,7 +424,7 @@ function build3D(){
   deck.add(stack);
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
-  deck.position.set(-2.25,0.0,-1.90); deck.rotation.y=0.14; deck.scale.setScalar(1.9);
+  deck.position.set(-2.55,0.0,-3.95); deck.rotation.y=0.12; deck.scale.setScalar(1.45);
   scene.add(deck);
   T.deck=deck;
 
@@ -691,7 +691,7 @@ function mount(host){
   })();
   root.appendChild(stage); stage.appendChild(ctl);
   /* test hook: lets the screenshot harness deal a hand without pixel clicking */
-  try{ window.__bjTest={ chip:addChip, deal:deal, hit:hit, stand:stand, boxes:setBoxes }; }catch(e){}
+  try{ window.__bjTest={ chip:addChip, deal:deal, hit:hit, stand:stand, boxes:setBoxes, state:function(){ return { phase:S.phase, bank:S.bank, hidden:S.hidden, dealer:(S.dealer||[]).map(function(c){return c.r+c.s;}), boxes:(S.boxes||[]).map(function(b){ return { bet:b.bet, cards:(b.cards||[]).map(function(c){return c.r+c.s;}), total:(function(){ var t=0,a=0;(b.cards||[]).forEach(function(c){ if(c.r==='A'){a++;t+=11;} else if(['K','Q','J','10'].indexOf(c.r)>=0){t+=10;} else t+=parseInt(c.r,10); }); while(t>21&&a>0){t-=10;a--;} return t; })() }; }) }; } }; }catch(e){}
   host.appendChild(root);
   var ok=build3D();
   if(ok){
