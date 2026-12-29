@@ -421,7 +421,7 @@ function build3D(){
   deck.add(stack);
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
-  deck.position.set(-2.48,0.0,-1.52); deck.rotation.y=0.12;
+  deck.position.set(-1.30,0.0,-0.95); deck.rotation.y=0.10;
   scene.add(deck);
   T.deck=deck;
 
