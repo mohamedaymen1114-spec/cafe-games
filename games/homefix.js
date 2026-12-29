@@ -72,6 +72,17 @@ var CSS = [
 /* board games: the board takes every pixel it can, and the turn line rides on top of it
    instead of being pushed under the buttons */
 '.rv-root{padding-bottom:0 !important;justify-content:center !important;gap:12px !important}',
+/* محمد ٧:٢٤ص: أي لعبة لوحتها مربعة — اللوحة تاخد عرض الشاشة (هوامش ٢-٣٪) ومربعة،
+   ومفيش فراغ ميت فوقها أو تحتها */
+'.ch-board,.dr-board,.sd-board,.g2-board{flex:0 0 auto !important;width:min(97vw,calc(100vh - 200px)) !important;',
+'  height:min(97vw,calc(100vh - 200px)) !important;max-width:97vw !important;max-height:calc(100vh - 200px) !important;',
+'  aspect-ratio:1/1 !important;margin:0 auto !important;align-self:center !important}',
+'.ch-root,.dr-root,.sd-root{justify-content:center !important;gap:6px !important;padding:4px 0 2px !important}',
+'html body .g2-root.g2-root{justify-content:space-between !important;gap:6px !important;padding:calc(46px + env(safe-area-inset-top)) 4px calc(8px + env(safe-area-inset-bottom)) !important}',
+'html body .g2-stage.g2-stage{align-content:start !important;place-items:start center !important;gap:10px !important}',
+'html body .g2-board.g2-board{width:min(97vw,calc(100vh - 300px)) !important;height:min(97vw,calc(100vh - 300px)) !important;',
+'  max-width:none !important;max-height:none !important;aspect-ratio:1/1 !important;margin:0 auto !important}',
+'html body .g2-stage.g2-stage{align-content:start !important;place-items:start center !important;gap:10px !important}',
 '.rv-board{flex:0 0 auto !important;height:auto !important;width:min(97vw,calc(100vh - 190px)) !important;min-height:0 !important;',
 '  max-height:100% !important;aspect-ratio:1/1 !important;margin:0 auto !important}',
 '.rv-msg{position:relative !important;left:auto !important;transform:none !important;bottom:auto !important;',
