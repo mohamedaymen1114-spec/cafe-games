@@ -25,11 +25,11 @@ var CSS = `
   box-shadow:inset 0 3px 0 rgba(255,255,255,.65),inset 0 -4px 0 rgba(0,0,0,.25),0 3px 7px rgba(0,0,0,.45);
   transition:transform .12s ease}
 .cd-cd.pop{transform:scale(.2);opacity:0}
-.cd-0{background:radial-gradient(circle at 34% 30%,#FFE0EC,#FF5C9E 62%,#C42366)}
+.cd-0{background:radial-gradient(circle at 34% 30%,#FFE2C8,#F0743A 62%,#A83A12)}
 .cd-1{background:radial-gradient(circle at 34% 30%,#FFF0C0,#FFC63A 62%,#C98A00)}
 .cd-2{background:radial-gradient(circle at 34% 30%,#D8F6E4,#3FD98A 62%,#1B8A50)}
-.cd-3{background:radial-gradient(circle at 34% 30%,#DCE8FF,#5C8CFF 62%,#2A4CC4)}
-.cd-4{background:radial-gradient(circle at 34% 30%,#F0DEFF,#A45CFF 62%,#6321C4)}
+.cd-3{background:radial-gradient(circle at 34% 30%,#FFF7E4,#E3C68C 62%,#96743A)}
+.cd-4{background:radial-gradient(circle at 34% 30%,#E8D6BC,#B98A46 62%,#6E4A18)}
 .cd-cd:after{content:'';position:absolute;left:22%;top:16%;width:26%;height:20%;border-radius:50%;
   background:rgba(255,255,255,.85);filter:blur(.5px)}
 .cd-prog{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:0 2px}

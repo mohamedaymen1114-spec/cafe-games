@@ -51,8 +51,8 @@ var CSS = `
   border:1px solid rgba(255,255,255,.25);background:#0a0d14;box-shadow:0 14px 30px rgba(0,0,0,.55)}
 .fg-flag svg{width:100%;height:100%;display:block}
 .fg-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:min(100%,50vh)}
-.fg-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(143,211,255,.3);cursor:pointer;
-  background:linear-gradient(180deg,#1b2536,#0d1420);color:#F2F7FF;font:900 15px 'Tajawal',sans-serif}
+.fg-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(243,197,106,.3);cursor:pointer;
+  background:linear-gradient(180deg,#173026,#0B1712);color:#FFE9A8;font:900 15px 'Tajawal',sans-serif}
 .fg-o:active{transform:translateY(1px)}
 .fg-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .fg-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
