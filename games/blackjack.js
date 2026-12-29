@@ -310,7 +310,8 @@ function ringShape(w,h,r,iw,ih,ir){
   s.holes.push(hole);
   return s;
 }
-var LAY = { boxesX:[-1.5,0,1.5], handZ:0.30, circleZ:1.02, circleR:0.25, labelZ:-0.28, resZ:1.30, dealerZ:-1.15, dealerLabX:0, dealerLabZ:-0.56, tableW:5.9, tableH:12.0 };
+var CARD_S = 2.05;
+var LAY = { boxesX:[-1.5,0,1.5], handZ:0.90, circleZ:3.70, circleR:0.40, labelZ:2.95, resZ:4.30, dealerZ:-3.00, dealerLabX:0, dealerLabZ:-2.10, tableW:5.9, tableH:12.0 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -332,7 +333,7 @@ function build3D(){
   ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace;
   ren.toneMapping=THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure=1.06;
+  ren.toneMappingExposure=0.94;
   stage.appendChild(ren.domElement);
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x16302A);
@@ -385,14 +386,14 @@ function build3D(){
 
   /* إضاءة كازينو */
   scene.add(new THREE.HemisphereLight(0xffe6c4, 0x1b3f2c, 0.95));
-  var lamp=new THREE.SpotLight(0xFFE7C0, 150, 22, Math.PI/3.1, 0.55, 1.2);
-  lamp.position.set(0, 4.3, 1.5); lamp.target.position.set(0,0,0.15);
+  var lamp=new THREE.SpotLight(0xFFE7C0, 80, 24, Math.PI/3.0, 0.6, 1.0);
+  lamp.position.set(0, 5.4, 0.8); lamp.target.position.set(0,0,-0.2);
   lamp.castShadow=!weak; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.bias=-0.0008; lamp.shadow.radius=2.5;
   scene.add(lamp); scene.add(lamp.target);
   var rim=new THREE.SpotLight(0x9FC4FF, 26, 12, Math.PI/3.2, 0.85, 1.7);
   rim.position.set(-3.4,3.4,-2.4); rim.target.position.set(0,0,0); scene.add(rim); scene.add(rim.target);
-  var fill=new THREE.PointLight(0xFFE3B4, 26, 26, 1.6);
-  fill.position.set(0,7.0,7.5); scene.add(fill);
+  var fill=new THREE.PointLight(0xFFE3B4, 9, 30, 1.4);
+  fill.position.set(0,10.0,5.0); scene.add(fill);
   var side=new THREE.PointLight(0xFFD9A0, 7.5, 7, 2.0);
   side.position.set(3.0,1.7,1.2); scene.add(side);
 
@@ -410,7 +411,7 @@ function build3D(){
   GEO.card.translate(0,0,-0.004);
   GEO.face=new THREE.PlaneGeometry(0.66,0.92);
   GEO.chip=new THREE.CylinderGeometry(0.165,0.165,0.030,40);
-  MAT.paper=new THREE.MeshStandardMaterial({ color:0xF6F1E3, roughness:0.68, metalness:0.02, envMapIntensity:0.5 });
+  MAT.paper=new THREE.MeshStandardMaterial({ color:0xDED6BF, roughness:0.9, metalness:0.0, envMapIntensity:0.1 });
   MAT.cardEdge=new THREE.MeshStandardMaterial({ color:0xE8E0CC, roughness:0.7, metalness:0.02 });
 
   T.ren=ren; T.scene=scene; T.cam=cam; T.weak=weak;
@@ -423,7 +424,7 @@ function build3D(){
   deck.add(stack);
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
-  deck.position.set(-1.30,0.0,-0.95); deck.rotation.y=0.10;
+  deck.position.set(-1.55,0.0,-2.10); deck.rotation.y=0.10; deck.scale.setScalar(1.9);
   scene.add(deck);
   T.deck=deck;
 
@@ -526,25 +527,27 @@ function drawMarks(){
   T.markTex.needsUpdate=true;
 }
 function cardSlotPos(n, cx, cz){
-  var step = n<=1 ? 0 : Math.min(0.40, 1.7/(n-1));
+  var step = n<=1 ? 0 : Math.min(0.95, 3.6/(n-1));
   var out=[];
   for(var i=0;i<n;i++){
     out.push({ x: cx + (i-(n-1)/2)*step, z: cz + i*0.02, rz: (i-(n-1)/2)*0.035 });
   }
   return out;
 }
-function makeCard(card, hidden){
+function makeCard(card, hidden, upright){
   var grp=new THREE.Group();
   var body=new THREE.Mesh(GEO.card, MAT.paper);
   body.castShadow=true; body.receiveShadow=true;
   grp.add(body);
-  var fm=new THREE.MeshStandardMaterial({ map: hidden? backTex() : faceTex(card), transparent:true, roughness:0.42, metalness:0.05, envMapIntensity:0.55 });
+  var fm=new THREE.MeshStandardMaterial({ map: hidden? backTex() : faceTex(card), transparent:false, alphaTest:0.45, roughness:0.95, metalness:0.0, envMapIntensity:0.08 });
   var face=new THREE.Mesh(GEO.face, fm);
-  face.position.z=0.0076;
+  face.position.z=0.012;
+  if(upright){ fm.map.center.set(0.5,0.5); fm.map.rotation=Math.PI; }
   grp.add(face);
+  grp.scale.setScalar(CARD_S);
   return grp;
 }
-function placeCard(mesh, x, z, rz, key, fromDeck){
+function placeCard(mesh, x, z, rz, key, fromDeck, upright){
   var holder=new THREE.Group();
   holder.position.set(x, 0.0055, z);
   holder.rotation.x=-Math.PI/2+0.34;
@@ -598,10 +601,10 @@ function paint(){
   for(var b=0;b<3;b++){
     var box=S.boxes[b];
     if(b>=S.nBoxes && !box.hand.length) continue;
-    var slots=cardSlotPos(box.hand.length, LAY.boxesX[b], LAY.handZ);
+    var slots=cardSlotPos(box.hand.length, S.nBoxes===1?0:LAY.boxesX[b], LAY.handZ);
     box.hand.forEach(function(c,i){
       var p=slots[i];
-      placeCard(makeCard(c,false), p.x, p.z, p.rz, 'b'+b+'c'+i+c.rank+c.suit, true);
+      placeCard(makeCard(c,false,true), p.x, p.z, p.rz, 'b'+b+'c'+i+c.rank+c.suit, true, true);
     });
     /* الشيبس */
     var chips=chipsFor(box.bet);
@@ -687,6 +690,8 @@ function mount(host){
     } catch(e){}
   })();
   root.appendChild(stage); stage.appendChild(ctl);
+  /* test hook: lets the screenshot harness deal a hand without pixel clicking */
+  try{ window.__bjTest={ chip:addChip, deal:deal, hit:hit, stand:stand, boxes:setBoxes }; }catch(e){}
   host.appendChild(root);
   var ok=build3D();
   if(ok){
