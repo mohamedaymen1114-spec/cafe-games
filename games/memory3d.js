@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 var COLS=5, ROWS=4, PAIRS=COLS*ROWS/2, SECONDS=120;
-var CW=1.10, CD=1.30, GAP=0.14, T=0.10;
+var CW=1.05, CD=1.56, GAP=0.14, T=0.10;
 var B={ready:false,scene:null,cam:null,ren:null,host:null,root:null,cards:[]};
 var S={pairs:0,moves:0,left:SECONDS,busy:false,over:false,msg:'اقلب كرتين ولاقي الزوج'};
 var HUD=null, MAT={}, timer=null, raf=0, anims=[];
@@ -39,7 +39,7 @@ function goldGrad(g,x0,y0,x1,y1){
   return gr;
 }
 function emblem(g,k){
-  g.save(); g.translate(128,152); g.shadowColor='rgba(70,38,0,.45)'; g.shadowBlur=12; g.shadowOffsetY=3;
+  g.save(); g.translate(128,190); g.shadowColor='rgba(70,38,0,.45)'; g.shadowBlur=12; g.shadowOffsetY=3;
   if(k===0){ /* نجمة */
     var gr=goldGrad(g,-70,-70,70,70); g.fillStyle=gr;
     g.beginPath();
@@ -88,7 +88,7 @@ function emblem(g,k){
   g.restore();
 }
 function faceCanvas(k){
-  var W=256,H=304,c=cv(W,H),g=c.getContext('2d');
+  var W=256,H=380,c=cv(W,H),g=c.getContext('2d');
   var bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#FCF6E6'); bg.addColorStop(.5,'#F3E9CE'); bg.addColorStop(1,'#E7D9B6');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(190,150,70,.85)'; g.lineWidth=6; g.strokeRect(12,12,W-24,H-24);
@@ -98,8 +98,17 @@ function faceCanvas(k){
   emblem(g,k);
   return c;
 }
+var ATLAS_COLS=5;
+function faceAtlas(){
+  var c=cv(256*ATLAS_COLS,380*2), g=c.getContext('2d');
+  for(var k=0;k<PAIRS;k++){
+    var col=k%ATLAS_COLS, row=Math.floor(k/ATLAS_COLS);
+    g.drawImage(faceCanvas(k), col*256, row*380);
+  }
+  return c;
+}
 function backCanvas(){
-  var W=256,H=304,c=cv(W,H),g=c.getContext('2d');
+  var W=256,H=380,c=cv(W,H),g=c.getContext('2d');
   var bg=g.createLinearGradient(0,0,W,H); bg.addColorStop(0,'#4A2A13'); bg.addColorStop(.5,'#3A2110'); bg.addColorStop(1,'#2A1708');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(217,179,106,.85)'; g.lineWidth=7; g.strokeRect(16,16,W-32,H-32);
@@ -120,10 +129,8 @@ function buildMats(){
   MAT.feltIn=new THREE.MeshStandardMaterial({ map:tex(feltCanvas(),2,1.5), normalMap:tex(feltNormal(),2,1.5), normalScale:new THREE.Vector2(1.6,1.6), color:0x54604F, roughness:0.97, envMapIntensity:0.25 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.24, metalness:0.95, envMapIntensity:1.1 });
   MAT.edge=new THREE.MeshStandardMaterial({ color:0xE6D3AA, roughness:0.42, envMapIntensity:0.35 });
-  MAT.face=[];
-  for(var k=0;k<PAIRS;k++){
-    MAT.face.push(new THREE.MeshStandardMaterial({ map:tex(faceCanvas(k),1,1), roughness:0.38, envMapIntensity:0.35 }));
-  }
+  var at=tex(faceAtlas(),1,1); at.wrapS=at.wrapT=THREE.ClampToEdgeWrapping;
+  MAT.faceAtlas=new THREE.MeshStandardMaterial({ map:at, roughness:0.38, envMapIntensity:0.35 });
   var bt=tex(backCanvas(),1,1);
   MAT.back=new THREE.MeshStandardMaterial({ map:bt, roughness:0.44, envMapIntensity:0.4 });
 }
@@ -143,6 +150,16 @@ function buildGeo(){
   cardGeo.computeVertexNormals();
   planeGeo=new THREE.PlaneGeometry(CW-0.06,CD-0.06);
 }
+var faceGeos=[];
+function faceGeo(k){
+  if(faceGeos[k]) return faceGeos[k];
+  var g=new THREE.PlaneGeometry(CW-0.06, CD-0.06);
+  var col=k%ATLAS_COLS, row=Math.floor(k/ATLAS_COLS);
+  var u0=col/ATLAS_COLS, u1=(col+1)/ATLAS_COLS, v1=1-row/2, v0=1-(row+1)/2;
+  var uv=g.attributes.uv;
+  for(var i=0;i<uv.count;i++){ uv.setXY(i, u0+uv.getX(i)*(u1-u0), v0+uv.getY(i)*(v1-v0)); }
+  uv.needsUpdate=true; faceGeos[k]=g; return g;
+}
 function makeCard(kind){
   buildGeo();
   var g=new THREE.Group();
@@ -151,7 +168,7 @@ function makeCard(kind){
   var body=new THREE.Mesh(cardGeo, edge); body.castShadow=true; body.receiveShadow=true; pivot.add(body);
   var back=new THREE.Mesh(planeGeo, MAT.back);
   back.rotation.x=-Math.PI/2; back.position.y=T/2+0.004; pivot.add(back);
-  var face=new THREE.Mesh(planeGeo, MAT.face[kind]);
+  var face=new THREE.Mesh(faceGeo(kind), MAT.faceAtlas);
   face.rotation.x=Math.PI/2; face.position.y=-T/2-0.004; pivot.add(face);
   g.userData={ kind:kind, up:false, done:false, pivot:pivot, edge:edge, flip:0, target:0, busy:false };
   return g;
@@ -161,27 +178,48 @@ function cellZ(r){ return ((ROWS-1)/2-r)*(CD+GAP); }
 function fitCam(cam,W,H){
   var aspect=(W||900)/(H||480);
   cam.aspect=aspect;
-  var ex=COLS*(CW+GAP)/2+0.14, ez=ROWS*(CD+GAP)/2+0.14, ey=0.12;
+  /* fit the wooden tray itself, not the card grid: the frame is what must keep the 5% margin */
+  var ex=(COLS*(CW+GAP)-GAP+0.45)/2, ez=(ROWS*(CD+GAP)-GAP+0.45)/2, ey=0.14;
   var pts=[];
   [[-ex,-ez],[-ex,ez],[ex,-ez],[ex,ez]].forEach(function(p){
     pts.push(new THREE.Vector3(p[0],0,p[1]));
     pts.push(new THREE.Vector3(p[0],ey,p[1]));
   });
-  var tgt=new THREE.Vector3(0,0.15,0), dir=new THREE.Vector3(0,1.37,1).normalize();
-  var best=34, found=false;
-  for(var d=2.0; d<=34; d+=0.08){
-    cam.position.copy(tgt).addScaledVector(dir,d); cam.lookAt(tgt);
+  var tgt=new THREE.Vector3(0,0.12,0), dir=new THREE.Vector3(0,1.12,1).normalize();
+  var off=new THREE.Vector3(0,0,0), d=4;
+  function apply(dd){
+    cam.position.copy(tgt).add(off).addScaledVector(dir,dd);
+    cam.lookAt(tgt.clone().add(off));
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-    var ok=true;
+  }
+  function box(dd){
+    apply(dd);
+    var b={x0:9,x1:-9,y0:9,y1:-9};
     for(var i=0;i<pts.length;i++){
       var q=pts[i].clone().project(cam);
-      if(Math.abs(q.x)>0.93||Math.abs(q.y)>0.93){ ok=false; break; }
+      if(q.x<b.x0)b.x0=q.x; if(q.x>b.x1)b.x1=q.x;
+      if(q.y<b.y0)b.y0=q.y; if(q.y>b.y1)b.y1=q.y;
     }
-    if(ok){ best=d; found=true; break; }
+    return b;
   }
-  if(!found) best=34;
-  cam.position.copy(tgt).addScaledVector(dir,best); cam.lookAt(tgt);
-  cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  /* fit the distance, then pan the camera so the tray sits in the middle of the
+     frame, and fit again: a tilted table projects low, which left the felt empty above */
+  for(var it=0; it<3; it++){
+    var best=34;
+    for(var dd=2.0; dd<=34; dd+=0.06){
+      var b0=box(dd);
+      if(Math.max(-b0.x0,b0.x1,-b0.y0,b0.y1)<=0.90){ best=dd; break; }
+    }
+    d=best;
+    var b=box(d);
+    var yc=(b.y0+b.y1)/2, xc=(b.x0+b.x1)/2;
+    if(Math.abs(yc)<0.008 && Math.abs(xc)<0.008) break;
+    var halfH=Math.tan((cam.fov*Math.PI/180)/2)*d, halfW=halfH*aspect;
+    var up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);
+    var right=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion);
+    off.addScaledVector(up, yc*halfH).addScaledVector(right, xc*halfW);
+  }
+  apply(d);
 }
 function build(host){
   if(!MAT.wood) buildMats();
@@ -200,7 +238,7 @@ function build(host){
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.06; felt.receiveShadow=true; scene.add(felt);
 
   var gw=COLS*(CW+GAP)-GAP, gd=ROWS*(CD+GAP)-GAP;
-  var tw=gw+0.80, td=gd+0.80;
+  var tw=gw+0.45, td=gd+0.45;
   var tray=new THREE.Mesh(new THREE.BoxGeometry(tw,0.4,td), MAT.wood);
   tray.position.set(0,-0.22,0); tray.receiveShadow=true; tray.castShadow=true; scene.add(tray);
   [[0,td/2-0.08,tw,0.16],[0,-td/2+0.08,tw,0.16],[-tw/2+0.08,0,0.16,td-0.32],[tw/2-0.08,0,0.16,td-0.32]].forEach(function(r){
@@ -227,7 +265,7 @@ function build(host){
   try{
     var wg=new THREE.Group(), wd=cam.getWorldDirection(new THREE.Vector3());
     for(var k=0;k<PAIRS;k++){
-      var wm=new THREE.Mesh(new THREE.PlaneGeometry(0.02,0.02), MAT.face[k]);
+      var wm=new THREE.Mesh(faceGeo(k), MAT.faceAtlas);
       wm.position.copy(cam.position).addScaledVector(wd,0.25); wg.add(wm);
     }
     scene.add(wg); ren.render(scene,cam); scene.remove(wg);
@@ -337,10 +375,10 @@ function tap(i){
 }
 var CSS='<style>'+
 '.mm3hud{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:inherit}'+
-'.mm3-top{position:absolute;top:10px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px}'+
+'.mm3-top{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}'+
 '.mm3-pill{background:rgba(8,20,14,.78);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:700}'+
 '.mm3-pill b{color:#F3C56A;margin-inline-start:6px}'+
-'.mm3-msg{background:rgba(8,20,14,.74);border:1px solid rgba(243,197,106,.35);color:#FFE9A8;border-radius:999px;padding:6px 18px;font-size:13.5px;font-weight:800}'+
+'.mm3-msg{background:rgba(8,20,14,.74);border:1px solid rgba(243,197,106,.35);color:#FFE9A8;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:800;white-space:nowrap}'+
 '.mm3-btn{pointer-events:auto;cursor:pointer;display:inline-block;text-align:center;border:0;border-radius:14px;padding:10px 24px;font-weight:900;font-size:14px;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.4)}'+
 '.mm3-newbtn{position:absolute;top:12px;left:12px;padding:9px 18px;font-size:13px}'+
 '#mm3start{position:absolute;bottom:12px;left:50%;transform:translateX(-50%)}'+
