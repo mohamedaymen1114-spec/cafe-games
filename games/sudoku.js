@@ -5,10 +5,11 @@
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .sd-root{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif}
-.sd-top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.sd-top{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:14px 96px 12px 14px;
+  background:linear-gradient(180deg,#15241C,#0B1410);border-bottom:1px solid rgba(243,197,106,.30);box-shadow:0 8px 20px rgba(0,0,0,.5)}
 .sd-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:7px 14px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
-.sd-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
-.sd-tries{font:800 12px 'Tajawal',sans-serif;color:#C9BFA8;min-width:58px;text-align:left}
+.sd-name{position:absolute;left:0;right:0;text-align:center;font:900 17px 'Tajawal',sans-serif;color:#FFE9A8;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75)}
+.sd-tries{position:relative;font:900 12.5px 'Tajawal',sans-serif;color:#F3E3BE;text-align:left}
 .sd-board{flex:1 1 auto;position:relative;aspect-ratio:1/1;max-height:100%;height:100%;width:auto;margin:auto;
   background:url(assets/sudoku/board.webp) center/100% 100% no-repeat;border-radius:10px;
   box-shadow:0 16px 30px rgba(0,0,0,.55);min-height:0}
@@ -32,13 +33,23 @@ var CSS = `
   background-position:35.6668% 0, 64.3334% 0, 0 35.6668%, 0 64.3334%, 7% 0, 0 7%;
   background-size:3px 100%, 3px 100%, 100% 3px, 100% 3px, 9.5556% 100%, 100% 9.5556%;
   background-repeat:no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, repeat-y;}
-.sd-msg{text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;padding:0 14px 6px}
+.sd-msg:empty{display:none}
+.sd-msg{text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE9A8;min-height:30px;margin:0 12px;
+  padding:6px 12px;background:#0E1913;border:1px solid rgba(243,197,106,.22);border-radius:12px}
 .sd-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:0 12px 8px;direction:ltr}
 .sd-num{border:0;border-radius:12px;padding:12px 0;font:900 17px 'Tajawal',sans-serif;
   background:rgba(243,197,106,.12);border:1px solid rgba(243,197,106,.28);color:#FFE9A8}
 .sd-num:active{background:rgba(243,197,106,.26)}
 .sd-num.erase{font:900 12.5px 'Tajawal',sans-serif;color:#F3E3BE}
 .sd-actions{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.sd-left{flex:1 1 auto;min-height:0;margin:0 12px 8px;padding:26px 12px 10px;background:#0E1913;
+  border:1px solid rgba(243,197,106,.22);border-radius:12px;position:relative;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-content:start;overflow:hidden}
+.sd-left::before{content:'الرقم : الباقي';position:absolute;top:6px;right:12px;font:900 11px 'Tajawal',sans-serif;color:rgba(243,197,106,.9)}
+.sd-chip{display:flex;align-items:center;justify-content:center;gap:7px;height:36px;border-radius:10px;
+  background:rgba(243,197,106,.08);border:1px solid rgba(243,197,106,.22);font:900 13px 'Tajawal',sans-serif;color:#FFE9A8}
+.sd-chip.done{opacity:.42}
+.sd-chip b{font:900 13px 'Tajawal',sans-serif;color:#FFF3D2;direction:ltr}
 .sd-side{display:flex;flex-direction:column;gap:6px;min-height:0}
 @media (orientation:landscape) and (max-height:560px){
   .sd-root{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto minmax(0,1fr);
@@ -160,6 +171,20 @@ function paint(){
     if (v){ var im = document.createElement('img'); im.alt=''; im.src = 'assets/sudoku/d' + v + '.webp'; d.appendChild(im); }
     S.board.appendChild(d);
   }
+  paintLeft();
+}
+/* الأرقام المتبقية: كام مرة لسه محتاج تحط كل رقم */
+function paintLeft(){
+  if (!S.leftEl) return;
+  var cnt = [0,0,0,0,0,0,0,0,0,0];
+  for (var r=0;r<9;r++) for (var c=0;c<9;c++){ var v = S.grid[r][c]; if (v) cnt[v]++; }
+  S.leftEl.innerHTML = '';
+  for (var n=1;n<=9;n++){
+    var left = 9 - cnt[n];
+    var ch = document.createElement('div'); ch.className = 'sd-chip' + (left === 0 ? ' done' : '');
+    var b = document.createElement('b'); b.textContent = n + ' : ' + (left ? left : 'خلص');
+    b.style.direction = 'ltr'; ch.appendChild(b); S.leftEl.appendChild(ch);
+  }
 }
 function place(v){
   if (S.done) { say('خلصت اللوحة — «لعبة جديدة»'); return; }
@@ -182,11 +207,9 @@ function mount(host, ctx){
 
   var root = document.createElement('div'); root.className = 'sd-root';
   var top = document.createElement('div'); top.className = 'sd-top';
-  var back = document.createElement('button'); back.className = 'sd-back'; back.textContent = 'خروج';
-  back.onclick = function(){ if (ctx && ctx.onExit) ctx.onExit(); };
   var name = document.createElement('div'); name.className = 'sd-name'; name.textContent = 'سودوكو';
   var tries = document.createElement('div'); tries.className = 'sd-tries'; tries.textContent = '';
-  top.appendChild(back); top.appendChild(name); top.appendChild(tries);
+  top.appendChild(tries); top.appendChild(name);
 
   var board = document.createElement('div'); board.className = 'sd-board';
   board.onclick = function(e){
@@ -223,11 +246,12 @@ function mount(host, ctx){
 
   var side = document.createElement('div'); side.className = 'sd-side';
   side.appendChild(msg); side.appendChild(pad); side.appendChild(acts);
-  root.appendChild(top); root.appendChild(board); root.appendChild(side);
+  var left = document.createElement('div'); left.className = 'sd-left'; S.leftEl = left;
+  root.appendChild(top); root.appendChild(board); root.appendChild(side); root.appendChild(left);
   host.appendChild(root);
 
   S.root = root; S.board = board; S.msg = msg; S.triesEl = tries;
-  paint(); say('اختار رقم للخانة الفاضية');
+  paint(); say('');
 }
 
 window.CafeGames.register({
