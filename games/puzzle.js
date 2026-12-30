@@ -153,6 +153,11 @@ function mount(host, ctx){
 
   var stage = document.createElement('div'); stage.className = 'pz-stage';
   var board = document.createElement('div'); board.className = 'pz-board'; S.boardEl = board;
+  /* a blanket max-width:100% rule from the shared shim let the 3x3 board run off the stage */
+  board.style.setProperty('width','auto','important');
+  board.style.setProperty('max-width','min(100%,54vh)','important');
+  board.style.setProperty('max-height','min(100%,54vh)','important');
+  board.style.setProperty('aspect-ratio','1 / 1','important');
   stage.appendChild(board);
 
   var bar = document.createElement('div'); bar.className = 'pz-bar';

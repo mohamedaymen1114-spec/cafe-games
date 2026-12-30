@@ -442,7 +442,8 @@ function fitCamera(){
   T.ren.setSize(w,h,false);
   T.cam.aspect=w/h;
   /* الطاولة تملأ الكادر: بنجيب مسافة «تحتوي» الطاولة كلها وبعدين نقرّب ٣٢٪ عشان الجوخ ياخد الشاشة */
-  var corners=[[-2.98,-1.0],[2.98,-1.0],[-2.98,1.0],[2.98,1.0]];
+  /* كروت الموزّع على z=-1.8 كانت بتتقص من فوق، فالكادر بقى يحتوي الصف ده كمان */
+  var corners=[[-2.98,-2.25],[2.98,-2.25],[-2.98,1.55],[2.98,1.55]];
   var dFit=14;
   for(var d=5.0; d<=30.0; d+=0.15){
     T.cam.position.set(0, d*1.12, d*0.55);
@@ -455,7 +456,7 @@ function fitCamera(){
     }
     if(ok){ dFit=d; break; }
   }
-  var dz=dFit*((w/h)<1.15?1.0:0.68);
+  var dz=dFit*((w/h)<1.15?1.0:0.82);
   T.cam.position.set(0, dz*1.12, dz*0.55);
   T.cam.lookAt(0, 0, -0.05);
   T.cam.updateProjectionMatrix();
