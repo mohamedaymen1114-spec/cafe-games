@@ -6,8 +6,8 @@ var B={ ready:false, scene:null, cam:null, ren:null, host:null, raf:0, clock:nul
 var MAT={};
 var SUITS=[
   {k:'S', ar:'♠', name:'سباتي', color:'#1A1A1E'},
-  {k:'H', ar:'♥', name:'كبة',   color:'#B3202A'},
-  {k:'D', ar:'♦', name:'ديناري',color:'#B3202A'},
+  {k:'H', ar:'♥', name:'كبة',   color:'#C8102E'},
+  {k:'D', ar:'♦', name:'ديناري',color:'#C8102E'},
   {k:'C', ar:'♣', name:'بستوني', color:'#1A1A1E'}
 ];
 var RANKS=[{k:'2',v:1},{k:'3',v:2},{k:'4',v:3},{k:'5',v:4},{k:'6',v:5},{k:'7',v:6},{k:'8',v:7},{k:'9',v:8},{k:'J',v:9},{k:'Q',v:10},{k:'K',v:11},{k:'10',v:12},{k:'A',v:13}];
