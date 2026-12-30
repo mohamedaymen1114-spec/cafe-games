@@ -36,16 +36,17 @@ var CSS = `
 .ws-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
 .ws-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
 .ws-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.ws-q.ws-q.ws-q{width:100%;max-width:min(100%,50vh) !important;padding:24px 16px;border-radius:18px;text-align:center;
+.ws-q.ws-q.ws-q{width:72% !important;max-width:min(100%,1180px) !important;padding:22px 20px !important;padding:24px 16px;border-radius:18px;text-align:center;
   border:1px solid rgba(143,224,184,.3);background:rgba(9,16,13,.9);
   font:900 18px 'Tajawal',sans-serif;color:#F2FFF8;line-height:1.6}
-.ws-opts.ws-opts.ws-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:min(100%,50vh) !important}
+.ws-opts.ws-opts.ws-opts{display:grid;grid-template-columns:1fr 1fr;gap:16px !important;width:72% !important;max-width:min(100%,1180px) !important;margin:0 auto !important}
+.ws-opts.ws-opts.ws-opts > button{min-height:132px !important;font-size:30px !important;border-radius:18px !important}
 .ws-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(143,224,184,.3);cursor:pointer;
   background:linear-gradient(180deg,#1c3029,#0d1a16);color:#EFFFFA;font:900 15px 'Tajawal',sans-serif}
 .ws-o:active{transform:translateY(1px)}
 .ws-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .ws-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
-.ws-track.ws-track.ws-track{width:100%;max-width:min(100%,50vh) !important;height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.ws-track.ws-track.ws-track{width:72% !important;max-width:min(100%,1180px) !important;height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .ws-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
 .ws-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .ws-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
