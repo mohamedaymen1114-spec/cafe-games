@@ -591,7 +591,7 @@ window.Ludo3D={
   state:function(){ return GS?JSON.parse(JSON.stringify(GS)):null; },
   /* خطافات اختبار: بترجّع إحداثيات الشاشة لخانة، عشان النقر يبقى نقر حقيقي */
   legal:function(){ return GS?legal(0,GS.dice):[]; },
-  forceRoll:function(v){ if(!GS) return 'nogame'; GS.dice=v; GS.rolled=true; SEL=null; setDieFace(v); paintHud(); var lg=legal(0,v); if(lg.length) markLegal(lg); return lg; },
+  forceRoll:function(v){ if(!GS) return 'nogame'; GS.dice=v; GS.rolled=true; SEL=null; setDieFace(v); var lg=legal(0,v); if(!lg.length){ NO_MOVE=1; paintHud(); setTimeout(function(){ NO_MOVE=0; endTurn(); },1700); return lg; } paintHud(); markLegal(lg); return lg; },
   pos:function(p,ti){ return GS?posOf(p,ti):null; },
   sel:function(){ return SEL; },
   cellScreen:function(row,col){ try{
