@@ -441,14 +441,16 @@ try {
 (function(){
   try{
     function fixRow(row){
-      if(!row || row.dataset.cafe4) return;
-      row.dataset.cafe4='1';
+      if(!row) return;
+      /* الفراغ تحت الكروت: الصف بيتوسّط رأسيًا وكروت ٣٠٠px */
+      row.style.setProperty('height','calc(100vh - 150px)','important');
       row.style.setProperty('display','grid','important');
       row.style.setProperty('grid-template-columns','repeat(4,minmax(0,1fr))','important');
       row.style.setProperty('gap','12px','important');
       row.style.setProperty('align-items','start','important');
-      row.style.setProperty('grid-auto-rows','258px','important');
-      [].slice.call(row.children).forEach(function(c){ c.style.setProperty('height','258px','important'); c.style.setProperty('align-self','start','important'); });
+      row.style.setProperty('grid-auto-rows','300px','important');
+      row.style.setProperty('align-content','center','important');
+      [].slice.call(row.children).forEach(function(c){ c.style.setProperty('height','300px','important'); c.style.setProperty('align-self','start','important'); });
     }
     function scan(){ [].slice.call(document.querySelectorAll('.sec-screen .sec-row')).forEach(fixRow); }
     var mo=new MutationObserver(function(){ scan(); });
