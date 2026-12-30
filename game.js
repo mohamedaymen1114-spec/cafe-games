@@ -3774,7 +3774,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1332';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1333';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6062,8 +6062,8 @@ var LOBBY_CSS = `
   gap:10px;background:radial-gradient(120% 100% at 50% 0%,#1B6A4A,#14533A 58%,#103F2C 100%);direction:rtl;color:#F6E7C8;
   font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
-  opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}
-.ge-root.ge-in{opacity:1;transform:none}
+  opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.ge-root.ge-in{opacity:1;transform:none;pointer-events:auto}
 .ge-root.ge-out{opacity:0;transform:translateY(6px)}
 .ge-top{display:flex;align-items:center;gap:8px}
 .ge-back{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1.5px solid rgba(243,197,106,.5);
@@ -7046,8 +7046,13 @@ function renderLobbyHome(){
     var g = null;
     try { g = GAMES.filter(function(x){ return x.id === id; })[0] || null; } catch(e){}
     if (!g || !g.name){ launch(id, cab, true); return; }
+    /* a leftover page would sit invisible over the whole app and eat every tap */
+    try { [].slice.call(document.querySelectorAll('.ge-root')).forEach(function(x){ if (x.parentNode) x.parentNode.removeChild(x); }); } catch(e){}
     var root = el('div','ge-root');
     root.setAttribute('dir','rtl');
+    setTimeout(function(){
+      try { if (root.parentNode && !root.classList.contains('ge-in')) root.parentNode.removeChild(root); } catch(e){}
+    }, 1500);
 
     var top = el('div','ge-top');
     var back = el('button','ge-back','›');

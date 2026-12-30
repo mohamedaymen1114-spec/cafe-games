@@ -377,6 +377,14 @@ function layout(){
     var ps=posOf(p,i);
     if(ps.kind==='done' && GS.t[p][i]>=56){ /* فوق في نص البيت */ }
     var tok=makeToken(p); tok.userData={p:p,i:i};
+    /* a fat invisible target around the piece: a finger lands next to a 22px-tall
+       pawn far more often than exactly on it */
+    try{
+      if(!window.__ld3HitGeo) window.__ld3HitGeo=new THREE.SphereGeometry(C*0.95,8,6);
+      if(!window.__ld3HitMat) window.__ld3HitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+      var hitp=new THREE.Mesh(window.__ld3HitGeo,window.__ld3HitMat);
+      hitp.position.y=C*0.55; tok.add(hitp);
+    }catch(e){}
     var cell=ps.cell || ps.spot;
     var jx=0, jz=0;
     if(ps.kind==='yard'){
