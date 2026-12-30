@@ -27,7 +27,7 @@ var CSS = `
   border:1px solid rgba(159,182,255,.28);background:rgba(9,10,16,.72)}
 .wl-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(159,182,255,.85)}
 .wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F6FF;direction:ltr}
-.wl-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:26px}
 .wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:7px;height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:5/6}
 .wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:0}
 .wl-c{aspect-ratio:auto;height:100%;display:grid;place-items:center;border-radius:11px;
@@ -41,10 +41,10 @@ var CSS = `
 .wl-c.no{background:linear-gradient(180deg,#3a3f4d,#23262f);border-color:#3a3f4d;color:#9aa1b1}
 .wl-c.pop{animation:wlp .18s}
 @keyframes wlp{0%{transform:scale(.9)}100%{transform:scale(1)}}
-.wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;width:100%;max-width:none}
-.wl-kr{display:flex;gap:6px;justify-content:center;width:100%}
-.wl-k{flex:1 1 0;min-width:0;min-height:52px;padding:8px 0;border-radius:12px;border:1px solid rgba(243,197,106,.38);
-  background:linear-gradient(180deg,#1E3A2C,#0B1712);color:#FFE9A8;font:900 20px 'Tajawal',sans-serif;cursor:pointer}
+.wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:10px;width:min(46vw,760px);max-width:none;height:100%;justify-content:center}
+.wl-kr{display:flex;gap:8px;justify-content:center;width:100%;flex:0 1 auto;min-height:0}
+.wl-k{flex:1 1 0;min-width:0;min-height:64px;padding:10px 0;border-radius:14px;border:1px solid rgba(243,197,106,.38);
+  background:linear-gradient(180deg,#1E3A2C,#0B1712);color:#FFE9A8;font:900 26px 'Tajawal',sans-serif;cursor:pointer}
 .wl-k.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .wl-k.near{background:linear-gradient(180deg,#E0B23A,#9C7412);border-color:#E0B23A;color:#231a03}
 .wl-k.no{background:linear-gradient(180deg,#20211a,#141610);color:#8a8778;border-color:#20211a}
@@ -228,7 +228,10 @@ function mount(host, ctx){
   var tip = document.createElement('div'); tip.className = 'wl-tip';
   tip.textContent = 'اكتب كلمة من 5 حروف واضغط تأكيد. أخضر = الحرف في مكانه الصح، دهبي = الحرف في الكلمة بس مش في المكان ده، رمادي = الحرف مش في الكلمة.';
 
-  root.appendChild(top); root.appendChild(stage); root.appendChild(keys); root.appendChild(msg); root.appendChild(tip);
+  /* wide screens: the grid on one side and the keyboard on the other, so the tiles
+     get the whole height instead of a strip of it */
+  stage.appendChild(keys);
+  root.appendChild(top); root.appendChild(stage); root.appendChild(msg); root.appendChild(tip);
   host.appendChild(root);
 
   document.addEventListener('keydown', function(e){
