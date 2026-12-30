@@ -113,11 +113,11 @@ function build(host){
 function fitCam(cam,W,H){
   var fov=38*Math.PI/180, vh=2*Math.tan(fov/2);
   var Wp=W||900, Hp=H||480, aspect=Wp/Hp;
-  var gl=46, gr=8;                                   /* زرار الصوت على الشمال */
+  var gl=348, gr=8;                                  /* عمود الأرقام على الشمال */
   var usable=Math.max(140,Wp-gl-gr);
   var dW=BOARD/(vh*aspect*(usable/Wp));
   /* لوحة الأرقام بتقعد في آخر الشاشة، فالمساحة المحجوزة تحتها لازم تحتويها كلها */
-  var topPad=46, botPad=Math.min(310,Math.round(Hp*0.405));
+  var topPad=46, botPad=Math.min(120,Math.round(Hp*0.12));
   var bandH=Math.max(160,Hp-topPad-botPad);
   var dV=(BOARD+0.5)/(vh*(bandH/Hp));
   var d=Math.max(dW,dV);
@@ -268,16 +268,16 @@ function solved(){
 /* ---------- الواجهة ---------- */
 var CSS='<style>'+
 '.sd3hud{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:inherit}'+
-'.sd3-top{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:10px}'+
+'.sd3-top{position:absolute;top:8px;left:56px;right:auto;width:284px;display:flex;justify-content:space-between;gap:8px}'+
 '.sd3-pill{background:rgba(8,20,14,.75);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}'+
 '.sd3-pill b{color:#F3C56A;margin-inline-start:6px}'+
-'.sd3-bottom{position:absolute;bottom:16px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px}'+
-'.sd3-msg{background:rgba(8,20,14,.72);border:1px solid rgba(243,197,106,.35);color:#FFE9A8;border-radius:999px;padding:7px 18px;font-size:14px;font-weight:800}'+
-'.sd3-btn{pointer-events:auto;border:0;border-radius:14px;padding:10px 22px;font:900 13.5px inherit;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.35)}'+
-'.sd3-pad{position:absolute;left:0;right:0;bottom:116px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 12px;pointer-events:auto;direction:ltr}'+
-'.sd3-key{border:0;border-radius:16px;height:80px;font:900 26px inherit;background:linear-gradient(180deg,#FFF3CE,#E3B357);color:#2A1B04;box-shadow:0 5px 0 #8A6A1E,0 8px 16px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}'+
+'.sd3-bottom{position:absolute;left:56px;right:auto;top:496px;bottom:auto;width:284px;display:flex;flex-direction:column;align-items:stretch;gap:8px}'+
+'.sd3-msg{background:rgba(8,20,14,.72);border:1px solid rgba(243,197,106,.35);color:#FFE9A8;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;text-align:center}'+
+'.sd3-btn{pointer-events:auto;border:0;border-radius:14px;padding:12px 22px;font:900 13.5px inherit;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.35)}'+
+'.sd3-pad{position:absolute;left:56px;right:auto;top:52px;bottom:auto;width:284px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0;pointer-events:auto;direction:ltr}'+
+'.sd3-key{border:0;border-radius:16px;height:118px;font:900 30px inherit;background:linear-gradient(180deg,#FFF3CE,#E3B357);color:#2A1B04;box-shadow:0 5px 0 #8A6A1E,0 8px 16px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}'+
 '.sd3-key:active{transform:translateY(2px);box-shadow:0 3px 0 #8A6A1E,0 5px 10px rgba(0,0,0,.3)}'+
-'.sd3-key.clr{background:linear-gradient(180deg,#F6D6B4,#C8794A);color:#2A1206;font-size:15px;box-shadow:0 5px 0 #7E4622,0 8px 16px rgba(0,0,0,.35)}'+
+'.sd3-key.clr{grid-column:1/-1;height:58px;background:linear-gradient(180deg,#F6D6B4,#C8794A);color:#2A1206;font-size:16px;box-shadow:0 5px 0 #7E4622,0 8px 16px rgba(0,0,0,.35)}'+
 '</style>';
 function hudHtml(){
   return '<div class="sd3-top"><div class="sd3-pill">أخطاء <b id="sd3e">0</b></div><div class="sd3-pill">الخانة <b id="sd3s">—</b></div></div>'+
