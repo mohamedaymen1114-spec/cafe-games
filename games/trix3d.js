@@ -250,7 +250,7 @@ function renderTable(){
       var m=cardMesh(G.hands[s[0]][i],false);
       var off=(i-(n-1)/2)*0.34;
       if(s[0]===1) m.position.set(-3.9+off*0.2, 0.02, 0.5+off);
-      else if(s[0]===2){ m.position.set(off*1.06, 0.58, -3.95); m.rotation.set(-0.22,0,0); }
+      else if(s[0]===2){ m.position.set(off*1.02, 0.46, -2.55); m.rotation.set(-0.20,0,0); }
       else m.position.set(3.9+off*0.2, 0.02, 0.5+off);
       if(s[0]!==2) m.rotation.x=-Math.PI/2;
       B.cards.add(m);
