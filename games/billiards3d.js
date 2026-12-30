@@ -1783,15 +1783,22 @@ function mount(host, ctx){
   pwWrap.style.touchAction = 'none';
   pwWrap.style.cursor = 'ns-resize';
   pwTxt.style.pointerEvents = 'none';
+  /* one path only: pointer events cover touch, mouse and pen, and setPointerCapture
+     keeps the drag alive after the finger leaves the 26px bar */
   var pwActive = false;
-  /* the drag follows the finger even when it leaves the bar, and a touch that lands a
-     few pixels beside the bar still counts: a thumb is wider than 26px */
-  function winMove(e){ if (!pwActive) return; pwAt(e); try{ e.preventDefault(); }catch(x){} }
-  function winUp(e){ if (!pwActive) return; pwEnd(e); }
   function pwStart(e){
     if (S.run || S.turn !== 0) return;
     pwActive = true; pwAt(e);
-    try { window.addEventListener('pointermove', winMove, true); window.addEventListener('pointerup', winUp, true); } catch(err){}
+    try { pwWrap.setPointerCapture(e.pointerId); } catch(err){}
+    try { e.preventDefault(); e.stopPropagation(); } catch(err){}
+  }
+  function pwMove(e){ if (!pwActive) return; pwAt(e); try { e.preventDefault(); } catch(err){} }
+  function pwUp(e){
+    if (!pwActive) return;
+    pwActive = false;
+    var p = S.pw;
+    setPw(0);
+    if (p > 0.05) shoot(2.6 + p * 5.4);
     try { e.preventDefault(); e.stopPropagation(); } catch(err){}
   }
   root.addEventListener('pointerdown', function(e){
@@ -1799,56 +1806,9 @@ function mount(host, ctx){
     if (e.clientX >= r.left - 18 && e.clientX <= r.right + 18 && e.clientY >= r.top - 18 && e.clientY <= r.bottom + 18) pwStart(e);
   }, true);
   pwWrap.addEventListener('pointerdown', pwStart);
-  /* the same drag for a plain mouse: some browsers and some automation paths deliver
-     mousedown/mousemove without a pointerdown, and the bar has to answer both */
-  var mouseActive = false;
-  function mmove(e){ if (!mouseActive) return; pwAt(e); try{ e.preventDefault(); }catch(x){} }
-  function mup(e){
-    if (!mouseActive) return;
-    mouseActive = false;
-    try { window.removeEventListener('mousemove', mmove, true); window.removeEventListener('mouseup', mup, true); } catch(err){}
-    var p = S.pw;
-    setPw(0);
-    if (p > 0.05) shoot(2.6 + p * 5.4);
-    try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
-  }
-  /* and for a finger: touch events are delivered even where pointer events are not,
-     which is the path an Android phone actually uses */
-  var touchActive = false;
-  function tmove(e){ if (!touchActive) return; var t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0]); if(!t) return; pwAt({clientY:t.clientY}); try{ e.preventDefault(); }catch(x){} }
-  function tend(e){
-    if (!touchActive) return;
-    touchActive = false;
-    try { window.removeEventListener('touchmove', tmove, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); } catch(err){}
-    var p = S.pw;
-    setPw(0);
-    if (p > 0.05) shoot(2.6 + p * 5.4);
-    try{ e.preventDefault(); }catch(err){}
-  }
-  pwWrap.addEventListener('touchstart', function(e){
-    if (pwActive || mouseActive || S.run || S.turn !== 0) return;
-    var t=(e.touches&&e.touches[0]); if(!t) return;
-    touchActive = true; pwAt({clientY:t.clientY});
-    try { window.addEventListener('touchmove', tmove, true); window.addEventListener('touchend', tend, true); window.addEventListener('touchcancel', tend, true); } catch(err){}
-    try{ e.preventDefault(); }catch(err){}
-  }, {passive:false});
-  pwWrap.addEventListener('mousedown', function(e){
-    if (pwActive || S.run || S.turn !== 0) return;
-    mouseActive = true; pwAt(e);
-    try { window.addEventListener('mousemove', mmove, true); window.addEventListener('mouseup', mup, true); } catch(err){}
-    try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
-  });
-  function pwEnd(e){
-    if (!pwActive) return;
-    pwActive = false;
-    try { window.removeEventListener('pointermove', winMove, true); window.removeEventListener('pointerup', winUp, true); } catch(err){}
-    var p = S.pw;
-    setPw(0);
-    if (p > 0.05) shoot(2.6 + p * 5.4);
-    if (e){ e.preventDefault(); e.stopPropagation(); }
-  }
-  pwWrap.addEventListener('pointerup', pwEnd);
-  pwWrap.addEventListener('pointercancel', pwEnd);
+  pwWrap.addEventListener('pointermove', pwMove);
+  pwWrap.addEventListener('pointerup', pwUp);
+  pwWrap.addEventListener('pointercancel', pwUp);
 
 
   /* ---- the opponent: a plain shooter, not a genius. it picks a ball of its own
