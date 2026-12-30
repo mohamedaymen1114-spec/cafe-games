@@ -151,9 +151,9 @@ function build(host){
   return { destroy:function(){ cancelAnimationFrame(B.raf); window.removeEventListener('resize',onResize); try{ren.dispose();}catch(e){} host.innerHTML=''; B.ready=false; } };
 }
 function fitCam(cam,W,H){
-  var a=W/H; cam.fov=40;
-  cam.position.set(0,6.6,9.2); cam.lookAt(0,-0.2,0);
-  if(a>1.35){ cam.position.set(0,6.0,8.2); cam.lookAt(0,-0.1,0); cam.fov=38; }
+  var a=W/H; cam.fov=42;
+  cam.position.set(0,7.4,7.0); cam.lookAt(0,-0.3,0.4);
+  if(a>1.35){ cam.position.set(0,6.8,6.4); cam.lookAt(0,-0.25,0.5); cam.fov=40; }
   cam.aspect=a; cam.updateProjectionMatrix();
 }
 function onResize(){
@@ -169,12 +169,10 @@ function loop(){
 /* ---------- الكروت على الطربيزة ---------- */
 var CARD_GEO=null;
 function cardMesh(card,faceUp){
-  if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.78,0.012,1.12);
-  var mats=[];
-  for(var i=0;i<6;i++) mats.push(i===4||i===5?faceMat(card):backMat());
-  /* الوش فوق (index 4 = +Y) */
+  if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.86,0.012,1.24);
+  /* ترتيب أوجه الـBox: 0 +X، 1 -X، 2 +Y (الوش)، 3 -Y، 4 +Z، 5 -Z */
   var top = faceUp ? faceMat(card) : backMat();
-  mats[4]=top; mats[5]=backMat();
+  var mats=[backMat(),backMat(),top,backMat(),backMat(),backMat()];
   var m=new THREE.Mesh(CARD_GEO, mats);
   m.castShadow=true; m.receiveShadow=true;
   return m;
