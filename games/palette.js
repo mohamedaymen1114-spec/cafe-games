@@ -253,6 +253,9 @@ css +=
 
 var st=document.createElement('style');
 st.id='cafe-palette';
+css += '\n/* the home bar never sits on top of a game: the game owns the full screen */\n'
+     + 'html body.in-game .lb-foot{display:none !important}\n'
+     + 'html body.in-game .cafe-host{padding-bottom:0 !important}\n';
 st.textContent = VARS + css;
 document.head.appendChild(st);
 })();

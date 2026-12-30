@@ -17,7 +17,7 @@ var CSS = `
 .sl-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,211,255,.85)}
 .sl-box b{font:900 15px 'Tajawal',sans-serif;color:#F2F9FF;direction:ltr}
 .sl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.sl-board.sl-board.sl-board{position:relative;display:grid;gap:6px;padding:9px;border-radius:18px;width:100%;max-width:min(100%,62vh) !important;aspect-ratio:1/1;margin:0 auto;
+.sl-board.sl-board.sl-board{position:relative;display:grid;gap:6px;padding:9px;border-radius:18px;width:100%;max-width:min(100%,68vh) !important;aspect-ratio:1/1;margin:0 auto;
   background:linear-gradient(180deg,#1c2532,#0b1016);
   box-shadow:inset 0 0 0 2px rgba(143,211,255,.18),0 14px 30px rgba(0,0,0,.55);touch-action:manipulation}
 .sl-t{position:relative;border:0;border-radius:11px;padding:0;cursor:pointer;display:grid;place-items:center;
@@ -35,7 +35,7 @@ var CSS = `
 .sl-track{height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(143,211,255,.25)}
 .sl-track i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2f6fa8,#8FD3FF);transition:width .18s ease}
 .sl-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px}
-.sl-tip{flex:0 0 auto;padding:9px 12px;border-radius:13px;border:1px solid rgba(143,211,255,.2);background:rgba(5,8,12,.6);
+.sl-tip{flex:0 0 auto;padding:4px 10px;max-height:50px;overflow:hidden;border-radius:13px;border:1px solid rgba(143,211,255,.2);background:rgba(5,8,12,.6);
   font:700 11.5px 'Tajawal',sans-serif;color:rgba(236,244,252,.82);line-height:1.55}
 .sl-acts{flex:0 0 auto;display:flex;gap:8px}
 .sl-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(143,211,255,.4);

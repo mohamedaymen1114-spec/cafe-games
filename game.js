@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1277';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1278';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8010,6 +8010,7 @@ function backHome(){
   closeOverlay();
   S.hostEl.innerHTML = '';
   S.hostEl.style.display = 'none';
+  try{document.body.classList.remove('in-game')}catch(e){}
   S.homeEl.style.display = 'flex';
   S.gameId = null;
   if (Profile.current()) renderHome(); else renderAuth();
@@ -8140,6 +8141,7 @@ function openGameNow(def){
   try { var tk = sectionTrack(def && def.id); if (tk) CafeAudio.playTrack(tk); } catch(e){}
   S.homeEl.style.display = 'none';
   S.hostEl.style.display = 'flex';
+  try{document.body.classList.add('in-game')}catch(e){}
   S.hostEl.innerHTML = '';
   S.hostEl.style.setProperty('--acc', GAME_ACCENT[def.id] || '#F3C56A');
   S.gameId = def.id;
