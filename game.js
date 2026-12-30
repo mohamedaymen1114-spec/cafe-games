@@ -3288,7 +3288,12 @@ function showIntro(){
   return true;
 }
 
+function inGameNow(){
+  try { return document.body.classList.contains('in-game'); } catch(e){ return false; }
+}
 function showDaily(n, vipPct){
+  /* a gift sheet on top of a running board hides the dice and the roll button */
+  if (inGameNow()){ try { notice('خدت هدية النهاردة: ' + fmtNum(n) + ' كوينز'); } catch(e){} return; }
   var s = sheet();
   s.appendChild(el('h2', null, 'هدية اليوم'));
   s.appendChild(el('div','cafe-big', '+' + fmtNum(n)));
@@ -3769,7 +3774,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1304';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1305';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6053,8 +6058,8 @@ var LOBBY_CSS = `
   box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 /* the game's own page: three rows, nothing shared with the lobby or the sections */
-.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto 1fr auto auto auto;align-content:stretch;
-  gap:10px;background:#070a09;direction:rtl;color:#F6E7C8;
+.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto auto 1fr auto auto;align-content:stretch;
+  gap:10px;background:radial-gradient(120% 90% at 50% 0%,#14533A,#0B3326 62%,#071E16 100%);direction:rtl;color:#F6E7C8;
   font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
   opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}
@@ -6838,14 +6843,21 @@ function renderLobbyHome(){
      a self-contained screen with three rows: the top bar, the game's picture with its
      name and line, and the controls. it owns its layout completely, so nothing in the
      lobby or the section screens can push it around. */
-  function gameArtFor(id){
-    try {
-      var all = sectionGames('all');
-      for (var i = 0; i < all.length; i++){
-        var r = /launch\('([A-Za-z0-9_]+)'/.exec(String(all[i].go || ''));
-        if (r && r[1] === id && all[i].art) return all[i].art;
-      }
-    } catch(e){}
+  function gameArtFor(id, nm){
+    var all = [], best = null, bestScore = 0;
+    try { all = sectionGames('all'); } catch(e){ all = []; }
+    for (var i = 0; i < all.length; i++){
+      var it = all[i];
+      if (!it || !it.art) continue;
+      var r = /launch\('([A-Za-z0-9_]+)'/.exec(String(it.go || ''));
+      var lid = r ? r[1] : '';
+      var sc = 0;
+      if (lid === id) sc = 100;
+      else if (lid && (lid.indexOf(id) === 0 || id.indexOf(lid) === 0)) sc = 70;
+      if (nm && it.name && it.name === nm) sc = Math.max(sc, 90);
+      if (sc > bestScore){ bestScore = sc; best = it.art; }
+    }
+    if (best) return best;
     try { if (GAME_INTRO_ART && GAME_INTRO_ART[id]) return GAME_INTRO_ART[id]; } catch(e){}
     return 'assets/bg2-green-900x1600.jpg';
   }
@@ -7054,7 +7066,7 @@ function renderLobbyHome(){
     top.appendChild(el('span','ge-ver','v' + BUILD_VERSION));
     root.appendChild(top);
 
-    var _art = gameArtFor(id);
+    var _art = gameArtFor(id, g.name);
     var mid = el('div','ge-mid');
     mid.style.backgroundImage = 'url("' + _art + '")';
     /* picture and name are one block, so no space can open up between them */
@@ -8718,10 +8730,15 @@ if (typeof window !== 'undefined'){
       r.style.setProperty('align-items','start','important');
       var cards = r.querySelectorAll('.sec-card');
       for (var j=0;j<cards.length;j++){
-        cards[j].style.setProperty('width','auto','important');
+        cards[j].style.setProperty('width','100%','important');
         cards[j].style.setProperty('max-width','none','important');
         cards[j].style.setProperty('flex','none','important');
+        cards[j].style.setProperty('height','auto','important');
+        cards[j].style.setProperty('aspect-ratio','4 / 3','important');
         cards[j].style.setProperty('min-height','0','important');
+        cards[j].style.setProperty('background-size','cover','important');
+        cards[j].style.setProperty('background-repeat','no-repeat','important');
+        cards[j].style.setProperty('background-position','center','important');
       }
     }
     var bgs = document.querySelectorAll('.sec-screen .sec-bg');
