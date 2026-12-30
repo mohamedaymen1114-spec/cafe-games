@@ -3774,7 +3774,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1344';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1345';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6501,6 +6501,16 @@ function shellCss(){
 /* the two doors are in the flow under the row: the row keeps that space for them,
    so a card can never sit under the purple strip or the bottom bar */
 .cafe-lobby .lb-gcard{min-height:0}
+/* the seven category chips sat in four rows of 74px and ate 332px: the game row was
+   pushed under the purple strip. one row of seven, scrolling sideways if needed */
+@media (orientation:landscape){
+  .cafe-lobby .lb-chips{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;align-items:stretch;
+    height:auto!important;min-height:0!important;scrollbar-width:none}
+  .cafe-lobby .lb-chips::-webkit-scrollbar{display:none}
+  .cafe-lobby .lb-chip{flex:1 1 0!important;min-width:140px!important;width:auto!important;
+    min-height:64px!important;height:auto!important}
+}
 .cafe-lobby .lb-rowwrap{min-height:0}
 .cafe-lobby .lb-rowwrap{position:relative;flex:1 1 auto;min-width:0;display:flex}
 .cafe-lobby .lb-row{flex:1 1 auto;min-width:0}
