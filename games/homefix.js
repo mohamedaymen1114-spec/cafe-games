@@ -435,3 +435,23 @@ try {
     (document.head||document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* شاشة القسم: عدد الأعمدة بيتحط inline من الـJS (٣)، فالكارت الرابع بينزل لوحده ويسيب فراغ.
+   بنفرض ٤ أعمدة على أي صف أقسام يظهر. */
+(function(){
+  try{
+    function fixRow(row){
+      if(!row || row.dataset.cafe4) return;
+      row.dataset.cafe4='1';
+      row.style.setProperty('display','grid','important');
+      row.style.setProperty('grid-template-columns','repeat(4,minmax(0,1fr))','important');
+      row.style.setProperty('gap','12px','important');
+      row.style.setProperty('align-items','start','important');
+    }
+    function scan(){ [].slice.call(document.querySelectorAll('.sec-screen .sec-row')).forEach(fixRow); }
+    var mo=new MutationObserver(function(){ scan(); });
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+    scan();
+    document.addEventListener('click',function(){ setTimeout(scan,300); setTimeout(scan,900); setTimeout(scan,6000); setTimeout(scan,7500); },true);
+  }catch(e){}
+})();
