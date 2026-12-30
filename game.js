@@ -3769,7 +3769,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1295';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1296';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8669,7 +8669,12 @@ if (typeof window !== 'undefined'){
     '.cafe-lobby .lb-card img,.cafe-lobby .lb-card .lb-card-image{filter:saturate(1.12) brightness(1.1) !important}',
     /* no scrollbar down the side of the lobby */
     '.cafe-home,.cafe-home *{scrollbar-width:none !important;-ms-overflow-style:none !important}',
-    '.cafe-home::-webkit-scrollbar,.cafe-home *::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}'
+    '.cafe-home::-webkit-scrollbar,.cafe-home *::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}',
+    /* no scrollbars anywhere: a bar on the side of a game screen reads as a broken page */
+    'html,body{overflow-x:hidden !important}',
+    'html,body,*{scrollbar-width:none !important;-ms-overflow-style:none !important}',
+    '*::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}',
+    '.cafe-sheet,.cafe-full{max-width:100vw !important}'
   ].join('\n');
   function put(){
     var st = document.getElementById('cafe-home-fix-css');
