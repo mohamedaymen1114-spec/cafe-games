@@ -190,7 +190,7 @@ function newGame(){
   SUITS.forEach(function(s){ RANKS.forEach(function(r){ deck.push({s:s.k,r:r.k,v:r.v}); }); });
   for(var i=deck.length-1;i>0;i--){ var j=(Math.random()*(i+1))|0; var t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
   G={ deck:deck, hands:[[],[],[],[]], trump:null, sun:false, turn:0, leader:0, trick:[], tricksWon:0,
-      pts:[0,0], phase:'bid', msg:'اختار الحكم', busy:false, played:0 };
+      pts:[0,0], pen:[0,0,0,0], contract:null, phase:'bid', msg:'اختار العقد', busy:false, played:0 };
   for(var k=0;k<13;k++) for(var p=0;p<4;p++) G.hands[p].push(deck[k*4+p]);
   G.hands.forEach(function(h){ sortHand(h,null); });
 }
@@ -286,7 +286,7 @@ function hudHtml(){
       '<div class="tx-box"><span>الحكم</span><b id="tx-trump">—</b></div>'+
       '<div class="tx-box"><span>الدور</span><b id="tx-turn">المزاد</b></div>'+
     '</div></div>'+
-    '<div class="tx-msg cg-msg" id="tx-msg">اختار الحكم</div>'+
+    '<div class="tx-msg cg-msg" id="tx-msg">اختار العقد</div>'+
     '<div class="tx-bid" id="tx-bid"></div>'+
     '<div class="tx-seat tx-me">إنت</div>'+
     '<div class="tx-seat tx-partner">شريكك</div>'+
