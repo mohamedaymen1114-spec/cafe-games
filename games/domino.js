@@ -859,7 +859,7 @@ function Game(opts){
   this.difficulty = opts.difficulty || 'medium';
   this.players = this.mode === 'teams' ? 4 : (this.mode === 'four' ? 4 : (this.mode === 'trio' ? 3 : (this.mode === 'six' ? 6 : 2)));
   this.suitMax = this.mode === 'six' ? 9 : 6;
-  this.target = this.mode === 'normal' ? 100 : this.mode === 'american' ? 50
+  this.target = this.mode === 'normal' ? 100 : this.mode === 'american' ? 100
     : (this.mode === 'fast' || this.mode === 'mad') ? 1 : ((Number(opts.target) > 1 ? Number(opts.target) : 0) || (this.mode === 'teams' ? 150 : 100));
   this.scores = (this.mode === 'trio' || this.mode === 'four' || this.mode === 'six') ? new Array(this.players).fill(0) : [0,0];
   this.roundNo = 0;
