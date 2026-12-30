@@ -42,13 +42,21 @@ function feltCanvas(){
   }
   return c;
 }
-function cardFace(suit,rank){
+function cardFace(suit,rank,compact){
   var W=256,H=384,c=cv(W,H),g=c.getContext('2d');
   g.fillStyle='#FBF7EE'; g.fillRect(0,0,W,H);
   var grd=g.createLinearGradient(0,0,W,H);
   grd.addColorStop(0,'rgba(255,255,255,0.9)'); grd.addColorStop(1,'rgba(228,220,200,0.9)');
   g.fillStyle=grd; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(120,104,70,0.5)'; g.lineWidth=4; g.strokeRect(6,6,W-12,H-12);
+  if(compact){
+    var _cc=suit.color; g.fillStyle=_cc; g.textAlign='right';
+    g.font='900 80px Tajawal,sans-serif'; g.fillText(rank, W-18, 90);
+    g.font='900 68px Tajawal,sans-serif'; g.fillText(suit.ar, W-18, 162);
+    g.globalAlpha=0.10; g.textAlign='center'; g.font='900 210px Tajawal,sans-serif';
+    g.fillText(suit.ar, W/2, H/2+90); g.globalAlpha=1;
+    return c;
+  }
   var col=suit.color;
   g.fillStyle=col; g.font='900 86px Tajawal,sans-serif'; g.textAlign='center';
   g.fillText(rank, W/2, 108);
@@ -97,10 +105,10 @@ function buildMats(){
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.22, metalness:0.95, envMapIntensity:1.2 });
   MAT.cardFace={}; MAT.cardBack=null;
 }
-function faceMat(card){
-  var key=card.r+card.s;
+function faceMat(card,compact){
+  var key=card.r+card.s+(compact?'h':'');
   if(!MAT.cardFace[key]){
-    MAT.cardFace[key]=new THREE.MeshPhysicalMaterial({ map:tex(cardFace({ar:suitOf(card.s).ar,color:suitOf(card.s).color},card.r),1,1),
+    MAT.cardFace[key]=new THREE.MeshPhysicalMaterial({ map:tex(cardFace({ar:suitOf(card.s).ar,color:suitOf(card.s).color},card.r,compact),1,1),
       roughness:0.44, clearcoat:0.55, clearcoatRoughness:0.20, envMapIntensity:0.65, sheen:0.10, sheenRoughness:0.65, sheenColor:new THREE.Color(0xFFF3DC) });
   }
   return MAT.cardFace[key];
@@ -171,10 +179,10 @@ function loop(){
 
 /* ---------- الكروت على الطربيزة ---------- */
 var CARD_GEO=null;
-function cardMesh(card,faceUp){
-  if(window.Cards3D) return Cards3D.cardMesh(THREE, faceUp?faceMat(card):Cards3D.backMat(THREE), Cards3D.backMat(THREE), 0.86, 1.24, 0.045);
+function cardMesh(card,faceUp,compact){
+  if(window.Cards3D) return Cards3D.cardMesh(THREE, faceUp?faceMat(card,compact):Cards3D.backMat(THREE), Cards3D.backMat(THREE), 0.86, 1.24, 0.045);
   if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.86,0.03,1.24);
-  var top = faceUp ? faceMat(card) : backMat();
+  var top = faceUp ? faceMat(card,compact) : backMat();
   var mats=[backMat(),backMat(),top,backMat(),backMat(),backMat()];
   var m=new THREE.Mesh(CARD_GEO, mats);
   m.castShadow=true; m.receiveShadow=true;
@@ -229,7 +237,7 @@ function renderTable(){
   /* كروت اللاعب (تحت) */
   B.hand=[];
   G.hands[0].forEach(function(c,i){
-    var m=cardMesh(c,true);
+    var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     m.position.set((i-(n-1)/2)*(window.Cards3D&&Cards3D.handSpacing?Cards3D.handSpacing(THREE,B.cam,G.hands[0].length,3.15,0.87,0.43):0.66), 0.02, 3.15);
     m.rotation.x=Math.PI/2; m.rotation.z=0.0;
