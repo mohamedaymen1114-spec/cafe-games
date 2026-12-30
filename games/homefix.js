@@ -76,7 +76,8 @@ var CSS = [
 '.cafe-lobby .lb-groups{position:relative !important;z-index:8 !important}',
 '.cafe-lobby .lb-gamegrid{position:relative !important;z-index:8 !important}',
 /* ٣ صفوف كاملة جوه الارتفاع المتاح: صف 112 + مسافة 12 = 124 × 3 = 364 من 420 */
-'.cafe-lobby .lb-secs .lb-groups .lb-gamegrid{grid-auto-rows:104px !important;row-gap:10px !important;align-content:start !important}',
+'.cafe-lobby .lb-secs .lb-groups .lb-gamegrid{grid-auto-rows:96px !important;row-gap:8px !important;align-content:start !important}',
+'.cafe-lobby .lb-groups .lb-group-h{margin:2px 0 6px !important;padding:0 !important;min-height:0 !important}',
 '.ge-root .ge-mid{max-height:30vh !important}',
 /* a game takes the whole screen: the lobby's own bars get out of its way instead of
    sitting on top of the board */
