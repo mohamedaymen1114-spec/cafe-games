@@ -390,7 +390,7 @@ function build3D(){
 
   /* إضاءة كازينو */
   scene.add(new THREE.HemisphereLight(0xffe9c2, 0x1E4F38, 0.62));
-  var lamp=new THREE.SpotLight(0xFFF0D0, 88, 26, Math.PI/3.0, 0.6, 1.0);
+  var lamp=new THREE.SpotLight(0xFFF0D0, 62, 26, Math.PI/3.0, 0.65, 1.0);
   lamp.position.set(0, 5.4, 0.8); lamp.target.position.set(0,0,-0.2);
   lamp.castShadow=!weak; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.bias=-0.0008; lamp.shadow.radius=2.5;
   scene.add(lamp); scene.add(lamp.target);
@@ -429,7 +429,7 @@ function build3D(){
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
   /* the shoe used to sit outside the camera box and was cut by the top edge */
-  deck.position.set(-2.28,0.0,-2.42); deck.rotation.y=0.12; deck.scale.setScalar(1.15);
+  deck.position.set(-5.15,0.0,-2.55); deck.rotation.y=0.12; deck.scale.setScalar(1.15);
   scene.add(deck);
   T.deck=deck;
 
