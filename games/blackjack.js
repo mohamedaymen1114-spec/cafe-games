@@ -314,7 +314,7 @@ function ringShape(w,h,r,iw,ih,ir){
   return s;
 }
 var CARD_S = 2.85;
-var LAY = { boxesX:[-1.5,0,1.5], handZ:1.10, circleZ:4.00, circleR:0.40, labelZ:3.40, resZ:4.65, dealerZ:-1.80, dealerLabX:0, dealerLabZ:-0.90, tableW:5.9, tableH:12.0 };
+var LAY = { boxesX:[-2.4,0,2.4], handZ:1.15, circleZ:3.10, circleR:0.42, labelZ:2.50, resZ:3.55, dealerZ:-2.10, dealerLabX:0, dealerLabZ:-1.10, tableW:7.4, tableH:8.6 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -368,16 +368,17 @@ function build3D(){
 
   /* الحرف: جلد غامق بحلية دهبي */
   MAT.rail=new THREE.MeshStandardMaterial({ color:0x7A4E28, roughness:0.55, metalness:0.10, envMapIntensity:0.5 });
-  var railGeo=new THREE.ExtrudeGeometry(ringShape(6.62,12.72,0.52, LAY.tableW, LAY.tableH, 0.34), {depth:0.13, bevelEnabled:true, bevelThickness:0.015, bevelSize:0.015, bevelSegments:2, curveSegments:14});
+  var RW=LAY.tableW+0.72, RH=LAY.tableH+0.72;
+  var railGeo=new THREE.ExtrudeGeometry(ringShape(RW,RH,0.52, LAY.tableW, LAY.tableH, 0.34), {depth:0.13, bevelEnabled:true, bevelThickness:0.015, bevelSize:0.015, bevelSegments:2, curveSegments:14});
   var rail=new THREE.Mesh(railGeo, MAT.rail);
   rail.rotation.x=-Math.PI/2; rail.position.y=-0.02; rail.castShadow=true; rail.receiveShadow=true; scene.add(rail);
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xF3C978, roughness:0.22, metalness:0.92, envMapIntensity:1.35 });
-  var trimGeo=new THREE.ExtrudeGeometry(ringShape(6.62,12.72,0.52, 6.44,12.54,0.5), {depth:0.022, bevelEnabled:false, curveSegments:14});
+  var trimGeo=new THREE.ExtrudeGeometry(ringShape(RW,RH,0.52, RW-0.18,RH-0.18,0.5), {depth:0.022, bevelEnabled:false, curveSegments:14});
   var trim=new THREE.Mesh(trimGeo, MAT.gold);
   trim.rotation.x=-Math.PI/2; trim.position.y=0.11; trim.castShadow=true; scene.add(trim);
 
   /* الجسم تحت الطاولة + أرضية الصالة */
-  var body=new THREE.Mesh(new THREE.BoxGeometry(6.0,0.55,12.2), new THREE.MeshStandardMaterial({color:0x54321A, roughness:0.75, metalness:0.05}));
+  var body=new THREE.Mesh(new THREE.BoxGeometry(LAY.tableW+0.1,0.55,LAY.tableH+0.2), new THREE.MeshStandardMaterial({color:0x54321A, roughness:0.75, metalness:0.05}));
   body.position.y=-0.42; body.castShadow=true; body.receiveShadow=true; scene.add(body);
   var floorC=cv(256,256), fg=floorC.getContext('2d');
   var fgr=fg.createRadialGradient(128,128,10,128,128,128);
@@ -456,7 +457,7 @@ function fitCamera(){
   var halfW=Math.max(cardW*0.62, (S.nBoxes>1?1.5:0)+cardW*0.62);
   /* الطاولة كلها في الكادر: من كروت الموزّع لفوق لدواير الشيبس تحت */
   zBot=Math.max(zBot, LAY.circleZ+0.85);
-  halfW=Math.max(halfW, 2.75);
+  halfW=Math.max(halfW, LAY.tableW/2-0.05);
   var corners=[[-halfW,zTop],[halfW,zTop],[-halfW,zBot],[halfW,zBot]];
   var dFit=14;
   for(var d=4.0; d<=30.0; d+=0.10){
