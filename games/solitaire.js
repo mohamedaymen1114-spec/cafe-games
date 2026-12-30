@@ -58,7 +58,17 @@ var CSS = `
 }
 @media (orientation:portrait){ .sl-root{--cw:min(12vw,16vh)} }
 `;
-function inject(){ if (document.getElementById('sl-css')) return; var s=document.createElement('style'); s.id='sl-css'; s.textContent=CSS; document.head.appendChild(s); }
+function inject(){
+  if (document.getElementById('sl-css')) return;
+  var s=document.createElement('style'); s.id='sl-css'; s.textContent=CSS; document.head.appendChild(s);
+  /* قواعد بتغلب أي !important جاي من homefix: صف الأساسات مش هيدر */
+  var o=document.createElement('style'); o.id='sl-css-fix';
+  o.textContent='html body .cafe-host .sl-top{background:transparent !important;background-image:none !important;border:0 !important;box-shadow:none !important;min-height:0 !important;padding:12px 0 0 !important;width:fit-content !important;margin:0 auto !important}'+
+    'html body .cafe-host .sl-slot.f{background:rgba(255,255,255,.10) !important;border:2px dashed rgba(255,255,255,.34) !important}'+
+    'html body .cafe-host .sl-col{flex:0 0 auto !important;width:calc(var(--cw) * 1.12) !important;max-width:none !important}'+
+    'html body .cafe-host .sl-mid{justify-content:center !important;padding:6px 0 0 !important}';
+  document.head.appendChild(o);
+}
 var SUITS = ['♠','♥','♦','♣'];
 var RED = {1:1,2:1};
 var S = { stock:[], waste:[], found:[[],[],[],[]], cols:[[],[],[],[],[],[],[]], sel:null, moves:0, undo:[], root:null, host:null };
