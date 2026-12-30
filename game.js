@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1485';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1486';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6078,7 +6078,7 @@ var LOBBY_CSS = `
 .ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
 .ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
-.ge-mid{position:relative;flex:1 1 auto;max-height:34vh;min-height:120px;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:contain;background-position:center;background-repeat:no-repeat;
+.ge-mid{position:relative;flex:1 1 auto;max-height:34vh;min-height:120px;border-radius:20px;overflow:hidden;background-color:#0E3B2A;background-image:radial-gradient(120% 120% at 50% 0%,#1B6A4A,#0B2E20 70%);background-size:auto 94%;background-position:center;background-repeat:no-repeat;
   box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
 .ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
