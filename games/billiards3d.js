@@ -1798,7 +1798,7 @@ function mount(host, ctx){
     pwActive = false;
     var p = S.pw;
     setPw(0);
-    if (p > 0.05) shoot(2.6 + p * 5.4);
+    if (p > 0.015) shoot(2.6 + p * 5.4);
     try { e.preventDefault(); e.stopPropagation(); } catch(err){}
   }
   root.addEventListener('pointerdown', function(e){
@@ -2127,7 +2127,9 @@ function mount(host, ctx){
          table the white happens to be */
       var pulled = dragFrom ? Math.hypot(e.clientX - dragFrom.x, e.clientY - dragFrom.y) : 0;
       var hRef = (dragFrom && dragFrom.h) || r.height || 400;
-      setPw(Math.max(0, Math.min(1, (pulled - 6) / (hRef * 0.38))));
+      /* any pull is a shot: power grows with the distance and a short pull is a soft
+         hit, never nothing at all */
+      setPw(Math.max(0, Math.min(1, pulled / 200)));
       aimUpdate();
       e.preventDefault();
     });
@@ -2137,7 +2139,7 @@ function mount(host, ctx){
       if (S._bihT && Date.now() - S._bihT < 450){ S._bihT = 0; setPw(0); return; }
       var pw = S.pw;
       setPw(0);
-      if (pw > 0.05){ shoot(2.6 + pw * 5.4); }
+      if (pw > 0.015){ shoot(2.6 + pw * 5.4); }
       if (e) e.preventDefault();
     }
     surf.addEventListener('pointerup', endDrag);
