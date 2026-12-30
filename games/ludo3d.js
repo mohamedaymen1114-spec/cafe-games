@@ -376,7 +376,7 @@ function layout(){
   for(var p=0;p<4;p++) for(var i=0;i<4;i++){
     var ps=posOf(p,i);
     if(ps.kind==='done' && GS.t[p][i]>=56){ /* فوق في نص البيت */ }
-    var tok=makeToken(p);
+    var tok=makeToken(p); tok.userData={p:p,i:i};
     var cell=ps.cell || ps.spot;
     var jx=0, jz=0;
     if(ps.kind==='yard'){
@@ -519,7 +519,15 @@ function destCell(ti,d){
 }
 function markDest(ti,d){
   if(!B.pick){ B.pick=new THREE.Group(); B.scene.add(B.pick); }
-  B.pick.add(ringAt(destCell(ti,d),0xF3C56A,0.30));
+  var c=destCell(ti,d);
+  B.pick.add(ringAt(c,0xFFD24A,0.30));
+  B.pick.add(ringAt(c,0xFFF0B8,0.18));
+  try{
+    var cone=new THREE.Mesh(new THREE.ConeGeometry(C*0.20,C*0.42,4),
+      new THREE.MeshBasicMaterial({color:0xFFD24A,depthTest:false,transparent:true,opacity:.95}));
+    cone.rotation.x=Math.PI; cone.position.set(cx(c[1]),BOARD_TOP+C*0.75,cz(c[0]));
+    cone.renderOrder=10; B.pick.add(cone);
+  }catch(e){}
   render();
 }
 function onTap(e){
@@ -527,6 +535,20 @@ function onTap(e){
   var r=B.ren.domElement.getBoundingClientRect();
   var nx=((e.clientX-r.left)/r.width)*2-1, ny=-((e.clientY-r.top)/r.height)*2+1;
   var ray=new THREE.Raycaster(); ray.setFromCamera({x:nx,y:ny},B.cam);
+  /* الأول: هل اللمسة على حجر نفسه؟ (الحجر واقف فوق خانته، فحساب الخانة لوحده بيضيّع اللمسة) */
+  if(B.pieces){
+    var hits=ray.intersectObjects(B.pieces.children,true);
+    if(hits&&hits.length){
+      var ob=hits[0].object;
+      while(ob&&!ob.userData) ob=ob.parent;
+      while(ob&&ob.userData&&ob.userData.p===undefined) ob=ob.parent;
+      if(ob&&ob.userData&&ob.userData.p===0){
+        var ti0=ob.userData.i, lg0=legal(0,GS.dice);
+        if(SEL===null && lg0.indexOf(ti0)>=0){ SEL=ti0; markLegal([ti0]); markDest(ti0,GS.dice); paintHud(); return; }
+        if(SEL===ti0){ var dc0=destCell(SEL,GS.dice); SEL=null; clearRings(); applyMove(0,ti0,GS.dice,function(){ setTimeout(endTurn,240); }); return; }
+      }
+    }
+  }
   var plane=new THREE.Plane(new THREE.Vector3(0,1,0), -BOARD_TOP);
   var hit=new THREE.Vector3();
   if(!ray.ray.intersectPlane(plane,hit)) return;
