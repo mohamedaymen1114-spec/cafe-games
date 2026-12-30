@@ -87,16 +87,6 @@ function mount(host, ctx){
   bar.appendChild(again); bar.appendChild(exit);
   root.appendChild(bar);
   host.appendChild(root);
-  /* the shell draws its own exit in the corner; this game carries its own at the
-     bottom, and two exits on one screen read as a mistake */
-  function hideShellExit(){
-    var b = document.getElementById('cafe-exit-btn');
-    if (b) b.style.display = 'none';
-  }
-  hideShellExit();
-  /* the shell mounts its exit after the game does, so it has to be caught again */
-  setTimeout(hideShellExit, 0);
-  setTimeout(hideShellExit, 300);
 
   function deal(){
     /* a paid round carries the ticket seed; a free round takes a fresh one */

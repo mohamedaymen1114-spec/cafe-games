@@ -219,8 +219,10 @@ function mount(host, ctx){
   root.appendChild(top); root.appendChild(stage); root.appendChild(prog); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
   host.appendChild(root);
 
-  grid.addEventListener('click', function(e){
-    var cell = e.target.closest('.cd-cell');
+  /* اللمس والماوس الاتنين: pointerdown بيغطي التليفون والكمبيوتر،
+     والـclick فاضل للكيبورد والمتصفحات القديمة، ومش بيتنفذ مرتين */
+  function pickAt(t){
+    var cell = t && t.closest ? t.closest('.cd-cell') : null;
     if (!cell) return;
     var r = +cell.getAttribute('data-r'), c = +cell.getAttribute('data-c');
     if (!S.sel){ S.sel = [r,c]; paint(); return; }
@@ -228,6 +230,16 @@ function mount(host, ctx){
     var prev = S.sel; S.sel = null;
     trySwap(prev, [r,c]);
     paint();
+  }
+  var lastPick = 0;
+  grid.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    lastPick = Date.now();
+    pickAt(e.target);
+  });
+  grid.addEventListener('click', function(e){
+    if (Date.now() - lastPick < 700) return;
+    pickAt(e.target);
   });
 
   try { S.best = Number(store(KEY)) || 0; } catch(e){ S.best = 0; }

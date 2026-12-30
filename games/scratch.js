@@ -211,6 +211,32 @@ function bindScratch(cv){
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
   cv.addEventListener('pointerleave', function(e){ if (drawing) end(e); });
+
+  /* نفس الخدش باللمس والماوس لو المتصفح مش بيبعت pointer events */
+  var usedPointer = false;
+  cv.addEventListener('pointerdown', function(){ usedPointer = true; });
+  function xy(e){ var r=cv.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+  function tdown(e){
+    if (usedPointer || S.done) return false;
+    var p=xy(e); drawing=true; last=p; t0=Date.now();
+    dot(cv.getContext('2d'),p); return true;
+  }
+  function tmove(e){
+    if (usedPointer || !drawing || S.done) return false;
+    var p=xy(e), ctx=cv.getContext('2d');
+    line(ctx,last,p); last=p;
+    if (Date.now()-t0>110){ t0=Date.now(); scanTiles(); }
+    return true;
+  }
+  function tup(){ if (usedPointer || !drawing) return; drawing=false; scanTiles(); }
+  cv.addEventListener('touchstart', function(e){ var t=e.touches[0]; if(t && tdown(t)) e.preventDefault(); }, {passive:false});
+  cv.addEventListener('touchmove', function(e){ var t=e.touches[0]; if(t && tmove(t)) e.preventDefault(); }, {passive:false});
+  cv.addEventListener('touchend', tup);
+  cv.addEventListener('touchcancel', tup);
+  cv.addEventListener('mousedown', function(e){ if(tdown(e)) e.preventDefault(); });
+  cv.addEventListener('mousemove', tmove);
+  cv.addEventListener('mouseup', tup);
+  cv.addEventListener('mouseleave', tup);
 }
 function newCard(){ S.plays++; snd('flip'); hideMsg(); makeCard(); render(); }
 function hideMsg(){ var el=S.root&&S.root.querySelector('.sc-msg'); if (el) el.classList.remove('show'); }
