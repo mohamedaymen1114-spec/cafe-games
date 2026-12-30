@@ -274,7 +274,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '22';
+var ADMIN_VER = '23';
 
 /* these were sitting inside the <style> block, so every confirmation the panel asked
    for was dead code: buttons that need a confirm did nothing at all. */
@@ -1953,8 +1953,6 @@ async function renderProfit(period){
   var r;
   try { r = await rpc('admin_game_profit', { p_period: cur }); }
   catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ الأرباح: ' + e.message)); return; }
-  var AR = { domino:'دومينو', ludo:'لودو', xo:'إكس أو', memory:'ميموري', snake:'سناك',
-             bass:'السلوت', olympus:'أوليمبوس', roulette:'الروليت', cups:'الكوبايات' };
   var items = ((r && r.items) || []).filter(function(g){ return Number(g.rounds) > 0; });
   if (!items.length){ list.appendChild(el('div','card empty','مفيش لعب في الفترة دي.')); return; }
 
@@ -1964,7 +1962,7 @@ async function renderProfit(period){
   tbl.appendChild(h);
   items.forEach(function(g){
     var row = el('div','grow');
-    row.appendChild(el('span',null, AR[g.game] || g.game));
+    row.appendChild(el('span',null, gameName(g.game)));
     row.appendChild(el('span',null, fmt(g.rounds)));
     row.appendChild(el('span',null, fmt(g.bets)));
     row.appendChild(el('span',null, fmt(g.payouts)));
@@ -2094,8 +2092,103 @@ async function exportCsv(){
 
 
 /* ================= البطولات: بتتحدد من نتايج اللعب على السيرفر، والجوايز بتتدفع لوحدها ================= */
-var GAME_NAMES = { all:'كل الألعاب', domino:'دومينو', ludo:'لودو', xo:'إكس أو',
-                   slot:'السلوت', olympus:'أوليمبوس', roulette:'الروليت', cups:'الكوبايات' };
+/* ================= الألعاب: نفس قايمة التطبيق، مقسومة زي ما اللاعب شايفها =================
+   القايمة دي بتتولد من أقسام اللوبي في game.js (sectionGames). لما لعبة تتضاف في التطبيق
+   ضيفها هنا بنفس القسم والآي دي والاسم وصورة الكارت، ولما لعبة تتشال شيلها من هنا.
+   أي آي دي قديم مش في القايمة (نسخ 2D، وماكينات السلوتس اللي اتشالت) اسمه في GAME_EXTRA
+   عشان تقارير الأرباح والنسب القديمة تفضل بأسماء عربية مش بآي دي خام. */
+var GAME_SECTIONS = [
+  { key:'tables', name:'ألعاب الطاولة' },
+  { key:'cards', name:'ألعاب الورق' },
+  { key:'words', name:'ألعاب الكلمات' },
+  { key:'quiz', name:'مسابقات' },
+  { key:'mini', name:'ألعاب مصغرة' },
+  { key:'arcade', name:'أركيد ورياضة' }
+];
+var GAME_CATALOG = [
+  /* ألعاب الطاولة */
+  { sec:'tables', id:'domino', name:'دومينو', art:'assets/cards/card-domino.webp' },
+  { sec:'tables', id:'ludo3d', name:'لودو', art:'assets/cards/card-ludo.webp' },
+  { sec:'tables', id:'xo3d', name:'إكس أو', art:'assets/cards/card-xo-3d.png' },
+  { sec:'tables', id:'memory', name:'الذاكرة', art:'assets/cards/card-memory-3d.png' },
+  { sec:'tables', id:'memory3d', name:'الذاكرة 3D', art:'assets/cards/card-memory-3d.png' },
+  { sec:'tables', id:'billiards3d', name:'بلياردو', art:'assets/cards/card-billiards.webp' },
+  { sec:'tables', id:'chess3d', name:'شطرنج', art:'assets/cards/card-chess-3d.png' },
+  { sec:'tables', id:'snakeladder', name:'سلم وتعبان', art:'assets/cards/card-snakeladder.webp' },
+  { sec:'tables', id:'snakeladder3d', name:'سلم وتعبان 3D', art:'assets/cards/card-snakeladder.webp' },
+  { sec:'tables', id:'backgammon3d', name:'باكجامون', art:'assets/cards/card-backgammon.webp' },
+  { sec:'tables', id:'draughts3d', name:'داما', art:'assets/draughts/board-field.webp' },
+  { sec:'tables', id:'sudoku3d', name:'سودوكو 3D', art:'assets/cards/card-sudoku.webp' },
+  { sec:'tables', id:'fourline3d', name:'أربعة في صف 3D', art:'assets/cards/card-fourline.webp' },
+  { sec:'tables', id:'reversi3d', name:'ريفيرسي', art:'assets/cards/card-reversi.webp' },
+  /* ألعاب الورق */
+  { sec:'cards', id:'uno', name:'أونو', art:'assets/cards/card-uno.webp' },
+  { sec:'cards', id:'solitaire', name:'سوليتير', art:'assets/cards/card-solitaire.webp' },
+  { sec:'cards', id:'tarneeb', name:'طرنيب', art:'assets/cards/card-tarneeb.webp' },
+  { sec:'cards', id:'scratch', name:'ورق الخدش', art:'assets/cards/card-scratch.webp' },
+  /* ألعاب الكلمات */
+  { sec:'words', id:'wordle', name:'كلمة السر', art:'assets/cards/card-wordle.webp' },
+  { sec:'words', id:'anagram', name:'فك الحروف', art:'assets/cards/card-anagram.webp' },
+  { sec:'words', id:'wordsearch', name:'وصل الكلمات', art:'assets/cards/card-wordsearch.webp' },
+  { sec:'words', id:'hangman', name:'تخمين الحروف', art:'assets/cards/card-hangman.webp' },
+  { sec:'words', id:'wordspeed', name:'سرعة الكلمات', art:'assets/cards/card-wordspeed.webp' },
+  { sec:'words', id:'syllables', name:'مقاطع الكلمات', art:'assets/cards/card-syllables.webp' },
+  /* مسابقات */
+  { sec:'quiz', id:'truefalse', name:'صح ولا غلط', art:'assets/cards/card-truefalse.webp' },
+  { sec:'quiz', id:'millionaire', name:'من سيربح', art:'assets/cards/card-millionaire.webp' },
+  { sec:'quiz', id:'guesspic', name:'خمّن الصورة', art:'assets/cards/card-guesspic.webp' },
+  { sec:'quiz', id:'capitals', name:'العواصم', art:'assets/cards/card-capitals.webp' },
+  { sec:'quiz', id:'flags', name:'تخمين العلم', art:'assets/cards/card-flags.webp' },
+  { sec:'quiz', id:'currency', name:'تخمين العملة', art:'assets/cards/card-currency.webp' },
+  { sec:'quiz', id:'general', name:'المعلومات العامة', art:'assets/cards/card-general.webp' },
+  { sec:'quiz', id:'deeny', name:'مسابقة دينية', art:'assets/cards/card-deeny.webp' },
+  { sec:'quiz', id:'animals', name:'تخمين الحيوان', art:'assets/cards/card-animals.webp' },
+  { sec:'quiz', id:'who', name:'من أنا', art:'assets/cards/card-who.webp' },
+  { sec:'quiz', id:'wordminute', name:'كلمة في دقيقة', art:'assets/cards/card-wordminute.webp' },
+  { sec:'quiz', id:'huruf', name:'لعبة الحروف', art:'assets/cards/card-huruf.webp' },
+  { sec:'quiz', id:'spy', name:'الجاسوس', art:'assets/cards/card-spy.webp' },
+  { sec:'quiz', id:'spot', name:'الفرق بين الصورتين', art:'assets/cards/card-spot.webp' },
+  { sec:'quiz', id:'chain', name:'سلسلة الكلمات', art:'assets/cards/card-chain.webp' },
+  { sec:'quiz', id:'krush', name:'كلمات كراش', art:'assets/cards/card-krush.webp' },
+  { sec:'quiz', id:'wasl', name:'وصلة', art:'assets/cards/card-wasl.webp' },
+  /* ألعاب مصغرة */
+  { sec:'mini', id:'g2048', name:'2048', art:'assets/cards/card-2048.png' },
+  { sec:'mini', id:'blocks', name:'بلوك بلاست', art:'assets/cards/card-blocks.png' },
+  { sec:'mini', id:'candy', name:'مطابقة الحلويات', art:'assets/cards/card-candy.webp' },
+  { sec:'mini', id:'mines', name:'كاسحة الألغام', art:'assets/cards/card-mines.webp' },
+  { sec:'mini', id:'simon', name:'سيمون', art:'assets/cards/card-simon.webp' },
+  { sec:'mini', id:'puzzle', name:'بازل صور', art:'assets/cards/card-puzzle.webp' },
+  { sec:'mini', id:'slide', name:'انزلاق المربعات', art:'assets/cards/card-slide.webp' },
+  { sec:'mini', id:'pipes', name:'توصيل الأنابيب', art:'assets/cards/card-pipes.webp' },
+  { sec:'mini', id:'numbers', name:'ترتيب الأرقام', art:'assets/cards/card-numbers.webp' },
+  { sec:'mini', id:'weights', name:'تحدي الأوزان', art:'assets/cards/card-weights.webp' },
+  { sec:'mini', id:'rps', name:'حجر ورقة مقص', art:'assets/cards/card-rps.png' },
+  { sec:'mini', id:'goods', name:'ترتيب العناصر', art:'assets/items/honey.webp' },
+  { sec:'mini', id:'goods3d', name:'ترتيب العناصر 3D', art:'assets/items/honey.webp' },
+  { sec:'mini', id:'balloons', name:'البالونات', art:'assets/cards/card-balloons.webp' },
+  { sec:'mini', id:'balloons3d', name:'البالونات 3D', art:'assets/cards/card-balloons.webp' },
+  { sec:'mini', id:'mahjong3d', name:'ما جونغ 3D', art:'assets/cards/card-mahjong.webp' },
+  { sec:'mini', id:'roulette', name:'روليت', art:'assets/cards/card-roulette.webp' },
+  { sec:'mini', id:'cups', name:'الكوبايات', art:'assets/cards/card-cups.webp' },
+  { sec:'mini', id:'cups3d', name:'الكوبايات 3D', art:'assets/cards/card-cups.webp' },
+  { sec:'mini', id:'fruitwheel', name:'عجلة الفواكه', art:'assets/cards/card-fruitwheel.webp' },
+  { sec:'mini', id:'ballsort3d', name:'كورة الألوان 3D', art:'assets/cards/card-ballsort.webp' },
+  { sec:'mini', id:'blackjack', name:'بلاك جاك', art:'assets/cards/card-blackjack.webp' },
+  { sec:'mini', id:'baccarat', name:'باكارات', art:'assets/cards/card-baccarat.webp' },
+  /* أركيد ورياضة */
+  { sec:'arcade', id:'penalty', name:'ضربات الترجيح', art:'assets/cards/card-penalty.webp' },
+  { sec:'arcade', id:'darts', name:'دارت', art:'assets/cards/card-darts.webp' },
+  { sec:'arcade', id:'bowling', name:'بولينج', art:'assets/cards/card-bowling.webp' },
+  { sec:'arcade', id:'snake', name:'الثعبان', art:'assets/cards/card-snake.webp' },
+  { sec:'arcade', id:'tug', name:'شد الحبل', art:'assets/cards/card-tug.webp' },
+];
+var GAME_EXTRA = { billiards:'بلياردو 2D', backgammon:'باكجامون', ballsort:'فرز الكرة', chess:'شطرنج', draughts:'داما', domino3d:'دومينو 3D', fourline:'أربعة في صف', ludo:'لودو 2D', mahjong:'ما جونغ', reversi:'ريفيرسي', sudoku:'سودوكو', xo:'إكس أو 2D', bass:'السلوت', olympus:'أوليمبوس' };
+var GAME_NAMES = (function(){
+  var m = { all:'كل الألعاب' };
+  Object.keys(GAME_EXTRA).forEach(function(k){ m[k] = GAME_EXTRA[k]; });
+  GAME_CATALOG.forEach(function(g){ m[g.id] = g.name; });
+  return m;
+})();
 function gameName(g){ return GAME_NAMES[g] || g; }
 function prizeText(prizes){
   var p = prizes || [];
@@ -2220,11 +2313,28 @@ function tournamentForm(t){
   var name = field('اسم البطولة', (function(){ var i = document.createElement('input'); i.className='gin'; i.placeholder='مثال: بطولة دومينو الأسبوع'; i.value = t ? t.name : ''; return i; })());
 
   var game = document.createElement('select'); game.className = 'gin';
-  Object.keys(GAME_NAMES).forEach(function(k){
-    var o = document.createElement('option'); o.value = k; o.textContent = GAME_NAMES[k];
-    if (t && t.game === k) o.selected = true;
-    game.appendChild(o);
-  });
+  (function(){
+    var known = { all:1 };
+    var o0 = document.createElement('option'); o0.value = 'all'; o0.textContent = 'كل الألعاب';
+    if (t && t.game === 'all') o0.selected = true;
+    game.appendChild(o0);
+    GAME_SECTIONS.forEach(function(sec){
+      var list = GAME_CATALOG.filter(function(g){ return g.sec === sec.key; });
+      if (!list.length) return;
+      var grp = document.createElement('optgroup'); grp.label = sec.name;
+      list.forEach(function(g){
+        var o = document.createElement('option'); o.value = g.id; o.textContent = g.name;
+        if (t && t.game === g.id) o.selected = true;
+        grp.appendChild(o); known[g.id] = 1;
+      });
+      game.appendChild(grp);
+    });
+    /* بطولة قديمة على لعبة مش في القايمة: تفضل زي ما هي بدل ما تتغير لوحدها */
+    if (t && t.game && !known[t.game]){
+      var oe = document.createElement('option'); oe.value = t.game; oe.textContent = gameName(t.game);
+      oe.selected = true; game.appendChild(oe);
+    }
+  })();
   field('اللعبة', game);
 
   var metric = document.createElement('select'); metric.className = 'gin';
@@ -2429,11 +2539,8 @@ async function renderOdds(){
   var items = (r && r.items) || [];
   /* each card shows its own game's artwork. the old map pointed olympus and roulette at
      a felt table and a café wall, which read as a blank picture. */
-  var PIC = { domino:'assets/cards/card-domino.webp', ludo:'assets/cards/card-ludo.webp',
-              xo:'assets/cards/card-xo-3d.png', slot:'assets/cards/card-fruits.webp',
-              bass:'assets/cards/card-fishing.webp', olympus:'assets/cards/card-olympus.webp',
-              roulette:'assets/cards/card-roulette.webp', cups:'assets/cards/card-cups.webp',
-              apples:'assets/cards/card-apples.webp', memory:'assets/cards/card-memory-3d.png' };
+  var PIC = {};
+  GAME_CATALOG.forEach(function(g){ if (g.art) PIC[g.id] = g.art; });
   items.forEach(function(g){
     var c = el('div','card req');
     if (PIC[g.game]){
