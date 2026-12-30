@@ -377,17 +377,17 @@ function fitCam(cam, W, H){
   var pts=[[-half,-half],[half,-half],[-half,half],[half,half]];
   var d=20;
   for(var t=5; t<=30; t+=0.10){
-    cam.position.set(0, t*1.46, t*0.95);
+    cam.position.set(0, t*0.90, t*0.95);
     cam.lookAt(0, 0, 0.10);
     cam.updateMatrixWorld(); cam.updateProjectionMatrix();
     var ok=true;
     for(var i=0;i<pts.length;i++){
       var v=new THREE.Vector3(pts[i][0], 0.10, pts[i][1]).project(cam);
-      if(Math.abs(v.x)>0.72 || Math.abs(v.y)>0.72){ ok=false; break; }
+      if(Math.abs(v.x)>0.72 || Math.abs(v.y)>0.84){ ok=false; break; }
     }
     if(ok){ d=t; break; }
   }
-  cam.position.set(0, d*1.46, d*0.95);
+  cam.position.set(0, d*0.90, d*0.95);
   cam.lookAt(0, 0, 0.10);
   cam.updateProjectionMatrix();
 }
