@@ -14,7 +14,7 @@ var CSS = [
 /* two whole rows of game cards, then the doors: the grid takes exactly the height
    the two rows need and scrolls inside, so a row is never cut in half */
 '.cafe-lobby .lb-groups{flex:0 0 296px !important;height:296px !important;min-height:296px !important;max-height:296px !important;overflow-y:auto !important}',
-+ '  .cafe-lobby .lb-gamegrid{grid-auto-rows:142px !important;align-content:start !important}',
++ '  .cafe-lobby .lb-gamegrid{grid-auto-rows:118px !important;align-content:start !important}',
 '.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
 '  border-radius:16px !important;border:2px solid #F5C451 !important;padding:0 12px !important;',
 '  display:flex !important;align-items:center !important;justify-content:center !important;',
