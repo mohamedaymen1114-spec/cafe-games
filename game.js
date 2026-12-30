@@ -3769,7 +3769,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1294';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1295';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7449,6 +7449,7 @@ function renderLobbyHome(){
   function openSectionScreen(sec){
     ensureSectionCss();
     CUR_SECTION = sec;
+    try { window.LAST_SECTION = sec; } catch(e){}
     try { var _sm = SECTION_MUSIC[sec && sec.key]; if (_sm && window.CafeAudio) CafeAudio.playTrack(_sm); } catch(e){}
     window.CafeOpenSection = openSectionScreen;
     var scr = el('div','sec-screen sec-' + sec.key);
@@ -7871,6 +7872,7 @@ try { window.CafeHomeFoot = buildHomeFoot; } catch(e){}
 /* the section a game was opened from: leaving the game goes back there, and only
    the home itself is the root */
 var CUR_SECTION = null;
+var LAST_SECTION = null;
 
 /* the gold bar icons, at module scope so the section lobbies can build the same bar */
 var FOOT_SVG = {
@@ -8017,8 +8019,14 @@ function backHome(){
   S.gameId = null;
   if (Profile.current()) renderHome(); else renderAuth();
   screenIn(S.homeEl);
-  /* one step back, not two: the player returns to the section they came through */
-  try { if (CUR_SECTION && window.CafeOpenSection) window.CafeOpenSection(CUR_SECTION); } catch(e){}
+  /* one step back, not two: the player returns to the section they came through,
+     even if the live CUR_SECTION was lost while the game was mounted */
+  try {
+    var _sec = CUR_SECTION || (typeof LAST_SECTION !== 'undefined' ? LAST_SECTION : null);
+    if (_sec && window.CafeOpenSection){
+      setTimeout(function(){ try { window.CafeOpenSection(_sec); } catch(e){} }, 90);
+    }
+  } catch(e){}
 }
 
 var LAST_GAME_KEY = 'cafe-last-game';
