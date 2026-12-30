@@ -337,7 +337,7 @@ function hudHtml(){
   '<div class="sm-acts"><button id="sm-go">ابدأ</button></div>';
 }
 var CSS=''+
-'.sm-root{position:fixed;inset:0;z-index:8800;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;background:#160d08}'+
+'.sm-root{position:fixed;inset:0;top:0 !important;z-index:8800;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;background:#160d08}'+
 '.sm-top{position:absolute;top:10px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:3}'+
 '.sm-name{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.8)}'+
 '.sm-bars{display:flex;gap:10px}'+
@@ -382,6 +382,7 @@ function paintHud(){
   if(a) a.textContent=String(G.myPush);
   if(b) b.textContent=String(G.foePush);
   if(r) r.textContent=String(Math.min(G.round+1,PUSH_MAX+1));
+  var _a=document.querySelector('.sm-acts'); if(_a) _a.style.display = (G.phase==='idle')?'flex':'none';
 }
 function startRound(){
   G.busy=false; G.phase='meter'; G.meter=0; G.dir=1; G.speed=1.05+0.06*G.round;

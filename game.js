@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1498';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1499';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6995,7 +6995,7 @@ function renderLobbyHome(){
     return fill;
   }
   var SHOP_SEED = [
-    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400, thumb:'th-emerald', img:'assets/bg2-green-1600x900.jpg' },
+    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400, thumb:'th-emerald', img:'assets/cards/card-baloot.webp' },
     { key:'felt-night',   name:'طاولة ليلي',  price_coins:400, thumb:'th-night',   img:'assets/bg-a-wide.jpg' },
     { key:'cards-gold',   name:'ظهر ورق دهبي', price_coins:600, thumb:'th-cards',  img:'assets/cards/card-back.webp' }
   ];
@@ -7119,7 +7119,14 @@ function renderLobbyHome(){
 
     var _art = gameArtFor(id, g.name);
     var mid = el('div','ge-mid');
-    mid.style.backgroundImage = 'url("' + _art + '")';
+    var CARD_ENTRY = { baloot:1, concan:1, trix:1, tarneeb:1, tarneeb3d:1, baloot3d:1, concan3d:1, trix3d:1, sumo:1, sumo3d:1 };
+    if (CARD_ENTRY[id]){
+      /* كروت: البانر بيتغطى بصورة ترابيزة حقيقية بدل ما يبقى باند غامق فاضي */
+      mid.style.backgroundImage = 'url("assets/bg-a-wide.jpg")';
+      mid.style.backgroundSize = 'cover';
+    } else {
+      mid.style.backgroundImage = 'url("' + _art + '")';
+    }
     /* picture and name are one block, so no space can open up between them */
     var heroWrap = el('div','ge-hero-wrap');
     heroWrap.appendChild(mid);

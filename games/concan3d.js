@@ -366,7 +366,7 @@ function renderTable(){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var sel=G.sel.indexOf(i)>=0;
-    m.position.set((i-(n-1)/2)*(window.Cards3D&&Cards3D.handSpacing?Cards3D.handSpacing(THREE,B.cam,G.hands[0].length,3.15,0.87,0.43):0.56), sel?0.14:0.02, 3.15);
+    m.position.set((i-(n-1)/2)*(window.Cards3D&&Cards3D.handSpacing?Cards3D.handSpacing(THREE,B.cam,G.hands[0].length,3.15,0.66,0.43):0.56), sel?0.14:0.02, 3.15);
     m.rotation.set(Math.PI/2,0,0);
     m.userData.idx=i;
     m.userData.card=c;
@@ -453,8 +453,8 @@ var CSS=''+
 '.cc-me{left:50%;transform:translateX(-50%);bottom:86px;background:rgba(217,169,76,.9);color:#2A1708}'+
 '.cc-partner{left:50%;transform:translateX(-50%);top:196px}'+
 '.cc-melds{position:absolute;left:50%;transform:translateX(-50%);top:46%;z-index:3;pointer-events:none;font:800 13px Tajawal,sans-serif;color:rgba(255,233,196,.72);background:rgba(8,20,14,.55);border:1px dashed rgba(243,197,106,.4);border-radius:12px;padding:5px 16px}'+
-'.cc-left{left:22%;top:20%}'+
-'.cc-right{right:22%;top:20%}';
+'.cc-left{left:27%;top:24%}'+
+'.cc-right{right:27%;top:24%}';
 function actions(){
   var box=HUD.querySelector('#cc-acts');
   if(!box) return;
