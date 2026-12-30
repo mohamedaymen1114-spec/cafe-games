@@ -172,8 +172,8 @@ function layout(){
   var sr = st ? st.getBoundingClientRect() : S.el.getBoundingClientRect();
   var stageH = Math.max(80, sr.height);
   var stageW = sr.width || S.el.getBoundingClientRect().width;
-  var H = stageH * 1.28;
-  if (H * CAB_AR > stageW * 0.86) H = (stageW * 0.86) / CAB_AR;
+  var H = stageH * 1.58;
+  if (H * CAB_AR > stageW * 0.96) H = (stageW * 0.96) / CAB_AR;
   var W = H * CAB_AR;
   S.unit.style.width = W+'px'; S.unit.style.height = H+'px';
   S.unit.style.top = '0px';
@@ -295,7 +295,7 @@ function finish(n, res){
   if (res){
     /* what the server decided is what is shown */
     if (res.balance != null){
-      S.balEl.textContent = fmt(res.balance);
+      S.balEl.textContent = (typeof fmtNum === 'function') ? fmtNum(res.balance) : String(res.balance);
       try { if (window.CafeBackend && CafeBackend.setBalance) CafeBackend.setBalance(res.balance); } catch(e){}
     }
     var _rlStake = Number((res.stake != null ? res.stake : S.stake) || 0);

@@ -3774,7 +3774,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1305';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1306';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6058,8 +6058,8 @@ var LOBBY_CSS = `
   box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .lb-chip.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 /* the game's own page: three rows, nothing shared with the lobby or the sections */
-.ge-root{position:fixed;inset:0;z-index:9650;display:grid;grid-template-rows:auto auto 1fr auto auto;align-content:stretch;
-  gap:10px;background:radial-gradient(120% 90% at 50% 0%,#14533A,#0B3326 62%,#071E16 100%);direction:rtl;color:#F6E7C8;
+.ge-root{position:fixed;inset:0;z-index:9650;display:flex;flex-direction:column;
+  gap:10px;background:radial-gradient(120% 100% at 50% 0%,#1B6A4A,#14533A 58%,#103F2C 100%);direction:rtl;color:#F6E7C8;
   font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
   opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}
@@ -6074,12 +6074,12 @@ var LOBBY_CSS = `
 .ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
 .ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
-.ge-mid{position:relative;aspect-ratio:1/1;max-height:24vh;min-height:150px;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:cover;background-position:center;background-repeat:no-repeat;
+.ge-mid{position:relative;flex:1 1 auto;max-height:38vh;min-height:130px;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:cover;background-position:center;background-repeat:no-repeat;
   box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
 .ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
 .ge-fill{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:2px 2px 4px}
-.ge-h{display:flex;align-items:center;gap:8px;font:900 13px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A;margin:2px 0 0}
+.ge-h{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;font:900 13px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A;margin:4px 0 0}
 .ge-h:after{content:'';flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(243,197,106,.45),rgba(243,197,106,0))}
 .ge-setrow{display:flex;flex-direction:column;gap:4px}
 .ge-setl{font:800 11px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}
@@ -6100,20 +6100,20 @@ var LOBBY_CSS = `
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 11.5px 'Tajawal',system-ui,sans-serif}
 .ge-sbuy.arm{background:linear-gradient(180deg,#FFC9C0,#E86B52);color:#2a0b04}
 .ge-sbuy.own{background:rgba(255,255,255,.12);color:#CFE8D6;border:1px solid rgba(243,197,106,.35)}
-.ge-shopnote{font:800 12px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.6);margin:2px 0}
-.ge-hero-wrap{display:flex;flex-direction:column;gap:8px}
+.ge-shopnote{font:800 12px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.62);margin:2px 0;text-align:center}
+.ge-hero-wrap{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}
 .ge-title{position:static;padding:0 4px;text-align:center}
 .ge-name{margin:0;font:900 24px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF3D2;text-shadow:0 2px 12px #000}
 .ge-tag{margin:3px 0 0;font:700 12px 'Tajawal','Cairo',system-ui,sans-serif;color:rgba(255,243,210,.92);
   line-height:1.55;text-shadow:0 2px 8px #000}
-.ge-bot{display:flex;flex-direction:column;gap:9px}
+.ge-bot{display:flex;flex-direction:column;gap:9px;margin-top:auto;flex:0 0 auto}
 .ge-modes{display:flex;flex-wrap:wrap;gap:8px}
 .ge-mode{flex:1 1 calc(50% - 4px);min-height:42px;border-radius:13px;border:1.5px solid rgba(243,197,106,.55);
   background:rgba(12,20,16,.85);color:#F4E7CB;font:900 13.5px 'Tajawal',system-ui,sans-serif}
 .ge-mode.on{background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);color:#231703;border-color:#FFE9A8}
 .ge-lbl{font:800 12px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}
-.ge-tables{display:flex;align-items:center;gap:10px;padding:3px 2px}
-.ge-sw{display:flex;gap:8px;margin-inline-start:auto}
+.ge-tables{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 2px}
+.ge-sw{display:flex;gap:8px;margin-inline-start:0}
 .ge-tab{width:36px;height:36px;border-radius:12px;border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
 .ge-tab.on{border-color:#FFE9A8;box-shadow:0 0 0 2px rgba(255,233,168,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
 .ge-tab-green{background:linear-gradient(180deg,#127a3c,#0b4a25)}

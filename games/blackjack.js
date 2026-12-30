@@ -49,7 +49,7 @@ function addChip(v){ if(S.phase==='done'){ S.phase='bet'; resetBoxes(); hideMsg(
 function deal(){
   if(S.phase!=='bet') return;
   var bets=totalBets();
-  if(bets<=0){ say('<b>حط شيبس الأول</b>'); return; }
+  if(bets<=0){ S.sel=0; addChip(10); bets=totalBets(); if(bets<=0){ say('<b>حط شيبس الأول</b>'); return; } }
   if(bets>S.bank){ say('<b>الشيبس مش كفاية</b>'); return; }
   S.bank -= bets; S.rounds++;
   S.dealer=[]; S.hidden=true; S.phase='play'; S.play=0;
@@ -587,7 +587,7 @@ function paint(){
   show('c50',betPhase||donePhase); show('c10',betPhase||donePhase); show('clr',betPhase||donePhase); show('deal',betPhase||donePhase);
   show('hit',playPhase); show('stand',playPhase);
   if(B.b1){ B.b1.className='bj-btn'+(S.nBoxes===1?'':' ghost'); B.b2.className='bj-btn'+(S.nBoxes===2?'':' ghost'); B.b3.className='bj-btn'+(S.nBoxes===3?'':' ghost'); }
-  if(B.deal) B.deal.disabled = totalBets()<=0 || totalBets()>S.bank;
+  if(B.deal) B.deal.disabled = totalBets()>S.bank;
   if(!T.ready) return;
   /* الكروت */
   while(T.cardsG.children.length){ T.cardsG.remove(T.cardsG.children[0]); }
