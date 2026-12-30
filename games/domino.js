@@ -741,8 +741,8 @@ var CSS = `
 /* لاندسكيب: اللوبي ياخد عرض الشاشة بدل عمود ٣٠٠px في النص */
 @media (min-width:900px) and (orientation:landscape){
   .dm-home{justify-content:center !important;padding:16px 40px 26px !important}
-  .dm-home > .cv-cover{width:100% !important;max-width:1000px !important;margin:0 auto !important;border-radius:24px !important;background:linear-gradient(180deg,rgba(20,83,58,.92),rgba(11,51,38,.96)) !important;border:1px solid rgba(243,197,106,.4) !important;padding:18px 26px !important}
-  .dm-root .cv-modes{grid-template-columns:1fr 1fr !important;gap:16px !important;width:100% !important;max-width:820px !important;margin:0 auto !important}
+  .dm-home > .cv-cover{width:100% !important;max-width:1560px !important;margin:0 auto !important;border-radius:24px !important;background:linear-gradient(180deg,rgba(20,83,58,.92),rgba(11,51,38,.96)) !important;border:1px solid rgba(243,197,106,.4) !important;padding:18px 26px !important}
+  .dm-root .cv-modes{grid-template-columns:1fr 1fr !important;gap:18px !important;width:100% !important;max-width:1400px !important;margin:0 auto !important}
   .dm-root .cv-mode{min-height:132px !important;border-radius:18px !important}
   .dm-card.dm-rooms{width:min(94vw,720px) !important;max-width:720px !important;background:linear-gradient(180deg,#14533A,#0B3326) !important;border:1px solid rgba(243,197,106,.5) !important;border-radius:22px !important;padding:20px 24px !important}
   .dm-rooms h2{color:#FFE9A8 !important;font-size:24px !important;text-align:center !important}
