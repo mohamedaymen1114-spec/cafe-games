@@ -406,7 +406,9 @@ try {
       var t=ev.target;
       var chip=(t&&t.closest)?t.closest('.lb-chip'):null;
       if(!chip) return;
-      applyChip(chip);
+      /* الشريحة بتفتح شاشة القسم بتاعتها (تصميم التطبيق) — مفيش فلترة جوه اللوبي،
+         لأن الاتنين مع بعض كانوا بيسيبوا اللوبي بنص أقسام */
+      if(window.__lbChipFilterOff!==false) return;
     }, true);
   }catch(e){}
 })();
