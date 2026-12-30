@@ -13,7 +13,7 @@ var CSS = [
 '.cafe-lobby .lb-chips::-webkit-scrollbar{display:none !important}',
 /* two whole rows of game cards, then the doors: the grid takes exactly the height
    the two rows need and scrolls inside, so a row is never cut in half */
-'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 300px) !important;min-height:0 !important;max-height:calc(100vh - 300px) !important;overflow-y:auto !important}',
+'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 286px) !important;min-height:0 !important;max-height:calc(100vh - 286px) !important;overflow-y:auto !important}',
 + '  .cafe-lobby .lb-gamegrid{grid-auto-rows:118px !important;align-content:start !important}',
 '.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
 '  border-radius:16px !important;border:2px solid #F5C451 !important;padding:0 12px !important;',
@@ -73,9 +73,9 @@ var CSS = [
 '.cafe-lobby .lb-promo{display:none !important}',
 '.cafe-lobby .lb-promo-card{pointer-events:none !important}',
 '.cafe-lobby .lb-groups{position:relative !important;z-index:8 !important}',
-.cafe-lobby .lb-gamegrid{position:relative !important;z-index:8 !important}',
+'.cafe-lobby .lb-gamegrid{position:relative !important;z-index:8 !important}',
 /* ٣ صفوف كاملة جوه الارتفاع المتاح: صف 112 + مسافة 12 = 124 × 3 = 364 من 420 */
-'.cafe-lobby .lb-groups .lb-gamegrid{grid-auto-rows:112px !important;row-gap:12px !important;align-content:start !important}',
+'.cafe-lobby .lb-secs .lb-groups .lb-gamegrid{grid-auto-rows:104px !important;row-gap:10px !important;align-content:start !important}',
 '.ge-root .ge-mid{max-height:30vh !important}',
 /* a game takes the whole screen: the lobby's own bars get out of its way instead of
    sitting on top of the board */
