@@ -105,61 +105,69 @@ function lathe(pts,seg){ return new THREE.LatheGeometry(pts.map(function(p){ ret
 /* ---------- بناء المصارع ---------- */
 function buildRikishi(beltMat){
   var g=new THREE.Group();
-  function add(mesh){ mesh.castShadow=true; mesh.receiveShadow=true; g.add(mesh); return mesh; }
-
-  /* الجسم: بطن كبير من lathe — ده اللي بيدي شكل السومو */
-  var body=add(new THREE.Mesh(lathe([
-    [0.00,0.00],[0.34,0.02],[0.46,0.20],[0.56,0.46],[0.60,0.74],[0.58,0.98],
-    [0.50,1.18],[0.40,1.32],[0.30,1.40],[0.24,1.44]
-  ],56), MAT.skin));
-  body.position.y=0.52;
-
-  /* الرجلين */
-  [-1,1].forEach(function(s){
-    var th=add(new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.24,0.62,24), MAT.skin));
-    th.position.set(s*0.27,0.30,s*0.02);
-    var sh=add(new THREE.Mesh(new THREE.SphereGeometry(0.19,20,16), MAT.skin));
-    sh.position.set(s*0.27,0.10,0.04); sh.scale.set(1,0.8,1.35);
+  function add(m){ m.castShadow=true; m.receiveShadow=true; g.add(m); return m; }
+  function limb(a,b,r0,r1,mat){
+    var dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2];
+    var len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+    var m=add(new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,len,18), mat));
+    m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), new THREE.Vector3(dx,dy,dz).normalize());
+    return m;
+  }
+  /* الرجلين: واسعة ومثنية زي وضع السومو */
+  [-1,1].forEach(function(sd){
+    var hip=[sd*0.30,0.62,0.02], knee=[sd*0.50,0.34,0.10], foot=[sd*0.56,0.09,0.16];
+    limb(hip,knee,0.20,0.17,MAT.skin);
+    limb(knee,foot,0.17,0.14,MAT.skin);
+    var f=add(new THREE.Mesh(new THREE.SphereGeometry(0.19,18,14), MAT.skin));
+    f.position.set(foot[0],0.07,foot[2]+0.03); f.scale.set(1,0.62,1.45);
   });
+  /* الجسم: بطن كبير مايل للأمام شوية */
+  var body=add(new THREE.Mesh(lathe([
+    [0.00,0.00],[0.34,0.02],[0.47,0.20],[0.57,0.44],[0.60,0.70],[0.57,0.94],
+    [0.48,1.14],[0.37,1.28],[0.27,1.36],[0.22,1.40]
+  ],56), MAT.skin));
+  body.position.set(0,0.58,0.02); body.rotation.x=0.12;
   /* الحزام */
-  var belt=add(new THREE.Mesh(new THREE.CylinderGeometry(0.575,0.60,0.26,40,1,true), beltMat));
-  belt.position.y=0.66;
-  var knot=add(new THREE.Mesh(new THREE.BoxGeometry(0.20,0.24,0.12), beltMat));
-  knot.position.set(0,0.62,0.56);
-  /* شرابة الحزام */
-  var sash=add(new THREE.Mesh(new THREE.BoxGeometry(0.12,0.34,0.05), beltMat));
-  sash.position.set(0.10,0.44,0.55); sash.rotation.z=0.25;
-  /* الذراعين */
-  [-1,1].forEach(function(s){
-    var up=add(new THREE.Mesh(new THREE.CylinderGeometry(0.135,0.165,0.52,20), MAT.skin));
-    up.position.set(s*0.55,1.14,0.06); up.rotation.z=s*0.42; up.rotation.x=-0.15;
-    var fo=add(new THREE.Mesh(new THREE.CylinderGeometry(0.115,0.135,0.46,20), MAT.skin));
-    fo.position.set(s*0.74,0.86,0.20); fo.rotation.z=s*0.22; fo.rotation.x=0.5;
-    var fist=add(new THREE.Mesh(new THREE.SphereGeometry(0.145,18,14), MAT.skin));
-    fist.position.set(s*0.80,0.66,0.34);
+  var belt=add(new THREE.Mesh(new THREE.CylinderGeometry(0.565,0.60,0.26,40,1,true), beltMat));
+  belt.position.set(0,0.70,0.04); belt.rotation.x=0.10;
+  var knot=add(new THREE.Mesh(new THREE.BoxGeometry(0.22,0.26,0.12), beltMat));
+  knot.position.set(0,0.66,0.58); knot.rotation.x=0.1;
+  var sash=add(new THREE.Mesh(new THREE.BoxGeometry(0.13,0.36,0.05), beltMat));
+  sash.position.set(0.12,0.47,0.55); sash.rotation.z=0.22;
+  /* الدراعين: ممدودين لقدام وانت شبه راكع */
+  [-1,1].forEach(function(sd){
+    var sh=[sd*0.50,1.10,0.12], el=[sd*0.66,0.82,0.34], hand=[sd*0.52,0.62,0.60];
+    limb(sh,el,0.155,0.135,MAT.skin);
+    limb(el,hand,0.135,0.115,MAT.skin);
+    var fist=add(new THREE.Mesh(new THREE.SphereGeometry(0.15,18,14), MAT.skin));
+    fist.position.set(hand[0],hand[1],hand[2]+0.02); fist.scale.set(1.05,0.95,1.1);
   });
   /* الرقبة والراس */
-  var neck=add(new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.19,0.12,18), MAT.skin));
-  neck.position.y=1.50;
-  var head=add(new THREE.Mesh(new THREE.SphereGeometry(0.235,28,22), MAT.skin));
-  head.position.y=1.68; head.scale.set(1,1.06,0.98);
-  /* الشعر: قبعة سودا فوق الراس */
-  var cap=add(new THREE.Mesh(new THREE.SphereGeometry(0.242,26,18,0,Math.PI*2,0,Math.PI*0.46), MAT.hair));
-  cap.position.y=1.70;
-  /* العقدة (التمبر) */
-  var top=add(new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.075,0.22,16), MAT.hair));
-  top.position.set(0,1.94,-0.02); top.rotation.x=-0.22;
-  var topTip=add(new THREE.Mesh(new THREE.SphereGeometry(0.07,14,12), MAT.hair));
-  topTip.position.set(0,2.05,-0.06);
-  /* العينين */
-  [-1,1].forEach(function(s){
-    var e=add(new THREE.Mesh(new THREE.SphereGeometry(0.032,12,10), MAT.eye));
-    e.position.set(s*0.085,1.72,0.205);
-    var br=add(new THREE.Mesh(new THREE.BoxGeometry(0.10,0.022,0.03), MAT.hair));
-    br.position.set(s*0.085,1.775,0.205); br.rotation.z=-s*0.18;
+  var neck=add(new THREE.Mesh(new THREE.CylinderGeometry(0.155,0.20,0.13,18), MAT.skin));
+  neck.position.set(0,1.50,0.06);
+  var head=add(new THREE.Mesh(new THREE.SphereGeometry(0.245,30,24), MAT.skin));
+  head.position.set(0,1.70,0.07); head.scale.set(1,1.05,1.0);
+  var jaw=add(new THREE.Mesh(new THREE.SphereGeometry(0.19,24,18), MAT.skin));
+  jaw.position.set(0,1.62,0.11); jaw.scale.set(1.05,0.8,1.0);
+  /* الشعر */
+  var cap=add(new THREE.Mesh(new THREE.SphereGeometry(0.252,28,18,0,Math.PI*2,0,Math.PI*0.44), MAT.hair));
+  cap.position.set(0,1.72,0.06);
+  var top=add(new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.08,0.24,16), MAT.hair));
+  top.position.set(0,1.96,0.03); top.rotation.x=-0.20;
+  var topTip=add(new THREE.Mesh(new THREE.SphereGeometry(0.075,14,12), MAT.hair));
+  topTip.position.set(0,2.08,-0.01);
+  /* الوش */
+  [-1,1].forEach(function(sd){
+    var e=add(new THREE.Mesh(new THREE.SphereGeometry(0.034,12,10), MAT.eye));
+    e.position.set(sd*0.088,1.745,0.285);
+    var br=add(new THREE.Mesh(new THREE.BoxGeometry(0.105,0.024,0.03), MAT.hair));
+    br.position.set(sd*0.088,1.80,0.285); br.rotation.z=-sd*0.22;
   });
-  /* الحاجبين: شكل صارم */
-  g.userData.head=head;
+  var nose=add(new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10), MAT.skin));
+  nose.position.set(0,1.70,0.30); nose.scale.set(1,0.9,1.1);
+  var mouth=add(new THREE.Mesh(new THREE.BoxGeometry(0.10,0.018,0.02), MAT.eye));
+  mouth.position.set(0,1.615,0.285);
   return g;
 }
 
@@ -211,8 +219,8 @@ function build(host){
   });
 
   /* المصارعين */
-  var me=buildRikishi(MAT.beltA); me.position.set(-1.18,0,0); me.rotation.y=-Math.PI/2; scene.add(me);
-  var foe=buildRikishi(MAT.beltB); foe.position.set(1.18,0,0); foe.rotation.y=Math.PI/2; scene.add(foe);
+  var me=buildRikishi(MAT.beltA); me.position.set(-0.95,0,0); me.rotation.y=Math.PI/2; scene.add(me);
+  var foe=buildRikishi(MAT.beltB); foe.position.set(0.95,0,0); foe.rotation.y=-Math.PI/2; scene.add(foe);
 
   /* إضاءة */
   scene.add(new THREE.HemisphereLight(0xFFE9C8, 0x241610, 0.72));
@@ -232,11 +240,10 @@ function build(host){
 }
 function fitCam(cam,W,H){
   var aspect=W/H;
-  cam.position.set(0,3.15,7.6);
-  cam.lookAt(0,0.62,0);
-  /* اللعبة تاخد الشاشة: نقرّب لما تكون الشاشة عريضة */
-  if(aspect>1.35){ cam.position.set(0,2.75,6.5); cam.lookAt(0,0.72,0); cam.fov=36; }
-  else { cam.position.set(0,3.4,8.4); cam.lookAt(0,0.7,0); cam.fov=42; }
+  cam.fov=34;
+  cam.position.set(0,4.9,9.4);
+  cam.lookAt(0,0.75,0);
+  if(aspect>1.35){ cam.position.set(0,4.5,8.8); cam.lookAt(0,0.78,0); }
   cam.aspect=aspect; cam.updateProjectionMatrix();
 }
 function onResize(){
@@ -375,13 +382,13 @@ function reset(){
   var acts=el('.sm-acts');
   if(acts) acts.innerHTML='<button id="sm-go">ابدأ</button>';
   var b=el('#sm-go'); if(b) b.addEventListener('click', function(){ reset(); });
-  if(B.me) B.me.position.set(-1.18,0,0);
-  if(B.foe) B.foe.position.set(1.18,0,0);
+  if(B.me) B.me.position.set(-0.95,0,0);
+  if(B.foe) B.foe.position.set(0.95,0,0);
 }
 /* حركة بسيطة للمصارعين حسب التقدّم */
 function updatePose(){
   if(!B.me||!B.foe||!G) return;
-  var meX=-1.18 + G.myBack*1.55, foeX=1.18 - G.foeBack*1.55;
+  var meX=-0.95 + G.myBack*1.35, foeX=0.95 - G.foeBack*1.35;
   B.me.position.x += (meX-B.me.position.x)*0.12;
   B.foe.position.x += (foeX-B.foe.position.x)*0.12;
   var bob=Math.sin(Date.now()*0.004)*0.012;
