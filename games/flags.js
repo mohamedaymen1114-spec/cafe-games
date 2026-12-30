@@ -38,7 +38,7 @@ var CSS = `
   background:radial-gradient(120% 90% at 50% 0%,#17553D,#0B3323 76%)!important;
   background-color:#0B3323!important;box-shadow:inset 0 0 0 2000px #0A2E1F;
   color:#F6F3E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  padding:calc(50px + env(safe-area-inset-top)) clamp(18px,4vw,72px) calc(14px + env(safe-area-inset-bottom))}
 .fg-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .fg-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#F3C56A}
 .fg-scores{display:flex;gap:8px;justify-content:center}
@@ -46,20 +46,20 @@ var CSS = `
   border:1px solid rgba(243,197,106,.35);background:rgba(6,26,18,.72)}
 .fg-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
 .fg-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6DE;direction:ltr}
-.fg-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.fg-flag{width:100%;max-width:min(100%,50vh);aspect-ratio:3/2;border-radius:14px;overflow:hidden;
+.fg-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,1.6vh,18px);width:100%}
+.fg-flag{width:auto;height:min(38vh,300px);max-width:100%;aspect-ratio:3/2;border-radius:16px;overflow:hidden;
   border:2px solid #F3C56A;background:#0a0d14;box-shadow:0 14px 30px rgba(0,0,0,.55)}
 .fg-flag svg{width:100%;height:100%;display:block}
-.fg-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:min(100%,50vh)}
-.cafe-host .fg-root .fg-opts button.fg-o{padding:18px 8px;border-radius:14px;border:1px solid #F3C56A!important;cursor:pointer;
+.fg-opts{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:clamp(10px,1.8vh,18px);width:100%;max-width:none;flex:1 1 auto;min-height:clamp(120px,26vh,240px)}
+.cafe-host .fg-root .fg-opts button.fg-o{padding:clamp(14px,2.4vh,26px) 10px;border-radius:16px;border:1px solid #F3C56A!important;cursor:pointer;
   background:linear-gradient(180deg,#FFEFC4,#E0A63A)!important;color:#123322!important;
-  box-shadow:0 4px 0 #8A6A1E,0 8px 16px rgba(0,0,0,.35);font:900 15px 'Tajawal',sans-serif}
+  box-shadow:0 4px 0 #8A6A1E,0 8px 16px rgba(0,0,0,.35);font:900 clamp(17px,2.6vh,26px) 'Tajawal',sans-serif}
 .fg-o:active{transform:translateY(1px)}
 .cafe-host .fg-root .fg-opts button.fg-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A)!important;border-color:#3FBF7A!important;color:#04160b!important}
 .cafe-host .fg-root .fg-opts button.fg-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f)!important;border-color:#8a3a3a!important;color:#ffe9e9!important}
-.fg-track{width:100%;max-width:min(100%,50vh);height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.fg-track{width:100%;max-width:none;height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .fg-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#2E9E63,#F3C56A)}
-.fg-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
+.fg-msg{flex:0 0 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .fg-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,211,255,.2);background:rgba(5,8,12,.6);
   font:700 11px 'Tajawal',sans-serif;color:rgba(238,246,255,.8);line-height:1.5}
 .fg-acts{flex:0 0 auto;display:flex;gap:8px}
