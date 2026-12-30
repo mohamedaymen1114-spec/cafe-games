@@ -378,13 +378,22 @@ function closeTrick(){
   });
   var pts=pointsOf(G.trick.map(function(t){ return t.card; }));
   G.pts[bestSeat%2]+=pts;
-  G.trick=[];
+  /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
+  say((bestSeat%2===0?'كوتنا':'كوتهم')+' · '+pts+' نقطة');
+  renderTable(); paintHud();
+  var keep=G.trick.slice();
+  setTimeout(function(){
+    if(!G || G.trick!==keep) return;
+    G.trick=[];
+    renderTable();
+    if(G.played>=8){ endGame(); return; }
+    if(bestSeat===0){ say('دورك'); paintHud(); }
+    else { setTimeout(aiTurn,420); }
+  }, 950);
+  G.trick=keep;
   G.busy=false; G.played++;
   G.turn=bestSeat; G.leader=bestSeat;
-  renderTable(); paintHud();
-  if(G.played>=8){ endGame(); return; }
-  if(bestSeat===0){ say('كسبت الكوت — دورك'); }
-  else { say('الخصم كسب الكوت'); setTimeout(aiTurn,520); }
+  paintHud();
 }
 function endGame(){
   G.phase='over';
