@@ -28,7 +28,7 @@ var CSS = `
 .wl-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(159,182,255,.85)}
 .wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F6FF;direction:ltr}
 .wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:26px}
-.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:7px;height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:5/6}
+.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:7px;height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:5/6;flex:0 0 auto}
 .wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:0}
 .wl-c{aspect-ratio:auto;height:100%;display:grid;place-items:center;border-radius:11px;
   border:2px solid rgba(243,197,106,.55);background:linear-gradient(180deg,#1d2433,#121722);
