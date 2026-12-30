@@ -42,14 +42,14 @@ var CSS = `
 .wl-c.no{background:linear-gradient(180deg,#3a3f4d,#23262f);border-color:#3a3f4d;color:#9aa1b1}
 .wl-c.pop{animation:wlp .18s}
 @keyframes wlp{0%{transform:scale(.9)}100%{transform:scale(1)}}
-.wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:12px;width:min(46vw,760px);max-width:none;height:auto;align-self:center;justify-content:center}
-.wl-kr{display:flex;gap:8px;justify-content:center;width:100%;flex:0 1 auto;min-height:0}
+.wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:12px;width:min(46vw,760px);max-width:none;height:100%;align-self:stretch;justify-content:space-between}
+.wl-kr{display:flex;gap:8px;justify-content:center;width:100%;flex:1 1 0;min-height:0}
 .wl-k{flex:1 1 0;min-width:0;min-height:78px;padding:10px 0;border-radius:14px;border:1px solid rgba(243,197,106,.38);
   background:linear-gradient(180deg,#1E3A2C,#0B1712);color:#FFE9A8;font:900 26px 'Tajawal',sans-serif;cursor:pointer}
 .wl-k.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .wl-k.near{background:linear-gradient(180deg,#E0B23A,#9C7412);border-color:#E0B23A;color:#231a03}
 .wl-k.no{background:linear-gradient(180deg,#20211a,#141610);color:#8a8778;border-color:#20211a}
-.wl-k.wide{flex:0 0 18%;font-size:15px}
+.wl-k.wl-k2{flex:1 1 0;font-size:24px;background:linear-gradient(180deg,#4a3218,#20150a);border-color:rgba(243,197,106,.55)}
 @media (orientation:landscape){ .wl-tip{display:none!important} }
 .wl-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .wl-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(159,182,255,.2);background:rgba(6,7,12,.62);
@@ -206,24 +206,23 @@ function mount(host, ctx){
   var rows = [KEYS.slice(0, 10), KEYS.slice(10, 20), KEYS.slice(20)];
   rows.forEach(function(rk, i){
     var row = document.createElement('div'); row.className = 'wl-kr';
-    if (i === 2){
-      var bk = document.createElement('button'); bk.className = 'wl-k wide'; bk.textContent = 'مسح';
-      bk.onclick = function(){ back(); };
-      row.appendChild(bk);
-    }
     rk.forEach(function(ch){
       var b = document.createElement('button'); b.className = 'wl-k'; b.textContent = ch;
       b.onclick = function(){ type(ch); };
       S.keyEls[norm(ch)] = b;
       row.appendChild(b);
     });
-    if (i === 2){
-      var ek = document.createElement('button'); ek.className = 'wl-k wide'; ek.textContent = 'تأكيد';
-      ek.onclick = function(){ submit(); };
-      row.appendChild(ek);
-    }
     keys.appendChild(row);
   });
+  /* the two commands get their own row: squeezing them into the third one left the
+     letters beside them half width */
+  var cmdRow = document.createElement('div'); cmdRow.className = 'wl-kr';
+  var bk2 = document.createElement('button'); bk2.className = 'wl-k wl-k2'; bk2.textContent = 'مسح';
+  bk2.onclick = function(){ back(); };
+  var ek2 = document.createElement('button'); ek2.className = 'wl-k wl-k2'; ek2.textContent = 'تأكيد';
+  ek2.onclick = function(){ submit(); };
+  cmdRow.appendChild(bk2); cmdRow.appendChild(ek2);
+  keys.appendChild(cmdRow);
 
   var msg = document.createElement('div'); msg.className = 'wl-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'wl-tip';
