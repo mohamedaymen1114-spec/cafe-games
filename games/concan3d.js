@@ -121,6 +121,7 @@ function cardMesh(card,faceUp){
     m.castShadow=true; m.receiveShadow=true;
   }
   m.userData.card=card;
+  m.traverse(function(o){ o.userData.card=card; });
   return m;
 }
 function build(host){

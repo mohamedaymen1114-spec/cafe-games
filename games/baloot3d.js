@@ -230,6 +230,7 @@ function renderTable(){
     m.position.set((i-(n-1)/2)*0.66, 0.02, 3.15);
     m.rotation.x=Math.PI/2; m.rotation.z=0.0;
     m.userData.card=c; m.userData.idx=i;
+    m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
     B.cards.add(m);
   });
   /* خصوم: ضهر كروت */
