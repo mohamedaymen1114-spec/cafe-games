@@ -132,11 +132,12 @@
     var b = new THREE.Mesh(C._geo, C._edgeMat);
     b.castShadow = true; b.receiveShadow = true;
     g.add(b);
+    var lift = t/2 + t*0.32 + 0.004;
     var top = new THREE.Mesh(C._faceGeo, faceMat);
-    top.position.y = t/2 + 0.0035; top.receiveShadow = true;
+    top.position.y = lift; top.receiveShadow = true;
     g.add(top);
     var bot = new THREE.Mesh(C._faceGeo, backMat || C.backMat(THREE));
-    bot.position.y = -t/2 - 0.0035; bot.rotation.x = Math.PI; bot.castShadow = true;
+    bot.position.y = -lift; bot.rotation.x = Math.PI; bot.castShadow = true;
     g.add(bot);
     return g;
   };
