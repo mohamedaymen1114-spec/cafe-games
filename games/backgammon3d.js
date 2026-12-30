@@ -678,7 +678,7 @@ function selfTest(games){
 }
 window.Backgammon3D.selfTest=selfTest;
 window.Backgammon3D.gameState=function(){ return GS; };
-window.Backgammon3D.moves=function(pl){ return legalMoves(pl===undefined?GS.turn:pl); };
+window.Backgammon3D.moves=function(pl){ if(!GS) return []; return legalMoves(pl===undefined?GS.turn:pl); };
 
 /* ================= اللمس والاختيار ================= */
 var PICK={ from:-1, moves:[] };
