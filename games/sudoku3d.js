@@ -124,9 +124,11 @@ function fitCam(cam,W,H){
   cam.aspect=aspect;
   var pxPerUnit=Hp/(vh*d);
   var boardPx=BOARD*pxPerUnit;
+  /* لو اللوحة أكبر من المساحة المتاحة فوق لوحة الأرقام، صغّرها */
+  if(boardPx>bandH){ pxPerUnit=bandH/BOARD; boardPx=bandH; d=Hp/(vh*pxPerUnit); }
   var wantTop=topPad+Math.max(0,(bandH-boardPx)/2);
   var curTop=Hp/2-boardPx/2;
-  var dz=(wantTop-curTop)/pxPerUnit;
+  var dz=(curTop-wantTop)/pxPerUnit;
   var dx=-(((gl+(Wp-gr))/2)-(Wp/2))/pxPerUnit;
   /* عرض مسطح من فوق: السودوكو شبكة مربعة، والمنظور المايل بيخليها شبه منحرف */
   cam.up.set(0,0,-1);
