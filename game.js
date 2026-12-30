@@ -3769,7 +3769,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1293';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1294';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8655,7 +8655,13 @@ if (typeof window !== 'undefined'){
     '.cafe-lobby .lb-foot .lb-fbtn{min-width:0 !important;padding:4px 2px !important;border-radius:10px !important}',
     '.cafe-lobby .lb-foot .lb-flab{font-size:9px !important;line-height:1.05 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}',
     /* nothing may hide under the bar: the scroll area gives it the exact room */
-    '.cafe-home.cafe-lobby{padding-bottom:84px !important}'
+    '.cafe-home.cafe-lobby{padding-bottom:84px !important}',
+    /* the category panels were almost black: let the art show the way the hero does */
+    '.cafe-lobby .lb-card .lb-shade,.cafe-lobby .lb-row .lb-shade{background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.28) 74%,rgba(0,0,0,.62) 100%) !important}',
+    '.cafe-lobby .lb-card img,.cafe-lobby .lb-card .lb-card-image{filter:saturate(1.12) brightness(1.1) !important}',
+    /* no scrollbar down the side of the lobby */
+    '.cafe-home,.cafe-home *{scrollbar-width:none !important;-ms-overflow-style:none !important}',
+    '.cafe-home::-webkit-scrollbar,.cafe-home *::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}'
   ].join('\n');
   function put(){
     var st = document.getElementById('cafe-home-fix-css');
