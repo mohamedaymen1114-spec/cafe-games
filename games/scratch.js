@@ -16,22 +16,19 @@ var CSS = `
 .sc-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.3);
   border-radius:999px;padding:3px 12px}
 .sc-mid{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:4px}
-.sc-card{position:relative;width:min(92%, calc(var(--ch) * 1.55));aspect-ratio:1.55/1;max-height:100%;
+.sc-card{position:relative;width:min(94%,960px);aspect-ratio:1.86/1;max-height:100%;
   border-radius:18px;padding:10px;
   background:linear-gradient(160deg,#FFE9A8,#E7BE62 34%,#C8922F 68%,#F3D89B);
-  box-shadow:0 18px 40px rgba(0,0,0,.62),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -8px 20px rgba(0,0,0,.22);
-  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
+  box-shadow:0 18px 40px rgba(0,0,0,.62),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -8px 20px rgba(0,0,0,.22)}
+.sc-grid{position:absolute;inset:10px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;border-radius:12px;overflow:hidden}
+.sc-scratch{position:absolute;inset:10px;border-radius:12px;touch-action:none;cursor:crosshair;z-index:3}
 .sc-tile{position:relative;border-radius:12px;background:linear-gradient(160deg,#12251B,#0A1710);
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.30),inset 0 6px 14px rgba(0,0,0,.55);
   display:grid;place-items:center;overflow:hidden;cursor:pointer;user-select:none}
-.sc-tile .sc-sym{font:900 calc(var(--ch) * .085)/1 'Tajawal',sans-serif;color:#FFE9A8;opacity:0;transform:scale(.6);transition:.18s}
+.sc-tile .sc-sym{font:900 clamp(26px,4.4vw,58px)/1 'Tajawal',sans-serif;color:#FFE9A8;opacity:1;transform:scale(1)}
 .sc-tile.open{background:linear-gradient(160deg,#FFFDF6,#E9E2D2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 4px 10px rgba(0,0,0,.35)}
-.sc-tile.open .sc-sym{opacity:1;transform:scale(1);color:#1C2430}
+.sc-tile.open .sc-sym{color:#1C2430}
 .sc-tile.hit{box-shadow:inset 0 0 0 3px #5FE0A8,0 0 16px rgba(95,224,168,.55)}
-.sc-tile .sc-cover{position:absolute;inset:0;pointer-events:none;background:
-  repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 2px,rgba(0,0,0,.12) 2px 5px),
-  linear-gradient(160deg,#C9A24A,#8A6A2C 40%,#B98F3C 70%,#6E5320)}
-.sc-tile.open .sc-cover{display:none}
 .sc-ctl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 10px 8px;flex-wrap:wrap}
 .sc-btn{border:0;border-radius:12px;padding:9px 16px;font:900 12.5px 'Tajawal',sans-serif;color:#2A1B04;
   background:linear-gradient(180deg,#FFE9A8,#DFA63C);box-shadow:0 3px 0 rgba(0,0,0,.35)}
@@ -86,29 +83,133 @@ function check(){
   if (S.open.length>=9){ S.done=true; say('مفيش 3 زي بعض · جرّب كارت جديد', 0); render(); return true; }
   return false;
 }
-function openTile(i){
+function openTile(i, quiet){
   if (S.done || S.open.indexOf(i)>=0) return;
-  snd('tile');
+  if (!quiet) snd('tile');
   S.open.push(i);
   var t=S.root.querySelectorAll('.sc-tile')[i];
   if (t) t.classList.add('open');
+  /* الخانة اللي اتكشفت بتتشال من طبقة الخدش كلها */
+  try {
+    var cv=S.cv, tr=tileRect(i);
+    if (cv && tr){
+      var dpr=cv.width/Math.max(1,S.cvRect.width), ctx=cv.getContext('2d');
+      ctx.globalCompositeOperation='destination-out';
+      ctx.fillRect(tr.x*dpr, tr.y*dpr, tr.w*dpr, tr.h*dpr);
+    }
+  } catch(e){}
+  updateLeft();
   check();
 }
 function render(){
   var root=S.root; if(!root) return;
   var card=root.querySelector('.sc-card'); card.innerHTML='';
+  var grid=document.createElement('div'); grid.className='sc-grid';
   S.cells.forEach(function(sym,i){
     var d=document.createElement('div'); d.className='sc-tile'+(S.open.indexOf(i)>=0?' open':'');
     var sp=document.createElement('div'); sp.className='sc-sym'; sp.textContent=sym;
-    var cv=document.createElement('div'); cv.className='sc-cover';
-    d.appendChild(cv); d.appendChild(sp);
-    d.onclick=function(){ openTile(i); };
-    card.appendChild(d);
+    d.appendChild(sp);
+    grid.appendChild(d);
   });
+  card.appendChild(grid);
+  var cv=document.createElement('canvas'); cv.className='sc-scratch'; card.appendChild(cv);
+  paintCover(cv);
+  bindScratch(cv);
   var st=root.querySelector('.sc-score');
   if (st) st.textContent='كسبت ' + S.wins + ' من ' + S.plays;
-  var left=root.querySelector('.sc-left');
+  updateLeft();
+}
+function updateLeft(){
+  var left=S.root&&S.root.querySelector('.sc-left');
   if (left) left.textContent='فاضل ' + (9 - S.open.length) + ' خانة';
+}
+/* طبقة الخدش: كانفس فوق الكارت، والخدش بيشيل البكسل تحته */
+function paintCover(cv){
+  var r=cv.getBoundingClientRect();
+  if (r.width<60){ requestAnimationFrame(function(){ if (document.body.contains(cv)) paintCover(cv); }); return; }
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.max(1,Math.round(r.width*dpr));
+  cv.height=Math.max(1,Math.round(r.height*dpr));
+  var ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.globalCompositeOperation='source-over';
+  var g=ctx.createLinearGradient(0,0,r.width,r.height);
+  g.addColorStop(0,'#D8B45E'); g.addColorStop(.4,'#9A7630'); g.addColorStop(.7,'#C79C46'); g.addColorStop(1,'#7A5C24');
+  ctx.fillStyle=g; ctx.fillRect(0,0,r.width,r.height);
+  /* خطوط فضية خفيفة عشان تبان طبقة خدش */
+  ctx.strokeStyle='rgba(255,255,255,.14)'; ctx.lineWidth=2;
+  for (var x=-r.height; x<r.width; x+=14){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+r.height,r.height); ctx.stroke(); }
+  ctx.fillStyle='rgba(255,255,255,.55)';
+  ctx.font='900 '+Math.max(13,Math.round(r.width*0.017))+'px Tajawal,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('اخدش بإصبعك هنا', r.width/2, r.height/2);
+  S.cv=cv; S.cvRect=r;
+}
+function tileRect(i){
+  var card=S.root&&S.root.querySelector('.sc-card'); if(!card) return null;
+  var t=card.querySelectorAll('.sc-tile')[i]; if(!t) return null;
+  var r=t.getBoundingClientRect(), c=card.getBoundingClientRect();
+  return {x:r.left-c.left-10, y:r.top-c.top-10, w:r.width, h:r.height};
+}
+function clearedRatio(i){
+  var cv=S.cv; if(!cv) return 0;
+  var tr=tileRect(i); if(!tr) return 0;
+  var dpr=cv.width/Math.max(1,S.cvRect.width);
+  var ctx=cv.getContext('2d');
+  var x=Math.max(0,Math.round(tr.x*dpr)), y=Math.max(0,Math.round(tr.y*dpr));
+  var w=Math.max(1,Math.round(tr.w*dpr*0.6)), h=Math.max(1,Math.round(tr.h*dpr*0.6));
+  x=Math.min(x,cv.width-w); y=Math.min(y,cv.height-h);
+  var d;
+  try { d=ctx.getImageData(x,y,w,h).data; } catch(e){ return 1; }
+  var clear=0, total=0;
+  for (var k=3;k<d.length;k+=4*7){ total++; if (d[k]<40) clear++; }
+  return total?clear/total:0;
+}
+function scanTiles(){
+  if (S.done) return;
+  for (var i=0;i<9;i++){
+    if (S.open.indexOf(i)>=0) continue;
+    if (clearedRatio(i)>0.45) openTile(i, true);
+  }
+}
+function bindScratch(cv){
+  var drawing=false, last=null, t0=0;
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    return { x:(e.clientX-r.left), y:(e.clientY-r.top), r:r };
+  }
+  function dot(ctx,p){
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath(); ctx.arc(p.x,p.y,26,0,Math.PI*2); ctx.fill();
+  }
+  function line(ctx,a,b){
+    ctx.globalCompositeOperation='destination-out';
+    ctx.lineWidth=52; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  }
+  cv.addEventListener('pointerdown', function(e){
+    if (S.done) return;
+    try { cv.setPointerCapture(e.pointerId); } catch(err){}
+    drawing=true; last=pos(e); t0=Date.now();
+    var ctx=cv.getContext('2d'); dot(ctx,last);
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!drawing || S.done) return;
+    var p=pos(e), ctx=cv.getContext('2d');
+    line(ctx,last,p); last=p;
+    if (Date.now()-t0>110){ t0=Date.now(); scanTiles(); }
+    e.preventDefault();
+  });
+  function end(e){
+    if (!drawing) return;
+    drawing=false;
+    try { cv.releasePointerCapture(e.pointerId); } catch(err){}
+    scanTiles();
+  }
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', function(e){ if (drawing) end(e); });
 }
 function newCard(){ S.plays++; snd('flip'); hideMsg(); makeCard(); render(); }
 function hideMsg(){ var el=S.root&&S.root.querySelector('.sc-msg'); if (el) el.classList.remove('show'); }
