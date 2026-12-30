@@ -456,22 +456,24 @@ function paintHud(){
   if(!st) return;
   if(GS.over){ st.textContent = GS.winner===0?'كسبت! طلّعت كل حجارك':'الخصم كسب — العب تاني'; return; }
   if(GS.turn!==0){ st.textContent='دور '+NAMES[GS.turn]+'… استنى'; return; }
+  if(NO_MOVE){ st.textContent='مفيش حركة بالزهر ده ('+GS.dice+') — الدور بيروح للي بعده'; return; }
   if(!GS.rolled){ st.textContent='دورك — دوس «ارمِ الزهر»'; return; }
   if(SEL!==null){ st.textContent='رميت '+GS.dice+' — دوس الخانة اللي عليها الدايرة'; return; }
   st.textContent='رميت '+GS.dice+' — المس الحجر اللي عليه دايرة';
 }
 function status(t){ var st=HUD&&HUD.querySelector('.ld3-status'); if(st) st.textContent=t; }
+var NO_MOVE=0;
 function doRoll(){
   if(!GS||GS.over||GS.turn!==0||GS.rolled) return;
   GS.dice=rollDice(); GS.rolled=true; SEL=null;
   setDieFace(GS.dice);
   var lg=legal(0,GS.dice);
-  paintHud();
   if(!lg.length){
-    status('مفيش حركة بالزهر ده ('+GS.dice+') — الدور بيروح للي بعده');
-    setTimeout(function(){ endTurn(); }, 1100);
+    NO_MOVE=1; paintHud();
+    setTimeout(function(){ NO_MOVE=0; endTurn(); }, 1700);
     return;
   }
+  paintHud();
   /* اللاعب هو اللي يختار الحجر — مفيش حركة أوتوماتيك */
   markLegal(lg);
 }
@@ -580,7 +582,7 @@ var CSS3='<style>'+
 '.ld3-roll{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);pointer-events:auto;border:0;border-radius:14px;padding:14px 34px;font-weight:800;font-size:19px;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-family:inherit;box-shadow:0 6px 16px rgba(0,0,0,.45)}'+
 '.ld3-roll.ld3-off{opacity:.4;filter:grayscale(.5)}'+
 '.ld3-diepill b{font-size:22px;color:#FFE9A8}'+
-'.ld3-exit{position:absolute;top:10px;inset-inline-start:14px;pointer-events:auto;border:1px solid rgba(243,197,106,.6);background:rgba(8,20,14,.8);color:#FFE9A8;border-radius:999px;padding:8px 16px;font:800 13px inherit;font-family:inherit}'+
+'.ld3-exit{position:absolute;top:10px;left:14px;right:auto;pointer-events:auto;border:1px solid rgba(243,197,106,.6);background:rgba(8,20,14,.8);color:#FFE9A8;border-radius:999px;padding:8px 16px;font:800 13px inherit;font-family:inherit}'+
 '</style>';
 
 window.Ludo3D={
