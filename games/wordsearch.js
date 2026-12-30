@@ -34,8 +34,8 @@ var CSS = `
   font:800 11.5px 'Tajawal',sans-serif;color:#DFF5E9}
 .ws-w.done{background:rgba(63,191,122,.25);border-color:#3FBF7A;color:#B8F5D2;text-decoration:line-through}
 .ws-msg{flex:0 0 auto;text-align:center;font:900 15px 'Tajawal',sans-serif;color:#FFE3A8;min-height:24px;min-width:min(100%,440px);padding:3px 16px;border-radius:12px;background:transparent;text-shadow:0 2px 8px rgba(0,0,0,.85)}
-.ws-tip{flex:0 0 auto;padding:9px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
-  font:700 11px 'Tajawal',sans-serif;color:rgba(236,250,244,.8);line-height:1.5}
+.ws-tip{flex:0 0 auto;padding:5px 14px;border-radius:12px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
+  font:700 12px 'Tajawal',sans-serif;color:rgba(236,250,244,.85);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(100%,560px)}
 .ws-acts{flex:0 0 auto;display:flex;gap:8px;width:100%;max-width:440px;margin:0 auto}
 .ws-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(143,224,184,.4);
   background:linear-gradient(180deg,#1d3f33,#0c1e18);color:#EFFFF8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
@@ -200,7 +200,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'ws-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'ws-tip';
-  tip.textContent = 'الكلمات مخفية في الشبكة في أي اتجاه. دوس على أول حرف وآخر حرف والكلمة تتعلم عليها.';
+  tip.textContent = 'اسحب من أول حرف لآخر حرف عشان تلقط الكلمة';
   var acts = document.createElement('div'); acts.className = 'ws-acts';
   var again = document.createElement('button'); again.className = 'ws-act'; again.textContent = 'شبكة جديدة';
   again.onclick = function(){ start(); };
