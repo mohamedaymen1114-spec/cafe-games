@@ -141,12 +141,24 @@ function buildRikishi(beltMat){
   }
   /* الرجلين: واسعة ومثنية زي وضع السومو */
   [-1,1].forEach(function(sd){
-    var hip=[sd*0.30,0.62,0.02], knee=[sd*0.50,0.34,0.10], foot=[sd*0.56,0.09,0.16];
-    limb(hip,knee,0.20,0.17,MAT.skin);
-    limb(knee,foot,0.17,0.14,MAT.skin);
+    var hip=[sd*0.34,0.60,0.02], knee=[sd*0.58,0.32,0.12], foot=[sd*0.64,0.09,0.18];
+    limb(hip,knee,0.215,0.185,MAT.skin);
+    limb(knee,foot,0.185,0.15,MAT.skin);
     var f=add(new THREE.Mesh(new THREE.SphereGeometry(0.19,18,14), MAT.skin));
-    f.position.set(foot[0],0.07,foot[2]+0.03); f.scale.set(1,0.62,1.45);
+    f.position.set(foot[0],0.07,foot[2]+0.03); f.scale.set(1.08,0.62,1.5);
   });
+  /* صدر وأكتاف: بيدّوا الجسم شبه المصارع مش بيضة */
+  var chest=add(new THREE.Mesh(new THREE.SphereGeometry(0.46,26,20), MAT.skin));
+  chest.position.set(0,1.02,0.06); chest.scale.set(1.16,0.72,0.92);
+  [-1,1].forEach(function(sd){
+    var sh=add(new THREE.Mesh(new THREE.SphereGeometry(0.215,22,16), MAT.skin));
+    sh.position.set(sd*0.46,1.10,0.05); sh.scale.set(1.05,0.95,1.0);
+    var pec=add(new THREE.Mesh(new THREE.SphereGeometry(0.24,20,16), MAT.skin));
+    pec.position.set(sd*0.22,1.00,0.22); pec.scale.set(1.1,0.72,0.85);
+  });
+  /* خط البطن */
+  var crease=add(new THREE.Mesh(new THREE.TorusGeometry(0.30,0.022,8,32,Math.PI), MAT.skin));
+  crease.position.set(0,0.92,0.24); crease.rotation.x=Math.PI*0.5; crease.rotation.z=Math.PI;
   /* الجسم: بطن كبير مايل للأمام شوية */
   var body=add(new THREE.Mesh(lathe([
     [0.00,0.00],[0.34,0.02],[0.47,0.20],[0.57,0.44],[0.60,0.70],[0.57,0.94],
