@@ -151,9 +151,9 @@ function build(host){
   return { destroy:function(){ cancelAnimationFrame(B.raf); window.removeEventListener('resize',onResize); try{ren.dispose();}catch(e){} host.innerHTML=''; B.ready=false; } };
 }
 function fitCam(cam,W,H){
-  var a=W/H; cam.fov=42;
-  cam.position.set(0,7.4,7.0); cam.lookAt(0,-0.3,0.4);
-  if(a>1.35){ cam.position.set(0,6.8,6.4); cam.lookAt(0,-0.25,0.5); cam.fov=40; }
+  var a=W/H; cam.fov=40;
+  cam.position.set(0,7.0,8.8); cam.lookAt(0,-0.2,0.2);
+  if(a>1.35){ cam.position.set(0,6.6,8.2); cam.lookAt(0,-0.15,0.25); cam.fov=39; }
   cam.aspect=a; cam.updateProjectionMatrix();
 }
 function onResize(){
@@ -228,7 +228,7 @@ function renderTable(){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
     m.position.set((i-(n-1)/2)*0.62, 0.02, 3.55);
-    m.rotation.x=-Math.PI/2; m.rotation.z=0.0;
+    m.rotation.x=Math.PI/2; m.rotation.z=0.0;
     m.userData.card=c; m.userData.idx=i;
     B.cards.add(m);
   });
@@ -251,7 +251,7 @@ function renderTable(){
     var m=cardMesh(t.card,true);
     var ang=(i*Math.PI/2);
     m.position.set(Math.cos(ang)*1.0, 0.03+i*0.012, Math.sin(ang)*1.0);
-    m.rotation.x=-Math.PI/2; m.rotation.z=ang+Math.PI/2;
+    m.rotation.x=Math.PI/2; m.rotation.z=ang+Math.PI/2;
     B.cards.add(m);
   });
 }
