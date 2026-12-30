@@ -1027,7 +1027,6 @@ Game.prototype.finishRound = function(kind, winner){
       if (a0 === a1){ res.tie = true; res.winner = 'tie'; }
       else { var aw = a0 < a1 ? 0 : 1; res.winner = aw; res.winnerTeam = aw; res.points = Math.abs(a0 - a1); }
     }
-    if (!res.tie && res.winnerTeam >= 0) this.scores[res.winnerTeam] += res.points;
   } else if (kind === 'domino'){
     if (this.mode === 'duo'){
       res.points = handPips(this.hands[1-winner]);
