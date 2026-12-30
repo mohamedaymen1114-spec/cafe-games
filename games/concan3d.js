@@ -465,9 +465,10 @@ function mount(host){
     mouse.x=((e.clientX-r.left)/r.width)*2-1;
     mouse.y=-((e.clientY-r.top)/r.height)*2+1;
     ray.setFromCamera(mouse,B.cam);
-    var hits=ray.intersectObjects(B.cards.children,false);
+    var hits=ray.intersectObjects(B.cards.children,true);
     for(var i=0;i<hits.length;i++){
       var o=hits[i].object;
+      while(o && o.parent && o.parent!==B.cards) o=o.parent;
       if(o.userData.idx!==undefined && o.position.z>2.2){
         var idx=o.userData.idx;
         var at=G.sel.indexOf(idx);

@@ -434,10 +434,12 @@ function mount(host){
     mouse.x=((e.clientX-r.left)/r.width)*2-1;
     mouse.y=-((e.clientY-r.top)/r.height)*2+1;
     ray.setFromCamera(mouse,B.cam);
-    var hits=ray.intersectObjects(B.cards.children,false);
+    var hits=ray.intersectObjects(B.cards.children,true);
     for(var i=0;i<hits.length;i++){
-      var c=hits[i].object.userData.card;
-      if(c && hits[i].object.position.z>2.2){ playerPlay(hits[i].object.userData.idx); return; }
+      var node=hits[i].object;
+      while(node && node.parent && node.parent!==B.cards) node=node.parent;
+      var c=node&&node.userData?node.userData.card:null;
+      if(c && node.position.z>2.2){ playerPlay(node.userData.idx); return; }
     }
   }
   wrap.addEventListener('pointerdown', function(e){ if(e.target.tagName==='BUTTON') return; pick(e); });
