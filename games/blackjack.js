@@ -460,8 +460,8 @@ function fitCamera(){
   var corners=[[-halfW,zTop],[halfW,zTop],[-halfW,zBot],[halfW,zBot]];
   var dFit=14;
   for(var d=4.0; d<=30.0; d+=0.10){
-    T.cam.position.set(0, d*1.12, d*0.55);
-    T.cam.lookAt(0, 0, 0.0);
+    T.cam.position.set(0, d*1.52, d*0.40);
+    T.cam.lookAt(0, 0, 0.10);
     T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
     var ok=true;
     for(var i=0;i<corners.length;i++){
@@ -472,8 +472,8 @@ function fitCamera(){
   }
   /* dz هو بعد الكاميرا: كل ما يكبر، الكادر يوسع. الرقم الصغير كان بيقرّب ويقص صف الموزّع */
   var dz=dFit*((w/h)<1.15?1.02:1.06);
-  T.cam.position.set(0, dz*1.12, dz*0.55);
-  T.cam.lookAt(0, 0, -0.05);
+  T.cam.position.set(0, dz*1.52, dz*0.40);
+  T.cam.lookAt(0, 0, 0.10);
   T.cam.updateProjectionMatrix();
 }
 
