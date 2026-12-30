@@ -95,7 +95,7 @@ function makeEnv(ren){
 }
 function buildMats(){
   MAT.wood=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(),2,2), color:0xC69A6E, roughness:0.42, clearcoat:0.4, clearcoatRoughness:0.32, envMapIntensity:0.8 });
-  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),3,3), color:0xDDF0EA, roughness:0.94, sheen:0.3, sheenColor:new THREE.Color(0x1f7d6b), envMapIntensity:0.25 });
+  MAT.felt=(window.Cards3D?Cards3D.feltMat(THREE):null)||new THREE.MeshPhysicalMaterial({map:tex(feltCanvas(),3,3),color:0x0B3D2C,roughness:0.96});
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.22, metalness:0.95, envMapIntensity:1.2 });
   MAT.faces={}; MAT.back=null;
 }
@@ -110,11 +110,16 @@ function backMat(){
 }
 var CARD_GEO=null;
 function cardMesh(card,faceUp){
-  if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.84,0.012,1.20);
-  var top=faceUp?faceMat(card):backMat();
-  var mats=[backMat(),backMat(),top,backMat(),backMat(),backMat()];
-  var m=new THREE.Mesh(CARD_GEO,mats);
-  m.castShadow=true; m.receiveShadow=true;
+  var m;
+  if(window.Cards3D){
+    m=Cards3D.cardMesh(THREE, faceUp?faceMat(card):Cards3D.backMat(THREE), Cards3D.backMat(THREE), 0.84, 1.20, 0.045);
+  } else {
+    if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.84,0.03,1.20);
+    var top=faceUp?faceMat(card):backMat();
+    var mats=[backMat(),backMat(),top,backMat(),backMat(),backMat()];
+    m=new THREE.Mesh(CARD_GEO,mats);
+    m.castShadow=true; m.receiveShadow=true;
+  }
   m.userData.card=card;
   return m;
 }
