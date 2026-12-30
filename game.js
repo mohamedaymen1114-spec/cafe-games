@@ -3774,7 +3774,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1340';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1341';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6161,14 +6161,9 @@ var LOBBY_CSS = `
 /* held sideways there is not enough height for a stack of four, so the same four
    panels sit two by two and still fill the screen */
 @media (orientation:landscape){
-  /* seven category cards in one row at a real aspect ratio: four stacked bands of
-     9:1 ate 480px and pushed the game row under the bottom bar */
-  .lb-secs,.lb-secs.lb-stack{display:flex;flex-direction:row;gap:10px;height:auto;min-height:0;
-    align-items:stretch;align-content:start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-  .lb-secs::-webkit-scrollbar{display:none}
+  .lb-secs.lb-stack{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
   .lb-halfrow{display:contents}
-  .lb-sec,.lb-stack .lb-sec,.lb-stack .lb-sec.wide{flex:1 1 0;min-width:150px;width:auto;height:auto;
-    aspect-ratio:16/10;grid-column:auto}
+  .lb-stack .lb-sec{height:auto}
 }
 .lb-sec{position:relative;border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;
   aspect-ratio:4/3;background:#0b1119 center/cover no-repeat;
