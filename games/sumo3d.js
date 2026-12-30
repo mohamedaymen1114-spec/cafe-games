@@ -76,24 +76,24 @@ function clothCanvas(base,dark){
 function crowdCanvas(){
   var W=1024,H=256,c=cv(W,H),g=c.getContext('2d');
   var grd=g.createLinearGradient(0,0,0,H);
-  grd.addColorStop(0,'#0E0906'); grd.addColorStop(.45,'#241509'); grd.addColorStop(1,'#0A0705');
+  grd.addColorStop(0,'#0B0705'); grd.addColorStop(.5,'#1A1008'); grd.addColorStop(1,'#080504');
   g.fillStyle=grd; g.fillRect(0,0,W,H);
-  /* صفوف الجمهور */
-  for(var row=0;row<7;row++){
-    var y=40+row*30, sc=0.75+row*0.06;
-    for(var i=0;i<70;i++){
-      var x=(i*15+ (row%2)*7 + Math.random()*4);
-      g.fillStyle='rgba('+(30+Math.random()*40)+','+(18+Math.random()*24)+','+(12+Math.random()*18)+',0.95)';
-      g.beginPath(); g.arc(x,y,5.2*sc,0,Math.PI*2); g.fill();
-      g.fillRect(x-5.4*sc,y+4*sc,10.8*sc,16*sc);
+  var tones=['#2A1A12','#33201A','#241610','#3A2418','#1E1410','#2E1D16'];
+  for(var row=0;row<6;row++){
+    var y=52+row*32, sc=0.7+row*0.05;
+    for(var i=0;i<44;i++){
+      var x=(i*23+(row%2)*11+Math.random()*5);
+      g.fillStyle=tones[(Math.random()*tones.length)|0];
+      g.beginPath(); g.ellipse(x,y,7*sc,8*sc,0,0,Math.PI*2); g.fill();
+      g.beginPath(); g.moveTo(x-13*sc,y+30*sc); g.quadraticCurveTo(x,y+6*sc,x+13*sc,y+30*sc); g.closePath(); g.fill();
     }
   }
-  /* لمبات دافية */
-  for(var k=0;k<70;k++){
-    var lx=Math.random()*W, ly=Math.random()*H*0.5;
-    var rg=g.createRadialGradient(lx,ly,0,lx,ly,9);
-    rg.addColorStop(0,'rgba(255,214,150,0.85)'); rg.addColorStop(1,'rgba(255,190,110,0)');
-    g.fillStyle=rg; g.beginPath(); g.arc(lx,ly,9,0,Math.PI*2); g.fill();
+  /* لمبات دافية معلّقة */
+  for(var k=0;k<26;k++){
+    var lx=Math.random()*W, ly=6+Math.random()*26;
+    var rg=g.createRadialGradient(lx,ly,0,lx,ly,14);
+    rg.addColorStop(0,'rgba(255,214,150,0.75)'); rg.addColorStop(1,'rgba(255,190,110,0)');
+    g.fillStyle=rg; g.beginPath(); g.arc(lx,ly,14,0,Math.PI*2); g.fill();
   }
   return c;
 }
@@ -159,6 +159,10 @@ function buildRikishi(beltMat){
   /* خط البطن */
   var crease=add(new THREE.Mesh(new THREE.TorusGeometry(0.30,0.022,8,32,Math.PI), MAT.skin));
   crease.position.set(0,0.92,0.24); crease.rotation.x=Math.PI*0.5; crease.rotation.z=Math.PI;
+  var navel=add(new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10), MAT.skin));
+  navel.position.set(0,0.72,0.52); navel.scale.set(1,1,0.5);
+  var fold=add(new THREE.Mesh(new THREE.TorusGeometry(0.34,0.018,8,32,Math.PI), MAT.skin));
+  fold.position.set(0,0.64,0.30); fold.rotation.x=Math.PI*0.5; fold.rotation.z=Math.PI;
   /* الجسم: بطن كبير مايل للأمام شوية */
   var body=add(new THREE.Mesh(lathe([
     [0.00,0.00],[0.34,0.02],[0.47,0.20],[0.57,0.44],[0.60,0.70],[0.57,0.94],
@@ -235,7 +239,7 @@ function build(host){
 
   /* قاعة السومو: حيطة دايرية عليها جمهور ولمبات */
   var hall=new THREE.Mesh(new THREE.CylinderGeometry(13,13,10,64,1,true), new THREE.MeshStandardMaterial({
-    map:tex(crowdCanvas(),2,1), color:0xE0C9A8, roughness:0.95, metalness:0.0, side:THREE.BackSide,
+    map:tex(crowdCanvas(),2,1), color:0xC9B49A, roughness:0.95, metalness:0.0, side:THREE.BackSide,
     emissive:0x120A05, emissiveIntensity:0.6 }));
   hall.position.y=3.4; scene.add(hall);
   /* سقف داكن */
