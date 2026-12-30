@@ -3774,7 +3774,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1306';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1307';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7042,6 +7042,7 @@ function renderLobbyHome(){
   }
 
   function openGameEntry(id, cab){
+    try { closeOverlay(); } catch(e){}
     var g = null;
     try { g = GAMES.filter(function(x){ return x.id === id; })[0] || null; } catch(e){}
     if (!g || !g.name){ launch(id, cab, true); return; }
@@ -8156,6 +8157,9 @@ function sectionTrack(id){ return SECTION_OF[id] || null; }
 /* back on the home screen the section loops stop and the lobby bed returns */
 function lobbyMusic(){ try { if (window.CafeAudio){ CafeAudio.stopTrack(); CafeAudio.startMusic(); } } catch(e){} }
 function openGameNow(def){
+  /* a sheet left open on the lobby (the daily gift) sat on top of the board and ate
+     every tap, so the game looked dead: close it before the game takes the screen */
+  try { closeOverlay(); } catch(e){}
   /* a game opens over the lobby, never under a section: a second launch from a section
      left the section screen on top of the game, so the player saw the grid instead */
   try { var _ss = document.querySelectorAll('.sec-screen'); for (var _i=0;_i<_ss.length;_i++) _ss[_i].parentNode.removeChild(_ss[_i]); } catch(e){}
