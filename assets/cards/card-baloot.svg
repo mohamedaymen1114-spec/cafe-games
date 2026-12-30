@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <radialGradient id="b" cx="50%" cy="40%" r="78%">
+      <stop offset="0%" stop-color="#123A2A"/><stop offset="60%" stop-color="#0A2018"/><stop offset="100%" stop-color="#06120E"/>
+    </radialGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE9B8"/><stop offset="50%" stop-color="#E5B765"/><stop offset="100%" stop-color="#A9762B"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/><stop offset="100%" stop-color="#E6DDC8"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#b)"/>
+  <ellipse cx="300" cy="320" rx="230" ry="52" fill="#0B2A1E" opacity="0.85"/>
+  <g transform="translate(300,215)">
+    <g transform="rotate(-16) translate(-96,-40)">
+      <rect x="0" y="0" width="118" height="170" rx="12" fill="url(#paper)" stroke="#B9A883" stroke-width="2"/>
+      <text x="59" y="46" font-family="Tajawal,sans-serif" font-size="34" font-weight="900" fill="#B3202A" text-anchor="middle">A</text>
+      <text x="59" y="122" font-family="Tajawal,sans-serif" font-size="58" font-weight="900" fill="#B3202A" text-anchor="middle">♥</text>
+    </g>
+    <g transform="rotate(4) translate(-34,-62)">
+      <rect x="0" y="0" width="118" height="170" rx="12" fill="url(#paper)" stroke="#B9A883" stroke-width="2"/>
+      <text x="59" y="46" font-family="Tajawal,sans-serif" font-size="34" font-weight="900" fill="#1A1A1E" text-anchor="middle">K</text>
+      <text x="59" y="122" font-family="Tajawal,sans-serif" font-size="58" font-weight="900" fill="#1A1A1E" text-anchor="middle">♠</text>
+    </g>
+    <g transform="rotate(20) translate(30,-34)">
+      <rect x="0" y="0" width="118" height="170" rx="12" fill="url(#paper)" stroke="#B9A883" stroke-width="2"/>
+      <text x="59" y="46" font-family="Tajawal,sans-serif" font-size="34" font-weight="900" fill="#B3202A" text-anchor="middle">10</text>
+      <text x="59" y="122" font-family="Tajawal,sans-serif" font-size="58" font-weight="900" fill="#B3202A" text-anchor="middle">♦</text>
+    </g>
+    <circle cx="176" cy="-96" r="16" fill="url(#g)"/>
+  </g>
+  <rect x="6" y="6" width="588" height="388" rx="26" fill="none" stroke="url(#g)" stroke-width="3" opacity="0.85"/>
+</svg>
