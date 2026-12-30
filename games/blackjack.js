@@ -456,7 +456,7 @@ function fitCamera(){
     }
     if(ok){ dFit=d; break; }
   }
-  var dz=dFit*((w/h)<1.15?1.0:0.82);
+  var dz=dFit*((w/h)<1.15?1.0:0.60);
   T.cam.position.set(0, dz*1.12, dz*0.55);
   T.cam.lookAt(0, 0, -0.05);
   T.cam.updateProjectionMatrix();
