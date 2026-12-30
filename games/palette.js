@@ -100,11 +100,21 @@ css +=
   'border-bottom:1px solid rgba(243,197,106,.35) !important;border-radius:0 0 18px 18px !important}'+
   /* سكرول رأسي حقيقي: المحتوى يكبر والحاوية هي اللي بتسكرول */
   /* الهوم كله سكرول رأسي واحد: الشريط العلوي ثابت فوق، والشريط السفلي ثابت تحت */
-  'html body .cafe-home.cafe-home{display:flex !important;flex-direction:column !important;overflow-y:auto !important;'+
-  'overflow-x:hidden !important;height:100% !important;max-height:100vh !important;box-sizing:border-box !important}'+
-  'html body .lb-top.lb-top{position:sticky !important;top:0 !important;z-index:6 !important;flex:0 0 auto !important}'+
-  'html body .lb-foot.lb-foot{position:static !important;z-index:7 !important;flex:0 0 auto !important}'+
+  /* الهوم: إطار ثابت بين الشريطين، والمحتوى بيسكرول جواه — مفيش حاجة بتمر من ورا الشريط */
+  'html body .cafe-home.cafe-home{display:flex !important;flex-direction:column !important;position:fixed !important;'+
+  'top:64px !important;bottom:82px !important;left:0 !important;right:0 !important;overflow-y:auto !important;overflow-x:hidden !important;'+
+  'height:auto !important;max-height:none !important;box-sizing:border-box !important;z-index:1 !important}'+
+  'html body .lb-top.lb-top{position:fixed !important;top:0 !important;left:0 !important;right:0 !important;z-index:60 !important;'+
+  'flex:0 0 auto !important;background:#0B3326 !important;background-image:linear-gradient(180deg,#14533A,#0B3326) !important;'+
+  'box-shadow:0 3px 14px rgba(0,0,0,.55) !important;border-bottom:1px solid rgba(243,197,106,.4) !important}'+
+  'html body .lb-foot.lb-foot{position:fixed !important;bottom:0 !important;left:0 !important;right:0 !important;z-index:60 !important;'+
+  'flex:0 0 auto !important;background:#0B3326 !important;background-image:linear-gradient(0deg,#0B3326,#14533A) !important;'+
+  'border-top:1px solid rgba(243,197,106,.4) !important;box-shadow:0 -3px 14px rgba(0,0,0,.55) !important;padding:8px 12px !important}'+
   'html body .lb-stage.lb-stage{height:auto !important;max-height:none !important;flex:0 0 auto !important;overflow:visible !important}'+
+  'html body .lb-top.lb-top::before{content:"Money Cafe Games" !important;order:-1 !important;flex:0 0 auto !important;'+
+  'font:900 17px/1.2 Tajawal,Cairo,sans-serif !important;color:#FFE9A8 !important;direction:ltr !important;'+
+  'white-space:nowrap !important;letter-spacing:.2px !important;text-shadow:0 2px 6px rgba(0,0,0,.6) !important;'+
+  'margin:0 10px 0 0 !important}'+
   'html body .lb-promo.lb-promo{margin-top:0 !important;margin-bottom:8px !important}'+
   'html body .lb-groups.lb-groups{padding-bottom:0 !important;margin-bottom:0 !important}'+
   'html body .lb-groups.lb-groups > *:empty{display:none !important}'+
@@ -128,11 +138,11 @@ css +=
 var CATS = [
   ['ألعاب الطاولة','assets/cards/card-backgammon.webp','شيش، دومينو، لودو'],
   ['ألعاب الورق','assets/cards/card-tarneeb.webp','طرنيب، كوتشينة، ورق'],
-  ['مسابقات','assets/cards/card-flags.webp','عواصم، أعلام، معلومات'],
-  ['ألعاب الكلمات','assets/cards/card-wordle.webp','كلمة، حروف، وصل'],
+  ['مسابقات','assets/cab-wheel.webp','عواصم، أعلام، معلومات'],
+  ['ألعاب الكلمات','assets/art/card_memory.jpg','كلمة، حروف، وصل'],
   ['أركيد ورياضة','assets/cards/card-bowling.webp','بولينج، دارت، كرة'],
   ['ألعاب مصغرة','assets/cards/card-xo.webp','إكس أو، ذاكرة، ألغاز'],
-  ['كل الألعاب','assets/cards/card-memory.webp','كل حاجة في مكان واحد']
+  ['كل الألعاب','assets/art/hero_domino.jpg','كل حاجة في مكان واحد']
 ];
 function decorateCats(){
   var chips = document.querySelectorAll('.lb-chip');
@@ -197,6 +207,16 @@ function trimFoot(){
   foot.appendChild(more);
   foot.setAttribute('data-trim','1');
 }
+
+function brandTop(){
+  var top = document.querySelector('.lb-top');
+  if (!top || top.querySelector('.lb-brand')) return;
+  var b = document.createElement('div');
+  b.className = 'lb-brand';
+  b.innerHTML = '<b>Money Cafe Games</b><i>ألعاب الكافيه</i>';
+  top.insertBefore(b, top.firstChild);
+}
+
 function homeBits(){ fixSoundBtn(); trimFoot(); }
 
 function watchHome(){
