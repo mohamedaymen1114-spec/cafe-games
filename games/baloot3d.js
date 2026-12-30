@@ -247,11 +247,13 @@ function renderTable(){
     }
   });
   /* الكوت اللي على الطربيزة */
+  /* أربع كروت الكوت في نص الطربيزة، كلها ناحية اللاعب */
+  var spots=[[-0.55,0.35],[0.55,0.35],[-0.55,-0.45],[0.55,-0.45]];
   G.trick.forEach(function(t,i){
     var m=cardMesh(t.card,true);
-    var ang=(i*Math.PI/2);
-    m.position.set(Math.cos(ang)*1.0, 0.03+i*0.012, Math.sin(ang)*1.0);
-    m.rotation.set(Math.PI/2, ang, 0);
+    var sp=spots[i]||[0,0];
+    m.position.set(sp[0], 0.03+i*0.012, sp[1]);
+    m.rotation.set(Math.PI/2, 0, (i%2?1:-1)*0.10);
     B.cards.add(m);
   });
 }
