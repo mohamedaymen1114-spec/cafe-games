@@ -359,10 +359,10 @@ var CSS = `
   box-shadow:inset 0 1px 0 rgba(255,238,196,.25), 0 4px 12px rgba(0,0,0,.4);}
 .dm-btn[disabled]{opacity:.4;pointer-events:none;}
 
-.dm-endbtn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;
+.dm-endbtn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;
   background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#F3C56A) 72%,#fff),color-mix(in srgb,var(--acc,#F3C56A) 88%,#000));color:#2A1B04;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;z-index:5;
   display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 1px rgba(120,80,20,.35);animation:dm-pulse 1.3s infinite;}
-.dm-endbtn.dm-left{left:8px;} .dm-endbtn.dm-right{right:8px;}
+.dm-endbtn.dm-left{left:16px;} .dm-endbtn.dm-right{right:16px;}
 @keyframes dm-pulse{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 0 rgba(243,197,106,.55);}50%{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 14px rgba(243,197,106,0);}}
 
 /* ---------- overlays ---------- */
@@ -457,7 +457,7 @@ var CSS = `
   .dm-game .dm-seat-side{display:none;}
   /* the mascot sprite lives outside the board and had no bubble of its own: keep it off the felt */
   .dm-root .pp-wrap, .cafe-host.dm-root .pp-wrap{display:none!important;}
-  .dm-game .dm-seat-pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:999px;
+  .dm-game .dm-seat-pill{display:inline-flex;align-items:center;gap:8px;height:auto;min-height:26px;padding:2px 12px;border-radius:999px;
                         background:rgba(14,32,24,.72);border:1px solid rgba(240,225,190,.22);
                         box-shadow:0 2px 8px rgba(0,0,0,.45);}
   .dm-game .dm-seat-pill .dm-seat-name{font-size:10.5px;font-weight:800;color:#EFE2C4;max-width:none;}
@@ -1520,7 +1520,7 @@ function mountModule(host, ctx){
   host.appendChild(S.homeEl);
   host.appendChild(S.gameEl);
   buildGame();
-  if (window.CafeGames && window.CafeGames.presenter && window.CafeGames.flags.presenter) window.CafeGames.presenter.mount(host, { bottom: 208 });
+  if (window.CafeGames && window.CafeGames.presenter && window.CafeGames.flags.presenter) window.CafeGames.presenter.mount(host, { bottom: 296 });
   renderLobby();
   return { destroy: function(){ clearTimers(); closeOverlay(); S.g = null; } };
 }
@@ -1822,11 +1822,12 @@ function seatFill(seat, idx, label, side){
     }
     pill.appendChild(el('span','dm-seat-name', label));
     if (g.official){
-      var sc = el('span','dm-seat-score', (g.scores[idx]||0) + '/' + g.target);
+      var sc = el('span','dm-seat-score', (g.scores[idx]||0) + '/' + g.target + ' · ' + n);
       sc.style.setProperty('--pct', Math.max(0, Math.min(100, Math.round(((g.scores[idx]||0)/g.target)*100))) + '%');
       pill.appendChild(sc);
+    } else {
+      pill.appendChild(el('span','dm-count', String(n)));
     }
-    pill.appendChild(el('span','dm-count', String(n)));
     head.appendChild(pill);
   } else {
     head.appendChild(el('span','dm-ava', av));
