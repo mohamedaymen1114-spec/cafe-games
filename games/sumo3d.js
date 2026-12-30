@@ -164,7 +164,7 @@ function buildRikishi(beltMat){
     [0.00,0.00],[0.34,0.02],[0.47,0.20],[0.57,0.44],[0.60,0.70],[0.57,0.94],
     [0.48,1.14],[0.37,1.28],[0.27,1.36],[0.22,1.40]
   ],56), MAT.skin));
-  body.position.set(0,0.56,0.02); body.rotation.x=0.10; body.scale.set(1.02,0.74,1.02);
+  body.position.set(0,0.56,0.02); body.rotation.x=0.10; body.scale.set(1.04,0.74,0.92);
   /* الحزام */
   var belt=add(new THREE.Mesh(new THREE.CylinderGeometry(0.565,0.60,0.26,40,1,true), beltMat));
   belt.position.set(0,0.70,0.04); belt.rotation.x=0.10;
@@ -234,19 +234,19 @@ function build(host){
   floor.rotation.x=-Math.PI/2; floor.position.y=-0.62; floor.receiveShadow=true; scene.add(floor);
 
   /* قاعة السومو: حيطة دايرية عليها جمهور ولمبات */
-  var hall=new THREE.Mesh(new THREE.CylinderGeometry(20,20,13,64,1,true), new THREE.MeshStandardMaterial({
-    map:tex(crowdCanvas(),3,1), color:0x9A8A76, roughness:0.95, metalness:0.0, side:THREE.BackSide,
+  var hall=new THREE.Mesh(new THREE.CylinderGeometry(13,13,10,64,1,true), new THREE.MeshStandardMaterial({
+    map:tex(crowdCanvas(),2,1), color:0xE0C9A8, roughness:0.95, metalness:0.0, side:THREE.BackSide,
     emissive:0x120A05, emissiveIntensity:0.6 }));
-  hall.position.y=5.2; scene.add(hall);
+  hall.position.y=3.4; scene.add(hall);
   /* سقف داكن */
-  var ceil=new THREE.Mesh(new THREE.CircleGeometry(20,64), new THREE.MeshStandardMaterial({ color:0x0A0705, roughness:1 }));
-  ceil.rotation.x=Math.PI/2; ceil.position.y=11.6; scene.add(ceil);
+  var ceil=new THREE.Mesh(new THREE.CircleGeometry(13,64), new THREE.MeshStandardMaterial({ color:0x0A0705, roughness:1 }));
+  ceil.rotation.x=Math.PI/2; ceil.position.y=8.3; scene.add(ceil);
   /* ٤ كشافات معلّقة */
   [[-6,0,-5],[6,0,-5],[-6,0,5],[6,0,5]].forEach(function(p){
     var lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.5,0.36,16), MAT.gold);
-    lamp.position.set(p[0],9.2,p[2]); scene.add(lamp);
+    lamp.position.set(p[0]*0.6,7.2,p[2]*0.6); scene.add(lamp);
     var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.26,14,12), new THREE.MeshBasicMaterial({ color:0xFFE6B8 }));
-    bulb.position.set(p[0],8.98,p[2]); scene.add(bulb);
+    bulb.position.set(p[0]*0.6,6.98,p[2]*0.6); scene.add(bulb);
   });
 
   /* قاعدة خشب */
