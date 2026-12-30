@@ -112,7 +112,7 @@ function buildMats(){
 }
 function faceMat(card){
   var key=isJoker(card)?'JOKER':(card.r+card.s);
-  if(!MAT.faces[key]) MAT.faces[key]=new THREE.MeshPhysicalMaterial({ map:tex(faceCanvas(card),1,1), roughness:0.55, clearcoat:0.35, clearcoatRoughness:0.3, envMapIntensity:0.5 });
+  if(!MAT.faces[key]) MAT.faces[key]=new THREE.MeshPhysicalMaterial({ map:tex(faceCanvas(card),1,1), roughness:0.34, clearcoat:0.85, clearcoatRoughness:0.10, envMapIntensity:0.95, sheen:0.35, sheenRoughness:0.45, sheenColor:new THREE.Color(0xFFF3DC) });
   return MAT.faces[key];
 }
 function backMat(){
