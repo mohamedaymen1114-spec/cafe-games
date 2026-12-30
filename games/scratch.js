@@ -94,7 +94,8 @@ function openTile(i, quiet){
     var cv=S.cv, tr=tileRect(i);
     if (cv && tr){
       var dpr=cv.width/Math.max(1,S.cvRect.width), ctx=cv.getContext('2d');
-      ctx.globalCompositeOperation='destination-out';
+      ctx.globalAlpha=1; ctx.globalCompositeOperation='destination-out';
+      ctx.fillStyle='#000';
       ctx.fillRect(tr.x*dpr, tr.y*dpr, tr.w*dpr, tr.h*dpr);
     }
   } catch(e){}
@@ -180,11 +181,13 @@ function bindScratch(cv){
     return { x:(e.clientX-r.left), y:(e.clientY-r.top), r:r };
   }
   function dot(ctx,p){
-    ctx.globalCompositeOperation='destination-out';
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='destination-out';
+    ctx.fillStyle='#000';
     ctx.beginPath(); ctx.arc(p.x,p.y,26,0,Math.PI*2); ctx.fill();
   }
   function line(ctx,a,b){
-    ctx.globalCompositeOperation='destination-out';
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='destination-out';
+    ctx.strokeStyle='#000';
     ctx.lineWidth=52; ctx.lineCap='round'; ctx.lineJoin='round';
     ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
   }
