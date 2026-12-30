@@ -13,7 +13,7 @@ var CSS = [
 '.cafe-lobby .lb-chips::-webkit-scrollbar{display:none !important}',
 /* two whole rows of game cards, then the doors: the grid takes exactly the height
    the two rows need and scrolls inside, so a row is never cut in half */
-'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 366px) !important;min-height:0 !important;max-height:calc(100vh - 366px) !important;overflow-y:auto !important}',
+'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 366px) !important;min-height:0 !important;max-height:calc(100vh - 366px) !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch !important;touch-action:pan-y !important;overscroll-behavior:contain !important}',
 + '  .cafe-lobby .lb-gamegrid{grid-auto-rows:118px !important;align-content:start !important}',
 '.cafe-lobby .lb-chips{padding-left:12px !important;padding-right:12px !important}',
 '.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
@@ -72,6 +72,7 @@ var CSS = [
 /* الشريط الترويجي كان بياكل صف كامل من الكروت (47px فاضي + 45px شريط) فالصف التالت
    مكانش بيبان خالص. اتشال من فوق الكروت والشبكة خدت ارتفاعه؛ لسه موجود في الصفحة */
 '.cafe-lobby .lb-promo{display:none !important}',
+'.cafe-lobby .ge-mid,.cafe-lobby .ge-root{display:none !important;pointer-events:none !important}',
 '.cafe-lobby .lb-promo-card{pointer-events:none !important}',
 '.cafe-lobby .lb-groups{position:relative !important;z-index:8 !important}',
 '.cafe-lobby .lb-gamegrid{position:relative !important;z-index:8 !important}',
@@ -381,11 +382,27 @@ try {
         }
       });
       groups.scrollTop=0;
+      nodes.forEach(function(n){
+        if(!n.classList.contains('lb-group-h') || n.style.display==='none') return;
+        var cnt=n.querySelector('.lb-group-c');
+        var grid=n.nextElementSibling;
+        var shown=grid&&grid.classList.contains('lb-gamegrid') ? grid.querySelectorAll('.lb-gcard').length : 0;
+        if(cnt) cnt.textContent=String(shown);
+      });
       var hero=document.querySelector('.lb-hero-name');
-      if(hero && !all) hero.textContent=want;
+      if(hero) hero.textContent=want;
       try{ if(window.CafeAudio) CafeAudio.sfx('tap'); }catch(e){}
     }
+    function sweepOverlays(){
+      var lobby=document.querySelector('.cafe-lobby');
+      if(!lobby) return;
+      [].slice.call(lobby.querySelectorAll('.ge-mid,.ge-root')).forEach(function(n){
+        try{ n.parentNode.removeChild(n); }catch(e){}
+      });
+    }
     document.addEventListener('click', function(ev){
+      var back=ev.target&&ev.target.closest?ev.target.closest('.cafe-exit'):null;
+      if(back) setTimeout(sweepOverlays, 700);
       var t=ev.target;
       var chip=(t&&t.closest)?t.closest('.lb-chip'):null;
       if(!chip) return;
