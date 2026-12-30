@@ -28,6 +28,7 @@ var CSS = `
 .wl-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(159,182,255,.85)}
 .wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F6FF;direction:ltr}
 .wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:26px}
+.wl-stage.wl-stage.wl-stage{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:26px!important}
 .wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;height:calc(100vh - 118px);max-height:calc(100vh - 118px);width:auto;max-width:100%;aspect-ratio:5/6;flex:0 0 auto}
 .wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:0}
 .wl-c{aspect-ratio:auto;height:100%;display:grid;place-items:center;border-radius:11px;
