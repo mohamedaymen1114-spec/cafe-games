@@ -398,10 +398,10 @@ function renderTable(){
   }
   /* مجموعات الطربيزة */
   G.table.forEach(function(gr,gi){
-    var y=-1.9+gi*0.95;
+    var y=-1.35+gi*0.85;
     gr.cards.forEach(function(c,ci){
       var m=cardMesh(c,true);
-      m.position.set(-1.9+ci*0.42,0.03,y); m.rotation.set(Math.PI/2,0,0);
+      m.position.set(-1.75+ci*0.42,0.03,y); m.rotation.set(Math.PI/2,0,0);
       B.cards.add(m);
     });
   });
@@ -413,6 +413,8 @@ function paintHud(){
   if(a) a.textContent=String(G.hands[0].length);
   if(b) b.textContent=String(G.stock.length);
   if(c) c.textContent = G.opened[0]?'فتحت':(G.phase==='draw'?'اسحب':(G.turn===0?'نزّل أو ارمي':'دور الخصم'));
+  var m=HUD.querySelector('#cc-melds');
+  if(m) m.textContent = G.table.length ? ('الأطقم: '+G.table.length+' مجموعة على الطربيزة') : 'الأطقم — لسه محدش نزّل';
 }
 function hudHtml(){
   return '<div class="cc-top"><div class="cc-title">كونكان</div>'+
@@ -422,6 +424,7 @@ function hudHtml(){
       '<div class="cc-box"><span>حالتك</span><b id="cc-state">اسحب</b></div>'+
     '</div></div>'+
     '<div class="cc-msg cg-msg" id="cc-msg">اسحب من السوري أو من الرمي</div>'+
+    '<div class="cc-melds" id="cc-melds">الأطقم — لسه محدش نزّل</div>'+
     '<div class="cc-acts" id="cc-acts"></div>'+
     '<div class="cc-seat cc-me">إنت</div>'+
     '<div class="cc-seat cc-partner">شريكك</div>'+
@@ -449,6 +452,7 @@ var CSS=''+
   'background:rgba(8,28,26,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none}'+
 '.cc-me{left:50%;transform:translateX(-50%);bottom:86px;background:rgba(217,169,76,.9);color:#2A1708}'+
 '.cc-partner{left:50%;transform:translateX(-50%);top:196px}'+
+'.cc-melds{position:absolute;left:50%;transform:translateX(-50%);top:46%;z-index:3;pointer-events:none;font:800 13px Tajawal,sans-serif;color:rgba(255,233,196,.72);background:rgba(8,20,14,.55);border:1px dashed rgba(243,197,106,.4);border-radius:12px;padding:5px 16px}'+
 '.cc-left{left:22%;top:20%}'+
 '.cc-right{right:22%;top:20%}';
 function actions(){
