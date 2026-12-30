@@ -421,16 +421,16 @@ try {
   try{
     var st=document.createElement('style'); st.id='cafe-sec-grid';
     st.textContent=[
-      'html body .cafe-host .sec-row,html body .sec-row{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;',
+      '.sec-screen .sec-row.sec-row{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;',
       '  gap:12px !important;padding:0 12px 16px !important;align-content:start !important;width:100% !important;box-sizing:border-box !important}',
-      'html body .sec-card{width:100% !important;height:auto !important;min-width:0 !important;min-height:0 !important;',
+      '.sec-screen .sec-card.sec-card{width:100% !important;height:auto !important;min-width:0 !important;min-height:0 !important;flex:none !important;',
       '  aspect-ratio:16/10 !important;border-radius:16px !important;overflow:hidden !important;',
       '  background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important}',
       'html body .sec-card img{width:100% !important;height:100% !important;object-fit:cover !important;display:block !important}',
       'html body .sec-card-plate{height:34% !important;min-height:34px !important;',
       '  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62) 40%,rgba(0,0,0,.94) 100%) !important}',
       'html body .sec-card-name{font-size:15px !important;font-weight:900 !important;color:#FFF !important;text-shadow:0 2px 6px rgba(0,0,0,.95) !important}',
-      '@media (max-width:900px){html body .sec-row{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}'
+      '@media (max-width:900px){.sec-screen .sec-row.sec-row{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}'
     ].join('\n');
     (document.head||document.documentElement).appendChild(st);
   }catch(e){}
