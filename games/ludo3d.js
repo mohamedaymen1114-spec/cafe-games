@@ -211,7 +211,7 @@ function build(host){
   ren.setSize(W,H,false); ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.0;
   host.appendChild(ren.domElement);
-  var scene=new THREE.Scene(); scene.background=new THREE.Color(0x2E6B4B); scene.environment=makeEnv(ren);
+  var scene=new THREE.Scene(); scene.background=new THREE.Color(0x14533A); scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(38, W/H, 0.1, 140);
   fitCam(cam, W, H);
 
@@ -470,7 +470,7 @@ function doRoll(){
   var lg=legal(0,GS.dice);
   if(!lg.length){
     NO_MOVE=1; paintHud();
-    setTimeout(function(){ NO_MOVE=0; endTurn(); }, 1700);
+    setTimeout(function(){ endTurn(); }, 2000);
     return;
   }
   paintHud();
@@ -481,7 +481,7 @@ function endTurn(){
   if(!GS||GS.over) return;
   SEL=null; clearRings();
   GS.turn=(GS.turn+1)%4; GS.rolled=false;
-  if(GS.turn===0){ paintHud(); return; }
+  if(GS.turn===0){ NO_MOVE=0; paintHud(); return; }
   paintHud();
   setTimeout(aiTurn, 500);
 }
@@ -555,7 +555,7 @@ function onTap(e){
 function mount(host, ctx){
   host.innerHTML='';
   var wrap=document.createElement('div');
-  wrap.style.cssText='position:absolute;inset:0;background:#2E6B4B';
+  wrap.style.cssText='position:absolute;inset:0;background:#14533A';
   host.appendChild(wrap);
   var api=build(wrap);
   wrap.addEventListener('pointerup', function(e){ try{ onTap(e); }catch(err){} });
@@ -591,7 +591,7 @@ window.Ludo3D={
   state:function(){ return GS?JSON.parse(JSON.stringify(GS)):null; },
   /* خطافات اختبار: بترجّع إحداثيات الشاشة لخانة، عشان النقر يبقى نقر حقيقي */
   legal:function(){ return GS?legal(0,GS.dice):[]; },
-  forceRoll:function(v){ if(!GS) return 'nogame'; GS.dice=v; GS.rolled=true; SEL=null; setDieFace(v); var lg=legal(0,v); if(!lg.length){ NO_MOVE=1; paintHud(); setTimeout(function(){ NO_MOVE=0; endTurn(); },1700); return lg; } paintHud(); markLegal(lg); return lg; },
+  forceRoll:function(v){ if(!GS) return 'nogame'; GS.dice=v; GS.rolled=true; SEL=null; setDieFace(v); var lg=legal(0,v); if(!lg.length){ NO_MOVE=1; paintHud(); setTimeout(function(){ endTurn(); },2000); return lg; } paintHud(); markLegal(lg); return lg; },
   pos:function(p,ti){ return GS?posOf(p,ti):null; },
   sel:function(){ return SEL; },
   cellScreen:function(row,col){ try{

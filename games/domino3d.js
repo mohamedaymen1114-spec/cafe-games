@@ -219,7 +219,7 @@ function buildMats(){
   MAT.wood=new THREE.MeshStandardMaterial({ map:RT.woodColor||tex(woodCanvas(),1,1), normalMap:RT.woodNormal||null, roughnessMap:RT.woodRough||null,
     normalScale:new THREE.Vector2(0.7,0.7), color:0xCE8340, roughness:0.40, metalness:0.05, envMapIntensity:0.75 });
   MAT.pipWall=new THREE.MeshBasicMaterial({ color:0x0A0908, side:THREE.BackSide });
-  MAT.pipFloor=new THREE.MeshBasicMaterial({ color:0x070606 });
+  MAT.pipFloor=new THREE.MeshBasicMaterial({ color:0x0B3326 });
   MAT.pipAO=new THREE.MeshBasicMaterial({ map:pipAOTex(), transparent:true, opacity:0.32, depthWrite:false });
   MAT.pipEdge=new THREE.MeshStandardMaterial({ color:0xFFF6E6, roughness:0.35, metalness:0.0, transparent:true, opacity:0.55 });
   MAT.pipArc=new THREE.MeshBasicMaterial({ map:arcTex(), transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending });
@@ -438,7 +438,7 @@ function build(host){
   ren.toneMappingExposure=0.80;
   host.appendChild(ren.domElement);
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x050b08);
+  scene.background=new THREE.Color(0x14533A);
   scene.environment=makeEnv(ren);
   loadHDRI(ren, scene);
   var cam=new THREE.PerspectiveCamera(33, W/H, 0.1, 80);

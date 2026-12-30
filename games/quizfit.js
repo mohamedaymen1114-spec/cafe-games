@@ -15,10 +15,10 @@ P.forEach(function(p){
     '.'+p+'-stage{width:100% !important;max-width:none !important;display:flex !important;flex-direction:column !important;'+
       'align-items:center !important;justify-content:center !important;gap:clamp(14px,2.2vh,22px) !important}'+
     /* صندوق السؤال ٦٥–٧٥٪ من العرض ونصه ٢٦–٣٢px */
-    '.'+p+'-q{width:min(100%,72vw) !important;max-width:none !important;margin:0 auto !important;'+
+    '.'+p+'-q{width:min(100%,90vw) !important;max-width:none !important;margin:0 auto !important;'+
       'font-size:clamp(24px,3.4vh,32px) !important;padding:clamp(18px,3vh,30px) 20px !important}'+
     /* الإجابات: كل زرار ~٤٨٪ عرض و~٢٨٪ ارتفاع، بفراغ حقيقي بينها */
-    '.'+p+'-opts{max-width:none !important;width:min(100%,72vw) !important;margin:0 auto !important;'+
+    '.'+p+'-opts{max-width:none !important;width:min(100%,90vw) !important;margin:0 auto !important;'+
       'grid-template-columns:1fr 1fr !important;grid-auto-rows:minmax(0,1fr) !important;'+
       'gap:clamp(16px,2.4vh,24px) !important;flex:0 1 auto !important;'+
       'height:clamp(200px,30vh,260px) !important;min-height:0 !important}'+

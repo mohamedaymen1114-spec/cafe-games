@@ -115,7 +115,7 @@ function build(){
   /* the room behind the table: a designed dark backdrop, not a photograph. a warm pool
      of light sits behind the table, fine pinstripes give it a surface, and a heavy
      vignette keeps the corners black so the table is the only bright thing on screen */
-  scene.background = new THREE.Color(0x0b0704);
+  scene.background = new THREE.Color(0x14533A);
   (function(){
     var bC = document.createElement('canvas'); bC.width = 1024; bC.height = 512;
     var b = bC.getContext('2d');
@@ -1612,7 +1612,7 @@ function mount(host, ctx){
     document.head.appendChild(st0);
   }
   var root = el('div','b3-root');
-  root.style.cssText = 'position:absolute;inset:0;background:#3a2412;overflow:hidden';
+  root.style.cssText = 'position:absolute;inset:0;background:#14533A;overflow:hidden';
   var canvasHost = el('div','b3-canvas');
   canvasHost.style.cssText = 'position:absolute;inset:0 0 0 0';
   root.appendChild(canvasHost);

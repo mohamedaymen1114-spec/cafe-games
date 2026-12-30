@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1264';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1265';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -5269,10 +5269,10 @@ var THEMES = {
              ink:'#2E2317', muted:'#7C6A54', gold:'#B8842A', gold2:'#D8A43A',
              root:'radial-gradient(120% 80% at 50% -10%,#FFF3DA 0%,#F6E7CC 45%,#EFDFC4 100%)',
              lobby:'radial-gradient(120% 90% at 70% 0%,rgba(255,214,150,.5),rgba(255,255,255,0) 60%),linear-gradient(180deg,#FFF8EC 0%,#F2E4CC 100%)' },
-  dark:    { bg1:'#0B0B0D', bg2:'#151518', card:'#1A1A1F', card2:'#232329', line:'rgba(255,255,255,.14)',
-             ink:'#F2F2F5', muted:'#9A9AA5', gold:'#F3C56A', gold2:'#D8A43A',
-             root:'radial-gradient(120% 80% at 50% -10%,#242428 0%,#141417 45%,#0B0B0D 100%)',
-             lobby:'radial-gradient(120% 90% at 70% 0%,rgba(243,197,106,.12),rgba(0,0,0,0) 60%),linear-gradient(180deg,#121214 0%,#08080A 100%)' },
+  dark:    { bg1:'#0B3326', bg2:'#14533A', card:'#123F2E', card2:'#17513A', line:'rgba(243,197,106,.22)',
+             ink:'#F5FBF6', muted:'#A9C9B7', gold:'#F3C56A', gold2:'#D8A43A',
+             root:'radial-gradient(120% 80% at 50% -10%,#1E6B4A 0%,#14533A 45%,#0B3326 100%)',
+             lobby:'radial-gradient(120% 90% at 70% 0%,rgba(243,197,106,.14),rgba(0,0,0,0) 60%),linear-gradient(180deg,#14533A 0%,#0B3326 100%)' },
   emerald: { bg1:'#042A22', bg2:'#064035', card:'#0A4E3F', card2:'#0D6350', line:'rgba(255,214,143,.28)',
              ink:'#EAFFF7', muted:'#9FD9C7', gold:'#FFD98F', gold2:'#E0AE4C',
              root:'radial-gradient(120% 80% at 50% -10%,#0C7A60 0%,#064737 45%,#032019 100%)',
