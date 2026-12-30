@@ -448,28 +448,23 @@ function fitCamera(){
   /* الطاولة تملأ الكادر: بنجيب مسافة «تحتوي» الطاولة كلها وبعدين نقرّب ٣٢٪ عشان الجوخ ياخد الشاشة */
   /* كروت الموزّع على z=-1.8 كانت بتتقص من فوق، فالكادر بقى يحتوي الصف ده كمان */
   /* a tighter box around the cards: the felt fills the frame and the shoe stays inside it */
-  /* منطقة اللعب كلها (كروت الموزّع + كروت البيوت + الدايره + شريط النتيجة) لازم تبقى جوه الكادر،
-     والكروت واقفة بميل فبنقيس حدّها العلوي كمان (y=0.85) مش الأرض بس */
-  var corners=[[-2.75,-2.55],[2.75,-2.55],[-2.75,4.95],[2.75,4.95]];
-  var heights=[0.05,0.85];
+  var corners=[[-2.55,-2.62],[2.55,-2.62],[-2.55,1.45],[2.55,1.45]];
   var dFit=14;
-  for(var d=5.0; d<=34.0; d+=0.15){
+  for(var d=5.0; d<=30.0; d+=0.15){
     T.cam.position.set(0, d*1.12, d*0.55);
-    T.cam.lookAt(0, 0, 0.55);
+    T.cam.lookAt(0, 0, -0.05);
     T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
     var ok=true;
-    for(var i=0;i<corners.length && ok;i++){
-      for(var hi=0; hi<heights.length; hi++){
-        var v=new THREE.Vector3(corners[i][0], heights[hi], corners[i][1]).project(T.cam);
-        if(Math.abs(v.x)>0.985 || Math.abs(v.y)>0.985){ ok=false; break; }
-      }
+    for(var i=0;i<corners.length;i++){
+      var v=new THREE.Vector3(corners[i][0], 0.05, corners[i][1]).project(T.cam);
+      if(Math.abs(v.x)>0.99 || Math.abs(v.y)>0.99){ ok=false; break; }
     }
     if(ok){ dFit=d; break; }
   }
   /* dz هو بعد الكاميرا: كل ما يكبر، الكادر يوسع. الرقم الصغير كان بيقرّب ويقص صف الموزّع */
-  var dz=dFit*((w/h)<1.15?1.02:1.02);
+  var dz=dFit*((w/h)<1.15?1.10:1.32);
   T.cam.position.set(0, dz*1.12, dz*0.55);
-  T.cam.lookAt(0, 0, 0.55);
+  T.cam.lookAt(0, 0, -0.05);
   T.cam.updateProjectionMatrix();
 }
 
@@ -539,7 +534,7 @@ function drawMarks(){
   T.markTex.needsUpdate=true;
 }
 function cardSlotPos(n, cx, cz){
-  var step = n<=1 ? 0 : Math.min(1.68, 5.1/(n-1));
+  var step = n<=1 ? 0 : Math.min(1.45, 4.6/(n-1));
   var out=[];
   for(var i=0;i<n;i++){
     out.push({ x: cx + (i-(n-1)/2)*step, z: cz + i*0.055, rz: 0 });
