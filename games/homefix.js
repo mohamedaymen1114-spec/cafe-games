@@ -346,3 +346,41 @@ try {
     (document.head||document.documentElement).appendChild(s);
   }catch(e){}
 })();
+
+/* شرائح الفئات: كانت بتتنادى عليها showSectionLobby وهي مش بتعمل حاجة، فالدوسة على
+   «ألعاب الورق» مكانتش بتغيّر ولا كارت. الفلترة بقت هنا: كل قسم في اللوبي عنده عنوان
+   (.lb-group-h) وتحته شبكة (.lb-gamegrid)، فبنخفي كل الأقسام ما عدا المختار. */
+(function(){
+  try{
+    var ALL='كل الألعاب';
+    function label(node){ return (node && node.textContent ? node.textContent : '').trim(); }
+    function applyChip(chip){
+      var want=label(chip), all=(want===ALL);
+      var chips=[].slice.call(document.querySelectorAll('.lb-chip'));
+      chips.forEach(function(c){ c.classList.toggle('on', c===chip); });
+      var groups=document.querySelector('.lb-groups');
+      if(!groups) return;
+      var nodes=[].slice.call(groups.querySelectorAll('.lb-group-h, .lb-gamegrid'));
+      var cur='';
+      nodes.forEach(function(n){
+        if(n.classList.contains('lb-group-h')){
+          var t=n.querySelector('.lb-group-t');
+          cur=t?label(t):'';
+          n.style.display=(all||cur===want)?'':'none';
+        } else {
+          n.style.display=(all||cur===want)?'':'none';
+        }
+      });
+      groups.scrollTop=0;
+      var hero=document.querySelector('.lb-hero-name');
+      if(hero && !all) hero.textContent=want;
+      try{ if(window.CafeAudio) CafeAudio.sfx('tap'); }catch(e){}
+    }
+    document.addEventListener('click', function(ev){
+      var t=ev.target;
+      var chip=(t&&t.closest)?t.closest('.lb-chip'):null;
+      if(!chip) return;
+      applyChip(chip);
+    }, true);
+  }catch(e){}
+})();
