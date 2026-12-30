@@ -695,7 +695,22 @@ var CSS = `
   .dm-game .dm-spot{display:none !important;}
   .dm-game .dm-bet{left:0 !important;right:0 !important;bottom:auto !important;top:53% !important;text-align:center !important;font-size:11px !important;font-weight:700 !important;opacity:.7;}
   .dm-game .dm-wall{right:24px;top:112px;bottom:150px;width:34px;}
-  .dm-game .dm-strip{left:14px !important;top:auto !important;bottom:150px !important;transform:none !important;max-width:250px !important;flex-wrap:wrap !important;justify-content:flex-start !important;opacity:.9}
+  /* the hand sits clear of the screen edge */
+  .dm-game > .dm-handwrap{bottom:calc(64px + env(safe-area-inset-bottom)) !important}
+  /* the value chips duplicated the tiles on the hand: gone */
+  .dm-game .dm-strip{display:none !important}
+  /* the opponent's seat: avatar, name and score on one row, tiles under them */
+  .dm-game .dm-seat-top{top:12px !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;
+    width:auto !important;max-width:none !important;display:flex !important;align-items:center !important;gap:14px !important;
+    padding:8px 20px !important;border-radius:18px !important}
+  .dm-game .dm-seat-top .dm-seat-head{flex:0 0 auto !important}
+  /* the stock is a small pile with its number, not a column down the edge */
+  .dm-game .dm-wall{right:20px !important;top:104px !important;bottom:auto !important;width:72px !important;height:72px !important;
+    display:flex !important;align-items:center !important;justify-content:center !important;
+    background:rgba(6,26,20,.85) !important;border:1px solid rgba(243,197,106,.45) !important;border-radius:16px !important;
+    box-shadow:0 8px 18px rgba(0,0,0,.45) !important}
+  .dm-game .dm-wall i{display:none !important}
+  .dm-game .dm-wall span{margin:0 !important;font-size:24px !important;color:#FFE2A8 !important}
   .dm-game .dm-wall i{width:31px;height:17px;}
 
   /* 1+3. a darker warm teal with a real spotlight in the middle and a heavy vignette */
