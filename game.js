@@ -3777,7 +3777,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1399';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1400';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7128,23 +7128,108 @@ function renderLobbyHome(){
       bot.appendChild(trow);
     } catch(e){}
 
-    var stakeRow = el('div','ge-stake');
-    stakeRow.appendChild(el('span','ge-stake-l','قيمة الدخول'));
-    stakeRow.appendChild(el('b','ge-stake-v', fmtNum(stakeCurrent()) + ' كوينز'));
-    var change = el('button','ge-stake-b','تغيير');
-    change.type = 'button';
-    change.addEventListener('click', function(){
-      try { CafeAudio.sfx('tap'); } catch(e){}
-      try { showGameOptions({ game: id }); } catch(e){}
-    });
-    stakeRow.appendChild(change);
-    bot.appendChild(stakeRow);
+    /* الوضع ومبلغ اللعب على نفس شاشة الدخول: اللاعب يختار وبيدوس «العب» على طول */
+    var COIN_MODE_GAMES = { roulette:1 };
+    var geNote = null;
+    function geSay(txt){
+      if (!geNote){
+        geNote = el('div','ge-note');
+        geNote.style.cssText = 'margin:8px 2px 0;padding:9px 12px;border-radius:12px;text-align:center;font:900 13px Tajawal,sans-serif;line-height:1.6;color:#FFE9C9;background:linear-gradient(180deg,rgba(120,40,40,.9),rgba(70,16,16,.9));border:1px solid rgba(255,170,120,.45)';
+        bot.appendChild(geNote);
+      }
+      geNote.textContent = txt || '';
+      geNote.style.display = txt ? 'block' : 'none';
+    }
+    function geSignedIn(){ try { return !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn()); } catch(e){ return false; } }
+    if (COIN_MODE_GAMES[id]){
+      var modeNow = geSignedIn() ? 'coins' : 'practice';
+      try { var _m = gopts(id).mode; if (_m === 'coins' || _m === 'practice') modeNow = _m; } catch(e){}
+      var mrow = el('div','ge-setrow');
+      mrow.appendChild(el('span','ge-setl','الوضع'));
+      var mgrid = el('div','ge-mgrid');
+      mgrid.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+      var mbtns = {};
+      [['coins','كوينز', geSignedIn() ? 'من رصيدك' : 'سجّل دخول الأول'],
+       ['practice','تدريب','بدون كوينز']].forEach(function(o){
+        var mb = el('button','ge-mcard' + (modeNow === o[0] ? ' on' : ''));
+        mb.type = 'button';
+        mb.appendChild(el('b', null, o[1]));
+        mb.appendChild(el('span', null, o[2]));
+        if (o[0] === 'coins' && !geSignedIn()) mb.style.opacity = '.55';
+        mb.addEventListener('click', function(){
+          try { CafeAudio.sfx('tap'); } catch(e){}
+          if (o[0] === 'coins' && !geSignedIn()){ geSay('سجّل دخول الأول عشان تلعب بالكوينز. تقدر تلعب تدريب دلوقتي.'); return; }
+          modeNow = o[0];
+          try { setGopts(id, { mode: o[0] }); } catch(e){}
+          for (var k in mbtns) mbtns[k].classList.remove('on');
+          mb.classList.add('on');
+          geSay('');
+        });
+        mbtns[o[0]] = mb;
+        mgrid.appendChild(mb);
+      });
+      mrow.appendChild(mgrid);
+      bot.appendChild(mrow);
+
+      var srow2 = el('div','ge-setrow');
+      srow2.appendChild(el('span','ge-setl','مبلغ اللعب'));
+      var sgrid = el('div','ge-mgrid');
+      var ladder = [50,100,200,500];
+      var curStake = stakeCurrent();
+      if (ladder.indexOf(curStake) < 0) ladder.push(curStake);
+      sgrid.style.gridTemplateColumns = 'repeat(' + ladder.length + ',minmax(0,1fr))';
+      var sbtns = [];
+      ladder.forEach(function(v){
+        var sb = el('button','ge-mcard' + (v === curStake ? ' on' : ''));
+        sb.type = 'button';
+        sb.appendChild(el('b', null, fmtNum(v)));
+        sb.addEventListener('click', function(){
+          try { CafeAudio.sfx('tap'); } catch(e){}
+          try { store(STAKE_KEY, String(v)); } catch(e){}
+          sbtns.forEach(function(x){ x.classList.remove('on'); });
+          sb.classList.add('on');
+          curStake = v;
+          geSay('');
+        });
+        sbtns.push(sb);
+        sgrid.appendChild(sb);
+      });
+      srow2.appendChild(sgrid);
+      bot.appendChild(srow2);
+    }
+    if (!COIN_MODE_GAMES[id]){
+      var stakeRow = el('div','ge-stake');
+      stakeRow.appendChild(el('span','ge-stake-l','قيمة الدخول'));
+      stakeRow.appendChild(el('b','ge-stake-v', fmtNum(stakeCurrent()) + ' كوينز'));
+      var change = el('button','ge-stake-b','تغيير');
+      change.type = 'button';
+      change.addEventListener('click', function(){
+        try { CafeAudio.sfx('tap'); } catch(e){}
+        try { showGameOptions({ game: id }); } catch(e){}
+      });
+      stakeRow.appendChild(change);
+      bot.appendChild(stakeRow);
+    }
 
     var acts = el('div','ge-acts');
     var play = el('button','ge-play','العب');
     play.type = 'button';
     play.addEventListener('click', function(){
       try { CafeAudio.sfx('tap'); } catch(e){}
+      /* الكوينز مسار فلوس: لو الرصيد مش كفاية نقولها بصراحة بدل ما اللعبة تسقط في التدريب */
+      if (COIN_MODE_GAMES[id]){
+        var md = 'practice';
+        try { md = gopts(id).mode || md; } catch(e){}
+        if (md === 'coins'){
+          if (!geSignedIn()){ geSay('سجّل دخول عشان تلعب بالكوينز.'); return; }
+          var balNow = 0; try { balNow = Number(Coins.balance()) || 0; } catch(e){ balNow = 0; }
+          var stNow = stakeCurrent();
+          if (balNow < stNow){
+            geSay('معندكش كوينز كافية — الرصيد ' + fmtNum(balNow) + ' ومبلغ اللعب ' + fmtNum(stNow) + '. قلّل المبلغ أو العب تدريب.');
+            return;
+          }
+        }
+      }
       root.classList.add('ge-out');
       setTimeout(function(){ if (root.parentNode) root.parentNode.removeChild(root); }, 180);
       setTimeout(function(){ launch(id, cab, true); }, 220);
@@ -8210,6 +8295,7 @@ function openGameNow(def){
   var ctx = {
     mode: (function(){ try { return gopts(def && def.id).mode || 'normal'; } catch(e){ return 'normal'; } })(),
     coins: Coins,
+    stake: stakeCurrent(),
     settings: S.settings,
     onExit: backHome,
     openCoins: showCoins

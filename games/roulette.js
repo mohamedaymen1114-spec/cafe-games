@@ -100,6 +100,11 @@ function mount(host, ctx){
      online, this device in training */
   var live = false;
   try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){ live = false; }
+  /* الوضع اللي اتاختار في شاشة الدخول هو اللي يحكم، مش حالة الدخول لوحدها */
+  S.modeWanted = '';
+  try { S.modeWanted = (ctx && ctx.mode) || ''; } catch(e){ S.modeWanted = ''; }
+  if (S.modeWanted === 'practice') live = false;
+  try { var st0 = Number(ctx && ctx.stake); if (st0 > 0) S.stake = st0; } catch(e){}
   var badge = document.createElement('div'); badge.className='rl-badge' + (live ? ' rl-badge-live' : ''); badge.textContent = live ? 'كوينز' : 'تدريب';
   var ver = document.createElement('span'); ver.className='rl-ver'; ver.textContent='v'+((window.CafeGames&&window.CafeGames.buildVersion)||'');
   top.appendChild(back); top.appendChild(nm); top.appendChild(ver); top.appendChild(bal); top.appendChild(badge);
@@ -131,7 +136,9 @@ function mount(host, ctx){
 
   var foot = document.createElement('div'); foot.className='rl-foot';
   var stake = document.createElement('div'); stake.className='rl-stake';
-  [50,75,100].forEach(function(v){
+  var LADDER = [50,100,200,500];
+  if (LADDER.indexOf(S.stake) < 0) LADDER.push(S.stake);
+  LADDER.forEach(function(v){
     var c = document.createElement('button'); c.className='rl-chip'+(v===S.stake?' on':''); c.textContent=String(v);
     c.addEventListener('click', function(){
       S.stake=v; [].slice.call(stake.children).forEach(function(x){ x.className='rl-chip'; }); c.className='rl-chip on';
@@ -250,7 +257,17 @@ function doSpin(){
   setTimeout(function(){ sfx('flip'); }, 600);
   var live = false;
   try { live = !!(window.CafeBackend && CafeBackend.signedIn && CafeBackend.signedIn() && navigator.onLine !== false); } catch(e){ live = false; }
+  if (S.modeWanted === 'practice') live = false;
   if (live){
+    /* الكوينز مسار فلوس: رصيد مش كفاية = رسالة واضحة، مش لفة تدريب صامتة */
+    var balNow = 0;
+    try { balNow = Number(S.ctx && S.ctx.coins && S.ctx.coins.balance ? S.ctx.coins.balance() : 0) || 0; } catch(e){ balNow = 0; }
+    if (balNow < Number(S.stake || 0)){
+      S.busy = false; S.spinBtn.disabled = false;
+      S.msg.textContent = 'معندكش كوينز كافية — الرصيد ' + balNow + ' ومبلغ اللعب ' + S.stake;
+      try { sfx('lose'); } catch(e){}
+      return;
+    }
     var spinId = uuid4();
     var attempt = function(tries){
       return CafeBackend.rpc('play_roulette', { p_bet: S.bet, p_stake: S.stake, p_spin_id: spinId })
@@ -265,6 +282,7 @@ function doSpin(){
           if (tries < 1) return new Promise(function(r){ setTimeout(r, 800); }).then(function(){ return attempt(tries + 1); });
           if (window.CafeWarn) CafeWarn('roulette call failed', err);
           try { S.badge.textContent = 'تدريب'; S.badge.className = 'rl-badge'; } catch(e){ if (window.CafeWarn) CafeWarn('roulette badge', e); }
+          try { S.msg.textContent = 'السيرفر ما ردش — اللفة دي تدريب ومفيش كوينز اتخصمت'; } catch(e){}
           spinTo(drawNumber(), null);
         });
     };
