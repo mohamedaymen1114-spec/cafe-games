@@ -1784,19 +1784,25 @@ function mount(host, ctx){
   pwWrap.style.cursor = 'ns-resize';
   pwTxt.style.pointerEvents = 'none';
   var pwActive = false;
-  pwWrap.addEventListener('pointerdown', function(e){
+  /* the drag follows the finger even when it leaves the bar, and a touch that lands a
+     few pixels beside the bar still counts: a thumb is wider than 26px */
+  function winMove(e){ if (!pwActive) return; pwAt(e); try{ e.preventDefault(); }catch(x){} }
+  function winUp(e){ if (!pwActive) return; pwEnd(e); }
+  function pwStart(e){
     if (S.run || S.turn !== 0) return;
     pwActive = true; pwAt(e);
-    try { pwWrap.setPointerCapture(e.pointerId); } catch(err){}
-    e.preventDefault(); e.stopPropagation();
-  });
-  pwWrap.addEventListener('pointermove', function(e){
-    if (!pwActive) return;
-    pwAt(e); e.preventDefault(); e.stopPropagation();
-  });
+    try { window.addEventListener('pointermove', winMove, true); window.addEventListener('pointerup', winUp, true); } catch(err){}
+    try { e.preventDefault(); e.stopPropagation(); } catch(err){}
+  }
+  root.addEventListener('pointerdown', function(e){
+    var r = pwWrap.getBoundingClientRect();
+    if (e.clientX >= r.left - 18 && e.clientX <= r.right + 18 && e.clientY >= r.top - 18 && e.clientY <= r.bottom + 18) pwStart(e);
+  }, true);
+  pwWrap.addEventListener('pointerdown', pwStart);
   function pwEnd(e){
     if (!pwActive) return;
     pwActive = false;
+    try { window.removeEventListener('pointermove', winMove, true); window.removeEventListener('pointerup', winUp, true); } catch(err){}
     var p = S.pw;
     setPw(0);
     if (p > 0.05) shoot(2.6 + p * 5.4);
