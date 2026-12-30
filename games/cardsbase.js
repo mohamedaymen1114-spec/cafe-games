@@ -121,7 +121,7 @@
       var face = new THREE.ShapeGeometry(shape, 8);
       var pos = face.attributes.position, uv = face.attributes.uv;
       for (var i = 0; i < pos.count; i++){
-        uv.setXY(i, (pos.getX(i) + w/2) / w, 1 - (pos.getY(i) + h/2) / h);
+        uv.setXY(i, (pos.getX(i) + w/2) / w, (pos.getY(i) + h/2) / h);
       }
       uv.needsUpdate = true;
       face.rotateX(-Math.PI/2);
