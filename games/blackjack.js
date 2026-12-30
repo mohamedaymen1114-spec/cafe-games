@@ -11,9 +11,9 @@ var CSS = `
 .bj-top{position:absolute;top:0;left:0;right:112px;z-index:6;display:flex;align-items:center;gap:7px;padding:8px 12px 6px;justify-content:center;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,9,.82),rgba(4,12,9,0))}
 .bj-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,20,14,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:3px 12px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .bj-tag b{color:#FFF6DE;font-size:13px}
-.bj-msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;width:max-content;max-width:92%;text-align:center;font:900 14px 'Tajawal',sans-serif;
+.bj-msg{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:70;width:max-content;max-width:88%;text-align:center;font:900 14px 'Tajawal',sans-serif;
   color:#FFF3D2;background:rgba(4,20,14,.92);border:1px solid rgba(243,197,106,.45);border-radius:13px;padding:9px 18px;
-  box-shadow:0 14px 34px rgba(0,0,0,.66);display:none}
+  box-shadow:0 14px 34px rgba(0,0,0,.66);display:none;pointer-events:none}
 .bj-msg.show{display:block}
 .bj-msg b{color:#FFE9A8}
 .bj-ctl{position:absolute;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));flex-wrap:wrap;
@@ -88,8 +88,11 @@ function settle(){
   say(head + (d>21 ? ' · الموزّع زاد عن 21 ('+d+')' : ' · الموزّع '+d));
   paint();
 }
-function say(t){ var el=S.root&&S.root.querySelector('.bj-msg'); if(!el) return; el.innerHTML=t; el.classList.add('show'); }
-function hideMsg(){ var el=S.root&&S.root.querySelector('.bj-msg'); if(el) el.classList.remove('show'); }
+var msgT=null;
+function say(t){ var el=S.root&&S.root.querySelector('.bj-msg'); if(!el) return; el.innerHTML=t; el.classList.add('show');
+  /* الشريط ميتغطّاش على «رجوع» ولا يبلع ضغطة: pointer-events:none + بيختفي لوحده بعد 3 ثواني */
+  if(msgT) clearTimeout(msgT); msgT=setTimeout(function(){ hideMsg(); }, 3000); }
+function hideMsg(){ var el=S.root&&S.root.querySelector('.bj-msg'); if(el) el.classList.remove('show'); if(msgT){ clearTimeout(msgT); msgT=null; } }
 
 /* ---------- textures ---------- */
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
@@ -679,7 +682,7 @@ function mount(host){
   var sc=document.createElement('div'); sc.className='bj-tag bj-score'; sc.innerHTML='جولات <b>0</b> · كسبت <b>0</b> · خسرت <b>0</b>';
   top.appendChild(t1); top.appendChild(bank); top.appendChild(sc);
   var msg=document.createElement('div'); msg.className='bj-msg';
-  stage.appendChild(top); stage.appendChild(msg);
+  stage.appendChild(top); root.appendChild(msg);
   var ctl=document.createElement('div'); ctl.className='bj-ctl';
   S.btns={};
   (function(){
