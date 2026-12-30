@@ -11,7 +11,7 @@ var CSS = `
 .bj-top{position:absolute;top:0;left:0;right:112px;z-index:6;display:flex;align-items:center;gap:7px;padding:8px 12px 6px;justify-content:center;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,9,.82),rgba(4,12,9,0))}
 .bj-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,20,14,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:3px 12px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .bj-tag b{color:#FFF6DE;font-size:13px}
-.bj-msg{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:70;width:max-content;max-width:88%;text-align:center;font:900 14px 'Tajawal',sans-serif;
+.bj-msg{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:70;width:max-content;max-width:88%;text-align:center;font:900 14px 'Tajawal',sans-serif;
   color:#FFF3D2;background:rgba(4,20,14,.92);border:1px solid rgba(243,197,106,.45);border-radius:13px;padding:9px 18px;
   box-shadow:0 14px 34px rgba(0,0,0,.66);display:none;pointer-events:none}
 .bj-msg.show{display:block}
