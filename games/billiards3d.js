@@ -2090,7 +2090,14 @@ function mount(host, ctx){
       var r = surf.getBoundingClientRect();
       if (S.ballInHand){
         var spot = clothAt(e.clientX, e.clientY, r);
-        if (spot){ if (S.bihTimer) clearTimeout(S.bihTimer); setCueBall(spot[0], spot[1]); }
+        if (spot){
+          if (S.bihTimer) clearTimeout(S.bihTimer);
+          setCueBall(spot[0], spot[1]);
+          /* the tap that puts the ball down is not a shot: the same finger lifting
+             must not send it off at zero power */
+          S._bihT = Date.now();
+          try { var tc2=document.querySelector('.b3-turn'); if(tc2) tc2.textContent='الكورة اتحطت — اسحب على الجوخ وحدد القوة'; } catch(x){}
+        }
         e.preventDefault();
         return;
       }
@@ -2128,6 +2135,7 @@ function mount(host, ctx){
     function endDrag(e){
       if (!drag) return;
       drag = null;
+      if (S._bihT && Date.now() - S._bihT < 450){ S._bihT = 0; setPw(0); return; }
       var pw = S.pw;
       setPw(0);
       if (pw > 0.05){ shoot(2.6 + pw * 5.4); }
