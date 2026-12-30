@@ -8,7 +8,7 @@ var SUITS=[
   {k:'S', ar:'♠', name:'سباتي', color:'#1A1A1E'},
   {k:'H', ar:'♥', name:'كبة',   color:'#B3202A'},
   {k:'D', ar:'♦', name:'ديناري',color:'#B3202A'},
-  {k:'C', ar:'♣', name:'سباتي', color:'#1A1A1E'}
+  {k:'C', ar:'♣', name:'بستوني', color:'#1A1A1E'}
 ];
 var RANKS=[{k:'7',v:1},{k:'8',v:2},{k:'9',v:3},{k:'J',v:4},{k:'Q',v:5},{k:'K',v:6},{k:'10',v:7},{k:'A',v:8}];
 var ORDER_NORMAL='789JQK10A';
@@ -35,7 +35,7 @@ function woodCanvas(){
 }
 function feltCanvas(){
   var N=512,c=cv(N,N),g=c.getContext('2d');
-  g.fillStyle='#0E5138'; g.fillRect(0,0,N,N);
+  g.fillStyle='#0B3A2A'; g.fillRect(0,0,N,N);
   for(var i=0;i<12000;i++){
     g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.035)':'rgba(0,0,0,0.05)';
     g.fillRect(Math.random()*N,Math.random()*N,1.5,1.5);
@@ -90,7 +90,7 @@ function makeEnv(ren){
 }
 function buildMats(){
   MAT.wood=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(),2,2), color:0xC69A6E, roughness:0.42, clearcoat:0.4, clearcoatRoughness:0.32, envMapIntensity:0.8 });
-  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),3,3), color:0xE6F2E9, roughness:0.94, sheen:0.3, sheenColor:new THREE.Color(0x1f7d55), envMapIntensity:0.25 });
+  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),3,3), color:0x9FCDBB, roughness:0.94, sheen:0.3, sheenColor:new THREE.Color(0x1f7d55), envMapIntensity:0.25 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.22, metalness:0.95, envMapIntensity:1.2 });
   MAT.cardFace={}; MAT.cardBack=null;
 }
@@ -291,8 +291,9 @@ var CSS=''+
   'background:rgba(12,26,20,.8);border:1px solid rgba(255,206,140,.3);box-shadow:0 8px 20px rgba(0,0,0,.45)}'+
 '.bl-box span{font:800 11px Tajawal,sans-serif;color:rgba(255,214,168,.9)}'+
 '.bl-box b{font:900 16px Tajawal,sans-serif;color:#FFF3E2;direction:ltr}'+
-'.bl-msg{position:absolute;left:0;right:0;bottom:104px;text-align:center;font:900 16px Tajawal,sans-serif;color:#FFE6C0;'+
-  'text-shadow:0 2px 10px rgba(0,0,0,.9);z-index:3;pointer-events:none}'+
+'.bl-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;text-align:center;font:900 16px Tajawal,sans-serif;color:#FFE6C0;'+
+  'background:rgba(8,26,20,.88);border:1px solid rgba(255,206,140,.35);border-radius:13px;padding:6px 18px;'+
+  'box-shadow:0 8px 22px rgba(0,0,0,.5);z-index:4;pointer-events:none;max-width:min(88%,720px)}'+
 '.bl-bid{position:absolute;left:0;right:0;bottom:18px;display:flex;gap:9px;justify-content:center;z-index:3}'+
 '.bl-bid button{border:0;border-radius:15px;padding:11px 20px;font:900 15px Tajawal,sans-serif;cursor:pointer;'+
   'background:linear-gradient(180deg,#FFE0A8,#D9A94C);color:#2A1708;box-shadow:0 6px 0 #8A5F1C,0 12px 24px rgba(0,0,0,.45)}'+
@@ -301,10 +302,10 @@ var CSS=''+
 '.bl-seat{position:absolute;z-index:3;font:900 13px Tajawal,sans-serif;color:#FFE9C4;'+
   'background:rgba(10,26,20,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none;'+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
-'.bl-me{left:50%;transform:translateX(-50%);bottom:6px;background:rgba(217,169,76,.9);color:#2A1708}'+
-'.bl-partner{left:50%;transform:translateX(-50%);top:118px}'+
-'.bl-left{left:14px;top:46%}'+
-'.bl-right{right:14px;top:46%}';
+'.bl-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
+'.bl-partner{left:50%;transform:translateX(-50%);top:96px}'+
+'.bl-left{left:96px;top:38%}'+
+'.bl-right{right:52px;top:38%}';
 
 function bidButtons(){
   var box=HUD.querySelector('#bl-bid');
@@ -381,7 +382,7 @@ function closeTrick(){
   var pts=pointsOf(G.trick.map(function(t){ return t.card; }));
   G.pts[bestSeat%2]+=pts;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
-  say((bestSeat%2===0?'كوتنا':'كوتهم')+' · '+pts+' نقطة');
+  say((bestSeat%2===0?'كوتنا':'كوتهم')+' · '+pts+' نقطة · '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين'))));
   renderTable(); paintHud();
   var keep=G.trick.slice();
   setTimeout(function(){
@@ -391,7 +392,7 @@ function closeTrick(){
     if(G.played>=8){ endGame(); return; }
     if(bestSeat===0){ say('دورك'); paintHud(); }
     else { setTimeout(aiTurn,420); }
-  }, 950);
+  }, 1500);
   G.trick=keep;
   G.busy=false; G.played++;
   G.turn=bestSeat; G.leader=bestSeat;
