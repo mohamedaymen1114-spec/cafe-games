@@ -358,7 +358,7 @@ function renderTable(){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
     var sel=G.sel.indexOf(i)>=0;
-    m.position.set((i-(n-1)/2)*0.60, sel?0.14:0.02, 3.15);
+    m.position.set((i-(n-1)/2)*Math.min(0.58,6.8/Math.max(1,n-1)), sel?0.14:0.02, 3.15);
     m.rotation.set(Math.PI/2,0,0);
     m.userData.idx=i;
     m.userData.card=c;
@@ -441,8 +441,8 @@ var CSS=''+
   'background:rgba(8,28,26,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none}'+
 '.cc-me{left:50%;transform:translateX(-50%);bottom:86px;background:rgba(217,169,76,.9);color:#2A1708}'+
 '.cc-partner{left:50%;transform:translateX(-50%);top:196px}'+
-'.cc-left{left:520px;top:28%}'+
-'.cc-right{right:520px;top:28%}';
+'.cc-left{left:22%;top:20%}'+
+'.cc-right{right:22%;top:20%}';
 function actions(){
   var box=HUD.querySelector('#cc-acts');
   if(!box) return;

@@ -231,7 +231,7 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
-    m.position.set((i-(n-1)/2)*0.66, 0.02, 3.15);
+    m.position.set((i-(n-1)/2)*Math.min(0.72,6.8/Math.max(1,n-1)), 0.02, 3.15);
     m.rotation.x=Math.PI/2; m.rotation.z=0.0;
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
@@ -244,9 +244,9 @@ function renderTable(){
     for(var i=0;i<n;i++){
       var m=cardMesh(G.hands[s[0]][i],false);
       var off=(i-(n-1)/2)*0.34;
-      if(s[0]===1) m.position.set(-3.9+off*0.2, 0.02, 0.5+off);
+      if(s[0]===1) m.position.set(-4.05+off*0.2, 0.02, -0.35+off);
       else if(s[0]===2) m.position.set(off, 0.02, -3.6);
-      else m.position.set(3.9+off*0.2, 0.02, 0.5+off);
+      else m.position.set(4.05+off*0.2, 0.02, -0.35+off);
       m.rotation.x=-Math.PI/2;
       if(s[0]===2) m.rotation.z=0;
       B.cards.add(m);
@@ -310,8 +310,8 @@ var CSS=''+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
 '.bl-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.bl-partner{left:50%;transform:translateX(-50%);top:186px}'+
-'.bl-left{left:520px;top:28%}'+
-'.bl-right{right:520px;top:28%}';
+'.bl-left{left:22%;top:20%}'+
+'.bl-right{right:22%;top:20%}';
 
 function bidButtons(){
   var box=HUD.querySelector('#bl-bid');
