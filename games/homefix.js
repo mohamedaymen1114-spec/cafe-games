@@ -13,7 +13,7 @@ var CSS = [
 '.cafe-lobby .lb-chips::-webkit-scrollbar{display:none !important}',
 /* two whole rows of game cards, then the doors: the grid takes exactly the height
    the two rows need and scrolls inside, so a row is never cut in half */
-'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 378px) !important;min-height:0 !important;max-height:calc(100vh - 378px) !important;overflow-y:auto !important}',
+'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 384px) !important;min-height:0 !important;max-height:calc(100vh - 384px) !important;overflow-y:auto !important}',
 + '  .cafe-lobby .lb-gamegrid{grid-auto-rows:118px !important;align-content:start !important}',
 '.cafe-lobby .lb-chips{padding-left:12px !important;padding-right:12px !important}',
 '.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
@@ -77,7 +77,12 @@ var CSS = [
 '.cafe-lobby .lb-gamegrid{position:relative !important;z-index:8 !important}',
 /* ٣ صفوف كاملة جوه الارتفاع المتاح: صف 112 + مسافة 12 = 124 × 3 = 364 من 420 */
 '.cafe-lobby .lb-secs .lb-groups .lb-gamegrid{grid-auto-rows:96px !important;row-gap:8px !important;align-content:start !important}',
-'.cafe-lobby .lb-groups .lb-group-h{margin:2px 0 6px !important;padding:0 !important;min-height:0 !important}',
+'.cafe-lobby .lb-groups .lb-group-h{height:auto !important;min-height:28px !important;margin:0 0 8px !important;padding:0 !important;display:flex !important;align-items:center !important;gap:8px !important;overflow:visible !important}',
+/* اسم اللعبة لازم يتقرا من نظرة: شريط غامق تحت الصورة ونص أبيض تقيل */
+'html body .cafe-lobby .lb-gcard-plate{background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.62) 40%,rgba(0,0,0,.94) 100%) !important;height:40% !important;min-height:34px !important}',
+'html body .cafe-lobby .lb-gcard-name{font-size:15px !important;font-weight:900 !important;color:#FFFFFF !important;text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9) !important}',
+/* الشرائح كانت لازقة في حرف الشاشة من الجناب */
+'.cafe-lobby .lb-chips.lb-chips{padding-left:14px !important;padding-right:14px !important;box-sizing:border-box !important}',
 '.ge-root .ge-mid{max-height:30vh !important}',
 /* a game takes the whole screen: the lobby's own bars get out of its way instead of
    sitting on top of the board */
