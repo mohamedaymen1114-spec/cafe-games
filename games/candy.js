@@ -53,7 +53,7 @@ var CSS = `
     grid-template-rows:auto auto auto 1fr;align-items:start;column-gap:20px;row-gap:10px;padding:14px 20px}
   .cd-top{grid-column:1;grid-row:1 / span 2}
   .cd-stage{grid-column:2;grid-row:1 / span 4;align-self:center}
-  .cd-grid{width:auto;height:min(88vh,100%);max-width:min(88vh,100%)}
+  .cd-grid{width:min(84vh,100%);height:auto;max-width:none}
   .cd-prog{grid-column:3;grid-row:1}
   .cd-msg{grid-column:3;grid-row:2}
   .cd-tip{grid-column:3;grid-row:3}
