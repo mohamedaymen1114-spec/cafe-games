@@ -456,7 +456,8 @@ function fitCamera(){
     }
     if(ok){ dFit=d; break; }
   }
-  var dz=dFit*((w/h)<1.15?1.0:0.60);
+  /* dz هو بعد الكاميرا: كل ما يكبر، الكادر يوسع. الرقم الصغير كان بيقرّب ويقص صف الموزّع */
+  var dz=dFit*((w/h)<1.15?1.06:1.16);
   T.cam.position.set(0, dz*1.12, dz*0.55);
   T.cam.lookAt(0, 0, -0.05);
   T.cam.updateProjectionMatrix();
