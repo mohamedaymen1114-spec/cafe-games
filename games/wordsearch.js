@@ -11,7 +11,7 @@ var CSS = `
   background-color:#14533A!important;
   color:#EAF6EF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(34px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
-.ws-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto;padding:0 22px}
+.ws-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto;padding:0 20px 0 128px}
 .ws-name{text-align:center;font:900 21px 'Tajawal',sans-serif;color:#8FE0B8;white-space:nowrap}
 .ws-scores{display:flex;gap:8px;justify-content:center}
 .ws-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
@@ -229,7 +229,7 @@ function mount(host, ctx){
   side.style.setProperty('justify-content','space-between','important');
   side.style.setProperty('width','min(24vw,330px)','important');
   top.style.setProperty('justify-content','space-between','important');
-  top.style.setProperty('padding','0 22px','important');
+  top.style.setProperty('padding','0 20px 0 128px','important');
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
 
