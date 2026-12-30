@@ -3777,7 +3777,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1371';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1372';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8403,7 +8403,7 @@ var SHELL_CSS = `
 .cafe-gbar .g-fbtn:active{transform:scale(.94)}
 .cafe-gbar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cafe-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:900;
-  display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 16px;min-height:48px;min-width:48px;border-radius:16px;cursor:pointer;
   border:2px solid #F3C56A;background:linear-gradient(180deg,#2E7A54 0%,#1B5238 55%,#123B28 100%);
   color:#FFF6E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13.5px;line-height:1;
   text-shadow:0 1px 2px rgba(0,0,0,.5);

@@ -22,7 +22,7 @@ var CSS = `
 .pz-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
 .pz-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6E6;direction:ltr}
 .pz-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.pz-board{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:100%;max-width:min(100%,60vh);aspect-ratio:1/1;
+.pz-board{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:100%;max-width:min(100%,calc(100vh - 120px));aspect-ratio:1/1;
   background:linear-gradient(180deg,#2a2118,#120d08);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.22),0 14px 30px rgba(0,0,0,.55);touch-action:manipulation}
 .pz-t{position:relative;border:0;padding:0;border-radius:7px;overflow:hidden;cursor:pointer;
@@ -32,7 +32,7 @@ var CSS = `
 .pz-t.ok:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px rgba(140,255,170,.5);border-radius:7px}
 .pz-prev{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,3,2,.86);border-radius:16px;z-index:6}
 .pz-prev img{max-width:92%;max-height:92%;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
-.pz-bar{width:100%;max-width:min(100%,60vh);display:flex;flex-direction:column;gap:5px}
+.pz-bar{width:100%;max-width:min(100%,calc(100vh - 120px));display:flex;flex-direction:column;gap:5px}
 .pz-bar-l{display:flex;align-items:center;gap:6px;font:800 11.5px 'Tajawal',sans-serif;color:rgba(243,197,106,.9)}
 .pz-bar-l b{font:900 13px 'Tajawal',sans-serif;color:#FFF6E6;margin-inline-start:auto;direction:ltr}
 .pz-track{height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(243,197,106,.25)}
@@ -154,10 +154,10 @@ function mount(host, ctx){
   var stage = document.createElement('div'); stage.className = 'pz-stage';
   var board = document.createElement('div'); board.className = 'pz-board'; S.boardEl = board;
   /* a blanket max-width:100% rule from the shared shim let the 3x3 board run off the stage */
-  board.style.setProperty('width','min(100%,60vh)','important');
-  board.style.setProperty('height','min(100%,60vh)','important');
-  board.style.setProperty('max-width','min(100%,60vh)','important');
-  board.style.setProperty('max-height','min(100%,60vh)','important');
+  board.style.setProperty('width','min(100%,calc(100vh - 120px))','important');
+  board.style.setProperty('height','min(100%,calc(100vh - 120px))','important');
+  board.style.setProperty('max-width','min(100%,calc(100vh - 120px))','important');
+  board.style.setProperty('max-height','min(100%,calc(100vh - 120px))','important');
   board.style.setProperty('aspect-ratio','1 / 1','important');
   stage.appendChild(board);
 
