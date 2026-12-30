@@ -126,9 +126,11 @@ function fitCam(cam,W,H){
   var boardPx=BOARD*pxPerUnit;
   var wantTop=topPad+Math.max(0,(bandH-boardPx)/2);
   var curTop=Hp/2-boardPx/2;
-  var dz=((curTop-wantTop)/pxPerUnit)/0.94;
+  var dz=(wantTop-curTop)/pxPerUnit;
   var dx=-(((gl+(Wp-gr))/2)-(Wp/2))/pxPerUnit;
-  cam.position.set(dx,d*0.95,dz+d*0.34);
+  /* عرض مسطح من فوق: السودوكو شبكة مربعة، والمنظور المايل بيخليها شبه منحرف */
+  cam.up.set(0,0,-1);
+  cam.position.set(dx,d,dz);
   cam.lookAt(dx,0,dz);
   cam.updateProjectionMatrix();
 }
