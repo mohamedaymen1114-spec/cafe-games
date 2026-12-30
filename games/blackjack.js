@@ -336,7 +336,7 @@ function build3D(){
   ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace;
   ren.toneMapping=THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure=1.16;
+  ren.toneMappingExposure=1.02;
   stage.appendChild(ren.domElement);
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x0A2A1C);
@@ -388,12 +388,12 @@ function build3D(){
   floor.rotation.x=-Math.PI/2; floor.position.y=-0.60; floor.receiveShadow=true; scene.add(floor);
 
   /* إضاءة كازينو */
-  scene.add(new THREE.HemisphereLight(0xfff0d6, 0x357A57, 1.25));
-  var lamp=new THREE.SpotLight(0xFFF0D0, 115, 26, Math.PI/3.0, 0.55, 1.0);
+  scene.add(new THREE.HemisphereLight(0xffe9c2, 0x1E4F38, 0.62));
+  var lamp=new THREE.SpotLight(0xFFF0D0, 88, 26, Math.PI/3.0, 0.6, 1.0);
   lamp.position.set(0, 5.4, 0.8); lamp.target.position.set(0,0,-0.2);
   lamp.castShadow=!weak; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.bias=-0.0008; lamp.shadow.radius=2.5;
   scene.add(lamp); scene.add(lamp.target);
-  var rim=new THREE.SpotLight(0xFFDCA8, 34, 14, Math.PI/3.2, 0.85, 1.7);
+  var rim=new THREE.SpotLight(0xFFDCA8, 22, 14, Math.PI/3.2, 0.9, 1.7);
   rim.position.set(-3.4,3.4,-2.4); rim.target.position.set(0,0,0); scene.add(rim); scene.add(rim.target);
   var fill=new THREE.PointLight(0xFFEFCF, 15, 32, 1.4);
   fill.position.set(0,10.0,5.0); scene.add(fill);
@@ -454,6 +454,9 @@ function fitCamera(){
   var zTop=LAY.dealerZ-cardH*0.55-0.10;
   var zBot=LAY.handZ+cardH*0.55+0.10;
   var halfW=Math.max(cardW*0.62, (S.nBoxes>1?1.5:0)+cardW*0.62);
+  /* الطاولة كلها في الكادر: من كروت الموزّع لفوق لدواير الشيبس تحت */
+  zBot=Math.max(zBot, LAY.circleZ+0.85);
+  halfW=Math.max(halfW, 2.75);
   var corners=[[-halfW,zTop],[halfW,zTop],[-halfW,zBot],[halfW,zBot]];
   var dFit=14;
   for(var d=4.0; d<=30.0; d+=0.10){
