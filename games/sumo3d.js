@@ -336,7 +336,7 @@ function hudHtml(){
   '<div class="sm-acts"><button id="sm-go">ابدأ</button></div>';
 }
 var CSS=''+
-'.sm-root{position:absolute;inset:0;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl}'+
+'.sm-root{position:fixed;inset:0;z-index:8800;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;background:#160d08}'+
 '.sm-top{position:absolute;top:10px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:3}'+
 '.sm-name{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.8)}'+
 '.sm-bars{display:flex;gap:10px}'+
