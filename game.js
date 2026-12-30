@@ -3774,7 +3774,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1333';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1334';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7778,6 +7778,7 @@ function renderLobbyHome(){
   }
 
   paintSection();
+  h.appendChild(promo);
   h.appendChild(stage);
   setTimeout(updateArrows, 30);
 
@@ -7799,7 +7800,7 @@ function renderLobbyHome(){
     b.addEventListener('click', it.go);
     promo.appendChild(b);
   });
-  h.appendChild(promo);
+  /* the two purple doors sit in the felt band above the game row, never on top of it */
 
   /* the bottom strip is drawn, not typed: each door is a tile with its own mark
      inside it, so the word sits in the shape instead of floating on the bar */
