@@ -1526,6 +1526,14 @@ function mountModule(host, ctx){
   return { destroy: function(){ clearTimers(); closeOverlay(); S.g = null; } };
 }
 
+var WAYS = ['normal','fast','mad','american'];
+/* آخر طريقة اختارها اللاعب: اللعبة بتفتكرها وتفتح على قيمة اللعب على طول.
+   مبلغ اللعب بيفضل بوب أب إجباري كل مرة — الفلوس مش بتتخطى */
+function pickWay(m){
+  if (WAYS.indexOf(m) >= 0) store('dm-way', m);
+  startMatch(m);
+}
+
 function renderLobby(){
   try { if (window.CafeAudio && CafeAudio.playTrack) CafeAudio.playTrack('table'); } catch(e){}
   var h = S.homeEl;
@@ -1545,10 +1553,10 @@ function renderLobby(){
     title: 'دومينو',
     tagline: 'أربع طرق · زي ما القهوة بتلعبها',
     modes: [
-      { label: 'DRAW', sub: 'عادية', icon: ICON_DRAW, onClick: function(){ startMatch('normal'); } },
-      { label: 'FAST', sub: 'السريع', icon: ICON_FAST, onClick: function(){ startMatch('fast'); } },
-      { label: 'WILD', sub: 'الجنون', icon: ICON_WILD, onClick: function(){ startMatch('mad'); } },
-      { label: 'ALL FIVE', sub: 'أمريكي', icon: ICON_FIVE, onClick: function(){ startMatch('american'); } }
+      { label: 'DRAW', sub: 'عادية', icon: ICON_DRAW, onClick: function(){ pickWay('normal'); } },
+      { label: 'FAST', sub: 'السريع', icon: ICON_FAST, onClick: function(){ pickWay('fast'); } },
+      { label: 'WILD', sub: 'الجنون', icon: ICON_WILD, onClick: function(){ pickWay('mad'); } },
+      { label: 'ALL FIVE', sub: 'أمريكي', icon: ICON_FIVE, onClick: function(){ pickWay('american'); } }
     ],
     difficulty: {
       value: S.settings.difficulty,
@@ -1596,6 +1604,15 @@ function renderLobby(){
     onRules: showRules
   });
   h.appendChild(cv);
+  if (!S.wayAuto){
+    S.wayAuto = true;
+    var lastWay = store('dm-way');
+    var canGo = lastWay && WAYS.indexOf(lastWay) >= 0 && !practiceMode();
+    if (canGo){ try { if (canResume()) canGo = false; } catch(e){} }
+    if (canGo){
+      setTimeout(function(){ try { if (S.homeEl && S.homeEl.style.display !== 'none') startMatch(lastWay); } catch(e){} }, 320);
+    }
+  }
 }
 
 function buildGame(){
