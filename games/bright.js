@@ -19,10 +19,8 @@
       'box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.28) !important}\n' +
     '.' + p + '-o{border:3px solid #F5C451 !important;color:#FFFFFF !important;text-shadow:0 2px 4px rgba(0,0,0,.4);' +
       'border-radius:15px !important;box-shadow:0 8px 0 rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.3) !important}\n' +
-    '.' + p + '-o:nth-child(1){background:linear-gradient(180deg,#FF6B6B 0%,#D92D2D 100%) !important}\n' +
-    '.' + p + '-o:nth-child(2){background:linear-gradient(180deg,#F7EBCB 0%,#B48F4E 100%) !important;color:#2A1C08 !important;text-shadow:none !important}\n' +
-    '.' + p + '-o:nth-child(3){background:linear-gradient(180deg,#4ADE80 0%,#159C4B 100%) !important}\n' +
-    '.' + p + '-o:nth-child(4){background:linear-gradient(180deg,#FFC44D 0%,#E08A00 100%) !important}\n' +
+    /* الإجابات كلها لون واحد محايد: الأحمر والأخضر قبل الإجابة بيوحيوا بصح/غلط */
+    '.' + p + '-o{background:linear-gradient(180deg,#FFE9A8 0%,#E7B24E 60%,#C9922F 100%) !important;color:#22160A !important;text-shadow:none !important}\n' +
     '.' + p + '-o.ok{background:linear-gradient(180deg,#3DE07F,#0E8C42) !important;border-color:#B9F5CE !important;color:#04230F !important;text-shadow:none}\n' +
     '.' + p + '-o.no{background:linear-gradient(180deg,#B93A3A,#6E1414) !important;border-color:#F0A0A0 !important}\n' +
     '.' + p + '-tip{background:linear-gradient(180deg,rgba(24,52,40,.95),rgba(10,22,16,.95)) !important;' +

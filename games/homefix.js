@@ -314,12 +314,9 @@ try {
 (function(){
   try{
     var P=['cu','gp','cp','fg','dn','an','ml','ws','wh','wm','wsp','tf'];
-    var G=[
-      'linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 44%,rgba(0,0,0,.22)),linear-gradient(180deg,#FF7A6B 0%,#C9271F 100%)',
-      'linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 44%,rgba(0,0,0,.14)),linear-gradient(180deg,#FBF0D2 0%,#B48F4E 100%)',
-      'linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 44%,rgba(0,0,0,.22)),linear-gradient(180deg,#57E28C 0%,#12833F 100%)',
-      'linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 44%,rgba(0,0,0,.18)),linear-gradient(180deg,#FFCF63 0%,#D88400 100%)'
-    ];
+    /* لون واحد محايد لكل الإجابات: الأحمر والأخضر قبل الإجابة بيوحيوا بصح/غلط */
+    var GOLD='linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 44%,rgba(0,0,0,.14)),linear-gradient(180deg,#FFE9A8 0%,#E7B24E 62%,#C9922F 100%)';
+    var G=[GOLD,GOLD,GOLD,GOLD];
     var css='';
     P.forEach(function(p){
       G.forEach(function(g,i){
@@ -327,7 +324,7 @@ try {
       });
       css+='html body .cafe-host .'+p+'-o.ok{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 44%,rgba(0,0,0,.16)),linear-gradient(180deg,#3DE07F 0%,#0E8C42 100%) !important}\n';
       css+='html body .cafe-host .'+p+'-o.no{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 44%,rgba(0,0,0,.22)),linear-gradient(180deg,#B93A3A 0%,#6E1414 100%) !important}\n';
-      css+='html body .cafe-host .'+p+'-o{text-shadow:0 2px 0 rgba(0,0,0,.22),0 1px 4px rgba(0,0,0,.45) !important}\n';
+      css+='html body .cafe-host .'+p+'-o{color:#22160A !important;text-shadow:0 1px 0 rgba(255,255,255,.5) !important}\n';
     });
     var s=document.createElement('style'); s.id='cafe-quiz-cards'; s.textContent=css;
     (document.head||document.documentElement).appendChild(s);
