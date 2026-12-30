@@ -1405,6 +1405,17 @@ function aimUpdate(){
     var t = proj - Math.sqrt(rr - perp2);
     if (t > 0 && t < best){ best = t; hit = b; }
   });
+  /* the line must stop at the cushion: without this it ran past the frame to the screen edge */
+  var tWall = Infinity;
+  if (Math.abs(ux) > 1e-6){
+    var wx = ux > 0 ? ((S.halfW - R) - c.px)/ux : ((-S.halfW + R) - c.px)/ux;
+    if (wx > 0) tWall = Math.min(tWall, wx);
+  }
+  if (Math.abs(uz) > 1e-6){
+    var wz = uz > 0 ? ((S.halfH - R) - c.pz)/uz : ((-S.halfH + R) - c.pz)/uz;
+    if (wz > 0) tWall = Math.min(tWall, wz);
+  }
+  if (isFinite(tWall) && tWall < best) best = Math.max(0, tWall);
   var ex = c.px + ux*best, ez = c.pz + uz*best;
   S.aimLine.geometry.setFromPoints([ new THREE.Vector3(c.px, R*0.95, c.pz), new THREE.Vector3(ex, R*0.95, ez) ]);
   S.aimLine.visible = true;
@@ -1576,6 +1587,7 @@ function aimCam(){ if (S.ren && S.cam && S.fixedLook) S.cam.lookAt(S.fixedLook);
 function camFollow(){ if (S.ren && S.cam && S.fixedLook) S.cam.lookAt(S.fixedLook); }
 
 function shoot(power){
+  try { var tc=document.querySelector('.b3-turn'); if(tc) tc.textContent='الكورة اتضربت — استنى ترجعلك'; } catch(e){}
   if (S.run) return;
   snd('cue');
   var c = S.balls[0];
@@ -1765,9 +1777,33 @@ function mount(host, ctx){
     var r = pwWrap.getBoundingClientRect();
     setPw(1 - (e.clientY - r.top) / r.height);
   }
-  /* the bar only shows the power the drag has loaded: the cloth is the control */
-  pwWrap.style.pointerEvents = 'none';
+  /* the bar is a control too: drag it up or down, let go and the ball goes.
+     the cloth drag still works exactly as before. */
+  pwWrap.style.pointerEvents = 'auto';
+  pwWrap.style.touchAction = 'none';
+  pwWrap.style.cursor = 'ns-resize';
   pwTxt.style.pointerEvents = 'none';
+  var pwActive = false;
+  pwWrap.addEventListener('pointerdown', function(e){
+    if (S.run || S.turn !== 0) return;
+    pwActive = true; pwAt(e);
+    try { pwWrap.setPointerCapture(e.pointerId); } catch(err){}
+    e.preventDefault(); e.stopPropagation();
+  });
+  pwWrap.addEventListener('pointermove', function(e){
+    if (!pwActive) return;
+    pwAt(e); e.preventDefault(); e.stopPropagation();
+  });
+  function pwEnd(e){
+    if (!pwActive) return;
+    pwActive = false;
+    var p = S.pw;
+    setPw(0);
+    if (p > 0.05) shoot(2.6 + p * 5.4);
+    if (e){ e.preventDefault(); e.stopPropagation(); }
+  }
+  pwWrap.addEventListener('pointerup', pwEnd);
+  pwWrap.addEventListener('pointercancel', pwEnd);
 
 
   /* ---- the opponent: a plain shooter, not a genius. it picks a ball of its own
@@ -1872,7 +1908,7 @@ function mount(host, ctx){
   }
   S.onEndShot = endShot;
   S.onBallInHand = function(){
-    try { say('الكورة في إيدك — دوس على الطاولة'); } catch(e){}
+    try { say('الكورة في إيدك — دوس على الجوخ عشان تحطها'); } catch(e){}
     if (S.cue) S.cue.visible = false;
     if (S.cueShadow) S.cueShadow.visible = false;
     if (S.aimLine) S.aimLine.visible = false;

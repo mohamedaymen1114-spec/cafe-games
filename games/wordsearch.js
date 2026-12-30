@@ -7,11 +7,11 @@ var WORDS = ['قهوة','سكر','حليب','تمر','عسل','نخل','بحر',
 var LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
 var CSS = `
 .ws-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
-  background:radial-gradient(120% 90% at 50% 0%,#141c18,#040706 76%)!important;
-  background-color:#040706!important;
+  background:radial-gradient(120% 80% at 50% -10%,#1E6B4A 0%,#14533A 45%,#0B3326 100%)!important;
+  background-color:#14533A!important;
   color:#EAF6EF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(34px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
-.ws-top{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;flex:0 0 auto}
+.ws-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto;padding:0 22px}
 .ws-name{text-align:center;font:900 21px 'Tajawal',sans-serif;color:#8FE0B8;white-space:nowrap}
 .ws-scores{display:flex;gap:8px;justify-content:center}
 .ws-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
@@ -19,9 +19,9 @@ var CSS = `
 .ws-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
 .ws-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
 .ws-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:24px}
-.ws-stage.ws-stage.ws-stage{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:24px!important}
-.ws-root.ws-root.ws-root{background:radial-gradient(120% 90% at 50% 0%,#141c18,#040706 76%)!important;background-color:#040706!important}
-.ws-side{display:flex;flex-direction:column;gap:10px;width:min(32vw,430px);justify-content:center}
+.ws-stage.ws-stage.ws-stage{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:24px!important;position:relative!important}
+.ws-root.ws-root.ws-root{background:radial-gradient(120% 80% at 50% -10%,#1E6B4A 0%,#14533A 45%,#0B3326 100%)!important;background-color:#14533A!important}
+.ws-side{position:absolute;left:26px;top:6px;bottom:6px;display:flex;flex-direction:column;gap:10px;width:min(24vw,330px);justify-content:space-between}
 .ws-grid{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:min(660px,calc(100vh - 80px));max-width:none;aspect-ratio:1/1;flex:0 0 auto;
   background:linear-gradient(180deg,#1c2a24,#0a1210);
   box-shadow:inset 0 0 0 2px rgba(143,224,184,.18),0 14px 30px rgba(0,0,0,.55);touch-action:manipulation}
@@ -220,7 +220,16 @@ function mount(host, ctx){
   stage.style.setProperty('align-items','center','important');
   stage.style.setProperty('justify-content','center','important');
   stage.style.setProperty('gap','24px','important');
-  root.style.setProperty('background','radial-gradient(120% 90% at 50% 0%,#141c18,#040706 76%)','important');
+  root.style.setProperty('background','radial-gradient(120% 80% at 50% -10%,#1E6B4A 0%,#14533A 45%,#0B3326 100%)','important');
+  stage.style.setProperty('position','relative','important');
+  side.style.setProperty('position','absolute','important');
+  side.style.setProperty('left','26px','important');
+  side.style.setProperty('top','6px','important');
+  side.style.setProperty('bottom','6px','important');
+  side.style.setProperty('justify-content','space-between','important');
+  side.style.setProperty('width','min(24vw,330px)','important');
+  top.style.setProperty('justify-content','space-between','important');
+  top.style.setProperty('padding','0 22px','important');
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
 
