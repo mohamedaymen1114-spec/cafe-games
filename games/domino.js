@@ -695,6 +695,7 @@ var CSS = `
   .dm-game .dm-spot{display:none !important;}
   .dm-game .dm-bet{left:0 !important;right:0 !important;bottom:auto !important;top:53% !important;text-align:center !important;font-size:11px !important;font-weight:700 !important;opacity:.7;}
   .dm-game .dm-wall{right:24px;top:112px;bottom:150px;width:34px;}
+  .dm-game .dm-strip{left:14px !important;top:auto !important;bottom:150px !important;transform:none !important;max-width:250px !important;flex-wrap:wrap !important;justify-content:flex-start !important;opacity:.9}
   .dm-game .dm-wall i{width:31px;height:17px;}
 
   /* 1+3. a darker warm teal with a real spotlight in the middle and a heavy vignette */
