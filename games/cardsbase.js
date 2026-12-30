@@ -172,4 +172,17 @@
     e.style.display = txt ? 'block' : 'none';
     return e;
   };
+
+  /* widest spacing that still keeps the whole hand row inside the frame, measured by
+     projecting the outermost card to the screen, so 1280 and 1640 both fit */
+  C.handSpacing = function(THREE, cam, n, z, maxNDC, cardHalf){
+    if(!cam || n < 2) return 0.62;
+    var v = new THREE.Vector3(), lo = 0.14, hi = 0.78, mid;
+    for(var i=0;i<16;i++){
+      mid = (lo + hi) / 2;
+      v.set((n - 1) / 2 * mid + cardHalf, 0.02, z).project(cam);
+      if(Math.abs(v.x) <= maxNDC) lo = mid; else hi = mid;
+    }
+    return Math.max(0.14, lo);
+  };
 })();
