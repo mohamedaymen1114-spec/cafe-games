@@ -24,7 +24,7 @@ var CSS = `
 .dt-v{position:absolute;top:6%;bottom:6%;width:2px;background:linear-gradient(180deg,transparent,#FFE9A8,transparent);
   box-shadow:0 0 12px rgba(255,233,168,.9);display:none;z-index:4}
 .dt-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px}
-.dt-tip{flex:0 0 auto;padding:4px 10px;max-height:52px;overflow:hidden;border-radius:13px;border:1px solid rgba(243,197,106,.2);background:rgba(8,5,3,.6);
+.dt-tip{flex:0 0 auto;padding:4px 10px;max-height:none;overflow:visible;border-radius:13px;border:1px solid rgba(243,197,106,.2);background:rgba(8,5,3,.6);
   font:700 11px 'Tajawal',sans-serif;color:rgba(250,240,228,.82);line-height:1.5}
 .dt-acts{flex:0 0 auto;display:flex;gap:8px}
 .dt-act{flex:1 1 0;padding:12px 0;border-radius:13px;border:1px solid rgba(243,197,106,.4);
