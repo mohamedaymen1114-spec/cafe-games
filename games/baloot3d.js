@@ -303,9 +303,9 @@ var CSS=''+
   'background:rgba(10,26,20,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none;'+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
 '.bl-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
-'.bl-partner{left:50%;transform:translateX(-50%);top:96px}'+
-'.bl-left{left:96px;top:38%}'+
-'.bl-right{right:52px;top:38%}';
+'.bl-partner{left:50%;transform:translateX(-50%);top:186px}'+
+'.bl-left{left:186px;top:34%}'+
+'.bl-right{right:186px;top:34%}';
 
 function bidButtons(){
   var box=HUD.querySelector('#bl-bid');
