@@ -59,10 +59,10 @@ function faceCanvas(card){
     return c;
   }
   var col=suitOf(card.s).color;
-  g.fillStyle=col; g.font='900 64px Tajawal,sans-serif'; g.textAlign='center';
-  g.fillText(card.r, W/2, 92);
-  g.font='900 116px Tajawal,sans-serif';
-  g.fillText(suitOf(card.s).ar, W/2, H/2+50);
+  g.fillStyle=col; g.font='900 86px Tajawal,sans-serif'; g.textAlign='center';
+  g.fillText(card.r, W/2, 108);
+  g.font='900 150px Tajawal,sans-serif';
+  g.fillText(suitOf(card.s).ar, W/2, H/2+62);
   g.font='900 44px Tajawal,sans-serif';
   g.save(); g.translate(W-44,H-30); g.rotate(Math.PI); g.fillText(card.r,0,0); g.restore();
   return c;

@@ -50,10 +50,10 @@ function cardFace(suit,rank){
   g.fillStyle=grd; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(120,104,70,0.5)'; g.lineWidth=4; g.strokeRect(6,6,W-12,H-12);
   var col=suit.color;
-  g.fillStyle=col; g.font='900 64px Tajawal,sans-serif'; g.textAlign='center';
-  g.fillText(rank, W/2, 92);
-  g.font='900 120px Tajawal,sans-serif';
-  g.fillText(suit.ar, W/2, H/2+52);
+  g.fillStyle=col; g.font='900 86px Tajawal,sans-serif'; g.textAlign='center';
+  g.fillText(rank, W/2, 108);
+  g.font='900 150px Tajawal,sans-serif';
+  g.fillText(suit.ar, W/2, H/2+62);
   g.font='900 44px Tajawal,sans-serif';
   g.save(); g.translate(W-44,H-30); g.rotate(Math.PI); g.fillText(rank,0,0); g.restore();
   g.font='900 56px Tajawal,sans-serif';
