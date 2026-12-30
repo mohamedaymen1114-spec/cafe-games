@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1456';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1457';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6095,6 +6095,10 @@ var LOBBY_CSS = `
 .ge-mcard.on{border-color:#FFE9A8;background:linear-gradient(180deg,rgba(255,233,168,.24),rgba(243,197,106,.08));
   box-shadow:0 0 0 1px rgba(255,233,168,.25)}
 .ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:1 1 auto;align-items:stretch}
+.ge-shops.ge-fit .ge-scard{flex:1 1 0;min-width:0}
+.ge-scard .sh-thumb.th-emerald{background:radial-gradient(120% 100% at 50% 0%,#1B7A56,#0B3A2A 70%);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
+.ge-scard .sh-thumb.th-night{background:radial-gradient(120% 100% at 50% 0%,#4A3A24,#120D07 72%);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
+.ge-scard .sh-thumb.th-cards{background:repeating-linear-gradient(45deg,#12324F 0 8px,#0C2338 8px 16px);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
 .ge-scard{flex:0 0 42%;min-width:118px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
   border:1.5px solid rgba(243,197,106,.32);background:linear-gradient(180deg,rgba(20,28,24,.95),rgba(9,14,12,.95))}
 .ge-scard .sh-thumb{position:relative;flex:1 1 auto;min-height:70px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
@@ -6990,15 +6994,16 @@ function renderLobbyHome(){
     return fill;
   }
   var SHOP_SEED = [
-    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400 },
-    { key:'felt-night',   name:'طاولة ليلي',  price_coins:400 },
-    { key:'cards-gold',   name:'ظهر ورق دهبي', price_coins:600 }
+    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400, thumb:'th-emerald' },
+    { key:'felt-night',   name:'طاولة ليلي',  price_coins:400, thumb:'th-night' },
+    { key:'cards-gold',   name:'ظهر ورق دهبي', price_coins:600, thumb:'th-cards' }
   ];
   function fillGameShop(strip, id){
     var B = window.CafeBackend;
     function note(txt){ strip.innerHTML = ''; strip.appendChild(el('p','ge-shopnote', txt)); }
     function paint(items){
       strip.innerHTML = '';
+      strip.classList.remove('ge-fit');
       var mine = items.filter(function(it){ return it.game === id; });
       if (!mine.length) mine = items.filter(function(it){ return !it.game; });
       if (!mine.length) mine = items.slice(0, 3);
@@ -7055,9 +7060,10 @@ function renderLobbyHome(){
     }
     function seedPaint(){
       strip.innerHTML = '';
+      strip.classList.add('ge-fit');
       SHOP_SEED.forEach(function(it){
         var card = el('div','ge-scard');
-        var th = el('div','sh-thumb'); card.appendChild(th);
+        var th = el('div','sh-thumb ' + (it.thumb || 'th-emerald')); card.appendChild(th);
         card.appendChild(el('div','ge-sname', it.name));
         var act = el('button','ge-sbuy','سجّل دخول · ' + fmtNum(it.price_coins));
         act.type = 'button';
