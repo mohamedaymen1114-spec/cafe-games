@@ -197,16 +197,8 @@ function backTex(){
   /* double gold border */
   g.strokeStyle='rgba(226,192,110,.95)'; g.lineWidth=7; roundRect(g,14,14,W-28,H-28,16); g.stroke();
   g.strokeStyle='rgba(226,192,110,.55)'; g.lineWidth=2.5; roundRect(g,28,28,W-56,H-56,12); g.stroke();
-  /* centre medallion */
-  g.beginPath(); g.arc(W/2,H/2,64,0,Math.PI*2);
-  var mg=g.createRadialGradient(W/2,H/2-14,6,W/2,H/2,70);
-  mg.addColorStop(0,'#F4DFA6'); mg.addColorStop(.55,'#C79A46'); mg.addColorStop(1,'#7A5A22');
-  g.fillStyle=mg; g.fill();
-  g.strokeStyle='rgba(255,244,214,.85)'; g.lineWidth=3; g.stroke();
-  g.beginPath(); g.arc(W/2,H/2,48,0,Math.PI*2); g.strokeStyle='rgba(60,40,12,.45)'; g.lineWidth=2; g.stroke();
-  g.textAlign='center'; g.textBaseline='middle';
-  g.fillStyle='#4A3413'; g.font='900 52px Tajawal, Arial, sans-serif';
-  g.fillText('21', W/2, H/2+2);
+  /* ظهر الكارت: شبكة دهبي وإطار مزدوج بس — الميدالية كانت بتتقص عند حرف الكارت
+     وبتطلع شبه قرص مدفون، فاتشالت (محمد) */
   /* corner spandrels */
   g.fillStyle='rgba(226,192,110,.5)';
   [[0,0],[W,0],[0,H],[W,H]].forEach(function(p){ g.beginPath(); g.arc(p[0],p[1],40,0,Math.PI*2); g.fill(); });
