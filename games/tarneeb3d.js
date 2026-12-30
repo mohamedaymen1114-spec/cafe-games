@@ -51,9 +51,9 @@ function cardFace(suit,rank,compact){
   g.strokeStyle='rgba(120,104,70,0.5)'; g.lineWidth=4; g.strokeRect(6,6,W-12,H-12);
   if(compact){
     var _cc=suit.color; g.fillStyle=_cc; g.textAlign='right';
-    g.font='900 80px Tajawal,sans-serif'; g.fillText(rank, W-18, 90);
-    g.font='900 68px Tajawal,sans-serif'; g.fillText(suit.ar, W-18, 162);
-    g.globalAlpha=0.10; g.textAlign='center'; g.font='900 210px Tajawal,sans-serif';
+    g.font='900 92px Tajawal,sans-serif'; g.fillText(rank, W-44, 100);
+    g.font='900 78px Tajawal,sans-serif'; g.fillText(suit.ar, W-44, 184);
+    g.globalAlpha=0.07; g.textAlign='center'; g.font='900 210px Tajawal,sans-serif';
     g.fillText(suit.ar, W/2, H/2+90); g.globalAlpha=1;
     return c;
   }
