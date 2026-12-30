@@ -9,8 +9,9 @@ var CSS = [
 '  flex-direction:column !important;gap:12px !important}',
 
 /* section doors: two columns of gold-framed 3D tiles with a name plate */
-'.cafe-lobby .lb-chips{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;height:auto !important}',
-'.cafe-lobby .lb-chips>*{position:relative !important;height:74px !important;min-height:0 !important;',
+'.cafe-lobby .lb-chips{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;gap:8px !important;height:auto !important;overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none !important}',
+'.cafe-lobby .lb-chips::-webkit-scrollbar{display:none !important}',
+'.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
 '  border-radius:16px !important;border:2px solid #F5C451 !important;padding:0 12px !important;',
 '  display:flex !important;align-items:center !important;justify-content:center !important;',
 '  font:900 14.5px/1.2 Tajawal,sans-serif !important;color:#FFF3D2 !important;text-align:center !important;',

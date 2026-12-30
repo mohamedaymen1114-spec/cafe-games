@@ -3205,7 +3205,8 @@ function showAppIntroFilm(done){
   var cap = el('div','cg-gintro-cap','جار تحميل اللعبة');
   layer.appendChild(bg); layer.appendChild(v); layer.appendChild(bar); layer.appendChild(cap);
   document.body.appendChild(layer);
-  var DUR = 10, t0 = Date.now(), closed = false, playing = false;
+  /* the film is a greeting, not a gate: four seconds at most, and a tap leaves it */
+  var DUR = 4, t0 = Date.now(), closed = false, playing = false;
   var guardStart = null, guardEnd = null;
   function finish(){
     if (closed) return; closed = true;
@@ -3263,10 +3264,12 @@ function showAppIntroFilm(done){
   startFilm();
   /* the film is allowed to load: three seconds was short enough that a phone on a slow
      connection saw a flash and nothing else */
-  guardStart = setTimeout(function(){ if (!playing) finish(); }, 9000);
+  guardStart = setTimeout(function(){ if (!playing) finish(); }, 3000);
   v.addEventListener('error', finish, {once:true});
   bg.addEventListener('error', function(){}, {once:true});
-  guardEnd = setTimeout(finish, 14000);
+  guardEnd = setTimeout(finish, 5500);
+  /* one tap anywhere leaves the film, and a tap that lands while it fades goes through */
+  try { layer.addEventListener('pointerdown', function(e){ try{ e.preventDefault(); }catch(x){} finish(); }, {passive:false}); } catch(e){}
   setTimeout(tick, 90);
   return layer;
 }
@@ -3774,7 +3777,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1345';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1346';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
