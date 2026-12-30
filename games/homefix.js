@@ -223,7 +223,7 @@ var CSS = [
 /* every board game leaves room for its own status line and buttons: the board may never
    grow past the screen and push them off the bottom */
 '.cafe-host [class*="-board"]{max-height:calc(100% - 84px) !important}',
-'.cafe-host [class*="-msg"]:not(.rv-msg){position:relative !important;z-index:9 !important;',
+'.cafe-host [class*="-msg"]:not(.rv-msg):not(.cg-msg){position:relative !important;z-index:9 !important;',
 '  background:rgba(4,8,6,.58) !important;border-radius:10px !important;margin:2px auto !important;',
 '  max-width:min(92vw,520px) !important}',
 '.cafe-host [class*="-actions"]{position:relative !important;z-index:9 !important}',

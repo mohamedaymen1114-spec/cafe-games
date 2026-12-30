@@ -397,7 +397,7 @@ function hudHtml(){
       '<div class="cc-box"><span>السوري</span><b id="cc-stock">0</b></div>'+
       '<div class="cc-box"><span>حالتك</span><b id="cc-state">اسحب</b></div>'+
     '</div></div>'+
-    '<div class="cc-msg" id="cc-msg">اسحب من السوري أو من الرمي</div>'+
+    '<div class="cc-msg cg-msg" id="cc-msg">اسحب من السوري أو من الرمي</div>'+
     '<div class="cc-acts" id="cc-acts"></div>'+
     '<div class="cc-seat cc-me">إنت</div>'+
     '<div class="cc-seat cc-partner">شريكك</div>'+
@@ -425,8 +425,8 @@ var CSS=''+
   'background:rgba(8,28,26,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none}'+
 '.cc-me{left:50%;transform:translateX(-50%);bottom:86px;background:rgba(217,169,76,.9);color:#2A1708}'+
 '.cc-partner{left:50%;transform:translateX(-50%);top:196px}'+
-'.cc-left{left:176px;top:36%}'+
-'.cc-right{right:176px;top:36%}';
+'.cc-left{left:340px;top:30%}'+
+'.cc-right{right:340px;top:30%}';
 function actions(){
   var box=HUD.querySelector('#cc-acts');
   if(!box) return;

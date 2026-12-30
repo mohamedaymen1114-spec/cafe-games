@@ -275,7 +275,7 @@ function hudHtml(){
       '<div class="bl-box"><span>الحكم</span><b id="bl-trump">—</b></div>'+
       '<div class="bl-box"><span>الدور</span><b id="bl-turn">المزاد</b></div>'+
     '</div></div>'+
-    '<div class="bl-msg" id="bl-msg">اختار الحكم</div>'+
+    '<div class="bl-msg cg-msg" id="bl-msg">اختار الحكم</div>'+
     '<div class="bl-bid" id="bl-bid"></div>'+
     '<div class="bl-seat bl-me">إنت</div>'+
     '<div class="bl-seat bl-partner">شريكك</div>'+
@@ -304,8 +304,8 @@ var CSS=''+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
 '.bl-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.bl-partner{left:50%;transform:translateX(-50%);top:186px}'+
-'.bl-left{left:186px;top:34%}'+
-'.bl-right{right:186px;top:34%}';
+'.bl-left{left:340px;top:30%}'+
+'.bl-right{right:340px;top:30%}';
 
 function bidButtons(){
   var box=HUD.querySelector('#bl-bid');
