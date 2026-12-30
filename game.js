@@ -3663,7 +3663,7 @@ var CafeAudio = (function(){
   if (document.getElementById('cafe-mute-btn')) return;
   var st = document.createElement('style');
   st.textContent = `
-  #cafe-mute-btn{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:9000;
+  #cafe-mute-btn{position:fixed;left:22px;top:calc(50% + 64px);transform:translateY(-50%);z-index:9000;
     width:48px;height:48px;border:1px solid rgba(243,197,106,.45);border-radius:13px;
     background:rgba(8,12,9,.72);display:grid;place-items:center;padding:0;cursor:pointer;
     box-shadow:2px 3px 12px rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -3777,7 +3777,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1413';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1414';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

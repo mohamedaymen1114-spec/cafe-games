@@ -16,7 +16,7 @@ var CSS = `
 .un-table::after{content:"";position:absolute;inset:0;border-radius:30px;opacity:.16;mix-blend-mode:overlay;
   background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 2px,rgba(0,0,0,.07) 2px 4px)}
 .un-top,.un-mid,.un-hand-wrap{position:relative;z-index:1}
-.un-top{z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px 0;overflow:hidden}
+.un-top{z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 26px 0;overflow:hidden}
 .un-seat{display:flex;align-items:center;gap:6px;background:rgba(8,20,14,.55);border:1px solid rgba(243,197,106,.22);
   border-radius:999px;padding:4px 9px 4px 5px;min-width:0;flex:0 1 auto;max-width:31%}
 .un-fan{display:flex;gap:0;margin-right:-4px}.un-fan .un-card{margin-left:-8px;width:15px;height:22px;border-radius:3px;border-width:1.5px}
