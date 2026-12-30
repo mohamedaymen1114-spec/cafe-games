@@ -13,7 +13,7 @@ var CSS = [
 '.cafe-lobby .lb-chips::-webkit-scrollbar{display:none !important}',
 /* two whole rows of game cards, then the doors: the grid takes exactly the height
    the two rows need and scrolls inside, so a row is never cut in half */
-'.cafe-lobby .lb-groups{flex:0 0 296px !important;height:296px !important;min-height:296px !important;max-height:296px !important;overflow-y:auto !important}',
+'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 300px) !important;min-height:0 !important;max-height:calc(100vh - 300px) !important;overflow-y:auto !important}',
 + '  .cafe-lobby .lb-gamegrid{grid-auto-rows:118px !important;align-content:start !important}',
 '.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
 '  border-radius:16px !important;border:2px solid #F5C451 !important;padding:0 12px !important;',
@@ -64,12 +64,14 @@ var CSS = [
 '  background:linear-gradient(180deg,rgba(6,10,20,.10),rgba(6,10,20,.88) 45%,rgba(4,7,15,.97)) !important;',
 '  color:#FFF3D2 !important;font-weight:900 !important;text-shadow:0 2px 5px rgba(0,0,0,.9) !important}',
 /* nothing hides under the bottom bar */
-'.cafe-lobby .lb-groups{padding-bottom:104px !important}',
+'.cafe-lobby .lb-groups{padding-bottom:10px !important}',
 /* الشريط الترويجي والفوتر كانوا بيبلعوا دوسات آخر صف كروت: الدوسة على «باكجامون» كانت
    تفتح «ريفيرسي» لأن اللي استقبل الضغطة هو الشريط مش الكارت. الشريط بقى شفاف للدوسات
    وأزراره لوحدها بتستقبل، والكروت فوقه في الترتيب */
-'.cafe-lobby .lb-promo{pointer-events:none !important;z-index:2 !important}',
-'.cafe-lobby .lb-promo a,.cafe-lobby .lb-promo button,.cafe-lobby .lb-promo .lb-promo-card{pointer-events:auto !important}',
+/* الشريط الترويجي كان بياكل صف كامل من الكروت (47px فاضي + 45px شريط) فالصف التالت
+   مكانش بيبان خالص. اتشال من فوق الكروت والشبكة خدت ارتفاعه؛ لسه موجود في الصفحة */
+'.cafe-lobby .lb-promo{display:none !important}',
+'.cafe-lobby .lb-promo-card{pointer-events:none !important}',
 '.cafe-lobby .lb-groups{position:relative !important;z-index:8 !important}',
 '.cafe-lobby .lb-gamegrid{position:relative !important;z-index:8 !important}',
 '.ge-root .ge-mid{max-height:30vh !important}',
