@@ -129,21 +129,30 @@ function tap(r, c){
   S.sel = null; markSel();
   if (a[0] === b[0] && a[1] === b[1]) return;
   var cells = line(a, b);
-  if (!cells){ if (S.msgEl) S.msgEl.textContent = 'لازم يكونوا في خط واحد'; return; }
+  if (!cells){ flashMsg('لازم يكونوا في خط واحد'); return; }
   var word = cells.map(function(p){ return S.grid[p[0]][p[1]]; }).join('');
   var rev = word.split('').reverse().join('');
   var hit = S.placed.filter(function(w){ return (w === word || w === rev) && S.found.indexOf(w) < 0; })[0];
   if (!hit){
-    if (S.msgEl) S.msgEl.textContent = 'مش كلمة من الكلمات';
+    flashMsg('مش كلمة من الكلمات');
     snd('lose');
     return;
   }
   S.found.push(hit);
+  S.score = (S.score || 0) + 10;
+  if (S.scoreEl) S.scoreEl.textContent = num(S.score);
   cells.forEach(function(p){ S.cells[p[0] * S.n + p[1]].classList.add('hit'); });
   drawWords();
-  if (S.msgEl) S.msgEl.textContent = 'لقيت: ' + hit;
+  if (S.msgEl) S.msgEl.textContent = 'لقيت: ' + hit + ' · +10 نقط';
   snd('win');
   if (S.found.length === S.placed.length){ S.done = true; setTimeout(finish, 600); }
+}
+var _msgT = null;
+function flashMsg(txt){
+  if (!S.msgEl) return;
+  S.msgEl.textContent = txt;
+  if (_msgT) clearTimeout(_msgT);
+  _msgT = setTimeout(function(){ try { if (S.msgEl && S.msgEl.textContent === txt) S.msgEl.textContent = ''; } catch(e){} }, 1700);
 }
 function markSel(){
   S.cells.forEach(function(el){ el.classList.remove('sel'); });
@@ -153,14 +162,16 @@ function finish(){
   var ov = document.createElement('div'); ov.className = 'ws-over';
   var card = document.createElement('div'); card.className = 'ws-card';
   var h = document.createElement('h3'); h.textContent = 'لقيت كل الكلمات';
-  var p = document.createElement('p'); p.textContent = num(S.placed.length) + ' كلمات';
+  var p = document.createElement('p'); p.textContent = num(S.placed.length) + ' كلمات · ' + num(S.score || 0) + ' نقطة';
+  try { if (window.CafePlayerStats) CafePlayerStats.bump(true); } catch(e){}
   var b = document.createElement('button'); b.className = 'ws-act'; b.textContent = 'من جديد';
   b.onclick = function(){ start(); };
   card.appendChild(h); card.appendChild(p); card.appendChild(b); ov.appendChild(card);
   S.gridEl.appendChild(ov);
 }
 function start(){
-  S.sel = null; S.done = false;
+  S.sel = null; S.done = false; S.score = 0; S.drag = null;
+  if (S.scoreEl) S.scoreEl.textContent = '0';
   build();
   var ov = S.gridEl.querySelector('.ws-over'); if (ov) ov.remove();
   draw();
@@ -176,6 +187,9 @@ function mount(host, ctx){
   var b1 = document.createElement('div'); b1.className = 'ws-box';
   b1.innerHTML = '<span>لقيت</span><b>0 / 5</b>'; S.foundEl = b1.querySelector('b');
   sc.appendChild(b1);
+  var b2 = document.createElement('div'); b2.className = 'ws-box';
+  b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
+  sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
   var stage = document.createElement('div'); stage.className = 'ws-stage';
@@ -198,8 +212,39 @@ function mount(host, ctx){
   grid.addEventListener('click', function(e){
     var c = e.target.closest('.ws-c');
     if (!c) return;
+    if (S.dragUsed){ S.dragUsed = false; return; }
     tap(+c.getAttribute('data-r'), +c.getAttribute('data-c'));
   });
+  /* سحب من أول حرف لآخر حرف: نفس اللعبة بالطريقة الطبيعية */
+  function cellAt(x, y){
+    var el = document.elementFromPoint(x, y);
+    var c = el && el.closest ? el.closest('.ws-c') : null;
+    return c ? [+c.getAttribute('data-r'), +c.getAttribute('data-c')] : null;
+  }
+  grid.addEventListener('pointerdown', function(e){
+    var c = e.target.closest('.ws-c');
+    if (!c || S.done) return;
+    S.drag = [+c.getAttribute('data-r'), +c.getAttribute('data-c')];
+    S.dragUsed = false;
+    try { grid.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  grid.addEventListener('pointermove', function(e){
+    if (!S.drag) return;
+    var p = cellAt(e.clientX, e.clientY);
+    if (!p) return;
+    if (p[0] === S.drag[0] && p[1] === S.drag[1]) return;
+    S.dragUsed = true;
+  });
+  grid.addEventListener('pointerup', function(e){
+    if (!S.drag) return;
+    var a = S.drag; S.drag = null;
+    var p = cellAt(e.clientX, e.clientY);
+    if (!p || (p[0] === a[0] && p[1] === a[1])){ S.dragUsed = false; return; }
+    S.dragUsed = true;
+    S.sel = null; markSel();
+    tap(a[0], a[1]); tap(p[0], p[1]);
+  });
+  grid.addEventListener('pointercancel', function(){ S.drag = null; });
   start();
   return {};
 }
