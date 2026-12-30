@@ -255,10 +255,9 @@ var st=document.createElement('style');
 st.id='cafe-palette';
 css += '\n/* the home bar never sits on top of a game: the game owns the full screen */\n'
      + 'html body.in-game .lb-foot{display:none !important}\n'
-     + 'html body.in-game .cafe-host{padding-bottom:0 !important}\n';
+     + 'html body.in-game .cafe-host{padding-bottom:0 !important}\n'
+     /* النقطة الصغيرة بتاعة الاتصال كانت بتقعد فوق آخر كل لعبة */
+     + 'html body.in-game .cafe-net-on{display:none !important}\n';
 st.textContent = VARS + css;
 document.head.appendChild(st);
 })();
-
-/* the little connection dot sat on top of every game's bottom edge */
-html body.in-game .cafe-net-on{display:none !important}
