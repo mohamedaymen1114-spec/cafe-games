@@ -34,6 +34,18 @@ var CSS = `
   background:rgba(14,9,5,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .dt-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#F3C56A}
 .dt-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#F7EEDF}
+/* الشاشة العريضة: البورد بياخد طول الشاشة كله والعدادات جنبه، مش فوقه */
+@media (min-aspect-ratio:4/3){
+  .dt-root{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto 1fr;
+    gap:8px 14px;padding:calc(34px + env(safe-area-inset-top)) 14px 12px}
+  .dt-stage{grid-column:1;grid-row:1 / span 4;min-height:0;min-width:0}
+  .dt-field.dt-field.dt-field{height:100%;width:auto;max-width:100% !important;max-height:100% !important}
+  .dt-top{grid-column:2;grid-row:1}
+  .dt-name{font-size:16px}
+  .dt-tip{grid-column:2;grid-row:2}
+  .dt-msg{grid-column:2;grid-row:3;min-height:0}
+  .dt-acts{grid-column:2;grid-row:4;align-self:end}
+}
 `;
 function inject(){ if (document.getElementById('dt3-css')) return;
   var st=document.createElement('style'); st.id='dt3-css'; st.textContent=CSS; document.head.appendChild(st); }
