@@ -1799,6 +1799,25 @@ function mount(host, ctx){
     if (e.clientX >= r.left - 18 && e.clientX <= r.right + 18 && e.clientY >= r.top - 18 && e.clientY <= r.bottom + 18) pwStart(e);
   }, true);
   pwWrap.addEventListener('pointerdown', pwStart);
+  /* the same drag for a plain mouse: some browsers and some automation paths deliver
+     mousedown/mousemove without a pointerdown, and the bar has to answer both */
+  var mouseActive = false;
+  function mmove(e){ if (!mouseActive) return; pwAt(e); try{ e.preventDefault(); }catch(x){} }
+  function mup(e){
+    if (!mouseActive) return;
+    mouseActive = false;
+    try { window.removeEventListener('mousemove', mmove, true); window.removeEventListener('mouseup', mup, true); } catch(err){}
+    var p = S.pw;
+    setPw(0);
+    if (p > 0.05) shoot(2.6 + p * 5.4);
+    try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
+  }
+  pwWrap.addEventListener('mousedown', function(e){
+    if (pwActive || S.run || S.turn !== 0) return;
+    mouseActive = true; pwAt(e);
+    try { window.addEventListener('mousemove', mmove, true); window.addEventListener('mouseup', mup, true); } catch(err){}
+    try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
+  });
   function pwEnd(e){
     if (!pwActive) return;
     pwActive = false;
