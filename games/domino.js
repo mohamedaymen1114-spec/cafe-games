@@ -694,7 +694,8 @@ var CSS = `
   .dm-game .dm-empty{display:none !important;}
   .dm-game .dm-spot{display:none !important;}
   .dm-game .dm-bet{left:0 !important;right:0 !important;bottom:auto !important;top:53% !important;text-align:center !important;font-size:11px !important;font-weight:700 !important;opacity:.7;}
-  .dm-game .dm-wall{right:38px;top:62px;bottom:136px;}
+  .dm-game .dm-wall{right:24px;top:112px;bottom:150px;width:34px;}
+  .dm-game .dm-wall i{width:31px;height:17px;}
 
   /* 1+3. a darker warm teal with a real spotlight in the middle and a heavy vignette */
   .dm-game{
@@ -719,7 +720,7 @@ var CSS = `
   .dm-game > .dm-handwrap{position:absolute !important;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));height:112px !important;padding:0 !important;justify-content:center !important;}
   .dm-game .dm-hand{position:absolute !important;bottom:0 !important;left:0 !important;right:0 !important;height:112px !important;
     display:flex !important;align-items:flex-end !important;justify-content:center !important;gap:8px !important;padding:0 12px !important;}
-  .dm-game .dm-hand .dm-tile.dm-hand{width:50px !important;height:100px !important;border-radius:11px !important;
+  .dm-game .dm-hand .dm-tile.dm-hand{position:static !important;width:50px !important;height:100px !important;border-radius:11px !important;
     margin:0 !important;flex:0 0 auto !important;}
   .dm-game .dm-tile.dm-b{--w:66px;--h:33px;}
   .dm-game .dm-seat-top{top:48px !important;}
