@@ -11,6 +11,10 @@ var CSS = [
 /* section doors: two columns of gold-framed 3D tiles with a name plate */
 '.cafe-lobby .lb-chips{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;gap:8px !important;height:auto !important;overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none !important}',
 '.cafe-lobby .lb-chips::-webkit-scrollbar{display:none !important}',
+/* two whole rows of game cards, then the doors: the grid takes exactly the height
+   the two rows need and scrolls inside, so a row is never cut in half */
+'.cafe-lobby .lb-gamegrid{grid-auto-rows:minmax(0,1fr) !important;height:298px !important;'
++ '  max-height:298px !important;overflow-y:auto !important;align-content:start !important}',
 '.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
 '  border-radius:16px !important;border:2px solid #F5C451 !important;padding:0 12px !important;',
 '  display:flex !important;align-items:center !important;justify-content:center !important;',
