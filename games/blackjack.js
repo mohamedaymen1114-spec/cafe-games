@@ -89,10 +89,10 @@ function settle(){
   paint();
 }
 var msgT=null;
-function say(t){ var el=S.root&&S.root.querySelector('.bj-msg'); if(!el) return; el.innerHTML=t; el.classList.add('show');
+function say(t){ var el=document.getElementById('bj-msg-fixed'); if(!el) return; el.innerHTML=t; el.classList.add('show');
   /* الشريط ميتغطّاش على «رجوع» ولا يبلع ضغطة: pointer-events:none + بيختفي لوحده بعد 3 ثواني */
   if(msgT) clearTimeout(msgT); msgT=setTimeout(function(){ hideMsg(); }, 3000); }
-function hideMsg(){ var el=S.root&&S.root.querySelector('.bj-msg'); if(el) el.classList.remove('show'); if(msgT){ clearTimeout(msgT); msgT=null; } }
+function hideMsg(){ var el=document.getElementById('bj-msg-fixed'); if(el) el.classList.remove('show'); if(msgT){ clearTimeout(msgT); msgT=null; } }
 
 /* ---------- textures ---------- */
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
@@ -676,8 +676,10 @@ function mount(host){
   var bank=document.createElement('div'); bank.className='bj-tag bj-bank'; bank.innerHTML='الشيبس <b>500</b>';
   var sc=document.createElement('div'); sc.className='bj-tag bj-score'; sc.innerHTML='جولات <b>0</b> · كسبت <b>0</b> · خسرت <b>0</b>';
   top.appendChild(t1); top.appendChild(bank); top.appendChild(sc);
-  var msg=document.createElement('div'); msg.className='bj-msg';
-  stage.appendChild(top); root.appendChild(msg);
+  /* الشريط بره شجرة اللعبة (على body) عشان يتثبت على قدّ الشاشة، وميتغطّاش على «رجوع» أبدًا */
+  var prev=document.getElementById('bj-msg-fixed'); if(prev && prev.parentNode) prev.parentNode.removeChild(prev);
+  var msg=document.createElement('div'); msg.className='bj-msg'; msg.id='bj-msg-fixed';
+  stage.appendChild(top); document.body.appendChild(msg);
   var ctl=document.createElement('div'); ctl.className='bj-ctl';
   S.btns={};
   (function(){
