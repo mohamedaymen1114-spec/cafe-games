@@ -3769,7 +3769,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1291';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1292';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8651,9 +8651,9 @@ if (typeof window !== 'undefined'){
     /* the home keeps the green felt whatever palette is saved */
     '.cafe-home.cafe-lobby{background:radial-gradient(120% 90% at 70% 0%,rgba(243,197,106,.14),rgba(0,0,0,0) 60%),linear-gradient(180deg,#14533A 0%,#0B3326 100%) !important}',
     /* twelve doors in ONE row, and a bar that stays short */
-    '.cafe-lobby .lb-foot{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important;max-height:72px !important;padding:6px 8px !important}',
-    '.cafe-lobby .lb-foot .lb-fbtn{flex:1 1 0 !important;min-width:0 !important;padding:5px 2px !important}',
-    '.cafe-lobby .lb-foot .lb-flab{font-size:9.5px !important;line-height:1.1 !important;white-space:nowrap !important}',
+    '.cafe-lobby .lb-foot{grid-template-columns:repeat(12,minmax(0,1fr)) !important;grid-auto-rows:min-content !important;max-height:72px !important;gap:4px !important;padding:6px 8px !important;overflow:hidden !important}',
+    '.cafe-lobby .lb-foot .lb-fbtn{min-width:0 !important;padding:4px 2px !important;border-radius:10px !important}',
+    '.cafe-lobby .lb-foot .lb-flab{font-size:9px !important;line-height:1.05 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}',
     /* nothing may hide under the bar: the scroll area gives it the exact room */
     '.cafe-home.cafe-lobby{padding-bottom:84px !important}'
   ].join('\n');
