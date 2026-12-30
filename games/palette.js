@@ -78,19 +78,47 @@ css +=
 
 /* ---------- الهوم: صور الفئات + سكرول رأسي نضيف ---------- */
 css +=
-  'html body .lb-chip.lb-chip{display:flex !important;align-items:center !important;justify-content:flex-start !important;'+
-  'gap:14px !important;text-align:right !important;padding:10px 14px !important;min-height:88px !important}'+
-  'html body .lb-chip .lb-cat-art{width:64px;height:64px;flex:0 0 64px;border-radius:16px;object-fit:cover;display:block;'+
-  'border:1px solid rgba(243,197,106,.6);box-shadow:0 6px 14px rgba(0,0,0,.45)}'+
-  'html body .lb-chip .lb-cat-tx{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}'+
-  'html body .lb-chip .lb-cat-tx b{font:900 24px/1.25 Tajawal,Cairo,sans-serif;color:#FFF6E2;white-space:nowrap}'+
-  'html body .lb-chip .lb-cat-sub{font:700 13px/1.2 Tajawal,Cairo,sans-serif;color:rgba(255,246,226,.74);font-style:normal;white-space:nowrap}'+
-  'html body .lb-rowwrap.lb-rowwrap{overflow-y:auto !important;overflow-x:hidden !important;height:auto !important;'+
-  'flex:1 1 auto !important;min-height:0 !important;padding-bottom:12px !important;-webkit-overflow-scrolling:touch}'+
+  /* كارت الفئة: الصورة تغطي جنب الكارت بالكامل + تدرّج غامق من ناحية النص */
+  'html body .lb-chip.lb-chip{position:relative !important;display:block !important;overflow:hidden !important;'+
+  'min-height:150px !important;height:150px !important;padding:0 !important;text-align:right !important;'+
+  'border-radius:20px !important}'+
+  'html body .lb-chip .lb-cat-art{position:absolute !important;top:0 !important;right:0 !important;bottom:0 !important;'+
+  'left:auto !important;width:42% !important;height:100% !important;max-width:none !important;object-fit:cover !important;'+
+  'border:0 !important;border-radius:0 !important;box-shadow:none !important;display:block !important}'+
+  'html body .lb-chip::after{content:"" !important;position:absolute !important;inset:0 !important;pointer-events:none !important;'+
+  'background:linear-gradient(90deg,rgba(9,44,32,.97) 0%,rgba(9,44,32,.88) 34%,rgba(9,44,32,.35) 62%,rgba(9,44,32,0) 84%) !important}'+
+  'html body .lb-chip .lb-cat-tx{position:absolute !important;top:0 !important;left:0 !important;width:60% !important;'+
+  'height:100% !important;display:flex !important;flex-direction:column !important;justify-content:center !important;'+
+  'align-items:flex-start !important;gap:6px !important;padding:0 20px !important;z-index:2 !important;box-sizing:border-box !important}'+
+  'html body .lb-chip .lb-cat-tx b{font:900 26px/1.25 Tajawal,Cairo,sans-serif !important;color:#FFF6E2 !important;'+
+  'text-shadow:0 2px 8px rgba(0,0,0,.6) !important;white-space:nowrap !important}'+
+  'html body .lb-chip .lb-cat-sub{font:700 14px/1.3 Tajawal,Cairo,sans-serif !important;color:rgba(255,246,226,.82) !important;'+
+  'font-style:normal !important;white-space:nowrap !important}'+
+  /* الشريط العلوي: خلفية الصفحة كانت سودة (#0B0803) وباينة من ورا .lb-top */
+  'html.cafe-nobuild,html.cafe-nobuild body,body{background:#0B3326 !important;background-image:none !important}'+
+  'html body .lb-top.lb-top{background:linear-gradient(180deg,rgba(30,107,74,.96),rgba(11,51,38,.98)) !important;'+
+  'border-bottom:1px solid rgba(243,197,106,.35) !important;border-radius:0 0 18px 18px !important}'+
+  /* سكرول رأسي حقيقي: المحتوى يكبر والحاوية هي اللي بتسكرول */
+  /* الهوم كله سكرول رأسي واحد: الشريط العلوي ثابت فوق، والشريط السفلي ثابت تحت */
+  'html body .cafe-home.cafe-home{display:flex !important;flex-direction:column !important;overflow-y:auto !important;'+
+  'overflow-x:hidden !important;height:100% !important;max-height:100vh !important;box-sizing:border-box !important}'+
+  'html body .lb-top.lb-top{position:sticky !important;top:0 !important;z-index:6 !important;flex:0 0 auto !important}'+
+  'html body .lb-foot.lb-foot{position:static !important;z-index:7 !important;flex:0 0 auto !important}'+
+  'html body .lb-stage.lb-stage{height:auto !important;max-height:none !important;flex:0 0 auto !important;overflow:visible !important}'+
+  'html body .lb-promo.lb-promo{margin-top:0 !important;margin-bottom:8px !important}'+
+  'html body .lb-groups.lb-groups{padding-bottom:0 !important;margin-bottom:0 !important}'+
+  'html body .lb-groups.lb-groups > *:empty{display:none !important}'+
+  'html body .lb-chips.lb-chips > .lb-chip:last-child{grid-column:1 / -1 !important}'+
+  'html body .lb-groups.lb-groups{padding-top:0 !important;margin-top:0 !important;gap:14px !important}'+
+  'html body .lb-secs.lb-secs{gap:12px !important;padding-bottom:6px !important}'+
+  'html body .lb-rowwrap.lb-rowwrap{overflow:visible !important;height:auto !important;max-height:none !important;'+
+  'flex:0 0 auto !important;min-height:0 !important;padding-bottom:8px !important}'+
+  '@media (min-width:900px) and (orientation:landscape){html body .lb-chips.lb-chips{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important}}'+
+  'html body .lb-secs.lb-secs{height:auto !important;max-height:none !important;overflow:visible !important}'+
   'html body .lb-promo.lb-promo{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;'+
-  'width:100% !important;max-width:none !important;box-sizing:border-box !important;padding:0 10px !important;'+
-  'height:auto !important;flex:0 0 auto !important}'+
-  'html body .lb-promo .lb-promo-card{width:100% !important;max-width:none !important;box-sizing:border-box !important}'+
+  'width:100% !important;max-width:100% !important;box-sizing:border-box !important;padding:0 10px !important;'+
+  'height:auto !important;flex:0 0 auto !important;overflow:hidden !important}'+
+  'html body .lb-promo .lb-promo-card{width:100% !important;max-width:100% !important;box-sizing:border-box !important;overflow:hidden !important}'+
   'html body .cafe-home .lb-stage,html body .cafe-home .lb-rowwrap{width:100% !important;max-width:100% !important;'+
   'box-sizing:border-box !important;overflow-x:hidden !important}'+
   'html body .cafe-home .lb-promo,html body .cafe-home .lb-promo *{max-width:100% !important;box-sizing:border-box !important}'+
@@ -127,13 +155,69 @@ function decorateCats(){
     }
   }
 }
+
+function fixSoundBtn(){
+  var bs = document.querySelectorAll('button,div[role="button"]');
+  for (var i=0;i<bs.length;i++){
+    var b = bs[i], c = getComputedStyle(b), r = b.getBoundingClientRect();
+    if (c.position === 'fixed' && r.width > 8 && r.width < 70 && r.height < 70){
+      b.style.setProperty('top','auto','important');
+      b.style.setProperty('bottom','84px','important');
+      b.style.setProperty('left','10px','important');
+      b.style.setProperty('right','auto','important');
+    }
+  }
+}
+function moreSheet(){
+  var s = document.createElement('div'); s.className='lb-more-sheet';
+  var box = document.createElement('div'); box.className='lb-more-box';
+  var h = document.createElement('div'); h.className='lb-more-h'; h.textContent='المزيد';
+  var grid = document.createElement('div'); grid.className='lb-more-grid';
+  var cl = document.createElement('button'); cl.className='lb-more-close'; cl.textContent='إغلاق';
+  box.appendChild(h); box.appendChild(grid); box.appendChild(cl); s.appendChild(box);
+  document.body.appendChild(s);
+  cl.addEventListener('click', function(){ s.remove(); });
+  s.addEventListener('click', function(e){ if (e.target === s) s.remove(); });
+  return grid;
+}
+function trimFoot(){
+  var foot = document.querySelector('.lb-foot');
+  if (!foot || foot.getAttribute('data-trim') === '1') return;
+  var btns = [].slice.call(foot.querySelectorAll('.lb-fbtn'));
+  if (btns.length <= 5) return;
+  var keep = btns.slice(0,4), rest = btns.slice(4);
+  rest.forEach(function(b){ b.style.setProperty('display','none','important'); });
+  var more = document.createElement('button');
+  more.className = 'lb-fbtn lb-more';
+  more.innerHTML = '<span>المزيد</span>';
+  more.addEventListener('click', function(){
+    var g = moreSheet();
+    rest.forEach(function(b){ b.style.setProperty('display','flex','important'); g.appendChild(b); });
+  });
+  foot.appendChild(more);
+  foot.setAttribute('data-trim','1');
+}
+function homeBits(){ fixSoundBtn(); trimFoot(); }
+
 function watchHome(){
-  decorateCats();
+  decorateCats(); homeBits();
   try{ new MutationObserver(function(){ decorateCats(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
-  setTimeout(decorateCats,800); setTimeout(decorateCats,2500);
+  setTimeout(function(){decorateCats();homeBits();},800); setTimeout(function(){decorateCats();homeBits();},2500);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHome);
 else watchHome();
+
+css +=
+  '.lb-more-sheet{position:fixed;inset:0;z-index:9998;background:rgba(4,20,14,.82);display:grid;place-items:center;padding:20px}'+
+  '.lb-more-box{width:min(92vw,720px);max-height:80vh;overflow:auto;background:linear-gradient(180deg,#1E6B4A,#0B3326);'+
+  'border:1px solid rgba(243,197,106,.55);border-radius:22px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.6)}'+
+  '.lb-more-h{font:900 20px/1.4 Tajawal,Cairo,sans-serif;color:#FFE9A8;text-align:center;margin-bottom:12px}'+
+  '.lb-more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}'+
+  '.lb-more-grid .lb-fbtn{display:flex !important;min-width:0 !important;padding:14px 8px !important;'+
+  'background:rgba(11,51,38,.92) !important;border:1px solid rgba(243,197,106,.45) !important;color:#FFE9A8 !important;'+
+  'border-radius:14px !important;font-weight:800 !important;justify-content:center !important}'+
+  '.lb-more-close{margin-top:14px;width:100%;padding:12px;border-radius:14px;border:1px solid rgba(243,197,106,.5);'+
+  'background:linear-gradient(180deg,#FFE9A8,#E7B24E);color:#22160A;font:900 16px Tajawal,Cairo,sans-serif;cursor:pointer}';
 
 var st=document.createElement('style');
 st.id='cafe-palette';
