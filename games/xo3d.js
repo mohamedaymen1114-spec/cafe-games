@@ -330,7 +330,7 @@ var CSS3='<style>'+
 '.xo3-top{position:absolute;top:10px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:14px;font-family:inherit}'+
 '.xo3-pill{background:rgba(8,20,14,.72);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}'+
 '.xo3-pill b{color:#F3C56A;margin-inline-start:6px}'+
-'.xo3-status{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#EAF6EE;font-size:15px;font-weight:700;text-shadow:0 2px 6px #123}'+
+'.xo3-status{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;min-height:40px;display:flex;align-items:center;justify-content:center;padding:8px 22px;border-radius:14px;background:rgba(6,14,10,.74);border:1px solid rgba(243,197,106,.28);color:#EAF6EE;font-size:17px;font-weight:800;white-space:nowrap;max-width:86%;box-shadow:0 8px 20px rgba(0,0,0,.45)}'+
 '.xo3-over{position:absolute;inset:0;display:none;pointer-events:auto;align-items:center;justify-content:center;background:rgba(4,10,7,.78);z-index:8}'+
 '.xo3-over.on{display:flex}'+
 '.xo3-card{background:#0E1A14;border:1px solid rgba(243,197,106,.5);border-radius:18px;padding:22px 28px;text-align:center;color:#EAF2EC;font-family:inherit}'+
