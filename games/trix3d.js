@@ -234,6 +234,7 @@ function renderTable(){
   clearTable();
   var trump=G.trump, sun=G.sun;
   /* كروت اللاعب (تحت) */
+  B.hand=[];
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
@@ -241,6 +242,7 @@ function renderTable(){
     m.rotation.x=Math.PI/2; m.rotation.z=0.0;
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
+    B.hand.push(m);
     B.cards.add(m);
   });
   /* خصوم: ضهر كروت */
@@ -316,8 +318,8 @@ var CSS=''+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
 '.tx-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.tx-partner{left:50%;transform:translateX(-50%);top:186px}'+
-'.tx-left{left:340px;top:30%}'+
-'.tx-right{right:340px;top:30%}';
+'.tx-left{left:520px;top:28%}'+
+'.tx-right{right:520px;top:28%}';
 
 var CONTRACTS=[
   {id:'kh', name:'ملك الكبة', note:'اللي ياخد ملك ♥ ياخد العقوبة'},
@@ -462,13 +464,19 @@ function mount(host){
     mouse.x=((e.clientX-r.left)/r.width)*2-1;
     mouse.y=-((e.clientY-r.top)/r.height)*2+1;
     ray.setFromCamera(mouse,B.cam);
-    var hits=ray.intersectObjects(B.cards.children,true);
-    for(var i=0;i<hits.length;i++){
-      var node=hits[i].object;
-      while(node && node.parent && node.parent!==B.cards) node=node.parent;
-      var c=node&&node.userData?node.userData.card:null;
-      if(c && node.position.z>2.2){ playerPlay(node.userData.idx); return; }
+    var idx=-1;
+    if(window.Cards3D && B.hand && B.hand.length){
+      idx=Cards3D.pickHand(THREE, B.cam, B.ren.domElement, B.hand, e.clientX-r.left, e.clientY-r.top, 105);
+    } else {
+      var hits=ray.intersectObjects(B.cards.children,true);
+      for(var i=0;i<hits.length;i++){
+        var node=hits[i].object;
+        while(node && node.parent && node.parent!==B.cards) node=node.parent;
+        var c=node&&node.userData?node.userData.card:null;
+        if(c && node.position.z>2.2){ idx=node.userData.idx; break; }
+      }
     }
+    if(idx>=0){ playerPlay(idx); return; }
   }
   wrap.addEventListener('pointerdown', function(e){ if(e.target.tagName==='BUTTON') return; pick(e); });
   start();

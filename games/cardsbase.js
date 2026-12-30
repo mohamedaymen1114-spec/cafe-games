@@ -142,6 +142,27 @@
     return g;
   };
 
+  /* ---------- اختيار كارت بالإصبع ----------
+     الـraycast على كروت مجمّعة بيبقى هشّ (مجموعة فيها جسم ووش وضهر)،
+     فبنحسب مكان كل كارت على الشاشة بالإسقاط ونختار الأقرب للضغطة. */
+  C.project = function(THREE, cam, obj, dom){
+    var v = new THREE.Vector3();
+    obj.getWorldPosition(v);
+    v.project(cam);
+    return { x: (v.x * 0.5 + 0.5) * dom.clientWidth, y: (-v.y * 0.5 + 0.5) * dom.clientHeight };
+  };
+  C.pickHand = function(THREE, cam, dom, meshes, cx, cy, radius){
+    var best = -1, bd = 1e9;
+    for (var i = 0; i < meshes.length; i++){
+      if (!meshes[i]) continue;
+      var p = C.project(THREE, cam, meshes[i], dom);
+      var d = Math.sqrt((p.x-cx)*(p.x-cx) + (p.y-cy)*(p.y-cy));
+      if (d < bd){ bd = d; best = i; }
+    }
+    if (best >= 0 && bd <= (radius || 95)) return best;
+    return -1;
+  };
+
   /* ---------- الشريط الرسائلي ---------- */
   C.say = function(host, txt, isErr){
     var e = host.querySelector('.cg-msg');

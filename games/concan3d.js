@@ -342,6 +342,7 @@ function renderTable(){
   if(!B.cards) return;
   clearTable();
   /* إيدك */
+  B.hand=[];
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
@@ -349,6 +350,9 @@ function renderTable(){
     m.position.set((i-(n-1)/2)*0.60, sel?0.14:0.02, 3.15);
     m.rotation.set(Math.PI/2,0,0);
     m.userData.idx=i;
+    m.userData.card=c;
+    m.traverse(function(o){ o.userData.idx=i; o.userData.card=c; });
+    B.hand.push(m);
     B.cards.add(m);
   });
   /* الخصوم */
@@ -426,8 +430,8 @@ var CSS=''+
   'background:rgba(8,28,26,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none}'+
 '.cc-me{left:50%;transform:translateX(-50%);bottom:86px;background:rgba(217,169,76,.9);color:#2A1708}'+
 '.cc-partner{left:50%;transform:translateX(-50%);top:196px}'+
-'.cc-left{left:340px;top:30%}'+
-'.cc-right{right:340px;top:30%}';
+'.cc-left{left:520px;top:28%}'+
+'.cc-right{right:520px;top:28%}';
 function actions(){
   var box=HUD.querySelector('#cc-acts');
   if(!box) return;
@@ -465,16 +469,20 @@ function mount(host){
     mouse.x=((e.clientX-r.left)/r.width)*2-1;
     mouse.y=-((e.clientY-r.top)/r.height)*2+1;
     ray.setFromCamera(mouse,B.cam);
-    var hits=ray.intersectObjects(B.cards.children,true);
-    for(var i=0;i<hits.length;i++){
-      var o=hits[i].object;
-      while(o && o.parent && o.parent!==B.cards) o=o.parent;
-      if(o.userData.idx!==undefined && o.position.z>2.2){
-        var idx=o.userData.idx;
-        var at=G.sel.indexOf(idx);
-        if(at>=0) G.sel.splice(at,1); else G.sel.push(idx);
-        renderTable(); return;
+    var idx=-1;
+    if(window.Cards3D && B.hand && B.hand.length){
+      idx=Cards3D.pickHand(THREE, B.cam, B.ren.domElement, B.hand, e.clientX-r.left, e.clientY-r.top, 105);
+    } else {
+      var hits=ray.intersectObjects(B.cards.children,true);
+      for(var i=0;i<hits.length;i++){ var o=hits[i].object;
+        while(o && o.parent && o.parent!==B.cards) o=o.parent;
+        if(o.userData.idx!==undefined && o.position.z>2.2){ idx=o.userData.idx; break; }
       }
+    }
+    if(idx>=0){
+      var at=G.sel.indexOf(idx);
+      if(at>=0) G.sel.splice(at,1); else G.sel.push(idx);
+      renderTable(); return;
     }
   });
   start();
