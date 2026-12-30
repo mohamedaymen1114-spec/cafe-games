@@ -116,7 +116,8 @@ function fitCam(cam,W,H){
   var gl=46, gr=8;                                   /* زرار الصوت على الشمال */
   var usable=Math.max(140,Wp-gl-gr);
   var dW=BOARD/(vh*aspect*(usable/Wp));
-  var topPad=8, botPad=Math.min(284,Math.round(Hp*0.34));
+  /* لوحة الأرقام بتقعد في آخر الشاشة، فالمساحة المحجوزة تحتها لازم تحتويها كلها */
+  var topPad=8, botPad=Math.min(330,Math.round(Hp*0.44));
   var bandH=Math.max(160,Hp-topPad-botPad);
   var dV=(BOARD+0.5)/(vh*(bandH/Hp));
   var d=Math.max(dW,dV);
