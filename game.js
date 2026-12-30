@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1484';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1485';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6078,7 +6078,7 @@ var LOBBY_CSS = `
 .ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
 .ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
-.ge-mid{position:relative;flex:1 1 auto;max-height:38vh;min-height:130px;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:cover;background-position:center;background-repeat:no-repeat;
+.ge-mid{position:relative;flex:1 1 auto;max-height:34vh;min-height:120px;border-radius:20px;overflow:hidden;background-color:#0c1310;background-size:contain;background-position:center;background-repeat:no-repeat;
   box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
 .ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
@@ -6102,7 +6102,8 @@ var LOBBY_CSS = `
 .ge-scard{flex:0 0 42%;min-width:118px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
   border:1.5px solid rgba(243,197,106,.32);background:linear-gradient(180deg,rgba(20,28,24,.95),rgba(9,14,12,.95))}
 .ge-scard .sh-thumb{position:relative;flex:1 1 auto;min-height:70px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
-.ge-scard .sh-thumb img,.ge-scard .sh-thumb .sh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.ge-scard .sh-thumb img,.ge-scard .sh-thumb .sh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ge-scard .sh-thumb.sh-art{background:radial-gradient(120% 100% at 50% 0%,#1B6A4A,#0A2418 75%)}
 .ge-sname{font:800 11.5px 'Tajawal',system-ui,sans-serif;color:#F4E7CB;text-align:center;line-height:1.25;min-height:16px}
 .ge-sbuy{min-height:32px;border-radius:10px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 11.5px 'Tajawal',system-ui,sans-serif}
@@ -6994,9 +6995,9 @@ function renderLobbyHome(){
     return fill;
   }
   var SHOP_SEED = [
-    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400, thumb:'th-emerald' },
-    { key:'felt-night',   name:'طاولة ليلي',  price_coins:400, thumb:'th-night' },
-    { key:'cards-gold',   name:'ظهر ورق دهبي', price_coins:600, thumb:'th-cards' }
+    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400, thumb:'th-emerald', img:'assets/bg2-green-1600x900.jpg' },
+    { key:'felt-night',   name:'طاولة ليلي',  price_coins:400, thumb:'th-night',   img:'assets/bg-a-wide.jpg' },
+    { key:'cards-gold',   name:'ظهر ورق دهبي', price_coins:600, thumb:'th-cards',  img:'assets/cards/card-back.webp' }
   ];
   function fillGameShop(strip, id){
     var B = window.CafeBackend;
@@ -7063,7 +7064,9 @@ function renderLobbyHome(){
       strip.classList.add('ge-fit');
       SHOP_SEED.forEach(function(it){
         var card = el('div','ge-scard');
-        var th = el('div','sh-thumb ' + (it.thumb || 'th-emerald')); card.appendChild(th);
+        var th = el('div','sh-thumb sh-art');
+        if (it.img){ var im=document.createElement('img'); im.src=it.img; im.alt=it.name; im.loading='lazy'; th.appendChild(im); }
+        card.appendChild(th);
         card.appendChild(el('div','ge-sname', it.name));
         var act = el('button','ge-sbuy','سجّل دخول · ' + fmtNum(it.price_coins));
         act.type = 'button';

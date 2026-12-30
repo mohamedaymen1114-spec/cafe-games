@@ -54,10 +54,13 @@ function cardFace(suit,rank){
   g.fillText(rank, W/2, 108);
   g.font='900 150px Tajawal,sans-serif';
   g.fillText(suit.ar, W/2, H/2+62);
-  g.font='900 44px Tajawal,sans-serif';
-  g.save(); g.translate(W-44,H-30); g.rotate(Math.PI); g.fillText(rank,0,0); g.restore();
-  g.font='900 56px Tajawal,sans-serif';
-  g.save(); g.translate(W-44,96); g.rotate(Math.PI); g.fillText(suit.ar,0,0); g.restore();
+  /* فهرس كبير في الركن اليمين فوق — الكارت اللي فوقه بيغطي نص الكارت،
+     فالفهرس الكبير هو اللي لازم يبان */
+  g.textAlign='right'; g.fillStyle=col;
+  g.font='900 74px Tajawal,sans-serif'; g.fillText(rank, W-20, 82);
+  g.font='900 62px Tajawal,sans-serif'; g.fillText(suit.ar, W-20, 148);
+  g.textAlign='center'; g.font='900 44px Tajawal,sans-serif';
+  g.save(); g.translate(44,H-30); g.rotate(Math.PI); g.fillText(rank,0,0); g.restore();
   return c;
 }
 function cardBack(){

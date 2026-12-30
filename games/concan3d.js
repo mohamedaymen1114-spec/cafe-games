@@ -53,9 +53,17 @@ function faceCanvas(card){
   g.fillStyle=grd; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(120,104,70,0.45)'; g.lineWidth=4; g.strokeRect(6,6,W-12,H-12);
   if(isJoker(card)){
-    g.fillStyle='#8A5F1C'; g.font='900 92px Tajawal,sans-serif'; g.textAlign='center';
-    g.fillText('★',W/2,H/2+16);
-    g.font='900 34px Tajawal,sans-serif'; g.fillText('جوكر',W/2,H-44);
+    var band=g.createLinearGradient(0,0,W,H);
+    band.addColorStop(0,'#8A1F2B'); band.addColorStop(0.5,'#C9A24A'); band.addColorStop(1,'#1B4F8A');
+    g.fillStyle=band; g.fillRect(10,10,W-20,H-20);
+    g.fillStyle='rgba(255,250,238,.94)'; g.fillRect(22,22,W-44,H-44);
+    /* قبعة المهرّج */
+    g.fillStyle='#8A1F2B'; g.beginPath(); g.moveTo(W/2-70,H/2-56); g.lineTo(W/2-24,H/2-104); g.lineTo(W/2,H/2-58); g.lineTo(W/2+26,H/2-106); g.lineTo(W/2+70,H/2-54); g.closePath(); g.fill();
+    g.fillStyle='#C9A24A'; g.beginPath(); g.arc(W/2-26,H/2-106,11,0,7); g.fill();
+    g.fillStyle='#1B4F8A'; g.beginPath(); g.arc(W/2+28,H/2-108,11,0,7); g.fill();
+    g.fillStyle='#2A1708'; g.font='900 78px Tajawal,sans-serif'; g.textAlign='center';
+    g.fillText('جوكر',W/2,H/2+56);
+    g.fillStyle='#8A5F1C'; g.font='800 30px Tajawal,sans-serif'; g.fillText('JOKER',W/2,H-46);
     return c;
   }
   var col=suitOf(card.s).color;
@@ -63,8 +71,11 @@ function faceCanvas(card){
   g.fillText(card.r, W/2, 108);
   g.font='900 150px Tajawal,sans-serif';
   g.fillText(suitOf(card.s).ar, W/2, H/2+62);
-  g.font='900 44px Tajawal,sans-serif';
-  g.save(); g.translate(W-44,H-30); g.rotate(Math.PI); g.fillText(card.r,0,0); g.restore();
+  g.textAlign='right'; g.fillStyle=col;
+  g.font='900 74px Tajawal,sans-serif'; g.fillText(card.r, W-20, 82);
+  g.font='900 62px Tajawal,sans-serif'; g.fillText(suitOf(card.s).ar, W-20, 148);
+  g.textAlign='center'; g.font='900 44px Tajawal,sans-serif';
+  g.save(); g.translate(44,H-30); g.rotate(Math.PI); g.fillText(card.r,0,0); g.restore();
   return c;
 }
 function backCanvas(){
@@ -393,7 +404,7 @@ function paintHud(){
   var a=HUD.querySelector('#cc-hand'), b=HUD.querySelector('#cc-stock'), c=HUD.querySelector('#cc-state');
   if(a) a.textContent=String(G.hands[0].length);
   if(b) b.textContent=String(G.stock.length);
-  if(c) c.textContent = G.opened[0]?'فتحت':(G.phase==='draw'?'اسحب':'دورك');
+  if(c) c.textContent = G.opened[0]?'فتحت':(G.phase==='draw'?'اسحب':(G.turn===0?'نزّل أو ارمي':'دور الخصم'));
 }
 function hudHtml(){
   return '<div class="cc-top"><div class="cc-title">كونكان</div>'+

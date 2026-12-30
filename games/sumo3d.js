@@ -223,6 +223,7 @@ function build(host){
   ren.outputColorSpace=THREE.SRGBColorSpace;
   ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.02;
   host.appendChild(ren.domElement);
+  ren.domElement.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block';
 
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x1A120C);
@@ -301,7 +302,7 @@ function fitCam(cam,W,H){
   /* زاوية ٣/٤ عشان الوشوش تبان، ومقرّبة عشان الحلبة تاخد الشاشة */
   cam.position.set(2.9,3.9,6.6);
   cam.lookAt(0,0.85,0);
-  if(aspect>1.35){ cam.position.set(3.1,3.6,6.0); cam.lookAt(0,0.9,0); cam.fov=38; }
+  if(aspect>1.35){ cam.position.set(3.5,4.7,8.2); cam.lookAt(0,0.55,0); cam.fov=40; }
   cam.aspect=aspect; cam.updateProjectionMatrix();
 }
 function onResize(){
@@ -466,6 +467,7 @@ function finish(){
 }
 function reset(){
   newGame(); paintHud(); startRound();
+  var _acts=document.querySelector('.sm-acts'); if(_acts) _acts.style.display='none';
   var acts=el('.sm-acts');
   if(acts) acts.innerHTML='<button id="sm-go">ابدأ</button>';
   var b=el('#sm-go'); if(b) b.addEventListener('click', function(){ reset(); });
@@ -514,6 +516,7 @@ function mount(host){
   var go=el('#sm-go');
   if(go) go.addEventListener('click', function(){ reset(); });
   newGame(); paintHud();
+  setTimeout(function(){ try{ onResize(); }catch(e){} }, 90);
   var tickId=setInterval(updatePose, 60);
   return { destroy:function(){ clearInterval(tickId); api.destroy(); } };
 }

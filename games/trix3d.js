@@ -54,10 +54,13 @@ function cardFace(suit,rank){
   g.fillText(rank, W/2, 108);
   g.font='900 150px Tajawal,sans-serif';
   g.fillText(suit.ar, W/2, H/2+62);
-  g.font='900 44px Tajawal,sans-serif';
-  g.save(); g.translate(W-44,H-30); g.rotate(Math.PI); g.fillText(rank,0,0); g.restore();
-  g.font='900 56px Tajawal,sans-serif';
-  g.save(); g.translate(W-44,96); g.rotate(Math.PI); g.fillText(suit.ar,0,0); g.restore();
+  /* فهرس كبير في الركن اليمين فوق — الكارت اللي فوقه بيغطي نص الكارت،
+     فالفهرس الكبير هو اللي لازم يبان */
+  g.textAlign='right'; g.fillStyle=col;
+  g.font='900 74px Tajawal,sans-serif'; g.fillText(rank, W-20, 82);
+  g.font='900 62px Tajawal,sans-serif'; g.fillText(suit.ar, W-20, 148);
+  g.textAlign='center'; g.font='900 44px Tajawal,sans-serif';
+  g.save(); g.translate(44,H-30); g.rotate(Math.PI); g.fillText(rank,0,0); g.restore();
   return c;
 }
 function cardBack(){
@@ -238,7 +241,7 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
-    m.position.set((i-(n-1)/2)*(n>10?0.52:0.66), 0.02, 3.15);
+    m.position.set((i-(n-1)/2)*(n>10?0.62:0.72), 0.02, 3.15);
     m.rotation.x=Math.PI/2; m.rotation.z=0.0;
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
@@ -278,6 +281,16 @@ function paintHud(){
   if(them) them.textContent=String(G.pts[1]);
   if(tr){ var cc=CONTRACTS.filter(function(x){return x.id===G.contract;})[0];
     tr.textContent = cc?cc.name:(G.sun?'صن':(G.trump?suitOf(G.trump).ar+' '+suitOf(G.trump).name:'—')); }
+  var pen=HUD.querySelector('#tx-pen');
+  if(pen){
+    var holder='—';
+    for(var s=0;s<4;s++){
+      var has=(G.hands&&G.hands[s])?G.hands[s].some(function(c){return c.s==='S'&&c.r==='K';}):false;
+      if(has){ holder = s===0?'إنت':(s===2?'شريكك':'خصم'); break; }
+    }
+    if(holder==='—'&&G.penSeat!=null) holder = G.penSeat===0?'إنت':(G.penSeat===2?'شريكك':'خصم');
+    pen.textContent=holder;
+  }
   var t=HUD.querySelector('#tx-turn');
   if(t) t.textContent = G.phase==='bid'?'المزاد':(G.turn===0?'دورك':'دور الخصم');
 }
@@ -287,7 +300,8 @@ function hudHtml(){
       '<div class="tx-box"><span>إحنا</span><b id="tx-pts-us">0</b></div>'+
       '<div class="tx-box"><span>هم</span><b id="tx-pts-them">0</b></div>'+
       '<div class="tx-box"><span>العقد</span><b id="tx-trump">—</b></div>'+
-      '<div class="tx-box"><span>الدور</span><b id="tx-turn">المزاد</b></div>'+
+      '<div class="tx-box"><span>ملك ♠</span><b id="tx-pen">—</b></div>'+
+    '<div class="tx-box"><span>الدور</span><b id="tx-turn">المزاد</b></div>'+
     '</div></div>'+
     '<div class="tx-msg cg-msg" id="tx-msg">اختار العقد</div>'+
     '<div class="tx-bid" id="tx-bid"></div>'+
@@ -319,7 +333,7 @@ var CSS=''+
 '.tx-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.tx-partner{left:50%;transform:translateX(-50%);top:186px}'+
 '.tx-left{left:520px;top:28%}'+
-'.tx-right{right:520px;top:28%}';
+'.tx-right{right:620px;top:22%}';
 
 var CONTRACTS=[
   {id:'kh', name:'ملك الكبة', note:'اللي ياخد ملك ♥ ياخد العقوبة'},
