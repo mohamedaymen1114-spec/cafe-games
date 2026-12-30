@@ -41,7 +41,7 @@ var CSS = `
   .bw-top,.bw-tip,.bw-msg,.bw-acts{background:rgba(4,20,14,.82);border-radius:14px;padding:8px 10px;
     box-shadow:inset 0 0 0 1px rgba(243,197,106,.22)}
   .bw-stage{grid-column:2;grid-row:1 / span 4;min-height:0;min-width:0}
-  .bw-field{height:100%;width:auto;max-width:100% !important;aspect-ratio:1/1}
+  .bw-field{height:100%;width:auto;max-width:100% !important;aspect-ratio:3/4}
   .bw-top{grid-column:1;grid-row:1}
   .bw-name{font-size:16px}
   .bw-tip{grid-column:1;grid-row:2}
