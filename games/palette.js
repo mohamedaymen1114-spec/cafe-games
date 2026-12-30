@@ -140,7 +140,7 @@ var CATS = [
   ['ألعاب الورق','assets/cards/card-tarneeb.webp','طرنيب، كوتشينة، ورق'],
   ['مسابقات','assets/cab-wheel.webp','عواصم، أعلام، معلومات'],
   ['ألعاب الكلمات','assets/art/card_memory.jpg','كلمة، حروف، وصل'],
-  ['أركيد ورياضة','assets/cards/card-bowling.webp','بولينج، دارت، كرة'],
+  ['أركيد ورياضة','assets/cab-kora.webp','بولينج، دارت، كرة'],
   ['ألعاب مصغرة','assets/cards/card-xo.webp','إكس أو، ذاكرة، ألغاز'],
   ['كل الألعاب','assets/art/hero_domino.jpg','كل حاجة في مكان واحد']
 ];

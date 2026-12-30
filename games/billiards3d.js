@@ -120,11 +120,11 @@ function build(){
     var bC = document.createElement('canvas'); bC.width = 1024; bC.height = 512;
     var b = bC.getContext('2d');
     var vg = b.createLinearGradient(0, 0, 0, 512);
-    vg.addColorStop(0, '#1d1006'); vg.addColorStop(0.45, '#140c05'); vg.addColorStop(1, '#050302');
+    vg.addColorStop(0, '#3d2711'); vg.addColorStop(0.45, '#2a1a0c'); vg.addColorStop(1, '#150d06');
     b.fillStyle = vg; b.fillRect(0, 0, 1024, 512);
     /* a warm back wall, out of focus */
     var wall = b.createRadialGradient(512, 200, 40, 512, 210, 620);
-    wall.addColorStop(0, 'rgba(120,72,26,.42)'); wall.addColorStop(0.55, 'rgba(72,42,16,.20)');
+    wall.addColorStop(0, 'rgba(196,140,70,.55)'); wall.addColorStop(0.55, 'rgba(120,78,34,.30)');
     wall.addColorStop(1, 'rgba(40,22,8,0)');
     b.fillStyle = wall; b.fillRect(0, 0, 1024, 512);
     /* three hanging lamps: a cord, a cone of light and a hot centre */
@@ -205,7 +205,7 @@ function build(){
 
   var cam = new THREE.PerspectiveCamera(42, 16/9, 0.05, 40);
   /* far enough back that the near cushion and its rail are inside the frame */
-  cam.position.set(-2.05, 1.20, 0.0);
+  cam.position.set(-1.86, 1.14, 0.0);
   cam.lookAt(0.10, 0, 0.0);
 
   /* a weak GPU is decided before the context is made, because antialias can never be

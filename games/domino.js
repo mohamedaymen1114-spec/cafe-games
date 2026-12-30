@@ -744,6 +744,11 @@ var CSS = `
   .dm-home > .cv-cover{width:100% !important;max-width:1000px !important;margin:0 auto !important;border-radius:24px !important;background:linear-gradient(180deg,rgba(20,83,58,.92),rgba(11,51,38,.96)) !important;border:1px solid rgba(243,197,106,.4) !important;padding:18px 26px !important}
   .dm-root .cv-modes{grid-template-columns:1fr 1fr !important;gap:16px !important;width:100% !important;max-width:820px !important;margin:0 auto !important}
   .dm-root .cv-mode{min-height:132px !important;border-radius:18px !important}
+  .dm-card.dm-rooms{width:min(94vw,720px) !important;max-width:720px !important;background:linear-gradient(180deg,#14533A,#0B3326) !important;border:1px solid rgba(243,197,106,.5) !important;border-radius:22px !important;padding:20px 24px !important}
+  .dm-rooms h2{color:#FFE9A8 !important;font-size:24px !important;text-align:center !important}
+  .dm-rooms .dm-card-sub{color:rgba(255,246,226,.82) !important;text-align:center !important;font-size:14px !important}
+  .dm-rooms-grid{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:12px !important;width:100% !important}
+  .dm-rooms .dm-room{min-height:112px !important;border-radius:16px !important}
   .dm-root .cv-mode{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:6px !important}
   .dm-root .cv-mode img{width:88px !important;height:88px !important;object-fit:contain !important;margin:0 auto !important;display:block !important}
   .dm-root .cv-mode .cv-mode-t,.dm-root .cv-mode .cv-mode-sub{text-align:center !important}
