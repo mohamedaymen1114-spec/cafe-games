@@ -319,8 +319,7 @@ function build(host){
   scene.background=new THREE.Color(0x2E6B4B);
   scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 120);
-  cam.position.set(0, 12.4, 8.5);
-  cam.lookAt(0, 0, 0.15);
+  fitCam(cam, W, H);
 
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.02; felt.receiveShadow=true; scene.add(felt);
@@ -368,7 +367,29 @@ function build(host){
 function onResize(){
   if(!B.ren||!B.host) return;
   var W=B.host.clientWidth||900, H=B.host.clientHeight||480;
-  B.ren.setSize(W,H,false); B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
+  B.ren.setSize(W,H,false); B.cam.aspect=W/H;
+  fitCam(B.cam, W, H);
+}
+/* اللوح ياخد ~72% من الكادر: الكاميرا بتبعد لحد ما أركان اللوح تدخل جوه النسبة دي */
+function fitCam(cam, W, H){
+  cam.aspect=(W||900)/(H||480);
+  var half=8.34/2+0.42+0.10;
+  var pts=[[-half,-half],[half,-half],[-half,half],[half,half]];
+  var d=20;
+  for(var t=5; t<=30; t+=0.10){
+    cam.position.set(0, t*1.46, t*0.95);
+    cam.lookAt(0, 0, 0.10);
+    cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    var ok=true;
+    for(var i=0;i<pts.length;i++){
+      var v=new THREE.Vector3(pts[i][0], 0.10, pts[i][1]).project(cam);
+      if(Math.abs(v.x)>0.72 || Math.abs(v.y)>0.72){ ok=false; break; }
+    }
+    if(ok){ d=t; break; }
+  }
+  cam.position.set(0, d*1.46, d*0.95);
+  cam.lookAt(0, 0, 0.10);
+  cam.updateProjectionMatrix();
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }
 function layout(){
