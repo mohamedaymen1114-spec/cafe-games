@@ -47,6 +47,18 @@ var CSS = `
 .cd-over{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(6,3,8,.9);border-radius:18px;padding:18px;text-align:center}
 .cd-over h3{margin:0 0 6px;font:900 22px 'Tajawal',sans-serif;color:#FFD9E8}
 .cd-over p{margin:0 0 12px;font:800 13px 'Tajawal',sans-serif;color:#EFDCE4}
+/* الوضع الأفقي: اللوحة تاخد ارتفاع الشاشة، والنقط والأزرار على الجنبين */
+@media (min-aspect-ratio:4/3){
+  .cd-root{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    grid-template-rows:auto auto auto 1fr;align-items:start;column-gap:20px;row-gap:10px;padding:14px 20px}
+  .cd-top{grid-column:1;grid-row:1 / span 2}
+  .cd-stage{grid-column:2;grid-row:1 / span 4;align-self:center}
+  .cd-grid{width:auto;height:min(88vh,100%);max-width:min(88vh,100%)}
+  .cd-prog{grid-column:3;grid-row:1}
+  .cd-msg{grid-column:3;grid-row:2}
+  .cd-tip{grid-column:3;grid-row:3}
+  .cd-acts{grid-column:3;grid-row:4;align-self:end}
+}
 `;
 function inject(){ if (document.getElementById('cd-css')) return; var s=document.createElement('style'); s.id='cd-css'; s.textContent=CSS; document.head.appendChild(s); }
 var N = 8, COLORS = 5;

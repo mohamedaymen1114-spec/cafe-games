@@ -46,6 +46,7 @@ var CSS = ''
 + '@keyframes blPop{to{transform:scale(.2);opacity:0}}'
 + '.bl-b.gone{visibility:hidden}'
 + '.bl-bar{display:flex;gap:10px;flex:0 0 54px;height:54px;align-items:center;justify-content:center;padding:6px 10px;border-radius:15px;background:linear-gradient(180deg,rgba(6,22,36,.88),rgba(2,10,18,.95));border:1px solid rgba(190,231,255,.32);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}'
++ 'body.bl-open #cafe-exit-btn{display:none!important}'
 + '.bl-bar .bl-btn{min-width:132px;max-width:190px;flex:0 1 auto}'
 + '.bl-btn{flex:1 1 auto;border:0;border-radius:12px;padding:11px 8px;font:900 13px Tajawal,sans-serif;cursor:pointer;'
 + '  color:#08243a;background:linear-gradient(180deg,#BEE7FF,#54B6EA);box-shadow:0 4px 0 #1d6d94}'
@@ -135,6 +136,8 @@ function mount(host, ctx){
   bar.appendChild(again); bar.appendChild(exit); root.appendChild(bar);
   host.appendChild(root);
   document.body.classList.add('bl-open');
+  function hideShellExit(){ var b = document.getElementById('cafe-exit-btn'); if (b) b.style.display = 'none'; }
+  hideShellExit(); setTimeout(hideShellExit, 0); setTimeout(hideShellExit, 300);
 
   function deal(){
     S.seed = (ctx && ctx.seed) || (window.CafeGames && CafeGames.ticketSeed && CafeGames.ticketSeed()) || Math.floor(Math.random() * 4294967296);
