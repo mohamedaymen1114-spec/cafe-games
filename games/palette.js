@@ -75,6 +75,66 @@ css +=
   'color:#FFE9A8 !important;border-radius:14px !important;font-weight:800 !important}'+
   'html body .lb-foot.lb-foot .lb-fbtn.on{background:linear-gradient(180deg,#FFE9A8,#E7B24E) !important;color:#22160A !important}';
 
+
+/* ---------- الهوم: صور الفئات + سكرول رأسي نضيف ---------- */
+css +=
+  'html body .lb-chip.lb-chip{display:flex !important;align-items:center !important;justify-content:flex-start !important;'+
+  'gap:14px !important;text-align:right !important;padding:10px 14px !important;min-height:88px !important}'+
+  'html body .lb-chip .lb-cat-art{width:64px;height:64px;flex:0 0 64px;border-radius:16px;object-fit:cover;display:block;'+
+  'border:1px solid rgba(243,197,106,.6);box-shadow:0 6px 14px rgba(0,0,0,.45)}'+
+  'html body .lb-chip .lb-cat-tx{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}'+
+  'html body .lb-chip .lb-cat-tx b{font:900 24px/1.25 Tajawal,Cairo,sans-serif;color:#FFF6E2;white-space:nowrap}'+
+  'html body .lb-chip .lb-cat-sub{font:700 13px/1.2 Tajawal,Cairo,sans-serif;color:rgba(255,246,226,.74);font-style:normal;white-space:nowrap}'+
+  'html body .lb-rowwrap.lb-rowwrap{overflow-y:auto !important;overflow-x:hidden !important;height:auto !important;'+
+  'flex:1 1 auto !important;min-height:0 !important;padding-bottom:12px !important;-webkit-overflow-scrolling:touch}'+
+  'html body .lb-promo.lb-promo{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;'+
+  'width:100% !important;max-width:none !important;box-sizing:border-box !important;padding:0 10px !important;'+
+  'height:auto !important;flex:0 0 auto !important}'+
+  'html body .lb-promo .lb-promo-card{width:100% !important;max-width:none !important;box-sizing:border-box !important}'+
+  'html body .cafe-home .lb-stage,html body .cafe-home .lb-rowwrap{width:100% !important;max-width:100% !important;'+
+  'box-sizing:border-box !important;overflow-x:hidden !important}'+
+  'html body .cafe-home .lb-promo,html body .cafe-home .lb-promo *{max-width:100% !important;box-sizing:border-box !important}'+
+  'html body .cafe-snd,html body .cafe-sound,html body [class*="snd-btn"]{top:auto !important;bottom:80px !important;'+
+  'left:8px !important;opacity:.75 !important}';
+
+var CATS = [
+  ['ألعاب الطاولة','assets/cards/card-backgammon.webp','شيش، دومينو، لودو'],
+  ['ألعاب الورق','assets/cards/card-tarneeb.webp','طرنيب، كوتشينة، ورق'],
+  ['مسابقات','assets/cards/card-flags.webp','عواصم، أعلام، معلومات'],
+  ['ألعاب الكلمات','assets/cards/card-wordle.webp','كلمة، حروف، وصل'],
+  ['أركيد ورياضة','assets/cards/card-bowling.webp','بولينج، دارت، كرة'],
+  ['ألعاب مصغرة','assets/cards/card-xo.webp','إكس أو، ذاكرة، ألغاز'],
+  ['كل الألعاب','assets/cards/card-memory.webp','كل حاجة في مكان واحد']
+];
+function decorateCats(){
+  var chips = document.querySelectorAll('.lb-chip');
+  for (var i=0;i<chips.length;i++){
+    var c = chips[i];
+    if (c.getAttribute('data-cat') === '1') continue;
+    var t = (c.textContent||'').trim();
+    for (var j=0;j<CATS.length;j++){
+      if (t.indexOf(CATS[j][0]) === 0){
+        var img = document.createElement('img');
+        img.className='lb-cat-art'; img.src=CATS[j][1]; img.alt=''; img.loading='lazy';
+        var tx = document.createElement('span'); tx.className='lb-cat-tx';
+        var b = document.createElement('b'); b.textContent = t;
+        var it = document.createElement('i'); it.className='lb-cat-sub'; it.textContent = CATS[j][2];
+        tx.appendChild(b); tx.appendChild(it);
+        c.textContent = ''; c.appendChild(img); c.appendChild(tx);
+        c.setAttribute('data-cat','1');
+        break;
+      }
+    }
+  }
+}
+function watchHome(){
+  decorateCats();
+  try{ new MutationObserver(function(){ decorateCats(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  setTimeout(decorateCats,800); setTimeout(decorateCats,2500);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHome);
+else watchHome();
+
 var st=document.createElement('style');
 st.id='cafe-palette';
 st.textContent = VARS + css;
