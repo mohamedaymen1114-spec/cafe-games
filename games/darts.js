@@ -16,7 +16,7 @@ var CSS = `
 .dt-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
 .dt-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6E6;direction:ltr}
 .dt-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
-.dt-field.dt-field.dt-field{position:relative;width:100%;max-width:min(100%,52vh) !important;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+.dt-field.dt-field.dt-field{position:relative;width:100%;max-width:min(100%,60vh) !important;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
   border:1px solid rgba(243,197,106,.22);background:#0b0806;touch-action:manipulation}
 .dt-field canvas{display:block;width:100%;height:100%}
 .dt-h{position:absolute;left:6%;right:6%;height:2px;background:linear-gradient(90deg,transparent,#FFE9A8,transparent);
