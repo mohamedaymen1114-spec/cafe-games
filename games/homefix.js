@@ -167,11 +167,14 @@ var CSS = [
 'html body .cafe-host .cp-top{padding-top:4px !important}',
 'html body .cafe-host .sn-panel .sn-msg,html body .cafe-host .sn-panel .sn-tries{color:#F3E9D2 !important;background:transparent !important}',
   'html body .cafe-host .sn-btn.ghost{background:linear-gradient(180deg,#FFD966,#E0A21F) !important;color:#22160A !important;border-color:#FFF0B8 !important}',
-  /* سوليتير: صف الأساسات مش هيدر — الجوخ لازم يبان وراه */
-  'html body .cafe-host .sl-top{background:transparent !important;background-image:none !important;border-bottom:0 !important;box-shadow:none !important;min-height:0 !important;padding:12px 0 0 !important;width:fit-content !important;margin:0 auto !important}',
+  /* أي لعبة صفها العلوي مش هيدر: تحط كلاس no-bg على [class$="-top"] بتاعها */
+  'html body .cafe-host [class$="-root"] > [class$="-top"].no-bg{background:transparent !important;background-image:none !important;border-bottom:0 !important;box-shadow:none !important;min-height:0 !important;padding:12px 0 0 !important;width:fit-content !important;margin:0 auto !important}',
+  'html body .cafe-host [class$="-root"] > [class$="-top"].no-bg *{background-color:transparent !important}',
   'html body .cafe-host .sl-slot.f{background:rgba(255,255,255,.10) !important;border:2px dashed rgba(255,255,255,.34) !important}',
   'html body .cafe-host .sl-slot.f .sl-ph{color:rgba(243,197,106,.75) !important}',
   'html body .cafe-host [class$="-track"] i{background:linear-gradient(90deg,#B98726,#F3C56A) !important}',
+  'html body .cafe-host .sl-root .sl-mid{justify-content:center !important;padding:6px 0 0 !important;width:100% !important}',
+  'html body .cafe-host .sl-root .sl-col{flex:0 0 auto !important;width:calc(var(--cw) * 1.12) !important;max-width:none !important}',
   'html body .cafe-host .cu-stage,html body .cafe-host .gp-stage,html body .cafe-host .cp-stage,html body .cafe-host .fg-stage,html body .cafe-host .dn-stage,html body .cafe-host .an-stage,html body .cafe-host .ml-stage,html body .cafe-host .ws-stage,html body .cafe-host .wh-stage,html body .cafe-host .wm-stage,html body .cafe-host .wsp-stage,html body .cafe-host .tf-stage{justify-content:flex-start !important}',
   'html body .cafe-host .cu-opts,html body .cafe-host .gp-opts,html body .cafe-host .cp-opts,html body .cafe-host .fg-opts,html body .cafe-host .dn-opts,html body .cafe-host .an-opts,html body .cafe-host .ml-opts,html body .cafe-host .ws-opts,html body .cafe-host .wh-opts,html body .cafe-host .wm-opts,html body .cafe-host .wsp-opts{flex:1 1 auto !important;grid-auto-rows:1fr !important;align-content:stretch !important;margin-top:12px !important}',
   'html body .cafe-host .cu-o,html body .cafe-host .gp-o,html body .cafe-host .cp-o,html body .cafe-host .fg-o,html body .cafe-host .dn-o,html body .cafe-host .an-o,html body .cafe-host .ml-o,html body .cafe-host .ws-o,html body .cafe-host .wh-o,html body .cafe-host .wm-o,html body .cafe-host .wsp-o{display:grid !important;align-content:center !important;justify-items:center !important;min-height:64px !important}',

@@ -311,7 +311,7 @@ function mount(host){
   fresh();
   var root = document.createElement('div'); root.className = 'sl-root'; S.root = root;
   var table = document.createElement('div'); table.className = 'sl-table';
-  var top = document.createElement('div'); top.className = 'sl-top';
+  var top = document.createElement('div'); top.className = 'sl-top no-bg';
   var score = document.createElement('div'); score.className = 'sl-score';
   var mid = document.createElement('div'); mid.className = 'sl-mid';
   var ctl = document.createElement('div'); ctl.className = 'sl-ctl';
