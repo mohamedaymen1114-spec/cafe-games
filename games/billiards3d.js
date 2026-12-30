@@ -1812,6 +1812,26 @@ function mount(host, ctx){
     if (p > 0.05) shoot(2.6 + p * 5.4);
     try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
   }
+  /* and for a finger: touch events are delivered even where pointer events are not,
+     which is the path an Android phone actually uses */
+  var touchActive = false;
+  function tmove(e){ if (!touchActive) return; var t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0]); if(!t) return; pwAt({clientY:t.clientY}); try{ e.preventDefault(); }catch(x){} }
+  function tend(e){
+    if (!touchActive) return;
+    touchActive = false;
+    try { window.removeEventListener('touchmove', tmove, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); } catch(err){}
+    var p = S.pw;
+    setPw(0);
+    if (p > 0.05) shoot(2.6 + p * 5.4);
+    try{ e.preventDefault(); }catch(err){}
+  }
+  pwWrap.addEventListener('touchstart', function(e){
+    if (pwActive || mouseActive || S.run || S.turn !== 0) return;
+    var t=(e.touches&&e.touches[0]); if(!t) return;
+    touchActive = true; pwAt({clientY:t.clientY});
+    try { window.addEventListener('touchmove', tmove, true); window.addEventListener('touchend', tend, true); window.addEventListener('touchcancel', tend, true); } catch(err){}
+    try{ e.preventDefault(); }catch(err){}
+  }, {passive:false});
   pwWrap.addEventListener('mousedown', function(e){
     if (pwActive || S.run || S.turn !== 0) return;
     mouseActive = true; pwAt(e);
