@@ -135,7 +135,7 @@ var CSS = `
   .xo-stack{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:center;justify-items:center;gap:8px 16px;height:100%;max-height:100%;}
   .xo-status{grid-column:1;grid-row:1;align-self:end;}
   .xo-chat{grid-column:1;grid-row:2;align-self:start;}
-  .xo-board{grid-column:2;grid-row:1 / span 2;width:auto;height:min(100%,76vh);max-height:76vh;aspect-ratio:1/1;max-width:none;flex:none;}
+  .xo-board{grid-column:2;grid-row:1 / span 2;width:auto;height:min(100%,90vh);max-height:90vh;aspect-ratio:1/1;max-width:none;flex:none;}
   .xo-stack{max-height:76vh;align-content:center;}
   .xo-mid{align-items:center;justify-content:center;}
   .xo-status{font-size:12.5px;padding:2px 0 4px;}

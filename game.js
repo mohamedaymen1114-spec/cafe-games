@@ -3769,7 +3769,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1297';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1298';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8667,6 +8667,9 @@ if (typeof window !== 'undefined'){
     /* the category panels were almost black: let the art show the way the hero does */
     '.cafe-lobby .lb-card .lb-shade,.cafe-lobby .lb-row .lb-shade{background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.28) 74%,rgba(0,0,0,.62) 100%) !important}',
     '.cafe-lobby .lb-card img,.cafe-lobby .lb-card .lb-card-image{filter:saturate(1.12) brightness(1.1) !important}',
+    /* the category panels sat under a near-black veil: lift them to the hero's level */
+    '.cafe-lobby .lb-railtab{filter:brightness(1.16) saturate(1.12) !important}',
+    '.cafe-lobby .lb-railtab .lb-shade{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.22) 75%,rgba(0,0,0,.55) 100%) !important}',
     /* no scrollbar down the side of the lobby */
     '.cafe-home,.cafe-home *{scrollbar-width:none !important;-ms-overflow-style:none !important}',
     '.cafe-home::-webkit-scrollbar,.cafe-home *::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}',
