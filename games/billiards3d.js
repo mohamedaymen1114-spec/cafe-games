@@ -892,7 +892,7 @@ function fitCamera(){
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
     /* portrait frames the table itself: the legs only push the table away from the
        camera and make it read small on a phone screen */
-    if (landscape) corners.push(new THREE.Vector3(c[0]*hw, -0.94, c[1]*hh));
+    /* the legs are in frame, but they are not what the fit is solved for */
     corners.push(new THREE.Vector3(c[0]*hw, 0.10, c[1]*hh));
   });
   /* portrait: everything in frame with a margin. landscape: the table has to fill the
@@ -913,8 +913,8 @@ function fitCamera(){
   }
   if (landscape){
     var dW = 4.0, dH = 4.0;
-    for (k = 0; k < 18; k++){ var mw = measure(dW); if (mw.x > 0.001) dW *= mw.x / 0.62; }
-    for (k = 0; k < 18; k++){ var mh = measure(dH); if (mh.y > 0.001) dH *= mh.y / 0.88; }
+    for (k = 0; k < 18; k++){ var mw = measure(dW); if (mw.x > 0.001) dW *= mw.x / 0.90; }
+    for (k = 0; k < 18; k++){ var mh = measure(dH); if (mh.y > 0.001) dH *= mh.y / 0.94; }
     d = Math.max(dW, dH);
   } else {
     for (k = 0; k < 20; k++){
@@ -1543,6 +1543,23 @@ function loop(){
       tr.line.visible = true;
       tr.line.material.opacity = 0.10 + Math.min(0.30, spd * 0.035);
     } else tr.line.visible = false;
+  }
+  /* the camera rides with the shot: it eases toward the cue ball while the balls
+     are moving and slides back to its mark when they stop */
+  if (S.run && S.cam && S.camBase){
+    var cb0 = S.balls[0];
+    var tx0 = (cb0 && !cb0.gone) ? cb0.px : 0, tz0 = (cb0 && !cb0.gone) ? cb0.pz : 0;
+    var kf = Math.min(1, dt * 3.2);
+    S.folX = (S.folX || 0) + (tx0 * 0.40 - (S.folX || 0)) * kf;
+    S.folZ = (S.folZ || 0) + (tz0 * 0.40 - (S.folZ || 0)) * kf;
+    S.cam.position.set(S.camBase.x + S.folX * 0.55, S.camBase.y, S.camBase.z + S.folZ * 0.55);
+    if (S.fixedLook) S.cam.lookAt(S.fixedLook);
+  } else if (S.cam && S.camBase && ((S.folX || 0) || (S.folZ || 0))){
+    S.folX *= 0.90; S.folZ *= 0.90;
+    if (Math.abs(S.folX) < 0.003) S.folX = 0;
+    if (Math.abs(S.folZ) < 0.003) S.folZ = 0;
+    S.cam.position.set(S.camBase.x + S.folX * 0.55, S.camBase.y, S.camBase.z + S.folZ * 0.55);
+    if (S.fixedLook) S.cam.lookAt(S.fixedLook);
   }
   if (!S.run) aimCam();
   if (S.chips) S.balls.forEach(function(b){
