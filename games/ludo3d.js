@@ -14,7 +14,7 @@ var HOME_COL=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],
 var YARD=[[[1,1],[1,4],[4,1],[4,4]],[[1,10],[1,13],[4,10],[4,13]],
  [[10,10],[10,13],[13,10],[13,13]],[[10,1],[10,4],[13,1],[13,4]]];
 var YARD_BOX=[[0,0],[9,0],[9,9],[0,9]];
-var COLORS=[0xC1121F,0x1B7A3E,0xE0A21A,0x14309E];   /* أحمر، أخضر، أصفر، أزرق ملكي */
+var COLORS=[0xC1121F,0x1B7A3E,0xE0A21A,0xB05B33];   /* أحمر، أخضر، أصفر، terracotta */
 var NAMES=['أنت','أخضر','أصفر','أزرق'];
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
@@ -436,29 +436,48 @@ function setDieFace(v){
 }
 var HUD=null;
 function hudHtml(){
-  return '<div class="ld3-top"><span class="ld3-pill ld3-you">أنت <b class="ld3-me">0</b></span>'+
+  return '<div class="ld3-top">'+
+    '<button class="ld3-exit">↩ انسحاب من الجيم</button>'+
+    '<span class="ld3-pill ld3-you">أنت <b class="ld3-me">0</b></span>'+
+    '<span class="ld3-pill ld3-diepill">الزهر <b class="ld3-die">—</b></span>'+
     '<span class="ld3-pill">الخصوم</span></div>'+
-    '<div class="ld3-status">دوس الزهر</div>'+
+    '<div class="ld3-status">دورك — دوس «ارمِ الزهر»</div>'+
     '<button class="ld3-roll">ارمِ الزهر</button>';
 }
 function paintHud(){
-  if(!HUD) return;
+  if(!HUD||!GS) return;
   var me=GS.t[0].filter(function(v){ return v>=56; }).length;
   var b=HUD.querySelector('.ld3-me'); if(b) b.textContent=me;
+  /* الرقم اللي ات رمى لازم يبان في الواجهة، مش في حالة اللعبة بس */
+  var dz=HUD.querySelector('.ld3-die'); if(dz) dz.textContent = GS.dice ? GS.dice : '—';
+  var rb=HUD.querySelector('.ld3-roll');
+  if(rb){ var on=!GS.over && GS.turn===0 && !GS.rolled; rb.disabled=!on; rb.classList.toggle('ld3-off',!on); }
   var st=HUD.querySelector('.ld3-status');
-  if(st) st.textContent = GS.over ? (GS.winner===0?'كسبت!':'الخصم كسب') : (GS.turn===0?'دورك':'دور '+NAMES[GS.turn]);
+  if(!st) return;
+  if(GS.over){ st.textContent = GS.winner===0?'كسبت! طلّعت كل حجارك':'الخصم كسب — العب تاني'; return; }
+  if(GS.turn!==0){ st.textContent='دور '+NAMES[GS.turn]+'… استنى'; return; }
+  if(!GS.rolled){ st.textContent='دورك — دوس «ارمِ الزهر»'; return; }
+  if(SEL!==null){ st.textContent='رميت '+GS.dice+' — دوس الخانة اللي عليها الدايرة'; return; }
+  st.textContent='رميت '+GS.dice+' — المس الحجر اللي عليه دايرة';
 }
+function status(t){ var st=HUD&&HUD.querySelector('.ld3-status'); if(st) st.textContent=t; }
 function doRoll(){
   if(!GS||GS.over||GS.turn!==0||GS.rolled) return;
-  GS.dice=rollDice(); GS.rolled=true;
+  GS.dice=rollDice(); GS.rolled=true; SEL=null;
   setDieFace(GS.dice);
   var lg=legal(0,GS.dice);
-  if(!lg.length){ setTimeout(function(){ endTurn(); }, 550); }
-  else if(lg.length===1 && GS.t[0][lg[0]]>=0){ applyMove(0,lg[0],GS.dice,function(){ setTimeout(endTurn,220); }); }
   paintHud();
+  if(!lg.length){
+    status('مفيش حركة بالزهر ده ('+GS.dice+') — الدور بيروح للي بعده');
+    setTimeout(function(){ endTurn(); }, 1100);
+    return;
+  }
+  /* اللاعب هو اللي يختار الحجر — مفيش حركة أوتوماتيك */
+  markLegal(lg);
 }
 function endTurn(){
   if(!GS||GS.over) return;
+  SEL=null; clearRings();
   GS.turn=(GS.turn+1)%4; GS.rolled=false;
   if(GS.turn===0){ paintHud(); return; }
   paintHud();
@@ -473,9 +492,36 @@ function aiTurn(){
   else setTimeout(endTurn, 420);
   paintHud();
 }
+var SEL=null, RINGS=null;
+function clearRings(){ if(B.pick){ while(B.pick.children.length) B.pick.remove(B.pick.children[0]); } render(); }
+function ringAt(cell,color,rad){
+  var m=new THREE.Mesh(new THREE.RingGeometry(C*(rad||0.34),C*((rad||0.34)+0.12),32),
+    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.92,side:THREE.DoubleSide,depthWrite:false,depthTest:false}));
+  m.rotation.x=-Math.PI/2;
+  m.position.set(cx(cell[1]),BOARD_TOP+0.05,cz(cell[0]));
+  m.renderOrder=9;
+  return m;
+}
+function markLegal(lg){
+  if(!B.pick){ B.pick=new THREE.Group(); B.scene.add(B.pick); }
+  clearRings();
+  lg.forEach(function(ti){ var ps=posOf(0,ti); var cell=ps.cell||ps.spot; B.pick.add(ringAt(cell,0x7BFFA8)); });
+  render();
+}
+function destCell(ti,d){
+  var v=GS.t[0][ti];
+  var nv = (v<0) ? 0 : Math.min(56, v+d);
+  if(nv<=50) return TRACK[(START[0]+nv)%52];
+  if(nv<=55) return HOME_COL[0][nv-51];
+  return HOME_COL[0][4];
+}
+function markDest(ti,d){
+  if(!B.pick){ B.pick=new THREE.Group(); B.scene.add(B.pick); }
+  B.pick.add(ringAt(destCell(ti,d),0xF3C56A,0.30));
+  render();
+}
 function onTap(e){
-  if(!GS||GS.over||GS.turn!==0) return;
-  if(!GS.rolled){ doRoll(); return; }
+  if(!GS||GS.over||GS.turn!==0||!GS.rolled) return;
   var r=B.ren.domElement.getBoundingClientRect();
   var nx=((e.clientX-r.left)/r.width)*2-1, ny=-((e.clientY-r.top)/r.height)*2+1;
   var ray=new THREE.Raycaster(); ray.setFromCamera({x:nx,y:ny},B.cam);
@@ -484,12 +530,27 @@ function onTap(e){
   if(!ray.ray.intersectPlane(plane,hit)) return;
   var col=Math.round(hit.x/C+(N-1)/2), row=Math.round(hit.z/C+(N-1)/2);
   var lg=legal(0,GS.dice);
-  for(var k=0;k<lg.length;k++){
-    var ps=posOf(0,lg[k]); var cell=ps.cell||ps.spot;
-    if(cell[0]===row && cell[1]===col){ applyMove(0,lg[k],GS.dice,function(){ setTimeout(endTurn,220); }); return; }
+  if(!lg.length) return;
+  if(SEL===null){
+    /* أول لمسة: اختيار الحجر (بأقرب خانة، مش بالضبط على مركزها) */
+    var best=null, bd=2.6;
+    lg.forEach(function(ti){ var ps=posOf(0,ti); var cell=ps.cell||ps.spot;
+      var dd=Math.sqrt(Math.pow(row-cell[0],2)+Math.pow(col-cell[1],2));
+      if(dd<bd){ bd=dd; best=ti; } });
+    if(best===null){ status('المس حجر من اللي عليهم دايرة'); return; }
+    SEL=best; markLegal([best]); markDest(best,GS.dice); paintHud(); return;
+  }
+  /* تاني لمسة: الخانة اللي عليها الدايرة الدهبي */
+  var dc=destCell(SEL,GS.dice);
+  var dist=Math.sqrt(Math.pow(row-dc[0],2)+Math.pow(col-dc[1],2));
+  if(dist<=2.4){
+    var ti=SEL; SEL=null; clearRings();
+    applyMove(0,ti,GS.dice,function(){ setTimeout(endTurn,240); });
+  } else {
+    status('دوس الخانة اللي عليها الدايرة الدهبي');
   }
 }
-function mount(host){
+function mount(host, ctx){
   host.innerHTML='';
   var wrap=document.createElement('div');
   wrap.style.cssText='position:absolute;inset:0;background:#2E6B4B';
@@ -499,6 +560,12 @@ function mount(host){
   var hud=document.createElement('div'); hud.className='ld3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var st=document.createElement('style'); st.textContent=CSS3; wrap.appendChild(st);
   hud.querySelector('.ld3-roll').addEventListener('click', function(){ doRoll(); });
+  var ex=hud.querySelector('.ld3-exit');
+  if(ex) ex.addEventListener('click', function(){
+    try{ if(ctx&&ctx.onExit) return ctx.onExit(); }catch(e){}
+    try{ if(window.CafeGames&&CafeGames.exitGame) return CafeGames.exitGame(); }catch(e){}
+    try{ if(window.CafeGames&&CafeGames.back) return CafeGames.back(); }catch(e){}
+  });
   newGame(); layout(); paintHud();
   loadModels(function(){ try{ layout(); makeDie(); }catch(e){} });
   makeDie();
@@ -510,13 +577,27 @@ var CSS3='<style>'+
 '.ld3-pill{background:rgba(8,20,14,.75);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}'+
 '.ld3-pill b{color:#F3C56A;margin-inline-start:6px}'+
 '.ld3-status{position:absolute;left:0;right:0;top:56px;text-align:center;color:#EAF6EE;font-size:16px;font-weight:800;text-shadow:0 2px 6px #123}'+
-'.ld3-roll{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);pointer-events:auto;border:0;border-radius:14px;padding:12px 30px;font-weight:800;font-size:17px;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-family:inherit}'+
+'.ld3-roll{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);pointer-events:auto;border:0;border-radius:14px;padding:14px 34px;font-weight:800;font-size:19px;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-family:inherit;box-shadow:0 6px 16px rgba(0,0,0,.45)}'+
+'.ld3-roll.ld3-off{opacity:.4;filter:grayscale(.5)}'+
+'.ld3-diepill b{font-size:22px;color:#FFE9A8}'+
+'.ld3-exit{position:absolute;top:10px;inset-inline-start:14px;pointer-events:auto;border:1px solid rgba(243,197,106,.6);background:rgba(8,20,14,.8);color:#FFE9A8;border-radius:999px;padding:8px 16px;font:800 13px inherit;font-family:inherit}'+
 '</style>';
 
 window.Ludo3D={
   cam:function(px,py,pz,tx,ty,tz){ try{ B.cam.position.set(px,py,pz); B.cam.lookAt(tx,ty,tz); B.cam.updateProjectionMatrix(); render(); return 1; }catch(e){ return 'e'+e.message } },
   build:build, mount:mount,
   state:function(){ return GS?JSON.parse(JSON.stringify(GS)):null; },
+  /* خطافات اختبار: بترجّع إحداثيات الشاشة لخانة، عشان النقر يبقى نقر حقيقي */
+  legal:function(){ return GS?legal(0,GS.dice):[]; },
+  forceRoll:function(v){ if(!GS) return 'nogame'; GS.dice=v; GS.rolled=true; SEL=null; setDieFace(v); paintHud(); var lg=legal(0,v); if(lg.length) markLegal(lg); return lg; },
+  pos:function(p,ti){ return GS?posOf(p,ti):null; },
+  sel:function(){ return SEL; },
+  cellScreen:function(row,col){ try{
+    var v=new THREE.Vector3(cx(col),BOARD_TOP,cz(row)); v.project(B.cam);
+    var r=B.ren.domElement.getBoundingClientRect();
+    return {x:Math.round(r.left+(v.x*0.5+0.5)*r.width), y:Math.round(r.top+(-v.y*0.5+0.5)*r.height)};
+  }catch(e){ return null; } },
+  destCell:function(ti){ try{ return GS?destCell(ti,GS.dice):null; }catch(e){ return null; } },
   roll:doRoll,
   auto:function(){
     if(!GS||GS.over) return 'over';

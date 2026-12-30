@@ -1,0 +1,18 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>ludo3d harness</title>
+<style>html,body{margin:0;height:100%;background:#123;overflow:hidden}
+#host{position:absolute;inset:0}
+.cafe-host{position:absolute;inset:0}</style>
+</head><body>
+<div id="host" class="cafe-host"></div>
+<script src="vendor/three.min.js"></script>
+<script src="games/ludo3d.js"></script>
+<script>
+window.__exitHit=0;
+(function(){
+  var host=document.getElementById('host');
+  var m=window.Ludo3D.mount(host,{onExit:function(){window.__exitHit=1;}});
+  window.__mounted=1;
+})();
+</script>
+</body></html>

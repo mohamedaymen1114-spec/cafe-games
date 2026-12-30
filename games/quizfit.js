@@ -3,7 +3,7 @@
    وده اللي كان بيخلي ٦٤٠ بكسل فاضي على كل جنب. ده يوسّع السؤال والإجابات لعرض الشاشة. */
 (function(){
 'use strict';
-var P = ['fg','cu','dn','ws','ch','wsp','nb','gp','hg','tf','sy','an','wl','ml','sp','wh','pz','sm'];
+var P = ['fg','cu','dn','ws','ch','wsp','nb','gp','hg','tf','sy','an','wl','ml','sp','wh','pz','sm','hr'];
 var css = '';
 P.forEach(function(p){
   css +=
@@ -22,9 +22,13 @@ P.forEach(function(p){
       'grid-template-columns:1fr 1fr !important;grid-auto-rows:minmax(0,1fr) !important;'+
       'gap:clamp(16px,2.4vh,24px) !important;flex:0 1 auto !important;'+
       'height:clamp(200px,30vh,260px) !important;min-height:0 !important}'+
-    '.'+p+'-opts > button{padding:0 12px !important;font-size:clamp(24px,3.6vh,30px) !important;line-height:1.25 !important}'+
-    '.'+p+'-opts > div > button{padding:0 12px !important;font-size:clamp(24px,3.6vh,30px) !important;line-height:1.25 !important}'+
+    '.'+p+'-opts > button{padding:0 12px !important;font-size:clamp(30px,4.2vh,36px) !important;line-height:1.2 !important}'+
+    '.'+p+'-opts > div > button{padding:0 12px !important;font-size:clamp(30px,4.2vh,36px) !important;line-height:1.2 !important}'+
     '.'+p+'-track{max-width:none !important}'+
+    'html body .cafe-host .'+p+'-root{padding-top:calc(72px + env(safe-area-inset-top)) !important}'+
+    'html body .cafe-host .'+p+'-name{margin-top:8px !important}'+
+    /* الشريط المكرر تحت: نسيب رسالة الصح/الغلط ونشيل شريط الشرح الطويل */
+    'html body .cafe-host .'+p+'-tip{display:none !important}'+
     '.'+p+'-msg{font-size:16px !important}';
 });
 var st = document.createElement('style');
