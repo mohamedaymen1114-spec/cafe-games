@@ -10,7 +10,7 @@ var SUITS=[
   {k:'D', ar:'♦', name:'ديناري',color:'#B3202A'},
   {k:'C', ar:'♣', name:'بستوني', color:'#1A1A1E'}
 ];
-var RANKS=[{k:'7',v:1},{k:'8',v:2},{k:'9',v:3},{k:'J',v:4},{k:'Q',v:5},{k:'K',v:6},{k:'10',v:7},{k:'A',v:8}];
+var RANKS=[{k:'2',v:1},{k:'3',v:2},{k:'4',v:3},{k:'5',v:4},{k:'6',v:5},{k:'7',v:6},{k:'8',v:7},{k:'9',v:8},{k:'J',v:9},{k:'Q',v:10},{k:'K',v:11},{k:'10',v:12},{k:'A',v:13}];
 var ORDER_NORMAL='789JQK10A';
 var PTS={'A':11,'10':4,'K':4,'Q':3,'J':2,'9':0,'8':0,'7':0};
 
@@ -191,7 +191,7 @@ function newGame(){
   for(var i=deck.length-1;i>0;i--){ var j=(Math.random()*(i+1))|0; var t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
   G={ deck:deck, hands:[[],[],[],[]], trump:null, sun:false, turn:0, leader:0, trick:[], tricksWon:0,
       pts:[0,0], phase:'bid', msg:'اختار الحكم', busy:false, played:0 };
-  for(var k=0;k<8;k++) for(var p=0;p<4;p++) G.hands[p].push(deck[k*4+p]);
+  for(var k=0;k<13;k++) for(var p=0;p<4;p++) G.hands[p].push(deck[k*4+p]);
   G.hands.forEach(function(h){ sortHand(h,null); });
 }
 function sortHand(h,trump){
@@ -214,6 +214,16 @@ function beats(card, best, trump, sun, leadSuit){
   if(!ct&&bt) return false;
   if(card.s!==best.s) return card.s===leadSuit && best.s!==leadSuit;
   return rankOrder(card,trump,sun)>rankOrder(best,trump,sun);
+}
+function trixPenalty(cards, contract){
+  var p=0;
+  cards.forEach(function(c){
+    if(contract==='kh'){ if(c.s==='H'&&c.r==='K') p+=25; }
+    else if(contract==='qs'){ if(c.r==='Q') p+=8; }
+    else if(contract==='dia'){ if(c.s==='D') p+=1; }
+    else if(contract==='tr'){ p+=1; }
+  });
+  return p;
 }
 function pointsOf(cards){
   var p=0; cards.forEach(function(c){ p+=(PTS[c.r]||0); }); return p;
@@ -308,21 +318,36 @@ var CSS=''+
 '.tx-left{left:340px;top:30%}'+
 '.tx-right{right:340px;top:30%}';
 
+var CONTRACTS=[
+  {id:'kh', name:'ملك الكبة', note:'اللي ياخد ملك ♥ ياخد العقوبة'},
+  {id:'qs', name:'البنات',    note:'كل ملكة بتتاخد عقوبة'},
+  {id:'dia',name:'الديناري',  note:'كل ♦ بتتاخد عقوبة'},
+  {id:'tr', name:'الطرنيب',   note:'♠ حكم — كل أكلة عقوبة'}
+];
 function bidButtons(){
   var box=HUD.querySelector('#tx-bid');
   if(!box) return;
   box.innerHTML='';
-  SUITS.forEach(function(s){
+  CONTRACTS.forEach(function(c,i){
     var b=document.createElement('button');
-    b.textContent=s.ar+' '+s.name;
-    b.addEventListener('click', function(){ chooseTrump(s.k,false); });
+    if(i%2) b.className='alt';
+    b.textContent=c.name;
+    b.title=c.note;
+    b.addEventListener('click', function(){ chooseContract(c.id); });
     box.appendChild(b);
   });
-  var sun=document.createElement('button');
-  sun.className='alt'; sun.textContent='صن (بلا حكم)';
-  sun.addEventListener('click', function(){ chooseTrump(null,true); });
-  box.appendChild(sun);
 }
+function chooseContract(id){
+  if(G.phase!=='bid') return;
+  G.contract=id; G.trump=(id==='tr'?'S':null); G.sun=!G.trump;
+  G.phase='play'; G.turn=0; G.leader=0; G.pen=[0,0,0,0];
+  G.hands.forEach(function(h){ sortHand(h,G.trump); });
+  var box=HUD.querySelector('#tx-bid'); if(box) box.innerHTML='';
+  var c=CONTRACTS.filter(function(x){return x.id===id;})[0];
+  say(c?c.name+' — '+(c.note||''):'ابدأ');
+  paintHud(); renderTable();
+}
+function chooseTrump(suit,sun){ chooseContract(sun?'tr':(suit==='S'?'tr':'tr')); }
 function chooseTrump(suit,sun){
   if(G.phase!=='bid') return;
   G.trump=suit; G.sun=!!sun; G.phase='play'; G.turn=0; G.leader=0;
@@ -380,17 +405,19 @@ function closeTrick(){
   G.trick.forEach(function(t){
     if(beats(t.card,best?best.card:null,trump,sun,lead)){ best=t; bestSeat=t.seat; }
   });
-  var pts=pointsOf(G.trick.map(function(t){ return t.card; }));
+  var cards=G.trick.map(function(t){ return t.card; });
+  var pts=trixPenalty(cards, G.contract);
+  G.pen[bestSeat]+=pts;
   G.pts[bestSeat%2]+=pts;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
-  say((bestSeat%2===0?'كوتنا':'كوتهم')+' · '+pts+' نقطة · '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين'))));
+  say((bestSeat%2===0?'كوتنا':'كوتهم')+(pts?' · +'+pts:' · من غير عقوبة')+' · '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين'))));
   renderTable(); paintHud();
   var keep=G.trick.slice();
   setTimeout(function(){
     if(!G || G.trick!==keep) return;
     G.trick=[];
     renderTable();
-    if(G.played>=8){ endGame(); return; }
+    if(G.played>=13){ endGame(); return; }
     if(bestSeat===0){ say('دورك'); paintHud(); }
     else { setTimeout(aiTurn,420); }
   }, 1500);
@@ -401,7 +428,7 @@ function closeTrick(){
 }
 function endGame(){
   G.phase='over';
-  var won=G.pts[0]>G.pts[1];
+  var won=G.pts[0]<=G.pts[1];
   say((won?'كسبتوا':'خسرتوا')+' · '+G.pts[0]+' مقابل '+G.pts[1]);
   var box=HUD.querySelector('#tx-bid');
   if(box){
