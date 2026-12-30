@@ -19,6 +19,8 @@ var CSS = `
 .ws-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
 .ws-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
 .ws-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:24px}
+.ws-stage.ws-stage.ws-stage{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:24px!important}
+.ws-root.ws-root.ws-root{background:radial-gradient(120% 90% at 50% 0%,#141c18,#040706 76%)!important;background-color:#040706!important}
 .ws-side{display:flex;flex-direction:column;gap:10px;width:min(32vw,430px);justify-content:center}
 .ws-grid{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:min(640px,calc(100vh - 104px));max-width:none;aspect-ratio:1/1;flex:0 0 auto;
   background:linear-gradient(180deg,#1c2a24,#0a1210);
@@ -214,6 +216,11 @@ function mount(host, ctx){
   var side = document.createElement('div'); side.className = 'ws-side';
   side.appendChild(words); side.appendChild(msg); side.appendChild(tip); side.appendChild(acts);
   stage.appendChild(side);
+  stage.style.setProperty('flex-direction','row','important');
+  stage.style.setProperty('align-items','center','important');
+  stage.style.setProperty('justify-content','center','important');
+  stage.style.setProperty('gap','24px','important');
+  root.style.setProperty('background','radial-gradient(120% 90% at 50% 0%,#141c18,#040706 76%)','important');
   root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
 
