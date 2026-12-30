@@ -335,7 +335,9 @@ function build(host){
     var t=new THREE.Mesh(new THREE.BoxGeometry(gw,0.035,gd), MAT.gold);
     t.position.set(gx,0.405,gz); scene.add(t);
   });
-  var base=new THREE.Mesh(new THREE.BoxGeometry(9.6,0.64,9.6), MAT.wood);
+  /* القاعدة أضيق من الحرف الخارجي للإطار شوية: كانت 9.6 فطرفها كان بيبزّ من الكورنر
+     كشرحة حمرا على الجوخ الأخضر */
+  var base=new THREE.Mesh(new THREE.BoxGeometry(8.86,0.64,8.86), MAT.wood);
   base.position.y=-0.34; base.castShadow=true; base.receiveShadow=true; scene.add(base);
 
   for(var r=0;r<8;r++) for(var c=0;c<8;c++){
