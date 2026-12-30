@@ -26,12 +26,13 @@ var CSS = `
   border:1px solid rgba(159,182,255,.28);background:rgba(9,10,16,.72)}
 .wl-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(159,182,255,.85)}
 .wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F6FF;direction:ltr}
-.wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.wl-grid{display:grid;gap:6px;width:100%;max-width:min(100%,44vh)}
-.wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.wl-c{aspect-ratio:1/1;display:grid;place-items:center;border-radius:9px;
-  border:2px solid rgba(243,197,106,.30);background:rgba(255,255,255,.04);
-  font:900 22px 'Tajawal',sans-serif;color:#F4F6FF;text-transform:none;
+.wl-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:7px;height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:5/6}
+.wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:0}
+.wl-c{aspect-ratio:auto;height:100%;display:grid;place-items:center;border-radius:11px;
+  border:2px solid rgba(243,197,106,.55);background:linear-gradient(180deg,#1d2433,#121722);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35);
+  font:900 30px 'Tajawal',sans-serif;color:#F4F6FF;text-transform:none;
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .12s ease,background .18s ease}
 .wl-c.fill{border-color:rgba(159,182,255,.7);background:rgba(159,182,255,.12)}
 .wl-c.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),0 4px 10px rgba(63,191,122,.3)}
@@ -39,14 +40,14 @@ var CSS = `
 .wl-c.no{background:linear-gradient(180deg,#3a3f4d,#23262f);border-color:#3a3f4d;color:#9aa1b1}
 .wl-c.pop{animation:wlp .18s}
 @keyframes wlp{0%{transform:scale(.9)}100%{transform:scale(1)}}
-.wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;width:100%;max-width:min(100%,52vh)}
-.wl-kr{display:flex;gap:4px;justify-content:center}
-.wl-k{flex:1 1 0;min-width:0;padding:10px 0;border-radius:9px;border:1px solid rgba(243,197,106,.28);
-  background:linear-gradient(180deg,#1E3A2C,#0B1712);color:#FFE9A8;font:900 14px 'Tajawal',sans-serif;cursor:pointer}
+.wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;width:100%;max-width:none}
+.wl-kr{display:flex;gap:6px;justify-content:center;width:100%}
+.wl-k{flex:1 1 0;min-width:0;min-height:58px;padding:12px 0;border-radius:12px;border:1px solid rgba(243,197,106,.38);
+  background:linear-gradient(180deg,#1E3A2C,#0B1712);color:#FFE9A8;font:900 20px 'Tajawal',sans-serif;cursor:pointer}
 .wl-k.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .wl-k.near{background:linear-gradient(180deg,#E0B23A,#9C7412);border-color:#E0B23A;color:#231a03}
 .wl-k.no{background:linear-gradient(180deg,#20211a,#141610);color:#8a8778;border-color:#20211a}
-.wl-k.wide{flex:0 0 26%;font-size:12px}
+.wl-k.wide{flex:0 0 18%;font-size:15px}
 .wl-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .wl-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(159,182,255,.2);background:rgba(6,7,12,.62);
   font:700 11px 'Tajawal',sans-serif;color:rgba(236,240,255,.8);line-height:1.5}
@@ -187,9 +188,9 @@ function mount(host, ctx){
   var nm = document.createElement('div'); nm.className = 'wl-name'; nm.textContent = 'كلمة السر';
   var sc = document.createElement('div'); sc.className = 'wl-scores';
   var b1 = document.createElement('div'); b1.className = 'wl-box';
-  b1.innerHTML = '<span>حروف الكلمة</span><b>' + num(S.len) + '</b>';
+  b1.innerHTML = '<span>الكلمة</span><b>' + num(S.len) + ' حروف</b>';
   var b2 = document.createElement('div'); b2.className = 'wl-box';
-  b2.innerHTML = '<span>حلّيتها</span><b>0</b>'; S.winsEl = b2.querySelector('b');
+  b2.innerHTML = '<span>محاولاتك</span><b>0</b>'; S.winsEl = b2.querySelector('b');
   S.winsEl.textContent = num(S.wins);
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
