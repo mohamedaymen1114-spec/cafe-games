@@ -770,6 +770,9 @@ var CSS = `
 @media (min-width:900px) and (orientation:landscape){
   .dm-home{justify-content:center !important;padding:16px 40px 26px !important}
   .dm-home > .cv-cover{width:100% !important;max-width:1560px !important;margin:0 auto !important;border-radius:24px !important;background:linear-gradient(180deg,rgba(20,83,58,.92),rgba(11,51,38,.96)) !important;border:1px solid rgba(243,197,106,.4) !important;padding:18px 26px !important}
+  /* ستارة الصورة الغامقة بتاعة الكارت: مش محتاجينها لأن خلفية الكارت خضرا مش صورة —
+     كانت بترسم شريط أسود فوق عنوان الشاشة */
+  .dm-home > .cv-cover.cv-photo::before{background:none !important}
   .dm-root .cv-modes{grid-template-columns:1fr 1fr !important;gap:18px !important;width:100% !important;max-width:1400px !important;margin:0 auto !important}
   .dm-root .cv-mode{min-height:132px !important;border-radius:18px !important}
   .dm-root .cv-cover .cv-mode{aspect-ratio:3.1/1 !important;max-height:262px !important}
