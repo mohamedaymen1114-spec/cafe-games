@@ -170,7 +170,7 @@ function scanTiles(){
   if (S.done) return;
   for (var i=0;i<9;i++){
     if (S.open.indexOf(i)>=0) continue;
-    if (clearedRatio(i)>0.25) openTile(i, true);
+    if (clearedRatio(i)>0.14) openTile(i, true);
   }
 }
 function bindScratch(cv){
