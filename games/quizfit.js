@@ -29,8 +29,32 @@ P.forEach(function(p){
     'html body .cafe-host .'+p+'-name{margin-top:8px !important}'+
     /* الشريط المكرر تحت: نسيب رسالة الصح/الغلط ونشيل شريط الشرح الطويل */
     'html body .cafe-host .'+p+'-tip{display:none !important}'+
-    '.'+p+'-msg{font-size:16px !important}';
+    '.'+p+'-msg{font-size:16px !important;margin:6px auto !important}'+
+    /* شريط النتيجة/الشرح وشريط التقدم لازم يكونوا جوه الشاشة بمسافة، مش ملزوقين في الحد */
+    'html body .cafe-host .'+p+'-root.'+p+'-root{padding-bottom:calc(22px + env(safe-area-inset-bottom)) !important}'+
+    'html body .cafe-host .'+p+'-root.'+p+'-root.'+p+'-root{padding-bottom:calc(22px + env(safe-area-inset-bottom)) !important}'+
+    'html body .cafe-host .'+p+'-track.'+p+'-track{margin:6px auto 10px !important}'+
+    'html body .cafe-host .'+p+'-msg.'+p+'-msg{margin:2px auto 12px !important}';
 });
+/* من سيربح: في اللاندسكيب السلم يبقى عمود ضيق على الجنب، والسؤال والإجابات واخدين باقي العرض
+   (كان السلم واخد نص الشاشة فاضي والمحتوى محبوس في عمود ٥٠٠px) */
+css += '@media (min-width:900px) and (orientation:landscape){'+
+  'html body .cafe-host .ml-stage{display:grid !important;grid-template-columns:minmax(0,1fr) clamp(210px,17vw,270px) !important;'+
+    'grid-template-rows:auto auto auto auto !important;gap:12px clamp(16px,2vw,28px) !important;align-items:center !important;'+
+    'align-content:center !important;justify-items:stretch !important;width:100% !important;max-width:none !important}'+
+  'html body .cafe-host .ml-ladder{grid-column:2 !important;grid-row:1 / span 4 !important;width:100% !important;max-width:none !important;'+
+    'align-self:center !important;gap:2px !important;padding-left:48px !important}'+
+  'html body .cafe-host .ml-step{padding:2px 9px !important;font-size:13px !important}'+
+  'html body .cafe-host .ml-q{grid-column:1 !important;grid-row:1 !important;width:100% !important;max-width:none !important;'+
+    'font-size:clamp(24px,3.2vh,32px) !important;padding:clamp(16px,2.6vh,26px) 20px !important}'+
+  'html body .cafe-host .ml-opts{grid-column:1 !important;grid-row:2 !important;width:100% !important;max-width:none !important;'+
+    'height:clamp(180px,26vh,230px) !important;gap:clamp(12px,2vh,20px) !important}'+
+  'html body .cafe-host .ml-o{font-size:clamp(24px,3.2vh,32px) !important;padding:0 10px !important}'+
+  'html body .cafe-host .ml-acts{grid-column:1 !important;grid-row:3 !important;width:100% !important;max-width:none !important}'+
+  'html body .cafe-host .ml-msg{grid-column:1 !important;grid-row:4 !important}'+
+  'html body .cafe-host .ml-tip.ml-tip{display:none !important}'+
+  'html body .cafe-host .ml-root.ml-root{padding-bottom:calc(20px + env(safe-area-inset-bottom)) !important}'+
+'}';
 var st = document.createElement('style');
 st.id = 'quizfit';
 st.textContent = css;
