@@ -54,8 +54,11 @@ function cardFace(suit,rank){
   g.fillText(rank, W/2, 108);
   g.font='900 150px Tajawal,sans-serif';
   g.fillText(suit.ar, W/2, H/2+62);
-  g.font='900 44px Tajawal,sans-serif';
-  g.save(); g.translate(W-44,H-30); g.rotate(Math.PI); g.fillText(rank,0,0); g.restore();
+  g.textAlign='right'; g.fillStyle=col;
+  g.font='900 74px Tajawal,sans-serif'; g.fillText(rank, W-20, 82);
+  g.font='900 62px Tajawal,sans-serif'; g.fillText(suit.ar, W-20, 148);
+  g.textAlign='center'; g.font='900 44px Tajawal,sans-serif';
+  g.save(); g.translate(44,H-30); g.rotate(Math.PI); g.fillText(rank,0,0); g.restore();
   g.font='900 56px Tajawal,sans-serif';
   g.save(); g.translate(W-44,96); g.rotate(Math.PI); g.fillText(suit.ar,0,0); g.restore();
   return c;
@@ -228,7 +231,7 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
-    m.position.set((i-(n-1)/2)*(n>10?0.52:0.66), 0.02, 3.15);
+    m.position.set((i-(n-1)/2)*(n>10?0.62:0.72), 0.02, 3.15);
     m.rotation.x=Math.PI/2; m.rotation.z=0.0;
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
@@ -308,7 +311,7 @@ var CSS=''+
 '.tn3-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.tn3-partner{left:50%;transform:translateX(-50%);top:186px}'+
 '.tn3-left{left:520px;top:28%}'+
-'.tn3-right{right:520px;top:28%}';
+'.tn3-right{right:620px;top:22%}';
 
 var BID_VALUES=[7,8,9,10,11,12,13];
 function handStrength(hand){
