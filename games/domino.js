@@ -719,6 +719,8 @@ var CSS = `
   .dm-game .dm-seat-top .dm-ava{margin:0 6px 0 0 !important;flex:0 0 auto !important}
   /* my own seat sits 20px clear of the screen edge */
   .dm-game .dm-seat-me{left:20px !important}
+  /* one stock number only: the side seats' counters duplicate the stock pile */
+  .dm-game .dm-seat-side .dm-count{display:none !important}
   .dm-game .dm-wall i{width:31px;height:17px;}
 
   /* 1+3. a darker warm teal with a real spotlight in the middle and a heavy vignette */
