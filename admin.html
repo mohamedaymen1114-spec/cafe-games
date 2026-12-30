@@ -274,7 +274,7 @@ var SB = {
   url: 'https://ivdjligasmsuyjzkrvsz.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZGpsaWdhc21zdXlqemtydnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzkxODksImV4cCI6MjExMjk1NTE4OX0.vPsy2YSK3LqpmI_w4akWAHBQloMb7FY0TGOpbH_poOg'
 };
-var ADMIN_VER = '23';
+var ADMIN_VER = '24';
 
 /* these were sitting inside the <style> block, so every confirmation the panel asked
    for was dead code: buttons that need a confirm did nothing at all. */
@@ -2182,6 +2182,8 @@ var GAME_CATALOG = [
   { sec:'arcade', id:'snake', name:'الثعبان', art:'assets/cards/card-snake.webp' },
   { sec:'arcade', id:'tug', name:'شد الحبل', art:'assets/cards/card-tug.webp' },
 ];
+var GAME_BY_ID = {};
+GAME_CATALOG.forEach(function(g){ GAME_BY_ID[g.id] = g; });
 var GAME_EXTRA = { billiards:'بلياردو 2D', backgammon:'باكجامون', ballsort:'فرز الكرة', chess:'شطرنج', draughts:'داما', domino3d:'دومينو 3D', fourline:'أربعة في صف', ludo:'لودو 2D', mahjong:'ما جونغ', reversi:'ريفيرسي', sudoku:'سودوكو', xo:'إكس أو 2D', bass:'السلوت', olympus:'أوليمبوس' };
 var GAME_NAMES = (function(){
   var m = { all:'كل الألعاب' };
@@ -2537,6 +2539,9 @@ async function renderOdds(){
   try { r = await rpc('admin_game_odds', {}); }
   catch(e){ list.appendChild(el('div','card empty','مش قادر أقرأ النسب: ' + e.message)); return; }
   var items = (r && r.items) || [];
+  /* لعبة اتشالت من التطبيق (زي ماكينات السلوتس) مش هتتلعب تاني، فمالهاش لازمة هنا.
+     لو رجّعتها في التطبيق، رجّعها في GAME_CATALOG فوق وهتظهر تاني. */
+  items = items.filter(function(g){ return !!GAME_BY_ID[g.game]; });
   /* each card shows its own game's artwork. the old map pointed olympus and roulette at
      a felt table and a café wall, which read as a blank picture. */
   var PIC = {};
