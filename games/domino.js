@@ -745,6 +745,14 @@ var CSS = `
   .dm-root .cv-modes{grid-template-columns:1fr 1fr !important;gap:18px !important;width:100% !important;max-width:1400px !important;margin:0 auto !important}
   .dm-root .cv-mode{min-height:132px !important;border-radius:18px !important}
   .dm-root .cv-cover .cv-mode{aspect-ratio:3.1/1 !important;max-height:262px !important}
+  .dm-root .cv-cover .cv-modes{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:14px !important;max-width:1450px !important}
+  .dm-home > .cv-cover{max-height:85vh !important;display:flex !important;flex-direction:column !important;justify-content:center !important;overflow:visible !important}
+  .dm-root .cv-cover .cv-mode{aspect-ratio:auto !important;height:260px !important;max-height:none !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;padding:16px 10px !important;gap:10px !important}
+  .dm-root .cv-cover .cv-mode .cv-mode-ico{position:static !important;inset:auto !important;width:120px !important;height:120px !important;margin:0 auto !important;display:flex !important;align-items:center !important;justify-content:center !important}
+  .dm-root .cv-cover .dm-way-tile{height:120px !important}
+  .dm-root .cv-cover .dm-way-tile svg{height:120px !important;width:auto !important}
+  .dm-root .cv-cover .cv-mode > span:not(.cv-mode-ico){position:static !important;left:auto !important;right:auto !important;bottom:auto !important;background:none !important;padding:0 !important}
+  .dm-root .cv-cover .cv-mode .cv-mode-sub{font-size:11px !important;margin-top:3px !important}
   .dm-card.dm-rooms{width:min(94vw,720px) !important;max-width:720px !important;background:linear-gradient(180deg,#14533A,#0B3326) !important;border:1px solid rgba(243,197,106,.5) !important;border-radius:22px !important;padding:20px 24px !important}
   .dm-rooms h2{color:#FFE9A8 !important;font-size:24px !important;text-align:center !important}
   .dm-rooms .dm-card-sub{color:rgba(255,246,226,.82) !important;text-align:center !important;font-size:14px !important}
