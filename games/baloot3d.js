@@ -251,7 +251,7 @@ function renderTable(){
     var m=cardMesh(t.card,true);
     var ang=(i*Math.PI/2);
     m.position.set(Math.cos(ang)*1.0, 0.03+i*0.012, Math.sin(ang)*1.0);
-    m.rotation.x=Math.PI/2; m.rotation.z=ang+Math.PI/2;
+    m.rotation.set(Math.PI/2, ang, 0);
     B.cards.add(m);
   });
 }
