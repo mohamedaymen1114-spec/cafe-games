@@ -158,7 +158,7 @@ function clearedRatio(i){
   var dpr=cv.width/Math.max(1,S.cvRect.width);
   var ctx=cv.getContext('2d');
   var x=Math.max(0,Math.round(tr.x*dpr)), y=Math.max(0,Math.round(tr.y*dpr));
-  var w=Math.max(1,Math.round(tr.w*dpr*0.6)), h=Math.max(1,Math.round(tr.h*dpr*0.6));
+  var w=Math.max(1,Math.round(tr.w*dpr)), h=Math.max(1,Math.round(tr.h*dpr));
   x=Math.min(x,cv.width-w); y=Math.min(y,cv.height-h);
   var d;
   try { d=ctx.getImageData(x,y,w,h).data; } catch(e){ return 1; }
@@ -170,7 +170,7 @@ function scanTiles(){
   if (S.done) return;
   for (var i=0;i<9;i++){
     if (S.open.indexOf(i)>=0) continue;
-    if (clearedRatio(i)>0.45) openTile(i, true);
+    if (clearedRatio(i)>0.25) openTile(i, true);
   }
 }
 function bindScratch(cv){
