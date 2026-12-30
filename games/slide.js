@@ -35,7 +35,7 @@ var CSS = `
 .sl-track{height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(143,211,255,.25)}
 .sl-track i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2f6fa8,#8FD3FF);transition:width .18s ease}
 .sl-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px}
-.sl-tip{flex:0 0 auto;padding:4px 10px;max-height:50px;overflow:hidden;border-radius:13px;border:1px solid rgba(143,211,255,.2);background:rgba(5,8,12,.6);
+.sl-tip{flex:0 0 auto;padding:4px 10px;max-height:none;overflow:visible;border-radius:13px;border:1px solid rgba(143,211,255,.2);background:rgba(5,8,12,.6);
   font:700 11.5px 'Tajawal',sans-serif;color:rgba(236,244,252,.82);line-height:1.55}
 .sl-acts{flex:0 0 auto;display:flex;gap:8px}
 .sl-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(143,211,255,.4);

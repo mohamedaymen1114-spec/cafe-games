@@ -205,8 +205,8 @@ function build(){
 
   var cam = new THREE.PerspectiveCamera(42, 16/9, 0.05, 40);
   /* far enough back that the near cushion and its rail are inside the frame */
-  cam.position.set(-1.86, 1.14, 0.0);
-  cam.lookAt(0.10, 0, 0.0);
+  cam.position.set(-1.12, 0.72, 0.0);
+  cam.lookAt(0.02, 0, 0.0);
 
   /* a weak GPU is decided before the context is made, because antialias can never be
      switched on a live WebGL context: a Mali-G52 with 2 cores is the phone this is for */
@@ -659,11 +659,11 @@ function build(){
       try { x.filter = 'none'; } catch(e){}
       [64, 192].forEach(function(cx){
         x.fillStyle = '#fdfbf4';
-        x.beginPath(); x.arc(cx, 64, 40, 0, 7); x.fill();
+        x.beginPath(); x.arc(cx, 64, 46, 0, 7); x.fill();
         x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 3; x.stroke();
-        x.font = '900 68px Tajawal, Arial Black, Arial, sans-serif';
+        x.font = '900 88px Tajawal, Arial Black, Arial, sans-serif';
         x.textAlign = 'center'; x.textBaseline = 'middle';
-        x.lineWidth = 6; x.strokeStyle = '#000'; x.strokeText(String(id), cx, 66);
+        x.lineWidth = 7; x.strokeStyle = '#000'; x.strokeText(String(id), cx, 66);
         x.fillStyle = '#fff';
         x.fillText(String(id), cx, 66);
       });
@@ -1728,14 +1728,14 @@ function mount(host, ctx){
 
   /* ---- the power bar down the side: pull it, let go, the ball goes ---- */
   var pwWrap = el('div','b3-pw');
-  pwWrap.style.cssText = 'position:absolute;right:14px;bottom:16px;width:34px;height:132px;border-radius:13px;background:linear-gradient(180deg,rgba(88,56,20,.92),rgba(52,32,12,.92));border:1px solid #E7B54E;box-shadow:0 2px 10px rgba(0,0,0,.4),inset 0 0 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);z-index:6;touch-action:none;overflow:hidden';
+  pwWrap.style.cssText = 'position:absolute;right:24px;bottom:78px;width:26px;height:210px;border-radius:14px;border:1px solid rgba(243,197,106,.42);background:rgba(4,10,7,.72);box-shadow:inset 0 2px 10px rgba(0,0,0,.65),0 6px 18px rgba(0,0,0,.45);overflow:hidden;';
   var pwFill = el('div');
-  pwFill.style.cssText = 'position:absolute;left:2px;right:2px;bottom:2px;height:0%;border-radius:11px;background:linear-gradient(180deg,#FFF0BE,#F0BE55 45%,#C0392B);transition:height .06s linear';
+  pwFill.style.cssText = 'position:absolute;left:3px;right:3px;bottom:3px;height:0%;border-radius:11px;background:linear-gradient(180deg,#E2453A 0%,#F2C230 45%,#35C46A 100%);background-size:20px 204px;background-position:center bottom;background-repeat:no-repeat;box-shadow:0 0 14px rgba(53,196,106,.45);transition:height .06s linear;';
   pwWrap.appendChild(pwFill);
   var pwTxt = el('div','b3-pwtxt','القوة');
-  pwTxt.style.cssText = 'position:absolute;right:14px;bottom:152px;width:34px;text-align:center;font:900 12px Tajawal,sans-serif;color:#F3E3BE;text-shadow:0 1px 3px #000;z-index:6;pointer-events:none';
+  pwTxt.style.cssText = 'position:absolute;right:18px;bottom:296px;width:38px;text-align:center;font:900 12px Tajawal,sans-serif;color:#F3E3BE;text-shadow:0 2px 6px rgba(0,0,0,.8);';
   var pwPct = el('div','b3-pwpct','0%');
-  pwPct.style.cssText = 'position:absolute;right:54px;bottom:16px;width:44px;text-align:center;font:900 15px Tajawal,sans-serif;color:#FFE9A8;background:rgba(30,18,6,.78);border:1px solid rgba(243,197,106,.55);border-radius:8px;padding:3px 0;z-index:6;pointer-events:none';
+  pwPct.style.cssText = 'position:absolute;right:10px;bottom:34px;width:54px;text-align:center;font:900 19px Tajawal,sans-serif;color:#0B1712;background:linear-gradient(180deg,#FFE9A8,#E7BE63);border-radius:10px;padding:4px 0;box-shadow:0 4px 12px rgba(0,0,0,.5);';
   root.appendChild(pwWrap); root.appendChild(pwTxt); root.appendChild(pwPct);
   function setPw(v){
     S.pw = Math.max(0, Math.min(1, v));

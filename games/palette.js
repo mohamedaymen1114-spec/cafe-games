@@ -259,3 +259,6 @@ css += '\n/* the home bar never sits on top of a game: the game owns the full sc
 st.textContent = VARS + css;
 document.head.appendChild(st);
 })();
+
+/* the little connection dot sat on top of every game's bottom edge */
+html body.in-game .cafe-net-on{display:none !important}

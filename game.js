@@ -3767,7 +3767,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1287';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1288';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8459,13 +8459,13 @@ function mount(root){
 
 /* ---------------- presenter (café host character) ---------------- */
 var PRESENTER_CSS = `
-.pp-wrap{position:absolute;left:8px;bottom:calc(206px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:flex-end;gap:6px;
+.pp-wrap{position:absolute;left:auto;right:20px;max-width:calc(100% - 40px);bottom:calc(206px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:flex-end;gap:6px;
   pointer-events:none;transition:transform .3s cubic-bezier(.22,1,.36,1);}
 .pp-fig{width:62px;height:76px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45));animation:pp-breathe 3.6s ease-in-out infinite;transform-origin:50% 90%;}
 @keyframes pp-breathe{0%,100%{transform:translateY(0) scaleY(1);}50%{transform:translateY(-1.5px) scaleY(1.012);}}
 .pp-fig.pp-pop{animation:pp-pop .45s cubic-bezier(.2,1.4,.4,1);}
 @keyframes pp-pop{0%{transform:scale(.85) translateY(6px);}60%{transform:scale(1.06) translateY(-2px);}100%{transform:none;}}
-.pp-bubble{max-width:132px;background:rgba(255,255,255,.96);color:#16202C;border-radius:14px 14px 14px 4px;padding:7px 10px;
+.pp-bubble{max-width:min(132px,28vw);background:rgba(255,255,255,.96);color:#16202C;border-radius:14px 14px 14px 4px;padding:7px 10px;
   font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;font-weight:800;line-height:1.5;box-shadow:0 8px 18px rgba(0,0,0,.35);
   opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease;}
 .pp-bubble.pp-on{opacity:1;transform:none;}
