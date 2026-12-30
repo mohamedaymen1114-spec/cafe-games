@@ -313,8 +313,8 @@ function ringShape(w,h,r,iw,ih,ir){
   s.holes.push(hole);
   return s;
 }
-var CARD_S = 2.85;
-var LAY = { boxesX:[-2.4,0,2.4], handZ:1.15, circleZ:3.10, circleR:0.42, labelZ:2.50, resZ:3.55, dealerZ:-2.10, dealerLabX:0, dealerLabZ:-1.10, tableW:7.4, tableH:8.6 };
+var CARD_S = 3.10;
+var LAY = { boxesX:[-3.9,0,3.9], handZ:1.00, circleZ:3.30, circleR:0.44, labelZ:2.70, resZ:3.80, dealerZ:-2.20, dealerLabX:0, dealerLabZ:-1.15, tableW:13.0, tableH:8.0 };
 var GEO = {}, MAT = {};
 
 function build3D(){
