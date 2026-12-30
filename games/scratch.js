@@ -21,7 +21,7 @@ var CSS = `
   background:linear-gradient(160deg,#FFE9A8,#E7BE62 34%,#C8922F 68%,#F3D89B);
   box-shadow:0 18px 40px rgba(0,0,0,.62),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -8px 20px rgba(0,0,0,.22)}
 .sc-grid{position:absolute;inset:10px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;border-radius:12px;overflow:hidden}
-.sc-scratch{position:absolute;inset:10px;border-radius:12px;touch-action:none;cursor:crosshair;z-index:3}
+.sc-scratch{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);border-radius:12px;touch-action:none;cursor:crosshair;z-index:3}
 .sc-tile{position:relative;border-radius:12px;background:linear-gradient(160deg,#12251B,#0A1710);
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.30),inset 0 6px 14px rgba(0,0,0,.55);
   display:grid;place-items:center;overflow:hidden;cursor:pointer;user-select:none}
@@ -130,6 +130,7 @@ function paintCover(cv){
   var dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=Math.max(1,Math.round(r.width*dpr));
   cv.height=Math.max(1,Math.round(r.height*dpr));
+  cv.style.width=Math.round(r.width)+'px'; cv.style.height=Math.round(r.height)+'px';
   var ctx=cv.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.globalCompositeOperation='source-over';
