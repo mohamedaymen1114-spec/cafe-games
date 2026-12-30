@@ -18,10 +18,10 @@ var CSS = `
   background:radial-gradient(120% 90% at 50% 0%,#171a24,#05060a 76%)!important;
   background-color:#05060a!important;
   color:#EDEFF7;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(42px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+  padding:calc(34px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))}
 .wl-root.wl-root.wl-root{background:radial-gradient(120% 80% at 50% -10%,#1E6B4A 0%,#14533A 45%,#0B3326 100%)!important;background-color:#14533A!important}
-.wl-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
-.wl-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#9FB6FF}
+.wl-top{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;flex:0 0 auto}
+.wl-name{text-align:center;font:900 20px 'Tajawal',sans-serif;color:#9FB6FF;white-space:nowrap}
 .wl-scores{display:flex;gap:8px;justify-content:center}
 .wl-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
   border:1px solid rgba(159,182,255,.28);background:rgba(9,10,16,.72)}
@@ -43,7 +43,7 @@ var CSS = `
 @keyframes wlp{0%{transform:scale(.9)}100%{transform:scale(1)}}
 .wl-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;width:100%;max-width:none}
 .wl-kr{display:flex;gap:6px;justify-content:center;width:100%}
-.wl-k{flex:1 1 0;min-width:0;min-height:56px;padding:10px 0;border-radius:12px;border:1px solid rgba(243,197,106,.38);
+.wl-k{flex:1 1 0;min-width:0;min-height:52px;padding:8px 0;border-radius:12px;border:1px solid rgba(243,197,106,.38);
   background:linear-gradient(180deg,#1E3A2C,#0B1712);color:#FFE9A8;font:900 20px 'Tajawal',sans-serif;cursor:pointer}
 .wl-k.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .wl-k.near{background:linear-gradient(180deg,#E0B23A,#9C7412);border-color:#E0B23A;color:#231a03}
