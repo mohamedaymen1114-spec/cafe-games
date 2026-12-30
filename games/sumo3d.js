@@ -17,7 +17,7 @@ function tex(c,rx,ry){
 function sandCanvas(){
   var N=512,c=cv(N,N),g=c.getContext('2d');
   var grd=g.createRadialGradient(N*0.5,N*0.5,N*0.1,N*0.5,N*0.5,N*0.6);
-  grd.addColorStop(0,'#E4C48C'); grd.addColorStop(.7,'#D8B478'); grd.addColorStop(1,'#C79E60');
+  grd.addColorStop(0,'#D9B173'); grd.addColorStop(.7,'#C99A57'); grd.addColorStop(1,'#B07E42');
   g.fillStyle=grd; g.fillRect(0,0,N,N);
   for(var i=0;i<9000;i++){
     g.fillStyle=Math.random()>.5?'rgba(255,244,214,0.10)':'rgba(96,64,28,0.10)';
@@ -127,7 +127,7 @@ function buildRikishi(beltMat){
     [0.00,0.00],[0.34,0.02],[0.47,0.20],[0.57,0.44],[0.60,0.70],[0.57,0.94],
     [0.48,1.14],[0.37,1.28],[0.27,1.36],[0.22,1.40]
   ],56), MAT.skin));
-  body.position.set(0,0.58,0.02); body.rotation.x=0.12;
+  body.position.set(0,0.56,0.02); body.rotation.x=0.10; body.scale.set(1.02,0.74,1.02);
   /* الحزام */
   var belt=add(new THREE.Mesh(new THREE.CylinderGeometry(0.565,0.60,0.26,40,1,true), beltMat));
   belt.position.set(0,0.70,0.04); belt.rotation.x=0.10;
@@ -144,30 +144,30 @@ function buildRikishi(beltMat){
     fist.position.set(hand[0],hand[1],hand[2]+0.02); fist.scale.set(1.05,0.95,1.1);
   });
   /* الرقبة والراس */
-  var neck=add(new THREE.Mesh(new THREE.CylinderGeometry(0.155,0.20,0.13,18), MAT.skin));
-  neck.position.set(0,1.50,0.06);
+  var neck=add(new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.22,0.16,18), MAT.skin));
+  neck.position.set(0,1.40,0.06);
   var head=add(new THREE.Mesh(new THREE.SphereGeometry(0.245,30,24), MAT.skin));
-  head.position.set(0,1.70,0.07); head.scale.set(1,1.05,1.0);
+  head.position.set(0,1.60,0.07); head.scale.set(1,1.05,1.0);
   var jaw=add(new THREE.Mesh(new THREE.SphereGeometry(0.19,24,18), MAT.skin));
-  jaw.position.set(0,1.62,0.11); jaw.scale.set(1.05,0.8,1.0);
+  jaw.position.set(0,1.52,0.11); jaw.scale.set(1.05,0.8,1.0);
   /* الشعر */
   var cap=add(new THREE.Mesh(new THREE.SphereGeometry(0.252,28,18,0,Math.PI*2,0,Math.PI*0.44), MAT.hair));
-  cap.position.set(0,1.72,0.06);
+  cap.position.set(0,1.62,0.06);
   var top=add(new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.08,0.24,16), MAT.hair));
-  top.position.set(0,1.96,0.03); top.rotation.x=-0.20;
+  top.position.set(0,1.86,0.03); top.rotation.x=-0.20;
   var topTip=add(new THREE.Mesh(new THREE.SphereGeometry(0.075,14,12), MAT.hair));
-  topTip.position.set(0,2.08,-0.01);
+  topTip.position.set(0,1.98,-0.01);
   /* الوش */
   [-1,1].forEach(function(sd){
     var e=add(new THREE.Mesh(new THREE.SphereGeometry(0.034,12,10), MAT.eye));
-    e.position.set(sd*0.088,1.745,0.285);
+    e.position.set(sd*0.088,1.645,0.285);
     var br=add(new THREE.Mesh(new THREE.BoxGeometry(0.105,0.024,0.03), MAT.hair));
-    br.position.set(sd*0.088,1.80,0.285); br.rotation.z=-sd*0.22;
+    br.position.set(sd*0.088,1.70,0.285); br.rotation.z=-sd*0.22;
   });
   var nose=add(new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10), MAT.skin));
-  nose.position.set(0,1.70,0.30); nose.scale.set(1,0.9,1.1);
+  nose.position.set(0,1.60,0.30); nose.scale.set(1,0.9,1.1);
   var mouth=add(new THREE.Mesh(new THREE.BoxGeometry(0.10,0.018,0.02), MAT.eye));
-  mouth.position.set(0,1.615,0.285);
+  mouth.position.set(0,1.515,0.285);
   return g;
 }
 
