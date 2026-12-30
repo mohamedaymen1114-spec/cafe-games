@@ -101,7 +101,7 @@ function faceMat(card){
   var key=card.r+card.s;
   if(!MAT.cardFace[key]){
     MAT.cardFace[key]=new THREE.MeshPhysicalMaterial({ map:tex(cardFace({ar:suitOf(card.s).ar,color:suitOf(card.s).color},card.r),1,1),
-      roughness:0.34, clearcoat:0.85, clearcoatRoughness:0.10, envMapIntensity:0.95, sheen:0.35, sheenRoughness:0.45, sheenColor:new THREE.Color(0xFFF3DC) });
+      roughness:0.44, clearcoat:0.55, clearcoatRoughness:0.20, envMapIntensity:0.65, sheen:0.10, sheenRoughness:0.65, sheenColor:new THREE.Color(0xFFF3DC) });
   }
   return MAT.cardFace[key];
 }
