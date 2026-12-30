@@ -250,20 +250,20 @@ function renderTable(){
       var m=cardMesh(G.hands[s[0]][i],false);
       var off=(i-(n-1)/2)*0.34;
       if(s[0]===1) m.position.set(-3.9+off*0.2, 0.02, 0.5+off);
-      else if(s[0]===2) m.position.set(off, 0.02, -3.6);
+      else if(s[0]===2){ m.position.set(off*1.06, 0.58, -3.95); m.rotation.set(-0.22,0,0); }
       else m.position.set(3.9+off*0.2, 0.02, 0.5+off);
-      m.rotation.x=-Math.PI/2;
-      if(s[0]===2) m.rotation.z=0;
+      if(s[0]!==2) m.rotation.x=-Math.PI/2;
       B.cards.add(m);
     }
   });
   /* الكوت اللي على الطربيزة */
   /* أربع كروت الكوت في نص الطربيزة، كلها ناحية اللاعب */
-  var spots=[[-0.55,0.35],[0.55,0.35],[-0.55,-0.45],[0.55,-0.45]];
+  var spots=[[-1.05,0.55],[1.05,0.55],[-1.05,-0.55],[1.05,-0.55]];
   G.trick.forEach(function(t,i){
     var m=cardMesh(t.card,true);
     var sp=spots[i]||[0,0];
-    m.position.set(sp[0], 0.03+i*0.012, sp[1]);
+    m.position.set(sp[0], 0.05+i*0.014, sp[1]);
+    m.scale.set(1.18,1.18,1.18);
     m.rotation.set(Math.PI/2, 0, (i%2?1:-1)*0.10);
     B.cards.add(m);
   });
