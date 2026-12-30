@@ -116,6 +116,7 @@
       var shape = roundShape(w, h, r);
       var body = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: true, bevelThickness: t*0.32, bevelSize: 0.014, bevelSegments: 2, curveSegments: 8 });
       body.rotateX(-Math.PI/2);
+      body.translate(0, -t/2, 0);
       C._geo = body;
       var face = new THREE.ShapeGeometry(shape, 8);
       var pos = face.attributes.position, uv = face.attributes.uv;
