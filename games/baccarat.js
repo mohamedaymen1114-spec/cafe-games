@@ -20,6 +20,7 @@ var CSS = `
 .bc-mid{position:relative;z-index:1;display:grid;grid-template-rows:1fr 1fr;gap:2px;padding:4px 14px;min-height:0}
 .bc-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0}
 .bc-lbl{font:900 11px 'Tajawal',sans-serif;color:#CFE6D8;letter-spacing:.5px}
+.bc-root{--cw:clamp(64px,13vh,124px)}
 .bc-row{display:flex;align-items:center;justify-content:center;gap:6px;min-height:calc(var(--cw) * 1.3)}
 .bc-card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.09);position:relative;
   background:linear-gradient(160deg,#FFFDF6,#E9E2D2);border:1.5px solid rgba(0,0,0,.28);box-sizing:border-box;
@@ -46,6 +47,9 @@ var CSS = `
   box-shadow:0 12px 34px rgba(0,0,0,.65);z-index:6;display:none}
 .bc-msg.show{display:block}
 .bc-msg b{color:#FFE9A8}
+@media (orientation:landscape){
+  .bc-root{--cw:clamp(64px,13vh,124px)}
+}
 @media (orientation:landscape) and (max-height:560px){
   .bc-root{--cw:58px}
   .bc-btn{padding:7px 12px;font-size:11.5px}
