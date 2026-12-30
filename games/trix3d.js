@@ -237,7 +237,7 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
-    m.position.set((i-(n-1)/2)*0.66, 0.02, 3.15);
+    m.position.set((i-(n-1)/2)*(n>10?0.52:0.66), 0.02, 3.15);
     m.rotation.x=Math.PI/2; m.rotation.z=0.0;
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
@@ -279,7 +279,7 @@ function paintHud(){
   if(t) t.textContent = G.phase==='bid'?'المزاد':(G.turn===0?'دورك':'دور الخصم');
 }
 function hudHtml(){
-  return '<div class="tx-top"><div class="tx-title">بلوت</div>'+
+  return '<div class="tx-top"><div class="tx-title">تريكس</div>'+
     '<div class="tx-row">'+
       '<div class="tx-box"><span>إحنا</span><b id="tx-pts-us">0</b></div>'+
       '<div class="tx-box"><span>هم</span><b id="tx-pts-them">0</b></div>'+
