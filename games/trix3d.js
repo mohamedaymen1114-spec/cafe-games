@@ -274,7 +274,8 @@ function paintHud(){
   var me=HUD.querySelector('#tx-pts-us'), them=HUD.querySelector('#tx-pts-them'), tr=HUD.querySelector('#tx-trump');
   if(me) me.textContent=String(G.pts[0]);
   if(them) them.textContent=String(G.pts[1]);
-  if(tr) tr.textContent = G.sun?'صن':(G.trump?suitOf(G.trump).ar+' '+suitOf(G.trump).name:'—');
+  if(tr){ var cc=CONTRACTS.filter(function(x){return x.id===G.contract;})[0];
+    tr.textContent = cc?cc.name:(G.sun?'صن':(G.trump?suitOf(G.trump).ar+' '+suitOf(G.trump).name:'—')); }
   var t=HUD.querySelector('#tx-turn');
   if(t) t.textContent = G.phase==='bid'?'المزاد':(G.turn===0?'دورك':'دور الخصم');
 }
@@ -283,7 +284,7 @@ function hudHtml(){
     '<div class="tx-row">'+
       '<div class="tx-box"><span>إحنا</span><b id="tx-pts-us">0</b></div>'+
       '<div class="tx-box"><span>هم</span><b id="tx-pts-them">0</b></div>'+
-      '<div class="tx-box"><span>الحكم</span><b id="tx-trump">—</b></div>'+
+      '<div class="tx-box"><span>العقد</span><b id="tx-trump">—</b></div>'+
       '<div class="tx-box"><span>الدور</span><b id="tx-turn">المزاد</b></div>'+
     '</div></div>'+
     '<div class="tx-msg cg-msg" id="tx-msg">اختار العقد</div>'+
