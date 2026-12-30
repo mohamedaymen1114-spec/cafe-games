@@ -240,10 +240,11 @@ function build(host){
 }
 function fitCam(cam,W,H){
   var aspect=W/H;
-  cam.fov=34;
-  cam.position.set(0,4.9,9.4);
-  cam.lookAt(0,0.75,0);
-  if(aspect>1.35){ cam.position.set(0,4.5,8.8); cam.lookAt(0,0.78,0); }
+  cam.fov=36;
+  /* زاوية ٣/٤ عشان الوشوش تبان، ومقرّبة عشان الحلبة تاخد الشاشة */
+  cam.position.set(2.9,3.9,6.6);
+  cam.lookAt(0,0.85,0);
+  if(aspect>1.35){ cam.position.set(3.1,3.6,6.0); cam.lookAt(0,0.9,0); cam.fov=38; }
   cam.aspect=aspect; cam.updateProjectionMatrix();
 }
 function onResize(){
