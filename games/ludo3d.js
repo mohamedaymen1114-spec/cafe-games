@@ -404,7 +404,7 @@ function makeDie(){
   var d=S*0.5+0.001, o=S*0.22;
   var FACES=[
     {n:[0,0,1], v:1, p:[[0,0]]},
-    {n:[0,0,-1],v:6, p:[[-o,-o],[o,-o],[-o,o],[o,o],[0,0],[0,0]]},
+    {n:[0,0,-1],v:6, p:[[-o,-o],[o,-o],[-o,0],[o,0],[-o,o],[o,o]]},
     {n:[1,0,0], v:3, p:[[-o,-o],[0,0],[o,o]]},
     {n:[-1,0,0],v:4, p:[[-o,-o],[o,-o],[-o,o],[o,o]]},
     {n:[0,1,0], v:2, p:[[-o,-o],[o,o]]},
@@ -458,8 +458,8 @@ function paintHud(){
   if(GS.turn!==0){ st.textContent='دور '+NAMES[GS.turn]+'… استنى'; return; }
   if(NO_MOVE){ st.textContent='مفيش حركة بالزهر ده ('+GS.dice+') — الدور بيروح للي بعده'; return; }
   if(!GS.rolled){ st.textContent='دورك — دوس «ارمِ الزهر»'; return; }
-  if(SEL!==null){ st.textContent='رميت '+GS.dice+' — دوس الخانة اللي عليها الدايرة'; return; }
-  st.textContent='رميت '+GS.dice+' — المس الحجر اللي عليه دايرة';
+  if(SEL!==null){ st.textContent='رميت '+GS.dice+' — دوس على الخانة اللي عليها الدايرة الذهبية'; return; }
+  st.textContent='رميت '+GS.dice+' — دوس على الحجر اللي عليه دايرة';
 }
 function status(t){ var st=HUD&&HUD.querySelector('.ld3-status'); if(st) st.textContent=t; }
 var NO_MOVE=0;
@@ -535,21 +535,21 @@ function onTap(e){
   if(!lg.length) return;
   if(SEL===null){
     /* أول لمسة: اختيار الحجر (بأقرب خانة، مش بالضبط على مركزها) */
-    var best=null, bd=2.6;
+    var best=null, bd=3.4;
     lg.forEach(function(ti){ var ps=posOf(0,ti); var cell=ps.cell||ps.spot;
       var dd=Math.sqrt(Math.pow(row-cell[0],2)+Math.pow(col-cell[1],2));
       if(dd<bd){ bd=dd; best=ti; } });
-    if(best===null){ status('المس حجر من اللي عليهم دايرة'); return; }
+    if(best===null){ status('دوس على الحجر اللي عليه دايرة'); return; }
     SEL=best; markLegal([best]); markDest(best,GS.dice); paintHud(); return;
   }
   /* تاني لمسة: الخانة اللي عليها الدايرة الدهبي */
   var dc=destCell(SEL,GS.dice);
   var dist=Math.sqrt(Math.pow(row-dc[0],2)+Math.pow(col-dc[1],2));
-  if(dist<=2.4){
+  if(dist<=3.0){
     var ti=SEL; SEL=null; clearRings();
     applyMove(0,ti,GS.dice,function(){ setTimeout(endTurn,240); });
   } else {
-    status('دوس الخانة اللي عليها الدايرة الدهبي');
+    status('دوس على الخانة اللي عليها الدايرة الذهبية');
   }
 }
 function mount(host, ctx){
