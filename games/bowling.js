@@ -142,9 +142,9 @@ function buildScene(field){
     var gut=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.14,18), gutterMat);
     gut.position.set(s*1.24, 0.02, -4); gut.receiveShadow=true; scene.add(gut);
   });
-  var backdrop=new THREE.Mesh(new THREE.PlaneGeometry(8,4),
-    new THREE.MeshStandardMaterial({color:0x0b1420, roughness:0.9}));
-  backdrop.position.set(0, 2, -13.4); scene.add(backdrop);
+  var backdrop=new THREE.Mesh(new THREE.PlaneGeometry(30,16),
+    new THREE.MeshStandardMaterial({color:0x0E3B29, roughness:0.95}));
+  backdrop.position.set(0, 6, -13.6); scene.add(backdrop);
 
   var pins=[];
   function placePins(){
