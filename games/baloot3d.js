@@ -381,9 +381,9 @@ function closeTrick(){
     if(beats(t.card,best?best.card:null,trump,sun,lead)){ best=t; bestSeat=t.seat; }
   });
   var pts=pointsOf(G.trick.map(function(t){ return t.card; }));
-  G.pts[bestSeat%2]+=pts;
+  G.pts[bestSeat<2?0:1]+=pts;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
-  say((bestSeat%2===0?'كوتنا':'كوتهم')+' · '+pts+' نقطة · '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين'))));
+  say((bestSeat<2?'كوتنا':'كوتهم')+' · '+pts+' نقطة · '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين'))));
   renderTable(); paintHud();
   var keep=G.trick.slice();
   setTimeout(function(){
