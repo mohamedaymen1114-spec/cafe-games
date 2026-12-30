@@ -361,7 +361,7 @@ html.cafe-nobuild .ap-ver,html.cafe-nobuild .rl-ver,html.cafe-nobuild .cp-ver,ht
 .gm-sw-green{background:linear-gradient(160deg,#12624A,#07281E);}
 .gm-sw-blue{background:linear-gradient(160deg,#1B4E7A,#08203A);}
 .gm-sw-red{background:linear-gradient(160deg,#7A2229,#310B10);}
-.gm-sw-night{background:linear-gradient(160deg,#222E42,#0A0F18);}
+.gm-sw-night{background:linear-gradient(160deg,#3A2E1E,#120D07);}
 .gm-slider{width:132px;accent-color:#E3AE44;}
 .gm-resume{border:1px solid rgba(243,197,106,.45);background:rgba(243,197,106,.16);color:#FFE2A8;font-family:inherit;
   font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:11px;cursor:pointer;}
@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1455';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1456';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6082,7 +6082,7 @@ var LOBBY_CSS = `
   box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
 .ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
-.ge-fill{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:2px 2px 4px}
+.ge-fill{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:2px 2px 4px}
 .ge-h{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;font:900 13px 'Tajawal','Cairo',system-ui,sans-serif;color:#F3C56A;margin:4px 0 0}
 .ge-h:after{content:'';flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(243,197,106,.45),rgba(243,197,106,0))}
 .ge-setrow{display:flex;flex-direction:column;gap:4px}
@@ -6094,10 +6094,10 @@ var LOBBY_CSS = `
 .ge-mcard span{font:700 11.5px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.68);line-height:1.45}
 .ge-mcard.on{border-color:#FFE9A8;background:linear-gradient(180deg,rgba(255,233,168,.24),rgba(243,197,106,.08));
   box-shadow:0 0 0 1px rgba(255,233,168,.25)}
-.ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+.ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:1 1 auto;align-items:stretch}
 .ge-scard{flex:0 0 42%;min-width:118px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
   border:1.5px solid rgba(243,197,106,.32);background:linear-gradient(180deg,rgba(20,28,24,.95),rgba(9,14,12,.95))}
-.ge-scard .sh-thumb{position:relative;height:56px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
+.ge-scard .sh-thumb{position:relative;flex:1 1 auto;min-height:70px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
 .ge-scard .sh-thumb img,.ge-scard .sh-thumb .sh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .ge-sname{font:800 11.5px 'Tajawal',system-ui,sans-serif;color:#F4E7CB;text-align:center;line-height:1.25;min-height:16px}
 .ge-sbuy{min-height:32px;border-radius:10px;border:0;color:#231703;
@@ -6105,7 +6105,7 @@ var LOBBY_CSS = `
 .ge-sbuy.arm{background:linear-gradient(180deg,#FFC9C0,#E86B52);color:#2a0b04}
 .ge-sbuy.own{background:rgba(255,255,255,.12);color:#CFE8D6;border:1px solid rgba(243,197,106,.35)}
 .ge-shopnote{font:800 12px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.62);margin:2px 0;text-align:center}
-.ge-hero-wrap{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}
+.ge-hero-wrap{display:flex;flex-direction:column;gap:8px;flex:0 0 auto;min-height:0}
 .ge-title{position:static;padding:0 4px;text-align:center}
 .ge-name{margin:0;font:900 24px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF3D2;text-shadow:0 2px 12px #000}
 .ge-tag{margin:3px 0 0;font:700 12px 'Tajawal','Cairo',system-ui,sans-serif;color:rgba(255,243,210,.92);
@@ -6989,6 +6989,11 @@ function renderLobbyHome(){
     fillGameShop(strip, id);
     return fill;
   }
+  var SHOP_SEED = [
+    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400 },
+    { key:'felt-night',   name:'طاولة ليلي',  price_coins:400 },
+    { key:'cards-gold',   name:'ظهر ورق دهبي', price_coins:600 }
+  ];
   function fillGameShop(strip, id){
     var B = window.CafeBackend;
     function note(txt){ strip.innerHTML = ''; strip.appendChild(el('p','ge-shopnote', txt)); }
@@ -6997,7 +7002,7 @@ function renderLobbyHome(){
       var mine = items.filter(function(it){ return it.game === id; });
       if (!mine.length) mine = items.filter(function(it){ return !it.game; });
       if (!mine.length) mine = items.slice(0, 3);
-      if (!mine.length){ note('المتجر فاضي دلوقتي.'); return; }
+      if (!mine.length){ seedPaint(); return; }
       mine.slice(0, 6).forEach(function(it){
         var card = el('div','ge-scard');
         try { card.appendChild(shopThumb(it)); } catch(e){}
@@ -7048,14 +7053,27 @@ function renderLobbyHome(){
         strip.appendChild(card);
       });
     }
-    if (!B || !B.signedIn || !B.signedIn()){ note('سجّل دخول تشوف متجر اللعبة.'); return; }
-    if (!B.shopItems){ note('المتجر محتاج نت.'); return; }
+    function seedPaint(){
+      strip.innerHTML = '';
+      SHOP_SEED.forEach(function(it){
+        var card = el('div','ge-scard');
+        var th = el('div','sh-thumb'); card.appendChild(th);
+        card.appendChild(el('div','ge-sname', it.name));
+        var act = el('button','ge-sbuy','سجّل دخول · ' + fmtNum(it.price_coins));
+        act.type = 'button';
+        act.addEventListener('click', function(){ try { notice('سجّل دخول الأول عشان تشتري من المتجر'); } catch(e){} });
+        card.appendChild(act);
+        strip.appendChild(card);
+      });
+    }
+    if (!B || !B.signedIn || !B.signedIn()){ seedPaint(); return; }
+    if (!B.shopItems){ seedPaint(); return; }
     note('بيتحمّل…');
     B.shopItems().then(function(r){ paint(((r && r.items) || [])); }).catch(function(){
       var cached = null;
       try { cached = store('cg.shop.v1'); } catch(e){ cached = null; }
       if (cached && cached.items && cached.items.length) paint(cached.items);
-      else note('المتجر محتاج نت.');
+      else seedPaint();
     });
   }
 
