@@ -10,7 +10,7 @@ var CSS = `
   background:radial-gradient(120% 90% at 50% 0%,#141c18,#040706 76%)!important;
   background-color:#040706!important;
   color:#EAF6EF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  padding:calc(34px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
 .ws-top{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;flex:0 0 auto}
 .ws-name{text-align:center;font:900 21px 'Tajawal',sans-serif;color:#8FE0B8;white-space:nowrap}
 .ws-scores{display:flex;gap:8px;justify-content:center}
@@ -22,12 +22,12 @@ var CSS = `
 .ws-stage.ws-stage.ws-stage{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:24px!important}
 .ws-root.ws-root.ws-root{background:radial-gradient(120% 90% at 50% 0%,#141c18,#040706 76%)!important;background-color:#040706!important}
 .ws-side{display:flex;flex-direction:column;gap:10px;width:min(32vw,430px);justify-content:center}
-.ws-grid{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:min(640px,calc(100vh - 104px));max-width:none;aspect-ratio:1/1;flex:0 0 auto;
+.ws-grid{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:min(660px,calc(100vh - 80px));max-width:none;aspect-ratio:1/1;flex:0 0 auto;
   background:linear-gradient(180deg,#1c2a24,#0a1210);
   box-shadow:inset 0 0 0 2px rgba(143,224,184,.18),0 14px 30px rgba(0,0,0,.55);touch-action:manipulation}
 .ws-c{position:relative;border:0;padding:0;border-radius:7px;display:grid;place-items:center;cursor:pointer;
   background:linear-gradient(180deg,#2b3d36,#18251f);color:#EAF6EF;
-  font:900 clamp(17px,3.3vh,29px) 'Tajawal',sans-serif;
+  font:900 clamp(19px,3.9vh,33px) 'Tajawal',sans-serif;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)}
 .ws-c.sel{box-shadow:inset 0 0 0 2px #8FE0B8}
 .ws-c.hit{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);color:#04160b;
