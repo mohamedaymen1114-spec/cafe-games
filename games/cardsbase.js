@@ -53,8 +53,8 @@
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3);
     if (THREE.SRGBColorSpace && 'colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace;
     return new THREE.MeshPhysicalMaterial({
-      map: t, color: 0xffffff, roughness: 0.97, metalness: 0,
-      sheen: 0.35, sheenColor: new THREE.Color(0x1f7d55), envMapIntensity: 0.22
+      color: 0x0B3D2C, bumpMap: t, bumpScale: 0.035, roughness: 0.96, metalness: 0,
+      sheen: 0.18, sheenColor: new THREE.Color(0x1f7d55), envMapIntensity: 0.16
     });
   };
 
@@ -118,6 +118,11 @@
       body.rotateX(-Math.PI/2);
       C._geo = body;
       var face = new THREE.ShapeGeometry(shape, 8);
+      var pos = face.attributes.position, uv = face.attributes.uv;
+      for (var i = 0; i < pos.count; i++){
+        uv.setXY(i, (pos.getX(i) + w/2) / w, 1 - (pos.getY(i) + h/2) / h);
+      }
+      uv.needsUpdate = true;
       face.rotateX(-Math.PI/2);
       C._faceGeo = face;
       C._edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xF4EDDD, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.5 });
