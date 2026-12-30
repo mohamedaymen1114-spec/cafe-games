@@ -80,7 +80,7 @@ function build(host){
 
   /* اللوح */
   var plate=new THREE.Mesh(new THREE.BoxGeometry(BOARD+0.7,0.5,BOARD+0.7), MAT.wood);
-  plate.position.y=-0.26; plate.receiveShadow=true; plate.castShadow=true; scene.add(plate);
+  plate.position.y=-0.26; plate.receiveShadow=true; plate.castShadow=false; scene.add(plate);
   var fw=BOARD+0.7;
   [[0,BOARD/2+0.25,BOARD+0.7,0.2],[0,-BOARD/2-0.25,BOARD+0.7,0.2],[-BOARD/2-0.25,0,0.2,BOARD+0.7],[BOARD/2+0.25,0,0.2,BOARD+0.7]].forEach(function(r){
     var m=new THREE.Mesh(new THREE.BoxGeometry(r[2],0.12,r[3]), MAT.gold);
