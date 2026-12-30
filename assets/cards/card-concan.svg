@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <radialGradient id="b" cx="50%" cy="40%" r="78%">
+      <stop offset="0%" stop-color="#0F3A34"/><stop offset="60%" stop-color="#0A241F"/><stop offset="100%" stop-color="#061512"/>
+    </radialGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE9B8"/><stop offset="50%" stop-color="#E5B765"/><stop offset="100%" stop-color="#A9762B"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/><stop offset="100%" stop-color="#E6DDC8"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#b)"/>
+  <ellipse cx="300" cy="330" rx="240" ry="46" fill="#08201C" opacity="0.9"/>
+  <g transform="translate(300,205)">
+    <g transform="rotate(-12) translate(-120,-30)">
+      <rect width="96" height="140" rx="10" fill="url(#paper)" stroke="#B9A883" stroke-width="2"/>
+      <text x="48" y="38" font-family="Tajawal,sans-serif" font-size="28" font-weight="900" fill="#1A1A1E" text-anchor="middle">Q</text>
+      <text x="48" y="100" font-family="Tajawal,sans-serif" font-size="48" font-weight="900" fill="#1A1A1E" text-anchor="middle">♠</text>
+    </g>
+    <g transform="rotate(0) translate(-48,-46)">
+      <rect width="96" height="140" rx="10" fill="url(#paper)" stroke="#B9A883" stroke-width="2"/>
+      <text x="48" y="38" font-family="Tajawal,sans-serif" font-size="28" font-weight="900" fill="#B3202A" text-anchor="middle">Q</text>
+      <text x="48" y="100" font-family="Tajawal,sans-serif" font-size="48" font-weight="900" fill="#B3202A" text-anchor="middle">♥</text>
+    </g>
+    <g transform="rotate(12) translate(26,-30)">
+      <rect width="96" height="140" rx="10" fill="url(#paper)" stroke="#B9A883" stroke-width="2"/>
+      <text x="48" y="38" font-family="Tajawal,sans-serif" font-size="28" font-weight="900" fill="#1A1A1E" text-anchor="middle">Q</text>
+      <text x="48" y="100" font-family="Tajawal,sans-serif" font-size="48" font-weight="900" fill="#1A1A1E" text-anchor="middle">♣</text>
+    </g>
+    <g transform="rotate(26) translate(96,-10)">
+      <rect width="96" height="140" rx="10" fill="url(#paper)" stroke="#B9A883" stroke-width="2"/>
+      <text x="48" y="52" font-family="Tajawal,sans-serif" font-size="44" font-weight="900" fill="#8A5F1C" text-anchor="middle">★</text>
+      <text x="48" y="108" font-family="Tajawal,sans-serif" font-size="20" font-weight="900" fill="#8A5F1C" text-anchor="middle">جوكر</text>
+    </g>
+  </g>
+  <rect x="6" y="6" width="588" height="388" rx="26" fill="none" stroke="url(#g)" stroke-width="3" opacity="0.85"/>
+</svg>

@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1451';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1452';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7328,6 +7328,7 @@ function renderLobbyHome(){
       { name:'سوليتير', art:'assets/cards/card-solitaire.webp', go:function(){ launch('solitaire'); } },
       { name:'طرنيب', art:'assets/cards/card-tarneeb.webp', go:function(){ launch('tarneeb'); } },
       { name:'بلوت', art:'assets/cards/card-baloot.svg', go:function(){ launch('baloot3d'); } },
+      { name:'كونكان', art:'assets/cards/card-concan.svg', go:function(){ launch('concan3d'); } },
       { name:'ورق الخدش', art:'assets/cards/card-scratch.webp', go:function(){ launch('scratch'); } }
     ];
     /* the slot tab shows only the machines that are switched on, plus the two cabinets
