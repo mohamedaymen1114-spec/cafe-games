@@ -700,16 +700,17 @@ var CSS = `
   /* the value chips duplicated the tiles on the hand: gone */
   .dm-game .dm-strip{display:none !important}
   /* the opponent's seat: avatar, name and score on one row, tiles under them */
-  .dm-game .dm-seat-top{top:12px !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;
-    width:auto !important;max-width:none !important;display:flex !important;align-items:center !important;gap:14px !important;
-    padding:8px 20px !important;border-radius:18px !important}
+  .dm-game .dm-seat-top{top:10px !important;left:0 !important;right:0 !important;transform:none !important;
+    width:auto !important;max-width:100% !important;display:flex !important;align-items:center !important;
+    justify-content:center !important;gap:18px !important;padding:8px 18px !important;border-radius:18px !important;margin:0 !important}
   .dm-game .dm-seat-top .dm-seat-head{flex:0 0 auto !important}
+  .dm-game .dm-seat-top .dm-backstack{margin:0 !important}
   /* the stock is a small pile with its number, not a column down the edge */
   .dm-game .dm-wall{right:20px !important;top:104px !important;bottom:auto !important;width:72px !important;height:72px !important;
     display:flex !important;align-items:center !important;justify-content:center !important;
     background:rgba(6,26,20,.85) !important;border:1px solid rgba(243,197,106,.45) !important;border-radius:16px !important;
     box-shadow:0 8px 18px rgba(0,0,0,.45) !important}
-  .dm-game .dm-wall i{display:none !important}
+  .dm-game .dm-wall i{display:none !important;width:0 !important;height:0 !important;opacity:0 !important;position:absolute !important}
   .dm-game .dm-wall span{margin:0 !important;font-size:24px !important;color:#FFE2A8 !important}
   .dm-game .dm-wall i{width:31px;height:17px;}
 
