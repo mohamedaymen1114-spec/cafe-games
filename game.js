@@ -3769,7 +3769,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1300';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1301';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8704,4 +8704,27 @@ if (typeof window !== 'undefined'){
   }
   fixBar();
   setInterval(fixBar, 700);
+  /* the section page: green felt instead of the dark art, and three games a row */
+  function fixSection(){
+    var rows = document.querySelectorAll('.sec-screen .sec-row');
+    for (var i=0;i<rows.length;i++){
+      var r = rows[i];
+      if (r.style.getPropertyValue('display') === 'grid') continue;
+      r.style.setProperty('display','grid','important');
+      r.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important');
+      r.style.setProperty('gap','12px','important');
+      r.style.setProperty('align-items','start','important');
+      var cards = r.querySelectorAll('.sec-card');
+      for (var j=0;j<cards.length;j++){
+        cards[j].style.setProperty('width','auto','important');
+        cards[j].style.setProperty('max-width','none','important');
+        cards[j].style.setProperty('flex','none','important');
+        cards[j].style.setProperty('aspect-ratio','1/1','important');
+      }
+    }
+    var bgs = document.querySelectorAll('.sec-screen .sec-bg');
+    for (var k=0;k<bgs.length;k++) bgs[k].style.setProperty('opacity','0.22','important');
+  }
+  fixSection();
+  setInterval(fixSection, 700);
 })();
