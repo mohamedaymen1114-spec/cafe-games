@@ -1019,10 +1019,15 @@ Game.prototype.finishRound = function(kind, winner){
     }
     if (this.mode === 'mad' || this.mode === 'fast') res.single = true;
   } else if (this.mode === 'american'){
-    this.scores[0] = Math.max(0, this.scores[0] - handPips(this.hands[0]));
-    this.scores[1] = Math.max(0, this.scores[1] - handPips(this.hands[1]));
-    if (this.scores[0] === this.scores[1]){ res.tie = true; res.winner = 'tie'; }
-    else { var aw = this.scores[0] > this.scores[1] ? 0 : 1; res.winner = aw; res.winnerTeam = aw; res.points = 0; }
+    /* الجمع مش الطرح: اللي يخلّص أحجاره الأول ياخد بيبس اللي في إيد الخصم،
+       والرصيد بيبدأ صفر والهدف 100 — الطرح من صفر كان بيخلّي النتيجة صفر على طول */
+    if (kind === 'domino'){ res.winner = winner; res.winnerTeam = winner; res.points = handPips(this.hands[1-winner]); }
+    else {
+      var a0 = handPips(this.hands[0]), a1 = handPips(this.hands[1]);
+      if (a0 === a1){ res.tie = true; res.winner = 'tie'; }
+      else { var aw = a0 < a1 ? 0 : 1; res.winner = aw; res.winnerTeam = aw; res.points = Math.abs(a0 - a1); }
+    }
+    if (!res.tie && res.winnerTeam >= 0) this.scores[res.winnerTeam] += res.points;
   } else if (kind === 'domino'){
     if (this.mode === 'duo'){
       res.points = handPips(this.hands[1-winner]);
