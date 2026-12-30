@@ -424,7 +424,8 @@ function build3D(){
   deck.add(stack);
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
-  deck.position.set(-2.55,0.0,-3.95); deck.rotation.y=0.12; deck.scale.setScalar(1.45);
+  /* the shoe used to sit outside the camera box and was cut by the top edge */
+  deck.position.set(-2.28,0.0,-2.42); deck.rotation.y=0.12; deck.scale.setScalar(1.15);
   scene.add(deck);
   T.deck=deck;
 
@@ -443,7 +444,8 @@ function fitCamera(){
   T.cam.aspect=w/h;
   /* الطاولة تملأ الكادر: بنجيب مسافة «تحتوي» الطاولة كلها وبعدين نقرّب ٣٢٪ عشان الجوخ ياخد الشاشة */
   /* كروت الموزّع على z=-1.8 كانت بتتقص من فوق، فالكادر بقى يحتوي الصف ده كمان */
-  var corners=[[-2.98,-2.25],[2.98,-2.25],[-2.98,1.55],[2.98,1.55]];
+  /* a tighter box around the cards: the felt fills the frame and the shoe stays inside it */
+  var corners=[[-2.55,-2.62],[2.55,-2.62],[-2.55,1.45],[2.55,1.45]];
   var dFit=14;
   for(var d=5.0; d<=30.0; d+=0.15){
     T.cam.position.set(0, d*1.12, d*0.55);
