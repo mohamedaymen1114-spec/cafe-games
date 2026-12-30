@@ -19,6 +19,7 @@ var CSS = `
   background-color:#05060a!important;
   color:#EDEFF7;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+.wl-root.wl-root.wl-root{background:radial-gradient(120% 90% at 50% 0%,#171a24,#05060a 76%)!important;background-color:#05060a!important}
 .wl-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .wl-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#9FB6FF}
 .wl-scores{display:flex;gap:8px;justify-content:center}
