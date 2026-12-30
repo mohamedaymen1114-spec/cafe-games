@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1499';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1500';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6995,7 +6995,7 @@ function renderLobbyHome(){
     return fill;
   }
   var SHOP_SEED = [
-    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400, thumb:'th-emerald', img:'assets/cards/card-baloot.webp' },
+    { key:'felt-emerald', name:'طاولة زمردي', price_coins:400, thumb:'th-emerald', img:'assets/cards/card-tarneeb.webp' },
     { key:'felt-night',   name:'طاولة ليلي',  price_coins:400, thumb:'th-night',   img:'assets/bg-a-wide.jpg' },
     { key:'cards-gold',   name:'ظهر ورق دهبي', price_coins:600, thumb:'th-cards',  img:'assets/cards/card-back.webp' }
   ];
