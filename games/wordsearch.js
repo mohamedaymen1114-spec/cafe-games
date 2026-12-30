@@ -143,16 +143,21 @@ function tap(r, c){
   if (S.scoreEl) S.scoreEl.textContent = num(S.score);
   cells.forEach(function(p){ S.cells[p[0] * S.n + p[1]].classList.add('hit'); });
   drawWords();
-  if (S.msgEl) S.msgEl.textContent = 'لقيت: ' + hit + ' · +10 نقط';
+  setMsg('لقيت: ' + hit + ' · +10 نقط');
   snd('win');
   if (S.found.length === S.placed.length){ S.done = true; setTimeout(finish, 600); }
 }
 var _msgT = null;
+function setMsg(txt){
+  if (!S.msgEl) return;
+  S.msgEl.textContent = txt || '';
+  S.msgEl.style.display = txt ? '' : 'none';
+}
 function flashMsg(txt){
   if (!S.msgEl) return;
-  S.msgEl.textContent = txt;
+  setMsg(txt);
   if (_msgT) clearTimeout(_msgT);
-  _msgT = setTimeout(function(){ try { if (S.msgEl && S.msgEl.textContent === txt) S.msgEl.textContent = ''; } catch(e){} }, 1700);
+  _msgT = setTimeout(function(){ try { if (S.msgEl && S.msgEl.textContent === txt) setMsg(''); } catch(e){} }, 1700);
 }
 function markSel(){
   S.cells.forEach(function(el){ el.classList.remove('sel'); });
@@ -175,7 +180,7 @@ function start(){
   build();
   var ov = S.gridEl.querySelector('.ws-over'); if (ov) ov.remove();
   draw();
-  if (S.msgEl) S.msgEl.textContent = '';
+  setMsg('');
 }
 function mount(host, ctx){
   inject();
