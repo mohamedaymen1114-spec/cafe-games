@@ -313,8 +313,8 @@ function ringShape(w,h,r,iw,ih,ir){
   s.holes.push(hole);
   return s;
 }
-var CARD_S = 3.10;
-var LAY = { boxesX:[-3.9,0,3.9], handZ:1.00, circleZ:3.30, circleR:0.44, labelZ:2.70, resZ:3.80, dealerZ:-2.20, dealerLabX:0, dealerLabZ:-1.15, tableW:13.0, tableH:8.0 };
+var CARD_S = 3.60;
+var LAY = { boxesX:[-3.7,0,3.7], handZ:1.30, circleZ:3.60, circleR:0.46, labelZ:2.95, resZ:4.10, dealerZ:-2.40, dealerLabX:0, dealerLabZ:-1.25, tableW:12.6, tableH:8.4 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -545,7 +545,7 @@ function drawMarks(){
 }
 function cardSlotPos(n, cx, cz){
   var cardW = 0.66*CARD_S;
-  var step = n<=1 ? 0 : Math.max(0.55, Math.min(cardW*1.06, 5.6/(n-1)));
+  var step = n<=1 ? 0 : Math.max(0.55, Math.min(cardW*1.16, 6.4/(n-1)));
   var out=[];
   for(var i=0;i<n;i++){
     out.push({ x: cx + (i-(n-1)/2)*step, z: cz + i*0.055, rz: 0 });
