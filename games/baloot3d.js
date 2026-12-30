@@ -90,7 +90,7 @@ function makeEnv(ren){
 }
 function buildMats(){
   MAT.wood=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(),2,2), color:0xC69A6E, roughness:0.42, clearcoat:0.4, clearcoatRoughness:0.32, envMapIntensity:0.8 });
-  MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),3,3), color:0x9FCDBB, roughness:0.94, sheen:0.3, sheenColor:new THREE.Color(0x1f7d55), envMapIntensity:0.25 });
+  MAT.felt=(window.Cards3D?Cards3D.feltMat(THREE):null)||new THREE.MeshPhysicalMaterial({map:tex(feltCanvas(),3,3),color:0x0B3D2C,roughness:0.96});
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.22, metalness:0.95, envMapIntensity:1.2 });
   MAT.cardFace={}; MAT.cardBack=null;
 }
@@ -103,7 +103,7 @@ function faceMat(card){
   return MAT.cardFace[key];
 }
 function backMat(){
-  if(!MAT.cardBack) MAT.cardBack=new THREE.MeshPhysicalMaterial({ map:tex(cardBack(),1,1), roughness:0.5, clearcoat:0.4, clearcoatRoughness:0.3, envMapIntensity:0.6 });
+  if(!MAT.cardBack) MAT.cardBack=(window.Cards3D?Cards3D.backMat(THREE):null)||new THREE.MeshPhysicalMaterial({ map:tex(cardBack(),1,1), roughness:0.5, clearcoat:0.4, clearcoatRoughness:0.3, envMapIntensity:0.6 });
   return MAT.cardBack;
 }
 function suitOf(k){ for(var i=0;i<SUITS.length;i++) if(SUITS[i].k===k) return SUITS[i]; return SUITS[0]; }
@@ -169,8 +169,8 @@ function loop(){
 /* ---------- الكروت على الطربيزة ---------- */
 var CARD_GEO=null;
 function cardMesh(card,faceUp){
-  if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.86,0.012,1.24);
-  /* ترتيب أوجه الـBox: 0 +X، 1 -X، 2 +Y (الوش)، 3 -Y، 4 +Z، 5 -Z */
+  if(window.Cards3D) return Cards3D.cardMesh(THREE, faceUp?faceMat(card):backMat(), backMat(), 0.86, 1.24, 0.045);
+  if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.86,0.03,1.24);
   var top = faceUp ? faceMat(card) : backMat();
   var mats=[backMat(),backMat(),top,backMat(),backMat(),backMat()];
   var m=new THREE.Mesh(CARD_GEO, mats);
