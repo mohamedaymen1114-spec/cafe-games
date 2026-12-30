@@ -753,6 +753,9 @@ var CSS = `
   .dm-root .cv-cover .dm-way-tile svg{height:120px !important;width:auto !important}
   .dm-root .cv-cover .cv-mode > span:not(.cv-mode-ico){position:static !important;left:auto !important;right:auto !important;bottom:auto !important;background:none !important;padding:0 !important}
   .dm-root .cv-cover .cv-mode .cv-mode-sub{font-size:11px !important;margin-top:3px !important}
+  .dm-root .cv-cover .cv-mode{background:linear-gradient(180deg,#1E6B4C,#12503A) !important;border:1px solid rgba(243,197,106,.45) !important;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06) !important}
+  .dm-root .cv-cover .cv-title{font-size:34px !important;font-weight:900 !important;color:#F3C56A !important;text-shadow:0 3px 10px rgba(0,0,0,.75) !important;letter-spacing:.5px !important}
+  .dm-root .cv-cover .cv-tag{font-size:15px !important;color:#EADFC0 !important}
   .dm-card.dm-rooms{width:min(94vw,720px) !important;max-width:720px !important;background:linear-gradient(180deg,#14533A,#0B3326) !important;border:1px solid rgba(243,197,106,.5) !important;border-radius:22px !important;padding:20px 24px !important}
   .dm-rooms h2{color:#FFE9A8 !important;font-size:24px !important;text-align:center !important}
   .dm-rooms .dm-card-sub{color:rgba(255,246,226,.82) !important;text-align:center !important;font-size:14px !important}
