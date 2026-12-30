@@ -13,7 +13,7 @@ var CSS = [
 '.cafe-lobby .lb-chips::-webkit-scrollbar{display:none !important}',
 /* two whole rows of game cards, then the doors: the grid takes exactly the height
    the two rows need and scrolls inside, so a row is never cut in half */
-'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 384px) !important;min-height:0 !important;max-height:calc(100vh - 384px) !important;overflow-y:auto !important}',
+'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 366px) !important;min-height:0 !important;max-height:calc(100vh - 366px) !important;overflow-y:auto !important}',
 + '  .cafe-lobby .lb-gamegrid{grid-auto-rows:118px !important;align-content:start !important}',
 '.cafe-lobby .lb-chips{padding-left:12px !important;padding-right:12px !important}',
 '.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
@@ -83,6 +83,8 @@ var CSS = [
 'html body .cafe-lobby .lb-gcard-name{font-size:15px !important;font-weight:900 !important;color:#FFFFFF !important;text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9) !important}',
 /* الشرائح كانت لازقة في حرف الشاشة من الجناب */
 '.cafe-lobby .lb-chips.lb-chips{padding-left:14px !important;padding-right:14px !important;box-sizing:border-box !important}',
+'.cafe-lobby .lb-chips>.lb-chip:first-child{margin-right:14px !important}',
+'.cafe-lobby .lb-chips>.lb-chip:last-child{margin-left:14px !important}',
 '.ge-root .ge-mid{max-height:30vh !important}',
 /* a game takes the whole screen: the lobby's own bars get out of its way instead of
    sitting on top of the board */
