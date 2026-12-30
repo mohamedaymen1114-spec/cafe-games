@@ -167,7 +167,9 @@ var CSS = [
 'html body .cafe-host .cp-top{padding-top:4px !important}',
 'html body .cafe-host .sn-panel .sn-msg,html body .cafe-host .sn-panel .sn-tries{color:#F3E9D2 !important;background:transparent !important}',
   'html body .cafe-host .sn-btn.ghost{background:linear-gradient(180deg,#FFD966,#E0A21F) !important;color:#22160A !important;border-color:#FFF0B8 !important}',
-  'html body .cafe-host .sl-slot.f{background:linear-gradient(180deg,#1E3A2C,#0B1712) !important;border:2px solid rgba(243,197,106,.8) !important}',
+  /* سوليتير: صف الأساسات مش هيدر — الجوخ لازم يبان وراه */
+  'html body .cafe-host .sl-top{background:transparent !important;background-image:none !important;border-bottom:0 !important;box-shadow:none !important;min-height:0 !important;padding:12px 0 0 !important;width:fit-content !important;margin:0 auto !important}',
+  'html body .cafe-host .sl-slot.f{background:rgba(255,255,255,.10) !important;border:2px dashed rgba(255,255,255,.34) !important}',
   'html body .cafe-host .sl-slot.f .sl-ph{color:rgba(243,197,106,.75) !important}',
   'html body .cafe-host [class$="-track"] i{background:linear-gradient(90deg,#B98726,#F3C56A) !important}',
   'html body .cafe-host .cu-stage,html body .cafe-host .gp-stage,html body .cafe-host .cp-stage,html body .cafe-host .fg-stage,html body .cafe-host .dn-stage,html body .cafe-host .an-stage,html body .cafe-host .ml-stage,html body .cafe-host .ws-stage,html body .cafe-host .wh-stage,html body .cafe-host .wm-stage,html body .cafe-host .wsp-stage,html body .cafe-host .tf-stage{justify-content:flex-start !important}',

@@ -3,7 +3,7 @@
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
-.sl-root{--cw:min(calc((94vw - 36px)/7.9),20vh);position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
+.sl-root{--cw:min(calc((90vw - 36px)/8.5),20vh);position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.28),rgba(10,6,3,.44)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
   color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .sl-table{position:absolute;left:1.2%;right:1.2%;top:1.5%;bottom:1.5%;z-index:0;pointer-events:none;border-radius:34px;border:8px solid transparent;
@@ -143,7 +143,7 @@ function render(){
       } else tapColumn(ci);
     });
   }
-  var downStep = Math.max(9, cw * 0.27), upStep = Math.max(14, cw * 0.38);
+  var downStep = Math.max(12, cw * 0.33), upStep = Math.max(14, cw * 0.38);
   for (var c=0; c<7; c++){
     var col = document.createElement('div'); col.className = 'sl-col';
     var ph2 = document.createElement('div'); ph2.className = 'sl-slot'; col.appendChild(ph2);
