@@ -712,6 +712,13 @@ var CSS = `
     box-shadow:0 8px 18px rgba(0,0,0,.45) !important}
   .dm-game .dm-wall i{display:none !important;width:0 !important;height:0 !important;opacity:0 !important;position:absolute !important}
   .dm-game .dm-wall span{margin:0 !important;font-size:24px !important;color:#FFE2A8 !important}
+  .dm-game .dm-wall::before,.dm-game .dm-wall::after{display:none !important;content:none !important}
+  /* the opponent pill: text and avatar never sit on top of each other */
+  .dm-game .dm-seat-top .dm-seat-pill{display:flex !important;align-items:center !important;gap:10px !important;
+    padding:6px 14px !important;border-radius:14px !important;background:rgba(8,24,18,.86) !important}
+  .dm-game .dm-seat-top .dm-ava{margin:0 6px 0 0 !important;flex:0 0 auto !important}
+  /* my own seat sits 20px clear of the screen edge */
+  .dm-game .dm-seat-me{left:20px !important}
   .dm-game .dm-wall i{width:31px;height:17px;}
 
   /* 1+3. a darker warm teal with a real spotlight in the middle and a heavy vignette */
