@@ -8,7 +8,7 @@ var CSS = `
 .bj-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#14412F;box-shadow:inset 0 0 0 2000px #14412F;color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .bj-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .bj-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.bj-top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:7px;padding:34px 12px 6px;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,9,.82),rgba(4,12,9,0))}
+.bj-top{position:absolute;top:0;left:0;right:112px;z-index:6;display:flex;align-items:center;gap:7px;padding:8px 12px 6px;justify-content:center;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,9,.82),rgba(4,12,9,0))}
 .bj-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,20,14,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:3px 12px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .bj-tag b{color:#FFF6DE;font-size:13px}
 .bj-msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;width:max-content;max-width:92%;text-align:center;font:900 14px 'Tajawal',sans-serif;
@@ -445,23 +445,28 @@ function fitCamera(){
   /* الطاولة تملأ الكادر: بنجيب مسافة «تحتوي» الطاولة كلها وبعدين نقرّب ٣٢٪ عشان الجوخ ياخد الشاشة */
   /* كروت الموزّع على z=-1.8 كانت بتتقص من فوق، فالكادر بقى يحتوي الصف ده كمان */
   /* a tighter box around the cards: the felt fills the frame and the shoe stays inside it */
-  var corners=[[-2.55,-2.62],[2.55,-2.62],[-2.55,1.45],[2.55,1.45]];
+  /* منطقة اللعب كلها (كروت الموزّع + كروت البيوت + الدايره + شريط النتيجة) لازم تبقى جوه الكادر،
+     والكروت واقفة بميل فبنقيس حدّها العلوي كمان (y=0.85) مش الأرض بس */
+  var corners=[[-2.75,-2.55],[2.75,-2.55],[-2.75,4.95],[2.75,4.95]];
+  var heights=[0.05,0.85];
   var dFit=14;
-  for(var d=5.0; d<=30.0; d+=0.15){
+  for(var d=5.0; d<=34.0; d+=0.15){
     T.cam.position.set(0, d*1.12, d*0.55);
-    T.cam.lookAt(0, 0, -0.05);
+    T.cam.lookAt(0, 0, 0.55);
     T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
     var ok=true;
-    for(var i=0;i<corners.length;i++){
-      var v=new THREE.Vector3(corners[i][0], 0.05, corners[i][1]).project(T.cam);
-      if(Math.abs(v.x)>0.99 || Math.abs(v.y)>0.99){ ok=false; break; }
+    for(var i=0;i<corners.length && ok;i++){
+      for(var hi=0; hi<heights.length; hi++){
+        var v=new THREE.Vector3(corners[i][0], heights[hi], corners[i][1]).project(T.cam);
+        if(Math.abs(v.x)>0.985 || Math.abs(v.y)>0.985){ ok=false; break; }
+      }
     }
     if(ok){ dFit=d; break; }
   }
   /* dz هو بعد الكاميرا: كل ما يكبر، الكادر يوسع. الرقم الصغير كان بيقرّب ويقص صف الموزّع */
-  var dz=dFit*((w/h)<1.15?1.10:1.32);
+  var dz=dFit*((w/h)<1.15?1.02:1.02);
   T.cam.position.set(0, dz*1.12, dz*0.55);
-  T.cam.lookAt(0, 0, -0.05);
+  T.cam.lookAt(0, 0, 0.55);
   T.cam.updateProjectionMatrix();
 }
 
@@ -531,7 +536,7 @@ function drawMarks(){
   T.markTex.needsUpdate=true;
 }
 function cardSlotPos(n, cx, cz){
-  var step = n<=1 ? 0 : Math.min(1.45, 4.6/(n-1));
+  var step = n<=1 ? 0 : Math.min(1.68, 5.1/(n-1));
   var out=[];
   for(var i=0;i<n;i++){
     out.push({ x: cx + (i-(n-1)/2)*step, z: cz + i*0.055, rz: 0 });

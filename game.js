@@ -3663,12 +3663,12 @@ var CafeAudio = (function(){
   if (document.getElementById('cafe-mute-btn')) return;
   var st = document.createElement('style');
   st.textContent = `
-  #cafe-mute-btn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9000;
-    width:30px;height:48px;border:1px solid rgba(243,197,106,.45);border-left:0;border-radius:0 13px 13px 0;
+  #cafe-mute-btn{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:9000;
+    width:48px;height:48px;border:1px solid rgba(243,197,106,.45);border-radius:13px;
     background:rgba(8,12,9,.72);display:grid;place-items:center;padding:0;cursor:pointer;
     box-shadow:2px 3px 12px rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
   #cafe-mute-btn:active{transform:translateY(-50%) scale(.94)}
-  #cafe-mute-btn svg{width:17px;height:17px;display:block}
+  #cafe-mute-btn svg{width:20px;height:20px;display:block}
   #cafe-mute-btn.off{border-color:rgba(226,104,92,.6)}
   `;
   document.head.appendChild(st);

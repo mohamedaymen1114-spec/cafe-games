@@ -117,7 +117,7 @@ function fitCam(cam,W,H){
   var usable=Math.max(140,Wp-gl-gr);
   var dW=BOARD/(vh*aspect*(usable/Wp));
   /* لوحة الأرقام بتقعد في آخر الشاشة، فالمساحة المحجوزة تحتها لازم تحتويها كلها */
-  var topPad=8, botPad=Math.min(330,Math.round(Hp*0.44));
+  var topPad=8, botPad=Math.min(300,Math.round(Hp*0.385));
   var bandH=Math.max(160,Hp-topPad-botPad);
   var dV=(BOARD+0.5)/(vh*(bandH/Hp));
   var d=Math.max(dW,dV);
