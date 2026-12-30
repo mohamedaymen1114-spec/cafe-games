@@ -3769,7 +3769,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1292';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1293';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8664,4 +8664,17 @@ if (typeof window !== 'undefined'){
   }
   put();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put);
+  /* the strip is re-rendered on every tab change, so the twelve-in-a-row is set on the
+     element itself: an inline important beats every stylesheet rule that is trying to
+     put it back into two rows */
+  function fixBar(){
+    var b = document.querySelector('.cafe-lobby .lb-foot');
+    if (!b) return;
+    b.style.setProperty('grid-template-columns','repeat(12,minmax(0,1fr))','important');
+    b.style.setProperty('grid-auto-rows','min-content','important');
+    b.style.setProperty('max-height','72px','important');
+    b.style.setProperty('overflow','hidden','important');
+  }
+  fixBar();
+  setInterval(fixBar, 700);
 })();
