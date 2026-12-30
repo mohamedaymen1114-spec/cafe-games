@@ -3774,7 +3774,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1341';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1342';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6497,7 +6497,11 @@ function shellCss(){
   if (document.getElementById('lb-shell-css')) return;
   var st = document.createElement('style'); st.id = 'lb-shell-css';
   st.textContent = `
-.cafe-lobby .lb-stage{flex:1 1 auto;display:flex;gap:10px;min-height:0;min-width:0}
+.cafe-lobby .lb-stage{flex:1 1 auto;display:flex;gap:10px;min-height:0;min-width:0;margin-bottom:54px}
+/* the two doors are in the flow under the row: the row keeps that space for them,
+   so a card can never sit under the purple strip or the bottom bar */
+.cafe-lobby .lb-gcard{min-height:0}
+.cafe-lobby .lb-rowwrap{min-height:0}
 .cafe-lobby .lb-rowwrap{position:relative;flex:1 1 auto;min-width:0;display:flex}
 .cafe-lobby .lb-row{flex:1 1 auto;min-width:0}
 .cafe-lobby .lb-rail{flex:0 0 64px;display:flex;flex-direction:column;gap:8px;min-height:0}
