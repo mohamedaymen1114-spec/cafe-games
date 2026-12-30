@@ -3769,7 +3769,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1299';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1300';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8677,7 +8677,12 @@ if (typeof window !== 'undefined'){
     'html,body{overflow-x:hidden !important}',
     'html,body,*{scrollbar-width:none !important;-ms-overflow-style:none !important}',
     '*::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}',
-    '.cafe-sheet,.cafe-full{max-width:100vw !important}'
+    '.cafe-sheet,.cafe-full{max-width:100vw !important}',
+    /* the section page wears the home's felt, and shows three games a row */
+    '.sec-screen{background:radial-gradient(120% 80% at 50% -10%,#1E6B4A 0%,#14533A 45%,#0B3326 100%) !important}',
+    '.sec-screen .sec-veil{background:linear-gradient(180deg,rgba(6,26,18,.35),rgba(6,26,18,.72)) !important}',
+    '.sec-screen .sec-row{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important;overflow-y:auto !important;overflow-x:hidden !important;align-items:start !important}',
+    '.sec-screen .sec-card{width:auto !important;max-width:none !important;flex:none !important;aspect-ratio:1/1 !important;border-radius:16px !important;overflow:hidden !important}'
   ].join('\n');
   function put(){
     var st = document.getElementById('cafe-home-fix-css');
