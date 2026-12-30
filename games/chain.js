@@ -160,7 +160,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'ch-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'ch-tip';
-  tip.textContent = 'كل كلمة تبدأ بآخر حرف في اللي قبلها. الصح +10 وبتكمل السلسلة.';
+  tip.textContent = 'كل كلمة تبدأ بآخر حرف في اللي قبلها. الصح بيزود 10 نقط وبتكمل السلسلة.';
   var acts = document.createElement('div'); acts.className = 'ch-acts';
   var again = document.createElement('button'); again.className = 'ch-act'; again.textContent = 'من جديد';
   again.onclick = function(){ start(); };

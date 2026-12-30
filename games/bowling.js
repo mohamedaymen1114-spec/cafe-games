@@ -291,7 +291,7 @@ function mount(host, ctx){
 
   var msg=document.createElement('div'); msg.className='bw-msg'; S.msgEl=msg;
   var tip=document.createElement('div'); tip.className='bw-tip';
-  tip.textContent='دوسة تظبط التصويب ودوسة تظبط القوة. 3 رميات، وكل دبوس +10.';
+  tip.textContent='دوسة تظبط التصويب ودوسة تظبط القوة. 3 رميات، وكل دبوس بيزود 10 نقط.';
   var acts=document.createElement('div'); acts.className='bw-acts';
   var again=document.createElement('button'); again.className='bw-act'; again.textContent='من جديد';
   again.onclick=function(){ start(); };

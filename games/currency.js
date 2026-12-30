@@ -173,7 +173,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'cu-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'cu-tip';
-  tip.textContent = 'سؤال عن عملة دولة من أربع إجابات قبل ما الشريط يخلص. الصح +10.';
+  tip.textContent = 'سؤال عن عملة دولة من أربع إجابات قبل ما الشريط يخلص. الصح بيزود 10 نقط.';
 
   root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); 
   host.appendChild(root);

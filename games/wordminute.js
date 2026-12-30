@@ -175,7 +175,7 @@ function mount(host, ctx){
 
   var msg = document.createElement('div'); msg.className = 'wm-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'wm-tip';
-  tip.textContent = 'أكبر عدد كلمات صح في دقيقة. كل كلمة صح +10.';
+  tip.textContent = 'أكبر عدد كلمات صح في دقيقة. كل كلمة صح بتزود 10 نقط.';
 
   root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); 
   host.appendChild(root);
