@@ -72,6 +72,31 @@ function clothCanvas(base,dark){
   }
   return c;
 }
+
+function crowdCanvas(){
+  var W=1024,H=256,c=cv(W,H),g=c.getContext('2d');
+  var grd=g.createLinearGradient(0,0,0,H);
+  grd.addColorStop(0,'#0E0906'); grd.addColorStop(.45,'#241509'); grd.addColorStop(1,'#0A0705');
+  g.fillStyle=grd; g.fillRect(0,0,W,H);
+  /* صفوف الجمهور */
+  for(var row=0;row<7;row++){
+    var y=40+row*30, sc=0.75+row*0.06;
+    for(var i=0;i<70;i++){
+      var x=(i*15+ (row%2)*7 + Math.random()*4);
+      g.fillStyle='rgba('+(30+Math.random()*40)+','+(18+Math.random()*24)+','+(12+Math.random()*18)+',0.95)';
+      g.beginPath(); g.arc(x,y,5.2*sc,0,Math.PI*2); g.fill();
+      g.fillRect(x-5.4*sc,y+4*sc,10.8*sc,16*sc);
+    }
+  }
+  /* لمبات دافية */
+  for(var k=0;k<70;k++){
+    var lx=Math.random()*W, ly=Math.random()*H*0.5;
+    var rg=g.createRadialGradient(lx,ly,0,lx,ly,9);
+    rg.addColorStop(0,'rgba(255,214,150,0.85)'); rg.addColorStop(1,'rgba(255,190,110,0)');
+    g.fillStyle=rg; g.beginPath(); g.arc(lx,ly,9,0,Math.PI*2); g.fill();
+  }
+  return c;
+}
 function makeEnv(ren){
   try{
     var s=new THREE.Scene();
@@ -196,6 +221,22 @@ function build(host){
     color:0x2A1C12, roughness:0.72, clearcoat:0.2, envMapIntensity:0.35 }));
   floor.rotation.x=-Math.PI/2; floor.position.y=-0.62; floor.receiveShadow=true; scene.add(floor);
 
+  /* قاعة السومو: حيطة دايرية عليها جمهور ولمبات */
+  var hall=new THREE.Mesh(new THREE.CylinderGeometry(20,20,13,64,1,true), new THREE.MeshStandardMaterial({
+    map:tex(crowdCanvas(),3,1), color:0x9A8A76, roughness:0.95, metalness:0.0, side:THREE.BackSide,
+    emissive:0x120A05, emissiveIntensity:0.6 }));
+  hall.position.y=5.2; scene.add(hall);
+  /* سقف داكن */
+  var ceil=new THREE.Mesh(new THREE.CircleGeometry(20,64), new THREE.MeshStandardMaterial({ color:0x0A0705, roughness:1 }));
+  ceil.rotation.x=Math.PI/2; ceil.position.y=11.6; scene.add(ceil);
+  /* ٤ كشافات معلّقة */
+  [[-6,0,-5],[6,0,-5],[-6,0,5],[6,0,5]].forEach(function(p){
+    var lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.5,0.36,16), MAT.gold);
+    lamp.position.set(p[0],9.2,p[2]); scene.add(lamp);
+    var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.26,14,12), new THREE.MeshBasicMaterial({ color:0xFFE6B8 }));
+    bulb.position.set(p[0],8.98,p[2]); scene.add(bulb);
+  });
+
   /* قاعدة خشب */
   var base=new THREE.Mesh(new THREE.CylinderGeometry(RING_R+0.62,RING_R+0.70,0.34,64), MAT.wood);
   base.position.y=-0.45; base.castShadow=true; base.receiveShadow=true; scene.add(base);
@@ -219,8 +260,8 @@ function build(host){
   });
 
   /* المصارعين */
-  var me=buildRikishi(MAT.beltA); me.position.set(-0.95,0,0); me.rotation.y=Math.PI/2; scene.add(me);
-  var foe=buildRikishi(MAT.beltB); foe.position.set(0.95,0,0); foe.rotation.y=-Math.PI/2; scene.add(foe);
+  var me=buildRikishi(MAT.beltA); me.position.set(-0.95,0,0); me.rotation.y=Math.PI/2-0.30; scene.add(me);
+  var foe=buildRikishi(MAT.beltB); foe.position.set(0.95,0,0); foe.rotation.y=-Math.PI/2+0.30; scene.add(foe);
 
   /* إضاءة */
   scene.add(new THREE.HemisphereLight(0xFFE9C8, 0x241610, 0.72));
