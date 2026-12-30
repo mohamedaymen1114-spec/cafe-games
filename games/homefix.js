@@ -65,6 +65,13 @@ var CSS = [
 '  color:#FFF3D2 !important;font-weight:900 !important;text-shadow:0 2px 5px rgba(0,0,0,.9) !important}',
 /* nothing hides under the bottom bar */
 '.cafe-lobby .lb-groups{padding-bottom:104px !important}',
+/* الشريط الترويجي والفوتر كانوا بيبلعوا دوسات آخر صف كروت: الدوسة على «باكجامون» كانت
+   تفتح «ريفيرسي» لأن اللي استقبل الضغطة هو الشريط مش الكارت. الشريط بقى شفاف للدوسات
+   وأزراره لوحدها بتستقبل، والكروت فوقه في الترتيب */
+'.cafe-lobby .lb-promo{pointer-events:none !important;z-index:2 !important}',
+'.cafe-lobby .lb-promo a,.cafe-lobby .lb-promo button,.cafe-lobby .lb-promo .lb-promo-card{pointer-events:auto !important}',
+'.cafe-lobby .lb-groups{position:relative !important;z-index:8 !important}',
+'.cafe-lobby .lb-gamegrid{position:relative !important;z-index:8 !important}',
 '.ge-root .ge-mid{max-height:30vh !important}',
 /* a game takes the whole screen: the lobby's own bars get out of its way instead of
    sitting on top of the board */
