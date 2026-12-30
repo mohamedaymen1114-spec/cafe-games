@@ -227,7 +227,7 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true);
     var n=G.hands[0].length;
-    m.position.set((i-(n-1)/2)*0.62, 0.02, 3.55);
+    m.position.set((i-(n-1)/2)*0.66, 0.02, 3.15);
     m.rotation.x=Math.PI/2; m.rotation.z=0.0;
     m.userData.card=c; m.userData.idx=i;
     B.cards.add(m);
@@ -274,7 +274,11 @@ function hudHtml(){
       '<div class="bl-box"><span>الدور</span><b id="bl-turn">المزاد</b></div>'+
     '</div></div>'+
     '<div class="bl-msg" id="bl-msg">اختار الحكم</div>'+
-    '<div class="bl-bid" id="bl-bid"></div>';
+    '<div class="bl-bid" id="bl-bid"></div>'+
+    '<div class="bl-seat bl-me">إنت</div>'+
+    '<div class="bl-seat bl-partner">شريكك</div>'+
+    '<div class="bl-seat bl-left">خصم</div>'+
+    '<div class="bl-seat bl-right">خصم</div>';
 }
 var CSS=''+
 '.bl-root{position:absolute;inset:0;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl}'+
@@ -291,7 +295,14 @@ var CSS=''+
 '.bl-bid button{border:0;border-radius:15px;padding:11px 20px;font:900 15px Tajawal,sans-serif;cursor:pointer;'+
   'background:linear-gradient(180deg,#FFE0A8,#D9A94C);color:#2A1708;box-shadow:0 6px 0 #8A5F1C,0 12px 24px rgba(0,0,0,.45)}'+
 '.bl-bid button.alt{background:linear-gradient(180deg,#CFE6D6,#7FB495);color:#0E2A1E;box-shadow:0 6px 0 #35604A}'+
-'.bl-bid button:active{transform:translateY(2px)}';
+'.bl-bid button:active{transform:translateY(2px)}'+
+'.bl-seat{position:absolute;z-index:3;font:900 13px Tajawal,sans-serif;color:#FFE9C4;'+
+  'background:rgba(10,26,20,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none;'+
+  'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
+'.bl-me{left:50%;transform:translateX(-50%);bottom:6px;background:rgba(217,169,76,.9);color:#2A1708}'+
+'.bl-partner{left:50%;transform:translateX(-50%);top:118px}'+
+'.bl-left{left:14px;top:46%}'+
+'.bl-right{right:14px;top:46%}';
 
 function bidButtons(){
   var box=HUD.querySelector('#bl-bid');
@@ -413,7 +424,7 @@ function mount(host){
     var hits=ray.intersectObjects(B.cards.children,false);
     for(var i=0;i<hits.length;i++){
       var c=hits[i].object.userData.card;
-      if(c && hits[i].object.position.z>2.5){ playerPlay(hits[i].object.userData.idx); return; }
+      if(c && hits[i].object.position.z>2.2){ playerPlay(hits[i].object.userData.idx); return; }
     }
   }
   wrap.addEventListener('pointerdown', function(e){ if(e.target.tagName==='BUTTON') return; pick(e); });
