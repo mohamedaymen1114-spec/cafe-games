@@ -720,7 +720,7 @@ var CSS = `
   .dm-game > .dm-handwrap{position:absolute !important;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));height:112px !important;padding:0 !important;justify-content:center !important;}
   .dm-game .dm-hand{position:absolute !important;bottom:0 !important;left:0 !important;right:0 !important;height:112px !important;
     display:flex !important;align-items:flex-end !important;justify-content:center !important;gap:8px !important;padding:0 12px !important;}
-  .dm-game .dm-hand .dm-tile.dm-hand{position:static !important;width:50px !important;height:100px !important;border-radius:11px !important;
+  .dm-game .dm-hand .dm-tile.dm-hand{position:relative !important;width:50px !important;height:100px !important;border-radius:11px !important;
     margin:0 !important;flex:0 0 auto !important;}
   .dm-game .dm-tile.dm-b{--w:66px;--h:33px;}
   .dm-game .dm-seat-top{top:48px !important;}
