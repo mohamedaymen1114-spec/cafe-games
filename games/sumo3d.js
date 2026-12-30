@@ -332,7 +332,7 @@ function hudHtml(){
       '<div class="sm-box"><span>الجولة</span><b id="sm-round">1</b></div>'+
     '</div></div>'+
   '<div class="sm-meter" id="sm-meter"><i id="sm-zone"></i><b id="sm-needle"></b></div>'+
-  '<div class="sm-msg" id="sm-msg">اضغط في الوقت الصح عشان تدفع</div>'+
+  '<div class="sm-msg cg-msg" id="sm-msg">اضغط في الوقت الصح عشان تدفع</div>'+
   '<div class="sm-acts"><button id="sm-go">ابدأ</button></div>';
 }
 var CSS=''+

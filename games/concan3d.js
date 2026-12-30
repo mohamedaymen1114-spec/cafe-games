@@ -263,7 +263,7 @@ function discardCard(idx){
   if(G.phase!=='myturn'||G.turn!==0||G.busy) return;
   var c=G.hands[0].splice(idx,1)[0];
   if(!c) return;
-  G.discard.push(c); G.sel=[];
+  G.discard.push(c); G.sel=[]; say('رميت — دور الخصوم');
   renderTable(); paintHud();
   if(!G.hands[0].length && G.opened[0]){ finish(0); return; }
   nextTurn();
