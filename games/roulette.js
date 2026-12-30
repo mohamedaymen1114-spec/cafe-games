@@ -172,11 +172,17 @@ function layout(){
   var sr = st ? st.getBoundingClientRect() : S.el.getBoundingClientRect();
   var stageH = Math.max(80, sr.height);
   var stageW = sr.width || S.el.getBoundingClientRect().width;
-  var H = stageH * 1.58;
-  if (H * CAB_AR > stageW * 0.96) H = (stageW * 0.96) / CAB_AR;
-  var W = H * CAB_AR;
+  /* العجلة تقعد على العجلة المرسومة في شمال الطاولة، عشان شبكة الأرقام على اليمين
+     تفضل ظاهرة وقابلة للدوس. المقاس مربوط بنسبة العجلة المرسومة (29% من العرض) */
+  var dW = stageW * 0.30;
+  var W = dW / (FACE.r * 2);
+  var H = W / CAB_AR;
+  if (H > stageH * 1.02){ H = stageH * 1.02; W = H * CAB_AR; }
+  var fx = stageW * 0.185, fy = stageH * 0.40;
   S.unit.style.width = W+'px'; S.unit.style.height = H+'px';
-  S.unit.style.top = '0px';
+  S.unit.style.transform = 'none';
+  S.unit.style.left = Math.round(fx - FACE.cx * W) + 'px';
+  S.unit.style.top  = Math.round(fy - FACE.cy * H) + 'px';
   S.stageH = stageH;
   var d = FACE.r * 2 * W;
   S.face.style.width = d+'px'; S.face.style.height = d+'px';
