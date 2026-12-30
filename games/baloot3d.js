@@ -396,8 +396,8 @@ function closeTrick(){
     G.trick=[];
     renderTable();
     if(G.played>=8){ endGame(); return; }
-    if(bestSeat===0){ say('دورك'); paintHud(); }
-    else { setTimeout(aiTurn,420); }
+    if(bestSeat===0){ say('دورك — العب'); paintHud(); }
+    else { say('دور الخصم'); paintHud(); setTimeout(aiTurn,420); }
   }, 1500);
   G.trick=keep;
   G.busy=false; G.played++;
