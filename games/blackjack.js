@@ -313,7 +313,7 @@ function ringShape(w,h,r,iw,ih,ir){
   s.holes.push(hole);
   return s;
 }
-var CARD_S = 2.05;
+var CARD_S = 2.85;
 var LAY = { boxesX:[-1.5,0,1.5], handZ:1.10, circleZ:4.00, circleR:0.40, labelZ:3.40, resZ:4.65, dealerZ:-1.80, dealerLabX:0, dealerLabZ:-0.90, tableW:5.9, tableH:12.0 };
 var GEO = {}, MAT = {};
 
@@ -339,7 +339,7 @@ function build3D(){
   ren.toneMappingExposure=1.16;
   stage.appendChild(ren.domElement);
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x2A6B4E);
+  scene.background=new THREE.Color(0x0A2A1C);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 70);
 
   /* انعكاسات: صالة كازينو داكنة بلمبات دافية فوق */
@@ -360,7 +360,7 @@ function build3D(){
   /* الجوخ */
   MAT.felt=new THREE.MeshPhysicalMaterial({
     map:weaveTex(), normalMap:weaveNorm(), normalScale:new THREE.Vector2(0.5,0.5),
-    color:0x1E9A63, roughness:0.84, metalness:0.0, sheen:0.24, sheenColor:new THREE.Color(0x7BE8B0), sheenRoughness:0.6, envMapIntensity:0.3
+    color:0x0E6B44, roughness:0.93, metalness:0.0, sheen:0.10, sheenColor:new THREE.Color(0x5FD3A0), sheenRoughness:0.7, envMapIntensity:0.16
   });
   var feltGeo=new THREE.ExtrudeGeometry(roundedShape(LAY.tableW,LAY.tableH,0.34), {depth:0.12, bevelEnabled:true, bevelThickness:0.02, bevelSize:0.02, bevelSegments:2, curveSegments:14});
   var felt=new THREE.Mesh(feltGeo, MAT.felt);
@@ -448,21 +448,27 @@ function fitCamera(){
   /* الطاولة تملأ الكادر: بنجيب مسافة «تحتوي» الطاولة كلها وبعدين نقرّب ٣٢٪ عشان الجوخ ياخد الشاشة */
   /* كروت الموزّع على z=-1.8 كانت بتتقص من فوق، فالكادر بقى يحتوي الصف ده كمان */
   /* a tighter box around the cards: the felt fills the frame and the shoe stays inside it */
-  var corners=[[-2.55,-2.62],[2.55,-2.62],[-2.55,1.45],[2.55,1.45]];
+  /* الكادر بيتحسب من صفين الكروت نفسهم: الموزّع فوق وبتوعك تحت،
+     وفيه مساحة فوق للشريط عشان كارت الموزّع ميتقصّش */
+  var cardW=0.66*CARD_S, cardH=0.92*CARD_S;
+  var zTop=LAY.dealerZ-cardH*0.55-0.10;
+  var zBot=LAY.handZ+cardH*0.55+0.10;
+  var halfW=Math.max(cardW*0.62, (S.nBoxes>1?1.5:0)+cardW*0.62);
+  var corners=[[-halfW,zTop],[halfW,zTop],[-halfW,zBot],[halfW,zBot]];
   var dFit=14;
-  for(var d=5.0; d<=30.0; d+=0.15){
+  for(var d=4.0; d<=30.0; d+=0.10){
     T.cam.position.set(0, d*1.12, d*0.55);
-    T.cam.lookAt(0, 0, -0.05);
+    T.cam.lookAt(0, 0, 0.0);
     T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
     var ok=true;
     for(var i=0;i<corners.length;i++){
       var v=new THREE.Vector3(corners[i][0], 0.05, corners[i][1]).project(T.cam);
-      if(Math.abs(v.x)>0.99 || Math.abs(v.y)>0.99){ ok=false; break; }
+      if(Math.abs(v.x)>0.94 || v.y>0.76 || v.y<-0.92){ ok=false; break; }
     }
     if(ok){ dFit=d; break; }
   }
   /* dz هو بعد الكاميرا: كل ما يكبر، الكادر يوسع. الرقم الصغير كان بيقرّب ويقص صف الموزّع */
-  var dz=dFit*((w/h)<1.15?1.10:1.32);
+  var dz=dFit*((w/h)<1.15?1.02:1.06);
   T.cam.position.set(0, dz*1.12, dz*0.55);
   T.cam.lookAt(0, 0, -0.05);
   T.cam.updateProjectionMatrix();
@@ -534,7 +540,8 @@ function drawMarks(){
   T.markTex.needsUpdate=true;
 }
 function cardSlotPos(n, cx, cz){
-  var step = n<=1 ? 0 : Math.min(1.45, 4.6/(n-1));
+  var cardW = 0.66*CARD_S;
+  var step = n<=1 ? 0 : Math.max(0.55, Math.min(cardW*1.06, 5.6/(n-1)));
   var out=[];
   for(var i=0;i<n;i++){
     out.push({ x: cx + (i-(n-1)/2)*step, z: cz + i*0.055, rz: 0 });
