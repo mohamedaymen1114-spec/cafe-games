@@ -3,7 +3,7 @@
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
-.sl-root{--cw:min(11vw,15vh);position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
+.sl-root{--cw:min(calc((94vw - 36px)/11.2),16.5vh);position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;
   background:linear-gradient(rgba(10,6,3,.28),rgba(10,6,3,.44)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat;
   color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .sl-table{position:absolute;left:1.2%;right:1.2%;top:1.5%;bottom:1.5%;z-index:0;pointer-events:none;border-radius:34px;border:8px solid transparent;
@@ -14,8 +14,8 @@ var CSS = `
   box-shadow:0 24px 56px rgba(0,0,0,.6),inset 0 0 90px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.10)}
 .sl-table::after{content:"";position:absolute;inset:0;border-radius:28px;opacity:.15;mix-blend-mode:overlay;
   background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 2px,rgba(0,0,0,.07) 2px 4px)}
-.sl-top{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:center;gap:8px;padding:6px 10px 0}
-.sl-mid{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px;min-height:0;overflow:hidden}
+.sl-top{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:center;gap:8px;padding:6px 0 0;margin:0 auto;width:fit-content;max-width:100%}
+.sl-mid{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:center;gap:6px;padding:4px 0;min-height:0;overflow:hidden;width:100%}
 .sl-col{position:relative;flex:1 1 0;max-width:calc(var(--cw) * 1.6);min-height:0}
 .sl-slot{position:absolute;left:0;right:0;top:0;height:calc(var(--cw) * 1.46);border-radius:calc(var(--cw) * .09);
   border:1.5px dashed rgba(255,255,255,.22);background:rgba(0,0,0,.16);box-sizing:border-box}
