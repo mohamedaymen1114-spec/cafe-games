@@ -429,9 +429,9 @@ function makeDie(){
 }
 function setDieFace(v){
   if(!B.dieMesh) return;
-  var R={1:[0,0,0],2:[-Math.PI/2,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2],5:[Math.PI/2,0,0],6:[Math.PI,0,0]};
+  var R={1:[-Math.PI/2,0,Math.PI],2:[Math.PI,0,Math.PI],3:[Math.PI,0,-Math.PI/2],4:[Math.PI,0,Math.PI/2],5:[Math.PI,0,0],6:[Math.PI/2,0,Math.PI]};
   var r=R[v]||[0,0,0];
-  B.dieMesh.rotation.set(r[0]+0.08, r[1]+0.5, r[2]+0.05);
+  B.dieMesh.rotation.set(r[0]+0.05, r[1], r[2]+0.04);
   render();
 }
 var HUD=null;

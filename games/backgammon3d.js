@@ -609,8 +609,8 @@ function syncLayout(){
 /* ================= الدور ================= */
 function beginTurn(){
   GS.used=[false,false];
-  paintHud();
   rollDice();
+  paintHud();
   if(!legalMoves(GS.turn).length){ setTimeout(endTurn, 620); return; }
   syncDice();
   if(GS.turn===0) markLegalSources(); else if(B.pickG){ while(B.pickG.children.length) B.pickG.remove(B.pickG.children[0]); render(); }
