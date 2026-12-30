@@ -11,33 +11,34 @@ var CSS = `
   background-color:#040706!important;
   color:#EAF6EF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
-.ws-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
-.ws-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#8FE0B8}
+.ws-top{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;flex:0 0 auto}
+.ws-name{text-align:center;font:900 21px 'Tajawal',sans-serif;color:#8FE0B8;white-space:nowrap}
 .ws-scores{display:flex;gap:8px;justify-content:center}
 .ws-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
   border:1px solid rgba(143,224,184,.28);background:rgba(7,12,10,.72)}
 .ws-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
 .ws-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
-.ws-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.ws-grid{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:min(100%,calc(100vh - 282px));max-width:none;aspect-ratio:1/1;
+.ws-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:24px}
+.ws-side{display:flex;flex-direction:column;gap:10px;width:min(32vw,430px);justify-content:center}
+.ws-grid{position:relative;display:grid;gap:3px;padding:7px;border-radius:16px;width:min(640px,calc(100vh - 104px));max-width:none;aspect-ratio:1/1;flex:0 0 auto;
   background:linear-gradient(180deg,#1c2a24,#0a1210);
   box-shadow:inset 0 0 0 2px rgba(143,224,184,.18),0 14px 30px rgba(0,0,0,.55);touch-action:manipulation}
 .ws-c{position:relative;border:0;padding:0;border-radius:7px;display:grid;place-items:center;cursor:pointer;
   background:linear-gradient(180deg,#2b3d36,#18251f);color:#EAF6EF;
-  font:900 15px 'Tajawal',sans-serif;
+  font:900 clamp(17px,3.3vh,29px) 'Tajawal',sans-serif;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)}
 .ws-c.sel{box-shadow:inset 0 0 0 2px #8FE0B8}
 .ws-c.hit{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);color:#04160b;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),0 0 10px rgba(63,191,122,.4)}
-.ws-words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:min(100%,660px)}
-.ws-w{padding:5px 10px;border-radius:9px;border:1px solid rgba(143,224,184,.28);background:rgba(8,14,12,.7);
-  font:800 11.5px 'Tajawal',sans-serif;color:#DFF5E9}
+.ws-words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:100%}
+.ws-w{padding:7px 13px;border-radius:10px;border:1px solid rgba(143,224,184,.28);background:rgba(8,14,12,.7);
+  font:800 15px 'Tajawal',sans-serif;color:#DFF5E9}
 .ws-w.done{background:rgba(63,191,122,.25);border-color:#3FBF7A;color:#B8F5D2;text-decoration:line-through}
-.ws-msg{flex:0 0 auto;text-align:center;font:900 15px 'Tajawal',sans-serif;color:#FFE3A8;min-height:24px;min-width:min(100%,440px);padding:3px 16px;border-radius:12px;background:transparent;text-shadow:0 2px 8px rgba(0,0,0,.85)}
+.ws-msg{flex:0 0 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE3A8;min-height:24px;min-width:0;width:100%;padding:3px 16px;border-radius:12px;background:transparent;text-shadow:0 2px 8px rgba(0,0,0,.85)}
 .ws-tip{flex:0 0 auto;padding:5px 14px;border-radius:12px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
-  font:700 12px 'Tajawal',sans-serif;color:rgba(236,250,244,.85);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(100%,560px)}
-.ws-acts{flex:0 0 auto;display:flex;gap:8px;width:100%;max-width:440px;margin:0 auto}
-.ws-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(143,224,184,.4);
+  font:700 12px 'Tajawal',sans-serif;color:rgba(236,250,244,.85);line-height:1.4;white-space:normal;max-width:100%;font-size:13px}
+.ws-acts{flex:0 0 auto;display:flex;gap:8px;width:100%;max-width:none;margin:0}
+.ws-act{flex:1 1 0;padding:13px 0;border-radius:13px;border:1px solid rgba(143,224,184,.4);
   background:linear-gradient(180deg,#1d3f33,#0c1e18);color:#EFFFF8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
 .ws-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,7,5,.88);border-radius:16px;z-index:5}
 .ws-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(143,224,184,.4);
@@ -201,7 +202,6 @@ function mount(host, ctx){
   var grid = document.createElement('div'); grid.className = 'ws-grid'; S.gridEl = grid;
   stage.appendChild(grid);
   var words = document.createElement('div'); words.className = 'ws-words'; S.wordsEl = words;
-  stage.appendChild(words);
 
   var msg = document.createElement('div'); msg.className = 'ws-msg'; S.msgEl = msg;
   var tip = document.createElement('div'); tip.className = 'ws-tip';
@@ -211,7 +211,10 @@ function mount(host, ctx){
   again.onclick = function(){ start(); };
   acts.appendChild(again);
 
-  root.appendChild(top); root.appendChild(stage); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
+  var side = document.createElement('div'); side.className = 'ws-side';
+  side.appendChild(words); side.appendChild(msg); side.appendChild(tip); side.appendChild(acts);
+  stage.appendChild(side);
+  root.appendChild(top); root.appendChild(stage);
   host.appendChild(root);
 
   grid.addEventListener('click', function(e){
