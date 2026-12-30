@@ -216,35 +216,39 @@ function mount(host, ctx){
     tap(+c.getAttribute('data-r'), +c.getAttribute('data-c'));
   });
   /* سحب من أول حرف لآخر حرف: نفس اللعبة بالطريقة الطبيعية */
-  function cellAt(x, y){
-    var el = document.elementFromPoint(x, y);
-    var c = el && el.closest ? el.closest('.ws-c') : null;
-    return c ? [+c.getAttribute('data-r'), +c.getAttribute('data-c')] : null;
+  function cellOf(el){
+    while (el && el !== grid){ if (el.classList && el.classList.contains('ws-c')) return el; el = el.parentNode; }
+    return null;
   }
-  grid.addEventListener('pointerdown', function(e){
-    var c = e.target.closest('.ws-c');
-    if (!c || S.done) return;
-    S.drag = [+c.getAttribute('data-r'), +c.getAttribute('data-c')];
-    S.dragUsed = false;
-    try { grid.setPointerCapture(e.pointerId); } catch(err){}
-  });
-  grid.addEventListener('pointermove', function(e){
-    if (!S.drag) return;
-    var p = cellAt(e.clientX, e.clientY);
+  function posOf(el){ return el ? [+el.getAttribute('data-r'), +el.getAttribute('data-c')] : null; }
+  function beginDrag(el){
+    if (S.done) return;
+    S.drag = posOf(el); S.dragEnd = S.drag; S.dragUsed = false;
+  }
+  function moveDrag(el){
+    if (!S.drag || !el) return;
+    var p = posOf(el);
     if (!p) return;
     if (p[0] === S.drag[0] && p[1] === S.drag[1]) return;
-    S.dragUsed = true;
-  });
-  grid.addEventListener('pointerup', function(e){
+    S.dragEnd = p; S.dragUsed = true;
+  }
+  function endDrag(){
     if (!S.drag) return;
-    var a = S.drag; S.drag = null;
-    var p = cellAt(e.clientX, e.clientY);
-    if (!p || (p[0] === a[0] && p[1] === a[1])){ S.dragUsed = false; return; }
+    var a = S.drag, b = S.dragEnd;
+    S.drag = null;
+    if (!b || (a[0] === b[0] && a[1] === b[1])){ S.dragUsed = false; return; }
     S.dragUsed = true;
     S.sel = null; markSel();
-    tap(a[0], a[1]); tap(p[0], p[1]);
-  });
+    tap(a[0], a[1]); tap(b[0], b[1]);
+  }
+  grid.addEventListener('pointerdown', function(e){ beginDrag(cellOf(e.target)); });
+  grid.addEventListener('pointerover', function(e){ moveDrag(cellOf(e.target)); });
+  grid.addEventListener('pointermove', function(e){ moveDrag(cellOf(e.target)); });
+  window.addEventListener('pointerup', function(){ endDrag(); });
   grid.addEventListener('pointercancel', function(){ S.drag = null; });
+  grid.addEventListener('touchstart', function(e){ var t = e.touches && e.touches[0]; if (t) beginDrag(cellOf(document.elementFromPoint(t.clientX, t.clientY))); }, { passive: true });
+  grid.addEventListener('touchmove', function(e){ var t = e.touches && e.touches[0]; if (t) moveDrag(cellOf(document.elementFromPoint(t.clientX, t.clientY))); }, { passive: true });
+  grid.addEventListener('touchend', function(){ endDrag(); });
   start();
   return {};
 }
