@@ -3826,7 +3826,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1660';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1661';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4745,8 +4745,8 @@ function renderAuthServer(){
   });
   wrap.appendChild(quick);
 
-  var guest = el('button','cafe-btn cafe-ghost','العب من غير حساب · تدريب');
-  guest.style.cssText = 'margin-top:10px;';
+  var guest = el('button','cafe-btn cafe-ghost','العب من غير حساب');
+  guest.style.cssText = 'margin-top:10px;flex:0 0 auto;';
   guest.addEventListener('click', function(){ enterGuest(); });
   wrap.appendChild(guest);
 
@@ -4974,8 +4974,12 @@ function hideNoNet(){
 }
 
 function enterGuest(){
-  /* there is no training mode any more: no account and no line means no game */
-  showNoNet();
+  /* محمد ٨:٣٩ص: الزرار ده كان بيرمي على «محتاج إنترنت» والجهاز متصل، فمحدش يقدر
+     يدخل من غير حساب. بقى يمشي على نفس مسار «ابدأ اللعب دلوقتي»: بروفايل محلي
+     ودخول اللوبي، والحساب الحقيقي ييجي بعدين لو حب */
+  try { if (!Profile.current()) Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
+  try { enterApp(); } catch(e){ try { showNoNet(); } catch(x){} return; }
+  try { notice('بتلعب من غير حساب — تقدر تعمل حساب في أي وقت'); } catch(e){}
 }
 
 /* test hook: ?perf=1 / ?test=1 can jump straight to the home screen for screenshots */
