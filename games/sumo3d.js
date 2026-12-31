@@ -113,12 +113,12 @@ function makeEnv(ren){
 function buildMats(){
   MAT.sand=new THREE.MeshPhysicalMaterial({ map:tex(sandCanvas(),1,1), bumpMap:tex(sandCanvas(),1,1), bumpScale:0.02,
     color:0xFFFFFF, roughness:0.92, clearcoat:0.06, envMapIntensity:0.35 });
-  MAT.clay=new THREE.MeshPhysicalMaterial({ map:tex(clayCanvas(),3,3), color:0xE8D2AE, roughness:0.85, clearcoat:0.08, envMapIntensity:0.3 });
+  MAT.clay=new THREE.MeshPhysicalMaterial({ map:tex(clayCanvas(),3,3), color:0xBF9F72, roughness:0.85, clearcoat:0.08, envMapIntensity:0.3 });
   MAT.straw=new THREE.MeshPhysicalMaterial({ map:tex(strawCanvas(),7,1), bumpMap:tex(strawCanvas(),7,1), bumpScale:0.03,
     color:0xF0DCA8, roughness:0.78, clearcoat:0.12, envMapIntensity:0.4 });
   MAT.wood=new THREE.MeshPhysicalMaterial({ color:0x6B4426, roughness:0.5, metalness:0.05, clearcoat:0.35, clearcoatRoughness:0.4, envMapIntensity:0.7 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.22, metalness:0.95, envMapIntensity:1.2 });
-  MAT.skin=new THREE.MeshPhysicalMaterial({ map:tex(skinCanvas(),1,1), color:0xFFE0C4, roughness:0.52, metalness:0.0,
+  MAT.skin=new THREE.MeshPhysicalMaterial({ map:tex(skinCanvas(),1,1), color:0xFFF3E4, roughness:0.46, metalness:0.0,
     clearcoat:0.32, clearcoatRoughness:0.35, sheen:0.4, sheenColor:new THREE.Color(0xFFB98A), sheenRoughness:0.6, envMapIntensity:0.5 });
   MAT.beltA=new THREE.MeshPhysicalMaterial({ map:tex(clothCanvas('#B3202A',true),2,1), color:0xFF6A6A, roughness:0.62, clearcoat:0.25, envMapIntensity:0.6 });
   MAT.beltB=new THREE.MeshPhysicalMaterial({ map:tex(clothCanvas('#D9A94C',true),2,1), color:0xFFE2A8, roughness:0.62, clearcoat:0.25, envMapIntensity:0.6 });
@@ -302,7 +302,8 @@ function fitCam(cam,W,H){
   var aspect=W/H;
   cam.fov=36; cam.aspect=aspect; cam.updateProjectionMatrix();
   var tgt=new THREE.Vector3(0,0.85,0);
-  var dir=new THREE.Vector3(2.9,3.05,6.6).normalize();
+  /* زاوية أعلى شوية من ٣/٤ → الحلبة تبان أقرب لدائرة وتاخد ارتفاع أكبر */
+  var dir=new THREE.Vector3(2.3,4.9,5.4).normalize();
   /* نقاط الحلبة على الأرضية، ونقاط قصيرة عند نصف قطر المصارعين — مش ٢.٢ فوق الحلبة
      (ده كان بيباعد الكاميرا ويخلّي المصارعين صغيرين والفراغ كبير) */
   var RB=RING_R+0.72, pts=[];

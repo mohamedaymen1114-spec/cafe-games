@@ -207,7 +207,7 @@ function fitCam(cam, W, H){
   var el = (aspect < 1.02) ? (75*Math.PI/180) : Math.atan2(0.74,0.68);
   function place(dd){
     cam.position.set(0, dd*Math.sin(el), dd*Math.cos(el));
-    cam.lookAt(0,0,0.05);
+    cam.lookAt(0,-0.16,0.05);   /* الهدف تحت مركز اللوح شوية → اللوح يطلع لفوق ويستغل فراغ الهيدر */
     cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
   }
   function bbox(){
@@ -329,7 +329,8 @@ function build(host){
 }
 function onResize(){
   if(!B.ren||!B.host) return;
-  var W=B.host.clientWidth||900, H=B.host.clientHeight||480;
+  /* clientWidth على عنصر 100vw بيكبر بعرض السكرول بار → اللوح بيبان مزحوط 7px على 720 */
+  var W=Math.min(B.host.clientWidth||900, document.documentElement.clientWidth||900), H=B.host.clientHeight||480;
   B.ren.setSize(W,H,false); fitCam(B.cam, W, H); render();
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }

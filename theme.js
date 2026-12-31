@@ -158,7 +158,8 @@ function confetti(n){
   var host = document.createElement('div');
   host.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden';
   document.body.appendChild(host);
-  var cols = ['#FFD75A','#FF6B6B','#5FE0A8','#7AB8FF','#FF9DE0','#FFF3C4'];
+  /* باليت الكافيه: دهبي + كريمي + أخضر — شيلنا الأحمر #FF6B6B والأزرق #7AB8FF والبمبي #FF9DE0 */
+  var cols = ['#FFD75A','#F3C56A','#5FE0A8','#FFE9A8','#4ADE80','#FFF3C4'];
   for (var i=0;i<n;i++){
     var d = document.createElement('i');
     var w = 6 + Math.random()*8, h = 8 + Math.random()*10;
