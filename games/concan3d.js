@@ -369,8 +369,8 @@ function renderTable(){
     var n=G.hands[0].length;
     var sel=G.sel.indexOf(i)>=0;
     var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
-    m.position.set(_t*2.75, (sel?0.14:0.02), 2.95+i*0.022);
-    m.rotation.set(Math.PI/2, 0, _t*0.055);
+    m.position.set(_t*3.15, (sel?0.14:0.02), 2.95+i*0.022);
+    m.rotation.set(Math.PI/2, 0, _t*-0.05);
     m.userData.idx=i;
     m.userData.card=c;
     m.traverse(function(o){ o.userData.idx=i; o.userData.card=c; });
