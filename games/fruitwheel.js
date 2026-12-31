@@ -24,7 +24,7 @@ var CSS = `
 .fw-root::before{content:'';position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 12%,rgba(255,214,120,.22),rgba(255,214,120,0) 62%);z-index:0}
 .fw-top{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:10px 12px 6px;flex:0 0 auto}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:6px 13px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
-.fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8;line-height:1.6;padding-top:2px;overflow:visible}
+.fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#F6EEDC;line-height:1.6;padding:3px 14px;margin-top:6px;overflow:visible;background:rgba(58,33,16,.78);border:1px solid rgba(243,197,106,.5);border-radius:999px}
 .fw-main{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0 10px 8px;min-height:0}
 .fw-stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding-top:30px}
 .fw-wrap{position:relative;height:100%;aspect-ratio:1/1;max-width:100%;display:block}

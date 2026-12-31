@@ -5,21 +5,21 @@
 'use strict';
 
 var COLORS = [
-  { key:'red',    img:'assets/balloons/red.webp?v=1672' },
-  { key:'orange', img:'assets/balloons/orange.webp?v=1672' },
-  { key:'yellow', img:'assets/balloons/yellow.webp?v=1672' },
-  { key:'green',  img:'assets/balloons/green.webp?v=1672' },
-  { key:'teal',   img:'assets/balloons/teal.webp?v=1672' },
-  { key:'blue',   img:'assets/balloons/blue.webp?v=1672' },
-  { key:'purple', img:'assets/balloons/purple.webp?v=1672' },
-  { key:'pink',   img:'assets/balloons/pink.webp?v=1672' }
+  { key:'red',    img:'assets/balloons/red.webp?v=1675' },
+  { key:'orange', img:'assets/balloons/orange.webp?v=1675' },
+  { key:'yellow', img:'assets/balloons/yellow.webp?v=1675' },
+  { key:'green',  img:'assets/balloons/green.webp?v=1675' },
+  { key:'teal',   img:'assets/balloons/teal.webp?v=1675' },
+  { key:'blue',   img:'assets/balloons/blue.webp?v=1675' },
+  { key:'purple', img:'assets/balloons/purple.webp?v=1675' },
+  { key:'pink',   img:'assets/balloons/pink.webp?v=1675' }
 ];
 var COLS = 8, ROWS = 5, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
 
 var CSS = ''
 + '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:36px 10px calc(78px + env(safe-area-inset-bottom,0px));'
 + '  font-family:Tajawal,Cairo,system-ui,sans-serif;color:#F6EEDC;'
-+ '  background:url(assets/v2/scenes/scene-balloons.png?v=1671) center center / cover no-repeat;overflow:hidden}'
++ '  background:url(assets/v2/scenes/scene-balloons.png?v=1675) center center / cover no-repeat;overflow:hidden}'
 + '.bl-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}'
 + '.bl-far{position:absolute;opacity:.26;filter:blur(2.5px) saturate(.9)}'
 + '.bl-star{position:absolute;border-radius:50%;background:#FFF6E0}'
@@ -28,7 +28,7 @@ var CSS = ''
 + '/* شريط الخروج يفضل فوق شاشة نهاية الجولة، عشان اللاعب يخرج في أي لحظة */'
 + '.bl-wrap>.bl-bar{position:relative;z-index:9!important}'
 + '.bl-top{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto}'
-+ '.bl-title{font:900 17px Tajawal,sans-serif;color:#FFE9B8;text-shadow:0 2px 8px rgba(0,0,0,.5)}'
++ '.bl-title{font:900 17px Tajawal,sans-serif;color:#3A2110;background:rgba(246,238,220,.82);border:1px solid rgba(243,197,106,.65);border-radius:999px;padding:2px 14px;text-shadow:none}'
 + '.bl-stats{display:flex;gap:8px;align-items:center}'
 + '.bl-chip{font:800 12px Tajawal,sans-serif;color:#FFF3D0;background:rgba(4,20,34,.6);'
 + '  border:1px solid rgba(255,233,184,.35);border-radius:999px;padding:5px 11px;direction:ltr}'
