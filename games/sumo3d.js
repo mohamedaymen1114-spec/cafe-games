@@ -434,7 +434,7 @@ function paintHud(){
 }
 function startRound(){
   G.busy=false; G.phase='meter'; G.meter=0; G.dir=1; G.speed=1.05+0.06*G.round;
-  G.zone=0.42+Math.random()*0.12; G.zoneW=G.round>=2?0.14:0.18;
+  G.zone=0.38+Math.random()*0.12; G.zoneW=G.round>=2?0.20:0.26;
   var z=el('#sm-zone'), n=el('#sm-needle');
   if(z){ z.style.left=(G.zone*100)+'%'; z.style.width=(G.zoneW*100)+'%'; }
   say('اضغط في المنطقة الدهبي');
@@ -456,14 +456,14 @@ function tapNow(){
   if(G.busy) return;
   G.busy=true;
   var inZone = G.meter>=G.zone && G.meter<=G.zone+G.zoneW;
-  var near = Math.abs(G.meter-(G.zone+G.zoneW/2))<0.22;
+  var near = Math.abs(G.meter-(G.zone+G.zoneW/2))<0.30;
   if(G.phase==='brace'){
     if(inZone){ say('صدّيت الهجمة!'); G.brace=false; G.phase='meter'; G.busy=false; startRound(); return; }
     say('الهجمة عدّت — رجعت لورا'); G.myBack+=0.34; G.foePush++;
     afterExchange(); return;
   }
-  var gain = inZone?1.0:(near?0.55:0.22);
-  var foe = 0.32+Math.random()*0.62;
+  var gain = inZone?1.0:(near?0.60:0.30);
+  var foe = 0.28+Math.random()*0.42;   /* أقصى ٠.٧٠ بدل ٠.٩٤ */
   if(gain>=foe){ G.myPush++; G.foeBack+=0.30+0.22*gain; say(inZone?'دفعة قوية!':'دفعة حلوة'); }
   else { G.foePush++; G.myBack+=0.24+0.20*foe; say('الخصم غلبك في الدفعة دي'); }
   flash(inZone);
@@ -482,7 +482,7 @@ function afterExchange(){
   if(G.myBack>=1 || G.foeBack>=1){ finish(); return; }
   if(G.round>=PUSH_MAX && !G.brace){
     G.brace=true; G.phase='brace'; G.meter=0; G.dir=1; G.speed=1.5;
-    G.zone=0.40+Math.random()*0.10; G.zoneW=0.13;
+    G.zone=0.38+Math.random()*0.10; G.zoneW=0.20;
     var z=el('#sm-zone'); if(z){ z.style.left=(G.zone*100)+'%'; z.style.width=(G.zoneW*100)+'%'; }
     say('هجمة قوية من الخصم — اضغط في الدهبي!');
     G.busy=false;
