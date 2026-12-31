@@ -132,7 +132,7 @@ css +=
   'html body .cafe-home .lb-stage,html body .cafe-home .lb-rowwrap{width:100% !important;max-width:100% !important;'+
   'box-sizing:border-box !important;overflow-x:hidden !important}'+
   'html body .cafe-home .lb-promo,html body .cafe-home .lb-promo *{max-width:100% !important;box-sizing:border-box !important}'+
-  'html body .cafe-snd,html body .cafe-sound,html body [class*="snd-btn"]{top:auto !important;bottom:80px !important;'+
+  'html body .cafe-snd,html body .cafe-sound,html body [class*="snd-btn"]{top:8px !important;bottom:auto !important;'+
   'left:8px !important;opacity:.75 !important}';
 
 var CATS = [

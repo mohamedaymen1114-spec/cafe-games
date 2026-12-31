@@ -9,7 +9,7 @@ var CSS = `
   background-color:#060b0d!important;
   color:#E7F0F2;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
-.mn-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.mn-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;margin-bottom:12px}
 .mn-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#9FE8D8}
 .mn-scores{display:flex;gap:8px;justify-content:center}
 .mn-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;

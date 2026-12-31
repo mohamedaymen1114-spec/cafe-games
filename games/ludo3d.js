@@ -648,7 +648,7 @@ var CSS3='<style>'+
 '.ld3-roll{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);pointer-events:auto;border:0;border-radius:14px;padding:14px 34px;font-weight:800;font-size:19px;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-family:inherit;box-shadow:0 6px 16px rgba(0,0,0,.45)}'+
 '.ld3-roll.ld3-off{opacity:.4;filter:grayscale(.5)}'+
 '.ld3-diepill b{font-size:22px;color:#FFE9A8}'+
-'.ld3-exit{position:absolute;top:10px;left:14px;right:auto;pointer-events:auto;border:1px solid rgba(243,197,106,.6);background:rgba(8,20,14,.8);color:#FFE9A8;border-radius:999px;padding:8px 16px;font:800 13px inherit;font-family:inherit}'+
+'.ld3-exit{position:absolute;top:10px;left:58px;   /* بعد زرار الصوت اللي بقى في الهيدر شمال */right:auto;pointer-events:auto;border:1px solid rgba(243,197,106,.6);background:rgba(8,20,14,.8);color:#FFE9A8;border-radius:999px;padding:8px 16px;font:800 13px inherit;font-family:inherit}'+
 '</style>';
 
 window.Ludo3D={
