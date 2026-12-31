@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1714';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1715';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6155,7 +6155,11 @@ var LOBBY_CSS = `
 .ge-mcard span{font:700 11.5px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.68);line-height:1.45}
 .ge-mcard.on{border-color:#FFE9A8;background:linear-gradient(180deg,rgba(255,233,168,.24),rgba(243,197,106,.08));
   box-shadow:0 0 0 1px rgba(255,233,168,.25)}
-.ge-shopwrap{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-height:0}
+.ge-two{display:flex;gap:12px;flex:1 1 auto;min-height:0;align-items:stretch}
+.ge-two>.ge-fill{flex:1 1 42%}
+.ge-two>.ge-shopwrap{flex:1 1 58%}
+@media (orientation:portrait){.ge-two{flex-direction:column}.ge-two>.ge-fill,.ge-two>.ge-shopwrap{flex:0 0 auto}}
+.ge-shopwrap{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden}
 .ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:0 0 auto;align-items:stretch}
 .ge-shops.ge-fit{justify-content:center}.ge-shops.ge-fit .ge-scard{flex:0 0 auto;width:302px;max-width:302px}
 .ge-scard .sh-thumb.th-emerald{background:radial-gradient(120% 100% at 50% 0%,#1B7A56,#0B3A2A 70%);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
@@ -7199,12 +7203,16 @@ function renderLobbyHome(){
     root.appendChild(heroWrap);
     /* the middle: the game's real settings, then its shop on its own row so the
        cards are never squeezed to a strip under the action bar */
-    root.appendChild(entryFill(id, g));
     var shopWrap = el('div','ge-shopwrap');
     shopWrap.appendChild(entryHead('متجر اللعبة'));
     var strip = el('div','ge-shops');
     shopWrap.appendChild(strip);
-    root.appendChild(shopWrap);
+    /* settings and shop side by side: the landscape width carries both, so neither the
+       settings cards nor the shop cards get cut off by the action bar */
+    var midRow = el('div','ge-two');
+    midRow.appendChild(entryFill(id, g));
+    midRow.appendChild(shopWrap);
+    root.appendChild(midRow);
     fillGameShop(strip, id);
 
     var bot = el('div','ge-bot');
