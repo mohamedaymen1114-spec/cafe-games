@@ -38,7 +38,7 @@ var CSS = `
 .bk-piece.gone{opacity:.25}
 .bk-mini{display:grid;gap:3px}
 .bk-mini i{display:block;border-radius:5px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.25)}
-.bk-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;margin-top:8px}
+.bk-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;margin-top:8px;margin-bottom:56px}   /* فوق الشريط السفلي — كان راكب على «تراجع» */
 .bk-acts{flex:0 0 auto;display:flex;gap:8px}
 .bk-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}

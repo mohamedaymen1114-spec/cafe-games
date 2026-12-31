@@ -304,6 +304,8 @@ var CSS='<style>'+
   '.sd3-bottom{left:12px;right:12px;width:auto;top:auto;bottom:152px;flex-direction:row;align-items:center;gap:10px}'+
   '.sd3-msg{flex:1 1 auto;font-size:12.5px;padding:7px 10px}'+
   '.sd3-btn{flex:0 0 auto;padding:10px 14px;font-size:13px}'+
+  /* زرار الصوت كان راكب على مفتاح ١ — نرفعه فوق الكيبورد */
+  'html body .cafe-snd,html body .cafe-sound{top:auto !important;bottom:212px !important;left:12px !important;opacity:.85 !important}'+
 '}'+
 '</style>';
 function hudHtml(){
