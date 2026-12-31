@@ -112,13 +112,13 @@ function makeEnv(ren){
 }
 function buildMats(){
   MAT.sand=new THREE.MeshPhysicalMaterial({ map:tex(sandCanvas(),1,1), bumpMap:tex(sandCanvas(),1,1), bumpScale:0.02,
-    color:0x9A7C58, roughness:0.94, clearcoat:0.04, envMapIntensity:0.22 });   /* أرضية أغمق → المصارع يفصل عنها */
-  MAT.clay=new THREE.MeshPhysicalMaterial({ map:tex(clayCanvas(),3,3), color:0x7E6242, roughness:0.85, clearcoat:0.08, envMapIntensity:0.3 });
+    color:0x6E5539, roughness:0.95, clearcoat:0.03, envMapIntensity:0.18 });   /* أرضية أغمق → المصارع يفصل عنها */
+  MAT.clay=new THREE.MeshPhysicalMaterial({ map:tex(clayCanvas(),3,3), color:0x5A452E, roughness:0.85, clearcoat:0.08, envMapIntensity:0.3 });
   MAT.straw=new THREE.MeshPhysicalMaterial({ map:tex(strawCanvas(),7,1), bumpMap:tex(strawCanvas(),7,1), bumpScale:0.03,
     color:0xF0DCA8, roughness:0.78, clearcoat:0.12, envMapIntensity:0.4 });
   MAT.wood=new THREE.MeshPhysicalMaterial({ color:0x6B4426, roughness:0.5, metalness:0.05, clearcoat:0.35, clearcoatRoughness:0.4, envMapIntensity:0.7 });
   MAT.gold=new THREE.MeshStandardMaterial({ color:0xD9B36A, roughness:0.22, metalness:0.95, envMapIntensity:1.2 });
-  MAT.skin=new THREE.MeshPhysicalMaterial({ map:tex(skinCanvas(),1,1), color:0xFFF3E4, roughness:0.46, metalness:0.0,
+  MAT.skin=new THREE.MeshPhysicalMaterial({ map:tex(skinCanvas(),1,1), color:0xFFFDF8, roughness:0.42, metalness:0.0, emissive:0x5A4630, emissiveIntensity:0.55,
     clearcoat:0.32, clearcoatRoughness:0.35, sheen:0.4, sheenColor:new THREE.Color(0xFFB98A), sheenRoughness:0.6, envMapIntensity:0.5 });
   MAT.beltA=new THREE.MeshPhysicalMaterial({ map:tex(clothCanvas('#B3202A',true),2,1), color:0xFF6A6A, roughness:0.62, clearcoat:0.25, envMapIntensity:0.6 });
   MAT.beltB=new THREE.MeshPhysicalMaterial({ map:tex(clothCanvas('#D9A94C',true),2,1), color:0xFFE2A8, roughness:0.62, clearcoat:0.25, envMapIntensity:0.6 });
@@ -249,9 +249,9 @@ function build(host){
   /* ٤ كشافات معلّقة */
   [[-6,0,-5],[6,0,-5],[-6,0,5],[6,0,5]].forEach(function(p){
     var lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.5,0.36,16), MAT.gold);
-    lamp.position.set(p[0]*0.45,6.9,p[2]*0.45); scene.add(lamp);   /* جوّه الكادر — كان بيتقص عند الحافة */
+    lamp.position.set(p[0]*0.45,15.0,p[2]*0.45); scene.add(lamp);   /* فوق مجال الرؤية: جسم الكشاف ميبانش في الكادر، الإضاءة شغالة */
     var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.26,14,12), new THREE.MeshBasicMaterial({ color:0xFFE6B8 }));
-    bulb.position.set(p[0]*0.45,6.68,p[2]*0.45); scene.add(bulb);
+    bulb.position.set(p[0]*0.45,14.78,p[2]*0.45); scene.add(bulb);
   });
 
   /* قاعدة خشب */
