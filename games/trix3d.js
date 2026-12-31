@@ -230,7 +230,8 @@ function trixPenalty(cards, contract){
     if(contract==='kh'){ if(c.s==='H'&&c.r==='K') p+=25; }
     else if(contract==='qs'){ if(c.r==='Q') p+=8; }
     else if(contract==='dia'){ if(c.s==='D') p+=1; }
-    else if(contract==='tr'){ p+=1; }
+    /* الطرنيب: العقوبة على الأكلة نفسها (١ لكل كوت)، مش ١ لكل كارت */
+    else if(contract==='tr'){ }
   });
   return p;
 }
@@ -435,6 +436,7 @@ function closeTrick(){
   });
   var cards=G.trick.map(function(t){ return t.card; });
   var pts=trixPenalty(cards, G.contract);
+  if(G.contract==='tr') pts+=1;   /* كل أكلة = نقطة عقوبة واحدة */
   G.pen[bestSeat]+=pts;
   G.pts[bestSeat<2?0:1]+=pts;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
