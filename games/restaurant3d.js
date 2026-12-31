@@ -161,7 +161,7 @@ function build(host){
 
   /* ترابيزات */
   B.tables=[];
-  var spots=[[-3.4,2.2],[3.4,2.2],[-1.7,-0.9],[1.7,-0.9],[-3.4,-3.6],[3.4,-3.6]];
+  var spots=[[-3.4,1.9],[3.4,1.9],[-1.7,-1.1],[1.7,-1.1],[-3.4,-3.8],[3.4,-3.8]];
   var chairCols=[0xB03A2E,0x24476B,0x8A6A2A,0x5B2A4A,0x2E5B4A,0x7A3A1E];
   function mkChair(colHex){
     var ch=new THREE.Group();
@@ -182,11 +182,11 @@ function build(host){
   }
   spots.forEach(function(p,i){
     var g=new THREE.Group();
-    var top=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,0.16,32), mat(0x8A5A2B,0.35,0.15,0.6));
+    var top=new THREE.Mesh(new THREE.CylinderGeometry(0.95,0.95,0.16,32), mat(0x8A5A2B,0.35,0.15,0.6));
     top.position.y=0.72; top.castShadow=true; top.receiveShadow=true; g.add(top);
     var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.22,0.72,16), mat(0x3A2A18,0.4,0.7,0.3));
     leg.position.y=0.36; leg.castShadow=true; g.add(leg);
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(1.06,0.05,8,40), mat(0xD9A94C,0.24,0.92,0.6));
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.96,0.05,8,40), mat(0xD9A94C,0.24,0.92,0.6));
     ring.rotation.x=Math.PI/2; ring.position.y=0.80; g.add(ring);
     var plate=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.30,0.035,24), mat(0xF2EAD8,0.3,0.05,0.5));
     plate.position.set(0,0.82,0.02); plate.castShadow=true; g.add(plate);
@@ -199,9 +199,9 @@ function build(host){
     var ord=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.09,18), mat(0xD9A94C,0.4,0.2,0.4));
     ord.position.set(0,0.86,0.02); ord.visible=false; g.add(ord);
     var chA=mkChair(chairCols[(i*2)%chairCols.length]);
-    chA.position.set(p[0],0,p[1]-1.45); sc.add(chA);
+    chA.position.set(p[0],0,p[1]-1.35); sc.add(chA);
     var chB=mkChair(chairCols[(i*2+1)%chairCols.length]);
-    chB.position.set(p[0]+(p[0]<0?-1.45:1.45),0,p[1]);
+    chB.position.set(p[0]+(p[0]<0?-1.35:1.35),0,p[1]);
     chB.rotation.y=(p[0]<0?Math.PI/2:-Math.PI/2);
     sc.add(chB);
     g.position.set(p[0],0,p[1]); sc.add(g);
@@ -219,7 +219,7 @@ function makeCustomer(item, sit){
   var skin=[0xE8B98F,0xC98A55,0x8A5A34][Math.floor(Math.random()*3)];
   var shirt=[0xE23B45,0x2E6E9E,0x1E5C41,0x8A5A2B,0x6A4C93,0xC08A3E][Math.floor(Math.random()*6)];
   var skinMat=mat(skin,0.55,0.04,0.3), shirtMat=mat(shirt,0.68,0.05,0.25),
-      pantsMat=mat(0x2A2A33,0.7,0.08,0.2);
+      pantsMat=mat(0x3C4456,0.7,0.08,0.2);
   /* جسم: كتفين أعرض من الوسط */
   var torso=new THREE.Mesh(new THREE.CylinderGeometry(0.335,0.275,0.60,20), shirtMat);
   torso.position.y=1.02; torso.castShadow=true; g.add(torso);
@@ -307,7 +307,7 @@ function spawnOne(){
   var t=pool[Math.floor(Math.random()*pool.length)];
   var item=ITEMS[Math.floor(Math.random()*ITEMS.length)];
   var c=makeCustomer(item,true);
-  c.position.set(t.pos[0], -0.10, t.pos[1]-1.45);
+  c.position.set(t.pos[0], -0.10, t.pos[1]-1.35); c.scale.setScalar(1.12);
   c.rotation.y=0;
   B.sc.add(c);
   t.cust=c; t.busy=true; t.order=item; t.wait=16;
@@ -467,7 +467,7 @@ function mount(host){
     B.tables.forEach(function(tb){
       if(tb.busy && tb.bub){
         var cx=tb.cust?tb.cust.position.x:tb.pos[0], cz=tb.cust?tb.cust.position.z:tb.pos[1];
-        var p=project(cx,2.02,cz);
+        var p=project(cx,2.10,cz);
         tb.bub.style.left=p.x+'px'; tb.bub.style.top=p.y+'px';
       }
     });
