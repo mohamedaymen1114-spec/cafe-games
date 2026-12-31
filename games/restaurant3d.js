@@ -164,7 +164,7 @@ function build(host){
 
   /* ترابيزات */
   B.tables=[];
-  var spots=[[-4.3,0.4],[-1.45,0.4],[1.45,0.4],[4.3,0.4],[-3.3,-3.5],[3.3,-3.5]];
+  var spots=[[-6.5,-0.8],[-3.9,-0.8],[-1.3,-0.8],[1.3,-0.8],[3.9,-0.8],[6.5,-0.8]];
   var chairCols=[0xB03A2E,0x24476B,0x8A6A2A,0x5B2A4A,0x2E5B4A,0x7A3A1E];
   function mkChair(colHex){
     var ch=new THREE.Group();
@@ -298,10 +298,9 @@ function resetGame(){
   CUSTS=[];
   if(HUD.btn) HUD.btn.style.display='none';
   if(HUD.opts) HUD.opts.style.bottom='22px';
-  if(HUD.msg) HUD.msg.style.bottom='108px';
   updateHUD();
   say('خد الطلب الصح — الزبون اللي عليه إطار دهبي هو اللي مستني');
-  spawnOne(); spawnOne(); spawnOne(); spawnOne();
+  spawnOne(); spawnOne(); spawnOne(); spawnOne(); spawnOne();
 }
 function spawnOne(){
   var free=B.tables.filter(function(t){ return !t.busy; });
@@ -356,7 +355,7 @@ function endGame(forced){
   var win=S.coins>=WIN_COINS;
   say(win?('فزت! '+S.coins+' كوينز و'+S.served+' طلب'):('خلص الوقت — '+S.coins+' كوينز، محتاج '+WIN_COINS));
   if(HUD.opts){ Array.prototype.forEach.call(HUD.opts.children, function(b){ b.style.opacity='0.5'; b.style.pointerEvents='none'; }); HUD.opts.style.bottom='104px'; }
-  if(HUD.msg) HUD.msg.style.bottom='210px';
+  
   if(HUD.btn){ HUD.btn.style.display='block'; }
 }
 function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
@@ -401,7 +400,7 @@ function ensureCSS(){
     '.rs-bub{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:12px;padding:6px 14px;color:#F6E7C2;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.55)}',
     '.rs-bub.hot{border-color:#E05A48;background:linear-gradient(180deg,#3A1712,#200B08);color:#FFD9CF}',
     '.rs-bub.on{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#22160A;border-color:#F6DCA0;font-size:19px}',
-    '.rs-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:108px;z-index:7;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:9px 22px;color:#F6E7C2;font-size:18px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
+    '.rs-msg{position:absolute;left:16px;top:14px;z-index:7;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:9px 22px;color:#F6E7C2;font-size:18px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
     '.rs-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:8px;z-index:7;width:min(1180px,94%)}',
     '.rs-opt{font-family:inherit;font-size:18px;font-weight:900;color:#F6E7C2;background:linear-gradient(180deg,#1B3F2F,#0D2318);border:2px solid #C9A24A;border-radius:14px;padding:14px 6px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .1s}',
     '.rs-opt:hover{transform:translateY(-2px)}',
@@ -448,7 +447,7 @@ function mount(host){
     var t=ts/1000, dt=prev?Math.min(0.05,t-prev):0.016; prev=t;
     if(!S.over){
       S.left-=dt; S.spawnT+=dt;
-      if(S.spawnT>1.5){ S.spawnT=0; var busyN=B.tables.filter(function(x){return x.busy;}).length; if(busyN<5) spawnOne(); }
+      if(S.spawnT>1.5){ S.spawnT=0; var busyN=B.tables.filter(function(x){return x.busy;}).length; if(busyN<6) spawnOne(); }
       B.tables.forEach(function(tb){
         if(!tb.busy) return;
         tb.wait-=dt;
