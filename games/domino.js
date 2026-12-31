@@ -1538,6 +1538,13 @@ function applyTheme(){
 
 function mountModule(host, ctx){
   injectStyles();
+  /* the helper number row duplicated the board, and the player figure sat on the hand */
+  if (!document.getElementById('dm-fix-table')){
+    var _fx = document.createElement('style'); _fx.id = 'dm-fix-table';
+    _fx.textContent = '.dm-game .dm-strip{display:none !important}' +
+      '.dm-game .pp-wrap{bottom:calc(286px + env(safe-area-inset-bottom)) !important}';
+    document.head.appendChild(_fx);
+  }
   setTimeout(function(){ if (window.dmSizeRing) window.dmSizeRing(); }, 60);
   setTimeout(function(){ if (window.dmSizeRing) window.dmSizeRing(); }, 600);
   S.root = host;
