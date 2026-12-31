@@ -145,7 +145,7 @@ function build(host){
   ground.position.y=-0.42; ground.receiveShadow=true; sc.add(ground);
   /* شمس غاربة + كثبان على خط الأفق */
   var sun=new THREE.Mesh(new THREE.SphereGeometry(2.2,26,20), new THREE.MeshBasicMaterial({ color:0xFFD79A }));
-  sun.position.set(9,3.4,-22); sc.add(sun);
+  sun.position.set(-12,3.2,-24); sc.add(sun);
   var halo=new THREE.Mesh(new THREE.SphereGeometry(3.6,26,20), new THREE.MeshBasicMaterial({ color:0xFFE6B8, transparent:true, opacity:0.28 }));
   halo.position.copy(sun.position); sc.add(halo);
   var duneMat=mat(0xD8B77A,0.96,0.02,0.03), duneMat2=mat(0xC09A5E,0.96,0.02,0.03);
@@ -162,8 +162,8 @@ function clearPlace(){ if(GROUP){ B.sc.remove(GROUP); GROUP=null; } }
 function baseDisc(){
   var g=new THREE.Group();
   var R=Math.max(1.55,(B.fitR||3)*0.50);
-  var b=new THREE.Mesh(new THREE.CylinderGeometry(R,R*1.06,0.26,44), mat(0xE4D3AE,0.55,0.14,0.35));
-  b.position.y=-0.15; b.receiveShadow=true; b.castShadow=true; g.add(b);
+  var b=new THREE.Mesh(new THREE.CylinderGeometry(R,R*1.06,0.26,44), new THREE.MeshPhysicalMaterial({ color:0xF0E2C4, roughness:0.9, metalness:0.0, emissive:0x6B5A3A, emissiveIntensity:0.35 }));
+  b.position.y=-0.10; b.castShadow=true; g.add(b);
   var r=new THREE.Mesh(new THREE.TorusGeometry(R+0.02,0.06,10,52), GOLD);
   r.rotation.x=Math.PI/2; r.position.y=0.02; g.add(r);
   return g;
