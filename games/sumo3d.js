@@ -303,7 +303,7 @@ function fitCam(cam,W,H){
   cam.fov=36; cam.aspect=aspect; cam.updateProjectionMatrix();
   var tgt=new THREE.Vector3(0,0.85,0);
   /* زاوية أعلى شوية من ٣/٤ → الحلبة تبان أقرب لدائرة وتاخد ارتفاع أكبر */
-  var dir=new THREE.Vector3(2.3,4.9,5.4).normalize();
+  var dir=new THREE.Vector3(1.6,7.0,3.4).normalize();   /* ~62° — الحلبة تبان دايرة وتاخد ارتفاع أكبر */
   /* نقاط الحلبة على الأرضية، ونقاط قصيرة عند نصف قطر المصارعين — مش ٢.٢ فوق الحلبة
      (ده كان بيباعد الكاميرا ويخلّي المصارعين صغيرين والفراغ كبير) */
   var RB=RING_R+0.72, pts=[];
@@ -313,7 +313,7 @@ function fitCam(cam,W,H){
   }
   for (var m=0;m<8;m++){
     var b2=m/8*Math.PI*2;
-    pts.push(new THREE.Vector3(Math.cos(b2)*1.75,1.95,Math.sin(b2)*1.75));
+    pts.push(new THREE.Vector3(Math.cos(b2)*1.55,1.85,Math.sin(b2)*1.55));
   }
   function place(d){
     cam.position.copy(tgt).addScaledVector(dir,d);
