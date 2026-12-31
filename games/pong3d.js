@@ -208,9 +208,9 @@ function tick(dt){
   G.px += (tx-G.px)*Math.min(1, 16*dt);
   G.px=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.px));
   /* الخصم: بيلاحق الكرة بسرعة محدودة */
-  var aim=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.bx*0.86+(Math.random()-0.5)*0.10));
+  var aim=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.bx*0.82+(Math.random()-0.5)*0.22));
   var dd=aim-G.fx;
-  G.fx += Math.max(-(0.72+0.04*G.score[1])*dt, Math.min((0.72+0.04*G.score[1])*dt, dd));
+  G.fx += Math.max(-(0.55+0.03*G.score[1])*dt, Math.min((0.55+0.03*G.score[1])*dt, dd));
 
   if(!G.wait){
     G.bvy+=g*dt;
@@ -232,7 +232,7 @@ function tick(dt){
     var dme=Math.sqrt((G.bx-G.px)*(G.bx-G.px)+(G.bz-G.pz)*(G.bz-G.pz));
     if(dme<PADR*1.55 && G.bz>0 && G.bvz>0 && G.by<0.55){
       var pvx=(G.tx!==undefined?(G.tx-G.px)/Math.max(dt,0.001):0)*0.22;
-      G.bvz=-Math.abs(G.bvz)*1.14-0.35;
+      G.bvz=-Math.abs(G.bvz)*1.30-0.45;
       G.bvx=pvx*0.7+(G.bx-G.px)*2.2;
       G.bvy=Math.max(G.bvy,0.85);
       G.bounced=0; G.rally++;
