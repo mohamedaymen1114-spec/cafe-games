@@ -23,6 +23,23 @@ function sandCanvas(){
   for(var i=0;i<6000;i++){ g.fillStyle=Math.random()>.5?'rgba(255,235,190,0.10)':'rgba(60,40,10,0.12)'; g.fillRect(Math.random()*S,Math.random()*S,3,2); }
   return c;
 }
+function skyCanvas(){
+  var W=1024,H=512,c=cv(W,H),g=c.getContext('2d');
+  var gr=g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0.00,'#0B2B52');
+  gr.addColorStop(0.38,'#2E6E9E');
+  gr.addColorStop(0.66,'#79B4D4');
+  gr.addColorStop(0.88,'#CFE3E4');
+  gr.addColorStop(1.00,'#F2E2BC');
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+  for(var i=0;i<24;i++){
+    var x=Math.random()*W, y=H*(0.05+Math.random()*0.40), r=26+Math.random()*70;
+    var cg=g.createRadialGradient(x,y,1,x,y,r);
+    cg.addColorStop(0,'rgba(255,255,255,0.22)'); cg.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=cg; g.beginPath(); g.ellipse(x,y,r*1.9,r*0.5,0,0,Math.PI*2); g.fill();
+  }
+  return c;
+}
 var ROADW=7.0;
 
 function build(host){
@@ -54,6 +71,35 @@ function build(host){
   var road=new THREE.Mesh(new THREE.PlaneGeometry(ROADW,600), roadMat);
   road.rotation.x=-Math.PI/2; road.position.set(0,0.01,-240); road.receiveShadow=true; sc.add(road);
 
+  /* سما */
+  var sky=new THREE.Mesh(new THREE.PlaneGeometry(420,95),
+    new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false, fog:false }));
+  sky.position.set(0,47,-170); sc.add(sky);
+
+  /* حواف الطريق */
+  var kerbMat=new THREE.MeshPhysicalMaterial({ color:0x2A1B04, roughness:0.9, metalness:0.05 });
+  [-1,1].forEach(function(s){
+    var k=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.16,600), kerbMat);
+    k.position.set(s*(ROADW/2+0.27), 0.08, -240); k.receiveShadow=true; sc.add(k);
+  });
+
+  /* شجيرات وحجار على الجنبين */
+  var bushMat=new THREE.MeshPhysicalMaterial({ color:0x1E5C41, roughness:0.85, metalness:0.02 });
+  var rockMat=new THREE.MeshPhysicalMaterial({ color:0x6E6255, roughness:0.9, metalness:0.05 });
+  for(var i=0;i<130;i++){
+    var side=Math.random()>0.5?1:-1;
+    var px=side*(ROADW/2+1.4+Math.random()*22);
+    var pz=-Math.random()*300+30;
+    if(Math.random()>0.45){
+      var b=new THREE.Mesh(new THREE.IcosahedronGeometry(0.5+Math.random()*0.7,0), bushMat);
+      b.position.set(px,0.45,pz); b.castShadow=true; b.receiveShadow=true; sc.add(b);
+    } else {
+      var rk=new THREE.Mesh(new THREE.DodecahedronGeometry(0.35+Math.random()*0.6,0), rockMat);
+      rk.position.set(px,0.28,pz); rk.rotation.set(Math.random(),Math.random(),Math.random());
+      rk.castShadow=true; rk.receiveShadow=true; sc.add(rk);
+    }
+  }
+
   /* السيارة */
   var car=new THREE.Group();
   var bodyMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.28, metalness:0.55, clearcoat:0.9, envMapIntensity:1.1 });
@@ -73,6 +119,13 @@ function build(host){
   var hl=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.14,0.08), new THREE.MeshBasicMaterial({ color:0xFFF2C0 }));
   hl.position.set(-0.6,0.66,-2.06); car.add(hl);
   var hl2=hl.clone(); hl2.position.x=0.6; car.add(hl2);
+  var tailMat=new THREE.MeshBasicMaterial({ color:0xFF3A2E });
+  [-0.55,0.55].forEach(function(x){
+    var tl=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.14,0.07), tailMat);
+    tl.position.set(x,0.62,2.06); car.add(tl);
+  });
+  var bumper=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.16,0.12), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.85 }));
+  bumper.position.set(0,0.36,2.10); car.add(bumper);
   car.position.set(0,0,0); sc.add(car);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.car=car; B.wheels=wheels; B.roadMat=roadMat; B.W=W; B.H=H;
