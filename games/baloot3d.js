@@ -236,7 +236,7 @@ function renderTable(){
     var n=G.hands[0].length;
     var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
     m.position.set(_t*3.15, 0.02, 2.95+i*0.022);
-    m.rotation.set(Math.PI/2, 0, _t*-0.05);
+    m.rotation.set(Math.PI/2, 0, 0);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
     B.hand.push(m);
