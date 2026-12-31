@@ -17,7 +17,7 @@ var CSS = `
 .cd-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(255,217,232,.85)}
 .cd-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF3F8;direction:ltr}
 .cd-stage{flex:1 1 auto;min-height:0;display:grid;place-items:center}
-.cd-grid{position:relative;display:grid;gap:4px;padding:7px;border-radius:18px;width:100%;max-width:min(100%,56vh);aspect-ratio:1/1;
+.cd-grid{position:relative;display:grid;gap:4px;padding:7px;border-radius:18px;width:auto;height:100%;max-width:100%;aspect-ratio:1/1;
   background:rgba(24,10,20,.75);box-shadow:inset 0 0 0 2px rgba(255,217,232,.25),0 14px 30px rgba(0,0,0,.5);touch-action:manipulation}
 .cd-cell{position:relative;border-radius:10px;background:rgba(255,255,255,.05);border:0;padding:0;display:grid;place-items:center}
 .cd-cell.on{box-shadow:inset 0 0 0 3px #FFF3F8}
