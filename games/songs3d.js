@@ -51,7 +51,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 3.95, 5.75); cam.lookAt(0, 0.52, -0.25);
+  cam.position.set(0, 3.70, 5.35); cam.lookAt(0, 0.22, -0.25);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
