@@ -19,7 +19,7 @@ var COLS = 8, ROWS = 5, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is t
 var CSS = ''
 + '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:36px 10px calc(78px + env(safe-area-inset-bottom,0px));'
 + '  font-family:Tajawal,Cairo,system-ui,sans-serif;color:#F6EEDC;'
-+ '  background:url(assets/v2/scenes/scene-balloons.png?v=1675) center center / cover no-repeat;overflow:hidden}'
++ '  background:url(assets/v2/scenes/scene-balloons.png?v=1676) center center / cover no-repeat;overflow:hidden}'
 + '.bl-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}'
 + '.bl-far{position:absolute;opacity:.26;filter:blur(2.5px) saturate(.9)}'
 + '.bl-star{position:absolute;border-radius:50%;background:#FFF6E0}'
