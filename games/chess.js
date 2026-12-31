@@ -18,8 +18,8 @@ var CSS = `
   background-origin:content-box;background-clip:content-box;
   box-shadow:inset 0 0 0 1px rgba(243,197,106,.45),0 10px 26px rgba(0,0,0,.55)}
 .ch-sq{position:relative;display:grid;place-items:center;font-size:26px;line-height:1;user-select:none}
-.ch-sq.lt{background:transparent}
-.ch-sq.dk{background:transparent}
+.ch-sq.lt{background:linear-gradient(180deg,#F3E3BE,#E4D0A2)}
+.ch-sq.dk{background:linear-gradient(180deg,#B98F4E,#8E6430)}
 .ch-sq.sel{box-shadow:inset 0 0 0 3px #FFE9A8}
 .ch-sq.mv::after{content:'';width:26%;height:26%;border-radius:50%;background:rgba(95,224,168,.75);position:absolute}
 .ch-sq.cap::after{content:'';position:absolute;inset:6%;border-radius:50%;border:3px solid rgba(224,90,79,.85)}
