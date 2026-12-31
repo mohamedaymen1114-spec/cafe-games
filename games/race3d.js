@@ -72,9 +72,9 @@ function build(host){
   road.rotation.x=-Math.PI/2; road.position.set(0,0.01,-240); road.receiveShadow=true; sc.add(road);
 
   /* سما */
-  var sky=new THREE.Mesh(new THREE.SphereGeometry(420,32,18),
-    new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), side:THREE.BackSide, depthWrite:false, fog:false }));
-  sky.position.set(0,-40,0); sc.add(sky);
+  var sky=new THREE.Mesh(new THREE.PlaneGeometry(1600,460),
+    new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false, fog:false }));
+  sky.position.set(0,150,-420); sc.add(sky);
 
   /* جبال في الأفق */
   var mtMat=new THREE.MeshPhysicalMaterial({ color:0x6E5433, roughness:0.95, metalness:0.02 });
