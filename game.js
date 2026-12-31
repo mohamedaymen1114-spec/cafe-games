@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1664';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1665';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4712,7 +4712,7 @@ function renderAuthServer(){
   orRow.style.cssText = 'display:flex;align-items:center;gap:10px;margin:4px 0 2px;color:#8FA0AE;font-size:12px;font-weight:800;';
   orRow.innerHTML = '<span style="flex:1;height:1px;background:rgba(255,255,255,.10)"></span>أو<span style="flex:1;height:1px;background:rgba(255,255,255,.10)"></span>';
   var gbtn = el('button','cafe-btn cafe-ghost au-google');
-  gbtn.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;';
+  gbtn.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#F6EEDC,#E4D3AE);color:#2B1A0E;border:1px solid rgba(243,197,106,.6);';
   gbtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">'
     + '<path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.8-.4-4.1H24v7.8h12.1c-.2 2-1.6 5-4.5 7l-.1.3 6.5 5 .5.1c4.1-3.8 6.6-9.4 6.6-16.1z"/>'
     + '<path fill="#34A853" d="M24 46c5.9 0 10.9-1.9 14.5-5.3l-6.9-5.4c-1.8 1.3-4.3 2.2-7.6 2.2-5.8 0-10.7-3.8-12.4-9.1l-.3 0-6.8 5.2-.1.3C7.9 41 15.4 46 24 46z"/>'

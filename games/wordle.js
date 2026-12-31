@@ -27,9 +27,9 @@ var CSS = `
   border:1px solid rgba(159,182,255,.28);background:rgba(9,10,16,.72)}
 .wl-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(159,182,255,.85)}
 .wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F6FF;direction:ltr}
-.wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px}
+.wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;overflow:hidden}
 .wl-stage.wl-stage.wl-stage{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important}
-.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;height:calc(100vh - 350px);max-height:none;flex:0 0 auto;min-height:0;width:auto;max-width:100%;aspect-ratio:5/6}
+.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;height:calc(100vh - 330px);max-height:none;flex:0 0 auto;min-height:0;width:auto;max-width:100%;aspect-ratio:5/6}
 .wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:0}
 .wl-c{aspect-ratio:auto;height:100%;display:grid;place-items:center;border-radius:11px;
   border:2px solid rgba(243,197,106,.55);background:linear-gradient(180deg,#1d2433,#121722);
@@ -51,7 +51,7 @@ var CSS = `
 .wl-k.no{background:linear-gradient(180deg,#20211a,#141610);color:#8a8778;border-color:#20211a}
 .wl-k.wl-k2{flex:1 1 0;font-size:24px;background:linear-gradient(180deg,#4a3218,#20150a);border-color:rgba(243,197,106,.55)}
 @media (orientation:landscape){ .wl-tip{display:none!important} }
-.wl-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
+.wl-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px;margin-top:6px;padding:0 8px}
 .wl-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(159,182,255,.2);background:rgba(6,7,12,.62);
   font:700 11px 'Tajawal',sans-serif;color:rgba(236,240,255,.8);line-height:1.5}
 .wl-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,4,8,.88);border-radius:16px;z-index:5}
@@ -138,6 +138,7 @@ function submit(){
   }
   S.row++;
   S.cur = '';
+  if (S.winsEl) S.winsEl.textContent = num(S.row);   /* العدّاد كان واقف على ٠ */
   if (S.row >= S.tries){ S.over = true; finish(false); return; }
   paint();
   if (S.msgEl) S.msgEl.textContent = 'باقي ' + num(S.tries - S.row) + ' محاولات';
