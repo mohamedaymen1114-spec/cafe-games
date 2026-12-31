@@ -41,7 +41,7 @@ function grassCanvas(){
 function targetCanvas(){
   var S=512,c=cv(S,S),g=c.getContext('2d');
   g.clearRect(0,0,S,S);
-  var rings=[[256,'#F7F1DF'],[204,'#2B2B2B'],[153,'#2F6FCB'],[102,'#E23B45'],[51,'#D9A94C']];
+  var rings=[[256,'#F7F1DF'],[204,'#14513A'],[153,'#0F3D2B'],[102,'#E23B45'],[51,'#D9A94C']];
   rings.forEach(function(r){ g.beginPath(); g.arc(S/2,S/2,r[0],0,Math.PI*2); g.fillStyle=r[1]; g.fill(); });
   g.strokeStyle='rgba(0,0,0,0.35)'; g.lineWidth=3;
   rings.forEach(function(r){ g.beginPath(); g.arc(S/2,S/2,r[0],0,Math.PI*2); g.stroke(); });
@@ -235,7 +235,7 @@ function hudBuild(host){
   host.appendChild(hint);
   msgEl=document.createElement('div'); msgEl.className='ar-msg';
   msgEl.textContent='١٠ أسهم — اضرب الهدف'; host.appendChild(msgEl);
-  btnEl=document.createElement('button'); btnEl.className='ar-again'; btnEl.textContent='العبة تاني';
+  btnEl=document.createElement('button'); btnEl.className='ar-again'; btnEl.textContent='اللعبة تاني';
   host.appendChild(btnEl);
   btnEl.addEventListener('click', function(e){ e.stopPropagation(); resetGame(); });
 }
@@ -301,12 +301,13 @@ function ringScore(x,y){
 function stickArrow(x,y){
   var g=new THREE.Group();
   var sh=new THREE.Mesh(new THREE.CylinderGeometry(0.024,0.024,0.70,10), B.shaft);
-  sh.rotation.x=Math.PI/2; sh.position.z=0.33; g.add(sh);
+  sh.rotation.x=Math.PI/2; sh.position.z=0.34; g.add(sh);
   var hd=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.13,12), B.head);
   hd.rotation.x=-Math.PI/2; hd.position.z=-0.02; g.add(hd);
   var fl=new THREE.Mesh(new THREE.BoxGeometry(0.010,0.11,0.20), B.fletch);
   fl.position.z=0.64; g.add(fl);
-  g.position.set(x,y,TZ+0.06);
+  g.position.set(x,y,TZ+0.05);
+  g.rotation.set(-0.42+Math.random()*0.16, (Math.random()-0.5)*0.30, 0);
   B.sc.add(g); STUCK.push(g);
 }
 function land(){
@@ -339,34 +340,39 @@ function endGame(){
 }
 
 /* السحب للتصويب */
-var DRAG={ on:false, sx:0, sy:0, cx:0, cy:0 };
-function pt(e){
+var DRAG={ on:false };
+var PLANE=null;
+function toTarget(cx, cy){
+  if(!PLANE) PLANE=new THREE.Plane(new THREE.Vector3(0,0,1), -TZ);
   var r=B.ren.domElement.getBoundingClientRect();
-  var p=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;
-  return { x:p.clientX-r.left, y:p.clientY-r.top, w:r.width, h:r.height };
+  var ndc=new THREE.Vector2(((cx-r.left)/r.width)*2-1, -((cy-r.top)/r.height)*2+1);
+  var ray=new THREE.Raycaster(); ray.setFromCamera(ndc, B.cam);
+  var p=new THREE.Vector3();
+  if(ray.ray.intersectPlane(PLANE, p)) return p;
+  return null;
+}
+function aimAt(cx, cy){
+  var p=toTarget(cx, cy);
+  if(!p) return;
+  var t=(P.z-TZ)/SPD;
+  var hx=Math.max(-2.2, Math.min(2.2, p.x));
+  var hy=Math.max(0.05, Math.min(3.0, p.y));
+  AIMV.vx=(hx-P.x)/t;
+  AIMV.vy=(hy-P.y + 4.9*t*t)/t;
+  if(MARK){ MARK.visible=false; }
 }
 function onDown(e){
   if(S.flying||S.over) return;
-  var p=pt(e); DRAG.on=true; DRAG.sx=p.x; DRAG.sy=p.y; DRAG.cx=p.x; DRAG.cy=p.y;
-  e.preventDefault();
+  var p=pt(e); DRAG.on=true; aimAt(p.x,p.y); e.preventDefault();
 }
 function onMove(e){
-  if(!DRAG.on) return;
-  var p=pt(e); DRAG.cx=p.x; DRAG.cy=p.y;
-  var dx=p.x-DRAG.sx, dy=p.y-DRAG.sy;
-  var k=0.0200*(720/Math.max(360,B.H));
-  AIMV.vx = VX0() + dx*k;
-  AIMV.vy = VY0() + dy*k;
-  updateMark();
-  e.preventDefault();
+  if(S.flying||S.over) return;
+  var p=pt(e); aimAt(p.x,p.y); e.preventDefault();
 }
 function onUp(e){
-  if(!DRAG.on) return;
-  DRAG.on=false;
-  shoot();
-  e.preventDefault();
+  if(S.flying||S.over) return;
+  var p=pt(e); aimAt(p.x,p.y); DRAG.on=false; shoot(); e.preventDefault();
 }
-
 /* ===== الحلقة والتشغيل ===== */
 function tick(dt){
   if(S.flying){
