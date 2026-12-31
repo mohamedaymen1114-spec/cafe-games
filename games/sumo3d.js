@@ -297,13 +297,38 @@ function build(host){
   return { destroy:function(){ cancelAnimationFrame(B.raf); window.removeEventListener('resize',onResize); try{ren.dispose();}catch(e){} host.innerHTML=''; B.ready=false; } };
 }
 function fitCam(cam,W,H){
+  /* نفس طريقة الودو: إسقاط زوايا الحلبة على الكاميرا وبعّد لحد ما كلها تدخل.
+     الأرقام الثابتة القديمة كانت بتقص المصارعين من الجنبتين على ٣٦٠×٨٠٠ */
   var aspect=W/H;
-  cam.fov=36;
-  /* زاوية ٣/٤ عشان الوشوش تبان، ومقرّبة عشان الحلبة تاخد الشاشة */
-  cam.position.set(2.9,3.9,6.6);
-  cam.lookAt(0,0.85,0);
-  if(aspect>1.35){ cam.position.set(3.5,4.7,8.2); cam.lookAt(0,0.55,0); cam.fov=40; }
-  cam.aspect=aspect; cam.updateProjectionMatrix();
+  cam.fov=36; cam.aspect=aspect; cam.updateProjectionMatrix();
+  var tgt=new THREE.Vector3(0,0.85,0);
+  var dir=new THREE.Vector3(2.9,3.05,6.6).normalize();
+  var RB=RING_R+0.74, pts=[];
+  for (var i=0;i<16;i++){
+    var a=i/16*Math.PI*2, x=Math.cos(a)*RB, z=Math.sin(a)*RB;
+    pts.push(new THREE.Vector3(x,0,z));
+    pts.push(new THREE.Vector3(x,2.2,z));
+  }
+  function place(d){
+    cam.position.copy(tgt).addScaledVector(dir,d);
+    cam.lookAt(tgt); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+  }
+  function bbox(){
+    var x0=9,x1=-9,y0=9,y1=-9;
+    for (var j=0;j<pts.length;j++){
+      var v=pts[j].clone().project(cam);
+      if (v.x<x0) x0=v.x; if (v.x>x1) x1=v.x;
+      if (v.y<y0) y0=v.y; if (v.y>y1) y1=v.y;
+    }
+    return {w:(x1-x0)/2, h:(y1-y0)/2};
+  }
+  var d=26.0, last=26.0;
+  for (var k=0;k<90;k++){
+    place(d);
+    var b=bbox();
+    if (b.w<=0.94 && b.h<=0.94){ last=d; d/=1.04; } else break;
+  }
+  place(last);
 }
 function onResize(){
   if(!B.ren||!B.host) return;
