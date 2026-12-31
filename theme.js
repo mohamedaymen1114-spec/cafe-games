@@ -148,6 +148,11 @@ var CSS = `
 /* إصلاح عام لكل صفوف الـHUD في كل الألعاب: صف ٣ كروت لازم يدخل في ٣٦٠px
    (كان بيخرج من الشمال في السباق والأماكن والرماية وغيرهم) */
 var HUD_FIX = [
+  /* زرار الانسحاب: أيقونة + كلمة صغيرة بدل الزرار الضخم اللي بياكل نص العرض ويغطي اسم اللعبة */
+  'html body.in-game #cafe-exit-btn{min-width:48px!important;max-width:94px!important;padding:0 8px!important;',
+  '  gap:5px!important;font-size:9.5px!important;line-height:1.05!important}',
+  'html body.in-game #cafe-exit-btn span{font-size:9.5px!important;line-height:1.05!important;max-width:54px!important;',
+  '  white-space:normal!important;text-align:center!important}',
   /* مكوّن مشترك: أي شبكة أزرار إجابة — الأعمدة تدخل في الشاشة والنص يلتف بدل ما يخرج */
   '[class$="-opts"]{max-width:100%!important;box-sizing:border-box!important;width:100%!important}',
   '[class$="-opts"]>*{min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;',
