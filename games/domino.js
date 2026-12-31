@@ -798,6 +798,18 @@ var CSS = `
   .dm-root .cv-mode .cv-mode-ico{width:56px !important;height:56px !important}
   .dm-root .cv-mode .cv-mode-t{font-size:19px !important}
 }
+
+/* محمد ٩:١٥ص: على الترابيزة الواسعة كان «الخصم» مدفون تحت بادج النقط،
+   و«دورك - نزّل حجر» لازق في الحرف اليمين. الاتنين بقوا في مكان مقروء. */
+.dm-game .dm-seat-top{width:max-content !important;max-width:74% !important;left:50% !important;right:auto !important;
+  transform:translateX(-50%) !important;align-items:center !important}
+.dm-game .dm-seat-top .dm-seat-name{padding:2px 12px !important;background:rgba(10,28,20,.85) !important;
+  border:1px solid rgba(240,225,190,.28) !important;border-radius:999px !important;white-space:nowrap !important;
+  color:#F2E6C8 !important;text-shadow:none !important}
+.dm-game .dm-seat-top .dm-seat-score{background:rgba(243,197,106,.16) !important;border-radius:999px !important;
+  padding:2px 10px !important;white-space:nowrap !important}
+.dm-game .dm-status{position:absolute !important;left:24px !important;top:14px !important;right:auto !important;
+  bottom:auto !important;transform:none !important;max-width:40% !important;text-align:start !important;z-index:7 !important}
 `;
 
 function injectStyles(){
