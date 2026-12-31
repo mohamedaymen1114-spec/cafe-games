@@ -37,7 +37,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 2.5, 5.4); cam.lookAt(0, 1.05, 0);
+  cam.position.set(0, 4.3, 5.2); cam.lookAt(0, 0.05, -0.1);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
@@ -136,7 +136,7 @@ function nextRound(){
   var box=HUD.opts; box.innerHTML='';
   opts.forEach(function(name){
     var b=document.createElement('button');
-    b.className='sg-opt'; b.type='button'; b.textContent=name;
+    b.className='sng-opt'; b.type='button'; b.textContent=name;
     b.addEventListener('click', function(){ answer(name, b); });
     box.appendChild(b);
   });
@@ -155,7 +155,7 @@ function answer(name, btn){
   if(PICKED||S.over) return;
   PICKED=true;
   var ok=(name===ANSWERS);
-  var all=HUD.opts.querySelectorAll('.sg-opt');
+  var all=HUD.opts.querySelectorAll('.sng-opt');
   for(var i=0;i<all.length;i++){
     all[i].classList.remove('ok','no');
     if(all[i].textContent===ANSWERS) all[i].classList.add('ok');
@@ -176,27 +176,27 @@ function endGame(){
 function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
 
 function ensureCSS(){
-  if(document.getElementById('sg-css')) return;
-  var st=document.createElement('style'); st.id='sg-css';
+  if(document.getElementById('sng-css')) return;
+  var st=document.createElement('style'); st.id='sng-css';
   st.textContent=[
-    '.sg-hud{position:absolute;top:10px;right:12px;display:flex;gap:8px;flex-direction:row-reverse;z-index:5;pointer-events:none}',
-    '.sg-pill{background:linear-gradient(180deg,rgba(18,40,30,.94),rgba(6,18,12,.96));border:2px solid #D9A94C;border-radius:14px;',
+    '.sng-hud{position:absolute;top:10px;right:12px;display:flex;gap:8px;flex-direction:row-reverse;z-index:5;pointer-events:none}',
+    '.sng-pill{background:linear-gradient(180deg,rgba(18,40,30,.94),rgba(6,18,12,.96));border:2px solid #D9A94C;border-radius:14px;',
     'padding:7px 14px;color:#F7F1DF;font:700 20px/1.2 Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);min-width:92px;text-align:center}',
-    '.sg-pill b{color:#F2C766;font-size:23px}',
-    '.sg-pill small{display:block;font:700 12px/1.3 Tajawal,system-ui,sans-serif;color:#9FC4AE}',
-    '.sg-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:10px;z-index:6;width:min(760px,88%)}',
-    '.sg-opt{border:2px solid #D9A94C;border-radius:16px;padding:14px 18px;cursor:pointer;',
+    '.sng-pill b{color:#F2C766;font-size:23px}',
+    '.sng-pill small{display:block;font:700 12px/1.3 Tajawal,system-ui,sans-serif;color:#9FC4AE}',
+    '.sng-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:10px;z-index:6;width:min(760px,88%)}',
+    '.sng-opt{border:2px solid #D9A94C;border-radius:16px;padding:14px 18px;cursor:pointer;',
     'background:linear-gradient(180deg,#1C4231,#0A2018);color:#F7F1DF;font:800 19px/1.25 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.10)}',
-    '.sg-opt:hover{background:linear-gradient(180deg,#245039,#0E2A1E)}',
-    '.sg-opt.ok{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#241703;border-color:#FFE9B0}',
-    '.sg-opt.no{background:linear-gradient(180deg,#8E2230,#4A1018);border-color:#E23B45}',
-    '.sg-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:200px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
+    '.sng-opt:hover{background:linear-gradient(180deg,#245039,#0E2A1E)}',
+    '.sng-opt.ok{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#241703;border-color:#FFE9B0}',
+    '.sng-opt.no{background:linear-gradient(180deg,#8E2230,#4A1018);border-color:#E23B45}',
+    '.sng-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:200px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
     'border:2px solid #D9A94C;border-radius:16px;padding:9px 22px;color:#F7F1DF;font:700 20px/1.3 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;white-space:nowrap}',
-    '.sg-play{position:absolute;left:50%;transform:translateX(-50%);top:12px;border:2px solid #D9A94C;border-radius:14px;',
+    '.sng-play{position:absolute;left:50%;transform:translateX(-50%);top:12px;border:2px solid #D9A94C;border-radius:14px;',
     'background:linear-gradient(180deg,#245039,#0E2A1E);color:#F7F1DF;font:800 17px/1.2 Tajawal,system-ui,sans-serif;padding:8px 20px;cursor:pointer;z-index:7}',
-    '.sg-again{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;background:linear-gradient(180deg,#E3B65C,#B8862F);',
+    '.sng-again{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;background:linear-gradient(180deg,#E3B65C,#B8862F);',
     'border:2px solid #FFE9B0;border-radius:14px;padding:10px 28px;color:#241703;font:800 19px/1.2 Tajawal,system-ui,sans-serif;cursor:pointer;display:none;z-index:8}'
   ].join('');
   document.head.appendChild(st);
@@ -204,23 +204,23 @@ function ensureCSS(){
 function mount(host){
   ensureCSS();
   var root=document.createElement('div');
-  root.className='sg-root';
+  root.className='sng-root';
   root.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;direction:rtl;touch-action:manipulation;overflow:hidden;'+
     'background:radial-gradient(120% 90% at 50% 8%,#1C4433,#0A1E15 62%,#06120C 100%)';
   document.body.appendChild(root);
   var w=document.createElement('div'); w.style.cssText='position:absolute;inset:0'; root.appendChild(w);
   var built=build(w); if(!built){ root.remove(); return null; }
-  var hud=document.createElement('div'); hud.className='sg-hud';
-  hud.innerHTML='<div class="sg-pill"><small>الجولة</small><b id="sg-round">1 / 8</b></div>'+
-                '<div class="sg-pill"><small>النقاط</small><b id="sg-score">0</b></div>';
+  var hud=document.createElement('div'); hud.className='sng-hud';
+  hud.innerHTML='<div class="sng-pill"><small>الجولة</small><b id="sng-round">1 / 8</b></div>'+
+                '<div class="sng-pill"><small>النقاط</small><b id="sng-score">0</b></div>';
   w.appendChild(hud);
-  HUD.round=document.getElementById('sg-round'); HUD.score=document.getElementById('sg-score');
-  var msg=document.createElement('div'); msg.className='sg-msg'; w.appendChild(msg); HUD.msg=msg;
-  var play=document.createElement('button'); play.className='sg-play'; play.textContent='♪ اسمع اللحن';
+  HUD.round=document.getElementById('sng-round'); HUD.score=document.getElementById('sng-score');
+  var msg=document.createElement('div'); msg.className='sng-msg'; w.appendChild(msg); HUD.msg=msg;
+  var play=document.createElement('button'); play.className='sng-play'; play.textContent='♪ اسمع اللحن';
   w.appendChild(play); HUD.play=play;
   play.addEventListener('click', function(){ playCurrent(); });
-  var opts=document.createElement('div'); opts.className='sg-opts'; w.appendChild(opts); HUD.opts=opts;
-  var btn=document.createElement('button'); btn.className='sg-again'; btn.textContent='اللعبة تاني';
+  var opts=document.createElement('div'); opts.className='sng-opts'; w.appendChild(opts); HUD.opts=opts;
+  var btn=document.createElement('button'); btn.className='sng-again'; btn.textContent='اللعبة تاني';
   w.appendChild(btn); HUD.btn=btn;
   btn.addEventListener('click', function(){ resetGame(); });
 
