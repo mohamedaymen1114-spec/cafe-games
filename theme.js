@@ -232,6 +232,20 @@ function scan(){
   } }catch(e){}
   /* زرار الصوت: جوه أي لعبة يروح الهيدر فوق شمال. بعض الألعاب بتحط inset inline بـ!important
      فمفيش CSS بيقدر يغيّره — بنكتبه إحنا inline بـ!important بعدهم */
+  /* صفوف الأجوبة: الخط بيتحسب من عرض الشاشة. القيمة الكبيرة جاية من مكان مش بيتغلب بـCSS،
+     فبنكتبها inline بـ!important (نفس طريقة زرار الصوت) */
+  try{ if(document.body && document.body.classList.contains('in-game')){
+    var _og=document.querySelectorAll('[class$="-opts"]');
+    for(var _oi=0;_oi<_og.length;_oi++){
+      var _ch=_og[_oi].children;
+      for(var _ci=0;_ci<_ch.length;_ci++){
+        var _ce=_ch[_ci];
+        var _fs=parseFloat(getComputedStyle(_ce).fontSize)||0;
+        var _want=Math.max(13,Math.min(17,Math.round(window.innerWidth*0.036)));
+        if(_fs>_want+1){ _ce.style.setProperty('font-size',_want+'px','important'); _ce.style.setProperty('line-height','1.3','important'); }
+      }
+    }
+  } }catch(e){}
   try{ if(document.body && document.body.classList.contains('in-game')){
     var _mb=document.getElementById('cafe-mute-btn');
     if(_mb && _mb.style.getPropertyValue('inset')!=='8px auto auto 8px'){
