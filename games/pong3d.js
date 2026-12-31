@@ -309,17 +309,26 @@ function fitCam(cam, aspect){
     ok = (e0.w<=1.00 && e0.h<=0.90);
     if (!ok) D*=1.05;
   }
-  /* بعد ما دخلت كلها: نقرّب لحد ما الطربيزة تاخد ~85% من البُعد الأصغر للشاشة */
-  for (var k=0;k<6;k++){
-    place(D);
-    var e=extent();
-    var f=Math.max(e.w, e.h);
-    if (f<0.001) break;
-    var nd=D*(f/0.85);
-    if (nd<0.6) nd=0.6;
-    if (Math.abs(nd-D)/D < 0.01) break;
-    D=nd;
+  /* بعد ما دخلت كلها: بحث ثنائي على المسافة لحد ما جسم الطربيزة ياخد ~85% من ارتفاع الشاشة
+     (الترابيزة نفسها بس، من غير نقط المضارب، عشان القياس يبقى على اللي اللاعب شايفه) */
+  var TBL=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz]].map(function(p){
+    return new THREE.Vector3(p[0],p[1],p[2]);
+  });
+  function tableH(dd){
+    place(dd);
+    var y0=9,y1=-9;
+    for (var j=0;j<TBL.length;j++){
+      var v=TBL[j].clone().project(cam);
+      if (v.y<y0) y0=v.y; if (v.y>y1) y1=v.y;
+    }
+    return (y1-y0)/2;
   }
+  var lo=D*0.35, hi=D*2.2;
+  for (var k=0;k<22;k++){
+    var mid=(lo+hi)/2;
+    if (tableH(mid) < 0.85) hi=mid; else lo=mid;
+  }
+  D=(lo+hi)/2;
   place(D);
   cam.updateProjectionMatrix();
 }
