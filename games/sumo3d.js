@@ -303,11 +303,16 @@ function fitCam(cam,W,H){
   cam.fov=36; cam.aspect=aspect; cam.updateProjectionMatrix();
   var tgt=new THREE.Vector3(0,0.85,0);
   var dir=new THREE.Vector3(2.9,3.05,6.6).normalize();
-  var RB=RING_R+0.74, pts=[];
+  /* نقاط الحلبة على الأرضية، ونقاط قصيرة عند نصف قطر المصارعين — مش ٢.٢ فوق الحلبة
+     (ده كان بيباعد الكاميرا ويخلّي المصارعين صغيرين والفراغ كبير) */
+  var RB=RING_R+0.72, pts=[];
   for (var i=0;i<16;i++){
     var a=i/16*Math.PI*2, x=Math.cos(a)*RB, z=Math.sin(a)*RB;
     pts.push(new THREE.Vector3(x,0,z));
-    pts.push(new THREE.Vector3(x,2.2,z));
+  }
+  for (var m=0;m<8;m++){
+    var b2=m/8*Math.PI*2;
+    pts.push(new THREE.Vector3(Math.cos(b2)*1.75,1.95,Math.sin(b2)*1.75));
   }
   function place(d){
     cam.position.copy(tgt).addScaledVector(dir,d);
