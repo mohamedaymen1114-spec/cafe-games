@@ -254,7 +254,7 @@ function buildScene(field){
     ren.setSize(w, h, false);
     var _A=(w>0&&h>0)?(w/h):1.6; if(!isFinite(_A)||_A<=0)_A=1.6;
     var _base=cam.userData._fov||cam.fov; cam.userData._fov=_base;
-    cam.fov=(_A<1.05)?Math.min(62, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.6/_A)*180/Math.PI):_base;
+    cam.fov=(_A<1.0)?Math.min(78, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.0/_A)*180/Math.PI):_base;
     cam.aspect=_A; cam.updateProjectionMatrix();
   }
   resize();

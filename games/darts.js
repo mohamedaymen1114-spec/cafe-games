@@ -141,7 +141,8 @@ function buildScene(field){
   scene.background=new THREE.Color(0x120c08);
   scene.fog=new THREE.Fog(0x120c08, 6, 14);
   var cam=new THREE.PerspectiveCamera(40, 1, 0.1, 40);
-  cam.position.set(0, 0, 4.4); cam.lookAt(0, 0, 0);
+  /* البرد كان صغير في نص الشاشة: قرّبنا الكاميرا ٢٠٪ */
+  cam.position.set(0, 0, 3.55); cam.lookAt(0, 0, 0);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.62));
   var key=new THREE.DirectionalLight(0xFFF8E6, 2.0); key.position.set(2.4, 3.2, 3.6); key.castShadow=true;
@@ -173,7 +174,7 @@ function buildScene(field){
     var w=field.clientWidth||300, h=field.clientHeight||300;
     ren.setSize(w,h,false); var _A=(w>0&&h>0)?(w/h):1.6; if(!isFinite(_A)||_A<=0)_A=1.6;
     var _base=cam.userData._fov||cam.fov; cam.userData._fov=_base;
-    cam.fov=(_A<1.05)?Math.min(62, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.6/_A)*180/Math.PI):_base;
+    cam.fov=(_A<1.0)?Math.min(78, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.0/_A)*180/Math.PI):_base;
     cam.aspect=_A; cam.updateProjectionMatrix();
   }
   resize(); window.addEventListener('resize', resize);
