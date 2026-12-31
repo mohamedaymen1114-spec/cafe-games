@@ -294,7 +294,7 @@ try{
     CafeGames.register({
       id:'songs3d', name:'تخمين الأغاني',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5v5"/></svg>',
-      tagline:'اسمع اللحن · ٨ جولات · ٦٠ من ٨٠ تفوز',
+      tagline:'اسمع اللحن · 8 جولات · 60 من 80 تفوز',
       mount:mount
     });
   }

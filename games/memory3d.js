@@ -362,7 +362,7 @@ function tap(i){
   c.userData.up=true; S.moves++;
   setFlip(c,1); paintHud();
   var ups=B.cards.filter(function(x){ return x.userData.up&&!x.userData.done; });
-  if(ups.length<2){ say('اخترت ١ من ٢'); return; }
+  if(ups.length<2){ say('اخترت 1 من 2'); return; }
   var a=ups[0], b=ups[1]; S.busy=true;
   if(a.userData.kind===b.userData.kind){
     setTimeout(function(){

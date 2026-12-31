@@ -433,7 +433,7 @@ function mount(host){
   var menu=document.createElement('div');
   menu.className='bg3-menu';
   menu.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,10,8,.82);z-index:5;font-family:inherit;color:#F3C56A;text-align:center;padding:24px';
-  menu.innerHTML='<h2 style="font-size:28px;margin:0">باكجامون</h2><p style="margin:0;color:#cfd8d2;font-size:15px">٢٤ خانة · ٣٠ قطعة · زهر حقيقي</p>'+
+  menu.innerHTML='<h2 style="font-size:28px;margin:0">باكجامون</h2><p style="margin:0;color:#cfd8d2;font-size:15px">24 خانة · 30 قطعة · زهر حقيقي</p>'+
     '<button style="margin-top:8px;padding:12px 28px;border-radius:14px;border:0;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-weight:800;font-size:17px">ابدأ</button>';
   wrap.appendChild(menu);
   var api=null, booted=false;
@@ -466,7 +466,7 @@ try{
     CafeGames.register({
       id:'backgammon3d', name:'باكجامون 3D',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><path d="M4 3l3 8-3 8M9 3l3 8-3 8M14 3l3 8-3 8M19 3l3 8-3 8"/></svg>',
-      tagline:'٢٤ خانة · قطع خشب · زهر',
+      tagline:'24 خانة · قطع خشب · زهر',
       mount: mount
     });
   }

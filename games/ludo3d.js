@@ -697,7 +697,7 @@ try{
     CafeGames.register({
       id:'ludo3d', name:'لودو 3D',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
-      tagline:'لوح كامل · ٤ لاعبين · زهر 3D',
+      tagline:'لوح كامل · 4 لاعبين · زهر 3D',
       mount: mount
     });
   }

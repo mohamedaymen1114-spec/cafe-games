@@ -754,7 +754,7 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
 
 /* ---------- accounts ---------- */
 .au-wrap{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 18px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;width:100%;max-width:600px;margin-inline:auto;}
-/* محمد ٨:٤٥ص: كل الصفوف ٤٤px والفراغ ٦px عشان زرار «العب من غير حساب» يبان من غير سكرول */
+/* محمد 8:45ص: كل الصفوف 44px والفراغ 6px عشان زرار «العب من غير حساب» يبان من غير سكرول */
 .au-wrap .cafe-input{padding:10px 13px;font-size:14.5px;}
 .au-wrap .cafe-btn{padding:11px 16px;font-size:15px;}
 .au-wrap .au-tabs{padding:4px;margin:0 0 6px;}
@@ -3841,7 +3841,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1839';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1840';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';

@@ -248,7 +248,7 @@ try{
     CafeGames.register({
       id:'ballsort3d', name:'كورة الألوان 3D',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg>',
-      tagline:'٦ أنابيب · ترتيب ألوان · زجاج 3D',
+      tagline:'6 أنابيب · ترتيب ألوان · زجاج 3D',
       mount:mount
     });
   }

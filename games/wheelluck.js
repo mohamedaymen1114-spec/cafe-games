@@ -98,7 +98,7 @@ function mount(host){
   var res = document.createElement('div'); res.className='wl-res';
   var hist = document.createElement('div'); hist.className='wl-hist';
   var spin = document.createElement('button'); spin.className='wl-btn'; spin.type='button'; spin.textContent='لُف العجلة';
-  var note = document.createElement('div'); note.className='wl-note'; note.textContent='٨ أقسام · لفّة مجانية كل مرة';
+  var note = document.createElement('div'); note.className='wl-note'; note.textContent='8 أقسام · لفّة مجانية كل مرة';
 
   main.appendChild(stage); main.appendChild(res); main.appendChild(hist); main.appendChild(spin); main.appendChild(note);
   root.appendChild(top); root.appendChild(main);
@@ -140,7 +140,7 @@ window.CafeGames.register({
   id:'wheelluck',
   name:'عجلة الحظ',
   art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3l3 6-3 3-3-3z"/><path d="M12 21l-3-6 3-3 3 3z"/></svg>',
-  tagline:'٨ أقسام · جوايز وحظ',
+  tagline:'8 أقسام · جوايز وحظ',
   mount: mount
 });
 window.WheelLuckGame = { state: S };

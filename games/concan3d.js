@@ -250,12 +250,12 @@ function meldInfo(cards){
 function tryMeldSelection(){
   if(G.phase!=='myturn'&&G.phase!=='lay') return;
   var cards=G.sel.map(function(i){ return G.hands[0][i]; });
-  if(cards.length<3){ say('اختار ٣ كروت على الأقل'); return; }
+  if(cards.length<3){ say('اختار 3 كروت على الأقل'); return; }
   var info=meldInfo(cards);
   if(!info){ say('مش مجموعة ولا سلسلة'); return; }
   var pts=info.pts;
   if(!G.opened[0]){
-    if(pts<51){ say('الفتح لازم ٥١ نقطة على الأقل — دي '+pts); return; }
+    if(pts<51){ say('الفتح لازم 51 نقطة على الأقل — دي '+pts); return; }
     G.opened[0]=true; G.opened[1]=true;
     say('فتحت بـ'+pts+' نقطة');
   } else {
@@ -551,7 +551,7 @@ try{
     CafeGames.register({
       id:'concan3d', name:'كونكان',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><rect x="3" y="7" width="8" height="12" rx="1.6"/><rect x="13" y="5" width="8" height="12" rx="1.6"/><path d="M6 11h2M6 14h2M16 9h2M16 12h2"/></svg>',
-      tagline:'رامي · ٢ طقم · فتح ٥١',
+      tagline:'رامي · 2 طقم · فتح 51',
       mount: mount
     });
   }

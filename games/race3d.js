@@ -271,7 +271,7 @@ function tick(dt){
 function endGame(){
   G.over=true;
   var win=G.gates>=12;
-  say(win?('فزت! ١٢ بوابة في '+G.t.toFixed(1)+' ثانية'):('خلصت — '+gword(G.gates)+' و'+G.miss+' خروج'));
+  say(win?('فزت! 12 بوابة في '+G.t.toFixed(1)+' ثانية'):('خلصت — '+gword(G.gates)+' و'+G.miss+' خروج'));
   if(HUD.btn) HUD.btn.style.display='block';
 }
 
@@ -364,7 +364,7 @@ try{
     CafeGames.register({
       id:'race3d', name:'سباق سيارات',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><path d="M3 15h18"/><path d="M5 15l1.6-4.2A2 2 0 0 1 8.5 9.5h7a2 2 0 0 1 1.9 1.3L19 15"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>',
-      tagline:'طريق وعر · ١٢ بوابة · ٣ خروجات وتخلص',
+      tagline:'طريق وعر · 12 بوابة · 3 خروجات وتخلص',
       mount:mount
     });
   }

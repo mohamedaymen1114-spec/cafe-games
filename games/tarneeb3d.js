@@ -536,7 +536,7 @@ try{
     CafeGames.register({
       id:'tarneeb3d', name:'طرنيب',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><rect x="3" y="6" width="10" height="14" rx="2"/><rect x="11" y="4" width="10" height="14" rx="2"/><path d="M16 8l1.6 2.4L16 13l-1.6-2.6z"/></svg>',
-      tagline:'٤ لاعبين في فريقين · مزايدة من ٧ لـ١٣ · ٥٢ كارت',
+      tagline:'4 لاعبين في فريقين · مزايدة من 7 لـ13 · 52 كارت',
       mount: mount
     });
   }

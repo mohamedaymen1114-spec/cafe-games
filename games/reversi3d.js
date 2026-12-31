@@ -318,7 +318,7 @@ function mount(host){
   var menu=document.createElement('div');
   menu.className='rv3-menu';
   menu.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,10,8,.82);z-index:5;font-family:inherit;color:#F3C56A;text-align:center;padding:24px';
-  menu.innerHTML='<h2 style="font-size:28px;margin:0">ريفيرسي</h2><p style="margin:0;color:#cfd8d2;font-size:15px">لوح ٨×٨ · ٦٤ قرص · قلب الأقراص</p>'+
+  menu.innerHTML='<h2 style="font-size:28px;margin:0">ريفيرسي</h2><p style="margin:0;color:#cfd8d2;font-size:15px">لوح 8×8 · 64 قرص · قلب الأقراص</p>'+
     '<button style="margin-top:8px;padding:12px 28px;border-radius:14px;border:0;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-weight:800;font-size:17px">ابدأ</button>';
   wrap.appendChild(menu);
   menu.querySelector('button').addEventListener('click', function(){ menu.remove(); start(); });
@@ -523,7 +523,7 @@ try{
     CafeGames.register({
       id:'reversi3d', name:'ريفيرسي 3D',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><circle cx="12" cy="12" r="7"/><path d="M12 5v14"/></svg>',
-      tagline:'لوح ٨×٨ · ٦٤ قرص',
+      tagline:'لوح 8×8 · 64 قرص',
       mount: mount
     });
   }

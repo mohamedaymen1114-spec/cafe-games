@@ -376,7 +376,7 @@ try{
     CafeGames.register({
       id:'sudoku3d', name:'سودوكو 3D',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
-      tagline:'٩×٩ · لوح خشب · أرقام 3D',
+      tagline:'9×9 · لوح خشب · أرقام 3D',
       mount:mount
     });
   }

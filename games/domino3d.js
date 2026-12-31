@@ -516,9 +516,9 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var GAP=0.015, CSTEP=TW+GAP, ROW_TILES=6, ROWZ=TD+TW+0.04;
 var CHAIN_Z=0.00, HAND_Z=1.55, OPP_Z=-2.05;
 var MODE_INFO={
-  normal:{n:'عادي', s:'لحد ١٠٠ نقطة'},
+  normal:{n:'عادي', s:'لحد 100 نقطة'},
   quick: {n:'جولة سريعة', s:'جولة واحدة بس'},
-  fives: {n:'كل الخمسات', s:'مجموع الأطراف ÷ ٥ · لحد ٥١'},
+  fives: {n:'كل الخمسات', s:'مجموع الأطراف ÷ 5 · لحد 51'},
   wild:  {n:'وايلد', s:'جولة واحدة · بلاطات بأي رقم'}
 };
 var G=null;
@@ -1089,7 +1089,7 @@ try{
     CafeGames.register({
       id:'domino3d', name:'دومينو',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><rect x="4" y="7" width="16" height="10" rx="2" stroke="#F3C56A" stroke-width="1.5"/><path d="M12 7v10" stroke="#F3C56A" stroke-width="1.3"/><circle cx="8" cy="10.5" r="1" fill="#F3C56A"/><circle cx="8" cy="13.5" r="1" fill="#F3C56A"/><circle cx="16" cy="12" r="1" fill="#F3C56A"/></svg>',
-      tagline:'طاولة عاج 3D · ٤ أنماط',
+      tagline:'طاولة عاج 3D · 4 أنماط',
       mount: mount
     });
   }

@@ -433,7 +433,7 @@ try{
     CafeGames.register({
       id:'pong3d', name:'تنس طاولة',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><ellipse cx="10" cy="13" rx="5" ry="6"/><path d="M13.5 8.5 19 3"/><circle cx="18" cy="17" r="2.2"/></svg>',
-      tagline:'طربيزة تنس · مضرب بإيدك · أول ٧ نقاط',
+      tagline:'طربيزة تنس · مضرب بإيدك · أول 7 نقاط',
       mount:mount
     });
   }

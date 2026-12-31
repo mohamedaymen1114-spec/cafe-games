@@ -367,11 +367,11 @@ function paintHud(){
   q('.dr3-me').textContent=me;
   q('.dr3-opp').textContent=op;
   q('.dr3-status').textContent = GS.over
-    ? (GS.winner===0 ? 'كسبت! الخصم ملوش قطع أو حركة' : (GS.winner<0 ? 'تعادل — ٥٠ حركة من غير أكل' : 'الخصم كسب — العب تاني'))
+    ? (GS.winner===0 ? 'كسبت! الخصم ملوش قطع أو حركة' : (GS.winner<0 ? 'تعادل — 50 حركة من غير أكل' : 'الخصم كسب — العب تاني'))
     : (GS.turn===0 ? (GS.mustCapture?'دورك — لازم تاكل':'دورك — المس قطعة واختار الخانة') : 'دور الخصم…');
   var ov=q('.dr3-over');
   if(GS.over){ ov.classList.add('on'); ov.querySelector('h2').textContent=GS.winner===0?'كسبت':(GS.winner<0?'تعادل':'خسرت');
-    ov.querySelector('p').textContent=GS.winner===0?'الخصم ملوش قطع ولا حركة':(GS.winner<0?'٥٠ حركة من غير أكل':'الخصم قفل عليك'); }
+    ov.querySelector('p').textContent=GS.winner===0?'الخصم ملوش قطع ولا حركة':(GS.winner<0?'50 حركة من غير أكل':'الخصم قفل عليك'); }
   else ov.classList.remove('on');
 }
 function mount(host){
@@ -388,7 +388,7 @@ function mount(host){
   var menu=document.createElement('div');
   menu.className='dr3-menu';
   menu.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,10,8,.82);z-index:5;font-family:inherit;color:#F3C56A;text-align:center;padding:24px';
-  menu.innerHTML='<h2 style="font-size:28px;margin:0">داما</h2><p style="margin:0;color:#cfd8d2;font-size:15px">لوح ٨×٨ · ٢٤ قطعة خشب · أكل إجباري</p>'+
+  menu.innerHTML='<h2 style="font-size:28px;margin:0">داما</h2><p style="margin:0;color:#cfd8d2;font-size:15px">لوح 8×8 · 24 قطعة خشب · أكل إجباري</p>'+
     '<button style="margin-top:8px;padding:12px 28px;border-radius:14px;border:0;background:linear-gradient(180deg,#F3C56A,#D9A94C);color:#20160A;font-weight:800;font-size:17px">ابدأ</button>';
   wrap.appendChild(menu);
   menu.querySelector('button').addEventListener('click', function(){ menu.remove(); start(); });
@@ -645,7 +645,7 @@ try{
     CafeGames.register({
       id:'draughts3d', name:'داما 3D',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="16" r="3.2"/><path d="M3 21h18"/></svg>',
-      tagline:'لوح ٨×٨ · قطع خشب · أكل إجباري',
+      tagline:'لوح 8×8 · قطع خشب · أكل إجباري',
       mount: mount
     });
   }

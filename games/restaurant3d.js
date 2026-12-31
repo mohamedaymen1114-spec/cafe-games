@@ -500,7 +500,7 @@ try{
     CafeGames.register({
       id:'restaurant3d', name:'إدارة مطعم',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><path d="M4 20h16"/><path d="M6 20V9a6 6 0 0 1 12 0v11"/><path d="M9 6.5h6"/></svg>',
-      tagline:'خد الطلبات · ٧٥ ثانية · ٨٠ كوينز تفوز',
+      tagline:'خد الطلبات · 75 ثانية · 80 كوينز تفوز',
       mount:mount
     });
   }

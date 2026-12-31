@@ -387,7 +387,7 @@ try{
     CafeGames.register({
       id:'hockey3d', name:'هوكي الطاولة',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="12" cy="12" r="2.1"/><path d="M2.5 9.5h3M18.5 9.5h3M2.5 14.5h3M18.5 14.5h3"/></svg>',
-      tagline:'طربيزة هوكي · مضرب بإيدك · أول ٥ أهداف',
+      tagline:'طربيزة هوكي · مضرب بإيدك · أول 5 أهداف',
       mount:mount
     });
   }

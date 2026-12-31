@@ -766,7 +766,7 @@ var CSS = `
 
 /* shared: the cafe scene behind every game screen */
 .dm-root{background:linear-gradient(180deg,#1E6B4A 0%,#14533A 55%,#0B3326 100%) !important;}
-/* لاندسكيب: اللوبي ياخد عرض الشاشة بدل عمود ٣٠٠px في النص */
+/* لاندسكيب: اللوبي ياخد عرض الشاشة بدل عمود 300px في النص */
 @media (min-width:900px) and (orientation:landscape){
   .dm-home{justify-content:center !important;padding:16px 40px 26px !important}
   .dm-home > .cv-cover{width:100% !important;max-width:calc(100% - 48px) !important;margin:0 auto !important;border-radius:24px !important;background:linear-gradient(180deg,rgba(20,83,58,.92),rgba(11,51,38,.96)) !important;border:1px solid rgba(243,197,106,.4) !important;padding:18px 26px !important}
@@ -799,7 +799,7 @@ var CSS = `
   .dm-root .cv-mode .cv-mode-t{font-size:19px !important}
 }
 
-/* محمد ٩:١٥ص: على الترابيزة الواسعة كان «الخصم» مدفون تحت بادج النقط،
+/* محمد 9:15ص: على الترابيزة الواسعة كان «الخصم» مدفون تحت بادج النقط،
    و«دورك - نزّل حجر» لازق في الحرف اليمين. الاتنين بقوا في مكان مقروء. */
 .dm-game .dm-seat-top{position:absolute !important;width:max-content !important;max-width:74% !important;left:50% !important;right:auto !important;top:48px !important;transform:translateX(-50%) !important;
   transform:translateX(-50%) !important;align-items:center !important}

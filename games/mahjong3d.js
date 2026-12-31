@@ -339,7 +339,7 @@ try{
     CafeGames.register({
       id:'mahjong3d', name:'ما جونغ 3D',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><rect x="3" y="5" width="8" height="12" rx="2"/><rect x="13" y="8" width="8" height="12" rx="2"/></svg>',
-      tagline:'٣ طوابق · بلاطات 3D · جوخ ودهب',
+      tagline:'3 طوابق · بلاطات 3D · جوخ ودهب',
       mount:mount
     });
   }

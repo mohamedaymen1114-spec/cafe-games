@@ -232,10 +232,10 @@ function hudBuild(host){
                 '<div class="ar-pill"><small>الأسهم</small><b id="ar-left">10</b></div>';
   host.appendChild(hud);
   var hint=document.createElement('div'); hint.className='ar-hint';
-  hint.textContent='اضغط على الهدف في المكان اللي عايز تصيبه — ١٠ أسهم';
+  hint.textContent='اضغط على الهدف في المكان اللي عايز تصيبه — 10 أسهم';
   host.appendChild(hint);
   msgEl=document.createElement('div'); msgEl.className='ar-msg';
-  msgEl.textContent='١٠ أسهم — اضرب الهدف'; host.appendChild(msgEl);
+  msgEl.textContent='10 أسهم — اضرب الهدف'; host.appendChild(msgEl);
   btnEl=document.createElement('button'); btnEl.className='ar-again'; btnEl.textContent='اللعبة تاني';
   host.appendChild(btnEl);
   btnEl.addEventListener('click', function(e){ e.stopPropagation(); resetGame(); });
@@ -255,7 +255,7 @@ function resetGame(){
   if(B.arrow) B.arrow.visible=true;
   if(btnEl) btnEl.style.display='none';
   if(MARK) MARK.visible=true;
-  setMsg('١٠ أسهم — اضرب الهدف');
+  setMsg('10 أسهم — اضرب الهدف');
   refresh();
 }
 
@@ -466,7 +466,7 @@ try{
     CafeGames.register({
       id:'archery3d', name:'الرماية بالسهام',
       art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1.1" fill="#F3C56A"/><path d="M2 22 7.4 16.6"/></svg>',
-      tagline:'قوس وسهم · ١٠ أسهم · ٧٠ نقطة تفوّز',
+      tagline:'قوس وسهم · 10 أسهم · 70 نقطة تفوّز',
       mount:mount
     });
   }
