@@ -217,7 +217,7 @@ function tick(dt){
     }
     /* ضربتك: الكرة جنب مضربك وجاية عليك */
     var dme=Math.sqrt((G.bx-G.px)*(G.bx-G.px)+(G.bz-G.pz)*(G.bz-G.pz));
-    if(dme<PADR*1.05 && G.bz>0 && G.bvz>0 && G.by<0.34){
+    if(dme<PADR*1.20 && G.bz>0 && G.bvz>0 && G.by<0.58){
       var pvx=(G.tx!==undefined?(G.tx-G.px)/Math.max(dt,0.001):0)*0.22;
       G.bvz=-Math.abs(G.bvz)*1.14-0.35;
       G.bvx=pvx*0.7+(G.bx-G.px)*2.2;
@@ -227,7 +227,7 @@ function tick(dt){
     }
     /* ضربة الخصم */
     var dfoe=Math.sqrt((G.bx-G.fx)*(G.bx-G.fx)+(G.bz-G.fz)*(G.bz-G.fz));
-    if(dfoe<PADR*1.05 && G.bz<0 && G.bvz<0 && G.by<0.34){
+    if(dfoe<PADR*1.20 && G.bz<0 && G.bvz<0 && G.by<0.58){
       var err=(Math.random()*0.5-0.25);
       G.bvz=Math.abs(G.bvz)*1.10+0.30;
       G.bvx=(G.bx-G.fx)*1.6+err;
