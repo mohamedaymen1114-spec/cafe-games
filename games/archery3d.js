@@ -122,7 +122,7 @@ function build(host){
   /* سما */
   var sky=new THREE.Mesh(new THREE.PlaneGeometry(140,70),
     new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false }));
-  sky.position.set(0,22,-46); sc.add(sky);
+  sky.position.set(0,35,-46); sc.add(sky);
 
   /* خط الرمي الخشبي عند رجلين الرامي */
   var plank=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.06,0.30), B.wood);
@@ -163,11 +163,12 @@ function build(host){
   var shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.80,10), B.shaft);
   shaft.rotation.x=Math.PI/2; shaft.castShadow=true; arrow.add(shaft);
   var head=new THREE.Mesh(new THREE.ConeGeometry(0.030,0.10,12), B.head);
-  head.rotation.x=-Math.PI/2; head.position.z=-0.45; arrow.add(head);
+  head.rotation.x=Math.PI/2; head.position.z=0.45; arrow.add(head);
   [0,1,2].forEach(function(i){
     var f=new THREE.Mesh(new THREE.BoxGeometry(0.004,0.055,0.14), B.fletch);
-    f.position.set(0,0,0.34); f.rotation.z=i*Math.PI/1.5; arrow.add(f);
+    f.position.set(0,0,-0.34); f.rotation.z=i*Math.PI/1.5; arrow.add(f);
   });
+  arrow.scale.set(0.62,0.62,0.62);
   arrow.position.set(-0.44,1.04,-0.10); arrow.rotation.y=0.30; sc.add(arrow);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.bow=bow; B.arrow=arrow; B.tg=tg; B.W=W; B.H=H;
