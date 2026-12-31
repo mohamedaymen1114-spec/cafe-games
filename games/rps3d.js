@@ -61,13 +61,13 @@ function blade(){
 }
 function scissorsGroup(){
   var grp = new THREE.Group();
-  var steel = new THREE.MeshStandardMaterial({ color:0xD8DEE6, metalness:0.92, roughness:0.16, envMapIntensity:1.35 });
+  var steel = new THREE.MeshStandardMaterial({ color:0xD8DEE6, metalness:0.30, roughness:0.42, envMapIntensity:0.6 });
   var gold  = new THREE.MeshStandardMaterial({ color:0xD8A24A, metalness:0.95, roughness:0.28, envMapIntensity:1.1 });
   for (var s=-1;s<=1;s+=2){
     var arm = new THREE.Group();
     var b = new THREE.Mesh(blade(), steel);
     b.position.set(0, 0.78, 0);
-    b.rotation.z = s*0.44;   /* blades open into a V */
+    b.rotation.z = s*0.58;   /* blades open into a V */
     arm.add(b);
     var shank = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.95,16), gold);
     shank.position.set(s*0.20, -0.52, 0);
