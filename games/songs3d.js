@@ -51,7 +51,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 3.15, 4.30); cam.lookAt(0, 0.40, -0.20);
+  cam.position.set(0, 3.68, 5.03); cam.lookAt(0, 0.47, -0.23);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
@@ -68,46 +68,47 @@ function build(host){
       g.beginPath(); g.moveTo(0,Math.random()*S2); g.bezierCurveTo(S2*.3,Math.random()*S2,S2*.7,Math.random()*S2,S2,Math.random()*S2); g.stroke(); }
     return c; })();
   var woodMat=new THREE.MeshPhysicalMaterial({ map:tex(woodTex,1,1), roughness:0.5, metalness:0.2, clearcoat:0.6, envMapIntensity:0.8 });
-  var base=new THREE.Mesh(new THREE.CylinderGeometry(2.62,2.72,0.38,48), woodMat);
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(3.06,3.18,0.44,48), woodMat);
   base.position.y=-0.17; base.receiveShadow=true; base.castShadow=true; sc.add(base);
-  var rim=new THREE.Mesh(new THREE.TorusGeometry(2.65,0.080,12,60), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.3 }));
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(3.10,0.094,12,60), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.3 }));
   rim.rotation.x=Math.PI/2; rim.position.y=0.02; sc.add(rim);
 
   /* الأسطوانة */
   var vinyl=new THREE.Group();
-  var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.70,1.70,0.12,64),
+  var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.99,1.99,0.14,64),
     new THREE.MeshPhysicalMaterial({ color:0x241C14, roughness:0.24, metalness:0.45, clearcoat:1.0, clearcoatRoughness:0.06, envMapIntensity:1.2 }));
   disc.castShadow=true; vinyl.add(disc);
   var gMat=new THREE.MeshPhysicalMaterial({ color:0x4A3A28, roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.3 });
   for(var gi=0;gi<11;gi++){
-    var gr=0.64+gi*0.096;
+    var gr=0.75+gi*0.112;
     var g=new THREE.Mesh(new THREE.TorusGeometry(gr,0.0075,6,80), gMat);
-    g.rotation.x=Math.PI/2; g.position.y=0.066; vinyl.add(g);
+    g.rotation.x=Math.PI/2; g.position.y=0.078; vinyl.add(g);
   }
-  var sheen=new THREE.Mesh(new THREE.RingGeometry(0.66,1.62,64,1),
+  var sheen=new THREE.Mesh(new THREE.RingGeometry(0.77,1.90,64,1),
     new THREE.MeshBasicMaterial({ color:0x6E6E6E, transparent:true, opacity:0.10, side:THREE.DoubleSide }));
-  sheen.rotation.x=-Math.PI/2; sheen.position.y=0.0635; vinyl.add(sheen);
-  var label=new THREE.Mesh(new THREE.CylinderGeometry(0.54,0.54,0.03,40),
+  sheen.rotation.x=-Math.PI/2; sheen.position.y=0.0755; vinyl.add(sheen);
+  var label=new THREE.Mesh(new THREE.CylinderGeometry(0.63,0.63,0.03,40),
     new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.6, clearcoat:0.8 }));
-  label.position.y=0.078; vinyl.add(label);
+  label.position.y=0.090; vinyl.add(label);
   var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.10,16), new THREE.MeshBasicMaterial({ color:0x0A0A0A }));
   hole.position.y=0.09; vinyl.add(hole);
   var mark=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.012,0.05),
     new THREE.MeshPhysicalMaterial({ color:0x1B3B2A, roughness:0.35, metalness:0.3 }));
-  mark.position.set(0.36,0.096,0.0); vinyl.add(mark);
+  mark.position.set(0.42,0.098,0.0); vinyl.add(mark);
   vinyl.position.y=0.11; sc.add(vinyl);
 
   /* ذراع التشغيل */
   var armMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, clearcoat:0.6, envMapIntensity:1.5 });
   var pivot=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.10,0.30,20), armMat);
-  pivot.position.set(1.72,0.22,-0.82); sc.add(pivot);
+  pivot.position.set(2.01,0.22,-0.96); sc.add(pivot);
   var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.5,12), armMat);
-  arm.position.set(1.30,0.26,-0.46); arm.rotation.set(Math.PI/2*0.95,0,-0.62); sc.add(arm);
+  arm.position.set(1.52,0.26,-0.54); arm.rotation.set(Math.PI/2*0.95,0,-0.62); sc.add(arm);
   var head=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.07,0.22), armMat);
-  head.position.set(1.02,0.185,-0.085); head.rotation.y=0.45; sc.add(head);
+  head.position.set(1.19,0.185,-0.10); head.rotation.y=0.45; sc.add(head);
   var stylus=new THREE.Mesh(new THREE.ConeGeometry(0.028,0.09,8), armMat);
-  stylus.position.set(1.07,0.152,-0.055); sc.add(stylus);
+  stylus.position.set(1.25,0.152,-0.064); sc.add(stylus);
 
+  sc.position.y=0.62;
   B.ren=ren; B.sc=sc; B.cam=cam; B.vinyl=vinyl; B.W=W; B.H=H; B.spot=spot;
   return {ren:ren,sc:sc,cam:cam};
 }
