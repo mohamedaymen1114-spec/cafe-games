@@ -6,7 +6,7 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .nb-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 90% at 50% 0%,#1d1a12,#070604 76%)!important;
-  background-color:#070604!important;
+  background-color:#0B3326!important;
   color:#F6EEDC;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .nb-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}

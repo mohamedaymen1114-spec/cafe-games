@@ -5,7 +5,7 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var SECTORS = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 var CSS = `
 .dt-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
-  background:radial-gradient(120% 80% at 50% 0%,#241a10,#070403 78%)!important;background-color:#070403!important;
+  background:radial-gradient(120% 80% at 50% 0%,#1E6B4A,#0B3326 78%)!important;background-color:#0B3326!important;
   color:#F6EEE2;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .dt-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}

@@ -38,7 +38,7 @@ var PUZZLES = [
 var CSS = `
 .sy-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 90% at 50% 0%,#1a2018,#040704 76%)!important;
-  background-color:#040704!important;
+  background-color:#0B3326!important;
   color:#F1F8EE;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .sy-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}

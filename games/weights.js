@@ -7,7 +7,7 @@ var PIECES = [1, 2, 5, 10, 20];
 var CSS = `
 .wt-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 90% at 50% 0%,#1f1a12,#060403 76%)!important;
-  background-color:#060403!important;
+  background-color:#0B3326!important;
   color:#F6EEDC;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .wt-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}

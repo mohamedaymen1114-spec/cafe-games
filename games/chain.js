@@ -5,8 +5,8 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var WORDS = ['مدرسة','كتاب','باب','بيت','تمر','رمان','نهر','رمل','ليمون','نور','وردة','تفاحة','حمامة','قمر','رجل','لحم','موز','زيتون','نحلة','خبز','زهرة','عسل','سمكة','كوب','برتقال','لوز','زجاج','جبل','لمبة','هاتف','فيل','لسان','نمل','هدهد','دجاجة','جرس','أرنب','بطة','تفاح','حصان','نجمة','عين','نحاس','ساعة','عربة','هرم','مفتاح','حوت','تاج','جمل','لؤلؤ','ورقة'];
 var CSS = `
 .ch-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
-  background:radial-gradient(120% 90% at 50% 0%,#14201c,#040806 76%)!important;
-  background-color:#040806!important;
+  background:radial-gradient(120% 90% at 50% 0%,#1E6B4A,#0B3326 78%)!important;
+  background-color:#0B3326!important;
   color:#EAF7F0;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .ch-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}

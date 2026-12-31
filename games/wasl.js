@@ -24,8 +24,8 @@ var QS = [
 ];
 var CSS = `
 .ws-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
-  background:radial-gradient(120% 90% at 50% 0%,#14201c,#040806 76%)!important;
-  background-color:#040806!important;
+  background:radial-gradient(120% 90% at 50% 0%,#1E6B4A,#0B3326 78%)!important;
+  background-color:#0B3326!important;
   color:#EAF7F0;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .ws-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
