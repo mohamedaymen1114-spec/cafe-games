@@ -211,7 +211,9 @@ function pick(idx){
     return sleep(900);
   }).then(function(){
     var ps=[];
-    for(var i=0;i<3;i++) ps.push(anim(280,function(e){ B.cups[i].position.y=B.cups[i].position.y*(1-e); }));
+    /* كل كوباية بتاخد رقمها في لحظة الإنشاء — قبل كده الـi كان بيتقرا بعد ما اللوب يخلص
+       فبيبقى 3 و B.cups[3] مش موجود، وده كان الكراش اللي في الكونسول */
+    for(var i=0;i<3;i++) ps.push(anim(280,(function(ci){ return function(e){ var cp=B.cups[ci]; if(cp) cp.position.y=cp.position.y*(1-e); }; })(i)));
     return Promise.all(ps);
   }).then(function(){
     for(var i=0;i<3;i++) B.cups[i].position.y=0;
