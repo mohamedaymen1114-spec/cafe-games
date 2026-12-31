@@ -153,12 +153,17 @@ function fitCam(cam,W,H){
 }
 function build(host){
   if(!MAT.wood) buildMats();
-  var W=host.clientWidth||900, H=host.clientHeight||480;
+  var W=host.clientWidth||900, H=(host.clientHeight||480)-96;
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   ren.setSize(W,H,false);
   ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.0;
+  /* محمد ٨:٢٢ص: زراير اللعبة كانت قاعده فوق الخانات ١–٧. الكانفس بيقف فوق الشريط
+     السفلي بارتفاع ٩٦px، فاللوح كله بيرتفع عن الزراير */
+  ren.domElement.style.position = 'absolute';
+  ren.domElement.style.left = '0'; ren.domElement.style.right = '0';
+  ren.domElement.style.top = '0'; ren.domElement.style.bottom = '96px';
   host.appendChild(ren.domElement);
 
   var scene=new THREE.Scene(); scene.background=new THREE.Color(0x2E5A42); scene.environment=makeEnv(ren);
@@ -215,7 +220,7 @@ function build(host){
 function render(){ if(B.ready&&B.ren&&B.scene&&B.cam){ B.ren.render(B.scene,B.cam); } }
 function onResize(){
   if(!B.ren||!B.host) return;
-  var W=B.host.clientWidth||900, H=B.host.clientHeight||480;
+  var W=B.host.clientWidth||900, H=(B.host.clientHeight||480)-96;
   B.ren.setSize(W,H,false); fitCam(B.cam,W,H); render();
 }
 function placePawns(){
