@@ -201,6 +201,7 @@ function newGame(){
   SUITS.forEach(function(s){ RANKS.forEach(function(r){ deck.push({s:s.k,r:r.k,v:r.v}); }); });
   for(var i=deck.length-1;i>0;i--){ var j=(Math.random()*(i+1))|0; var t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
   G={ deck:deck, hands:[[],[],[],[]], trump:null, sun:false, turn:0, leader:0, trick:[], tricksWon:0,
+      bidValue:0, bidder:-1, bidSeat:0, passes:0, contract:0,
       pts:[0,0], phase:'bid', msg:'اختار الحكم', busy:false, played:0 };
   for(var k=0;k<8;k++) for(var p=0;p<4;p++) G.hands[p].push(deck[k*4+p]);
   G.hands.forEach(function(h){ sortHand(h,null); });
@@ -282,7 +283,8 @@ function paintHud(){
   var me=HUD.querySelector('#bl-pts-us'), them=HUD.querySelector('#bl-pts-them'), tr=HUD.querySelector('#bl-trump');
   if(me) me.textContent=String(G.pts[0]);
   if(them) them.textContent=String(G.pts[1]);
-  if(tr) tr.textContent = G.sun?'صن':(G.trump?suitOf(G.trump).ar+' '+suitOf(G.trump).name:'—');
+  if(tr) tr.textContent = (G.phase==='bid') ? (G.bidValue?('مزايدة '+G.bidValue):'—')
+                        : (G.sun?'صن':(G.trump?suitOf(G.trump).ar+' '+suitOf(G.trump).name:'—'));
   var t=HUD.querySelector('#bl-turn');
   if(t) t.textContent = G.phase==='bid'?'المزاد':(G.turn===0?'دورك':'دور الخصم');
 }
@@ -326,7 +328,74 @@ var CSS=''+
 '.bl-left{left:22%;top:20%}'+
 '.bl-right{right:22%;top:20%}';
 
-function bidButtons(){
+/* ---------------- المزاد: ٣ / ٤ / ٥ / ٦ وبس ---------------- */
+function handStrength(h){
+  var s=0;
+  h.forEach(function(c){
+    if(c.r==='A') s+=4; else if(c.r==='10') s+=3; else if(c.r==='K') s+=2; else if(c.r==='J') s+=1;
+  });
+  return s;
+}
+function bidBox(){ return HUD?HUD.querySelector('#bl-bid'):null; }
+function auctionStep(){
+  var box=bidBox(); if(!box) return;
+  if(G.bidder>=0 && G.passes>=3){ box.innerHTML=''; afterAuction(); return; }
+  if(G.bidder<0 && G.passes>=4){ G.bidder=3; G.bidValue=3; box.innerHTML=''; afterAuction(); return; }
+  if(G.bidSeat===0){ showBidButtons(); paintHud(); return; }
+  box.innerHTML='';
+  paintHud();
+  setTimeout(function(){
+    if(!G || G.phase!=='bid') return;
+    var st=handStrength(G.hands[G.bidSeat]), want=0;
+    for(var v=6; v>G.bidValue; v--){ if(st>=v*3){ want=v; break; } }
+    if(want){ G.bidValue=want; G.bidder=G.bidSeat; G.passes=0; say('الخصم زايد '+want); }
+    else { G.passes++; say('الخصم بس'); }
+    G.bidSeat=(G.bidSeat+1)%4;
+    auctionStep();
+  }, 700);
+}
+function showBidButtons(){
+  var box=bidBox(); if(!box) return;
+  box.innerHTML='';
+  for(var v=3; v<=6; v++){
+    if(v<=G.bidValue) continue;
+    (function(val){
+      var b=document.createElement('button');
+      b.textContent=String(val);
+      b.addEventListener('click', function(){ humanBid(val); });
+      box.appendChild(b);
+    })(v);
+  }
+  var pass=document.createElement('button');
+  pass.className='alt'; pass.textContent='بس';
+  pass.addEventListener('click', function(){ humanBid(0); });
+  box.appendChild(pass);
+  say(G.bidValue?('المزايدة '+G.bidValue+' — زايد ولا بس؟'):'المزايدة — اختار ٣ ولا بس');
+}
+function humanBid(v){
+  if(G.phase!=='bid'||G.bidSeat!==0) return;
+  if(v===0){ G.passes++; say('إنت بس'); }
+  else { G.bidValue=v; G.bidder=0; G.passes=0; say('إنت زايدت '+v); }
+  G.bidSeat=(G.bidSeat+1)%4;
+  auctionStep();
+}
+function afterAuction(){
+  if(G.bidder===0){
+    trumpButtons();
+    say('إنت الحاكم بـ'+G.bidValue+' — اختار الحكم أو صن');
+    paintHud();
+    return;
+  }
+  var best=null, bc=-1;
+  SUITS.forEach(function(s){
+    var n=G.hands[G.bidder].filter(function(c){ return c.s===s.k; }).length;
+    if(n>bc){ bc=n; best=s.k; }
+  });
+  chooseTrump(best, false, G.bidder);
+  say('الحاكم الخصم بـ'+G.bidValue+' · الحكم '+suitOf(best).ar+' '+suitOf(best).name);
+}
+
+function trumpButtons(){
   var box=HUD.querySelector('#bl-bid');
   if(!box) return;
   box.innerHTML='';
@@ -341,12 +410,16 @@ function bidButtons(){
   sun.addEventListener('click', function(){ chooseTrump(null,true); });
   box.appendChild(sun);
 }
-function chooseTrump(suit,sun){
+function chooseTrump(suit,sun,leaderSeat){
   if(G.phase!=='bid') return;
-  G.trump=suit; G.sun=!!sun; G.phase='play'; G.turn=0; G.leader=0;
+  G.trump=suit; G.sun=!!sun; G.phase='play';
+  G.contract=G.bidValue||0;
+  var lead=(leaderSeat===undefined||leaderSeat===null)?0:leaderSeat;
+  G.turn=lead; G.leader=lead;
   G.hands.forEach(function(h){ sortHand(h,suit); });
   var box=HUD.querySelector('#bl-bid'); if(box) box.innerHTML='';
-  say(sun?'صن — إنت اللي هتبدأ':'الحكم '+suitOf(suit).ar+' '+suitOf(suit).name+' — إنت اللي هتبدأ');
+  if(lead===0){ say(sun?'صن — إنت اللي هتبدأ':'الحكم '+suitOf(suit).ar+' '+suitOf(suit).name+' — إنت اللي هتبدأ'); }
+  else { say('الحكم '+suitOf(suit).ar+' '+suitOf(suit).name+' — الخصم هيبدأ'); setTimeout(aiTurn, 600); }
   paintHud(); renderTable();
 }
 function playerPlay(idx){
@@ -420,8 +493,14 @@ function closeTrick(){
 }
 function endGame(){
   G.phase='over';
-  var won=G.pts[0]>G.pts[1];
-  say((won?'كسبتوا':'خسرتوا')+' · '+G.pts[0]+' مقابل '+G.pts[1]);
+  var dec=(G.bidder<2)?0:1;
+  var need=(G.contract||0)*10;
+  var made=(G.pts[dec]>=need);
+  var txt;
+  if(!need){ txt=(G.pts[0]>G.pts[1]?'كسبتوا':'خسرتوا'); }
+  else if(dec===0){ txt = made ? ('كسبتوا العقد '+G.contract+' ('+G.pts[0]+' من '+need+')') : ('خسرتوا العقد '+G.contract+' — محتاجين '+need+' وجبتوا '+G.pts[0]); }
+  else { txt = made ? ('الخصم كسب العقد '+G.contract+' ('+G.pts[1]+' من '+need+')') : ('الخصم خسر عقده '+G.contract+' — جاب '+G.pts[1]+' من '+need); }
+  say(txt+' · '+G.pts[0]+' مقابل '+G.pts[1]);
   var box=HUD.querySelector('#bl-bid');
   if(box){
     box.innerHTML='';
@@ -432,8 +511,8 @@ function endGame(){
   }
 }
 function start(){
-  newGame(); renderTable(); paintHud(); bidButtons();
-  say('اختار الحكم أو صن');
+  newGame(); renderTable(); paintHud(); auctionStep();
+  say('المزايدة — اختار ٣ ولا بس');
 }
 function mount(host){
   host.innerHTML='';
