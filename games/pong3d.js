@@ -127,7 +127,7 @@ function build(host){
     rim.rotation.x=Math.PI/2; rim.position.y=0.009; g.add(rim);
     var handle=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.013,0.085,12), B.bodyMat);
     handle.position.set(0,-0.004,PADR+0.040); handle.rotation.x=Math.PI/2; handle.castShadow=true; g.add(handle);
-    g.rotation.x=-1.15;
+    g.rotation.x=-0.45;
     sc.add(g); return g;
   }
   var me=paddle(B.meMat), foe=paddle(B.foeMat);
