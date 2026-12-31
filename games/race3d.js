@@ -285,7 +285,7 @@ function ensureCSS(){
     'padding:7px 14px;color:#F7F1DF;font:700 20px/1.2 Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);min-width:92px;text-align:center}',
     '.rc-pill b{color:#F2C766;font-size:23px}',
     '.rc-pill small{display:block;font:700 12px/1.3 Tajawal,system-ui,sans-serif;color:#9FC4AE}',
-    '.rc-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;background:linear-gradient(180deg,rgba(18,32,52,.95),rgba(6,14,26,.97));',
+    '.rc-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;   /* فوق زرار فرامل — كان راكب عليه */background:linear-gradient(180deg,rgba(18,32,52,.95),rgba(6,14,26,.97));',
     'border:2px solid #D9A94C;border-radius:16px;padding:10px 22px;color:#F7F1DF;font:700 21px/1.3 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;white-space:nowrap}',
     '.rc-again{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;background:linear-gradient(180deg,#E3B65C,#B8862F);',

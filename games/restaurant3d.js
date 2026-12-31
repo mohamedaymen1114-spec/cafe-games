@@ -405,7 +405,7 @@ function ensureCSS(){
     '.rs-bub{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:12px;padding:6px 14px;color:#F6E7C2;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.55)}',
     '.rs-bub.hot{border-color:#E05A48;background:linear-gradient(180deg,#3A1712,#200B08);color:#FFD9CF}',
     '.rs-bub.on{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#22160A;border-color:#F6DCA0;font-size:19px}',
-    '.rs-msg{position:absolute;left:16px;top:14px;z-index:7;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:9px 22px;color:#F6E7C2;font-size:18px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
+    '.rs-msg{position:absolute;left:50%;transform:translateX(-50%);top:auto;bottom:96px;   /* كان في الهيدر وراكب على العدّادات */z-index:7;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:9px 22px;color:#F6E7C2;font-size:18px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
     '.rs-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:8px;z-index:7;width:min(1180px,94%)}',
     '.rs-opt{font-family:inherit;font-size:18px;font-weight:900;color:#F6E7C2;background:linear-gradient(180deg,#1B3F2F,#0D2318);border:2px solid #C9A24A;border-radius:14px;padding:14px 6px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .1s}',
     '.rs-opt:hover{transform:translateY(-2px)}',
