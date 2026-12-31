@@ -188,17 +188,17 @@ function endGame(){
   G.over=true;
   var won=G.score[0]>G.score[1];
   say(won?'كسبت! '+G.score[0]+' - '+G.score[1]:'خسرت '+G.score[0]+' - '+G.score[1]);
-  var wrap=el('.pn-root');
-  if(wrap){
-    var old=wrap.querySelector('.pn-end'); if(old) old.remove();
-    var d=document.createElement('div'); d.className='pn-end';
-    d.innerHTML='<div class="card"><h2>'+(won?'كسبت':'خسرت')+'</h2>'+
-      '<p>'+G.score[0]+' - '+G.score[1]+'</p>'+
-      '<button id="pn-again">من جديد</button></div>';
-    wrap.appendChild(d);
-    var b=d.querySelector('#pn-again');
-    if(b) b.addEventListener('click', function(){ d.remove(); reset(); });
-  }
+  var again = function(){ try { reset(); } catch(e){} };
+  if (window.CafeEndScreen && CafeEndScreen.show){
+    CafeEndScreen.show({
+      win: !!won,
+      title: won ? 'كسبت' : 'خسرت',
+      sub: 'ماتش البونج',
+      stats: [{ label:'نتيجتك', value: G.score[0] }, { label:'الخصم', value: G.score[1] }],
+      button: 'من جديد',
+      onClose: again
+    });
+  } else { again(); }
 }
 function reset(){ newGame(); paintHud(); say('حرّك مضربك بإيدك'); serve(0); }
 

@@ -448,25 +448,19 @@ function finish(){
   G.over=true; G.phase='over';
   var won=G.foeBack>=1;
   say(won?'كسبت! الخصم طلع بره الحلبة':'الخصم دفعك بره الحلبة');
-  var wrap=document.querySelector('.sm-root');
-  if(wrap){
-    var old=wrap.querySelector('.sm-end'); if(old) old.remove();
-    var end=document.createElement('div');
-    end.className='sm-end '+(won?'win':'lose');
-    end.innerHTML='<div class="card">'+
-      '<h2>'+(won?'كسبت':'خسرت')+'</h2>'+
-      '<p>دفعاتك '+G.myPush+' · دفعات الخصم '+G.foePush+'</p>'+
-      '<div class="row"><button id="sm-again">العب تاني</button><button class="ghost" id="sm-back">رجوع للقاعة</button></div>'+
-      '</div>';
-    wrap.appendChild(end);
-    var ag=end.querySelector('#sm-again');
-    if(ag) ag.addEventListener('click', function(){ end.remove(); reset(); });
-    var bk=end.querySelector('#sm-back');
-    if(bk) bk.addEventListener('click', function(){
-      var ex=document.getElementById('cafe-exit-btn');
-      if(ex) ex.click();
+  var again = function(){ try { reset(); } catch(e){} };
+  var toLobby = function(){ try { var ex=document.getElementById('cafe-exit-btn'); if(ex) ex.click(); } catch(e){} };
+  if (window.CafeEndScreen && CafeEndScreen.show){
+    CafeEndScreen.show({
+      win: !!won,
+      title: won ? 'كسبت' : 'خسرت',
+      sub: won ? 'الخصم طلع بره الحلبة' : 'الخصم دفعك بره الحلبة',
+      stats: [{ label:'دفعاتك', value: G.myPush }, { label:'دفعات الخصم', value: G.foePush }],
+      button: 'العب تاني',
+      onClose: again,
+      secondary: { label:'رجوع للقاعة', onClick: toLobby }
     });
-  }
+  } else { again(); }
 }
 function reset(){
   newGame(); paintHud(); startRound();

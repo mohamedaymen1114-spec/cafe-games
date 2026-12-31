@@ -2009,25 +2009,17 @@ function mount(host, ctx){
     var st = Number(S.stake) || 0;
     var amt = win ? (st + Math.floor(st * 50 / 100)) : st;
     try { if (API.settleGame) API.settleGame('billiards3d', 'medium', win ? 'win' : 'lose', st); } catch(e){}
-    var back = el('div','b3-res');
-    back.style.cssText = 'position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(12,8,4,.74)';
-    var card = el('div');
-    card.style.cssText = 'min-width:290px;padding:24px 28px;border-radius:18px;text-align:center;direction:rtl;background:linear-gradient(180deg,#3d2611,#1d1208);border:2px solid #E7B54E;box-shadow:0 18px 44px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.25)';
-    var t = el('div', null, win ? 'كسبت' : 'خسرت');
-    t.style.cssText = 'font:900 32px Tajawal,sans-serif;color:' + (win ? '#7BE39A' : '#FF8A7A') + ';text-shadow:0 2px 12px rgba(0,0,0,.6)';
-    var m = el('div', null, (win ? '+ ' : '− ') + amt + ' كوينز');
-    m.style.cssText = 'margin-top:10px;font:900 24px Tajawal,sans-serif;color:#FFE9A8';
-    var sub = el('div', null, st ? (win ? ('دخلت بـ ' + st + ' وخدت ' + amt) : ('دخلت بـ ' + st + ' وضاعوا')) : 'ماتش تدريب');
-    sub.style.cssText = 'margin-top:8px;font:700 13px Tajawal,sans-serif;color:#E8D6AE;opacity:.92';
-    var again = el('button', null, 'لعبة جديدة');
-    again.style.cssText = 'margin-top:18px;padding:11px 24px;border-radius:12px;border:1px solid #8a6a24;background:linear-gradient(180deg,#FFE7A8,#E7B54E 55%,#B8862E);color:#3a2405;font:900 15px Tajawal,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6)';
-    again.addEventListener('click', function(){
-      try { back.parentNode.removeChild(back); } catch(e){}
-      S.matchOver = false; resetRack(); askStake();
-    });
-    card.className = 'b3-pop';
-    card.appendChild(t); card.appendChild(m); card.appendChild(sub); card.appendChild(again);
-    back.appendChild(card); root.appendChild(back);
+    var again = function(){ try { S.matchOver = false; resetRack(); askStake(); } catch(e){} };
+    if (window.CafeEndScreen && CafeEndScreen.show){
+      CafeEndScreen.show({
+        win: !!win,
+        title: win ? 'كسبت' : 'خسرت',
+        sub: st ? (win ? ('دخلت بـ ' + st + ' وخدت ' + amt) : ('دخلت بـ ' + st + ' وضاعوا')) : 'ماتش تدريب',
+        stats: [{ label: win ? 'الجائزة' : 'الخسارة', value: (win ? '+ ' : '− ') + amt + ' كوينز' }],
+        button: 'لعبة جديدة',
+        onClose: again
+      });
+    } else { again(); }
     if (win){
       var cols = ['#E7B54E','#FFE7A8','#7BE39A','#FF8A7A','#8FD8A8'];
       for (var ci = 0; ci < 22; ci++){
