@@ -1294,7 +1294,7 @@ var Profile = {
   adopt: function(row){
     if (!row) return null;
     var p = { id: String(row.player_no || row.player_code || ''), uuid: row.id,
-      name: row.display_name || 'لاعب القهوة', avatar: row.avatar || 'cup',
+      name: row.display_name || 'ضيف', avatar: row.avatar || 'cup',
       coins: (typeof row.coins === 'number' ? row.coins : 0), server: true, games: {} };
     var prev = this.current();
     if (prev && prev.games) p.games = prev.games;
@@ -1307,7 +1307,7 @@ var Profile = {
   id: function(){ var p = this.current(); return p ? p.id : null; },
   all: profileList,
   create: function(name, avatar){
-    var p = { id: newPlayerId(), name: (name || '').trim() || 'لاعب القهوة', avatar: avatar || '☕',
+    var p = { id: newPlayerId(), name: (name || '').trim() || 'ضيف', avatar: avatar || '☕',
       created: Date.now(), games: {}, coins: STARTING_COINS };
     var list = profileList(); list.push(p); saveProfileList(list);
     store(PROFILE_KEY, p);
@@ -3841,7 +3841,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1832';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1833';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -4749,16 +4749,16 @@ function renderAuthServer(){
   quick.addEventListener('click', function(){
     if (quick.disabled) return;
     quick.disabled = true; quick.textContent = 'بنجهز حسابك...';
-    serverAccount('لاعب القهوة').then(function(ok){
+    serverAccount('ضيف').then(function(ok){
       quick.disabled = false; quick.textContent = 'ابدأ اللعب دلوقتي';
       if (!ok){
         /* no account yet: play now, the account lands in the background */
-        try { Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
+        try { Profile.create('ضيف', AVATARS[0].id); } catch(e){}
         enterApp();
         notice('بتلعب على الجهاز، وحسابك بيتظبط في الخلفية');
         return;
       }
-      try { Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
+      try { Profile.create('ضيف', AVATARS[0].id); } catch(e){}
       window.CafeBackend.me(true).then(function(){ refreshWallet(); enterApp(); }).catch(function(){ enterApp(); });
     });
   });
@@ -4996,7 +4996,7 @@ function enterGuest(){
   /* محمد ٨:٣٩ص: الزرار ده كان بيرمي على «محتاج إنترنت» والجهاز متصل، فمحدش يقدر
      يدخل من غير حساب. بقى يمشي على نفس مسار «ابدأ اللعب دلوقتي»: بروفايل محلي
      ودخول اللوبي، والحساب الحقيقي ييجي بعدين لو حب */
-  try { if (!Profile.current()) Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
+  try { if (!Profile.current()) Profile.create('ضيف', AVATARS[0].id); } catch(e){}
   try { enterApp(); } catch(e){ try { showNoNet(); } catch(x){} return; }
   try { notice('بتلعب من غير حساب — تقدر تعمل حساب في أي وقت'); } catch(e){}
 }
@@ -6112,7 +6112,7 @@ var LOBBY_CSS = `
 @media (max-height:430px){ .cafe-3d-ico{width:23px;height:23px} }
 .lb-secs.lb-grid{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;overflow:hidden}
 .lb-hero{position:relative;flex:0 0 76px;min-height:0;border:0;padding:0;border-radius:20px;overflow:hidden;
-  background:#0b1119 center/cover no-repeat;box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 0 0 2px rgba(243,197,106,.72);}
+  background:#0b1119 center/contain no-repeat;box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 0 0 2px rgba(243,197,106,.72);}
 .lb-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(270deg,rgba(6,10,8,.93) 0%,rgba(6,10,8,.72) 38%,rgba(6,10,8,.18) 72%,rgba(6,10,8,0) 100%);}
 .lb-hero:active{transform:scale(.994)}
 .lb-hero-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:row;justify-content:space-between;align-items:center;
@@ -6227,15 +6227,16 @@ var LOBBY_CSS = `
 .lb-gamegrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:104px;gap:10px;align-content:start;padding-bottom:8px}
 .lb-gcard{position:relative;height:100%;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
-  background:#0b1119 center/cover no-repeat;
+  background:#0b1119 center/contain no-repeat;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
   filter:saturate(1.04) brightness(1.02) contrast(1.02);}
 .lb-gcard:active{transform:scale(.97);filter:saturate(1.1) brightness(1.12) contrast(1.03)}
 .lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;height:26%;min-height:26px;
   display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.94));border-top:1px solid rgba(243,197,106,.7);
-  font:900 12.5px/1.15 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF !important;text-align:center;
-  text-shadow:0 1px 2px #000;white-space:normal;overflow:hidden;padding:2px 3px;box-sizing:border-box}
+  background:linear-gradient(180deg,rgba(0,0,0,.80),#000);border-top:1.5px solid rgba(243,197,106,.85);
+  font:900 14px/1.12 'Tajawal','Cairo',system-ui,sans-serif;color:#FFF6E2 !important;text-align:center;
+  text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.9);white-space:normal;overflow:hidden;padding:3px 4px;box-sizing:border-box;
+  min-height:32px}
 .cafe-lobby .lb-gcard-plate,.cafe-lobby .lb-gcard-name{color:#FFFFFF !important}
 @media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:118px} .lb-chip{font-size:15px;padding:9px 16px} }
 @media (max-height:420px){ .lb-hero{flex-basis:62px} .lb-hero-name{font-size:17px} .lb-gamegrid{grid-auto-rows:96px;grid-template-columns:repeat(4,minmax(0,1fr))} .lb-hero-sub{display:none} .lb-chip{min-height:36px;padding:7px 14px;font-size:13px} }
