@@ -21,7 +21,7 @@ var CSS = `
 .rp-hand:before{content:attr(data-who);position:absolute;top:7px;inset-inline-start:13px;
   font:900 12px 'Tajawal',sans-serif;color:rgba(246,231,200,.6);letter-spacing:.01em}
 .rp-hand .rp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
-.rp-pick .rp-img.sm{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.rp-pick .rp-img.sm{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .rp-hand svg{width:44%;height:74%;stroke:#FFE9A8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rp-hand.you svg{stroke:#8FE8B8}
 .rp-hand.cpu svg{stroke:#FF9E8A}
@@ -83,8 +83,8 @@ function setHand(el, pick){
 function say(t){ if (S.msgEl) S.msgEl.textContent = t || ''; }
 function paintScore(){
   if (!S.scoreEl) return;
-  S.scoreEl.innerHTML = '<span>أنت</span><b>' + num(S.you) + '</b><span class="rp-vs">ضد</span>' +
-    '<span>الكمبيوتر</span><b>' + num(S.cpu) + '</b><span>· أول ' + num(S.target) + '</span>';
+  S.scoreEl.innerHTML = '<span>الكمبيوتر</span><b>' + num(S.cpu) + '</b><span class="rp-vs">ضد</span>' +
+    '<span>أنت</span><b>' + num(S.you) + '</b><span>· أول ' + num(S.target) + '</span>';
 }
 function paintHist(){
   if (!S.histEl) return;

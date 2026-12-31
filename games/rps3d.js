@@ -122,7 +122,12 @@ function build(){
     if (opts && opts.scale) obj.scale.setScalar(opts.scale);
     if (opts && opts.rot) obj.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
     if (opts && opts.pos) obj.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
-    cam.position.z = (opts && opts.cam) || 6.2;
+    /* fit the WHOLE object: bounding sphere against the vertical fov, then back off 15% */
+    var _bb = new THREE.Box3().setFromObject(obj);
+    var _sp = _bb.getBoundingSphere(new THREE.Sphere());
+    var _half = (cam.fov * Math.PI / 180) / 2;
+    var _dist = (_sp.radius / Math.sin(_half)) * 1.15;
+    cam.position.z = Math.max(_dist, (opts && opts.cam) || 0);
     cam.lookAt(0, (opts && opts.look) || 0, 0);
     cam.updateProjectionMatrix();
     ren.render(scene, cam);
@@ -162,7 +167,7 @@ function build(){
   shot('rock', rock, { scale:1.18, rot:[0.30, 0.55, 0.12], cam:5.6, look:-0.1 });
   var sheet = new THREE.Mesh(paperSheet(), paper);
   shot('paper', sheet, { scale:1.0, rot:[-0.14, 0.22, 0.04], cam:5.4, look:-0.05 });
-  shot('scissors', scissorsGroup(), { scale:1.46, rot:[0.10, 0.34, -0.62], cam:5.6, look:-0.05 });
+  shot('scissors', scissorsGroup(), { scale:1.0, rot:[0.06, 0.50, 0.02], cam:5.6, look:-0.02 });
   try { ren.dispose(); } catch(e){}
   cache = out;
   return out;
