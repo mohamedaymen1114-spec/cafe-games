@@ -587,6 +587,9 @@ function mount(host, ctx){
   var wrap=document.createElement('div');
   /* fixed + a high z-index like the other 3D games: as an absolute child the lobby
      painted on top of the board, so the game screen showed the lobby through it */
+  /* the host itself carries z-index:1, so a high z-index inside it is trapped in that
+     stacking context and the lobby painted over the board: lift the host as well */
+  try { host.style.zIndex = '3'; } catch(e){}
   wrap.style.cssText='position:fixed;inset:0;z-index:9999;background:#14533A';
   host.appendChild(wrap);
   var api=build(wrap);
