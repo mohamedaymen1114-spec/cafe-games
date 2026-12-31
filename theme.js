@@ -235,12 +235,17 @@ function scan(){
         if(_r.closest('.cafe-exit')) continue;
         var _pr=parseFloat(getComputedStyle(_r).paddingRight)||0;
         if(Math.abs(_pr-_ew)>0.5) _r.style.setProperty('padding-right',_ew+'px','important');
+        /* نفس الحكاية على الشمال: زرار الصوت (48+8) كان بيركب على أول شريحة في الصف */
+        var _mb2=document.getElementById('cafe-mute-btn');
+        var _pw=_mb2&&_mb2.getClientRects().length ? Math.round(_mb2.getBoundingClientRect().right)+8 : 0;
+        if(_pw>0){ var _pl=parseFloat(getComputedStyle(_r).paddingLeft)||0;
+          if(Math.abs(_pl-_pw)>0.5) _r.style.setProperty('padding-left',_pw+'px','important'); }
         if(_touched.indexOf(_r)<0) _touched.push(_r);
       }
     }
   }else{
     /* بره اللعبة: نرجّع أي صف لمسناه لحاله (اللوبي بيفضل في الـDOM تحت شاشة اللعبة) */
-    for(var _k=0;_k<_touched.length;_k++){ try{ _touched[_k].style.removeProperty('padding-right'); }catch(e2){} }
+    for(var _k=0;_k<_touched.length;_k++){ try{ _touched[_k].style.removeProperty('padding-right'); _touched[_k].style.removeProperty('padding-left'); }catch(e2){} }
     _touched.length=0;
   } }catch(e){}
   /* زرار الصوت: جوه أي لعبة يروح الهيدر فوق شمال. بعض الألعاب بتحط inset inline بـ!important
