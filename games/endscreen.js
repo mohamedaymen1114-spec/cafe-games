@@ -42,7 +42,9 @@
   function confetti(cv, win){
     var ctx = cv.getContext('2d');
     var W = cv.width = cv.offsetWidth * 2, H = cv.height = cv.offsetHeight * 2;
-    var cols = win ? ['#FFD966','#FFF3C4','#4ADE80','#FFC85B','#FF8A8A','#FFFFFF']
+    /* باليت الكافيه: دهبي + كريمي + أخضر بس — شيلنا الأحمر #FF8A8A والأبيض النقي #FFFFFF
+       (كانوا بره الباليت وبيبانوا في كل شاشات الفوز لأن ده المكوّن المشترك) */
+    var cols = win ? ['#FFD966','#FFF3C4','#4ADE80','#FFC85B','#F3C56A','#FFE9A8']
                    : ['#FFC85B','#F3C56A','#FF9A3C','#FFE9A8'];
     var ps = [];
     for (var i=0;i<130;i++){
