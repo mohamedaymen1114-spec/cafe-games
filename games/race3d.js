@@ -35,8 +35,8 @@ function build(host){
   ren.domElement.style.cssText='display:block;width:100%;height:100%';
   host.appendChild(ren.domElement);
   var sc=new THREE.Scene();
-  sc.background=new THREE.Color(0x0A2038);
-  sc.fog=new THREE.Fog(0x14304C, 40, 150);
+  sc.background=new THREE.Color(0x1E4E74);
+  sc.fog=new THREE.Fog(0x2A6A96, 45, 165);
   var cam=new THREE.PerspectiveCamera(58, W/H, 0.1, 300);
   cam.position.set(0, 4.6, 9.5); cam.lookAt(0, 1.2, -6);
 
@@ -57,8 +57,8 @@ function build(host){
   /* السيارة */
   var car=new THREE.Group();
   var bodyMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.28, metalness:0.55, clearcoat:0.9, envMapIntensity:1.1 });
-  var body=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.52,4.1), bodyMat);
-  body.position.y=0.62; body.castShadow=true; car.add(body);
+  var body=new THREE.Mesh(new THREE.BoxGeometry(1.72,0.50,4.1), bodyMat);
+  body.position.y=0.58; body.castShadow=true; car.add(body);
   var cabin=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.46,1.9),
     new THREE.MeshPhysicalMaterial({ color:0x0E2A3C, roughness:0.12, metalness:0.4, clearcoat:1.0 }));
   cabin.position.set(0,1.02,-0.15); cabin.castShadow=true; car.add(cabin);
@@ -66,8 +66,8 @@ function build(host){
   wing.position.set(0,1.02,1.95); car.add(wing);
   var wheelMat=new THREE.MeshPhysicalMaterial({ color:0x14100C, roughness:0.85, metalness:0.1 });
   var wheels=[];
-  [[-0.98,0.36,1.35],[0.98,0.36,1.35],[-0.98,0.36,-1.35],[0.98,0.36,-1.35]].forEach(function(p){
-    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.28,18), wheelMat);
+  [[-0.92,0.38,1.30],[0.92,0.38,1.30],[-0.92,0.38,-1.30],[0.92,0.38,-1.30]].forEach(function(p){
+    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.40,0.34,20), wheelMat);
     w.rotation.z=Math.PI/2; w.position.set(p[0],p[1],p[2]); w.castShadow=true; car.add(w); wheels.push(w);
   });
   var hl=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.14,0.08), new THREE.MeshBasicMaterial({ color:0xFFF2C0 }));
@@ -105,9 +105,10 @@ function spawnGate(z){
   var top=new THREE.Mesh(new THREE.BoxGeometry(ROADW-0.6,0.16,0.30),
     new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.4, metalness:0.3 }));
   top.position.set(0,2.62,0); g.add(top);
-  g.position.set(0,0,z);
+  var ox=(Math.random()*2-1)*(ROADW/2-1.15);
+  g.position.set(ox,0,z);
   B.sc.add(g);
-  GATES.push({ g:g, z:z, passed:false });
+  GATES.push({ g:g, z:z, x:ox, passed:false });
 }
 function refresh(){
   if(HUD.dist) HUD.dist.textContent=Math.round(G.dist);
@@ -130,7 +131,7 @@ function tick(dt){
     o.g.position.z = o.z;
     if(!o.passed && o.z > 0){
       o.passed=true;
-      if(Math.abs(G.x) < ROADW/2-0.55){ G.gates++; say('بوابة '+G.gates+' — كمّل!'); }
+      if(Math.abs(G.x-o.x) < 0.95){ G.gates++; say('بوابة '+G.gates+' — كمّل!'); }
       else { G.miss++; say('خارج البوابة'); }
       if(G.miss>=3){ endGame(); }
     }
