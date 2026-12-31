@@ -240,15 +240,18 @@ var CSS = `
 .dm-seat.dm-active .dm-count{color:color-mix(in srgb,var(--acc,#F3C56A) 58%,#fff);}
 .dm-backstack{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;}
 .dm-seat-side .dm-backstack{flex-direction:column;max-height:100%;}
+/* ضهر الحجر: كان أبيض كريمي فاضي فبيتقري كحجر مقلوب من غير وش. بقى ضهر
+   دومينو حقيقي: جوخ أخضر غامق بحرف دهبي ونقشة في النص. */
 .dm-back{width:17px;height:34px;border-radius:5px;
-  border:1px solid rgba(146,120,72,.5);
-  background:linear-gradient(180deg,#F5EEDA,#E7DDC6);
-  box-shadow:0 3px 7px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.75);
+  border:1px solid rgba(243,197,106,.78);
+  background:linear-gradient(160deg,#227754 0%,#14533A 48%,#0B3326 100%);
+  box-shadow:0 3px 7px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
   position:relative;overflow:hidden;}
-.dm-back::before{content:"";position:absolute;inset:10% 10%;border-radius:3px;
-  border:1px solid rgba(168,138,86,.55);background:rgba(255,255,255,.30);}
-.dm-back::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;min-height:2px;
-  background:linear-gradient(180deg,#DCAC60,#BC8740);}
+.dm-back::before{content:"";position:absolute;inset:14% 12%;border-radius:3px;
+  border:1px solid rgba(243,197,106,.5);
+  background:radial-gradient(circle at 50% 50%, rgba(243,197,106,.45) 0 22%, rgba(243,197,106,0) 24%);}
+.dm-back::after{content:"";position:absolute;left:8%;right:8%;top:50%;height:1px;
+  background:linear-gradient(90deg,rgba(243,197,106,0),rgba(243,197,106,.85),rgba(243,197,106,0));}
 .dm-seat-top .dm-back{width:20px;height:40px;}
 
 .dm-board{flex:1 1 auto;width:100%;min-height:180px;max-height:48vh;margin:auto 0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;
