@@ -313,18 +313,16 @@ function fitCam(cam, aspect){
   }
 
   if (aspect < 1.02){
-    /* بورتريه (حسابات محمد): الزاوية هي اللي بتقرر نسبة الارتفاع، مش المسافة.
-       نسبة الشاشة 0.5625 ≈ نسبة الترابيزة 1.6:2.8 عند 90°، وعند 48° الطول المتوقع
-       2.8*sin(48)=2.08 → نسبة 1.6:2.08=0.77 → العرض بيقيّد → ~65-70% ارتفاع.
-       فبنثبّت الزاوية على 48° وبنعمل بحث ثنائي على المسافة بس لحد ما العرض ياخد ~95%. */
-    var elP=0.85;
-    var loP=0.6, hiP=12.0;
-    for (var kp=0;kp<26;kp++){
-      var mp=(loP+hiP)/2;
-      place(mp, elP);
-      if (bbox(pts).w < 0.95) loP=mp; else hiP=mp;
+    /* بورتريه: زاوية ٤٨° ثابتة، والبحث على المسافة بس.
+       مش بنعتمد على «نسبة العرض» — بنسقط الـ٨ زوايا ونبعّد لحد ما كلها تدخل
+       في |x|<=0.95 و|y|<=0.95. بنبدأ من بعيد ونقرّب، فالاحتواء مضمون. */
+    var elP=0.85, dP=12.0, lastP=12.0;
+    for (var kp=0;kp<80;kp++){
+      place(dP, elP);
+      var bp=bbox(pts);
+      if (bp.w<=0.95 && bp.h<=0.95){ lastP=dP; dP/=1.05; } else break;
     }
-    place((loP+hiP)/2, elP);
+    place(lastP, elP);
   } else {
     var el0=0.45, dd0=2.0, ok=false;
     for (var i=0;i<56 && !ok;i++){
@@ -411,7 +409,7 @@ function mount(host){
 
 var CSS=''+
 '.pn-root{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:#0A2A20;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
-'.pn-top{position:fixed;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
+'.pn-top{position:fixed;top:16px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.pn-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.pn-row{display:flex;gap:9px}'+
 '.pn-box{display:flex;flex-direction:column;align-items:center;padding:5px 15px;border-radius:13px;'+
