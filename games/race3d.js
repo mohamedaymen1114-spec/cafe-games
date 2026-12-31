@@ -74,7 +74,7 @@ function build(host){
   road.rotation.x=-Math.PI/2; road.position.set(0,0.01,-240); road.receiveShadow=true; sc.add(road);
 
   /* سما */
-  host.style.background='linear-gradient(180deg,#0C2C4E 0%,#1B4E7A 14%,#2E6E9E 25%,#5E9CBE 31%,#9CC6DC 34.5%,#D8E7E2 36.5%,#F2E4C2 38.5%,#F2E4C2 100%)';
+  host.style.background='linear-gradient(180deg,#5FA3D8 0%,#7FB8E2 14%,#9AC9EA 25%,#B4D8F0 31%,#CBE6F5 34.5%,#DFEDE6 36.5%,#F2E4C2 38.5%,#F2E4C2 100%)';
 
   /* جبال في الأفق */
   var mtMat=new THREE.MeshPhysicalMaterial({ color:0x8A6B45, roughness:0.95, metalness:0.02, flatShading:true });
