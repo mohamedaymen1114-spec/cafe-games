@@ -51,18 +51,18 @@ var CSS = ''
  + '.dm-root .dm-game>.pp-wrap{display:none !important}'
  + '.dm-root .dm-game .dm-seat-me{left:18px !important;top:16px !important;bottom:auto !important}'
  /* نص الإرشاد: تحت البادج في سطر لوحده، في الفراغ اللي بين اللوح والإيد */
- + '.dm-root .dm-game .dm-status{position:fixed !important;left:50% !important;top:auto !important;bottom:calc(25% + 10px) !important;transform:translateX(-50%) !important;width:max-content !important;max-width:70% !important;min-height:0 !important;margin:0 !important;padding:4px 18px !important;border-radius:999px !important;background:rgba(6,30,24,.6) !important;color:#FFE9A8 !important;font:800 12.5px Tajawal,sans-serif !important;line-height:1.6 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;box-shadow:0 0 0 1px rgba(255,214,140,.22) !important;z-index:8 !important}'
+ + '.dm-root.dm-root .dm-game .dm-status{position:fixed !important;left:50% !important;top:auto !important;bottom:calc(25% + 10px) !important;transform:translateX(-50%) !important;width:max-content !important;max-width:70% !important;min-height:0 !important;margin:0 !important;padding:4px 18px !important;border-radius:999px !important;background:rgba(6,30,24,.6) !important;color:#FFE9A8 !important;font:800 12.5px Tajawal,sans-serif !important;line-height:1.6 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;box-shadow:0 0 0 1px rgba(255,214,140,.22) !important;z-index:8 !important}'
  /* أزرار طرف اللوح: ملزوقة على حد اللوح على خط السلسلة، شكل زر واضح */
- + '.dm-root .dm-game .dm-endbtn{top:30% !important;width:auto !important;min-width:60px !important;height:34px !important;padding:0 12px !important;border-radius:999px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;transform:translateY(-50%) !important;font:900 15px Tajawal,sans-serif !important;color:#FFE9A8 !important;background:linear-gradient(180deg,rgba(12,46,38,.97),rgba(5,24,19,.97)) !important;box-shadow:0 0 0 2px rgba(255,214,140,.85),0 6px 16px rgba(0,0,0,.5) !important;z-index:8 !important}'
- + '.dm-root .dm-game .dm-endbtn.dm-left{left:120px !important}'
- + '.dm-root .dm-game .dm-endbtn.dm-right{right:120px !important}'
- + '.dm-root .dm-game .dm-endbtn.dm-left::before{content:"\\25C0";font-size:10px !important;opacity:.9 !important;line-height:1 !important}'
- + '.dm-root .dm-game .dm-endbtn.dm-right::after{content:"\\25B6";font-size:10px !important;opacity:.9 !important;line-height:1 !important}'
+ + '.dm-root.dm-root .dm-game .dm-endbtn{top:30% !important;width:auto !important;min-width:60px !important;height:34px !important;padding:0 12px !important;border-radius:999px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;transform:translateY(-50%) !important;font:900 15px Tajawal,sans-serif !important;color:#FFE9A8 !important;background:linear-gradient(180deg,rgba(12,46,38,.97),rgba(5,24,19,.97)) !important;box-shadow:0 0 0 2px rgba(255,214,140,.85),0 6px 16px rgba(0,0,0,.5) !important;z-index:8 !important}'
+ + '.dm-root.dm-root .dm-game .dm-endbtn.dm-left{left:120px !important}'
+ + '.dm-root.dm-root .dm-game .dm-endbtn.dm-right{right:120px !important}'
+ + '.dm-root.dm-root .dm-game .dm-endbtn.dm-left::before{content:"\\25C0";font-size:10px !important;opacity:.9 !important;line-height:1 !important}'
+ + '.dm-root.dm-root .dm-game .dm-endbtn.dm-right::after{content:"\\25B6";font-size:10px !important;opacity:.9 !important;line-height:1 !important}'
  + '}'
  /* شاشة ضيقة أفقي: زرار الصوت بيلبس على أفاتار اللاعب — ننزّل الأفاتار سطر */
  + '@media (orientation:landscape) and (max-width:1000px){'
  + '.dm-root .dm-game .dm-seat-me{top:58px !important}'
- + '.dm-root .dm-game .dm-endbtn{top:30% !important;min-width:52px !important;height:30px !important;font-size:13px !important}'
+ + '.dm-root.dm-root .dm-game .dm-endbtn{top:30% !important;min-width:52px !important;height:30px !important;font-size:13px !important}'
  + '}'
  /* الكاركتر قاعد على حد الترابيزة من جوه على اليمين */
  + '.dm-game>.pp-wrap{position:absolute !important;bottom:calc(var(--ts-hand) - 6px) !important;right:10px !important;left:auto !important;width:auto !important;max-width:none !important;justify-content:flex-end !important;z-index:7 !important}';
@@ -86,7 +86,10 @@ function syncOppCount(){
   if (!b) { b = document.createElement('span'); b.className = 'dm-oppcount'; seat.appendChild(b); }
   if (b.textContent !== count) b.textContent = count;
 }
-setInterval(syncOppCount, 700);
+setInterval(function(){
+  try { if (st.parentNode && st.parentNode.lastElementChild !== st) st.parentNode.appendChild(st); } catch(e){}
+  syncOppCount();
+}, 700);
 
 window.TableSys = { version: 1, css: CSS };
 })();
