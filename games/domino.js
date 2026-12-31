@@ -99,9 +99,9 @@ var CSS = `
 .dm-table{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:34px 10px 0;}
 .dm-mid{display:flex;flex:1;min-height:0;gap:6px;width:100%;align-items:center;}
 .dm-seat{display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
-.dm-seat-side{width:44px;flex-direction:column;gap:4px;}
+.dm-seat-side{width:40px;flex-direction:column;gap:4px;align-items:center;overflow:visible;}
 /* my own plate sits bottom-left, opposite the opponent, the way the café table reads */
-.dm-seat-me{position:absolute;left:10px;bottom:150px;z-index:6;display:flex;flex-direction:row;align-items:center;gap:6px;
+.dm-seat-me{position:absolute;left:10px;bottom:216px;z-index:6;display:flex;flex-direction:row;align-items:center;gap:6px;
   padding:3px 10px 3px 4px;border-radius:999px;
   background:linear-gradient(180deg,rgba(24,50,40,.92),rgba(6,22,16,.95));
   border:1px solid rgba(214,176,90,.62);
