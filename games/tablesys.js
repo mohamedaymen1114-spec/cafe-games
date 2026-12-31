@@ -16,6 +16,11 @@ var CSS = ''
  /* أحجار اللوح تكبر مع منطقتها (٤٠٪) بدل ما تسبح في فيلت فاضي */
  + '.dm-game.dm-root .dm-chain .dm-tile.dm-b{--w:104px !important;--h:62px !important}'
  + '.dm-game.dm-root .dm-chain{gap:4px !important}'
+ /* الذاكرة: مفيش خصم ولا إيد — البار ١٠٪ واللوح ياخد ٦٥٪ والشرايط ٢٥٪ */
+ + '.mm-game.mm-root>.mm-hud{flex:0 0 var(--ts-top) !important;height:var(--ts-top) !important;min-height:0 !important}'
+ + '.mm-game.mm-root>.mm-mid{flex:1 1 auto !important;min-height:0 !important;justify-content:flex-start !important;gap:6px !important}'
+ + '.mm-game.mm-root .mm-board{flex:0 0 74% !important;min-height:0 !important;margin:auto !important}'
+ + '.mm-game.mm-root .mm-side{flex:0 0 auto !important}'
  /* الكاركتر على حد الترابيزة من جوه */
  + '.dm-game>.pp-wrap{bottom:calc(var(--ts-hand) + 6px) !important}';
 var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
