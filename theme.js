@@ -148,6 +148,10 @@ var CSS = `
 /* إصلاح عام لكل صفوف الـHUD في كل الألعاب: صف ٣ كروت لازم يدخل في ٣٦٠px
    (كان بيخرج من الشمال في السباق والأماكن والرماية وغيرهم) */
 var HUD_FIX = [
+  /* زرار الصوت: في الهيدر فوق شمال في كل لعبة، مش فوق اللوحة */
+  'html body .cafe-sound,html body .cafe-snd,html body .cafe-icon.cafe-sound{position:fixed!important;',
+  '  top:8px!important;bottom:auto!important;left:8px!important;right:auto!important;z-index:9999!important}',
+
   '.rc-hud,.ar-hud,.hk-row,.pn-row,.plc-hud,.ld3-top,.sm-row,.b3-hud,.rs-hud,.pl-hud,.gp-hud,.mm3-top,.mj3-top,.sd3-top{',
   '  display:flex!important;gap:6px!important;padding:0 10px!important;',
   '  left:0!important;right:0!important;max-width:100%!important;box-sizing:border-box!important;',
