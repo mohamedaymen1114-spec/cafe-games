@@ -140,7 +140,7 @@ var CSS = [
   'html body .cafe-host .sm-tip{background:rgba(10,18,13,.7) !important;border-color:rgba(243,197,106,.2) !important;color:rgba(240,236,255,.85) !important}',
   'html body .cafe-host [class$="-track"]{background:rgba(243,197,106,.16) !important;box-shadow:inset 0 0 0 1px rgba(243,197,106,.3) !important}',
   'html body .cafe-host .sm-stage,html body .cafe-host .dt-stage{flex:0 0 auto !important}',
-  'html body .cafe-host .sm-pad,html body .cafe-host .dt-field{max-width:100% !important}',
+  'html body .cafe-host .dt-field{max-width:100% !important}',
   'html body .cafe-host .sm-tip,html body .cafe-host .dt-tip{flex:1 1 auto !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important}',
 'html body .cafe-host .sl-mid{align-items:flex-start !important;justify-content:flex-start !important;padding-top:6px !important}',
 'html body .cafe-host .cp-name{display:none !important}',
