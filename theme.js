@@ -152,10 +152,13 @@ var HUD_FIX = [
   '  display:flex!important;gap:6px!important;padding:0 10px!important;',
   '  left:0!important;right:0!important;max-width:100%!important;box-sizing:border-box!important;',
   '  justify-content:center!important;flex-wrap:wrap!important;top:64px!important}',
-  '.rc-pill,.ar-pill,.hk-box,.pn-box,.plc-pill,.ld3-pill,.rs-pill,.pl-pill,.gp-pill,.mm3-pill,.mj3-pill,.sd3-pill{',
+  '.rc-pill,.ar-pill,.hk-box,.pn-box,.plc-pill,.ld3-pill,.rs-pill,.pl-pill,.gp-pill,.mj3-pill,.sd3-pill{',
   '  flex:1 1 0!important;min-width:0!important;overflow:hidden!important;',
   '  text-overflow:ellipsis!important;white-space:nowrap!important;',
-  '  padding-left:6px!important;padding-right:6px!important}'
+  '  padding-left:6px!important;padding-right:6px!important}',
+  /* كارت الذاكرة فيه ٣ إحصائيات في بيل واحد — يلتف على سطرين بدل ما يتقص */
+  '.mm3-top{flex-wrap:wrap!important}',
+  '.mm3-pill{flex:0 1 auto!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:12px!important}'
 ].join('\n');
 function inject(){
   if (document.getElementById('cafe-theme')) return;
