@@ -238,7 +238,7 @@ function ensureCSS(){
     '.sng-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:166px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
     'border:2px solid #D9A94C;border-radius:16px;padding:9px 22px;color:#F7F1DF;font:700 20px/1.3 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;white-space:nowrap}',
-    '.sng-play{position:absolute;left:50%;transform:translateX(-50%);top:58px;border:2px solid #D9A94C;border-radius:14px;',
+    '.sng-play{position:absolute;left:50%;transform:translateX(-50%);top:82px;min-width:170px;text-align:center;border:2px solid #D9A94C;border-radius:14px;',
     'background:linear-gradient(180deg,#245039,#0E2A1E);color:#F7F1DF;font:800 17px/1.2 Tajawal,system-ui,sans-serif;padding:8px 20px;cursor:pointer;z-index:7}',
     '.sng-again{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;background:linear-gradient(180deg,#E3B65C,#B8862F);',
     'border:2px solid #FFE9B0;border-radius:14px;padding:10px 28px;color:#241703;font:800 19px/1.2 Tajawal,system-ui,sans-serif;cursor:pointer;display:none;z-index:8}'
