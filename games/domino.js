@@ -769,7 +769,7 @@ var CSS = `
 /* لاندسكيب: اللوبي ياخد عرض الشاشة بدل عمود ٣٠٠px في النص */
 @media (min-width:900px) and (orientation:landscape){
   .dm-home{justify-content:center !important;padding:16px 40px 26px !important}
-  .dm-home > .cv-cover{width:100% !important;max-width:1560px !important;margin:0 auto !important;border-radius:24px !important;background:linear-gradient(180deg,rgba(20,83,58,.92),rgba(11,51,38,.96)) !important;border:1px solid rgba(243,197,106,.4) !important;padding:18px 26px !important}
+  .dm-home > .cv-cover{width:100% !important;max-width:calc(100% - 48px) !important;margin:0 auto !important;border-radius:24px !important;background:linear-gradient(180deg,rgba(20,83,58,.92),rgba(11,51,38,.96)) !important;border:1px solid rgba(243,197,106,.4) !important;padding:18px 26px !important}
   /* ستارة الصورة الغامقة بتاعة الكارت: مش محتاجينها لأن خلفية الكارت خضرا مش صورة —
      كانت بترسم شريط أسود فوق عنوان الشاشة */
   .dm-home > .cv-cover.cv-photo::before{background:none !important}

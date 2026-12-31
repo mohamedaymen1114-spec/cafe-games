@@ -8,7 +8,7 @@ var CSS = `
 .bj-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#14412F;box-shadow:inset 0 0 0 2000px #14412F;color:#F6EAD2;font-family:'Tajawal','Cairo',system-ui,sans-serif}
 .bj-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .bj-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.bj-top{position:absolute;top:0;left:0;right:112px;z-index:6;display:flex;align-items:center;gap:7px;padding:8px 12px 6px;justify-content:center;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,9,.82),rgba(4,12,9,0))}
+.bj-top{position:absolute;top:0;left:0;right:24px;z-index:6;display:flex;align-items:center;gap:7px;padding:8px 12px 6px;justify-content:center;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,9,.82),rgba(4,12,9,0))}
 .bj-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(4,20,14,.72);border:1px solid rgba(243,197,106,.45);border-radius:999px;padding:3px 12px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .bj-tag b{color:#FFF6DE;font-size:13px}
 .bj-msg{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:70;width:max-content;max-width:88%;text-align:center;font:900 14px 'Tajawal',sans-serif;

@@ -48,7 +48,7 @@ var CSS = `
 .sl-toast{position:absolute;left:50%;top:8%;transform:translateX(-50%);font:900 12px 'Tajawal',sans-serif;
   color:#0E1A14;background:#FFE9A8;border-radius:999px;padding:5px 14px;opacity:0;transition:opacity .25s;z-index:7}
 .sl-toast.show{opacity:1}
-.sl-score{position:absolute;right:78px;top:10px;z-index:3;font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;
+.sl-score{position:absolute;right:24px;top:10px;z-index:3;font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;
   background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:3px 12px}
 @media (orientation:landscape) and (max-height:560px){
   .sl-root{--cw:min(12vw,16vh)}
