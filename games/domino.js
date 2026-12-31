@@ -812,8 +812,9 @@ var CSS = `
   bottom:auto !important;transform:none !important;max-width:40% !important;text-align:start !important;z-index:7 !important}
 .dm-game .dm-status{color:#FFE9A8 !important;text-shadow:0 1px 4px rgba(0,0,0,.85) !important;font-weight:900 !important;}
 .dm-game .dm-timer{background:linear-gradient(180deg,rgba(10,26,20,.88),rgba(8,20,16,.72)) !important;border:1px solid rgba(243,197,106,.5) !important;border-radius:14px !important;color:#FFE9A8 !important;font-weight:900 !important;padding:6px 12px !important;min-width:96px !important;text-align:center !important}
-.dm-game .dm-timer::after{content:" ثانية";font-size:12px !important;color:rgba(255,233,168,.85) !important}
-.dm-game .dm-wall span::before{content:"السحب ";font-size:12px !important;color:rgba(255,233,168,.85) !important}
+.dm-game .dm-timer::before{content:"⏱ " !important;font-size:13px !important;opacity:.9 !important}
+.dm-game .dm-timer.dm-low{color:#FF7B63 !important;border-color:rgba(255,110,80,.85) !important;background:linear-gradient(180deg,rgba(70,12,8,.92),rgba(40,6,4,.85)) !important}
+.dm-game .dm-wall{display:none !important}
 `;
 
 function injectStyles(){
