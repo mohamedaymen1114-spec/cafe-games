@@ -250,7 +250,7 @@ function renderTable(){
     var n=G.hands[0].length;
     var _n=G.hands[0].length, _t=(_n>1)?(i-(_n-1)/2)/((_n-1)/2):0;
     m.position.set(_t*2.75, 0.02+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
-    m.rotation.set(Math.PI/2, 0, -_t*0.16);
+    m.rotation.set(Math.PI/2, 0, _t*0.14);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
     B.hand.push(m);
