@@ -249,9 +249,9 @@ function build(host){
   /* ٤ كشافات معلّقة */
   [[-6,0,-5],[6,0,-5],[-6,0,5],[6,0,5]].forEach(function(p){
     var lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.5,0.36,16), MAT.gold);
-    lamp.position.set(p[0]*0.45,15.0,p[2]*0.45); scene.add(lamp);   /* فوق مجال الرؤية: جسم الكشاف ميبانش في الكادر، الإضاءة شغالة */
+    lamp.position.set(p[0]*0.45,20.0,p[2]*0.45); scene.add(lamp);   /* فوق مجال الرؤية: جسم الكشاف ميبانش في الكادر، الإضاءة شغالة */
     var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.26,14,12), new THREE.MeshBasicMaterial({ color:0xFFE6B8 }));
-    bulb.position.set(p[0]*0.45,14.78,p[2]*0.45); scene.add(bulb);
+    bulb.position.set(p[0]*0.45,19.78,p[2]*0.45); scene.add(bulb);
   });
 
   /* قاعدة خشب */
