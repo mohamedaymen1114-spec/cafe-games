@@ -151,7 +151,7 @@ var HUD_FIX = [
   '.rc-hud,.ar-hud,.hk-row,.pn-row,.plc-hud,.ld3-top,.sm-row,.b3-hud,.rs-hud,.pl-hud,.gp-hud,.mm3-top,.mj3-top,.sd3-top{',
   '  display:flex!important;gap:6px!important;padding:0 10px!important;',
   '  left:0!important;right:0!important;max-width:100%!important;box-sizing:border-box!important;',
-  '  justify-content:center!important;flex-wrap:nowrap!important}',
+  '  justify-content:center!important;flex-wrap:wrap!important;top:64px!important}',
   '.rc-pill,.ar-pill,.hk-box,.pn-box,.plc-pill,.ld3-pill,.rs-pill,.pl-pill,.gp-pill,.mm3-pill,.mj3-pill,.sd3-pill{',
   '  flex:1 1 0!important;min-width:0!important;overflow:hidden!important;',
   '  text-overflow:ellipsis!important;white-space:nowrap!important;',

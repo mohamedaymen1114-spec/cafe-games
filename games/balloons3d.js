@@ -72,7 +72,7 @@ function fitCam(cam,W,H){
     var ok=true;
     for(var i=0;i<pts.length;i++){
       var q=pts[i].clone().project(cam);
-      if(Math.abs(q.x)>0.95||Math.abs(q.y)>0.95){ ok=false; break; }
+      if(Math.abs(q.x)>0.88||Math.abs(q.y)>0.88){ ok=false; break; }   /* 0.95 كان بيخلّي الشبكة تلمس الحواف */
     }
     if(ok){ best=d; found=true; break; }
   }
