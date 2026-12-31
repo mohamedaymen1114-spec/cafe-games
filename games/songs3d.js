@@ -51,7 +51,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 3.68, 5.03); cam.lookAt(0, 0.47, -0.23);
+  cam.position.set(0, 3.95, 5.75); cam.lookAt(0, 0.52, -0.25);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
@@ -108,7 +108,7 @@ function build(host){
   var stylus=new THREE.Mesh(new THREE.ConeGeometry(0.028,0.09,8), armMat);
   stylus.position.set(1.25,0.152,-0.064); sc.add(stylus);
 
-  sc.position.y=0.62;
+  sc.position.y=0.70;
   B.ren=ren; B.sc=sc; B.cam=cam; B.vinyl=vinyl; B.W=W; B.H=H; B.spot=spot;
   return {ren:ren,sc:sc,cam:cam};
 }
