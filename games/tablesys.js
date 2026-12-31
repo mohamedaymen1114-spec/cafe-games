@@ -34,7 +34,10 @@ var CSS = ''
  + '.dm-root .dm-game .dm-seat-top .dm-oppcount, .dm-root .dm-game .dm-seat-top .dm-count{display:inline-grid !important;place-items:center !important;min-width:32px !important;height:32px !important;padding:0 8px !important;border-radius:999px !important;font:900 16px Tajawal,sans-serif !important;color:#2A1B04 !important;background:linear-gradient(180deg,#FFE9A8,#E0A63A) !important;box-shadow:0 3px 10px rgba(0,0,0,.45) !important}'
  /* اللوح: سلسلة أفقية في التلت العلوي */
  + '.dm-root .dm-game .dm-chain{padding:14px 150px 92px 150px !important}'
- + '.dm-root .dm-game .dm-tile.dm-b{--w:92px !important;--h:46px !important}'
+ + '.dm-root .dm-game .dm-chain .dm-tile.dm-b{--w:118px !important;--h:59px !important}'
+ + '.dm-root .dm-game .dm-chain .dm-tile.dm-b.dm-h{width:118px !important;height:59px !important}'
+ + '.dm-root .dm-game .dm-chain .dm-tile.dm-b.dm-v{width:59px !important;height:118px !important}'
+ + '.dm-root .dm-game .dm-chain .dm-tile.dm-b .dm-pip{width:15% !important}'
  + '.dm-root .dm-game .dm-bet{top:auto !important;bottom:6px !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;font-size:13px !important;opacity:.85 !important}'
  /* الإيد: أحجار كبيرة بإطار دهبي، صف واحد في النص، وشريط الأرقام تحتها */
  + '.dm-root .dm-game>.dm-handwrap{position:absolute !important;left:0 !important;right:0 !important;bottom:0 !important;height:25% !important;padding:2px 0 26px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;gap:0 !important}'
