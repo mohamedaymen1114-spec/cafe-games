@@ -333,12 +333,14 @@ function fitCam(cam, W, H){
   /* الكاميرا بتظبط نفسها: اللوح كله داخل الكادر مهما كان مقاس الشاشة */
   var fov=40*Math.PI/180, vh=2*Math.tan(fov/2);
   var aspect=(W||900)/(H||480);
-  var dW=(20.4*1.0)/(vh*aspect);
-  var dV=(12.6*1.0)/vh;
+  /* البورتريه ٣٦٠×٨٠٠: اللوح بيتلف ٩٠° في الكادر (الضلع الطويل لفوق) وبيملا العرض */
+  var dW=(12.6*1.0)/(vh*aspect);
+  var dV=(17.7*1.0)/vh;
   var d=Math.max(dW,dV);
   cam.aspect=aspect;
-  cam.position.set(0, d*0.70, d*0.66);
-  cam.lookAt(0,0,0.22);
+  if(aspect<0.8){ cam.position.set(d*0.50, d*0.866, 0); }
+  else { cam.position.set(0, d*0.70, d*0.66); }
+  cam.lookAt(0,0,0);
   cam.updateProjectionMatrix();
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }

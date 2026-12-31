@@ -129,7 +129,7 @@ function snake(a,b){
 function fitCam(cam,W,H){
   var aspect=(W||900)/(H||480);
   cam.aspect=aspect;
-  var th=(aspect<0.8?62:44)*Math.PI/180, ext=HALF+0.62, best=34;
+  var th=(aspect<0.8?70:44)*Math.PI/180, ext=HALF+0.62, best=34;
   var pts=[];
   [[-ext,0,-ext],[ext,0,-ext],[-ext,0,ext],[ext,0,ext],[-ext,1.0,-ext],[ext,1.0,-ext],[-ext,1.0,ext],[ext,1.0,ext]].forEach(function(c){
     pts.push(new THREE.Vector3(c[0],c[1],c[2]));
@@ -153,7 +153,7 @@ function fitCam(cam,W,H){
 }
 function build(host){
   if(!MAT.wood) buildMats();
-  var W=host.clientWidth||900, H=(host.clientHeight||480)-96;
+  var W=host.clientWidth||900, H=(host.clientHeight||480)-200;
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   ren.setSize(W,H,false);
@@ -163,7 +163,7 @@ function build(host){
      السفلي بارتفاع ٩٦px، فاللوح كله بيرتفع عن الزراير */
   ren.domElement.style.position = 'absolute';
   ren.domElement.style.left = '0'; ren.domElement.style.right = '0';
-  ren.domElement.style.top = '0'; ren.domElement.style.bottom = '96px';
+  ren.domElement.style.top = '104px'; ren.domElement.style.bottom = '96px';
   host.appendChild(ren.domElement);
 
   var scene=new THREE.Scene(); scene.background=new THREE.Color(0x2E5A42); scene.environment=makeEnv(ren);
