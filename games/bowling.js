@@ -122,7 +122,8 @@ function buildScene(field){
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x0A2E1F);
   scene.fog=new THREE.Fog(0x0A2E1F, 10, 30);
-  var cam=new THREE.PerspectiveCamera(42, 0.75, 0.1, 60);
+  /* البن كان صغير على شاشة التليفون: زوّدنا التقريب من ٤٢° لـ٣٤° */
+  var cam=new THREE.PerspectiveCamera(34, 0.75, 0.1, 60);
   cam.position.set(0, 1.28, 3.35); cam.lookAt(0, 0.30, -7.5);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.5));
