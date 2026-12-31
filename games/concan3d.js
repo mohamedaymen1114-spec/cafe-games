@@ -380,9 +380,11 @@ function renderTable(){
   try{
     var _dbg=[];
     B.hand.forEach(function(mm,ii){
-      var _m=mm.material&&mm.material.length?mm.material[2]:mm.material;
       var _c=mm.userData.card||{};
-      _dbg.push(ii+':'+(_c.r||'?')+(_c.s||'?')+' map='+(_m&&_m.map?'Y':'N')+( _m&&_m.map?(' t='+String(_m.map.uuid).slice(-6)):'')+' mat='+String(_m&&_m.uuid).slice(-6)+' vis='+(mm.visible?1:0)+' y='+mm.position.y.toFixed(3));
+      var _top=null,_kids=0;
+      mm.traverse(function(o){ if(o.isMesh){ _kids++; if(!_top && o.material && o.material.map) _top=o; } });
+      var _m=_top?_top.material:null;
+      _dbg.push(ii+':'+(_c.r||'?')+(_c.s||'?')+' kids='+_kids+' map='+(_m?'Y':'N')+(_m?(' t='+String(_m.map.uuid).slice(-5)+' m='+String(_m.uuid).slice(-5)):'')+' y='+mm.position.y.toFixed(3));
     });
     _dbg.push('handLen='+B.hand.length+' cards='+B.cards.children.length);
     var _d=document.getElementById('cc-dbg');
