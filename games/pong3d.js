@@ -56,7 +56,7 @@ function buildMats(){
   B.railMat=new THREE.MeshPhysicalMaterial({ map:tex(metalCanvas(),2,1), roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.0 });
   B.bodyMat=new THREE.MeshPhysicalMaterial({ color:0x14382C, roughness:0.42, metalness:0.30, clearcoat:0.55, envMapIntensity:0.7 });
   B.ballMat=new THREE.MeshPhysicalMaterial({ map:tex(ballCanvas(),1,1), color:0xFFFFFF, roughness:0.55, metalness:0.02, clearcoat:0.35, envMapIntensity:0.6 });
-  B.netMat=new THREE.MeshBasicMaterial({ map:tex(netCanvas(),16,2), color:0xFFF6E2, transparent:true, alphaTest:0.45, opacity:1, side:THREE.DoubleSide, depthWrite:false });
+  B.netMat=new THREE.MeshBasicMaterial({ map:tex(netCanvas(),9,2), color:0xFFF6E2, transparent:true, alphaTest:0.45, opacity:1, side:THREE.DoubleSide, depthWrite:false });
   B.meMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
   B.foeMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
 }
@@ -277,7 +277,7 @@ function fitCam(cam, aspect){
   var want=3.02;                          /* طول الطربيزة + هامش بسيط */
   var D=(want/2)/Math.tan(hfov*0.475);    /* مسافة أفقية على محور الطول */
   var H=D*0.70;                           /* ارتفاع: بتبص لتحت ~35 درجة */
-  var yaw=0.34;                           /* ميل بسيط عشان الشبكة تبان شبكة مش عمود */
+  var yaw=0.135;                           /* ميل بسيط عشان الشبكة تبان شبكة مش عمود */
   cam.position.set(D*Math.cos(yaw), H, D*Math.sin(yaw));
   cam.lookAt(0,0,0.02);
   cam.updateProjectionMatrix();
