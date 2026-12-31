@@ -240,8 +240,12 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
-    var _n=G.hands[0].length, _t=(_n>1)?(i-(_n-1)/2)/((_n-1)/2):0;
-    m.position.set(_t*2.72*_sx, 0.02, 2.95+i*0.022);
+    /* إيد طويلة تتقسم صفّين (٧ فوق ٦): كارت واحد في صف من ١٣ بيبقى ٢٤px على
+       شاشة ٣٦٠ وده مش مقروء، صفّين بيدّي كل كارت الضعف */
+    var _n=G.hands[0].length, _rows=(_n>7)?2:1, _per=Math.ceil(_n/_rows);
+    var _r=Math.floor(i/_per), _cnt=(_r===0)?_per:(_n-_per), _k=i%_per;
+    var _t=(_cnt>1)?(_k-(_cnt-1)/2)/((_cnt-1)/2):0;
+    m.position.set(_t*2.72*_sx, 0.02, (_rows===2?2.72:2.95) + _r*0.62 + i*0.022);
     m.rotation.set(Math.PI/2, 0, 0);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
