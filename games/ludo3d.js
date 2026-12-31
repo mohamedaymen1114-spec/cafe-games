@@ -477,8 +477,8 @@ function setDieFace(v){
 }
 var HUD=null;
 function hudHtml(){
-  return '<div class="ld3-top">'+
-    '<button class="ld3-exit">↩ انسحاب من الجيم</button>'+
+  return '<button class="ld3-exit">↩ انسحاب من الجيم</button>'+
+    '<div class="ld3-top">'+
     '<span class="ld3-pill ld3-you">أنت <b class="ld3-me">0</b></span>'+
     '<span class="ld3-pill ld3-diepill">الزهر <b class="ld3-die">—</b></span>'+
     '<span class="ld3-pill">الخصوم</span></div>'+
