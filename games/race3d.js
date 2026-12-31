@@ -26,9 +26,9 @@ function sandCanvas(){
 function skyCanvas(){
   var W=1024,H=512,c=cv(W,H),g=c.getContext('2d');
   var gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0.00,'#4A90C4');
-  gr.addColorStop(0.28,'#6FA9CF');
-  gr.addColorStop(0.50,'#9CC4DC');
+  gr.addColorStop(0.00,'#7FBBE4');
+  gr.addColorStop(0.28,'#9DCBE8');
+  gr.addColorStop(0.50,'#BEDCEF');
   gr.addColorStop(0.62,'#9CC6DC');
   gr.addColorStop(0.70,'#D6E6E4');
   gr.addColorStop(0.76,'#F2E4C2');
@@ -313,7 +313,7 @@ function mount(host){
   btn.addEventListener('click', function(e){ e.stopPropagation(); resetGame(); });
   var brk=document.createElement('button');
   brk.className='rc-brake'; brk.type='button'; brk.textContent='فرامل';
-  brk.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:7;padding:14px 44px;border-radius:14px;border:2px solid #F2D48A;background:linear-gradient(180deg,#C0392B,#8E2318);color:#FFF3D6;font-family:inherit;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:none;user-select:none';
+  brk.style.cssText='position:absolute;right:26px;bottom:22px;left:auto;transform:none;z-index:7;padding:16px 46px;border-radius:16px;border:2px solid #FFE9B0;background:linear-gradient(180deg,#E3B65C,#B8862F);color:#241703;font-family:inherit;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.5);touch-action:none;user-select:none';
   w.appendChild(brk);
   ['pointerdown','touchstart'].forEach(function(ev){ brk.addEventListener(ev,function(e){ G.brake=true; e.preventDefault(); e.stopPropagation(); },{passive:false}); });
   ['pointerup','pointerleave','pointercancel','touchend','touchcancel'].forEach(function(ev){ brk.addEventListener(ev,function(e){ G.brake=false; e.preventDefault(); },{passive:false}); });

@@ -207,7 +207,7 @@ function build(host){
     g.position.set(p[0],0,p[1]); sc.add(g);
     var hl=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.035,10,36), new THREE.MeshBasicMaterial({ color:0xF3C56A }));
     hl.rotation.x=Math.PI/2; hl.position.set(p[0],0.06,p[1]); hl.visible=false; sc.add(hl);
-    B.tables.push({ pos:p, group:g, hl:hl, busy:false, order:null, cust:null, ord:ord });
+    B.tables.push({ pos:p, group:g, hl:hl, busy:false, order:null, cust:null, ord:ord, props:[plate,cup,cnd,flame] });
   });
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.W=W; B.H=H;
@@ -284,20 +284,25 @@ function makeCustomer(item, sit){
   return g;
 }
 
+function setProps(t,on){
+  if(!t||!t.props) return;
+  t.props.forEach(function(m){ m.visible=on; });
+  if(t.ord) t.ord.visible=on&&!!t.order;
+}
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
 function resetGame(){
   S={ coins:0, served:0, miss:0, left:ROUND_TIME, over:false, spawnT:0, active:-1, flash:0 };
   B.tables.forEach(function(t){
     if(t.cust){ B.sc.remove(t.cust); t.cust=null; }
-    t.busy=false; t.order=null; t.hl.visible=false;
+    t.busy=false; t.order=null; t.hl.visible=false; setProps(t,false);
   });
   CUSTS=[];
   if(HUD.btn) HUD.btn.style.display='none';
   if(HUD.opts) HUD.opts.style.bottom='22px';
   updateHUD();
   say('خد الطلب الصح — الزبون اللي عليه إطار دهبي هو اللي مستني');
-  spawnOne(); spawnOne(); spawnOne(); spawnOne(); spawnOne();
+  spawnOne(); spawnOne(); spawnOne(); spawnOne(); spawnOne(); spawnOne();
 }
 function spawnOne(){
   var free=B.tables.filter(function(t){ return !t.busy; });
@@ -311,6 +316,7 @@ function spawnOne(){
   c.rotation.y=0;
   B.sc.add(c);
   t.cust=c; t.busy=true; t.order=item; t.wait=16;
+  setProps(t,true);
   if(t.ord){ t.ord.visible=true; t.ord.material.color.setHex(item.color); }
   CUSTS.push(t);
   if(S.active<0) setActive(); else updateBubbles();
@@ -336,7 +342,7 @@ function serve(itemId, btn){
     say('تمام!');
     if(btn){ btn.classList.add('ok'); setTimeout(function(){ btn.classList.remove('ok'); }, 220); }
     floatAt(t.cust,'+10');
-    B.sc.remove(t.cust); t.cust=null; t.busy=false; t.order=null; if(t.ord) t.ord.visible=false;
+    B.sc.remove(t.cust); t.cust=null; t.busy=false; t.order=null; setProps(t,false);
     S.active=-1; setActive(); spawnOne();
   } else {
     S.coins=Math.max(0,S.coins-5); S.miss++;
@@ -453,7 +459,7 @@ function mount(host){
           tb.bub.textContent=tb.order.name+(tb.wait<6?' ('+Math.ceil(tb.wait)+')':'');
         }
         if(tb.wait<=0){
-          B.sc.remove(tb.cust); tb.cust=null; tb.busy=false; tb.order=null; if(tb.ord) tb.ord.visible=false;
+          B.sc.remove(tb.cust); tb.cust=null; tb.busy=false; tb.order=null; setProps(tb,false);
           S.coins=Math.max(0,S.coins-3); S.miss++;
           say('الزبون زهق ومشي — -3');
           S.active=-1; setActive(); updateHUD();
