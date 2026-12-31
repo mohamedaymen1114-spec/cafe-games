@@ -3838,7 +3838,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1807';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1808';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -8020,7 +8020,7 @@ function renderLobbyHome(){
   [{ lab:'الصندوق اليومي', sub:'كوينز كل يوم', art:'assets/art/coins/coins_box_512.png',
      go:function(){ CafeAudio.sfx('tap'); try { Coins.claimDaily(); } catch(e){ try { Coins.claimDaily(); } catch(e2){} } } },
    { lab:'عجلة الحظ', sub:'لفّة كل يوم', art:'assets/cards/card-roulette.webp',
-     go:function(){ CafeAudio.sfx('tap'); notice('عجلة الحظ قريباً جداً.'); } }]
+     go:function(){ CafeAudio.sfx('tap'); launch('wheelluck'); } }]
   .forEach(function(it){
     var b = el('button','lb-promo-card');
     var im = document.createElement('img');
