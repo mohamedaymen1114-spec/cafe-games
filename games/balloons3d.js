@@ -122,6 +122,9 @@ function build(host){
   B.root=new THREE.Group(); scene.add(B.root);
   B.scene=scene; B.cam=cam; B.ren=ren; B.host=host; B.ready=true;
   fitCam(cam,W,H);
+  /* أول تركيب بتحصل قبل ما الحاوية تاخد مقاسها الحقيقي، فالكاميرا كانت بتتحسب على ٩٠٠×٤٨٠
+     والشبكة تطلع برّه الشاشة في البورتريه. إعادة حساب بعد ما المتصفح يكمّل التخطيط. */
+  setTimeout(function(){ try{ var _w=host.clientWidth||W, _h=host.clientHeight||H; ren.setSize(_w,_h,false); fitCam(cam,_w,_h); render(); }catch(e){} }, 120);
   deal();
   return { destroy:function(){ try{ if(timer){clearInterval(timer);timer=null;} ren.dispose(); }catch(e){} host.innerHTML=''; B.ready=false; } };
 }
