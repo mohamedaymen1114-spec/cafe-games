@@ -160,6 +160,8 @@ function fitCam(cam,W,H){
   var a=W/H; cam.fov=40;
   cam.position.set(0,7.0,8.8); cam.lookAt(0,-0.2,0.2);
   if(a>1.35){ cam.position.set(0,6.6,8.2); cam.lookAt(0,-0.15,0.25); cam.fov=39; }
+  /* بورتريه: الكاميرا تبعد بنسبة تحفظ إيد الكروت والخصوم جوه الشاشة (كانت بتتقص من الناحيتين) */
+  if(a<0.75){ var _k=1.28; cam.position.set(0,7.0*_k,8.8*_k); cam.lookAt(0,-0.2,0.2); }
   cam.aspect=a; cam.updateProjectionMatrix();
 }
 function onResize(){
