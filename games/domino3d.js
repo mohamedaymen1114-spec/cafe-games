@@ -444,6 +444,22 @@ function build(host){
   var cam=new THREE.PerspectiveCamera(33, W/H, 0.1, 80);
   cam.position.set(0, 6.10, 5.40);
   cam.lookAt(0, 0, -0.55);
+  /* كادر البورتريه: الزاوية الثابتة ٣٣° كانت بتضيّق المدى الأفقي لثلث على تليفون
+     (360/800 = 0.45) فجناب الترابيزة والسلسلة بيتقصّوا. في البورتريه بنوسّع الزاوية
+     ونبعّد الكاميرا لحد ما العرض المرئي يبقى ٩ وحدات على الأقل. */
+  var CAM_K=5.40/5.40; /* الوضع الأصلي: (0,6.10,5.40) */
+  cam.userData.fit=function(w,h){
+    var a=(w>0&&h>0)?(w/h):1.8;
+    var fov=(a<1.05)?46:33;
+    var t=Math.tan(fov*Math.PI/360);
+    var d=Math.max(8.52, 9.0/(2*t*a));
+    var k=d/8.52;
+    cam.fov=fov; cam.aspect=a;
+    cam.position.set(0, 6.10*k, 5.40*k);
+    cam.lookAt(0,0,-0.55);
+    cam.updateProjectionMatrix();
+  };
+  cam.userData.fit(W,H);
 
   /* الطاولة: جوخ بيملأ الشاشة + حرف خشب بحلية دهبي */
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(15,9.4,1,1), MAT.felt);
@@ -477,7 +493,7 @@ function build(host){
   D.ready=true;
   window.addEventListener('resize', function(){
     var w=host.clientWidth||900, h=host.clientHeight||480;
-    ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); fitRoot(); placeEnds(); render();
+    ren.setSize(w,h,false); if(cam.userData.fit) cam.userData.fit(w,h); else { cam.aspect=w/h; cam.updateProjectionMatrix(); } fitRoot(); placeEnds(); render();
   });
   render();
   (function loop(){ if(!D.ready) return; render(); requestAnimationFrame(loop); })();
@@ -587,7 +603,12 @@ function faceAt(p, side){
 /* شاشة ضيقة (موبايل بالطول): نصغّر الطاولة كلها عشان تبان كاملة */
 function fitRoot(){
   if(!D.root||!D.cam) return;
-  var a=D.cam.aspect||1.8, vis=7.43*a, k=Math.min(1, vis/10.2);
+  /* العرض المرئي الحقيقي من زاوية الكاميرا وبعدها (مش رقم ثابت)، عشان توسيع
+     الزاوية في البورتريه مايخليش fitRoot يصغّر السلسلة من غير داعي. */
+  var c=D.cam, a=c.aspect||1.8;
+  var d=c.position.length();
+  var vis=2*d*Math.tan((c.fov||33)*Math.PI/360)*a;
+  var k=Math.min(1, vis/10.2);
   D.root.scale.setScalar(k);
 }
 function clearGroup(g){ while(g.children.length){ var c=g.children.pop(); if(c.geometry && c.userData.tmp) c.geometry.dispose(); } }
