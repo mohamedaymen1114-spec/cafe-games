@@ -83,7 +83,8 @@ function decor(){
     d = document.createElement('img');
     d.src = COLORS[i % COLORS.length].img; d.alt = ''; d.className = 'bl-far';
     d.style.left = (3 + (i * 29) % 92) + '%';
-    d.style.top = (2 + (i * 41) % 88) + '%';
+    var tp = (2 + (i * 41) % 88); if (tp > 70) tp = 70 - (i % 3) * 4;
+    d.style.top = tp + '%';
     d.style.width = (22 + (i * 13) % 26) + 'px';
     bg.appendChild(d);
   }

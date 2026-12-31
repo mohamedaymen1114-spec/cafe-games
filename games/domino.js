@@ -707,7 +707,7 @@ var CSS = `
   .dm-game .dm-seat-top .dm-seat-head{flex:0 0 auto !important}
   .dm-game .dm-seat-top .dm-backstack{margin:0 !important}
   /* the stock is a small pile with its number, not a column down the edge */
-  .dm-game .dm-wall{right:20px !important;top:104px !important;bottom:auto !important;width:72px !important;height:72px !important;
+  .dm-game .dm-wall{right:24px !important;top:96px !important;bottom:auto !important;width:72px !important;height:72px !important;background:linear-gradient(180deg,rgba(10,26,20,.88),rgba(8,20,16,.72)) !important;border:1px solid rgba(243,197,106,.5) !important;border-radius:16px !important;align-items:center !important;justify-content:center !important;
     display:flex !important;align-items:center !important;justify-content:center !important;
     background:rgba(6,26,20,.85) !important;border:1px solid rgba(243,197,106,.45) !important;border-radius:16px !important;
     box-shadow:0 8px 18px rgba(0,0,0,.45) !important}
@@ -2108,7 +2108,7 @@ function roomCounts(cb){
 function showRooms(mode, done){
   var card = el('div','dm-card dm-rooms');
   card.appendChild(el('h2', null, 'اختار قيمة اللعب المناسبة'));
-  card.appendChild(el('div','dm-card-sub','قيمة اللعب بتتخصم مرة واحدة عند الدخول. الكسبان بياخد قيمة اللعب + مكافأة.'));
+  card.appendChild(el('div','dm-card-sub','اختار الغرفة عشان تبدأ اللعبة. قيمة اللعب بتتخصم مرة واحدة عند الدخول، والكسبان بياخد قيمة اللعب + مكافأة.'));
   var grid = el('div','dm-rooms-grid');
   card.appendChild(grid);
   var feet = [];
