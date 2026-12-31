@@ -202,6 +202,7 @@ window.CafeFx = { confetti: confetti };
 
 /* رصد أي شاشة فوز جديدة في أي لعبة → كونفيتي */
 var seen = new WeakSet();
+var _touched=[];
 function scan(){
   /* HUD مشترك: «رجوع» (#cafe-exit-btn) ثابت فوق يمين — بنحجز له مساحته في صف الهيدر
      بدل ما صف الكروت يمتد تحته ويركب عليه. الكروت تاخد الباقي، والرجوع ميشيلش مكان كارت */
@@ -216,8 +217,13 @@ function scan(){
         if(_r.closest('.cafe-exit')) continue;
         var _pr=parseFloat(getComputedStyle(_r).paddingRight)||0;
         if(Math.abs(_pr-_ew)>0.5) _r.style.setProperty('padding-right',_ew+'px','important');
+        if(_touched.indexOf(_r)<0) _touched.push(_r);
       }
     }
+  }else{
+    /* بره اللعبة: نرجّع أي صف لمسناه لحاله (اللوبي بيفضل في الـDOM تحت شاشة اللعبة) */
+    for(var _k=0;_k<_touched.length;_k++){ try{ _touched[_k].style.removeProperty('padding-right'); }catch(e2){} }
+    _touched.length=0;
   } }catch(e){}
   /* زرار الصوت: جوه أي لعبة يروح الهيدر فوق شمال. بعض الألعاب بتحط inset inline بـ!important
      فمفيش CSS بيقدر يغيّره — بنكتبه إحنا inline بـ!important بعدهم */
