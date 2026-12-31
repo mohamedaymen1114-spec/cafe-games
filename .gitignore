@@ -1,0 +1,2 @@
+# the apk ships as a GitHub release asset, not in the repo (88 MB per build)
+*.apk
