@@ -84,7 +84,9 @@ function build(host){
   if(!MAT.wood) buildMats();
   var W=host.clientWidth||900, H=host.clientHeight||480;
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
-  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  /* ٢ بكسل/نقطة + خريطة ظل ٢٠٤٨ = حمل تقيل على الأجهزة الضعيفة وبيعلّق التاب في المتصفحات
+     اللي بترسم بالبروسيسور. ١.٥ و١٠٢٤ كفاية جدًا للعبة بالونات. */
+  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   ren.setSize(W,H,false);
   ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=0.94;
@@ -115,7 +117,7 @@ function build(host){
   scene.add(new THREE.AmbientLight(0xE8FFF0,0.24));
   var key=new THREE.SpotLight(0xFFE7C4,220,90,Math.PI/4.4,0.5,1.2);
   key.position.set(-7,12,14); key.target.position.set(0,0,0);
-  key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.normalBias=0.02; key.shadow.radius=4;
+  key.castShadow=true; key.shadow.mapSize.set(1024,1024); key.shadow.bias=-0.0004; key.shadow.normalBias=0.02; key.shadow.radius=4;
   key.shadow.camera.near=2; key.shadow.camera.far=70; scene.add(key); scene.add(key.target);
   var fill=new THREE.DirectionalLight(0xFFF2E2,0.36); fill.position.set(9,7,10); scene.add(fill);
 
