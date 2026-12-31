@@ -24,8 +24,8 @@ var CSS = `
 .sn-tile i{width:10px;height:10px;border-radius:50%;display:block;box-shadow:inset 0 -2px 3px rgba(0,0,0,.5),0 0 6px rgba(255,255,255,.25)}
 .sn-tile span{font:800 10px 'Tajawal',sans-serif;color:#C9BFA8;direction:ltr}
 .sn-tile.on{box-shadow:0 0 0 2px #FFD37A,0 3px 12px rgba(255,211,122,.45)}
-.sn-main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:0 24px;overflow:hidden}
-.sn-stage{position:relative;display:grid;place-items:center;perspective:1500px}
+.sn-main{position:relative;z-index:2;flex:1 1 auto;min-height:0;padding:0;overflow:hidden}
+.sn-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1500px}
 /* الشريط السفلي: الزهر والأزرار بره اللوحة، بارتفاع ثابت بيتحسب منه مقاس اللوحة */
 .sn-bottom{position:relative;z-index:6;flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:0 24px 10px}
 .sn-bottom .sn-msg{min-height:18px;padding:0}
