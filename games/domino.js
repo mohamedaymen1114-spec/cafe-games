@@ -841,6 +841,9 @@ var CSS = `
 /* قيمة اللعب نزلت تحت يمين على الجوخ الفاضي، بعيد عن منطقة اللعب */
 .dm-game .dm-bet{top:auto !important;bottom:8px !important;right:10px !important;left:auto !important;}
 /* شريط القيم المفتوحة بقى نصّين حجر حقيقيين مش أزرار */
+/* الجوخ كان بارتفاع ٣٥٨px جوه حاوية ٤٤٢px → شريط أخضر ميت تحت الترابيزة.
+   الترابيزة بقت تاخد الارتفاع كله لحد الإيد. */
+.dm-game .dm-board{height:100% !important;min-height:0 !important;max-height:none !important;margin:0 !important;}
 .dm-game .dm-strip b{min-width:26px !important;height:24px !important;border-radius:6px !important;
   background:linear-gradient(180deg,#FBF6E6,#E6DCC4) !important;color:#1A2231 !important;
   border:1px solid rgba(120,90,40,.55) !important;box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9) !important;
