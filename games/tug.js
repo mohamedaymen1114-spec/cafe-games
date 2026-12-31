@@ -7,23 +7,23 @@ function num(v){ return String(v); }
 var WIN = 5;                 /* لازم تشدّ 5 خطوات لصالحك */
 var CSS = `
 .tg-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
-  background:radial-gradient(120% 60% at 50% -10%,#3C6BFF 0%,rgba(60,107,255,0) 62%),
-    linear-gradient(180deg,#18307E 0%,#0E2060 58%,#0A1746 100%)!important;background-color:#0A1746!important;
-  color:#EAF0FF;font-family:'Tajawal','Cairo',system-ui,sans-serif;
+  background:radial-gradient(120% 60% at 50% -10%,#2E7A52 0%,rgba(60,107,255,0) 62%),
+    linear-gradient(180deg,#163024 0%,#10231A 58%,#0B1712 100%)!important;background-color:#0B1712!important;
+  color:#EFFFF8;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(58px + env(safe-area-inset-top)) 42px calc(66px + env(safe-area-inset-bottom));
   box-sizing:border-box}
 .tg-top{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
 .tg-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#FFD966;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 .tg-scores{display:flex;gap:8px;justify-content:center}
 .tg-box{display:flex;flex-direction:column;align-items:center;padding:5px 14px;border-radius:12px;
-  border:2px solid #F5C451;background:linear-gradient(180deg,#2B4FC4,#16296E);
+  border:2px solid #F5C451;background:linear-gradient(180deg,#2E7A52,#163024);
   box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .tg-box span{font:800 10px 'Tajawal',sans-serif;color:#FFE9A8}
 .tg-box b{font:900 15px 'Tajawal',sans-serif;color:#fff;direction:ltr}
 .tg-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .tg-field{position:relative;width:100%;flex:1 1 auto;min-height:0;max-height:64vh;border-radius:16px;overflow:hidden;
   border:2px solid rgba(245,196,81,.55);box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.18);
-  background:linear-gradient(180deg,#8FD0FF 0%,#BFE4FF 38%,#7CBF6A 39%,#3E8B3A 62%,#2A6329 100%)}
+  background:linear-gradient(180deg,#F3C56A 0%,#FFE9A8 38%,#7CBF6A 39%,#3E8B3A 62%,#2A6329 100%)}
 .tg-sky{position:absolute;inset:0 0 58% 0;background:radial-gradient(60% 80% at 22% 12%,#FFF6C9,rgba(255,246,201,0) 60%)}
 .tg-cloud{position:absolute;height:14px;border-radius:999px;background:rgba(255,255,255,.85);
   box-shadow:0 3px 6px rgba(0,0,0,.12)}
@@ -78,7 +78,7 @@ var CSS = `
   text-shadow:0 2px 5px rgba(0,0,0,.5)}
 .tg-msg.turn-opp{color:#FFB4B4}
 .tg-power{flex:0 0 auto;position:relative;height:26px;border-radius:999px;overflow:hidden;
-  border:2px solid #F5C451;background:linear-gradient(180deg,#12245F,#0A1746);
+  border:2px solid #F5C451;background:linear-gradient(180deg,#12245F,#0B1712);
   box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
 .tg-zone{position:absolute;left:38%;width:24%;top:0;bottom:0;
   background:linear-gradient(180deg,rgba(74,222,128,.55),rgba(21,156,75,.55))}
@@ -87,7 +87,7 @@ var CSS = `
 .tg-power.off{opacity:.35}
 .tg-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:2px solid rgba(245,196,81,.7);
   background:linear-gradient(180deg,rgba(43,79,196,.95),rgba(14,32,96,.95));
-  font:700 11.5px 'Tajawal',sans-serif;color:#EAF0FF;line-height:1.55}
+  font:700 11.5px 'Tajawal',sans-serif;color:#EFFFF8;line-height:1.55}
 .tg-acts{flex:0 0 auto;display:flex;gap:8px}
 .tg-act{flex:1 1 0;padding:14px 0;border-radius:14px;cursor:pointer;
   font:900 16px 'Tajawal',sans-serif;color:#22160A;border:2px solid #FFF0B8;
