@@ -142,7 +142,7 @@ function fitCam(cam,W,H){
     var ok=true;
     for(var i=0;i<pts.length;i++){
       var p=pts[i].clone().project(cam);
-      if(Math.abs(p.x)>0.94||Math.abs(p.y)>0.94){ ok=false; break; }
+      if(Math.abs(p.x)>0.92||Math.abs(p.y)>0.80){ ok=false; break; }
     }
     if(ok){ best=d; found=true; break; }
   }
