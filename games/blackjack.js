@@ -74,9 +74,16 @@ function settle(){
   S.hidden=false; S.phase='done';
   var guard=0; while(total(S.dealer)<17 && guard++<12) S.dealer.push(draw());
   var d=total(S.dealer), won=0, lost=0, push=0;
+  /* البلاك جاك الحقيقي: ٢١ على أول كرتين بيتدفع ٣:٢ مش ١:١. لو الموزّع كمان
+     عنده بلاك جاك يبقى تعادل، ولو اللاعب ٢١ على ٣ كروت دي مش بلاك جاك وبتاخد ١:١. */
+  var dNatural = (d===21 && S.dealer.length===2);
   for(var i=0;i<S.nBoxes;i++){
     var b=S.boxes[i], p=total(b.hand);
+    var pNatural = (p===21 && b.hand.length===2);
     if(p>21){ b.res='lose'; lost++; }
+    else if(pNatural && !dNatural){ b.res='blackjack'; S.bank += b.bet + Math.round(b.bet*1.5); won++; }
+    else if(pNatural && dNatural){ b.res='push'; S.bank += b.bet; push++; }
+    else if(dNatural){ b.res='lose'; lost++; }
     else if(d>21){ b.res='win'; S.bank += b.bet*2; won++; }
     else if(p>d){ b.res='win'; S.bank += b.bet*2; won++; }
     else if(p===d){ b.res='push'; S.bank += b.bet; push++; }
@@ -84,7 +91,8 @@ function settle(){
   }
   S.wins+=won; S.losses+=lost; S.pushes+=push;
   snd(won?'win':'lose');
-  var head = won>lost ? '<b>كسبت '+won+' بيت</b>' : (won<lost ? '<b>خسرت '+lost+' بيت</b>' : (won? '<b>بيت كسب وبيت خسر</b>' : '<b>تعادل</b>'));
+  var anyBJ = false; for(var q=0;q<S.nBoxes;q++){ if(S.boxes[q].res==='blackjack') anyBJ=true; }
+  var head = anyBJ ? '<b>بلاك جاك! ٣:٢</b>' : (won>lost ? '<b>كسبت '+won+' بيت</b>' : (won<lost ? '<b>خسرت '+lost+' بيت</b>' : (won? '<b>بيت كسب وبيت خسر</b>' : '<b>تعادل</b>')));
   say(head + (d>21 ? ' · الموزّع زاد عن 21 ('+d+')' : ' · الموزّع '+d));
   paint();
 }
