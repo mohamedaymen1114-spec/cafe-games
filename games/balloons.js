@@ -5,16 +5,16 @@
 'use strict';
 
 var COLORS = [
-  { key:'red',    img:'assets/balloons/red.webp' },
-  { key:'orange', img:'assets/balloons/orange.webp' },
-  { key:'yellow', img:'assets/balloons/yellow.webp' },
-  { key:'green',  img:'assets/balloons/green.webp' },
-  { key:'teal',   img:'assets/balloons/teal.webp' },
-  { key:'blue',   img:'assets/balloons/blue.webp' },
-  { key:'purple', img:'assets/balloons/purple.webp' },
-  { key:'pink',   img:'assets/balloons/pink.webp' }
+  { key:'red',    img:'assets/balloons/red.webp?v=1672' },
+  { key:'orange', img:'assets/balloons/orange.webp?v=1672' },
+  { key:'yellow', img:'assets/balloons/yellow.webp?v=1672' },
+  { key:'green',  img:'assets/balloons/green.webp?v=1672' },
+  { key:'teal',   img:'assets/balloons/teal.webp?v=1672' },
+  { key:'blue',   img:'assets/balloons/blue.webp?v=1672' },
+  { key:'purple', img:'assets/balloons/purple.webp?v=1672' },
+  { key:'pink',   img:'assets/balloons/pink.webp?v=1672' }
 ];
-var COLS = 8, ROWS = 6, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
+var COLS = 8, ROWS = 5, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
 
 var CSS = ''
 + '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:36px 10px calc(78px + env(safe-area-inset-bottom,0px));'
