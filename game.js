@@ -750,8 +750,8 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   color:rgba(243,214,160,.72);animation:cafe-name-rise .9s ease-out 1.0s both;}
 
 /* ---------- accounts ---------- */
-.au-wrap{flex:1;display:flex;flex-direction:column;gap:14px;padding:26px 18px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;}
-.au-logo{width:84px;height:84px;margin:6px auto 0;display:grid;place-items:center;
+.au-wrap{flex:1;display:flex;flex-direction:column;gap:8px;padding:16px 18px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;}
+.au-logo{width:60px;height:60px;margin:2px auto 0;display:grid;place-items:center;
   filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));}
 .au-logo img{display:block;width:100%;height:100%;object-fit:contain;}
 .cg-brand-splash{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;overflow:hidden;
@@ -849,11 +849,12 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   border-radius:999px;padding:2px 7px;}
 .av-sec{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px;font-weight:800;color:#FFD98A;letter-spacing:.2px;}
 .av-sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(243,197,106,.4),transparent);}
-.au-note{font-size:11.5px;color:#6F8394;line-height:1.9;text-align:center;margin:0;}
+.au-note{font-size:11.5px;color:#6F8394;line-height:1.55;text-align:center;margin:0;}
 .au-tabs{display:flex;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(243,197,106,.18);border-radius:14px;padding:5px;margin:2px 0 12px;}
 .au-tab{flex:1;appearance:none;border:0;background:transparent;color:#9FB2C2;font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600;font-size:14px;padding:9px 0;border-radius:10px;cursor:pointer;transition:.18s;}
 .au-tab.au-on{background:linear-gradient(180deg,#FFE08F,#E3AE44);color:#2A1B04;box-shadow:0 4px 12px rgba(0,0,0,.35);}
-.au-err{min-height:18px;font-size:12px;color:#F08A7E;text-align:center;margin:6px 0 0;}
+.au-err{min-height:0;font-size:12px;color:#F08A7E;text-align:center;margin:0;}
+.au-err:empty{display:none;}
 .cafe-toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);width:max-content;max-width:min(86vw,560px);z-index:9999;
   background:rgba(18,26,34,.96);color:#F3E7CF;border:1px solid rgba(243,197,106,.35);border-radius:14px;
   padding:11px 16px;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12.5px;line-height:1.7;text-align:center;
@@ -3826,7 +3827,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1661';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1662';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4700,7 +4701,7 @@ function renderAuthServer(){
 
   // Google sign-in: same account system, one tap. Email stays the main path.
   var orRow = el('div','au-or','أو');
-  orRow.style.cssText = 'display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#8FA0AE;font-size:12px;font-weight:800;';
+  orRow.style.cssText = 'display:flex;align-items:center;gap:10px;margin:4px 0 2px;color:#8FA0AE;font-size:12px;font-weight:800;';
   orRow.innerHTML = '<span style="flex:1;height:1px;background:rgba(255,255,255,.10)"></span>أو<span style="flex:1;height:1px;background:rgba(255,255,255,.10)"></span>';
   var gbtn = el('button','cafe-btn cafe-ghost au-google');
   gbtn.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;';
@@ -4726,7 +4727,7 @@ function renderAuthServer(){
   /* the fastest door in the app: one tap and the account is real, on the server, with
      the coins on it. the training door stays underneath for a phone with no network */
   var quick = el('button','cafe-btn','ابدأ اللعب دلوقتي');
-  quick.style.cssText = 'margin-top:14px;';
+  quick.style.cssText = 'margin-top:4px;';
   quick.addEventListener('click', function(){
     if (quick.disabled) return;
     quick.disabled = true; quick.textContent = 'بنجهز حسابك...';
@@ -4746,7 +4747,7 @@ function renderAuthServer(){
   wrap.appendChild(quick);
 
   var guest = el('button','cafe-btn cafe-ghost','العب من غير حساب');
-  guest.style.cssText = 'margin-top:10px;flex:0 0 auto;';
+  guest.style.cssText = 'margin-top:2px;flex:0 0 auto;';
   guest.addEventListener('click', function(){ enterGuest(); });
   wrap.appendChild(guest);
 
