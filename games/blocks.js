@@ -16,7 +16,7 @@ var CSS = `
   border:1px solid rgba(243,197,106,.28);background:rgba(8,14,10,.72)}
 .bk-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
 .bk-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF3D2;direction:ltr}
-.bk-stage{flex:0 0 auto;min-height:0;display:grid;place-items:center}
+.bk-stage{flex:1 1 auto;min-height:0;display:grid;place-items:center}
 .bk-grid{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));
   gap:3px;padding:6px;border-radius:16px;width:100%;max-width:min(100%,58vh);aspect-ratio:1/1;
   background:rgba(6,12,9,.8);box-shadow:inset 0 0 0 2px rgba(243,197,106,.25),0 14px 30px rgba(0,0,0,.5);touch-action:manipulation}
@@ -38,7 +38,7 @@ var CSS = `
 .bk-piece.gone{opacity:.25}
 .bk-mini{display:grid;gap:3px}
 .bk-mini i{display:block;border-radius:5px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.25)}
-.bk-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:18px}
+.bk-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px;margin-top:8px}
 .bk-acts{flex:0 0 auto;display:flex;gap:8px}
 .bk-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04}
@@ -210,13 +210,19 @@ function start(){
 }
 function layout(){
   if (!S.gridEl || !S.stageEl) return;
-  var w = S.stageEl.clientWidth || 0, h = S.stageEl.clientHeight || 0;
-  if (!w || !h) return;
+  var host = S.bodyEl || S.stageEl;
+  var h = host.clientHeight || 0;
+  if (!h) return;
+  /* الأول بنحسب خلية من الارتفاع، ومنها عرض الشريط، وبعدها اللوح = أصغر الاتنين */
+  var cellH = Math.max(8, Math.floor((h - 12) / 8) - 2);
+  var trayW = cellH * 4 + 40;
+  var w = (host.clientWidth || 0) - trayW - 20;
+  if (w < 160) w = 160;
   var side = Math.max(200, Math.floor(Math.min(w, h)));
   S.gridEl.style.width = side + 'px';
   S.gridEl.style.height = side + 'px';
   S.gridEl.style.maxWidth = 'none';
-  if (S.stageEl){ S.stageEl.style.width = side + 'px'; S.stageEl.style.height = side + 'px'; }
+  if (S.stageEl){ S.stageEl.style.maxWidth = side + 'px'; }
   /* خلية الشريط = خلية اللوح، عشان اللاعب يشوف القطعة بمقاسها الحقيقي */
   var cell = Math.max(8, Math.floor((side - 12) / 8) - 2);
   S.cell = cell;
@@ -260,7 +266,7 @@ function mount(host, ctx){
   undo.onclick = function(){ if (!S.prev){ say('مفيش حركة ترجعها'); return; } var snap = S.prev; S.prev = null; restore(snap); paint(); say('رجعت حركة'); };
   acts.appendChild(again); acts.appendChild(undo);
 
-  var body = document.createElement('div'); body.className = 'bk-body';
+  var body = document.createElement('div'); body.className = 'bk-body'; S.bodyEl = body;
   body.appendChild(stage); body.appendChild(tray);
   root.appendChild(top); root.appendChild(body); root.appendChild(msg); root.appendChild(acts);
   host.appendChild(root);

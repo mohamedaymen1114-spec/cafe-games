@@ -27,7 +27,7 @@ var CSS = `
 .sn-main{position:relative;z-index:2;flex:1 1 auto;min-height:0;padding:0;overflow:hidden}
 .sn-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1500px}
 /* الشريط السفلي: الزهر والأزرار بره اللوحة، بارتفاع ثابت بيتحسب منه مقاس اللوحة */
-.sn-bottom{position:relative;z-index:6;flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:0 24px 10px}
+.sn-bottom{position:relative;z-index:6;flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:8px 24px 10px}
 .sn-bottom .sn-msg{min-height:18px;padding:0}
 /* the board is a real plank seen from above and a little in front: wood frame,
    a bevel and a soft shadow under it */
