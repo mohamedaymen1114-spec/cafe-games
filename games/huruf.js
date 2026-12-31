@@ -27,7 +27,7 @@ var CSS = `
   box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .hr-box span{font:800 10px 'Tajawal',sans-serif;color:#FFE9A8}
 .hr-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6DE;direction:ltr}
-.hr-letter{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:12px;padding:2px 0 6px}
+.hr-letter{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 6px}
 .hr-l{width:84px;height:84px;border-radius:22px;display:grid;place-items:center;
   font:900 46px 'Tajawal',sans-serif;color:#2A1B04;
   background:linear-gradient(180deg,#FFF3C4,#FFD24A 45%,#C9922B);
@@ -109,7 +109,7 @@ function mount(host){
   var msg = document.createElement('div'); msg.className='hr-msg'; msg.textContent='';
 
   var acts = document.createElement('div'); acts.className='hr-acts';
-  var act = document.createElement('button'); act.className='hr-act'; act.textContent='احتساب';
+  var act = document.createElement('button'); act.className='hr-act'; act.textContent='احسب';
   acts.appendChild(act);
 
   root.appendChild(top); root.appendChild(letterWrap); root.appendChild(time);
@@ -132,7 +132,7 @@ function mount(host){
     S.el.letter.textContent = S.letter;
     S.el.lsub.textContent = 'كل كلمة تبدأ بحرف «' + S.letter + '»';
     S.el.round.textContent = num(S.round) + ' / ' + num(ROUNDS);
-    S.el.act.disabled = false; S.el.act.textContent = 'احتساب';
+    S.el.act.disabled = false; S.el.act.textContent = 'احسب';
     Object.keys(S.inputs).forEach(function(k){ var i=S.inputs[k]; i.value=''; i.className='hr-in'; i.disabled=false; });
     S.el.bar.style.width = '100%';
     S.el.msg.textContent = 'عندك ' + num(SECONDS) + ' ثانية';
