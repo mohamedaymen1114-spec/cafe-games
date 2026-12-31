@@ -49,7 +49,7 @@ function ballCanvas(){
   return c;
 }
 
-var TW=0.80, TL=1.42, NET=0.16, BR=0.045, PADR=0.133;
+var TW=0.80, TL=1.42, NET=0.16, BR=0.050, PADR=0.133;
 
 function buildMats(){
   B.topMat=new THREE.MeshPhysicalMaterial({ map:tex(tableCanvas(),1,1), roughness:0.22, metalness:0.03, clearcoat:0.85, clearcoatRoughness:0.15, envMapIntensity:0.7 });
@@ -127,7 +127,7 @@ function build(host){
     rim.rotation.x=Math.PI/2; rim.position.y=0.009; g.add(rim);
     var handle=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.013,0.085,12), B.bodyMat);
     handle.position.set(0,-0.004,PADR+0.040); handle.rotation.x=Math.PI/2; handle.castShadow=true; g.add(handle);
-    g.rotation.x=-0.26;
+    g.rotation.x=-1.15;
     sc.add(g); return g;
   }
   var me=paddle(B.meMat), foe=paddle(B.foeMat);
@@ -139,8 +139,8 @@ function build(host){
 /* ---------- اللعب ---------- */
 function newGame(){
   G={ score:[0,0], over:false, serveT:1.2, wait:false, rally:0 };
-  G.px=0; G.pz=TL-0.42;
-  G.fx=0; G.fz=-(TL-0.42);
+  G.px=0; G.pz=TL-0.62;
+  G.fx=0; G.fz=-(TL-0.62);
   G.bx=0; G.by=0.34; G.bz=TL-0.55;
   G.bvx=0; G.bvy=0; G.bvz=0;
   G.bounced=0;
