@@ -507,8 +507,11 @@ function start(){
 }
 function mount(host){
   host.innerHTML='';
+  /* the lobby is position:fixed by the palette sheet, so it painted over the game and
+     swallowed every tap: hide it for real (the inline !important beats that sheet) */
+  try{ var _h=document.querySelector('.cafe-home'); if(_h) _h.style.setProperty('display','none','important'); }catch(e){}
   var wrap=document.createElement('div'); wrap.className='cc-root';
-  wrap.style.cssText='position:absolute;inset:0;background:#0F1A18';
+  wrap.style.cssText='position:fixed;inset:0;z-index:60;background:#0F1A18';
   host.appendChild(wrap);
   var api=build(wrap);
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
