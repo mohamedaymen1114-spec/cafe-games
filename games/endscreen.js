@@ -91,7 +91,8 @@
     var stats = (opts.stats || []).slice(0,4);
     if (stats.length){
       var g = document.createElement('div'); g.className='es-stats';
-      if (stats.length === 1) g.style.gridTemplateColumns = '1fr';   /* one stat fills the card, not half of it */
+      /* the stats fill the card: one across, two across, three across */
+      if (stats.length >= 1 && stats.length <= 3) g.style.gridTemplateColumns = 'repeat(' + stats.length + ',1fr)';
       stats.forEach(function(s){
         var d = document.createElement('div'); d.className='es-st';
         var l = document.createElement('span'); l.textContent = s.label;
@@ -102,7 +103,10 @@
       /* الأرقام تطلع بحركة */
       setTimeout(function(){
         [].forEach.call(g.querySelectorAll('b'), function(b){
-          var to = Number(b.getAttribute('data-to')) || 0, n = 0;
+          var raw = b.getAttribute('data-to');
+          var to = Number(raw);
+          /* a value like «8/8» or «0:42» is not a number: print it, don't count it */
+          if (!isFinite(to) || String(raw).replace(/[0-9]/g,'') !== ''){ b.textContent = ar(raw); return; }
           b.textContent = ar(to);
           var step = Math.max(1, Math.round(to/22));
           var iv = setInterval(function(){
