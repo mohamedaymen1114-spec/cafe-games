@@ -88,7 +88,9 @@ function build(host){
      اللي بترسم بالبروسيسور. ١.٥ و١٠٢٤ كفاية جدًا للعبة بالونات. */
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   ren.setSize(W,H,false);
-  ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  /* ١٢٠ بالون بيستقبلوا ظل حقيقي = كل واحد بيقرا خريطة الظل كل فريم. على أجهزة ضعيفة
+     ده بيعلّق التاب. بنطفي الظل الحقيقي ونعوّضه ببقعة غامقة مرسومة تحت كل بالون. */
+  ren.shadowMap.enabled=false;
   ren.outputColorSpace=THREE.SRGBColorSpace; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=0.94;
   host.appendChild(ren.domElement);
 

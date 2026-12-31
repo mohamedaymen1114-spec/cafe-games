@@ -214,6 +214,12 @@ window.CafeFx = { confetti: confetti };
 var seen = new WeakSet();
 var _touched=[];
 function scan(){
+  /* سقف عام لكل ألعاب 3D: ١.٥ بكسل/نقطة كحد أقصى (كانت بتوصل ٢ وده بيهدّي الأجهزة الضعيفة) */
+  try{ if(window.THREE && THREE.WebGLRenderer && !THREE.WebGLRenderer.__cafeCapped){
+    var _spr=THREE.WebGLRenderer.prototype.setPixelRatio;
+    THREE.WebGLRenderer.prototype.setPixelRatio=function(v){ return _spr.call(this, Math.min(v||1,1.5)); };
+    THREE.WebGLRenderer.__cafeCapped=true;
+  } }catch(e){}
   /* أي لعبة 3D بتحسب كاميرتها أول مرة قبل ما الحاوية تاخد مقاسها الحقيقي (بترجع لـ900×480)،
      فالمشهد بيطلع مقصوص. بنبعت resize مرة واحدة بعد ما التخطيط يستقر عشان كل لعبة تعيد الحساب. */
   try{
