@@ -58,7 +58,7 @@ function buildMats(){
   B.ballMat=new THREE.MeshPhysicalMaterial({ map:tex(ballCanvas(),1,1), color:0xFFFFFF, roughness:0.55, metalness:0.02, clearcoat:0.35, envMapIntensity:0.6 });
   B.netMat=new THREE.MeshBasicMaterial({ map:tex(netCanvas(),6,1), color:0xFFFFFF, transparent:true, opacity:0.95, side:THREE.DoubleSide, depthWrite:false });
   B.meMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
-  B.foeMat=new THREE.MeshPhysicalMaterial({ color:0x2F6FCB, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
+  B.foeMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
 }
 
 function build(host){
@@ -76,7 +76,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0A2A20);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 2.86, 2.32); cam.lookAt(0,0.02,-0.22);
+  fitCam(cam, W/H);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A2A20, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.55); d1.position.set(3.2,5.4,2.6);
@@ -210,7 +210,7 @@ function tick(dt){
   /* الخصم: بيلاحق الكرة بسرعة محدودة */
   var aim=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.bx*0.82+(Math.random()-0.5)*0.22));
   var dd=aim-G.fx;
-  G.fx += Math.max(-(0.55+0.03*G.score[1])*dt, Math.min((0.55+0.03*G.score[1])*dt, dd));
+  G.fx += Math.max(-(0.95+0.05*G.score[1])*dt, Math.min((0.95+0.05*G.score[1])*dt, dd));
 
   if(!G.wait){
     G.bvy+=g*dt;
@@ -218,10 +218,10 @@ function tick(dt){
     /* ارتداد على السطح */
     if(G.by<=BR && Math.abs(G.bx)<=TW+0.02 && Math.abs(G.bz)<=TL+0.02){
       G.by=BR;
-      if(G.bvy<0){ G.bvy=Math.max(-G.bvy*0.62, 0.78); G.bounced++; }
+      if(G.bvy<0){ G.bvy=Math.max(-G.bvy*0.66, 1.05); G.bounced++; }
       G.bvx*=0.995; G.bvz*=0.995;
       var _hs=Math.sqrt(G.bvx*G.bvx+G.bvz*G.bvz);
-      if(_hs<0.95){ var _k=G.bvz>=0?1:-1; G.bvz=_k*0.95; G.bvx=G.bvx*0.5; }
+      if(_hs<1.55){ var _k=G.bvz>=0?1:-1; G.bvz=_k*1.55; G.bvx=G.bvx*0.6; }
     }
     /* الشبكة */
     if(Math.abs(G.bz)<0.03 && G.by<NET+BR){
@@ -253,7 +253,7 @@ function tick(dt){
     if(G.by<-0.6){ point(G.bz>0?1:0); return; }
     if(Math.abs(G.bx)>TW+0.9){ point(G.bz>0?1:0); return; }
     /* الكرة وقفت: إرسال تاني */
-    if(G.by<=BR+0.02 && Math.abs(G.bvy)<0.28 && Math.sqrt(G.bvx*G.bvx+G.bvz*G.bvz)<0.55){
+    if(G.by<=BR+0.02 && Math.abs(G.bvy)<0.28 && Math.sqrt(G.bvx*G.bvx+G.bvz*G.bvz)<0.8){
       G.serveT=(G.serveT||0)+dt;
       if(G.serveT>1.0){ G.serveT=0; serve(G.bz>0?0:1); }
     } else { G.serveT=0; }
@@ -270,12 +270,24 @@ function tick(dt){
   }catch(_e){}
 }
 
+/* الكاميرا بتتحسب من نسبة الحاوية: الطربيزة تملأ العرض في كل المقاسات */
+function fitCam(cam, aspect){
+  var fov=cam.fov*Math.PI/180;
+  var hfov=2*Math.atan(Math.tan(fov/2)*aspect);
+  var want=1.74;                        /* عرض الطربيزة + هامش بسيط */
+  var R=(want/2)/Math.tan(hfov/2);
+  var el=68*Math.PI/180;                /* ارتفاع الكاميرا: بتبص لتحت */
+  cam.position.set(0, R*Math.sin(el), R*Math.cos(el)+0.02);
+  cam.lookAt(0,0,0.02);
+  cam.updateProjectionMatrix();
+}
+
 function onResize(){
   if(!B.ren||!B.cam) return;
   var host=el('.pn-root'); if(!host) return;
   var W=host.clientWidth||900, H=host.clientHeight||520;
   B.ren.setSize(W,H,false);
-  B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
+  B.cam.aspect=W/H; fitCam(B.cam, W/H); B.cam.updateProjectionMatrix();
 }
 
 function mount(host){

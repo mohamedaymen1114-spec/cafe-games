@@ -52,7 +52,7 @@ function buildMats(){
   B.bodyMat=new THREE.MeshPhysicalMaterial({ color:0x14382C, roughness:0.42, metalness:0.30, clearcoat:0.55, envMapIntensity:0.7 });
   B.puckMat=new THREE.MeshPhysicalMaterial({ color:0x2B303A, roughness:0.10, metalness:0.92, clearcoat:1.0, clearcoatRoughness:0.05, envMapIntensity:1.6 });
   B.meMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
-  B.foeMat=new THREE.MeshPhysicalMaterial({ color:0x2F6FCB, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
+  B.foeMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
 }
 
 function build(host){
