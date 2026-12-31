@@ -3838,7 +3838,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1811';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1812';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -8033,9 +8033,10 @@ function renderLobbyHome(){
     b.addEventListener('click', it.go);
     promo.appendChild(b);
   });
-  /* the two doors sit under the game row; the row no longer overflows, so they
-     can never land on a card */
-  h.appendChild(promo);
+  /* the two doors sit under the hero, inside the scrolling list: appended to the
+     hero they were laid out past the lobby box and landed under the bottom bar */
+  var promoHost = document.querySelector('.cafe-lobby .lb-groups');
+  if (promoHost) promoHost.insertBefore(promo, promoHost.firstChild); else h.appendChild(promo);
 
   /* the bottom strip is drawn, not typed: each door is a tile with its own mark
      inside it, so the word sits in the shape instead of floating on the bar */
