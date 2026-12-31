@@ -433,7 +433,7 @@ function paintHud(){
   var _a=document.querySelector('.sm-acts'); if(_a) _a.style.display = (G.phase==='idle')?'flex':'none';
 }
 function startRound(){
-  G.busy=false; G.phase='meter'; G.meter=0; G.dir=1; G.speed=1.05+0.06*G.round;
+  G.busy=false; G.phase='meter'; G.meter=0; G.dir=1; G.speed=0.82+0.04*G.round;
   G.zone=0.38+Math.random()*0.12; G.zoneW=G.round>=2?0.20:0.26;
   var z=el('#sm-zone'), n=el('#sm-needle');
   if(z){ z.style.left=(G.zone*100)+'%'; z.style.width=(G.zoneW*100)+'%'; }
@@ -455,8 +455,11 @@ function tapNow(){
   if(G.phase!=='meter'&&G.phase!=='brace') return;
   if(G.busy) return;
   G.busy=true;
-  var inZone = G.meter>=G.zone && G.meter<=G.zone+G.zoneW;
-  var near = Math.abs(G.meter-(G.zone+G.zoneW/2))<0.30;
+  /* المنطقة المحسوبة = المنطقة الباينة + ١٠٪ هامش رحمة على كل ناحية،
+     لأن اللاعب بيدوس على اللي شايفه والضغطة بتتسجل بعد ~١٥٠ms والمؤشر بيتحرك. */
+  var _mz=G.zoneW*0.10;
+  var inZone = G.meter>=(G.zone-_mz) && G.meter<=(G.zone+G.zoneW+_mz);
+  var near = Math.abs(G.meter-(G.zone+G.zoneW/2))<0.34;
   if(G.phase==='brace'){
     if(inZone){ say('صدّيت الهجمة!'); G.brace=false; G.phase='meter'; G.busy=false; startRound(); return; }
     say('الهجمة عدّت — رجعت لورا'); G.myBack+=0.34; G.foePush++;
