@@ -1,0 +1,235 @@
+/* سباق سيارات 3D: طريق بيلف، بوابة بعد بوابة، التوقيت والنتيجة. */
+(function(){
+'use strict';
+var THREE=window.THREE, B={}, S=null, HUD={};
+function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+function tex(c,rx,ry){
+  var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(rx||1,ry||1); t.anisotropy=4;
+  try{ if(THREE.SRGBColorSpace!==undefined) t.colorSpace=THREE.SRGBColorSpace; }catch(e){}
+  return t;
+}
+function roadCanvas(){
+  var W=256,H=512,c=cv(W,H),g=c.getContext('2d');
+  g.fillStyle='#2A2A2E'; g.fillRect(0,0,W,H);
+  for(var i=0;i<9000;i++){ g.fillStyle='rgba(255,255,255,'+(Math.random()*0.045)+')'; g.fillRect(Math.random()*W,Math.random()*H,2,2); }
+  g.fillStyle='#F7F1DF'; g.fillRect(W*0.5-6,0,12,H*0.55);
+  g.fillStyle='#D9A94C'; g.fillRect(6,0,7,H); g.fillRect(W-13,0,7,H);
+  return c;
+}
+function sandCanvas(){
+  var S=256,c=cv(S,S),g=c.getContext('2d');
+  g.fillStyle='#8A6A32'; g.fillRect(0,0,S,S);
+  for(var i=0;i<6000;i++){ g.fillStyle=Math.random()>.5?'rgba(255,235,190,0.10)':'rgba(60,40,10,0.12)'; g.fillRect(Math.random()*S,Math.random()*S,3,2); }
+  return c;
+}
+var ROADW=7.0;
+
+function build(host){
+  if(!THREE) return null;
+  var W=host.clientWidth||1280, H=host.clientHeight||720;
+  var ren=new THREE.WebGLRenderer({antialias:true});
+  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  ren.setSize(W,H,false); ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  try{ ren.outputColorSpace=THREE.SRGBColorSpace; }catch(e){}
+  ren.domElement.style.cssText='display:block;width:100%;height:100%';
+  host.appendChild(ren.domElement);
+  var sc=new THREE.Scene();
+  sc.background=new THREE.Color(0x0A2038);
+  sc.fog=new THREE.Fog(0x14304C, 40, 150);
+  var cam=new THREE.PerspectiveCamera(58, W/H, 0.1, 300);
+  cam.position.set(0, 4.6, 9.5); cam.lookAt(0, 1.2, -6);
+
+  sc.add(new THREE.HemisphereLight(0xCFE9FF, 0x2A1B04, 0.95));
+  var sun=new THREE.DirectionalLight(0xFFF0CE, 1.6); sun.position.set(6,12,6);
+  sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-14; sun.shadow.camera.right=14; sun.shadow.camera.top=14; sun.shadow.camera.bottom=-14;
+  sc.add(sun);
+
+  var groundMat=new THREE.MeshPhysicalMaterial({ map:tex(sandCanvas(),24,40), roughness:0.92, metalness:0.02 });
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(220,600), groundMat);
+  ground.rotation.x=-Math.PI/2; ground.position.set(0,-0.02,-240); ground.receiveShadow=true; sc.add(ground);
+
+  var roadMat=new THREE.MeshPhysicalMaterial({ map:tex(roadCanvas(),1,26), roughness:0.72, metalness:0.05, clearcoat:0.3 });
+  var road=new THREE.Mesh(new THREE.PlaneGeometry(ROADW,600), roadMat);
+  road.rotation.x=-Math.PI/2; road.position.set(0,0.01,-240); road.receiveShadow=true; sc.add(road);
+
+  /* السيارة */
+  var car=new THREE.Group();
+  var bodyMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.28, metalness:0.55, clearcoat:0.9, envMapIntensity:1.1 });
+  var body=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.52,4.1), bodyMat);
+  body.position.y=0.62; body.castShadow=true; car.add(body);
+  var cabin=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.46,1.9),
+    new THREE.MeshPhysicalMaterial({ color:0x0E2A3C, roughness:0.12, metalness:0.4, clearcoat:1.0 }));
+  cabin.position.set(0,1.02,-0.15); cabin.castShadow=true; car.add(cabin);
+  var wing=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.07,0.34), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.85 }));
+  wing.position.set(0,1.02,1.95); car.add(wing);
+  var wheelMat=new THREE.MeshPhysicalMaterial({ color:0x14100C, roughness:0.85, metalness:0.1 });
+  var wheels=[];
+  [[-0.98,0.36,1.35],[0.98,0.36,1.35],[-0.98,0.36,-1.35],[0.98,0.36,-1.35]].forEach(function(p){
+    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.28,18), wheelMat);
+    w.rotation.z=Math.PI/2; w.position.set(p[0],p[1],p[2]); w.castShadow=true; car.add(w); wheels.push(w);
+  });
+  var hl=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.14,0.08), new THREE.MeshBasicMaterial({ color:0xFFF2C0 }));
+  hl.position.set(-0.6,0.66,-2.06); car.add(hl);
+  var hl2=hl.clone(); hl2.position.x=0.6; car.add(hl2);
+  car.position.set(0,0,0); sc.add(car);
+
+  B.ren=ren; B.sc=sc; B.cam=cam; B.car=car; B.wheels=wheels; B.roadMat=roadMat; B.W=W; B.H=H;
+  return {ren:ren, sc:sc, cam:cam};
+}
+
+/* ===== اللعب ===== */
+var G={ x:0, speed:16, dist:0, gates:0, miss:0, t:0, over:false, best:0 };
+var GATES=[], LINES=[];
+function resetGame(){
+  G={ x:0, speed:16, dist:0, gates:0, miss:0, t:0, over:false, best:G.best||0 };
+  GATES.forEach(function(g){ if(g.g.parent) g.g.parent.remove(g.g); });
+  GATES=[];
+  for(var i=0;i<6;i++) spawnGate(-30 - i*34);
+  if(B.car) B.car.position.x=0;
+  if(HUD.btn) HUD.btn.style.display='none';
+  say('دوس على الشمال أو اليمين وخلّي العربية بين العمودين');
+  refresh();
+}
+function spawnGate(z){
+  var g=new THREE.Group();
+  var mat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.25, metalness:0.9, envMapIntensity:1.2 });
+  var pw=0.34;
+  [-1,1].forEach(function(s){
+    var p=new THREE.Mesh(new THREE.BoxGeometry(pw,2.6,pw), mat);
+    p.position.set(s*(ROADW/2-0.3),1.3,0); p.castShadow=true; g.add(p);
+    var cap=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,12), mat);
+    cap.position.set(s*(ROADW/2-0.3),2.66,0); g.add(cap);
+  });
+  var top=new THREE.Mesh(new THREE.BoxGeometry(ROADW-0.6,0.16,0.30),
+    new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.4, metalness:0.3 }));
+  top.position.set(0,2.62,0); g.add(top);
+  g.position.set(0,0,z);
+  B.sc.add(g);
+  GATES.push({ g:g, z:z, passed:false });
+}
+function refresh(){
+  if(HUD.dist) HUD.dist.textContent=Math.round(G.dist);
+  if(HUD.gates) HUD.gates.textContent=String(G.gates);
+  if(HUD.time) HUD.time.textContent=G.t.toFixed(1);
+}
+function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
+function tick(dt){
+  if(G.over) return;
+  G.t+=dt;
+  G.speed=Math.min(46, 16+G.t*0.55);
+  G.dist+=G.speed*dt;
+  if(B.roadMat && B.roadMat.map){ B.roadMat.map.offset.y = (B.roadMat.map.offset.y + G.speed*dt/600*26) % 1; }
+  B.wheels.forEach(function(w){ w.rotation.x -= G.speed*dt*2.6; });
+  B.car.position.x += (G.x - B.car.position.x)*Math.min(1,dt*9);
+  B.car.rotation.z = (G.x - B.car.position.x)*-0.06;
+  B.car.position.y = Math.sin(G.t*9)*0.012;
+  GATES.forEach(function(o){
+    o.z += G.speed*dt;
+    o.g.position.z = o.z;
+    if(!o.passed && o.z > 0){
+      o.passed=true;
+      if(Math.abs(G.x) < ROADW/2-0.55){ G.gates++; say('بوابة '+G.gates+' — كمّل!'); }
+      else { G.miss++; say('خارج البوابة'); }
+      if(G.miss>=3){ endGame(); }
+    }
+  });
+  for(var i=GATES.length-1;i>=0;i--){ if(GATES[i].z>14){ B.sc.remove(GATES[i].g); GATES.splice(i,1); } }
+  var far=GATES.length?Math.min.apply(null,GATES.map(function(o){return o.z;})):0;
+  if(GATES.length<6) spawnGate(far-34);
+  if(G.gates>=12) endGame();
+  refresh();
+}
+function endGame(){
+  G.over=true;
+  var win=G.gates>=12;
+  say(win?('فوّزت! ١٢ بوابة في '+G.t.toFixed(1)+' ثانية'):('خلصت — '+G.gates+' بوابة و'+G.miss+' خروج'));
+  if(HUD.btn) HUD.btn.style.display='block';
+}
+
+/* ===== الإدخال والواجهة ===== */
+function ensureCSS(){
+  if(document.getElementById('rc-css')) return;
+  var st=document.createElement('style'); st.id='rc-css';
+  st.textContent=[
+    '.rc-hud{position:absolute;top:10px;right:12px;display:flex;gap:8px;flex-direction:row-reverse;z-index:5;pointer-events:none}',
+    '.rc-pill{background:linear-gradient(180deg,rgba(18,32,52,.94),rgba(6,14,26,.96));border:2px solid #D9A94C;border-radius:14px;',
+    'padding:7px 14px;color:#F7F1DF;font:700 20px/1.2 Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);min-width:92px;text-align:center}',
+    '.rc-pill b{color:#F2C766;font-size:23px}',
+    '.rc-pill small{display:block;font:700 12px/1.3 Tajawal,system-ui,sans-serif;color:#9FC4AE}',
+    '.rc-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;background:linear-gradient(180deg,rgba(18,32,52,.95),rgba(6,14,26,.97));',
+    'border:2px solid #D9A94C;border-radius:16px;padding:10px 22px;color:#F7F1DF;font:700 21px/1.3 Tajawal,system-ui,sans-serif;',
+    'box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;white-space:nowrap}',
+    '.rc-again{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;background:linear-gradient(180deg,#E3B65C,#B8862F);',
+    'border:2px solid #FFE9B0;border-radius:14px;padding:9px 26px;color:#241703;font:800 19px/1.2 Tajawal,system-ui,sans-serif;cursor:pointer;display:none;z-index:7}'
+  ].join('');
+  document.head.appendChild(st);
+}
+function mount(host){
+  ensureCSS();
+  var root=document.createElement('div');
+  root.className='rc-root';
+  root.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:#0A2038;direction:rtl;touch-action:none;overflow:hidden';
+  document.body.appendChild(root);
+  var w=document.createElement('div'); w.style.cssText='position:absolute;inset:0'; root.appendChild(w);
+  var built=build(w); if(!built){ root.remove(); return null; }
+  var hud=document.createElement('div'); hud.className='rc-hud';
+  hud.innerHTML='<div class="rc-pill"><small>البوابات</small><b id="rc-gates">0</b></div>'+
+                '<div class="rc-pill"><small>المسافة</small><b id="rc-dist">0</b></div>'+
+                '<div class="rc-pill"><small>الوقت</small><b id="rc-time">0.0</b></div>';
+  w.appendChild(hud);
+  HUD.gates=document.getElementById('rc-gates'); HUD.dist=document.getElementById('rc-dist'); HUD.time=document.getElementById('rc-time');
+  var msg=document.createElement('div'); msg.className='rc-msg'; w.appendChild(msg); HUD.msg=msg;
+  var btn=document.createElement('button'); btn.className='rc-again'; btn.textContent='اللعبة تاني';
+  w.appendChild(btn); HUD.btn=btn;
+  btn.addEventListener('click', function(e){ e.stopPropagation(); resetGame(); });
+
+  function steerTo(clientX){
+    var r=B.ren.domElement.getBoundingClientRect();
+    var f=((clientX-r.left)/r.width)*2-1;
+    G.x=Math.max(-(ROADW/2-0.9), Math.min(ROADW/2-0.9, f*(ROADW/2-0.9)));
+  }
+  var cvs=B.ren.domElement;
+  cvs.addEventListener('pointerdown', function(e){ steerTo(e.clientX); e.preventDefault(); });
+  cvs.addEventListener('pointermove', function(e){ if(e.buttons) { steerTo(e.clientX); e.preventDefault(); } });
+  cvs.addEventListener('touchstart', function(e){ if(e.touches[0]) steerTo(e.touches[0].clientX); e.preventDefault(); }, {passive:false});
+  cvs.addEventListener('touchmove', function(e){ if(e.touches[0]) steerTo(e.touches[0].clientX); e.preventDefault(); }, {passive:false});
+  window.addEventListener('keydown', function(e){
+    if(e.key==='ArrowLeft') G.x=Math.max(-(ROADW/2-0.9), G.x-0.7);
+    if(e.key==='ArrowRight') G.x=Math.min(ROADW/2-0.9, G.x+0.7);
+  });
+  window.addEventListener('resize', onResize);
+  resetGame();
+  var prev=0;
+  function loop(ts){
+    B.raf=requestAnimationFrame(loop);
+    var t=ts/1000, dt=prev?Math.min(0.05,t-prev):0.016; prev=t;
+    try{ tick(dt); }catch(e){}
+    try{ B.ren.render(B.sc,B.cam); }catch(e){}
+  }
+  B.raf=requestAnimationFrame(loop);
+  return { destroy:function(){
+    cancelAnimationFrame(B.raf);
+    window.removeEventListener('resize', onResize);
+    try{ if(root.parentElement) root.parentElement.removeChild(root); }catch(e){}
+    try{ B.ren.dispose(); }catch(e){}
+  }};
+}
+function onResize(){
+  if(!B.ren) return;
+  var host=B.ren.domElement.parentElement;
+  var W=host?host.clientWidth:innerWidth, H=host?host.clientHeight:innerHeight;
+  B.ren.setSize(W,H,false); B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
+}
+try{
+  if(window.CafeGames && CafeGames.register){
+    CafeGames.register({
+      id:'race3d', name:'سباق سيارات',
+      art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><path d="M3 15h18"/><path d="M5 15l1.6-4.2A2 2 0 0 1 8.5 9.5h7a2 2 0 0 1 1.9 1.3L19 15"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>',
+      tagline:'طريق وعر · ١٢ بوابة · ٣ خروجات وتخلص',
+      mount:mount
+    });
+  }
+}catch(e){}
+})();
