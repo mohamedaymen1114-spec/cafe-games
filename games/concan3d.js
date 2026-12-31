@@ -365,13 +365,14 @@ function renderTable(){
   if(!B.cards) return;
   clearTable();
   /* إيدك */
+  var _sx = (window.innerWidth < window.innerHeight) ? 0.60 : 1;
   B.hand=[];
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var sel=G.sel.indexOf(i)>=0;
     var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
-    m.position.set(_t*3.15, (sel?0.14:0.02), 2.95+i*0.022);
+    m.position.set(_t*3.15*_sx, (sel?0.14:0.02), 2.95+i*0.022);
     m.rotation.set(Math.PI/2, 0, 0);
     m.userData.idx=i;
     m.userData.card=c;

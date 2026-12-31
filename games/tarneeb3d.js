@@ -233,7 +233,7 @@ function renderTable(){
   var trump=G.trump, sun=G.sun;
   /* بورتريه: الإيد والخصوم بيتوزعوا على عرض أضيق عشان ما يتقصوصش من حدود الشاشة
      (سحب الكاميرا لوحده مش كفاية لأن انتشار الكروت في العالم أوسع من الشاشة) */
-  var _sx = (window.innerWidth < window.innerHeight) ? 0.72 : 1;
+  var _sx = (window.innerWidth < window.innerHeight) ? 0.60 : 1;
   /* كروت اللاعب (تحت) */
   B.hand=[];
   G.hands[0].forEach(function(c,i){

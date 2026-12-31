@@ -242,12 +242,13 @@ function renderTable(){
   clearTable();
   var trump=G.trump, sun=G.sun;
   /* كروت اللاعب (تحت) */
+  var _sx = (window.innerWidth < window.innerHeight) ? 0.60 : 1;
   B.hand=[];
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var _n=G.hands[0].length, _t=(_n>1)?(i-(_n-1)/2)/((_n-1)/2):0;
-    m.position.set(_t*3.15, 0.02, 2.95+i*0.022);
+    m.position.set(_t*3.15*_sx, 0.02, 2.95+i*0.022);
     m.rotation.set(Math.PI/2, 0, 0);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
@@ -260,9 +261,9 @@ function renderTable(){
     for(var i=0;i<n;i++){
       var m=cardMesh(G.hands[s[0]][i],false);
       var off=(i-(n-1)/2)*0.40;
-      if(s[0]===1) m.position.set(-4.05+off*0.2, 0.02, -0.35+off);
+      if(s[0]===1) m.position.set(-4.05*_sx+off*0.2, 0.02, -0.35+off);
       else if(s[0]===2){ m.position.set(off*1.05, 0.30, -2.95+off*0.08); m.rotation.set(-Math.PI/2+0.55,0,0); }
-      else m.position.set(4.05+off*0.2, 0.02, -0.35+off);
+      else m.position.set(4.05*_sx+off*0.2, 0.02, -0.35+off);
       if(s[0]!==2) m.rotation.x=-Math.PI/2;
       B.cards.add(m);
     }
