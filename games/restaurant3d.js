@@ -46,7 +46,7 @@ function build(host){
 
   var sc=new THREE.Scene();
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 200);
-  cam.position.set(0, 3.9, 5.9); cam.lookAt(0, 1.05, -1.6);
+  cam.position.set(0, 4.7, 7.9); cam.lookAt(0, 1.25, -1.5);
 
   sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x3A2C1E, 1.0));
   var d1=new THREE.DirectionalLight(0xFFE9C4, 1.9); d1.position.set(5,8,6); d1.castShadow=true;
@@ -203,7 +203,7 @@ function resetGame(){
   CUSTS=[];
   if(HUD.btn) HUD.btn.style.display='none';
   if(HUD.opts) HUD.opts.style.bottom='22px';
-  if(HUD.msg) HUD.msg.style.bottom='150px';
+  if(HUD.msg) HUD.msg.style.bottom='108px';
   updateHUD();
   say('خد الطلب الصح — الزبون اللي عليه إطار دهبي هو اللي مستني');
   spawnOne(); spawnOne();
@@ -291,9 +291,9 @@ function ensureCSS(){
     '.rs-bub{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:12px;padding:6px 14px;color:#F6E7C2;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.55)}',
     '.rs-bub.hot{border-color:#E05A48;background:linear-gradient(180deg,#3A1712,#200B08);color:#FFD9CF}',
     '.rs-bub.on{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#22160A;border-color:#F6DCA0;font-size:19px}',
-    '.rs-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:7;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:9px 22px;color:#F6E7C2;font-size:18px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
-    '.rs-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;z-index:7;width:min(900px,92%)}',
-    '.rs-opt{font-family:inherit;font-size:20px;font-weight:900;color:#F6E7C2;background:linear-gradient(180deg,#1B3F2F,#0D2318);border:2px solid #C9A24A;border-radius:14px;padding:16px 10px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .1s}',
+    '.rs-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:108px;z-index:7;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:9px 22px;color:#F6E7C2;font-size:18px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
+    '.rs-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:8px;z-index:7;width:min(1180px,94%)}',
+    '.rs-opt{font-family:inherit;font-size:18px;font-weight:900;color:#F6E7C2;background:linear-gradient(180deg,#1B3F2F,#0D2318);border:2px solid #C9A24A;border-radius:14px;padding:14px 6px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .1s}',
     '.rs-opt:hover{transform:translateY(-2px)}',
     '.rs-opt.ok{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#22160A}',
     '.rs-opt.no{background:linear-gradient(180deg,#C0392B,#7E1E15);color:#FFF0E0}',
@@ -360,7 +360,7 @@ function mount(host){
     B.tables.forEach(function(tb){
       if(tb.busy && tb.bub){
         var cx=tb.cust?tb.cust.position.x:tb.pos[0], cz=tb.cust?tb.cust.position.z:tb.pos[1];
-        var p=project(cx,2.05,cz);
+        var p=project(cx,1.98,cz);
         tb.bub.style.left=p.x+'px'; tb.bub.style.top=p.y+'px';
       }
     });
