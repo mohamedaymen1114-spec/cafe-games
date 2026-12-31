@@ -53,7 +53,7 @@ function build(host){
   host.appendChild(ren.domElement);
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x1E4E74);
-  sc.fog=new THREE.Fog(0xE6D2A6, 70, 230);
+  sc.fog=new THREE.Fog(0xE8D6AC, 90, 300);
   var cam=new THREE.PerspectiveCamera(58, W/H, 0.1, 300);
   cam.position.set(0, 3.9, 10.2); cam.lookAt(0, 1.05, -7);
 
@@ -63,27 +63,28 @@ function build(host){
   sun.shadow.camera.left=-14; sun.shadow.camera.right=14; sun.shadow.camera.top=14; sun.shadow.camera.bottom=-14;
   sc.add(sun);
 
-  var groundMat=new THREE.MeshPhysicalMaterial({ map:tex(sandCanvas(),24,40), roughness:0.92, metalness:0.02 });
-  var ground=new THREE.Mesh(new THREE.PlaneGeometry(220,600), groundMat);
-  ground.rotation.x=-Math.PI/2; ground.position.set(0,-0.02,-240); ground.receiveShadow=true; sc.add(ground);
+  var groundMat=new THREE.MeshPhysicalMaterial({ map:tex(sandCanvas(),40,70), roughness:0.92, metalness:0.02 });
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(520,900), groundMat);
+  ground.rotation.x=-Math.PI/2; ground.position.set(0,-0.02,-380); ground.receiveShadow=true; sc.add(ground);
 
   var roadMat=new THREE.MeshPhysicalMaterial({ map:tex(roadCanvas(),1,26), roughness:0.72, metalness:0.05, clearcoat:0.3 });
   var road=new THREE.Mesh(new THREE.PlaneGeometry(ROADW,600), roadMat);
   road.rotation.x=-Math.PI/2; road.position.set(0,0.01,-240); road.receiveShadow=true; sc.add(road);
 
   /* سما */
-  var sky=new THREE.Mesh(new THREE.PlaneGeometry(420,95),
-    new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false, fog:false }));
-  sky.position.set(0,40,-170); sc.add(sky);
+  var sky=new THREE.Mesh(new THREE.SphereGeometry(420,32,18),
+    new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), side:THREE.BackSide, depthWrite:false, fog:false }));
+  sky.position.set(0,-40,0); sc.add(sky);
 
   /* جبال في الأفق */
-  var mtMat=new THREE.MeshPhysicalMaterial({ color:0x8A6B45, roughness:0.95, metalness:0.02 });
-  var mtMat2=new THREE.MeshPhysicalMaterial({ color:0xA8875C, roughness:0.95, metalness:0.02 });
-  for(var mi=0;mi<16;mi++){
-    var mx=-190+mi*26+Math.random()*10;
-    var mh=14+Math.random()*22;
-    var mt=new THREE.Mesh(new THREE.ConeGeometry(16+Math.random()*14, mh, 7), mi%2?mtMat:mtMat2);
-    mt.position.set(mx, mh/2-1, -175-Math.random()*30);
+  var mtMat=new THREE.MeshPhysicalMaterial({ color:0x6E5433, roughness:0.95, metalness:0.02 });
+  var mtMat2=new THREE.MeshPhysicalMaterial({ color:0xB79A6E, roughness:0.95, metalness:0.02 });
+  var mtMat3=new THREE.MeshPhysicalMaterial({ color:0x8D6E45, roughness:0.95, metalness:0.02 });
+  for(var mi=0;mi<26;mi++){
+    var mx=-260+mi*22+Math.random()*12;
+    var mh=10+Math.random()*34;
+    var mt=new THREE.Mesh(new THREE.ConeGeometry(12+Math.random()*20, mh, 5+((mi%3)===0?2:0)), [mtMat,mtMat2,mtMat3][mi%3]);
+    mt.position.set(mx, mh/2-1, -200-Math.random()*70);
     mt.rotation.y=Math.random(); sc.add(mt);
   }
 
