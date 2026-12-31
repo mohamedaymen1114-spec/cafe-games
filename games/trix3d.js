@@ -161,7 +161,7 @@ function fitCam(cam,W,H){
   cam.position.set(0,7.0,8.8); cam.lookAt(0,-0.2,0.2);
   if(a>1.35){ cam.position.set(0,6.6,8.2); cam.lookAt(0,-0.15,0.25); cam.fov=39; }
   /* بورتريه: الكاميرا تبعد بنسبة تحفظ إيد الكروت والخصوم جوه الشاشة (كانت بتتقص من الناحيتين) */
-  if(a<0.75){ var _k=1.45; cam.position.set(0,7.0*_k,8.8*_k); cam.lookAt(0,-0.2,0.2); }
+  if(a<0.75){ var _k=1.62; cam.position.set(0,7.0*_k,8.8*_k); cam.lookAt(0,-0.2,0.2); }
   cam.aspect=a; cam.updateProjectionMatrix();
 }
 function onResize(){
@@ -337,7 +337,7 @@ var CSS=''+
 '.tx-seat{position:absolute;z-index:3;font:900 13px Tajawal,sans-serif;color:#FFE9C4;'+
   'background:rgba(10,26,20,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none;'+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
-'.tx-me{left:50%;transform:translateX(-50%);bottom:126px;background:rgba(217,169,76,.92);color:#2A1708}'+
+'.tx-me{left:50%;transform:translateX(-50%);bottom:150px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.tx-partner{left:50%;transform:translateX(-50%);top:112px}'+
 '.tx-left{left:10%;top:15%}'+
 '.tx-right{right:10%;top:15%}';
