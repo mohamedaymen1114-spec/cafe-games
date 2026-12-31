@@ -377,6 +377,18 @@ function renderTable(){
     B.hand.push(m);
     B.cards.add(m);
   });
+  try{
+    var _dbg=[];
+    B.hand.forEach(function(mm,ii){
+      var _m=mm.material&&mm.material.length?mm.material[2]:mm.material;
+      var _c=mm.userData.card||{};
+      _dbg.push(ii+':'+(_c.r||'?')+(_c.s||'?')+' map='+(_m&&_m.map?'Y':'N')+( _m&&_m.map?(' t='+String(_m.map.uuid).slice(-6)):'')+' mat='+String(_m&&_m.uuid).slice(-6)+' vis='+(mm.visible?1:0)+' y='+mm.position.y.toFixed(3));
+    });
+    _dbg.push('handLen='+B.hand.length+' cards='+B.cards.children.length);
+    var _d=document.getElementById('cc-dbg');
+    if(!_d){ _d=document.createElement('div'); _d.id='cc-dbg'; _d.style.cssText='position:absolute;left:-9999px;top:0;font:10px monospace'; document.body.appendChild(_d); }
+    _d.textContent=_dbg.join(' | ');
+  }catch(_e){ }
   /* الخصوم */
   [[1,-4.0,0.4],[2,0,-3.7],[3,4.0,0.4]].forEach(function(sd){
     var n=G.hands[sd[0]].length;
