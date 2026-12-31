@@ -12,7 +12,7 @@ var SUITS=[
 ];
 var RANKS=[{k:'2',v:1},{k:'3',v:2},{k:'4',v:3},{k:'5',v:4},{k:'6',v:5},{k:'7',v:6},{k:'8',v:7},{k:'9',v:8},{k:'J',v:9},{k:'Q',v:10},{k:'K',v:11},{k:'10',v:12},{k:'A',v:13}];
 var ORDER_NORMAL='789JQK10A';
-var PTS={'A':11,'10':4,'K':4,'Q':3,'J':2,'9':0,'8':0,'7':0};
+var PTS={'A':11,'10':10,'K':4,'Q':3,'J':2,'9':0,'8':0,'7':0};
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 function tex(c,rx,ry){
@@ -457,8 +457,8 @@ function closeTrick(){
     if(beats(t.card,best?best.card:null,trump,sun,lead)){ best=t; bestSeat=t.seat; }
   });
   G.tricks[bestSeat]=(G.tricks[bestSeat]||0)+1;
-  /* الطرنيب الحقيقي: كل كوت بيتحسب بنقط الكروت اللي جواه (آس ١١، ١٠ وكينج ٤،
-     بنت ٣، ولد ٢) مش كوت = نقطة. مجموع الورقة ٥٢ نقطة. */
+  /* الطرنيب الحقيقي: كل كوت بيتحسب بنقط الكروت اللي جواه (آس ١١، ١٠ = ١٠، كينج ٤،
+     بنت ٣، ولد ٢) مش كوت = نقطة. مجموع الورقة ١٢٠ نقطة (٣٠ لكل لون). */
   var trickPts=0; G.trick.forEach(function(t){ trickPts+=(PTS[t.card.r]||0); });
   G.pts[bestSeat<2?0:1]+=trickPts;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
