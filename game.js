@@ -3678,6 +3678,9 @@ var CafeAudio = (function(){
     background:rgba(8,12,9,.72);display:grid;place-items:center;padding:0;cursor:pointer;
     box-shadow:2px 3px 12px rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
   #cafe-mute-btn:active{transform:scale(.94)}
+  /* جوه أي لعبة: الزرار في الهيدر فوق شمال. على الرئيسية سايبه مكانه فوق شريط التنقل */
+  body.in-game #cafe-mute-btn{top:8px!important;bottom:auto!important;left:8px!important;transform:none!important;z-index:9999!important}
+
   #cafe-mute-btn svg{width:20px;height:20px;display:block}
   #cafe-mute-btn.off{border-color:rgba(226,104,92,.6)}
   `;
@@ -3835,7 +3838,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1761';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1762';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
