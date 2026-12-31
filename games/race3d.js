@@ -26,14 +26,13 @@ function sandCanvas(){
 function skyCanvas(){
   var W=1024,H=512,c=cv(W,H),g=c.getContext('2d');
   var gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0.00,'#0A2748');
-  gr.addColorStop(0.26,'#17456F');
-  gr.addColorStop(0.46,'#3D7DA6');
-  gr.addColorStop(0.58,'#79B0CC');
-  gr.addColorStop(0.66,'#B7D6DE');
-  gr.addColorStop(0.71,'#E4E9DC');
-  gr.addColorStop(0.76,'#F4E4BE');
-  gr.addColorStop(1.00,'#F4E4BE');
+  gr.addColorStop(0.00,'#1B4E7A');
+  gr.addColorStop(0.28,'#2E6E9E');
+  gr.addColorStop(0.50,'#5E9CBE');
+  gr.addColorStop(0.62,'#9CC6DC');
+  gr.addColorStop(0.70,'#D6E6E4');
+  gr.addColorStop(0.76,'#F2E4C2');
+  gr.addColorStop(1.00,'#F2E4C2');
   g.fillStyle=gr; g.fillRect(0,0,W,H);
   for(var i=0;i<30;i++){
     var x=Math.random()*W, y=H*(0.02+Math.random()*0.52), r=24+Math.random()*80;
@@ -58,7 +57,7 @@ function build(host){
   sc.background=new THREE.Color(0x1E4E74);
   sc.fog=new THREE.Fog(0xE8D6AC, 90, 300);
   var cam=new THREE.PerspectiveCamera(58, W/H, 0.1, 300);
-  cam.position.set(3.1, 3.5, 9.2); cam.lookAt(0, 1.00, -7);
+  cam.position.set(2.9, 3.4, 9.4); cam.lookAt(-0.5, 1.00, -7);
 
   sc.add(new THREE.HemisphereLight(0xCFE9FF, 0x2A1B04, 0.95));
   var sun=new THREE.DirectionalLight(0xFFF0CE, 1.6); sun.position.set(6,12,6);
