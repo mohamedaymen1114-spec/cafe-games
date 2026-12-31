@@ -244,6 +244,7 @@ function build(host){
   B.pickG=new THREE.Group(); scene.add(B.pickG);
   layout(); render();
   window.addEventListener('resize', onResize);
+  try{ onResize(); render(); }catch(e){}
   return { destroy:function(){ window.removeEventListener('resize',onResize); try{ren.dispose();}catch(e){} host.innerHTML=''; B.ready=false; } };
 }
 function onResize(){
@@ -253,6 +254,16 @@ function onResize(){
     var _base=B.cam.userData._fov||B.cam.fov; B.cam.userData._fov=_base;
     B.cam.fov=(_A<1.0)?Math.min(78, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.0/_A)*180/Math.PI):_base;
     B.cam.aspect=_A; B.cam.updateProjectionMatrix();
+    /* كادر حقيقي: نبعّد الكاميرا مسافة تكفي إن اللوح كله يبان جوه المنطقة الآمنة (فوق الهيدر وتحت شريط الحالة) */
+    try{
+      var _vf=B.cam.fov*Math.PI/180, _vHalf=_vf/2, _hHalf=Math.atan(Math.tan(_vHalf)*_A);
+      var _safe=Math.max(0.55, 1-140/(H||800));
+      var _eff=Math.min(_vHalf*_safe, _hHalf);
+      var _R=7.75, _d=_R/Math.sin(_eff);
+      var _dir=new THREE.Vector3(0,0.829,0.559).normalize();
+      B.cam.position.copy(_dir.multiplyScalar(_d)).add(new THREE.Vector3(0,0,0.15));
+      B.cam.lookAt(0,0,0.15); B.cam.updateProjectionMatrix();
+    }catch(e){}
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }
 function layout(){

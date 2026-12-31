@@ -124,7 +124,7 @@ function buildScene(field){
   scene.fog=new THREE.Fog(0x0A2E1F, 10, 30);
   /* البن كان صغير على شاشة التليفون: زوّدنا التقريب من ٤٢° لـ٣٤° */
   var cam=new THREE.PerspectiveCamera(34, 0.75, 0.1, 60);
-  cam.position.set(0, 1.28, 3.35); cam.lookAt(0, 0.30, -7.5);
+  cam.position.set(0, 1.62, 3.30); cam.lookAt(0, -0.55, -7.5);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.5));
   var key=new THREE.DirectionalLight(0xFFF6E2, 1.9); key.position.set(2.6, 6.5, 4.0); key.castShadow=true;
@@ -168,12 +168,26 @@ function buildScene(field){
     new THREE.MeshStandardMaterial({map:ballTexture(), roughness:0.16, metalness:0.28}));
   ball.castShadow=true; ball.position.set(0,0.17,0.95); scene.add(ball);
 
+  /* الحيطة اللي ورا البن: الفراغ الغامق فوق مكانش مقصود، ده كان الخلفية الفاضية */
+  try{
+    var wallTex=woodTexture();
+    var wall=new THREE.Mesh(new THREE.PlaneGeometry(30,10),
+      new THREE.MeshBasicMaterial({map:wallTex, color:0x9A6B3C, fog:false}));
+    wall.position.set(0,3.6,-13.4); scene.add(wall);
+    var trim=new THREE.Mesh(new THREE.BoxGeometry(30,0.45,0.24),
+      new THREE.MeshBasicMaterial({color:0x2B1B0E, fog:false}));
+    trim.position.set(0,0.22,-13.25); scene.add(trim);
+    var glow=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.15),
+      new THREE.MeshBasicMaterial({color:0xF3C56A, transparent:true, opacity:0.20, fog:false}));
+    glow.position.set(0,1.55,-13.2); scene.add(glow);
+  }catch(e){}
+
   var laneHalf=1.1;
   function resize(){
     var w=field.clientWidth||300, h=field.clientHeight||400;
     ren.setSize(w,h,false); var _A=(w>0&&h>0)?(w/h):1.6; if(!isFinite(_A)||_A<=0)_A=1.6;
     var _base=cam.userData._fov||cam.fov; cam.userData._fov=_base;
-    cam.fov=(_A<1.0)?Math.min(78, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.0/_A)*180/Math.PI):_base;
+    cam.fov=(_A<1.0)?Math.min(58, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.0/_A)*180/Math.PI):_base;
     cam.aspect=_A; cam.updateProjectionMatrix();
   }
   resize(); window.addEventListener('resize', resize);
