@@ -58,12 +58,65 @@
     });
   };
 
+  /* ---------- وش الكارت المشترك ----------
+     تصميم واحد لكل ألعاب الكوتشينة: ورق أبيض بإطار دهبي، الرقم والرمز في
+     الركنين (فوق شمال وتحت يمين مدوّرين)، والرمز الكبير في النص. */
+  function faceCanvas(suit, rank, opts){
+    opts = opts || {};
+    var compact = !!opts.compact;
+    var W = 256, H = 384, S = compact ? 2 : 4;
+    var c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+    var g = c.getContext('2d'); g.scale(S, S);
+    var RED = '#D32F2F', BLACK = '#1A1A1A';
+    var col = (suit && suit.red) ? RED : BLACK;
+    if (suit && suit.color && /^#(C8|D3|E8|FF|F4|E3)/i.test(suit.color)) col = RED;
+    if (suit && suit.color && /^#(1A|0B|11|22)/i.test(suit.color)) col = BLACK;
+    /* الورق: أبيض لفوق وكريمي خفيف تحت */
+    var pg = g.createLinearGradient(0, 0, 0, H);
+    pg.addColorStop(0, '#FFFFFF'); pg.addColorStop(1, '#F7F1E3');
+    g.fillStyle = pg; g.fillRect(0, 0, W, H);
+    /* الإطار */
+    g.strokeStyle = 'rgba(190,170,120,.85)'; g.lineWidth = 3;
+    g.strokeRect(7, 7, W - 14, H - 14);
+    g.strokeStyle = 'rgba(243,197,106,.55)'; g.lineWidth = 1.2;
+    g.strokeRect(13, 13, W - 26, H - 26);
+    /* الركنين */
+    function corner(x, y, rot){
+      g.save(); g.translate(x, y); g.rotate(rot);
+      g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.font = '900 ' + (String(rank).length > 1 ? 44 : 52) + "px Tajawal, system-ui, sans-serif";
+      g.fillText(String(rank), 0, 0);
+      g.font = "900 40px Tajawal, system-ui, sans-serif";
+      g.fillText(suit ? suit.ar : '', 0, 40);
+      g.restore();
+    }
+    corner(30, 52, 0);
+    corner(W - 30, H - 26, Math.PI);
+    /* الرمز الكبير في النص */
+    g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = "900 148px Tajawal, system-ui, sans-serif";
+    g.fillText(suit ? suit.ar : '', W / 2, H / 2 + 8);
+    /* لمعة خفيفة */
+    var sh = g.createLinearGradient(0, 0, W, H);
+    sh.addColorStop(0, 'rgba(255,255,255,.55)');
+    sh.addColorStop(.45, 'rgba(255,255,255,0)');
+    sh.addColorStop(1, 'rgba(0,0,0,.07)');
+    g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    return c;
+  }
+  C.faceCanvas = faceCanvas;
+  C.faceTex = function(THREE, suit, rank, opts){
+    var t = new THREE.CanvasTexture(faceCanvas(suit, rank, opts));
+    if (THREE.SRGBColorSpace && 'colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+
   /* ---------- الورق ---------- */
   function backCanvas(){
     var W = 256, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H;
     var g = c.getContext('2d');
     var grd = g.createLinearGradient(0, 0, W, H);
-    grd.addColorStop(0, '#123A5E'); grd.addColorStop(.55, '#0C2740'); grd.addColorStop(1, '#0A1F33');
+    grd.addColorStop(0, '#12503A'); grd.addColorStop(.55, '#0C3A2A'); grd.addColorStop(1, '#072A1E');
     g.fillStyle = grd; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(217,169,76,.55)'; g.lineWidth = 5;
     g.strokeRect(10, 10, W - 20, H - 20);
@@ -76,7 +129,7 @@
     }
     g.fillStyle = 'rgba(217,169,76,.9)';
     g.beginPath(); g.arc(W/2, H/2, 34, 0, Math.PI*2); g.fill();
-    g.fillStyle = '#0C2740'; g.beginPath(); g.arc(W/2, H/2, 27, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#0C3A2A'; g.beginPath(); g.arc(W/2, H/2, 27, 0, Math.PI*2); g.fill();
     g.fillStyle = 'rgba(217,169,76,.95)';
     g.font = '900 34px Tajawal, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('♠', W/2, H/2 + 1);

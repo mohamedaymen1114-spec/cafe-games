@@ -43,6 +43,7 @@ function feltCanvas(){
   return c;
 }
 function cardFace(suit,rank,compact){
+  if(window.Cards3D && Cards3D.faceCanvas) return Cards3D.faceCanvas(suit,rank,{compact:compact});
   var W=256,H=384,S=(compact?2:4),c=cv(W*S,H*S),g=c.getContext('2d'); g.scale(S,S);
   g.fillStyle='#FFFFFF'; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(120,104,70,0.5)'; g.lineWidth=4; g.strokeRect(6,6,W-12,H-12);

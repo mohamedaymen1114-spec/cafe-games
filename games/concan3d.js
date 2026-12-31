@@ -46,6 +46,7 @@ function feltCanvas(){
   return c;
 }
 function faceCanvas(card,compact){
+  if(!isJoker(card) && window.Cards3D && Cards3D.faceCanvas) return Cards3D.faceCanvas(suitOf(card.s), card.r, {compact:compact});
   var W=256,H=384,S=(compact?2:4),c=cv(W*S,H*S),g=c.getContext('2d'); g.scale(S,S);
   g.fillStyle='#FFFFFF'; g.fillRect(0,0,W,H);
   var grd=g.createLinearGradient(0,0,W,H);
