@@ -14,12 +14,12 @@ var COLORS = [
   { key:'purple', img:'assets/balloons/purple.webp' },
   { key:'pink',   img:'assets/balloons/pink.webp' }
 ];
-var COLS = 8, ROWS = 7, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
+var COLS = 8, ROWS = 6, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
 
 var CSS = ''
 + '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:36px 10px calc(78px + env(safe-area-inset-bottom,0px));'
 + '  font-family:Tajawal,Cairo,system-ui,sans-serif;color:#F6EEDC;'
-+ '  background:url(assets/v2/scenes/scene-balloons.png) center center / cover no-repeat;overflow:hidden}'
++ '  background:url(assets/v2/scenes/scene-balloons.png?v=1671) center center / cover no-repeat;overflow:hidden}'
 + '.bl-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}'
 + '.bl-far{position:absolute;opacity:.26;filter:blur(2.5px) saturate(.9)}'
 + '.bl-star{position:absolute;border-radius:50%;background:#FFF6E0}'
@@ -50,9 +50,9 @@ var CSS = ''
 + '.bl-bar{display:flex;gap:10px;flex:0 0 54px;height:54px;align-items:center;justify-content:center;padding:6px 10px;border-radius:15px;background:linear-gradient(180deg,rgba(6,22,36,.88),rgba(2,10,18,.95));border:1px solid rgba(190,231,255,.32);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}'
 + 'body.bl-open #cafe-exit-btn{display:none!important}'
 + '.bl-bar .bl-btn{min-width:132px;max-width:190px;flex:0 1 auto}'
-+ '.bl-btn{flex:1 1 auto;border:0;border-radius:12px;padding:11px 8px;font:900 13px Tajawal,sans-serif;cursor:pointer;'
++ '.bl-btn{flex:1 1 auto;border:1px solid rgba(243,197,106,.55);border-radius:12px;padding:11px 8px;font:900 13px Tajawal,sans-serif;cursor:pointer;background:linear-gradient(180deg,#F6EEDC,#E4D3AE) !important;color:#2B1A0E !important;'
 + '  color:#08243a;background:linear-gradient(180deg,#BEE7FF,#54B6EA);box-shadow:0 4px 0 #1d6d94}'
-+ '.bl-btn.ghost{background:rgba(255,255,255,.16);color:#EAF6FF;box-shadow:inset 0 0 0 1px rgba(190,231,255,.55)}'
++ '.bl-btn.ghost{background:linear-gradient(180deg,#F3C56A,#B9772A) !important;color:#22160A !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}'
 + '.bl-btn:active{transform:translateY(2px)}'
 + '.bl-over{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(4,10,16,.86);'
 + '  border-radius:14px;text-align:center;padding:18px}'
