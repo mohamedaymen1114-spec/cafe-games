@@ -290,16 +290,37 @@ function fitCam(cam, aspect){
     return new THREE.Vector3(p[0],p[1],p[2]);
   });
   var D=1.4, ok=false;
-  for (var i=0;i<56 && !ok;i++){
-    cam.position.copy(tgt).addScaledVector(dir, D);
+  function place(dd){
+    cam.position.copy(tgt).addScaledVector(dir, dd);
     cam.lookAt(tgt); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
-    ok=true;
+  }
+  function extent(){
+    var x0=9,x1=-9,y0=9,y1=-9;
     for (var j=0;j<pts.length;j++){
       var v=pts[j].clone().project(cam);
-      if (Math.abs(v.x)>1.00 || v.y>0.90 || v.y<-0.88){ ok=false; break; }
+      if (v.x<x0) x0=v.x; if (v.x>x1) x1=v.x;
+      if (v.y<y0) y0=v.y; if (v.y>y1) y1=v.y;
     }
+    return {w:(x1-x0)/2, h:(y1-y0)/2};
+  }
+  for (var i=0;i<56 && !ok;i++){
+    place(D);
+    var e0=extent();
+    ok = (e0.w<=1.00 && e0.h<=0.90);
     if (!ok) D*=1.05;
   }
+  /* بعد ما دخلت كلها: نقرّب لحد ما الطربيزة تاخد ~85% من البُعد الأصغر للشاشة */
+  for (var k=0;k<6;k++){
+    place(D);
+    var e=extent();
+    var f=Math.max(e.w, e.h);
+    if (f<0.001) break;
+    var nd=D*(f/0.85);
+    if (nd<0.6) nd=0.6;
+    if (Math.abs(nd-D)/D < 0.01) break;
+    D=nd;
+  }
+  place(D);
   cam.updateProjectionMatrix();
 }
 
