@@ -14,12 +14,12 @@ var COLORS = [
   { key:'purple', img:'assets/balloons/purple.webp?v=1675' },
   { key:'pink',   img:'assets/balloons/pink.webp?v=1675' }
 ];
-var COLS = 8, ROWS = 5, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
+var COLS = 8, ROWS = 5, SECONDS = 60, TARGET = 70, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
 
 var CSS = ''
 + '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:36px 10px calc(78px + env(safe-area-inset-bottom,0px));'
 + '  font-family:Tajawal,Cairo,system-ui,sans-serif;color:#F6EEDC;'
-+ '  background:url(assets/v2/scenes/scene-balloons.png?v=1676) center center / cover no-repeat;overflow:hidden}'
++ '  background:radial-gradient(85% 62% at 50% 0%,#1C5233 0%,#123A25 42%,#0A1F15 78%,#07150E 100%);overflow:hidden}'
 + '.bl-bg{position:absolute;inset:0 0 78px 0;overflow:hidden;pointer-events:none;z-index:0}'
 + '.bl-far{position:absolute;opacity:.26;filter:blur(2.5px) saturate(.9)}'
 + '.bl-star{position:absolute;border-radius:50%;background:#FFF6E0}'
@@ -27,7 +27,7 @@ var CSS = ''
 + '.bl-wrap>.bl-top,.bl-wrap>.bl-field{position:relative;z-index:1}'
 + '/* شريط الخروج يفضل فوق شاشة نهاية الجولة، عشان اللاعب يخرج في أي لحظة */'
 + '.bl-wrap>.bl-bar{position:relative;z-index:40!important}'
-+ '.bl-wrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:78px;background:linear-gradient(180deg,#CAA99C 0%,#ECC8B4 55%,#ECC8B4 100%);z-index:41;pointer-events:none}'
++ '.bl-wrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:78px;background:linear-gradient(180deg,rgba(8,23,16,0) 0%,#0B2418 45%,#0B2418 100%);z-index:41;pointer-events:none}'
 + '.bl-top{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto}'
 + '.bl-title{font:900 17px Tajawal,sans-serif;color:#3A2110;background:rgba(246,238,220,.82);border:1px solid rgba(243,197,106,.65);border-radius:999px;padding:2px 14px;text-shadow:none}'
 + '.bl-stats{display:flex;gap:8px;align-items:center}'
@@ -38,8 +38,9 @@ var CSS = ''
 + '  grid-template-rows:repeat(5,minmax(0,1fr));gap:2px}'
 + '.bl-b{position:relative;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;'
 + '  transition:transform .12s ease}'
++ '.bl-b::before{content:"";position:absolute;width:64%;height:64%;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%);opacity:.55;pointer-events:none;z-index:2}'
 + '.bl-b img{width:104%;height:104%;display:block;object-fit:contain;'
-+ '  filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));animation:blSway 3.6s ease-in-out infinite;will-change:transform}'
++ '  filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4));animation:blSway 3.6s ease-in-out infinite;will-change:transform}'
 + '@keyframes blSway{0%,100%{transform:translateY(0) rotate(-2.2deg)}50%{transform:translateY(-3px) rotate(2.2deg)}}'
 + '.bl-rib{position:absolute;width:3px;height:8px;border-radius:1px;pointer-events:none;z-index:5}'
 + '.bl-rib.go{animation:blRib .44s ease-out forwards}'
