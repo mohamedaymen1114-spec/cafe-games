@@ -112,8 +112,8 @@ function makeEnv(ren){
 }
 function buildMats(){
   MAT.sand=new THREE.MeshPhysicalMaterial({ map:tex(sandCanvas(),1,1), bumpMap:tex(sandCanvas(),1,1), bumpScale:0.02,
-    color:0xFFFFFF, roughness:0.92, clearcoat:0.06, envMapIntensity:0.35 });
-  MAT.clay=new THREE.MeshPhysicalMaterial({ map:tex(clayCanvas(),3,3), color:0xBF9F72, roughness:0.85, clearcoat:0.08, envMapIntensity:0.3 });
+    color:0x9A7C58, roughness:0.94, clearcoat:0.04, envMapIntensity:0.22 });   /* أرضية أغمق → المصارع يفصل عنها */
+  MAT.clay=new THREE.MeshPhysicalMaterial({ map:tex(clayCanvas(),3,3), color:0x7E6242, roughness:0.85, clearcoat:0.08, envMapIntensity:0.3 });
   MAT.straw=new THREE.MeshPhysicalMaterial({ map:tex(strawCanvas(),7,1), bumpMap:tex(strawCanvas(),7,1), bumpScale:0.03,
     color:0xF0DCA8, roughness:0.78, clearcoat:0.12, envMapIntensity:0.4 });
   MAT.wood=new THREE.MeshPhysicalMaterial({ color:0x6B4426, roughness:0.5, metalness:0.05, clearcoat:0.35, clearcoatRoughness:0.4, envMapIntensity:0.7 });
@@ -281,9 +281,9 @@ function build(host){
   var foe=buildRikishi(MAT.beltB); foe.position.set(0.95,0,0); foe.rotation.y=-Math.PI/2+0.30; scene.add(foe);
 
   /* إضاءة */
-  scene.add(new THREE.HemisphereLight(0xFFE9C8, 0x241610, 0.72));
-  scene.add(new THREE.AmbientLight(0xFFEBD2, 0.16));
-  var key=new THREE.SpotLight(0xFFF0D6, 190, 30, Math.PI/4.6, 0.5, 1.4);
+  scene.add(new THREE.HemisphereLight(0xFFE9C8, 0x241610, 0.40));   /* قلّلنا الضوء العام عشان التباين يبان */
+  scene.add(new THREE.AmbientLight(0xFFEBD2, 0.07));
+  var key=new THREE.SpotLight(0xFFF0D6, 280, 30, Math.PI/4.6, 0.5, 1.4);   /* ضوء رئيسي أقوى → الجسم يفصل عن الأرض */
   key.position.set(-2.6,8.4,5.4); key.target.position.set(0,0.4,0);
   key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0005; key.shadow.normalBias=0.02; key.shadow.radius=4;
   key.shadow.camera.near=2; key.shadow.camera.far=26;
