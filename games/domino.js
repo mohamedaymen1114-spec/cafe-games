@@ -660,8 +660,9 @@ var CSS = `
   .dm-chain{gap:0;}
   .dm-chain .dm-tile.dm-b{margin-inline-start:-5px;box-shadow:0 8px 14px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.35);}
   .dm-chain .dm-tile.dm-b:first-child{margin-inline-start:0;}
-  /* a tile that cannot be played goes flat grey, pips still readable */
-  .dm-hand .dm-tile.dm-hand.dm-dead{filter:grayscale(.9) brightness(.62) contrast(.95);}
+  /* a tile that cannot be played goes dimmer, but the pips MUST stay readable:
+     grayscale(.9) + brightness(.62) turned the whole stone into a blank grey card */
+  .dm-hand .dm-tile.dm-hand.dm-dead{filter:grayscale(.35) brightness(.92) contrast(1.08);}
   /* the opponent seat reads as a seat, not an empty top */
   .dm-seat-top{background:linear-gradient(180deg,rgba(10,26,20,.82),rgba(8,20,16,.68));
     border:1px solid rgba(240,225,190,.16);border-radius:16px;padding:5px 12px 7px;margin:0 auto 2px;
