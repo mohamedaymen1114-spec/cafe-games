@@ -30,7 +30,7 @@ var PLACES=[
   {slug:'forbidden-city-gate',    name:'بوابة المدينة المحرمة'},
   {slug:'temple-of-heaven',       name:'معبد السماء'}
 ];
-var MODELS={}, LOADING={}, TARGET_H=3.35;
+var MODELS={}, LOADING={}, TARGET=4.3;
 
 function parseGLB(buf){
   var dv=new DataView(buf), len=dv.getUint32(8,true), off=12, json=null, bin=null;
@@ -79,7 +79,9 @@ function placeMesh(slug){
   var geo=MODELS[slug];
   if(!geo) return null;
   var bb=geo.boundingBox, h=bb.max.y-bb.min.y, cx=(bb.max.x+bb.min.x)/2, cz=(bb.max.z+bb.min.z)/2;
-  var k=TARGET_H/h;
+  var w=bb.max.x-bb.min.x, d=bb.max.z-bb.min.z;
+  var k=TARGET/Math.max(h,Math.max(w,d));
+  B.fitH=h*k; B.fitR=Math.max(w,d)*k;
   var m=new THREE.Mesh(geo, STONE);
   m.scale.set(k,k,k);
   m.position.set(-cx*k, -bb.min.y*k, -cz*k);
@@ -149,9 +151,10 @@ function build(host){
 function clearPlace(){ if(GROUP){ B.sc.remove(GROUP); GROUP=null; } }
 function baseDisc(){
   var g=new THREE.Group();
-  var b=new THREE.Mesh(new THREE.CylinderGeometry(2.45,2.6,0.30,44), STONE2);
+  var R=Math.max(1.9,(B.fitR||3)*0.62);
+  var b=new THREE.Mesh(new THREE.CylinderGeometry(R,R*1.06,0.30,44), STONE2);
   b.position.y=-0.15; b.receiveShadow=true; b.castShadow=true; g.add(b);
-  var r=new THREE.Mesh(new THREE.TorusGeometry(2.47,0.06,10,52), GOLD);
+  var r=new THREE.Mesh(new THREE.TorusGeometry(R+0.02,0.06,10,52), GOLD);
   r.rotation.x=Math.PI/2; r.position.y=0.02; g.add(r);
   return g;
 }
@@ -274,8 +277,9 @@ function mount(host){
     var a=Math.sin((t-t0)*0.30)*0.34;
     B.cam.position.x=Math.sin(a)*8.6;
     B.cam.position.z=Math.cos(a)*8.6;
-    B.cam.position.y=2.85+Math.sin((t-t0)*0.5)*0.18;
-    B.cam.lookAt(0,1.55,0);
+    var fh=B.fitH||3;
+    B.cam.position.y=Math.max(2.0,fh*0.62)+Math.sin((t-t0)*0.5)*0.16;
+    B.cam.lookAt(0,fh*0.48,0);
     try{ B.ren.render(B.sc,B.cam); }catch(e){}
   }
   B.raf=requestAnimationFrame(loop);
