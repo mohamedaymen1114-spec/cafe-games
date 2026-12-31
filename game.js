@@ -3673,11 +3673,11 @@ var CafeAudio = (function(){
   if (document.getElementById('cafe-mute-btn')) return;
   var st = document.createElement('style');
   st.textContent = `
-  #cafe-mute-btn{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:9000;
+  #cafe-mute-btn{position:fixed;left:8px;top:8px;transform:none;z-index:9999;
     width:48px;height:48px;border:1px solid rgba(243,197,106,.45);border-radius:13px;
     background:rgba(8,12,9,.72);display:grid;place-items:center;padding:0;cursor:pointer;
     box-shadow:2px 3px 12px rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  #cafe-mute-btn:active{transform:translateY(-50%) scale(.94)}
+  #cafe-mute-btn:active{transform:scale(.94)}
   #cafe-mute-btn svg{width:20px;height:20px;display:block}
   #cafe-mute-btn.off{border-color:rgba(226,104,92,.6)}
   `;
@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1760';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1761';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
