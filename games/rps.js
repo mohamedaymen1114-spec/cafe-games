@@ -54,10 +54,19 @@ var NAMES = { rock:'حجر', paper:'ورقة', scissors:'مقص' };
 var BEATS = { rock:'scissors', paper:'rock', scissors:'paper' };
 var S = { hist:[], histEl:null, you:0, cpu:0, target:3, done:false, youEl:null, cpuEl:null, msgEl:null, scoreEl:null };
 function num(v){ try { return fmtNum(v); } catch(e){ return String(v); } }
-var PROPS = null;
+var PROPS = null, PROPS_PUMP = 0;
 function props(){
-  if (PROPS === null){ try { PROPS = (window.RpsProps && window.RpsProps.build()) || false; } catch(e){ PROPS = false; } }
-  return PROPS;
+  if (PROPS && PROPS.rock) return PROPS;
+  try { var p = window.RpsProps && window.RpsProps.build(); if (p && p.rock){ PROPS = p; return p; } } catch(e){}
+  return false;
+}
+function refreshArt(){
+  [].forEach.call(document.querySelectorAll('.rp-hand[data-pick]'), function(h){ h.innerHTML = art(h.getAttribute('data-pick'), false); });
+  [].forEach.call(document.querySelectorAll('.rp-pick[data-pick]'), function(b){ var k = b.getAttribute('data-pick'); b.innerHTML = art(k, true) + '<span>' + NAMES[k] + '</span>'; });
+}
+function pumpArt(){
+  if (props()){ refreshArt(); return; }
+  if (++PROPS_PUMP < 30) setTimeout(pumpArt, 400);
 }
 function art(pick, small){
   var pr = props();
@@ -65,6 +74,7 @@ function art(pick, small){
   return ICON[pick] || '';
 }
 function setHand(el, pick){
+  el.setAttribute('data-pick', pick);
   el.innerHTML = art(pick, false);
   el.classList.remove('throw');
   void el.offsetWidth;
@@ -120,7 +130,7 @@ function mount(host, ctx){
 
   var picks = document.createElement('div'); picks.className = 'rp-picks';
   ['rock','paper','scissors'].forEach(function(p){
-    var b = document.createElement('button'); b.className = 'rp-pick';
+    var b = document.createElement('button'); b.className = 'rp-pick'; b.setAttribute('data-pick', p);
     b.innerHTML = art(p, true) + '<span>' + NAMES[p] + '</span>';
     b.onclick = function(){ round(p); };
     picks.appendChild(b);
@@ -137,6 +147,7 @@ function mount(host, ctx){
 
   try { var go = window.CafeGames.gopts('rps'); S.target = Number(go && go.rounds) || 3; } catch(e){ S.target = 3; }
   fresh();
+  pumpArt();
   return {};
 }
 window.CafeGames.register({
