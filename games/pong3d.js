@@ -275,14 +275,26 @@ function tick(dt){
 
 /* الكاميرا بتتحسب من نسبة الحاوية: الطربيزة تملأ العرض في كل المقاسات، وحدودها موازية لحواف الشاشة */
 function fitCam(cam, aspect){
-  var fov=cam.fov*Math.PI/180;
-  var hfov=2*Math.atan(Math.tan(fov/2)*aspect);
-  var want=3.02;                          /* طول الطربيزة + هامش بسيط */
-  var D=(want/2)/Math.tan(hfov*0.475);    /* مسافة أفقية على محور الطول */
-  var H=D*0.70;                           /* ارتفاع: بتبص لتحت ~35 درجة */
-  var yaw=0.0;                           /* ميل بسيط عشان الشبكة تبان شبكة مش عمود */
-  cam.position.set(D*Math.cos(yaw), H, D*Math.sin(yaw));
-  cam.lookAt(0,0,0.02);
+  /* نفس حساب الهوكي: بنسقط زوايا الطربيزة على الكاميرا ونبعّدها لحد ما تدخل كلها،
+     فمش بتتقطع من تحت على 720 ولا على أي نسبة */
+  cam.aspect=aspect;
+  var tgt=new THREE.Vector3(0,0,0.02);
+  var dir=new THREE.Vector3(1,0.70,0).normalize();
+  var hx=TW+0.16, hz=TL+0.16;
+  var pts=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz],[-hx,0.34,-hz],[hx,0.34,hz]].map(function(p){
+    return new THREE.Vector3(p[0],p[1],p[2]);
+  });
+  var D=1.1, ok=false;
+  for (var i=0;i<56 && !ok;i++){
+    cam.position.copy(tgt).addScaledVector(dir, D);
+    cam.lookAt(tgt); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    ok=true;
+    for (var j=0;j<pts.length;j++){
+      var v=pts[j].clone().project(cam);
+      if (Math.abs(v.x)>0.92 || v.y>0.88 || v.y<-0.86){ ok=false; break; }
+    }
+    if (!ok) D*=1.05;
+  }
   cam.updateProjectionMatrix();
 }
 
@@ -306,7 +318,7 @@ function mount(host){
   hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var _oldM=document.getElementById('pn-msg'); if(_oldM) _oldM.remove();
   var _msg=document.createElement('div'); _msg.id='pn-msg'; _msg.textContent='حرّك مضربك بإيدك';
-  _msg.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
+  _msg.style.cssText='position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
     'font:900 16px Tajawal,sans-serif;color:#FFE6C0;background:rgba(8,20,16,.92);border:1px solid rgba(255,206,140,.45);'+
     'border-radius:13px;padding:7px 20px;box-shadow:0 8px 22px rgba(0,0,0,.55);white-space:nowrap;direction:rtl';
   document.body.appendChild(_msg);
