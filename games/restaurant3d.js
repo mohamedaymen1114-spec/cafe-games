@@ -123,7 +123,7 @@ function build(host){
     g.fillText('كافيه موني', 384, 222);
     return c; })();
   var board=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.5,0.12), new THREE.MeshBasicMaterial({ map:tex(menu,1,1) }));
-  board.position.set(0.6,4.95,-6.12); sc.add(board);
+  board.position.set(0.6,4.55,-6.12); sc.add(board);
   for(var fr2=0;fr2<2;fr2++){
     var frame=new THREE.Mesh(new THREE.BoxGeometry(0.10,1.5,1.15), mat(0xD9A94C,0.28,0.9,0.6));
     frame.position.set(9.72,3.9,2.2-fr2*2.6); sc.add(frame);
@@ -133,7 +133,7 @@ function build(host){
 
   /* ترابيزات */
   B.tables=[];
-  var spots=[[-6.0,0.9],[-2.0,0.9],[2.0,0.9],[6.0,0.9],[-4.0,-2.6],[4.0,-2.6]];
+  var spots=[[-5.0,1.0],[-1.7,1.0],[1.7,1.0],[5.0,1.0],[-3.4,-2.4],[3.4,-2.4]];
   spots.forEach(function(p,i){
     var g=new THREE.Group();
     var top=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,0.16,32), mat(0x8A5A2B,0.35,0.15,0.6));
