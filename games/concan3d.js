@@ -383,7 +383,18 @@ function renderTable(){
       var _c=mm.userData.card||{};
       var _top=null,_body=null,_kids=0;
       mm.traverse(function(o){ if(o.isMesh){ _kids++; if(!_top && o.material && o.material.map) _top=o; if(!_body && o.material && !o.material.map) _body=o; } });
-      _dbg.push(ii+':'+(_c.r||'?')+(_c.s||'?')+' topVis='+(_top?_top.visible:0)+' topY='+(_top?_top.position.y.toFixed(3):'-')+' topZ='+(_top?_top.position.z.toFixed(3):'-')+' bodyY='+(_body?_body.position.y.toFixed(3):'-')+' ro='+(_top?_top.renderOrder:'-')+' rot='+mm.rotation.z.toFixed(3)+' gy='+mm.position.y.toFixed(3)+' gz='+mm.position.z.toFixed(2));
+      var _ink='-';
+      try{
+        var _img=_top&&_top.material&&_top.material.map&&_top.material.map.image;
+        if(_img&&_img.getContext){ var _g2=_img.getContext('2d'); var _n=0;
+          for(var _yy=0;_yy<40;_yy++) for(var _xx=0;_xx<40;_xx++){
+            var _px=_g2.getImageData(Math.floor(_xx*_img.width/40),Math.floor(_yy*_img.height/40),1,1).data;
+            if(_px[0]*0.3+_px[1]*0.6+_px[2]*0.1<170) _n++;
+          }
+          _ink=_n;
+        }
+      }catch(_ie){ _ink='E'; }
+      _dbg.push(ii+':'+(_c.r||'?')+(_c.s||'?')+' ink='+_ink+' topVis='+(_top?_top.visible:0)+' topY='+(_top?_top.position.y.toFixed(3):'-')+' topZ='+(_top?_top.position.z.toFixed(3):'-')+' bodyY='+(_body?_body.position.y.toFixed(3):'-')+' ro='+(_top?_top.renderOrder:'-')+' rot='+mm.rotation.z.toFixed(3)+' gy='+mm.position.y.toFixed(3)+' gz='+mm.position.z.toFixed(2));
     });
     _dbg.push('handLen='+B.hand.length+' cards='+B.cards.children.length);
     var _d=document.getElementById('cc-dbg');
