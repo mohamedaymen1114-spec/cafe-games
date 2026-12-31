@@ -169,21 +169,22 @@ function paint(){
 }
 function showOver(won){
   if (!S.overEl || !S.boardEl) return;
-  S.overEl.innerHTML = '';
-  var h = document.createElement('h3'); h.textContent = won ? 'وصلت للهدف' : 'مفيش حركة';
-  var p = document.createElement('p');
-  p.textContent = won ? ('وصلت لـ ' + num(S.target) + ' · مجموعك ' + num(S.score)) : ('مجموعك ' + num(S.score));
-  var row = document.createElement('div'); row.className = 'g2-row';
-  var again = document.createElement('button'); again.className = 'g2-btn'; again.textContent = 'من جديد';
-  again.onclick = function(){ hideOver(); fresh(); paint(); say('اسحب أو دوس على الأسهم'); };
-  row.appendChild(again);
-  if (won){
-    var keep = document.createElement('button'); keep.className = 'g2-btn ghost'; keep.textContent = 'كمّل';
-    keep.onclick = function(){ S.keep = true; hideOver(); paint(); };
-    row.appendChild(keep);
-  }
-  S.overEl.appendChild(h); S.overEl.appendChild(p); S.overEl.appendChild(row);
-  S.overEl.style.display = 'grid';
+  S.overEl.innerHTML = ''; S.overEl.style.display = 'none';
+  /* the shared end screen. On a win «كمّل» stays the main action — 2048 carries on
+     past the target — and «من جديد» sits next to it, outlined. */
+  var again = function(){ try { hideOver(); fresh(); paint(); say('اسحب أو دوس على الأسهم'); } catch(e){} };
+  var keep  = function(){ try { S.keep = true; hideOver(); paint(); } catch(e){} };
+  if (window.CafeEndScreen && CafeEndScreen.show){
+    CafeEndScreen.show({
+      win: !!won,
+      title: won ? 'وصلت للهدف' : 'مفيش حركة',
+      sub: won ? ('وصلت لـ ' + S.target) : 'الشبكة اتملت',
+      stats: [{ label:'مجموعك', value: S.score }, { label:'أعلى بلاطة', value: S.top }],
+      button: won ? 'كمّل' : 'من جديد',
+      onClose: won ? keep : again,
+      secondary: won ? { label:'من جديد', onClick: again } : null
+    });
+  } else { if (won) keep(); else again(); }
 }
 function hideOver(){ if (S.overEl) S.overEl.style.display = 'none'; }
 

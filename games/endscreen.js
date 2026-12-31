@@ -27,6 +27,10 @@
   border:2px solid #FFF0B8;color:#22160A;background:linear-gradient(180deg,#FFE07A,#E0A21F);
   box-shadow:0 6px 0 rgba(0,0,0,.32),inset 0 2px 0 rgba(255,255,255,.6)}
 .es-btn:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(0,0,0,.32),inset 0 2px 0 rgba(255,255,255,.5)}
+.es-row{display:flex;gap:8px;align-items:stretch}
+.es-row .es-btn{flex:1 1 0}
+.es-btn2{background:transparent;color:#FFE9A8;border:2px solid rgba(243,197,106,.65);box-shadow:inset 0 0 0 1px rgba(243,197,106,.15);font-weight:900}
+.es-btn2:active{transform:translateY(2px);box-shadow:none}
 .es-cv{position:absolute;inset:0;pointer-events:none}
 `;
   function inject(){
@@ -116,6 +120,21 @@
       if (typeof opts.onClose === 'function') opts.onClose();
     };
     card.appendChild(btn);
+    /* an optional second action (continue / back to the lobby), outlined so the gold
+       button stays the one thing the eye lands on */
+    if (opts.secondary && opts.secondary.label){
+      var b2 = document.createElement('button'); b2.className = 'es-btn es-btn2';
+      b2.textContent = opts.secondary.label;
+      b2.onclick = function(){
+        try { CafeAudio.sfx('tap'); } catch(e){}
+        ov.remove();
+        if (typeof opts.secondary.onClick === 'function') opts.secondary.onClick();
+      };
+      var row = document.createElement('div'); row.className = 'es-row';
+      card.removeChild(btn);
+      row.appendChild(btn); row.appendChild(b2);
+      card.appendChild(row);
+    }
     ov.appendChild(card);
     (host || document.body).appendChild(ov);
     try { CafeAudio.sfx(win ? 'win' : 'lose'); } catch(e){}

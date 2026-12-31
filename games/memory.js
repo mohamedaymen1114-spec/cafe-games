@@ -432,24 +432,27 @@ function endGame(won){
 function showResult(won){
   var g = S.grid || GRIDS[S.difficulty] || GRIDS.medium;
   var bonus = (S.stake && window.CafeGames && CafeGames.stakePayout) ? CafeGames.stakePayout(S.stake) : 0;
-  var card = el('div','mm-sheet');
-  card.appendChild(el('h2', null, won ? 'كسبت!' : 'الوقت خلص'));
-  card.appendChild(el('p', null, won
-    ? 'لقيت كل الـ' + g.pairs + ' أزواج في ' + fmtTime(g.time - Math.max(0, S.left)) + ' بـ' + S.moves + ' محاولة.'
-    : 'لقيت ' + (matchedCount() / 2) + ' من ' + g.pairs + ' أزواج. جرّب تاني، الوقت بيكفي لو ركّزت.'));
-  card.appendChild(el('div','mm-pts', practiceMode() ? ('تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance())
-    : (won ? ('كسبت ' + bonus + ' كوينز · رصيدك ' + coins().balance())
-    : ('خسرت كوينز الدخول ' + (S.stake || 0) + ' · رصيدك ' + coins().balance()))));
-  var again = el('button','mm-btn','لعبة جديدة');
-  again.addEventListener('click', function(){ startGame(); });
-  card.appendChild(again);
-  var home = el('button','mm-btn mm-ghost','الألعاب');
-  home.addEventListener('click', function(){ closeOverlay(); if (S.ctx && S.ctx.onExit) S.ctx.onExit(); });
-  card.appendChild(home);
+  /* the result is the shared end screen; the .mm-ov overlay stays for the menus */
+  var newGame = function(){ try { closeOverlay(); startGame(); } catch(e){} };
+  var toLobby = function(){ try { closeOverlay(); if (S.ctx && S.ctx.onExit) S.ctx.onExit(); } catch(e){} };
+  var pairs = won ? g.pairs : Math.round(matchedCount() / 2);
+  var secs = won ? Math.max(0, g.time - Math.max(0, S.left)) : 0;
+  if (window.CafeEndScreen && CafeEndScreen.show){
+    CafeEndScreen.show({
+      win: !!won,
+      title: won ? 'كسبت!' : 'الوقت خلص',
+      sub: won ? 'لقيت كل الأزواج' : 'قربت — جرّب تاني',
+      stats: [{ label:'أزواج', value: pairs + '/' + g.pairs },
+              { label:'محاولات', value: S.moves },
+              won ? { label:'الوقت', value: fmtTime(secs) } : null].filter(Boolean),
+      button: 'لعبة جديدة',
+      onClose: newGame,
+      secondary: { label:'الألعاب', onClick: toLobby }
+    });
+  } else { newGame(); }
   if (window.CafeGames && window.CafeGames.presenter){
     try { window.CafeGames.presenter.say(won ? 'مبروك! ذاكرة حديد' : 'قربت! جرّب تاني', won ? 'win' : 'lose'); } catch(e){}
   }
-  openOverlay(card);
 }
 
 /* ---------------- saved game ---------------- */

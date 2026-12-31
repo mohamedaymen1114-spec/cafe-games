@@ -180,7 +180,6 @@ function endGame(){
     CafeEndScreen.show({
       win: won,
       title: won ? 'وصلت للهدف' : 'خلصت الحركات',
-      sub: 'الهدف ' + S.target,
       stats: [{ label:'مجموعك', value: S.score }, { label:'الهدف', value: S.target }],
       button: 'من جديد',
       onClose: again
