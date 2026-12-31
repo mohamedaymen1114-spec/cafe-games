@@ -267,12 +267,12 @@ function renderTable(){
   });
   /* الكوت اللي على الطربيزة */
   /* أربع كروت الكوت في نص الطربيزة، كلها ناحية اللاعب */
-  var spots=[[-1.05,0.55],[1.05,0.55],[-1.05,-0.55],[1.05,-0.55]];
+  var spots=[[-1.28,0.66],[1.28,0.66],[-1.28,-0.66],[1.28,-0.66]];
   G.trick.forEach(function(t,i){
     var m=cardMesh(t.card,true);
     var sp=spots[i]||[0,0];
     m.position.set(sp[0], 0.05+i*0.014, sp[1]);
-    m.scale.set(1.18,1.18,1.18);
+    m.scale.set(1.5,1.5,1.5);
     m.rotation.set(Math.PI/2, 0, (i%2?1:-1)*0.10);
     B.cards.add(m);
   });
@@ -431,7 +431,8 @@ function closeTrick(){
   G.pen[bestSeat]+=pts;
   G.pts[bestSeat<2?0:1]+=pts;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
-  say('الكوت: '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين')))+(pts?' · +'+pts:' · من غير عقوبة'));
+  var _w=bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين'));
+  say(pts?(_w+' خد العقوبة · +'+pts+' نقطة'):('الكوت: '+_w+' · من غير عقوبة'));
   renderTable(); paintHud();
   var keep=G.trick.slice();
   setTimeout(function(){
