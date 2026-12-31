@@ -249,9 +249,9 @@ function build(host){
   /* ٤ كشافات معلّقة */
   [[-6,0,-5],[6,0,-5],[-6,0,5],[6,0,5]].forEach(function(p){
     var lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.5,0.36,16), MAT.gold);
-    lamp.position.set(p[0]*0.6,7.2,p[2]*0.6); scene.add(lamp);
+    lamp.position.set(p[0]*0.45,6.9,p[2]*0.45); scene.add(lamp);   /* جوّه الكادر — كان بيتقص عند الحافة */
     var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.26,14,12), new THREE.MeshBasicMaterial({ color:0xFFE6B8 }));
-    bulb.position.set(p[0]*0.6,6.98,p[2]*0.6); scene.add(bulb);
+    bulb.position.set(p[0]*0.45,6.68,p[2]*0.45); scene.add(bulb);
   });
 
   /* قاعدة خشب */
