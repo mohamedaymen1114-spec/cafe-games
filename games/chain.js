@@ -45,7 +45,7 @@ function inject(){
   var st = document.createElement('style'); st.id = 'ch-css'; st.textContent = CSS;
   document.head.appendChild(st);
 }
-var S = { chain:'', letter:'', answer:'', total:10, idx:0, right:0, score:0, locked:false, done:false, q:null, per:12000, t0:0, raf:null,
+var S = { chain:'', letter:'', answer:'', total:10, idx:0, right:0, score:0, locked:false, done:false, q:null, per:20000, t0:0, raf:null,
           qEl:null, optEls:[], msgEl:null, barEl:null, idxEl:null, scoreEl:null, rootEl:null, bank:[] };
 function num(v){ return String(v); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
@@ -96,7 +96,10 @@ function judge(v){
     else if (o.getAttribute('data-v') === v) o.classList.add('no');
   });
   if (ok){ S.right++; S.score += 10; S.chain = v; snd('win'); if (S.msgEl) S.msgEl.textContent = 'صح · كمّل السلسلة'; }
-  else { snd('lose'); if (S.msgEl) S.msgEl.textContent = (v === null ? 'الوقت خلص' : 'غلط') + ' · كان فيه «' + S.answer + '»'; }
+  else { snd('lose'); if (S.msgEl) S.msgEl.textContent = (v === null ? 'الوقت خلص' : 'غلط') + ' · كان فيه «' + S.answer + '»';
+    /* السلسلة لازم تتقدّم بالكلمة الصح حتى لو اللاعب غلط أو الوقت خلص،
+       وإلا نفس السؤال بيتكرر بنفس الحرف */
+    if (S.answer) S.chain = S.answer; }
   if (S.scoreEl) S.scoreEl.textContent = num(S.score);
   S.idx++;
   setTimeout(function(){
