@@ -13,7 +13,7 @@ var CSS = [
 '.cafe-lobby .lb-chips::-webkit-scrollbar{display:none !important}',
 /* two whole rows of game cards, then the doors: the grid takes exactly the height
    the two rows need and scrolls inside, so a row is never cut in half */
-'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 366px) !important;min-height:0 !important;max-height:calc(100vh - 366px) !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch !important;touch-action:pan-y !important;overscroll-behavior:contain !important}',
+'.cafe-lobby .lb-groups{flex:0 0 auto !important;height:calc(100vh - 420px) !important;min-height:0 !important;max-height:calc(100vh - 420px) !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch !important;touch-action:pan-y !important;overscroll-behavior:contain !important}',
 + '  .cafe-lobby .lb-gamegrid{grid-auto-rows:118px !important;align-content:start !important}',
 '.cafe-lobby .lb-chips{padding-left:12px !important;padding-right:12px !important}',
 '.cafe-lobby .lb-chips>*{position:relative !important;height:62px !important;min-height:0 !important;flex:1 1 0 !important;min-width:150px !important;',
