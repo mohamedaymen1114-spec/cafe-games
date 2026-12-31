@@ -38,8 +38,9 @@ var CSS = `
 @media (min-aspect-ratio:4/3){
   .bw-root{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;
     gap:8px 14px;padding:calc(34px + env(safe-area-inset-top)) 14px 12px}
-  .bw-top,.bw-tip,.bw-msg,.bw-acts{background:rgba(4,20,14,.82);border-radius:14px;padding:8px 10px;
+  .bw-top,.bw-tip,.bw-msg{background:none;rgba(4,20,14,.82);border-radius:14px;padding:8px 10px;
     box-shadow:inset 0 0 0 1px rgba(243,197,106,.22)}
+  .bw-acts{background:none;border-radius:0;padding:0}
   .bw-stage{grid-column:2;grid-row:1 / span 4;min-height:0;min-width:0}
   .bw-field{height:100%;width:auto;max-width:100% !important;aspect-ratio:3/4}
   .bw-top{grid-column:1;grid-row:1}

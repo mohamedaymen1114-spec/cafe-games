@@ -31,7 +31,7 @@ var CSS = `
   box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .spt-box span{font:800 10px 'Tajawal',sans-serif;color:#FFE9A8}
 .spt-box b{font:900 15px 'Tajawal',sans-serif;color:#fff;direction:ltr}
-.spt-stage{flex:0 0 auto;position:relative;width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;
+.spt-stage{flex:0 0 auto;position:relative;width:min(100%,calc(100vh - 250px));margin-inline:auto;aspect-ratio:1/1;border-radius:16px;overflow:hidden;
   border:2px solid rgba(245,196,81,.55);box-shadow:0 10px 24px rgba(0,0,0,.5);background:#120D07;touch-action:manipulation}
 .spt-img{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
 .spt-mark{position:absolute;border-radius:50%;border:3px solid #4ADE80;background:rgba(74,222,128,.18);
