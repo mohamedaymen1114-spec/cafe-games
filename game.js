@@ -3841,7 +3841,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1835';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1836';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -6225,7 +6225,7 @@ var LOBBY_CSS = `
   border:1px solid rgba(243,197,106,.35);border-radius:999px;padding:1px 7px;min-width:22px;text-align:center}
 .lb-group-h:after{content:'';flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(243,197,106,.38),rgba(243,197,106,0))}
 .lb-gamegrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:104px;gap:10px;align-content:start;padding-bottom:8px}
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:96px;gap:10px;align-content:start;padding-bottom:18px}
 .lb-gcard{position:relative;height:100%;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
   background:#0b1119 center/contain no-repeat;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
@@ -6238,7 +6238,7 @@ var LOBBY_CSS = `
   text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.9);white-space:normal;overflow:hidden;padding:3px 4px;box-sizing:border-box;
   min-height:32px}
 .cafe-lobby .lb-gcard-plate,.cafe-lobby .lb-gcard-name{color:#FFFFFF !important}
-@media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:118px} .lb-chip{font-size:15px;padding:9px 16px} }
+@media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px} .lb-chip{font-size:15px;padding:9px 16px} }
 @media (max-height:420px){ .lb-hero{flex-basis:62px} .lb-hero-name{font-size:17px} .lb-gamegrid{grid-auto-rows:96px;grid-template-columns:repeat(4,minmax(0,1fr))} .lb-hero-sub{display:none} .lb-chip{min-height:36px;padding:7px 14px;font-size:13px} }
 
 /* the stack: half panels on top, full panels under them, all sharing the height */
