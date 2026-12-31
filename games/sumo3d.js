@@ -328,11 +328,26 @@ function fitCam(cam,W,H){
     }
     return {w:(x1-x0)/2, h:(y1-y0)/2};
   }
-  var d=26.0, last=26.0;
-  for (var k=0;k<90;k++){
-    place(d);
-    var b=bbox();
-    if (b.w<=0.94 && b.h<=0.94){ last=d; d/=1.04; } else break;
+  /* القيد على العرض مش الارتفاع: على شاشة طويلة الارتفاع بيقفل الأول فالحلبة تفضل ٦١% من العرض.
+     بنقرّب لحد عرض ٨٨%، ولو الارتفاع عدّى ٩٦% بنرفع زاوية الكاميرا (لحد ٧٢° كحد أقصى عشان المشهد
+     ميبقاش خريطة من فوق) بدل ما نبعّد. */
+  var rXZ=Math.sqrt(1.6*1.6+3.4*3.4);
+  function elevDir(deg){
+    var rad=deg*Math.PI/180;
+    return new THREE.Vector3(1.6/rXZ*Math.cos(rad), Math.sin(rad), 3.4/rXZ*Math.cos(rad)).normalize();
+  }
+  var last=26.0;
+  for (var el=62; el<=72; el+=2){
+    dir.copy(elevDir(el));
+    var lo=4.0, hi=44.0;
+    for (var it=0; it<24; it++){
+      var mid=(lo+hi)/2;
+      place(mid);
+      var bb=bbox();
+      if (bb.w>0.88) lo=mid; else hi=mid;
+    }
+    last=(lo+hi)/2; place(last);
+    if (bbox().h<=0.96) break;
   }
   place(last);
 }
