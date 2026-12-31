@@ -457,7 +457,10 @@ function closeTrick(){
     if(beats(t.card,best?best.card:null,trump,sun,lead)){ best=t; bestSeat=t.seat; }
   });
   G.tricks[bestSeat]=(G.tricks[bestSeat]||0)+1;
-  G.pts[bestSeat<2?0:1]+=1;
+  /* الطرنيب الحقيقي: كل كوت بيتحسب بنقط الكروت اللي جواه (آس ١١، ١٠ وكينج ٤،
+     بنت ٣، ولد ٢) مش كوت = نقطة. مجموع الورقة ٥٢ نقطة. */
+  var trickPts=0; G.trick.forEach(function(t){ trickPts+=(PTS[t.card.r]||0); });
+  G.pts[bestSeat<2?0:1]+=trickPts;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
   say('الكوت: '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين')))+' · '+G.pts[0]+' مقابل '+G.pts[1]);
   renderTable(); paintHud();
@@ -478,9 +481,11 @@ function closeTrick(){
 function endGame(){
   G.phase='over';
   var makerTeam=(G.maker<2)?0:1;
-  var made=G.pts[makerTeam]>=G.contractValue;
+  /* المزايدة بالكوتات: الحاكم لازم ياخد ٧..١٣ كوت. النقط بتتحسب لوحدها للعرض. */
+  var makerTricks=(G.tricks[makerTeam?2:0]||0)+(G.tricks[makerTeam?3:1]||0);
+  var made=makerTricks>=G.contractValue;
   var us=makerTeam===0?made:!made;
-  say((us?'كسبنا':'خسرنا')+' · الحاكم '+G.contractValue+' وخد '+(makerTeam===0?G.pts[0]:G.pts[1])+' · '+G.pts[0]+' مقابل '+G.pts[1]);
+  say((us?'كسبنا':'خسرنا')+' · الحاكم '+G.contractValue+' وخد '+makerTricks+' كوت · النقط '+G.pts[0]+' مقابل '+G.pts[1]);
   var box=HUD.querySelector('#tn3-bid');
   if(box){
     box.innerHTML='';
