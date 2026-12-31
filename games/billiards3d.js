@@ -2015,7 +2015,7 @@ function mount(host, ctx){
         win: !!win,
         title: win ? 'كسبت' : 'خسرت',
         sub: st ? (win ? ('دخلت بـ ' + st + ' وخدت ' + amt) : ('دخلت بـ ' + st + ' وضاعوا')) : 'ماتش تدريب',
-        stats: [{ label: win ? 'الجائزة' : 'الخسارة', value: (win ? '+ ' : '− ') + amt + ' كوينز' }],
+        stats: [{ label: win ? 'جائزة الجولة' : 'خسارة الجولة', value: (win ? '+ ' : '− ') + amt + ' كوينز' }],
         button: 'لعبة جديدة',
         onClose: again
       });

@@ -530,7 +530,7 @@ function showRound(who, decided, need){
         window.CafeGames.settleGame('xo', S.difficulty, outcome, S.stake); }
       else if (outcome === 'win') coins().add(WIN_BONUS);
     }
-    card.appendChild(el('h2', null, S.mode === 'local' ? (won ? 'X كسب' : 'O كسب') : (won ? 'كسبت الماتش' : (S.series[0] === S.series[1] ? 'تعادل' : 'خسرت الماتش'))));
+    card.appendChild(el('h2', null, S.mode === 'local' ? (won ? 'إكس كسب' : 'أو كسب') : (won ? 'كسبت الماتش' : (S.series[0] === S.series[1] ? 'تعادل' : 'خسرت الماتش'))));
     if (S.mode === 'ai'){
       card.appendChild(el('div','xo-pts', practiceMode() ? 'تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance()
         : (won ? 'كسبت ' + WIN_BONUS + ' كوينز (الدخول رجع + المكافأة)' : (S.series[0] === S.series[1] ? 'تعادل — الدخول بيرجع' : 'خسرت كوينز الدخول ' + (S.stake || 0))) + ' · رصيدك ' + coins().balance()));

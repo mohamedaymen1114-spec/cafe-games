@@ -4,22 +4,36 @@
 'use strict';
 var cache = null;
 function noisyRock(){
-  /* a chipped stone: 20 big facets, every corner pushed a different amount, one flat
-     side it rests on, so the silhouette is never a ball */
-  var g = new THREE.IcosahedronGeometry(1, 0);
+  /* rough stone: 80 chipped facets, every corner pushed its own way, squashed so it
+     sits on a flat base and never reads as a polished gem */
+  var g = new THREE.IcosahedronGeometry(1, 1);
   var pos = g.attributes.position;
   var seen = {};
   for (var i=0;i<pos.count;i++){
     var x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
     var key = x.toFixed(3)+'|'+y.toFixed(3)+'|'+z.toFixed(3);
-    if (!(key in seen)) seen[key] = 0.80 + Math.random()*0.42;
-    var k = seen[key];
+    if (!(key in seen)) seen[key] = { k:0.72 + Math.random()*0.52, ax:0.94 + Math.random()*0.18, az:0.92 + Math.random()*0.16 };
+    var v = seen[key], k = v.k;
     var yy = y*k;
-    if (yy < -0.60) yy = -0.60 + (yy + 0.60)*0.22;
-    pos.setXYZ(i, x*k*1.10, yy*0.92, z*k*1.02);
+    if (yy < -0.58) yy = -0.58 + (yy + 0.58)*0.18;
+    pos.setXYZ(i, x*k*1.12*v.ax, yy*0.84, z*k*1.02*v.az);
   }
   g.computeVertexNormals();
   return g;
+}
+function grainTexture(){
+  /* speckled stone grain: used as colour map and bump map so the surface is rough */
+  var c = document.createElement('canvas'); c.width = c.height = 256;
+  var g = c.getContext('2d');
+  g.fillStyle = '#8C8378'; g.fillRect(0,0,256,256);
+  for (var i=0;i<11000;i++){
+    var v = Math.floor(88 + Math.random()*84);
+    g.fillStyle = 'rgba('+v+','+(v-7)+','+(v-16)+','+(0.20 + Math.random()*0.55)+')';
+    g.beginPath(); g.arc(Math.random()*256, Math.random()*256, 0.4 + Math.random()*2.3, 0, 6.2832); g.fill();
+  }
+  var t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.2, 2.2);
+  return t;
 }
 function paperSheet(){
   var g = new THREE.PlaneGeometry(1.5, 1.9, 24, 30);
@@ -47,7 +61,7 @@ function blade(){
 }
 function scissorsGroup(){
   var grp = new THREE.Group();
-  var steel = new THREE.MeshStandardMaterial({ color:0xE9EEF2, metalness:0.92, roughness:0.22, envMapIntensity:1.1 });
+  var steel = new THREE.MeshStandardMaterial({ color:0xF6FAFF, metalness:0.96, roughness:0.13, envMapIntensity:1.35 });
   var gold  = new THREE.MeshStandardMaterial({ color:0xD8A24A, metalness:0.95, roughness:0.28, envMapIntensity:1.1 });
   for (var s=-1;s<=1;s+=2){
     var arm = new THREE.Group();
@@ -97,7 +111,8 @@ function build(){
   var floor = new THREE.Mesh(new THREE.PlaneGeometry(14,14), new THREE.ShadowMaterial({ opacity:0.35 }));
   floor.rotation.x = -Math.PI/2; floor.position.y = -1.55; floor.receiveShadow = true; scene.add(floor);
 
-  var stone = new THREE.MeshStandardMaterial({ color:0x9AA3A8, roughness:0.82, metalness:0.05, flatShading:true });
+  var _grain = grainTexture();
+  var stone = new THREE.MeshStandardMaterial({ color:0x8C8378, map:_grain, bumpMap:_grain, bumpScale:0.085, roughness:0.97, metalness:0.0, flatShading:true });
   var paper = new THREE.MeshStandardMaterial({ map: ruledTexture(), color:0xFFFFFF, roughness:0.68, metalness:0.02, side:THREE.DoubleSide });
 
   var out = {};
@@ -147,7 +162,7 @@ function build(){
   shot('rock', rock, { scale:1.18, rot:[0.30, 0.55, 0.12], cam:5.6, look:-0.1 });
   var sheet = new THREE.Mesh(paperSheet(), paper);
   shot('paper', sheet, { scale:1.0, rot:[-0.14, 0.22, 0.04], cam:5.4, look:-0.05 });
-  shot('scissors', scissorsGroup(), { scale:1.0, rot:[0.08, 0.28, 0.05], cam:5.6, look:-0.05 });
+  shot('scissors', scissorsGroup(), { scale:1.34, rot:[0.08, 0.28, 0.05], cam:5.6, look:-0.05 });
   try { ren.dispose(); } catch(e){}
   cache = out;
   return out;
