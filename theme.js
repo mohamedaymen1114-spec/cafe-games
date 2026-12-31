@@ -152,7 +152,7 @@ var HUD_FIX = [
   '[class$="-opts"]{max-width:100%!important;box-sizing:border-box!important;width:100%!important}',
   '[class$="-opts"]>*{min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;',
   '  word-break:break-word!important;white-space:normal!important;text-align:center!important}',
-  '[class$="-opts"] button,[class$="-opts"] .opt{font-size:clamp(12px,3.4vw,16px)!important;line-height:1.25!important}',
+  '[class$="-opts"]>*{font-size:clamp(13px,3.6vw,17px)!important;line-height:1.3!important}',
   /* زرار الصوت: في الهيدر فوق شمال في كل لعبة، مش فوق اللوحة */
   'html body .cafe-sound,html body .cafe-snd,html body .cafe-icon.cafe-sound{position:fixed!important;',
   '  top:8px!important;bottom:auto!important;left:8px!important;right:auto!important;z-index:9999!important}',
