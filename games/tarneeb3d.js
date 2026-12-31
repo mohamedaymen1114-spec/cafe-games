@@ -54,8 +54,6 @@ function cardFace(suit,rank,compact){
     g.textAlign='right';
     g.font='900 92px Tajawal,sans-serif'; g.fillText(rank, W-34, 100);
     g.font='900 78px Tajawal,sans-serif'; g.fillText(suit.ar, W-34, 184);
-    g.globalAlpha=0.07; g.textAlign='center'; g.font='900 210px Tajawal,sans-serif';
-    g.fillText(suit.ar, W/2, H/2+90); g.globalAlpha=1;
     return c;
   }
   var col=suit.color;

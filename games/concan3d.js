@@ -60,8 +60,6 @@ function faceCanvas(card,compact){
     g.textAlign='right';
     g.font='900 92px Tajawal,sans-serif'; g.fillText(card.r, W-34, 100);
     g.font='900 78px Tajawal,sans-serif'; g.fillText(suitOf(card.s).ar, W-34, 184);
-    g.globalAlpha=0.07; g.textAlign='center'; g.font='900 210px Tajawal,sans-serif';
-    g.fillText(suitOf(card.s).ar, W/2, H/2+90); g.globalAlpha=1;
     return c;
   }
   if(isJoker(card)){
