@@ -20,11 +20,11 @@ var FRUITS = [
 var WHEEL_OFFSET = 15;
 var STEP = 360 / FRUITS.length;
 var CSS = `
-.fw-root{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(165deg,#4A1338 0%,#2A0B24 48%,#12040F 100%) !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;overflow:hidden}
+.fw-root{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(165deg,#3A2110 0%,#241207 48%,#150B04 100%) !important;color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;overflow:hidden}
 .fw-root::before{content:'';position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 12%,rgba(255,214,120,.22),rgba(255,214,120,0) 62%);z-index:0}
-.fw-top{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 12px 2px;flex:0 0 auto}
+.fw-top{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:10px 12px 6px;flex:0 0 auto}
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:6px 13px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
-.fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8}
+.fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#FFE9A8;line-height:1.6;padding-top:2px;overflow:visible}
 .fw-main{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0 10px 8px;min-height:0}
 .fw-stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding-top:30px}
 .fw-wrap{position:relative;height:100%;aspect-ratio:1/1;max-width:100%;display:block}
