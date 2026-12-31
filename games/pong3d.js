@@ -312,20 +312,19 @@ function fitCam(cam, aspect){
     return (lo+hi)/2;
   }
 
-  if (false && aspect < 1.02){
-    /* بورتريه: نجرّب ارتفاع كاميرا من ٠.٥ لـ١.٨ ونختار اللي الترابيزة فيه أكبر
-       وكلها جوه الكادر في نفس الوقت */
-    var best=null;
-    [0.5,0.65,0.8,1.0,1.2,1.45,1.7,1.95].forEach(function(el){
-      var dd=distFor(el, 0.80);
-      place(dd, el);
-      var b=bbox(pts);
-      if (b.w<=0.96 && b.h<=0.96){
-        if (!best || b.w>best.w) best={d:dd, el:el, w:b.w, h:b.h};
-      }
-    });
-    if (!best){ var dd2=distFor(0.8, 0.66); best={d:dd2, el:0.8}; }
-    place(best.d, best.el);
+  if (aspect < 1.02){
+    /* بورتريه (حسابات محمد): الزاوية هي اللي بتقرر نسبة الارتفاع، مش المسافة.
+       نسبة الشاشة 0.5625 ≈ نسبة الترابيزة 1.6:2.8 عند 90°، وعند 48° الطول المتوقع
+       2.8*sin(48)=2.08 → نسبة 1.6:2.08=0.77 → العرض بيقيّد → ~65-70% ارتفاع.
+       فبنثبّت الزاوية على 48° وبنعمل بحث ثنائي على المسافة بس لحد ما العرض ياخد ~95%. */
+    var elP=0.85;
+    var loP=0.6, hiP=12.0;
+    for (var kp=0;kp<26;kp++){
+      var mp=(loP+hiP)/2;
+      place(mp, elP);
+      if (bbox(pts).w < 0.95) loP=mp; else hiP=mp;
+    }
+    place((loP+hiP)/2, elP);
   } else {
     var el0=0.45, dd0=2.0, ok=false;
     for (var i=0;i<56 && !ok;i++){
