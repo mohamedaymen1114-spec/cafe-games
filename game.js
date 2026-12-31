@@ -1294,7 +1294,7 @@ var Profile = {
   adopt: function(row){
     if (!row) return null;
     var p = { id: String(row.player_no || row.player_code || ''), uuid: row.id,
-      name: row.display_name || 'ضيف', avatar: row.avatar || 'cup',
+      name: row.display_name || 'لاعب القهوة', avatar: row.avatar || 'cup',
       coins: (typeof row.coins === 'number' ? row.coins : 0), server: true, games: {} };
     var prev = this.current();
     if (prev && prev.games) p.games = prev.games;
@@ -1307,7 +1307,7 @@ var Profile = {
   id: function(){ var p = this.current(); return p ? p.id : null; },
   all: profileList,
   create: function(name, avatar){
-    var p = { id: newPlayerId(), name: (name || '').trim() || 'ضيف', avatar: avatar || '☕',
+    var p = { id: newPlayerId(), name: (name || '').trim() || 'لاعب القهوة', avatar: avatar || '☕',
       created: Date.now(), games: {}, coins: STARTING_COINS };
     var list = profileList(); list.push(p); saveProfileList(list);
     store(PROFILE_KEY, p);
@@ -3841,7 +3841,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1834';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1835';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -4749,16 +4749,16 @@ function renderAuthServer(){
   quick.addEventListener('click', function(){
     if (quick.disabled) return;
     quick.disabled = true; quick.textContent = 'بنجهز حسابك...';
-    serverAccount('ضيف').then(function(ok){
+    serverAccount('لاعب القهوة').then(function(ok){
       quick.disabled = false; quick.textContent = 'ابدأ اللعب دلوقتي';
       if (!ok){
         /* no account yet: play now, the account lands in the background */
-        try { Profile.create('ضيف', AVATARS[0].id); } catch(e){}
+        try { Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
         enterApp();
         notice('بتلعب على الجهاز، وحسابك بيتظبط في الخلفية');
         return;
       }
-      try { Profile.create('ضيف', AVATARS[0].id); } catch(e){}
+      try { Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
       window.CafeBackend.me(true).then(function(){ refreshWallet(); enterApp(); }).catch(function(){ enterApp(); });
     });
   });
@@ -4852,7 +4852,7 @@ function renderAuthLocal(){
   input.setAttribute('maxlength','18');
   /* a name is already there so one tap is enough to get into the games; he can
      change it by typing over it */
-  input.value = 'ضيف';
+  input.value = 'لاعب القهوة';
   form.appendChild(input);
   var picked = AVATARS[0].id;
   var row = el('div','au-avas');
@@ -4996,7 +4996,7 @@ function enterGuest(){
   /* محمد ٨:٣٩ص: الزرار ده كان بيرمي على «محتاج إنترنت» والجهاز متصل، فمحدش يقدر
      يدخل من غير حساب. بقى يمشي على نفس مسار «ابدأ اللعب دلوقتي»: بروفايل محلي
      ودخول اللوبي، والحساب الحقيقي ييجي بعدين لو حب */
-  try { if (!Profile.current()) Profile.create('ضيف', AVATARS[0].id); } catch(e){}
+  try { if (!Profile.current()) Profile.create('لاعب القهوة', AVATARS[0].id); } catch(e){}
   try { enterApp(); } catch(e){ try { showNoNet(); } catch(x){} return; }
   try { notice('بتلعب من غير حساب — تقدر تعمل حساب في أي وقت'); } catch(e){}
 }
@@ -6533,7 +6533,7 @@ body.has-notice .cafe-lobby{padding-top:calc(var(--notice-h,42px) + 8px)}
   .cafe-lobby .lb-top{gap:6px}
   .cafe-lobby .lb-id{padding:3px 8px 3px 3px;gap:6px;border-radius:11px}
   .cafe-lobby .lb-ava{width:30px;height:30px;border-radius:9px}
-  .cafe-lobby .lb-who b{font-size:11px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cafe-lobby .lb-who b{font-size:14.5px;line-height:1.2;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cafe-lobby .lb-who span{font-size:9px}
   .cafe-lobby .lb-coins{padding:5px 9px;border-radius:10px}
   .cafe-lobby .lb-coins b{font-size:12px}
@@ -6786,7 +6786,7 @@ function renderLobbyHome(){
   var h = S.homeEl;
   h.innerHTML = '';
   h.className = 'cafe-home cafe-lobby';
-  var prof = Profile.current() || { name: 'ضيف', avatar: 'cup', id: '' };
+  var prof = Profile.current() || { name: 'لاعب القهوة', avatar: 'cup', id: '' };
   var bal = Coins.balance();
 
   var top = el('div','lb-top');
@@ -8154,7 +8154,7 @@ function renderHome(){
   var h = S.homeEl;
   h.innerHTML = '';
   var head = el('div','cafe-head');
-  var prof = Profile.current() || { name: 'ضيف', avatar: '☕', id: '' };
+  var prof = Profile.current() || { name: 'لاعب القهوة', avatar: '☕', id: '' };
   var user = el('button','cafe-user');
   var photo = null;
   try { photo = (window.CafeBackend && window.CafeBackend.playerPhoto && window.CafeBackend.playerPhoto()) || prof.avatarUrl || null; } catch(e){ photo = null; }
