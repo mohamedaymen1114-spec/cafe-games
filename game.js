@@ -3841,7 +3841,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1833';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1834';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -4852,7 +4852,7 @@ function renderAuthLocal(){
   input.setAttribute('maxlength','18');
   /* a name is already there so one tap is enough to get into the games; he can
      change it by typing over it */
-  input.value = 'لاعب القهوة';
+  input.value = 'ضيف';
   form.appendChild(input);
   var picked = AVATARS[0].id;
   var row = el('div','au-avas');
@@ -6786,7 +6786,7 @@ function renderLobbyHome(){
   var h = S.homeEl;
   h.innerHTML = '';
   h.className = 'cafe-home cafe-lobby';
-  var prof = Profile.current() || { name: 'لاعب القهوة', avatar: 'cup', id: '' };
+  var prof = Profile.current() || { name: 'ضيف', avatar: 'cup', id: '' };
   var bal = Coins.balance();
 
   var top = el('div','lb-top');
@@ -8154,7 +8154,7 @@ function renderHome(){
   var h = S.homeEl;
   h.innerHTML = '';
   var head = el('div','cafe-head');
-  var prof = Profile.current() || { name: 'لاعب القهوة', avatar: '☕', id: '' };
+  var prof = Profile.current() || { name: 'ضيف', avatar: '☕', id: '' };
   var user = el('button','cafe-user');
   var photo = null;
   try { photo = (window.CafeBackend && window.CafeBackend.playerPhoto && window.CafeBackend.playerPhoto()) || prof.avatarUrl || null; } catch(e){ photo = null; }
