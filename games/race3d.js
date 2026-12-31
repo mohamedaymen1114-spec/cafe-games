@@ -26,9 +26,9 @@ function sandCanvas(){
 function skyCanvas(){
   var W=1024,H=512,c=cv(W,H),g=c.getContext('2d');
   var gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0.00,'#1B4E7A');
-  gr.addColorStop(0.28,'#2E6E9E');
-  gr.addColorStop(0.50,'#5E9CBE');
+  gr.addColorStop(0.00,'#4A90C4');
+  gr.addColorStop(0.28,'#6FA9CF');
+  gr.addColorStop(0.50,'#9CC4DC');
   gr.addColorStop(0.62,'#9CC6DC');
   gr.addColorStop(0.70,'#D6E6E4');
   gr.addColorStop(0.76,'#F2E4C2');
@@ -235,6 +235,12 @@ function refresh(){
   if(HUD.time) HUD.time.textContent=G.t.toFixed(1);
 }
 function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
+function gword(n){
+  if(n===1) return 'بوابة واحدة';
+  if(n===2) return 'بوابتين';
+  if(n>=3&&n<=10) return n+' بوابات';
+  return n+' بوابة';
+}
 function tick(dt){
   if(G.over) return;
   G.t+=dt;
@@ -250,8 +256,8 @@ function tick(dt){
     o.z += G.speed*dt;
     o.g.position.z = o.z;
     if(!o.passed && o.z > 0){
-      o.passed=true;
-      if(Math.abs(G.x-o.x) < GHALF-0.45){ G.gates++; say('بوابة '+G.gates+' — كمّل!'); }
+      o.passed=true; o.g.visible=false;
+      if(Math.abs(G.x-o.x) < GHALF-0.45){ G.gates++; say(gword(G.gates)+' — كمّل!'); }
       else { G.miss++; say('خارج البوابة'); }
       if(G.miss>=3){ endGame(); }
     }
@@ -265,7 +271,7 @@ function tick(dt){
 function endGame(){
   G.over=true;
   var win=G.gates>=12;
-  say(win?('فزت! ١٢ بوابة في '+G.t.toFixed(1)+' ثانية'):('خلصت — '+G.gates+' بوابة و'+G.miss+' خروج'));
+  say(win?('فزت! ١٢ بوابة في '+G.t.toFixed(1)+' ثانية'):('خلصت — '+gword(G.gates)+' و'+G.miss+' خروج'));
   if(HUD.btn) HUD.btn.style.display='block';
 }
 
@@ -305,6 +311,12 @@ function mount(host){
   var btn=document.createElement('button'); btn.className='rc-again'; btn.textContent='اللعبة تاني';
   w.appendChild(btn); HUD.btn=btn;
   btn.addEventListener('click', function(e){ e.stopPropagation(); resetGame(); });
+  var brk=document.createElement('button');
+  brk.className='rc-brake'; brk.type='button'; brk.textContent='فرامل';
+  brk.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:7;padding:14px 44px;border-radius:14px;border:2px solid #F2D48A;background:linear-gradient(180deg,#C0392B,#8E2318);color:#FFF3D6;font-family:inherit;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:none;user-select:none';
+  w.appendChild(brk);
+  ['pointerdown','touchstart'].forEach(function(ev){ brk.addEventListener(ev,function(e){ G.brake=true; e.preventDefault(); e.stopPropagation(); },{passive:false}); });
+  ['pointerup','pointerleave','pointercancel','touchend','touchcancel'].forEach(function(ev){ brk.addEventListener(ev,function(e){ G.brake=false; e.preventDefault(); },{passive:false}); });
 
   function steerTo(clientX){
     var r=B.ren.domElement.getBoundingClientRect();
@@ -312,9 +324,9 @@ function mount(host){
     G.x=Math.max(-(ROADW/2-0.9), Math.min(ROADW/2-0.9, f*(ROADW/2-0.9)));
   }
   var cvs=B.ren.domElement;
-  cvs.addEventListener('pointerdown', function(e){ G.brake=true; steerTo(e.clientX); e.preventDefault(); });
+  cvs.addEventListener('pointerdown', function(e){ steerTo(e.clientX); e.preventDefault(); });
   cvs.addEventListener('pointermove', function(e){ if(e.buttons) { steerTo(e.clientX); e.preventDefault(); } });
-  cvs.addEventListener('touchstart', function(e){ G.brake=true; if(e.touches[0]) steerTo(e.touches[0].clientX); e.preventDefault(); }, {passive:false});
+  cvs.addEventListener('touchstart', function(e){ if(e.touches[0]) steerTo(e.touches[0].clientX); e.preventDefault(); }, {passive:false});
   cvs.addEventListener('touchmove', function(e){ if(e.touches[0]) steerTo(e.touches[0].clientX); e.preventDefault(); }, {passive:false});
   window.addEventListener('pointerup', function(){ G.brake=false; });
   window.addEventListener('touchend', function(){ G.brake=false; });
