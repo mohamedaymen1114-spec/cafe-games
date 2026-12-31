@@ -40,7 +40,7 @@ function skyCanvas(){
   }
   return c;
 }
-var ROADW=7.0;
+var ROADW=7.0, GHALF=2.15;   /* نصف عرض البوابة: العمودين على الأسفلت */
 
 function build(host){
   if(!THREE) return null;
@@ -186,7 +186,7 @@ function resetGame(){
 function spawnGate(z){
   var g=new THREE.Group();
   var mat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.25, metalness:0.9, envMapIntensity:1.2 });
-  var pw=0.30, GHALF=2.15;
+  var pw=0.30;
   [-1,1].forEach(function(s){
     var p=new THREE.Mesh(new THREE.BoxGeometry(pw,2.6,pw), mat);
     p.position.set(s*GHALF,1.3,0); p.castShadow=true; g.add(p);
