@@ -207,7 +207,7 @@ function tick(dt){
   var aimX=Math.max(-(TW-PADR), Math.min(TW-PADR, G.bx*0.92));
   var aimZ=G.bz<-0.4?Math.max(-(TL-PADR), G.bz+PADR*0.85):-1.9;
   var dx=aimX-G.fx, dz=aimZ-G.fz, dd=Math.sqrt(dx*dx+dz*dz)||1;
-  var spd=Math.min(dd, (1.9+0.12*G.score[1])*dt);
+  var spd=Math.min(dd, (1.22+0.07*G.score[1])*dt);
   G.fx+=dx/dd*spd; G.fz+=dz/dd*spd;
   G.fx=Math.max(-(TW-PADR), Math.min(TW-PADR, G.fx));
   G.fz=Math.max(-(TL-PADR), Math.min(-0.12, G.fz));
@@ -228,20 +228,22 @@ function tick(dt){
       G.bz=(TL-PR); G.bvz=-Math.abs(G.bvz)*0.94;
     }
     /* تصادم مع المضارب */
-    function hit(px,pz,pvx,pvz){
+    function hit(px,pz,pvx,pvz,base){
+      base=base||1.9;
       var ddx=G.bx-px, ddz=G.bz-pz, dist=Math.sqrt(ddx*ddx+ddz*ddz);
       var lim=PR+PADR*0.98;
       if(dist<lim && dist>0.0001){
         var nx=ddx/dist, nz=ddz/dist;
         G.bx=px+nx*lim; G.bz=pz+nz*lim;
-        var push=Math.max(1.9, Math.sqrt(pvx*pvx+pvz*pvz)*1.25+1.5);
+        var push=Math.max(base, Math.sqrt(pvx*pvx+pvz*pvz)*1.15+base*0.75);
         G.bvx=nx*push+pvx*0.35; G.bvz=nz*push+pvz*0.35;
         var m=Math.sqrt(G.bvx*G.bvx+G.bvz*G.bvz);
         if(m>5.2){ G.bvx=G.bvx/m*5.2; G.bvz=G.bvz/m*5.2; }
       }
     }
     hit(G.px,G.pz,(G.tx!==undefined?G.tx-G.px:0)/Math.max(dt,0.001),(G.tz!==undefined?G.tz-G.pz:0)/Math.max(dt,0.001));
-    hit(G.fx,G.fz,0,0);
+    if(G.foeCool>0){ G.foeCool-=dt; }
+    else { var _fd=Math.sqrt((G.bx-G.fx)*(G.bx-G.fx)+(G.bz-G.fz)*(G.bz-G.fz)); if(_fd<PR+PADR*0.98){ hit(G.fx,G.fz,0,0,1.0); G.foeCool=0.34; } }
     var _sp=Math.sqrt(G.bvx*G.bvx+G.bvz*G.bvz);
     if(_sp<0.55){
       G.serve=(G.serve||0)+dt;
