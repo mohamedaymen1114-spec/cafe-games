@@ -70,7 +70,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0B1220);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 4.20, 5.15); cam.lookAt(0,0,0.05);
+  cam.position.set(0, 4.55, 5.62); cam.lookAt(0,0,0.02);
 
   sc.add(new THREE.HemisphereLight(0xBFD8FF, 0x0A1020, 0.85));
   var key=new THREE.DirectionalLight(0xFFFFFF, 2.1); key.position.set(3.2,8,4.5);
@@ -323,7 +323,7 @@ function mount(host){
 }
 
 var CSS=''+
-'.hk-root{position:fixed;inset:0;top:0;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
+'.hk-root{position:fixed;inset:0;top:0;z-index:60;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
 '.hk-top{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.hk-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.hk-row{display:flex;gap:9px}'+
