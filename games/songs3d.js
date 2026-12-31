@@ -228,6 +228,7 @@ function mount(host){
   document.body.appendChild(root);
   var w=document.createElement('div'); w.style.cssText='position:absolute;inset:0'; root.appendChild(w);
   var built=build(w); if(!built){ root.remove(); return null; }
+  Array.prototype.forEach.call(document.querySelectorAll('.sng-title'), function(x){ x.remove(); });
   var title=document.createElement('div'); title.className='sng-title';
   title.innerHTML='<b>تخمين الأغاني</b>';
   root.appendChild(title);
