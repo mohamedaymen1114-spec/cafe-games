@@ -15,11 +15,11 @@ var N={ 'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.00,'A4':440.00,
 var SONGS=[
   { name:'عيد ميلاد سعيد', notes:['G4','G4','A4','G4','C5','B4','G4','G4','A4','G4','D5','C5'] },
   { name:'نجمة صغيرة (توينكل)', notes:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4'] },
-  { name:'أجراس الجرس', notes:['E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4'] },
+  { name:'أجراس العيد', notes:['E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4'] },
   { name:'فريديريك', notes:['C4','D4','E4','C4','C4','D4','E4','C4','E4','F4','G4','E4','F4','G4'] },
   { name:'يا سوزانا', notes:['C4','D4','E4','G4','G4','A4','G4','E4','C4','D4','E4','E4','D4','C4','D4'] },
-  { name:'ماري والخفلة', notes:['E4','D4','C4','D4','E4','E4','E4','D4','D4','D4','E4','G4','G4'] },
-  { name:'القديسين', notes:['C5','E5','F5','G5','C5','E5','F5','D5','C5','E5','F5','G5','E5','C5','D5','C5'] },
+  { name:'ماري والخروف', notes:['E4','D4','C4','D4','E4','E4','E4','D4','D4','D4','E4','G4','G4'] },
+  { name:'أغنية الجرس الكبير', notes:['C5','E5','F5','G5','C5','E5','F5','D5','C5','E5','F5','G5','E5','C5','D5','C5'] },
   { name:'أولد لانج ساين', notes:['C4','F4','F4','F4','A4','G4','F4','G4','A4','F4','F4','A4','C5','D5'] }
 ];
 var ROUNDS=8;
@@ -64,14 +64,23 @@ function build(host){
   var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.52,1.52,0.10,64),
     new THREE.MeshPhysicalMaterial({ color:0x101010, roughness:0.22, metalness:0.55, clearcoat:1.0, clearcoatRoughness:0.06, envMapIntensity:1.1 }));
   disc.castShadow=true; vinyl.add(disc);
-  var grooves=new THREE.Mesh(new THREE.TorusGeometry(1.20,0.014,6,72),
-    new THREE.MeshPhysicalMaterial({ color:0x2A2A2A, roughness:0.4, metalness:0.6 }));
-  grooves.rotation.x=Math.PI/2; grooves.position.y=0.038; vinyl.add(grooves);
+  var gMat=new THREE.MeshPhysicalMaterial({ color:0x3A3A3A, roughness:0.34, metalness:0.75, clearcoat:0.5 });
+  for(var gi=0;gi<11;gi++){
+    var gr=0.58+gi*0.085;
+    var g=new THREE.Mesh(new THREE.TorusGeometry(gr,0.0075,6,80), gMat);
+    g.rotation.x=Math.PI/2; g.position.y=0.052; vinyl.add(g);
+  }
+  var sheen=new THREE.Mesh(new THREE.RingGeometry(0.60,1.44,64,1),
+    new THREE.MeshBasicMaterial({ color:0x6E6E6E, transparent:true, opacity:0.10, side:THREE.DoubleSide }));
+  sheen.rotation.x=-Math.PI/2; sheen.position.y=0.0505; vinyl.add(sheen);
   var label=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.03,40),
     new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.6, clearcoat:0.8 }));
   label.position.y=0.045; vinyl.add(label);
   var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.10,16), new THREE.MeshBasicMaterial({ color:0x0A0A0A }));
   hole.position.y=0.05; vinyl.add(hole);
+  var mark=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.012,0.05),
+    new THREE.MeshPhysicalMaterial({ color:0x1B3B2A, roughness:0.35, metalness:0.3 }));
+  mark.position.set(0.30,0.062,0.0); vinyl.add(mark);
   vinyl.position.y=0.10; sc.add(vinyl);
 
   /* ذراع التشغيل */
@@ -79,9 +88,11 @@ function build(host){
   var pivot=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.10,0.30,20), armMat);
   pivot.position.set(1.55,0.20,-0.75); sc.add(pivot);
   var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.5,12), armMat);
-  arm.position.set(1.15,0.28,-0.42); arm.rotation.set(Math.PI/2*0.92,0,-0.62); sc.add(arm);
+  arm.position.set(1.16,0.235,-0.42); arm.rotation.set(Math.PI/2*0.95,0,-0.62); sc.add(arm);
   var head=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.07,0.22), armMat);
-  head.position.set(0.88,0.20,-0.10); head.rotation.y=0.45; sc.add(head);
+  head.position.set(0.90,0.163,-0.075); head.rotation.y=0.45; sc.add(head);
+  var stylus=new THREE.Mesh(new THREE.ConeGeometry(0.028,0.09,8), armMat);
+  stylus.position.set(0.95,0.135,-0.05); sc.add(stylus);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.vinyl=vinyl; B.W=W; B.H=H; B.spot=spot;
   return {ren:ren,sc:sc,cam:cam};
@@ -171,7 +182,11 @@ function endGame(){
   S.over=true;
   var win=S.score>=60;
   say(win?('فزت! '+S.score+' من 80'):('خلصت — '+S.score+' من 80، محتاج 60'));
-  if(HUD.btn) HUD.btn.style.display='block';
+  if(HUD.opts){
+    Array.prototype.forEach.call(HUD.opts.children, function(b){ b.style.opacity='0.5'; b.style.pointerEvents='none'; });
+    HUD.opts.style.bottom='104px';
+  }
+  if(HUD.btn){ HUD.btn.style.display='block'; HUD.btn.style.bottom='26px'; HUD.btn.style.top='auto'; }
 }
 function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
 
