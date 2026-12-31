@@ -238,8 +238,11 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
-    var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
-    m.position.set(_t*2.72*_sx, 0.02, 2.95+i*0.022);
+    /* إيد طويلة تتقسم صفّين (٧ فوق ٦) عشان كل كارت يبان ضعف المساحة */
+    var _rows=(n>7)?2:1, _per=Math.ceil(n/_rows);
+    var _r=Math.floor(i/_per), _cnt=(_r===0)?_per:(n-_per), _k=i%_per;
+    var _t=(_cnt>1)?(_k-(_cnt-1)/2)/((_cnt-1)/2):0;
+    m.position.set(_t*2.72*_sx, 0.02, (_rows===2?2.72:2.95) + _r*0.62 + i*0.022);
     m.rotation.set(Math.PI/2, 0, 0);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
