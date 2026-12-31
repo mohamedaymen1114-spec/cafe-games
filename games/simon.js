@@ -33,7 +33,7 @@ var CSS = `
 .sm-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6DE;direction:ltr}
 .sm-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .sm-pad{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;
-  width:min(100%,calc(100vh - 240px));max-width:min(100%,560px);aspect-ratio:1/1;padding:14px;border-radius:26px;
+  width:min(100%,calc(100vh - 196px));max-width:min(100%,640px);aspect-ratio:1/1;padding:14px;border-radius:26px;
   background:linear-gradient(180deg,#17553D,#0B3323);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.35),0 16px 34px rgba(0,0,0,.6)}
 .sm-btn{position:relative;border:0;border-radius:18px;cursor:pointer;overflow:hidden;
@@ -52,7 +52,7 @@ var CSS = `
 .sm-tip{flex:0 0 auto;margin-top:auto;padding:0 10px 8px;border:0;background:transparent;text-align:center;
   font:700 11.5px 'Tajawal',sans-serif;color:rgba(255,246,222,.82);line-height:1.55}
 .sm-acts{flex:0 0 auto;display:flex;gap:8px}
-.sm-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(243,197,106,.45);
+.sm-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(243,197,106,.45);font-weight:900;
   background:linear-gradient(180deg,#1C5A3E,#0B2C1E);color:#FFE9A8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
 `;
 function inject(){
@@ -144,13 +144,13 @@ function mount(host, ctx){
   var tip = document.createElement('div'); tip.className = 'sm-tip';
   tip.textContent = 'اللعبة بتوريك التسلسل بزراير بتنوّر وبتصوّت. كرره بنفس الترتيب. كل مرة تنجح التسلسل بيطول خطوة، ولو غلطت بتسمع الصوت الغلط وتقدر تبدأ من جديد.';
   var acts = document.createElement('div'); acts.className = 'sm-acts';
-  var again = document.createElement('button'); again.className = 'sm-act'; again.textContent = 'من جديد';
-  again.onclick = function(){ start(); };
+  var again = document.createElement('button'); again.className = 'sm-act sm-act-go'; again.textContent = 'ابدأ';
+  again.onclick = function(){ again.textContent = 'من جديد'; start(); };
   acts.appendChild(again);
 
   root.appendChild(top); root.appendChild(stage); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
   host.appendChild(root);
-  start();
+  if (S.msgEl) S.msgEl.textContent = 'دوس «ابدأ» عشان التسلسل يبدأ';
   return { destroy: function(){ clearTimers(); } };
 }
 window.CafeGames.register({
