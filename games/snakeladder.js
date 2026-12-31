@@ -24,18 +24,14 @@ var CSS = `
 .sn-tile i{width:10px;height:10px;border-radius:50%;display:block;box-shadow:inset 0 -2px 3px rgba(0,0,0,.5),0 0 6px rgba(255,255,255,.25)}
 .sn-tile span{font:800 10px 'Tajawal',sans-serif;color:#C9BFA8;direction:ltr}
 .sn-tile.on{box-shadow:0 0 0 2px #FFD37A,0 3px 12px rgba(255,211,122,.45)}
-.sn-main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;gap:10px;padding:2px 10px 8px;align-items:stretch}
-.sn-stage{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:grid;place-items:center;perspective:1400px}
-.sn-panel{flex:0 0 208px;display:flex;flex-direction:column;gap:7px;justify-content:center;min-width:0}
-.sn-panel .sn-tiles{flex-direction:column;gap:6px}
-.sn-panel .sn-tile{justify-content:flex-start}
-.sn-panel .sn-tries{text-align:center;margin:0 0 2px}
-.sn-panel .sn-msg{min-height:40px;padding:0;text-align:right;font-size:12px;line-height:1.35}
-.sn-panel .sn-actions{flex-direction:column;gap:7px;padding:0}
-.sn-panel .sn-dicebox{align-self:center;width:52px;height:52px;margin:2px 0}
+.sn-main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:0 24px;overflow:hidden}
+.sn-stage{position:relative;display:grid;place-items:center;perspective:1500px}
+/* الشريط السفلي: الزهر والأزرار بره اللوحة، بارتفاع ثابت بيتحسب منه مقاس اللوحة */
+.sn-bottom{position:relative;z-index:6;flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:0 24px 10px}
+.sn-bottom .sn-msg{min-height:18px;padding:0}
 /* the board is a real plank seen from above and a little in front: wood frame,
    a bevel and a soft shadow under it */
-.sn-board{position:relative;height:100%;aspect-ratio:1/1;max-height:100%;max-width:100%;
+.sn-board{position:relative;width:320px;height:320px;max-width:100%;max-height:100%;
   transform:rotateX(13deg);transform-style:preserve-3d;
   border-radius:14px;padding:9px;
   background:linear-gradient(180deg,#7a4a22,#4d2c12 55%,#331b0a);
@@ -68,7 +64,7 @@ var CSS = `
 .sn-pawn.p0 .body,.sn-pawn.p0 .head{background:radial-gradient(60% 60% at 35% 30%,#ff8a72,#c32b1c 70%,#7d1409)}
 .sn-pawn.p1 .body,.sn-pawn.p1 .head{background:radial-gradient(60% 60% at 35% 30%,#7fb6ff,#1f5fc4 70%,#0d2f70)}
 /* the dice: a real cube that tumbles and settles on the face that was rolled */
-.sn-dicebox{flex:0 0 auto;width:38px;height:38px;align-self:center;margin-inline-end:2px}
+.sn-dicebox{flex:0 0 auto;width:44px;height:44px;align-self:center;margin-inline-end:4px}
 .sn-dice{position:relative;width:100%;height:100%;border-radius:11px;
   background:linear-gradient(155deg,#ffffff 0%,#f4f0e4 46%,#d9d2bf 78%,#bdb49c 100%);
   box-shadow:0 10px 18px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.95),
@@ -82,9 +78,7 @@ var CSS = `
   100%{transform:rotate(360deg) scale(1)}
 }
 .sn-msg{position:relative;z-index:5;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE9A8;min-height:18px;padding:1px 14px 4px;text-shadow:0 2px 6px #000}
-.sn-panel .sn-tile{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.38));padding:5px 10px}
-.sn-panel .sn-btn{padding:12px 10px;border-radius:12px}
-.sn-actions{position:relative;z-index:5;display:flex;gap:8px;padding:0 12px calc(9px + env(safe-area-inset-bottom));align-items:center}
+.sn-actions{position:relative;z-index:5;display:flex;gap:8px;padding:0;align-items:center}
 .sn-btn{flex:1 1 0;border:0;border-radius:13px;padding:11px 10px;font:900 13.5px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .sn-btn.ghost{background:rgba(8,20,34,.8);border:1px solid rgba(243,197,106,.3);color:#F3E3BE;box-shadow:none}
@@ -389,24 +383,43 @@ function roll(){
   }
 }
 
+function layout(){
+  if (!S.board) return;
+  var hw = (S.host && S.host.clientWidth) || window.innerWidth;
+  var hh = (S.host && S.host.clientHeight) || window.innerHeight;
+  var topH = S.topEl ? S.topEl.offsetHeight : 46;
+  var botH = S.botEl ? S.botEl.offsetHeight : 96;
+  var availW = hw - 48;                       /* هامش آمن ٢٤ من كل حرف */
+  var availH = hh - topH - botH - 6;
+  var side = Math.max(220, Math.min(availW, availH));
+  /* ميل اللوحة البسيط بيكبّر صندوقها المحيط شوية، فبنسيب ٥٪ */
+  side = Math.floor(side * 0.95);
+  S.board.style.width = side + 'px';
+  S.board.style.height = side + 'px';
+}
+function relayout(){
+  layout();
+  paint();
+}
+
 function mount(host, ctx){
   inject();
-  S.ctx = ctx;
+  S.ctx = ctx; S.host = host;
   var root = document.createElement('div'); root.className = 'sn-root'; S.el = root;
-  var top = document.createElement('div'); top.className = 'sn-top';
+  var top = document.createElement('div'); top.className = 'sn-top'; S.topEl = top;
   var back = document.createElement('button'); back.className = 'sn-back'; back.textContent = 'رجوع';
   back.addEventListener('click', function(){ if (ctx && ctx.onExit) ctx.onExit(); });
   var tiles = document.createElement('div'); tiles.className = 'sn-tiles'; S.tiles = tiles;
   var tr = document.createElement('div'); tr.className = 'sn-tries'; S.triesEl = tr;
-  top.appendChild(back);
+  top.appendChild(back); top.appendChild(tiles); top.appendChild(tr);
   var main = document.createElement('div'); main.className = 'sn-main';
   var stage = document.createElement('div'); stage.className = 'sn-stage';
   var board = document.createElement('div'); board.className = 'sn-board';
   var grid = document.createElement('div'); grid.className = 'sn-grid'; S.grid = grid; S.board = board;
   board.appendChild(grid);
   stage.appendChild(board);
-  var panel = document.createElement('div'); panel.className = 'sn-panel';
-  main.appendChild(stage); main.appendChild(panel);
+  main.appendChild(stage);
+  var bottom = document.createElement('div'); bottom.className = 'sn-bottom'; S.botEl = bottom;
   var dbox = document.createElement('div'); dbox.className = 'sn-dicebox';
   var dice = document.createElement('div'); dice.className = 'sn-dice'; S.dice = dice;
   dbox.appendChild(dice);
@@ -419,18 +432,18 @@ function mount(host, ctx){
   again.addEventListener('click', function(){
     S.pos = [0,0]; S.tries = 0; S.turn = 0; S.busy = false;
     if (S.rollB) S.rollB.disabled = false;
-    showDice(1); say('ارمي الزهر ووصل 100'); paint();
+    showDice(1); say('ارمي الزهر ووصل 100'); relayout();
   });
   acts.appendChild(dbox); acts.appendChild(again); acts.appendChild(rollB);
-  panel.appendChild(tiles); panel.appendChild(tr); panel.appendChild(dbox); panel.appendChild(msg); panel.appendChild(acts);
-  root.appendChild(top); root.appendChild(main);
+  bottom.appendChild(msg); bottom.appendChild(acts);
+  root.appendChild(top); root.appendChild(main); root.appendChild(bottom);
   host.appendChild(root);
   S.pos = [0,0]; S.turn = 0; S.tries = 0; S.busy = false;
   showDice(1);
-  paint(); say('ارمي الزهر ووصل 100');
-  setTimeout(function(){ paint(); }, 120);
-  setTimeout(function(){ paint(); }, 500);
-  window.addEventListener('resize', function(){ setTimeout(paint, 60); });
+  layout(); paint(); say('ارمي الزهر ووصل 100');
+  setTimeout(relayout, 120);
+  setTimeout(relayout, 500);
+  window.addEventListener('resize', function(){ setTimeout(relayout, 60); });
 }
 
 window.CafeGames.register({

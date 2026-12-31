@@ -3786,7 +3786,47 @@ window.CAFE_PAL = window.CAFE_PAL || {
   brown:0x6B4A2A, brownLight:0x8A5A2B, brownDark:0x2B1A0E,
   peach:0xE8A87C, sunset:0xE07A4F, terracotta:0xB03A2E, ink:0x22160A
 };
-var BUILD_VERSION = '1643';   /* stamped by deploy.mjs on every build */
+/* ===== المنطقة الآمنة: كل لعبة تحسب مقاساتها من أبعاد الشاشة الحقيقية،
+   مش من أرقام ثابتة. محمد ٨:٠٢ص: «كل لعبة فيها هامش آمن ٢٤px من كل حرف». ===== */
+window.CafeSafe = window.CafeSafe || (function(){
+  var MARGIN = 24;      /* هامش آمن من كل حرف */
+  var BOTTOM = 64;      /* شريط الأزرار السفلي اللي بيمشي فوق كل لعبة */
+  function rect(hostEl, opt){
+    opt = opt || {};
+    var h = hostEl || (typeof S !== 'undefined' && S.hostEl) || document.body;
+    var r = h.getBoundingClientRect();
+    var m = (opt.margin == null) ? MARGIN : opt.margin;
+    var bt = (opt.bottom == null) ? BOTTOM : opt.bottom;
+    var tp = opt.top || 0;
+    var w = Math.max(0, r.width - m * 2);
+    var hh = Math.max(0, r.height - m * 2 - bt - tp);
+    return {
+      x: r.left + m, y: r.top + m + tp, w: w, h: hh,
+      right: r.left + m + w, bottom: r.top + m + tp + hh,
+      cx: r.left + m + w / 2, cy: r.top + m + tp + hh / 2,
+      side: Math.min(w, hh),
+      hostW: r.width, hostH: r.height, margin: m, bottomPad: bt
+    };
+  }
+  /* يظبط مقاس عنصر على المنطقة الآمنة بالكامل */
+  function fit(el, hostEl, opt){
+    var q = rect(hostEl, opt);
+    el.style.width = q.w + 'px'; el.style.height = q.h + 'px';
+    return q;
+  }
+  /* مربّع جوه المنطقة الآمنة: أصغر الاتنين */
+  function square(hostEl, opt){
+    var q = rect(hostEl, opt);
+    var s = Math.min(q.w, q.h);
+    return { size: s, x: q.cx - s / 2, y: q.cy - s / 2, w: s, h: s,
+             left: q.cx - s / 2, top: q.cy - s / 2, right: q.cx + s / 2, bottom: q.cy + s / 2,
+             hostW: q.hostW, hostH: q.hostH, margin: q.margin };
+  }
+  return { rect: rect, fit: fit, square: square, MARGIN: MARGIN, BOTTOM: BOTTOM };
+})();
+if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
+if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
+var BUILD_VERSION = '1644';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

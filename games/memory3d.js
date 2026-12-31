@@ -390,8 +390,8 @@ var CSS='<style>'+
 '.mm3-pill b{color:#F3C56A;margin-inline-start:6px}'+
 '.mm3-msg{background:rgba(8,20,14,.74);border:1px solid rgba(243,197,106,.35);color:#FFE9A8;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:800;white-space:nowrap}'+
 '.mm3-btn{pointer-events:auto;cursor:pointer;display:inline-block;text-align:center;border:0;border-radius:14px;padding:10px 24px;font-weight:900;font-size:14px;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.4)}'+
-'.mm3-newbtn{position:absolute;top:12px;left:12px;padding:9px 18px;font-size:13px}'+
-'#mm3start{position:absolute;bottom:12px;left:50%;transform:translateX(-50%)}'+
+'.mm3-newbtn{position:absolute;bottom:76px;left:calc(50% + 6px);padding:10px 22px;font-size:13.5px}'+
+'#mm3start{position:absolute;bottom:76px;right:calc(50% + 6px);padding:10px 22px;font-size:13.5px}'+
 '.mm3-over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,12,8,.62);z-index:9;pointer-events:auto}'+
 '.mm3-over.on{display:flex}'+
 '.mm3-card{background:linear-gradient(180deg,#153A26,#0A1D14);border:2px solid rgba(243,197,106,.65);border-radius:20px;padding:20px 34px;text-align:center;color:#F6EDD6;box-shadow:0 18px 40px rgba(0,0,0,.55)}'+
