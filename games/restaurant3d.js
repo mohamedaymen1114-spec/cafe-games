@@ -46,7 +46,7 @@ function build(host){
 
   var sc=new THREE.Scene();
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 200);
-  cam.position.set(0, 5.6, 10.6); cam.lookAt(0, 1.35, -1.6);
+  cam.position.set(0, 4.6, 9.0); cam.lookAt(0, 1.45, -1.7);
 
   sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x3A2C1E, 1.0));
   var d1=new THREE.DirectionalLight(0xFFE9C4, 1.9); d1.position.set(5,8,6); d1.castShadow=true;
@@ -123,8 +123,8 @@ function build(host){
     g.fillText('كافيه موني', 384, 222);
     return c; })();
   var board=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.5,0.12), new THREE.MeshBasicMaterial({ map:tex(menu,1,1) }));
-  board.position.set(0.6,5.45,-6.12); sc.add(board);
-  for(var fr2=0;fr2<3;fr2++){
+  board.position.set(0.6,4.95,-6.12); sc.add(board);
+  for(var fr2=0;fr2<2;fr2++){
     var frame=new THREE.Mesh(new THREE.BoxGeometry(0.10,1.5,1.15), mat(0xD9A94C,0.28,0.9,0.6));
     frame.position.set(9.72,3.9,2.2-fr2*2.6); sc.add(frame);
     var art=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.25,0.92), mat([0x2E6E9E,0x8A3B2A,0x2E5B4A][fr2],0.6,0.1,0.3));
