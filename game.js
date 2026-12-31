@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1715';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1716';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6159,15 +6159,15 @@ var LOBBY_CSS = `
 .ge-two>.ge-fill{flex:1 1 42%}
 .ge-two>.ge-shopwrap{flex:1 1 58%}
 @media (orientation:portrait){.ge-two{flex-direction:column}.ge-two>.ge-fill,.ge-two>.ge-shopwrap{flex:0 0 auto}}
-.ge-shopwrap{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden}
+.ge-shopwrap{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden;justify-content:center}
 .ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:0 0 auto;align-items:stretch}
-.ge-shops.ge-fit{justify-content:center}.ge-shops.ge-fit .ge-scard{flex:0 0 auto;width:302px;max-width:302px}
+.ge-shops.ge-fit{justify-content:center}.ge-shops.ge-fit .ge-scard{flex:0 0 auto;width:296px;max-width:296px}
 .ge-scard .sh-thumb.th-emerald{background:radial-gradient(120% 100% at 50% 0%,#1B7A56,#0B3A2A 70%);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
 .ge-scard .sh-thumb.th-night{background:radial-gradient(120% 100% at 50% 0%,#4A3A24,#120D07 72%);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
 .ge-scard .sh-thumb.th-cards{background:repeating-linear-gradient(45deg,#12324F 0 8px,#0C2338 8px 16px);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
 .ge-scard{flex:0 0 42%;min-width:118px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
   border:1.5px solid rgba(243,197,106,.32);background:linear-gradient(180deg,rgba(20,28,24,.95),rgba(9,14,12,.95))}
-.ge-scard .sh-thumb{position:relative;flex:0 0 auto;height:76px;min-height:0;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
+.ge-scard .sh-thumb{position:relative;flex:0 0 auto;height:96px;min-height:0;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
 .ge-scard .sh-thumb img,.ge-scard .sh-thumb .sh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ge-scard .sh-thumb.sh-art{background:radial-gradient(120% 100% at 50% 0%,#1B6A4A,#0A2418 75%)}
 .ge-sname{font:800 11.5px 'Tajawal',system-ui,sans-serif;color:#F4E7CB;text-align:center;line-height:1.25;min-height:16px}
