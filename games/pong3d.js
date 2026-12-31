@@ -282,7 +282,7 @@ function fitCam(cam, aspect){
      كده الشبكة بتبان بعرضها (شريط في النص) والمضارب بتبان قرص مستدير،
      بدل ما كانت على الجنب فتظهر الشبكة والمضارب بحرفها */
   var tgt=new THREE.Vector3(0,0,-0.10);
-  var dir=new THREE.Vector3(0,0.66,1).normalize();
+  var dir=new THREE.Vector3(0,0.45,1).normalize();
   var hx=TW+0.16, hz=TL+0.16;
   /* زوايا الطربيزة + مكان المضرب القريب، عشان ما يتقطعش هو كمان */
   var pts=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz],[-hx,0.34,-hz],[hx,0.34,hz],
@@ -326,7 +326,7 @@ function fitCam(cam, aspect){
   var lo=D*0.35, hi=D*2.2;
   for (var k=0;k<22;k++){
     var mid=(lo+hi)/2;
-    if (tableH(mid) < 0.85) hi=mid; else lo=mid;
+    if (tableH(mid) < 0.80) hi=mid; else lo=mid;
   }
   D=(lo+hi)/2;
   place(D);
