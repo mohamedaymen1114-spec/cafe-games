@@ -50,7 +50,7 @@ function buildMats(){
   B.iceMat=new THREE.MeshPhysicalMaterial({ map:tex(iceCanvas(),1,1), roughness:0.16, metalness:0.02, clearcoat:0.9, clearcoatRoughness:0.12, envMapIntensity:0.7 });
   B.railMat=new THREE.MeshPhysicalMaterial({ map:tex(metalCanvas(),2,1), roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.0 });
   B.bodyMat=new THREE.MeshPhysicalMaterial({ color:0x1B2A44, roughness:0.45, metalness:0.35, clearcoat:0.5, envMapIntensity:0.7 });
-  B.puckMat=new THREE.MeshPhysicalMaterial({ color:0xD8232E, roughness:0.28, metalness:0.35, clearcoat:0.8, envMapIntensity:0.9 });
+  B.puckMat=new THREE.MeshPhysicalMaterial({ color:0x14161B, roughness:0.18, metalness:0.55, clearcoat:1.0, clearcoatRoughness:0.08, envMapIntensity:1.1 });
   B.meMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
   B.foeMat=new THREE.MeshPhysicalMaterial({ color:0x2C63D8, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
 }
@@ -70,7 +70,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0B1220);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 5.05, 6.25); cam.lookAt(0,0,0.10);
+  cam.position.set(0, 4.20, 5.15); cam.lookAt(0,0,0.05);
 
   sc.add(new THREE.HemisphereLight(0xBFD8FF, 0x0A1020, 0.85));
   var key=new THREE.DirectionalLight(0xFFFFFF, 2.1); key.position.set(3.2,8,4.5);
