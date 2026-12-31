@@ -134,7 +134,7 @@ var CARD_GEO=null;
 function cardMesh(card,faceUp,compact){
   var m;
   if(window.Cards3D){
-    m=Cards3D.cardMesh(THREE, faceUp?faceMat(card,compact):Cards3D.backMat(THREE), Cards3D.backMat(THREE), 0.84, 1.20, 0.045);
+    m=Cards3D.cardMesh(THREE, faceUp?faceMat(card,compact):Cards3D.backMat(THREE), Cards3D.backMat(THREE), 0.84, 1.20, 0.045, faceUp?null:0x0C3A2A);
   } else {
     if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.84,0.03,1.20);
     var top=faceUp?faceMat(card,compact):backMat();

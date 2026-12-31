@@ -161,7 +161,7 @@
   }
   var THREE_SHAPE = function(){ return new (window.__THREE.Shape)(); };
 
-  C.cardMesh = function(THREE, faceMat, backMat, w, h, t){
+  C.cardMesh = function(THREE, faceMat, backMat, w, h, t, edgeHex){
     window.__THREE = window.__THREE || THREE;
     w = w || 0.86; h = h || 1.24; t = t || 0.045;
     if (!C._geo){
@@ -180,9 +180,19 @@
       face.rotateX(-Math.PI/2);
       C._faceGeo = face;
       C._edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xF4EDDD, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.5 });
+      C._edgeMats = { '16707005': C._edgeMat };
+    }
+    /* a card lying face down must read as its BACK from every angle. the cream paper
+       edge belongs to a face-up card; on a face-down fan that edge was the only thing
+       the eye caught, so the opponent hands looked like blank white cards. */
+    var edgeMat = C._edgeMat;
+    if (edgeHex != null){
+      var key = String(edgeHex);
+      if (!C._edgeMats[key]) C._edgeMats[key] = new THREE.MeshPhysicalMaterial({ color: edgeHex, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.5 });
+      edgeMat = C._edgeMats[key];
     }
     var g = new THREE.Group();
-    var b = new THREE.Mesh(C._geo, C._edgeMat);
+    var b = new THREE.Mesh(C._geo, edgeMat);
     b.castShadow = true; b.receiveShadow = true;
     g.add(b);
     var lift = t/2 + t*0.32 + 0.004;

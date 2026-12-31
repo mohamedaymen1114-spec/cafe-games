@@ -178,7 +178,7 @@ function loop(){
 /* ---------- الكروت على الطربيزة ---------- */
 var CARD_GEO=null;
 function cardMesh(card,faceUp,compact){
-  if(window.Cards3D) return Cards3D.cardMesh(THREE, faceUp?faceMat(card,compact):Cards3D.backMat(THREE), Cards3D.backMat(THREE), 0.86, 1.24, 0.045);
+  if(window.Cards3D) return Cards3D.cardMesh(THREE, faceUp?faceMat(card,compact):Cards3D.backMat(THREE), Cards3D.backMat(THREE), 0.86, 1.24, 0.045, faceUp?null:0x0C3A2A);
   if(!CARD_GEO) CARD_GEO=new THREE.BoxGeometry(0.86,0.03,1.24);
   var top = faceUp ? faceMat(card,compact) : backMat();
   var mats=[backMat(),backMat(),top,backMat(),backMat(),backMat()];
