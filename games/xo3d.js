@@ -279,15 +279,15 @@ function build(host){
     var t2=new THREE.Mesh(GEO.tile, dark?MAT.tileDark:MAT.tileLight);
     t2.position.set(squareX(c),0.06,squareZ(r)); t2.receiveShadow=true; scene.add(t2); B.tiles.push(t2);
   }
-  scene.add(new THREE.HemisphereLight(0xFFF6E4, 0x2E5A42, 0.85));
-  scene.add(new THREE.AmbientLight(0xE8FFF0, 0.18));
+  scene.add(new THREE.HemisphereLight(0xFFF6E4, 0x2E5A42, 1.15));
+  scene.add(new THREE.AmbientLight(0xE8FFF0, 0.46));
   var key=new THREE.SpotLight(0xFFE7C4, 160, 42, Math.PI/4.4, 0.45, 1.2);
   key.position.set(-6.2,8.6,5.6); key.target.position.set(0,0,0.1);
   key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.normalBias=0.02; key.shadow.radius=4;
   key.shadow.camera.near=2; key.shadow.camera.far=32;
   scene.add(key); scene.add(key.target);
-  var fill=new THREE.DirectionalLight(0xFFF2E2, 0.30); fill.position.set(7.5,5,-3); scene.add(fill);
-  var top=new THREE.DirectionalLight(0xFFF1DC, 0.26); top.position.set(0.8,14,2.2);
+  var fill=new THREE.DirectionalLight(0xFFF2E2, 0.58); fill.position.set(7.5,5,-3); scene.add(fill);
+  var top=new THREE.DirectionalLight(0xFFF1DC, 0.46); top.position.set(0.8,14,2.2);
   top.castShadow=true; top.shadow.mapSize.set(2048,2048); top.shadow.radius=6; top.shadow.bias=-0.0004;
   top.shadow.camera.left=-7; top.shadow.camera.right=7; top.shadow.camera.top=7; top.shadow.camera.bottom=-7;
   top.shadow.camera.near=2; top.shadow.camera.far=32;
