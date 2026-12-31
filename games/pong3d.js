@@ -41,7 +41,7 @@ function ballCanvas(){
   return c;
 }
 
-var TW=0.80, TL=1.42, NET=0.16, BR=0.032, PADR=0.22;
+var TW=0.80, TL=1.42, NET=0.16, BR=0.028, PADR=0.075;
 
 function buildMats(){
   B.topMat=new THREE.MeshPhysicalMaterial({ map:tex(tableCanvas(),1,1), roughness:0.22, metalness:0.03, clearcoat:0.85, clearcoatRoughness:0.15, envMapIntensity:0.7 });
@@ -99,22 +99,27 @@ function build(host){
     leg.position.set(s[0]*(TW-0.12), -0.48, s[1]*(TL-0.18)); leg.castShadow=true; sc.add(leg);
   });
   /* الشبكة */
-  var net=new THREE.Mesh(new THREE.PlaneGeometry(TW*2+0.10, NET), B.netMat);
-  net.rotation.y=Math.PI/2; net.position.set(0, NET/2+0.02, 0); sc.add(net);
-  var netTop=new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.022, TW*2+0.10), B.railMat);
-  netTop.rotation.y=0; netTop.position.set(0, NET+0.03, 0); netTop.castShadow=true; sc.add(netTop);
+  var net=new THREE.Mesh(new THREE.PlaneGeometry(TW*2+0.08, NET), B.netMat);
+  net.position.set(0, NET/2+0.025, 0); sc.add(net);
+  var netTop=new THREE.Mesh(new THREE.BoxGeometry(TW*2+0.10, 0.020, 0.020), B.railMat);
+  netTop.position.set(0, NET+0.030, 0); netTop.castShadow=true; sc.add(netTop);
+  [-1,1].forEach(function(s){
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,NET+0.04,12), B.railMat);
+    post.position.set(s*(TW+0.03), (NET+0.04)/2+0.02, 0); post.castShadow=true; sc.add(post);
+  });
   /* الكرة */
   var ball=new THREE.Mesh(new THREE.SphereGeometry(BR, 28, 20), B.ballMat);
   ball.castShadow=true; ball.position.set(0, 0.30, 0.6); sc.add(ball);
   /* المضارب */
   function paddle(mat){
     var g=new THREE.Group();
-    var face=new THREE.Mesh(new THREE.CylinderGeometry(PADR, PADR*0.97, 0.035, 40), mat);
+    var face=new THREE.Mesh(new THREE.CylinderGeometry(PADR, PADR*0.97, 0.016, 36), mat);
     face.castShadow=true; face.receiveShadow=true; g.add(face);
-    var rim=new THREE.Mesh(new THREE.TorusGeometry(PADR*0.99, 0.012, 10, 40), B.railMat);
-    rim.rotation.x=Math.PI/2; rim.position.y=0.018; g.add(rim);
-    var handle=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.032,0.16,16), B.bodyMat);
-    handle.position.set(0,-0.02,PADR+0.07); handle.rotation.x=Math.PI/2; handle.castShadow=true; g.add(handle);
+    var rim=new THREE.Mesh(new THREE.TorusGeometry(PADR*0.99, 0.006, 8, 36), B.railMat);
+    rim.rotation.x=Math.PI/2; rim.position.y=0.009; g.add(rim);
+    var handle=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.013,0.085,12), B.bodyMat);
+    handle.position.set(0,-0.004,PADR+0.040); handle.rotation.x=Math.PI/2; handle.castShadow=true; g.add(handle);
+    g.rotation.x=-0.26;
     sc.add(g); return g;
   }
   var me=paddle(B.meMat), foe=paddle(B.foeMat);
@@ -126,8 +131,8 @@ function build(host){
 /* ---------- اللعب ---------- */
 function newGame(){
   G={ score:[0,0], over:false, serveT:1.2, wait:false, rally:0 };
-  G.px=0; G.pz=TL-0.22;
-  G.fx=0; G.fz=-(TL-0.22);
+  G.px=0; G.pz=TL-0.13;
+  G.fx=0; G.fz=-(TL-0.13);
   G.bx=0; G.by=0.34; G.bz=TL-0.55;
   G.bvx=0; G.bvy=0; G.bvz=0;
   G.bounced=0;
@@ -193,9 +198,9 @@ function tick(dt){
   /* مضربك: بيتحرك ناحية إيدك على محور العرض */
   var tx=(G.tx!==undefined?G.tx:G.px);
   G.px += (tx-G.px)*Math.min(1, 16*dt);
-  G.px=Math.max(-(TW-PADR*0.6), Math.min(TW-PADR*0.6, G.px));
+  G.px=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.px));
   /* الخصم: بيلاحق الكرة بسرعة محدودة */
-  var aim=Math.max(-(TW-PADR*0.6), Math.min(TW-PADR*0.6, G.bx*0.92));
+  var aim=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.bx*0.92));
   var dd=aim-G.fx;
   G.fx += Math.max(-(1.05+0.05*G.score[1])*dt, Math.min((1.05+0.05*G.score[1])*dt, dd));
 
@@ -217,7 +222,7 @@ function tick(dt){
     }
     /* ضربتك: الكرة جنب مضربك وجاية عليك */
     var dme=Math.sqrt((G.bx-G.px)*(G.bx-G.px)+(G.bz-G.pz)*(G.bz-G.pz));
-    if(dme<PADR*1.20 && G.bz>0 && G.bvz>0 && G.by<0.58){
+    if(dme<PADR*1.55 && G.bz>0 && G.bvz>0 && G.by<0.55){
       var pvx=(G.tx!==undefined?(G.tx-G.px)/Math.max(dt,0.001):0)*0.22;
       G.bvz=-Math.abs(G.bvz)*1.14-0.35;
       G.bvx=pvx*0.7+(G.bx-G.px)*2.2;
@@ -227,7 +232,7 @@ function tick(dt){
     }
     /* ضربة الخصم */
     var dfoe=Math.sqrt((G.bx-G.fx)*(G.bx-G.fx)+(G.bz-G.fz)*(G.bz-G.fz));
-    if(dfoe<PADR*1.20 && G.bz<0 && G.bvz<0 && G.by<0.58){
+    if(dfoe<PADR*1.55 && G.bz<0 && G.bvz<0 && G.by<0.55){
       var err=(Math.random()*0.5-0.25);
       G.bvz=Math.abs(G.bvz)*1.10+0.30;
       G.bvx=(G.bx-G.fx)*1.6+err;
@@ -246,8 +251,8 @@ function tick(dt){
     } else { G.serveT=0; }
   }
 
-  B.me.position.set(G.px, 0.055, G.pz);
-  B.foe.position.set(G.fx, 0.055, G.fz);
+  B.me.position.set(G.px, 0.028, G.pz);
+  B.foe.position.set(G.fx, 0.028, G.fz);
   B.ball.position.set(G.bx, G.by, G.bz);
   B.ball.rotation.x+=G.bvz*dt*8; B.ball.rotation.z-=G.bvx*dt*8;
   try{
