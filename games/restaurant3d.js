@@ -278,7 +278,8 @@ function mount(host){
     try{ B.ren.render(B.sc,B.cam); }catch(e){}
     B.tables.forEach(function(tb){
       if(tb.busy && tb.bub){
-        var p=project(tb.pos[0],2.35,tb.pos[1]);
+        var cx=tb.cust?tb.cust.position.x:tb.pos[0], cz=tb.cust?tb.cust.position.z:tb.pos[1];
+        var p=project(cx,2.05,cz);
         tb.bub.style.left=p.x+'px'; tb.bub.style.top=p.y+'px';
       }
     });
