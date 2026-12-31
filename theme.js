@@ -154,8 +154,8 @@ var HUD_FIX = [
   'html body.in-game #cafe-exit-btn span{font-size:9.5px!important;line-height:1.05!important;max-width:54px!important;',
   '  white-space:normal!important;text-align:center!important}',
   /* مكوّن مشترك: أي شبكة أزرار إجابة — الأعمدة تدخل في الشاشة والنص يلتف بدل ما يخرج */
-  '[class$="-opts"]{max-width:100%!important;box-sizing:border-box!important;width:100%!important}',
-  '[class$="-opts"]>*{min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;',
+  '[class$="-opts"],[class$="-btns"]{max-width:100%!important;box-sizing:border-box!important;width:100%!important;padding:0 8px!important}',
+  '[class$="-opts"]>*,[class$="-btns"]>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:break-word!important;',
   '  word-break:break-word!important;white-space:normal!important;text-align:center!important}',
   '[class$="-opts"]>*{font-size:clamp(13px,3.6vw,17px)!important;line-height:1.3!important}',
   /* زرار الصوت: في الهيدر فوق شمال في كل لعبة، مش فوق اللوحة */
