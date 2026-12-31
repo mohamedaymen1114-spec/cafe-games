@@ -61,17 +61,17 @@ function blade(){
 }
 function scissorsGroup(){
   var grp = new THREE.Group();
-  var steel = new THREE.MeshStandardMaterial({ color:0xF6FAFF, metalness:0.96, roughness:0.13, envMapIntensity:1.35 });
+  var steel = new THREE.MeshStandardMaterial({ color:0xD8DEE6, metalness:0.92, roughness:0.16, envMapIntensity:1.35 });
   var gold  = new THREE.MeshStandardMaterial({ color:0xD8A24A, metalness:0.95, roughness:0.28, envMapIntensity:1.1 });
   for (var s=-1;s<=1;s+=2){
     var arm = new THREE.Group();
     var b = new THREE.Mesh(blade(), steel);
     b.position.set(0, 0.78, 0);
-    b.rotation.z = s*0.20;
+    b.rotation.z = s*0.44;   /* blades open into a V */
     arm.add(b);
     var shank = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.95,16), gold);
     shank.position.set(s*0.20, -0.52, 0);
-    shank.rotation.z = s*0.16;
+    shank.rotation.z = s*0.30;
     arm.add(shank);
     var ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.062, 18, 34), gold);
     ring.position.set(s*0.44, -1.12, 0);
@@ -170,7 +170,7 @@ function build(){
   shot('rock', rock, { scale:1.18, rot:[0.30, 0.55, 0.12], cam:5.6, look:-0.1 });
   var sheet = new THREE.Mesh(paperSheet(), paper);
   shot('paper', sheet, { scale:1.0, rot:[-0.14, 0.22, 0.04], cam:5.4, look:-0.05 });
-  shot('scissors', scissorsGroup(), { scale:1.0, rot:[0.06, 0.50, 0.02], cam:5.6, look:-0.02 });
+  shot('scissors', scissorsGroup(), { scale:1.0, rot:[0.22, 0.62, 0.10], cam:5.6, look:-0.02 });
   try { ren.dispose(); } catch(e){}
   cache = out;
   return out;
