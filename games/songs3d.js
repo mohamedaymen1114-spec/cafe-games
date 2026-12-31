@@ -1,0 +1,260 @@
+/* تخمين الأغاني: لحن بيتعزف على أسطوانة 3D، وانت تختار اسم الأغنية. */
+(function(){
+'use strict';
+var THREE=window.THREE, B={}, S={}, HUD={};
+function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+function tex(c,rx,ry){
+  var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx||1,ry||1); t.anisotropy=4;
+  try{ if(THREE.SRGBColorSpace!==undefined) t.colorSpace=THREE.SRGBColorSpace; }catch(e){}
+  return t;
+}
+/* نوتات: [تردد, مدة] — لحن مبسّط */
+var N={ 'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.00,'A4':440.00,'B4':493.88,
+        'C5':523.25,'D5':587.33,'E5':659.25,'F5':698.46,'G5':783.99,'A5':880.00,'B5':987.77,
+        'C6':1046.5,'A3':220.00,'G3':196.00,'F3':174.61 };
+var SONGS=[
+  { name:'عيد ميلاد سعيد', notes:['G4','G4','A4','G4','C5','B4','G4','G4','A4','G4','D5','C5'] },
+  { name:'نجمة صغيرة (توينكل)', notes:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4'] },
+  { name:'أجراس الجرس', notes:['E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4'] },
+  { name:'فريديريك', notes:['C4','D4','E4','C4','C4','D4','E4','C4','E4','F4','G4','E4','F4','G4'] },
+  { name:'يا سوزانا', notes:['C4','D4','E4','G4','G4','A4','G4','E4','C4','D4','E4','E4','D4','C4','D4'] },
+  { name:'ماري والخفلة', notes:['E4','D4','C4','D4','E4','E4','E4','D4','D4','D4','E4','G4','G4'] },
+  { name:'القديسين', notes:['C5','E5','F5','G5','C5','E5','F5','D5','C5','E5','F5','G5','E5','C5','D5','C5'] },
+  { name:'أولد لانج ساين', notes:['C4','F4','F4','F4','A4','G4','F4','G4','A4','F4','F4','A4','C5','D5'] }
+];
+var ROUNDS=8;
+var ANSWERS=null, AUDIO=null, PICKED=false, FINISHED=false;
+
+function build(host){
+  if(!THREE) return null;
+  var W=host.clientWidth||1280, H=host.clientHeight||720;
+  var ren=new THREE.WebGLRenderer({antialias:true, alpha:true});
+  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  ren.setSize(W,H,false); ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  try{ ren.outputColorSpace=THREE.SRGBColorSpace; }catch(e){}
+  ren.domElement.style.cssText='display:block;width:100%;height:100%';
+  host.appendChild(ren.domElement);
+  var sc=new THREE.Scene();
+  sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
+  var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
+  cam.position.set(0, 2.5, 5.4); cam.lookAt(0, 1.05, 0);
+
+  sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
+  var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
+  d1.shadow.mapSize.set(2048,2048); d1.shadow.camera.left=-5; d1.shadow.camera.right=5;
+  d1.shadow.camera.top=5; d1.shadow.camera.bottom=-5; sc.add(d1);
+  var d2=new THREE.DirectionalLight(0x9FD8FF, 0.5); d2.position.set(-4,3,-3); sc.add(d2);
+  var spot=new THREE.PointLight(0xFFD89A, 1.1, 14); spot.position.set(0,3.4,1.2); sc.add(spot);
+
+  /* قاعدة الترابيزة */
+  var woodTex=(function(){ var S2=256,c=cv(S2,S2),g=c.getContext('2d');
+    var gr=g.createLinearGradient(0,0,S2,0); gr.addColorStop(0,'#6B4A22'); gr.addColorStop(.5,'#9C6F35'); gr.addColorStop(1,'#5B3D1C');
+    g.fillStyle=gr; g.fillRect(0,0,S2,S2);
+    for(var i=0;i<50;i++){ g.strokeStyle='rgba(0,0,0,'+(Math.random()*0.10)+')'; g.lineWidth=1+Math.random()*2;
+      g.beginPath(); g.moveTo(0,Math.random()*S2); g.bezierCurveTo(S2*.3,Math.random()*S2,S2*.7,Math.random()*S2,S2,Math.random()*S2); g.stroke(); }
+    return c; })();
+  var woodMat=new THREE.MeshPhysicalMaterial({ map:tex(woodTex,1,1), roughness:0.5, metalness:0.2, clearcoat:0.6, envMapIntensity:0.8 });
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.6,0.28,48), woodMat);
+  base.position.y=-0.14; base.receiveShadow=true; base.castShadow=true; sc.add(base);
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(2.5,0.055,10,56), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.3 }));
+  rim.rotation.x=Math.PI/2; rim.position.y=0.01; sc.add(rim);
+
+  /* الأسطوانة */
+  var vinyl=new THREE.Group();
+  var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.55,0.07,64),
+    new THREE.MeshPhysicalMaterial({ color:0x101010, roughness:0.22, metalness:0.55, clearcoat:1.0, clearcoatRoughness:0.06, envMapIntensity:1.1 }));
+  disc.castShadow=true; vinyl.add(disc);
+  var grooves=new THREE.Mesh(new THREE.TorusGeometry(1.2,0.012,6,72),
+    new THREE.MeshPhysicalMaterial({ color:0x2A2A2A, roughness:0.4, metalness:0.6 }));
+  grooves.rotation.x=Math.PI/2; grooves.position.y=0.038; vinyl.add(grooves);
+  var label=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.02,40),
+    new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.6, clearcoat:0.8 }));
+  label.position.y=0.045; vinyl.add(label);
+  var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.10,16), new THREE.MeshBasicMaterial({ color:0x0A0A0A }));
+  hole.position.y=0.05; vinyl.add(hole);
+  vinyl.position.y=0.10; sc.add(vinyl);
+
+  /* ذراع التشغيل */
+  var armMat=new THREE.MeshPhysicalMaterial({ color:0xC9CED6, roughness:0.2, metalness:0.95, envMapIntensity:1.4 });
+  var pivot=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.10,0.30,20), armMat);
+  pivot.position.set(1.85,0.20,-0.9); sc.add(pivot);
+  var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.5,12), armMat);
+  arm.position.set(1.35,0.28,-0.5); arm.rotation.set(Math.PI/2*0.92,0,-0.62); sc.add(arm);
+  var head=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.09,0.30), new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.3, metalness:0.4 }));
+  head.position.set(0.72,0.24,-0.16); head.rotation.y=0.5; sc.add(head);
+
+  B.ren=ren; B.sc=sc; B.cam=cam; B.vinyl=vinyl; B.W=W; B.H=H; B.spot=spot;
+  return {ren:ren,sc:sc,cam:cam};
+}
+
+/* ===== الصوت ===== */
+function actx(){
+  if(!AUDIO){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    AUDIO=new AC();
+  }
+  if(AUDIO.state==='suspended'){ try{ AUDIO.resume(); }catch(e){} }
+  return AUDIO;
+}
+function playMelody(notes, tempo){
+  var ac=actx(); if(!ac) return 0;
+  var t0=ac.currentTime+0.06, step=(tempo||0.34);
+  notes.forEach(function(n,i){
+    var f=N[n]||0; if(!f) return;
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type='triangle'; o.frequency.value=f;
+    var st=t0+i*step;
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(0.30, st+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, st+step*0.92);
+    o.connect(g); g.connect(ac.destination);
+    o.start(st); o.stop(st+step*0.95);
+  });
+  return notes.length*step;
+}
+function stopMelody(){ /* الأصوات قصيرة وبتقف لوحدها */ }
+
+/* ===== اللعب ===== */
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function resetGame(){
+  S={ round:0, score:0, order:shuffle(SONGS.slice()), playing:false, over:false, correct:0 };
+  PICKED=false; FINISHED=false;
+  if(HUD.btn) HUD.btn.style.display='none';
+  nextRound();
+}
+function nextRound(){
+  PICKED=false;
+  if(S.round>=ROUNDS){ endGame(); return; }
+  var song=S.order[S.round];
+  var pool=SONGS.filter(function(x){ return x.name!==song.name; });
+  shuffle(pool);
+  var opts=shuffle([song.name, pool[0].name, pool[1].name, pool[2].name]);
+  ANSWERS=song.name;
+  if(HUD.round) HUD.round.textContent=(S.round+1)+' / '+ROUNDS;
+  if(HUD.score) HUD.score.textContent=String(S.score);
+  var box=HUD.opts; box.innerHTML='';
+  opts.forEach(function(name){
+    var b=document.createElement('button');
+    b.className='sg-opt'; b.type='button'; b.textContent=name;
+    b.addEventListener('click', function(){ answer(name, b); });
+    box.appendChild(b);
+  });
+  say('اسمع اللحن واختار اسم الأغنية');
+  setTimeout(function(){ playCurrent(); }, 260);
+}
+function playCurrent(){
+  if(S.over) return;
+  var song=S.order[S.round];
+  S.playing=true;
+  if(HUD.play) HUD.play.textContent='♪ بيعزف…';
+  var dur=playMelody(song.notes, 0.34);
+  setTimeout(function(){ S.playing=false; if(HUD.play) HUD.play.textContent='♪ اسمع تاني'; }, dur*1000+120);
+}
+function answer(name, btn){
+  if(PICKED||S.over) return;
+  PICKED=true;
+  var ok=(name===ANSWERS);
+  var all=HUD.opts.querySelectorAll('.sg-opt');
+  for(var i=0;i<all.length;i++){
+    all[i].classList.remove('ok','no');
+    if(all[i].textContent===ANSWERS) all[i].classList.add('ok');
+    else if(all[i]===btn) all[i].classList.add('no');
+  }
+  if(ok){ S.score+=10; S.correct++; say('صح! +10'); }
+  else { say('غلط — هي «'+ANSWERS+'»'); }
+  if(HUD.score) HUD.score.textContent=String(S.score);
+  S.round++;
+  setTimeout(function(){ if(!S.over) nextRound(); }, 1400);
+}
+function endGame(){
+  S.over=true;
+  var win=S.score>=60;
+  say(win?('فزت! '+S.score+' من 80'):('خلصت — '+S.score+' من 80، محتاج 60'));
+  if(HUD.btn) HUD.btn.style.display='block';
+}
+function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
+
+function ensureCSS(){
+  if(document.getElementById('sg-css')) return;
+  var st=document.createElement('style'); st.id='sg-css';
+  st.textContent=[
+    '.sg-hud{position:absolute;top:10px;right:12px;display:flex;gap:8px;flex-direction:row-reverse;z-index:5;pointer-events:none}',
+    '.sg-pill{background:linear-gradient(180deg,rgba(18,40,30,.94),rgba(6,18,12,.96));border:2px solid #D9A94C;border-radius:14px;',
+    'padding:7px 14px;color:#F7F1DF;font:700 20px/1.2 Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);min-width:92px;text-align:center}',
+    '.sg-pill b{color:#F2C766;font-size:23px}',
+    '.sg-pill small{display:block;font:700 12px/1.3 Tajawal,system-ui,sans-serif;color:#9FC4AE}',
+    '.sg-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:10px;z-index:6;width:min(760px,88%)}',
+    '.sg-opt{border:2px solid #D9A94C;border-radius:16px;padding:14px 18px;cursor:pointer;',
+    'background:linear-gradient(180deg,#1C4231,#0A2018);color:#F7F1DF;font:800 19px/1.25 Tajawal,system-ui,sans-serif;',
+    'box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.10)}',
+    '.sg-opt:hover{background:linear-gradient(180deg,#245039,#0E2A1E)}',
+    '.sg-opt.ok{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#241703;border-color:#FFE9B0}',
+    '.sg-opt.no{background:linear-gradient(180deg,#8E2230,#4A1018);border-color:#E23B45}',
+    '.sg-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:200px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
+    'border:2px solid #D9A94C;border-radius:16px;padding:9px 22px;color:#F7F1DF;font:700 20px/1.3 Tajawal,system-ui,sans-serif;',
+    'box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;white-space:nowrap}',
+    '.sg-play{position:absolute;left:50%;transform:translateX(-50%);top:12px;border:2px solid #D9A94C;border-radius:14px;',
+    'background:linear-gradient(180deg,#245039,#0E2A1E);color:#F7F1DF;font:800 17px/1.2 Tajawal,system-ui,sans-serif;padding:8px 20px;cursor:pointer;z-index:7}',
+    '.sg-again{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;background:linear-gradient(180deg,#E3B65C,#B8862F);',
+    'border:2px solid #FFE9B0;border-radius:14px;padding:10px 28px;color:#241703;font:800 19px/1.2 Tajawal,system-ui,sans-serif;cursor:pointer;display:none;z-index:8}'
+  ].join('');
+  document.head.appendChild(st);
+}
+function mount(host){
+  ensureCSS();
+  var root=document.createElement('div');
+  root.className='sg-root';
+  root.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;direction:rtl;touch-action:manipulation;overflow:hidden;'+
+    'background:radial-gradient(120% 90% at 50% 8%,#1C4433,#0A1E15 62%,#06120C 100%)';
+  document.body.appendChild(root);
+  var w=document.createElement('div'); w.style.cssText='position:absolute;inset:0'; root.appendChild(w);
+  var built=build(w); if(!built){ root.remove(); return null; }
+  var hud=document.createElement('div'); hud.className='sg-hud';
+  hud.innerHTML='<div class="sg-pill"><small>الجولة</small><b id="sg-round">1 / 8</b></div>'+
+                '<div class="sg-pill"><small>النقاط</small><b id="sg-score">0</b></div>';
+  w.appendChild(hud);
+  HUD.round=document.getElementById('sg-round'); HUD.score=document.getElementById('sg-score');
+  var msg=document.createElement('div'); msg.className='sg-msg'; w.appendChild(msg); HUD.msg=msg;
+  var play=document.createElement('button'); play.className='sg-play'; play.textContent='♪ اسمع اللحن';
+  w.appendChild(play); HUD.play=play;
+  play.addEventListener('click', function(){ playCurrent(); });
+  var opts=document.createElement('div'); opts.className='sg-opts'; w.appendChild(opts); HUD.opts=opts;
+  var btn=document.createElement('button'); btn.className='sg-again'; btn.textContent='اللعبة تاني';
+  w.appendChild(btn); HUD.btn=btn;
+  btn.addEventListener('click', function(){ resetGame(); });
+
+  window.addEventListener('resize', onResize);
+  resetGame();
+  var prev=0;
+  function loop(ts){
+    B.raf=requestAnimationFrame(loop);
+    var t=ts/1000, dt=prev?Math.min(0.05,t-prev):0.016; prev=t;
+    if(B.vinyl) B.vinyl.rotation.y += dt*(S.playing?2.6:0.35);
+    try{ B.ren.render(B.sc,B.cam); }catch(e){}
+  }
+  B.raf=requestAnimationFrame(loop);
+  return { destroy:function(){
+    cancelAnimationFrame(B.raf);
+    window.removeEventListener('resize', onResize);
+    try{ if(root.parentElement) root.parentElement.removeChild(root); }catch(e){}
+    try{ B.ren.dispose(); }catch(e){}
+  }};
+}
+function onResize(){
+  if(!B.ren) return;
+  var host=B.ren.domElement.parentElement;
+  var W=host?host.clientWidth:innerWidth, H=host?host.clientHeight:innerHeight;
+  B.ren.setSize(W,H,false); B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
+}
+try{
+  if(window.CafeGames && CafeGames.register){
+    CafeGames.register({
+      id:'songs3d', name:'تخمين الأغاني',
+      art:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F3C56A" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5v5"/></svg>',
+      tagline:'اسمع اللحن · ٨ جولات · ٦٠ من ٨٠ تفوز',
+      mount:mount
+    });
+  }
+}catch(e){}
+})();
