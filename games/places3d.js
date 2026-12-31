@@ -115,8 +115,12 @@ var PLACES=[
         var r=0.95-i*0.055;
         var disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.22,26), STONE);
         disc.position.y=0.35+i*0.42; disc.castShadow=true; g2.add(disc);
-        var cols=new THREE.Mesh(new THREE.CylinderGeometry(r*0.94,r*0.94,0.16,26,1,true), STONE2);
-        cols.position.y=0.52+i*0.42; g2.add(cols);
+        for(var c2=0;c2<14;c2++){
+          var aa=c2/14*Math.PI*2;
+          var col=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.16,7), STONE2);
+          col.position.set(Math.cos(aa)*r*0.92, 0.52+i*0.42, Math.sin(aa)*r*0.92);
+          g2.add(col);
+        }
       }
       var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,0.30,24), STONE2);
       cap.position.y=3.35; g2.add(cap);
@@ -301,7 +305,7 @@ function mount(host){
     B.cam.position.x=Math.sin(a)*10.2;
     B.cam.position.z=Math.cos(a)*10.2;
     B.cam.position.y=3.35+Math.sin((t-t0)*0.5)*0.22;
-    B.cam.lookAt(0,1.30,0);
+    B.cam.lookAt(0,1.05,0);
     try{ B.ren.render(B.sc,B.cam); }catch(e){}
   }
   B.raf=requestAnimationFrame(loop);
