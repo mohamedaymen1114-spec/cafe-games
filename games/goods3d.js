@@ -82,7 +82,7 @@ function fitCam(cam,W,H){
     pts.push(new THREE.Vector3(p[0],0,p[1]));
     pts.push(new THREE.Vector3(p[0],ey,p[1]));
   });
-  var tgt=new THREE.Vector3(0,0.42,0), dir=new THREE.Vector3(0,1.37,1).normalize();
+  var tgt=new THREE.Vector3(0,0.42,0), dir=new THREE.Vector3(0,2.05,1).normalize();
   var best=34, found=false;
   for(var d=3; d<=34; d+=0.2){
     cam.position.copy(tgt).addScaledVector(dir,d); cam.lookAt(tgt);
