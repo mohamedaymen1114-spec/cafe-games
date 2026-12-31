@@ -275,11 +275,11 @@ function mount(host){
     var t=ts/1000, dt=prev?Math.min(0.05,t-prev):0.016; prev=t;
     if(!t0) t0=t;
     var a=Math.sin((t-t0)*0.30)*0.34;
-    B.cam.position.x=Math.sin(a)*8.6;
-    B.cam.position.z=Math.cos(a)*8.6;
+    B.cam.position.x=Math.sin(a)*8.9;
+    B.cam.position.z=Math.cos(a)*8.9;
     var fh=B.fitH||3;
-    B.cam.position.y=Math.max(2.0,fh*0.62)+Math.sin((t-t0)*0.5)*0.16;
-    B.cam.lookAt(0,fh*0.48,0);
+    B.cam.position.y=Math.max(2.1,fh*0.58)+Math.sin((t-t0)*0.5)*0.16;
+    B.cam.lookAt(0,fh*0.30,0);
     try{ B.ren.render(B.sc,B.cam); }catch(e){}
   }
   B.raf=requestAnimationFrame(loop);
