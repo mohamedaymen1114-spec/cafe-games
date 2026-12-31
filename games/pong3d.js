@@ -52,11 +52,11 @@ function ballCanvas(){
 var TW=0.80, TL=1.42, NET=0.16, BR=0.050, PADR=0.133;
 
 function buildMats(){
-  B.topMat=new THREE.MeshPhysicalMaterial({ map:tex(tableCanvas(),1,1), roughness:0.22, metalness:0.03, clearcoat:0.85, clearcoatRoughness:0.15, envMapIntensity:0.7 });
+  B.topMat=new THREE.MeshPhysicalMaterial({ map:tex(tableCanvas(),1,1), roughness:0.46, metalness:0.02, clearcoat:0.40, clearcoatRoughness:0.42, envMapIntensity:0.35 });
   B.railMat=new THREE.MeshPhysicalMaterial({ map:tex(metalCanvas(),2,1), roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.0 });
   B.bodyMat=new THREE.MeshPhysicalMaterial({ color:0x14382C, roughness:0.42, metalness:0.30, clearcoat:0.55, envMapIntensity:0.7 });
   B.ballMat=new THREE.MeshPhysicalMaterial({ map:tex(ballCanvas(),1,1), color:0xFFFFFF, roughness:0.55, metalness:0.02, clearcoat:0.35, envMapIntensity:0.6 });
-  B.netMat=new THREE.MeshBasicMaterial({ map:tex(netCanvas(),6,1), color:0xFFFFFF, transparent:true, opacity:0.95, side:THREE.DoubleSide, depthWrite:false });
+  B.netMat=new THREE.MeshBasicMaterial({ map:tex(netCanvas(),16,2), color:0xFFF6E2, transparent:true, alphaTest:0.45, opacity:1, side:THREE.DoubleSide, depthWrite:false });
   B.meMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
   B.foeMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
 }
@@ -84,7 +84,7 @@ function build(host){
   d1.shadow.camera.left=-3.4; d1.shadow.camera.right=3.4; d1.shadow.camera.top=3.4; d1.shadow.camera.bottom=-3.4;
   sc.add(d1);
   var d2=new THREE.DirectionalLight(0x9FD8FF, 0.45); d2.position.set(-3.4,2.6,-2.4); sc.add(d2);
-  var pl=new THREE.PointLight(0xFFD89A, 0.7, 12); pl.position.set(0,2.4,0); sc.add(pl);
+  var pl=new THREE.PointLight(0xFFD89A, 0.22, 12); pl.position.set(0,3.6,0); sc.add(pl);
 
   /* سطح اللعب */
   var top=new THREE.Mesh(new THREE.BoxGeometry(TW*2, 0.05, TL*2), B.topMat);
@@ -107,13 +107,13 @@ function build(host){
     leg.position.set(s[0]*(TW-0.12), -0.48, s[1]*(TL-0.18)); leg.castShadow=true; sc.add(leg);
   });
   /* الشبكة */
-  var net=new THREE.Mesh(new THREE.BoxGeometry(TW*2+0.08, NET, 0.012), B.netMat);
-  net.position.set(0, NET/2+0.025, 0); net.castShadow=true; sc.add(net);
-  var netTop=new THREE.Mesh(new THREE.BoxGeometry(TW*2+0.10, 0.020, 0.020), B.railMat);
+  var net=new THREE.Mesh(new THREE.BoxGeometry(TW*2-0.02, NET, 0.016), B.netMat);
+  net.position.set(0, NET/2+0.025, 0); sc.add(net);
+  var netTop=new THREE.Mesh(new THREE.BoxGeometry(TW*2-0.01, 0.020, 0.022), B.railMat);
   netTop.position.set(0, NET+0.030, 0); netTop.castShadow=true; sc.add(netTop);
   [-1,1].forEach(function(s){
     var post=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,NET+0.04,12), B.railMat);
-    post.position.set(s*(TW+0.03), (NET+0.04)/2+0.02, 0); post.castShadow=true; sc.add(post);
+    post.position.set(s*(TW-0.015), (NET+0.04)/2+0.02, 0); post.castShadow=true; sc.add(post);
   });
   /* الكرة */
   var ball=new THREE.Mesh(new THREE.SphereGeometry(BR, 28, 20), B.ballMat);

@@ -121,7 +121,7 @@ function buildMats(){
   MAT.skin=new THREE.MeshPhysicalMaterial({ map:tex(skinCanvas(),1,1), color:0xFFE0C4, roughness:0.52, metalness:0.0,
     clearcoat:0.32, clearcoatRoughness:0.35, sheen:0.4, sheenColor:new THREE.Color(0xFFB98A), sheenRoughness:0.6, envMapIntensity:0.5 });
   MAT.beltA=new THREE.MeshPhysicalMaterial({ map:tex(clothCanvas('#B3202A',true),2,1), color:0xFF6A6A, roughness:0.62, clearcoat:0.25, envMapIntensity:0.6 });
-  MAT.beltB=new THREE.MeshPhysicalMaterial({ map:tex(clothCanvas('#1B3E8C',true),2,1), color:0x6E96FF, roughness:0.62, clearcoat:0.25, envMapIntensity:0.6 });
+  MAT.beltB=new THREE.MeshPhysicalMaterial({ map:tex(clothCanvas('#D9A94C',true),2,1), color:0xFFE2A8, roughness:0.62, clearcoat:0.25, envMapIntensity:0.6 });
   MAT.hair=new THREE.MeshPhysicalMaterial({ color:0x14100E, roughness:0.42, clearcoat:0.5, clearcoatRoughness:0.3, envMapIntensity:0.8 });
   MAT.eye=new THREE.MeshStandardMaterial({ color:0x141010, roughness:0.3 });
 }

@@ -747,7 +747,7 @@ function renderLobby(){
       label: window.CafeGames.t('opts.rowLabel'),
       summary: function(){
         var o = window.CafeGames.gopts('ludo');
-        var tb = {green:'أخضر',blue:'أزرق',red:'أحمر',night:'ليلي'}[o.table] || 'أخضر';
+        var tb = {green:'أخضر',blue:'ذهبي',red:'أحمر',night:'كريمي'}[o.table] || 'أخضر';
         return (o.difficulty === 'hard' ? 'صعب' : 'متوسط') + ' · ' + (Number(o.rounds) > 1 ? ('أحسن من ' + o.rounds) : 'جولة واحدة') + ' · طاولة ' + tb;
       },
       onClick: function(){

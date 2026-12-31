@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1570';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1571';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4340,9 +4340,9 @@ function uiEmpty(text){
 var GOPTS_KEY = 'cafe-gopts';
 var TABLES = [
   { id:'green', label:'أخضر' },
-  { id:'blue',  label:'أزرق' },
+  { id:'blue',  label:'ذهبي' },
   { id:'red',   label:'أحمر' },
-  { id:'night', label:'ليلي' }
+  { id:'night', label:'كريمي' }
 ];
 var GOPTS_DEFAULTS = {
   domino: { difficulty:'medium', table:'green', target:100 },
@@ -6126,9 +6126,9 @@ var LOBBY_CSS = `
 .ge-tab{width:36px;height:36px;border-radius:12px;border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
 .ge-tab.on{border-color:#FFE9A8;box-shadow:0 0 0 2px rgba(255,233,168,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
 .ge-tab-green{background:linear-gradient(180deg,#127a3c,#0b4a25)}
-.ge-tab-blue{background:linear-gradient(180deg,#1d4f8f,#0e2c55)}
+.ge-tab-blue{background:linear-gradient(180deg,#E3B65C,#8A5F1C)}
 .ge-tab-red{background:linear-gradient(180deg,#8f2230,#4f121b)}
-.ge-tab-night{background:linear-gradient(180deg,#4A3A24,#120D07)}
+.ge-tab-night{background:linear-gradient(180deg,#F7F1DF,#C9BC9A)}
 .ge-stake{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:13px;
   border:1.5px solid rgba(243,197,106,.45);background:rgba(10,16,20,.85)}
 .ge-stake-l{font:800 12.5px 'Tajawal',system-ui,sans-serif;color:rgba(243,197,106,.9)}

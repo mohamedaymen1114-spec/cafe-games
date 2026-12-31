@@ -37,7 +37,7 @@ var CSS = `
 .dm-root>*,.ld-root>*{position:relative;z-index:1;}
 
 .dm-root.dm-theme-wood{background:radial-gradient(120% 80% at 50% -10%,#3A2A1C,#1E1610 60%,#120D09 100%);}
-.dm-root.dm-theme-night{background:radial-gradient(120% 80% at 50% -10%,#1B2740,#101827 55%,#080B10 100%);}
+.dm-root.dm-theme-night{background:radial-gradient(120% 80% at 50% -10%,#F7F1DF,#D8C9A2 55%,#B9A87E 100%);}
 
 /* ---------- lobby ---------- */
 .dm-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:16px;padding:18px 18px 34px;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -1570,7 +1570,7 @@ function renderLobby(){
       label: window.CafeGames.t('opts.rowLabel'),
       summary: function(){
         var o = window.CafeGames.gopts('domino');
-        var tb = {green:'أخضر',blue:'أزرق',red:'أحمر',night:'ليلي'}[o.table] || 'أخضر';
+        var tb = {green:'أخضر',blue:'ذهبي',red:'أحمر',night:'كريمي'}[o.table] || 'أخضر';
         return (o.difficulty === 'hard' ? 'صعب' : 'متوسط') + ' · لحد ' + o.target + ' · طاولة ' + tb;
       },
       onClick: function(){
