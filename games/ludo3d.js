@@ -585,7 +585,9 @@ function onTap(e){
 function mount(host, ctx){
   host.innerHTML='';
   var wrap=document.createElement('div');
-  wrap.style.cssText='position:absolute;inset:0;background:#14533A';
+  /* fixed + a high z-index like the other 3D games: as an absolute child the lobby
+     painted on top of the board, so the game screen showed the lobby through it */
+  wrap.style.cssText='position:fixed;inset:0;z-index:9999;background:#14533A';
   host.appendChild(wrap);
   var api=build(wrap);
   wrap.addEventListener('pointerup', function(e){ try{ onTap(e); }catch(err){} });
