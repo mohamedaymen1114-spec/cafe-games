@@ -5,7 +5,7 @@
 var LADDERS={3:22,8:30,28:55,36:70,50:73,71:92,88:99};
 var SNAKES ={17:7,54:34,62:19,64:60,87:24,93:73,95:75};
 var N=10, T=1.0, SIDE=N*T, HALF=SIDE/2;
-var C_A=0x0B1F7A, C_B=0xB87200;           /* أزرق ملكي + دهبي مشبع */
+var C_A=0xF6DCA0, C_B=0xC9A96B;           /* كريمي + حجري: الباليت بس، مفيش أزرق */
 var B={ready:false,scene:null,cam:null,ren:null,host:null,pawns:null,raf:0};
 var S={pos:[0,0],turn:0,tries:0,busy:false,die:1,over:false,msg:'ارمي الزهر ووصل 100'};
 var HUD=null;
@@ -42,7 +42,7 @@ function boardCanvas(){
     var i=n-1, row=Math.floor(i/N), c0=i%N;
     var col=(row%2===0)?c0:(N-1-c0);
     var cx=col*cell, cy=(N-1-row)*cell;
-    g.fillStyle=(row+col)%2===0?'#0B1F7A':'#B87200';
+    g.fillStyle=(row+col)%2===0?'#F6DCA0':'#C9A96B';
     g.fillRect(cx,cy,cell,cell);
     var lg=g.createLinearGradient(cx,cy,cx+cell,cy+cell);
     lg.addColorStop(0,'rgba(255,255,255,.16)'); lg.addColorStop(.55,'rgba(255,255,255,0)'); lg.addColorStop(1,'rgba(0,0,0,.22)');
@@ -51,7 +51,7 @@ function boardCanvas(){
     g.font='900 '+(cell*0.40)+'px Tajawal, Arial, sans-serif';
     g.textAlign='center'; g.textBaseline='middle';
     g.fillStyle='rgba(0,0,0,.45)'; g.fillText(String(n), cx+cell/2+2, cy+cell*0.60+2);
-    g.fillStyle='#FFF6E2'; g.fillText(String(n), cx+cell/2, cy+cell*0.60);
+    g.fillStyle='#2B1A0E'; g.fillText(String(n), cx+cell/2, cy+cell*0.60);
   }
   var t=new THREE.CanvasTexture(c); t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
@@ -64,7 +64,7 @@ function buildMats(){
   MAT.snakeBelly=new THREE.MeshStandardMaterial({ color:0xE0A63A, roughness:0.45, metalness:0.1 });
   MAT.eye=new THREE.MeshStandardMaterial({ color:0xFFF6E2, roughness:0.3 });
   MAT.p1=new THREE.MeshPhysicalMaterial({ color:0xC1121F, roughness:0.26, clearcoat:0.5, clearcoatRoughness:0.2, envMapIntensity:0.6 });
-  MAT.p2=new THREE.MeshPhysicalMaterial({ color:0x1E40AF, roughness:0.26, clearcoat:0.5, clearcoatRoughness:0.2, envMapIntensity:0.6 });
+  MAT.p2=new THREE.MeshPhysicalMaterial({ color:0x1E5C41, roughness:0.26, clearcoat:0.5, clearcoatRoughness:0.2, envMapIntensity:0.6 });
   MAT.board=new THREE.MeshPhysicalMaterial({ map:boardCanvas(), roughness:0.55, metalness:0.05, clearcoat:0.25, envMapIntensity:0.7 });
 }
 function cellPos(n){
@@ -272,8 +272,8 @@ var CSS='<style>'+
 '.sl3-pill{background:rgba(8,20,14,.78);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:700}'+
 '.sl3-pill b{color:#F3C56A;margin-inline-start:6px}'+
 '.sl3-btn{pointer-events:auto;cursor:pointer;display:inline-block;text-align:center;border:0;border-radius:14px;padding:10px 24px;font-weight:900;font-size:14px;background:linear-gradient(180deg,#FFE9A8,#E0A63A);color:#2A1B04;box-shadow:0 6px 14px rgba(0,0,0,.4)}'+
-'.sl3-newbtn{position:absolute;top:12px;left:12px;padding:9px 18px;font-size:13px}'+
-'#sl3roll{position:absolute;bottom:12px;left:50%;transform:translateX(-50%)}'+
+'.sl3-newbtn{position:absolute;bottom:76px;left:calc(50% + 6px);padding:10px 22px;font-size:13.5px}'+
+'#sl3roll{position:absolute;bottom:76px;right:calc(50% + 6px);padding:10px 26px}'+
 '.sl3-bottom{position:absolute;inset:0;pointer-events:none}'+
 '.sl3-msg{background:rgba(8,20,14,.74);border:1px solid rgba(243,197,106,.35);color:#FFE9A8;border-radius:999px;padding:6px 18px;font-size:13.5px;font-weight:800}'+
 '</style>';
