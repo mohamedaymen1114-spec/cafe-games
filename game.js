@@ -3786,7 +3786,7 @@ window.CAFE_PAL = window.CAFE_PAL || {
   brown:0x6B4A2A, brownLight:0x8A5A2B, brownDark:0x2B1A0E,
   peach:0xE8A87C, sunset:0xE07A4F, terracotta:0xB03A2E, ink:0x22160A
 };
-var BUILD_VERSION = '1640';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1641';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

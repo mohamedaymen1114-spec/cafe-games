@@ -152,7 +152,7 @@ function build(host){
     g2.fillStyle=rg; g2.fillRect(0,0,N,N); return c2; })();
   var sun=new THREE.Sprite(new THREE.SpriteMaterial({ map:tex(sunTex,1,1), transparent:true, depthWrite:false }));
   sun.scale.set(16,16,1); sun.position.set(-12,4.2,-30); sc.add(sun);
-  var duneMat=mat(0xD8B77A,1.0,0.0,0.0), duneMat2=mat(0xC09A5E,1.0,0.0,0.0);
+  var duneMat=mat(0xD8B77A,1.0,0.0,0.001), duneMat2=mat(0xC09A5E,1.0,0.0,0.001);
   [[-16,-26,17,2.6,7,0],[4,-30,21,3.2,8,1],[19,-24,15,2.2,6,0],[-6,-34,24,2.0,9,1]].forEach(function(d){
     var du=new THREE.Mesh(new THREE.SphereGeometry(1,26,14), d[5]?duneMat2:duneMat);
     du.scale.set(d[2],d[3],d[4]); du.position.set(d[0],-0.4,d[1]); du.receiveShadow=true; sc.add(du);
