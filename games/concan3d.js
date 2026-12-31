@@ -494,10 +494,10 @@ var CSS=''+
 '.cc-seat{position:absolute;z-index:3;font:900 13px Tajawal,sans-serif;color:#FFE9C4;'+
   'background:rgba(8,28,26,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none}'+
 '.cc-me{left:50%;transform:translateX(-50%);bottom:186px;background:rgba(217,169,76,.9);color:#2A1708}'+
-'.cc-partner{left:50%;transform:translateX(-50%);top:212px}'+
+'.cc-partner{left:50%;transform:translateX(-50%);top:250px}'+
 '.cc-melds{position:absolute;left:50%;transform:translateX(-50%);bottom:224px;top:auto;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none;font:800 13px Tajawal,sans-serif;color:#FFF8EA!important;background:rgba(6,18,12,.86)!important;border:1px solid rgba(243,197,106,.6)!important;font-weight:900;border-radius:12px;padding:5px 16px}'+
-'.cc-left{left:27%;top:27%}'+
-'.cc-right{right:27%;top:24%}';
+'.cc-left{left:27%;top:29%}'+
+'.cc-right{right:27%;top:29%}';
 function actions(){
   var box=HUD.querySelector('#cc-acts');
   if(!box) return;
