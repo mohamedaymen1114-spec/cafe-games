@@ -105,10 +105,10 @@ function build(){
   cam.lookAt(0, 0, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   var key = new THREE.DirectionalLight(0xFFF3D2, 2.1); key.position.set(3.2, 4.4, 4.2); key.castShadow = true;
-  key.shadow.mapSize.set(1024,1024); scene.add(key);
+  key.shadow.mapSize.set(2048,2048); scene.add(key);
   var fill = new THREE.DirectionalLight(0x8FE8B8, 0.85); fill.position.set(-3.6, 1.2, 2.4); scene.add(fill);
   var rim = new THREE.DirectionalLight(0xF3C56A, 1.5); rim.position.set(-1.6, 3.0, -3.4); scene.add(rim);
-  var floor = new THREE.Mesh(new THREE.PlaneGeometry(14,14), new THREE.ShadowMaterial({ opacity:0.35 }));
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(26,26), new THREE.ShadowMaterial({ opacity:0.15 }));
   floor.rotation.x = -Math.PI/2; floor.position.y = -1.55; floor.receiveShadow = true; scene.add(floor);
 
   var _grain = grainTexture();
