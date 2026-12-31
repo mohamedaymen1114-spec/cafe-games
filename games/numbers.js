@@ -4,6 +4,9 @@
 'use strict';
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
+html body .cafe-host .nb-root{gap:6px!important}
+html body .cafe-host .nb-tip{padding:7px 10px!important;font-size:11.5px!important}
+html body .cafe-host .nb-board{max-width:min(100%,calc(100vh - 490px))!important}
 .nb-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 90% at 50% 0%,#1d1a12,#070604 76%)!important;
   background-color:#0B3326!important;
