@@ -827,6 +827,13 @@ var CSS = `
 .dm-game .dm-chain{gap:2px !important;}
 .dm-game .dm-chain .dm-tile.dm-b{--w:78px !important;--h:48px !important;}
 .dm-game .dm-board{padding:8px !important;}
+/* «قيمة اللعب» كانت مرمية في نص الترابيزة الفاضية → بقت شيب صغير جنب الجولة فوق،
+   وسطر الحالة بقى شريط كامل العرض تحت الهيدر فمستحيل يتقص من حد الشاشة. */
+.dm-game .dm-bet{top:56px !important;bottom:auto !important;left:auto !important;right:10px !important;
+  text-align:end !important;font-size:11px !important;opacity:.85 !important;background:rgba(10,28,20,.6) !important;
+  border:1px solid rgba(243,197,106,.32) !important;border-radius:999px !important;padding:3px 10px !important;width:max-content !important;}
+.dm-game .dm-status{left:12px !important;right:12px !important;max-width:none !important;width:auto !important;
+  text-align:center !important;white-space:normal !important;}
 `;
 
 function injectStyles(){
