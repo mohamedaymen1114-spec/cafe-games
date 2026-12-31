@@ -23,16 +23,22 @@ var PLACES=[
   { name:'برج إيفل', build:function(g){
       for(var i=0;i<4;i++){
         var a=Math.PI/4+i*Math.PI/2;
-        var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.22,2.5,10), DARK);
+        var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.15,2.5,12), mat(0x7A5A34,0.5,0.55,0.35));
         leg.position.set(Math.cos(a)*0.66,1.25,Math.sin(a)*0.66);
         leg.rotation.z=Math.cos(a)*0.17; leg.rotation.x=-Math.sin(a)*0.17; leg.castShadow=true; g.add(leg);
       }
       [0.95,1.68,2.30].forEach(function(y,i){
         var r=0.78-i*0.19;
-        var ring=new THREE.Mesh(new THREE.BoxGeometry(r*2,0.08,r*2), DARK);
+        var ring=new THREE.Mesh(new THREE.BoxGeometry(r*2,0.07,r*2), mat(0x6B4A2A,0.55,0.5,0.3));
         ring.position.y=y; g.add(ring);
       });
-      var top=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.75,8), DARK);
+      for(var b=0;b<4;b++){
+        var a2=Math.PI/4+b*Math.PI/2;
+        var br=new THREE.Mesh(new THREE.BoxGeometry(0.05,1.55,0.05), mat(0x6B4A2A,0.55,0.5,0.3));
+        br.position.set(Math.cos(a2)*0.42,1.35,Math.sin(a2)*0.42);
+        br.rotation.set(Math.sin(a2)*0.22,-a2,Math.cos(a2)*0.22); g.add(br);
+      }
+      var top=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.72,10), mat(0x7A5A34,0.5,0.55,0.35));
       top.position.y=2.85; top.castShadow=true; g.add(top);
       var base=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,0.16,40), GREEN);
       base.position.y=-0.08; base.receiveShadow=true; g.add(base);
@@ -172,9 +178,9 @@ function build(host){
   d1.shadow.camera.top=6; d1.shadow.camera.bottom=-6; sc.add(d1);
   var d2=new THREE.DirectionalLight(0x9FD8FF, 0.30); d2.position.set(-5,4,-4); sc.add(d2);
 
-  var sky=new THREE.Mesh(new THREE.PlaneGeometry(60,26),
-    new THREE.MeshBasicMaterial({ map:tex(skyTex(),1,1), depthWrite:false, fog:false }));
-  sky.position.set(0,7.5,-16); sc.add(sky);
+  var sky=new THREE.Mesh(new THREE.SphereGeometry(70,32,20),
+    new THREE.MeshBasicMaterial({ map:tex(skyTex(),1,1), side:THREE.BackSide, depthWrite:false, fog:false }));
+  sky.position.y=2; sc.add(sky);
 
   var ground=new THREE.Mesh(new THREE.CylinderGeometry(7,7.2,0.5,48), mat(0xB99760,0.95,0.02,0.04));
   ground.position.y=-0.42; ground.receiveShadow=true; sc.add(ground);
