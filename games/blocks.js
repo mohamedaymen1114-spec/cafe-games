@@ -9,6 +9,11 @@ var CSS = `
   background-color:#050907!important;
   color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+html body .cafe-host .bk-body{flex-direction:column!important;gap:10px!important;align-items:center!important;justify-content:flex-start!important}
+html body .cafe-host .bk-stage{width:100%!important;max-width:none!important;flex:1 1 auto!important;min-height:0!important;place-items:center!important}
+html body .cafe-host .bk-grid{width:100%!important;height:auto!important;max-width:none!important;aspect-ratio:1/1!important}
+html body .cafe-host .bk-tray{flex-direction:row!important;width:100%!important;height:auto!important;flex:0 0 auto!important;justify-content:center!important;gap:8px!important;box-sizing:border-box!important}
+html body .cafe-host .bk-tray .bk-piece{flex:0 0 auto!important;width:44px!important;height:44px!important}
 html body .cafe-host .bk-root.bk-root{padding-top:46px!important;padding-bottom:8px!important;padding-left:8px!important;padding-right:8px!important}
 .bk-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .bk-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#FFE9A8}
