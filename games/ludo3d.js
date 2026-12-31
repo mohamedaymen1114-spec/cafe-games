@@ -338,8 +338,14 @@ function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }
 /* ---------- الحالة ---------- */
 /* tok: -1 = في البيت، 0..50 = على المسار (نسبة للاعب)، 51..55 = عمود البيت، 56 = وصل */
 var GS=null;
+/* الخانات الآمنة: الحجر اللي واقف عليها مابيتقفلش (كانت بتترسم بلون مختلف وخلاص) */
+var SAFE_CELLS=[0,8,13,21,26,34,39,47];
+function cellIndex(cell){
+  for(var i=0;i<TRACK.length;i++){ if(TRACK[i][0]===cell[0]&&TRACK[i][1]===cell[1]) return i; }
+  return -1;
+}
 function newGame(){
-  GS={ turn:0, dice:0, rolled:false, over:false, winner:-1,
+  GS={ turn:0, dice:0, rolled:false, moved:false, over:false, winner:-1,
        t:[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]] };
   return GS;
 }
@@ -363,6 +369,7 @@ function legal(p, d){
 function capture(p, ti){
   var me=posOf(p,ti);
   if(me.kind==='track'){
+    if(SAFE_CELLS.indexOf(cellIndex(me.cell))>=0) return true;  /* خانة آمنة: مفيش قفل */
     for(var q=0;q<4;q++){ if(q===p) continue;
       for(var j=0;j<4;j++){
         var o=GS.t[q][j]; if(o<0||o>50) continue;
@@ -381,7 +388,7 @@ function applyMove(p, ti, d, cb){
   var from = (v<0) ? 0 : v;
   var steps = d, i=0;
   function tick(){
-    if(i>=steps){ capture(p,ti); layout(); paintHud(); if(cb)cb(); return; }
+    if(i>=steps){ GS.moved=true; capture(p,ti); layout(); paintHud(); if(cb)cb(); return; }
     i++; GS.t[p][ti]=Math.min(56, from+i); layout(); setTimeout(tick, 105);
   }
   if(v<0){ GS.t[p][ti]=0; layout(); paintHud(); if(cb)cb(); return; }  /* الدخول = خانة البداية الملونة */
@@ -507,7 +514,7 @@ function status(t){ var st=HUD&&HUD.querySelector('.ld3-status'); if(st) st.text
 var NO_MOVE=0;
 function doRoll(){
   if(!GS||GS.over||GS.turn!==0||GS.rolled) return;
-  GS.dice=rollDice(); GS.rolled=true; SEL=null;
+  GS.dice=rollDice(); GS.rolled=true; SEL=null; GS.moved=false;
   setDieFace(GS.dice);
   var lg=legal(0,GS.dice);
   if(!lg.length){
@@ -522,6 +529,13 @@ function doRoll(){
 function endTurn(){
   if(!GS||GS.over) return;
   SEL=null; clearRings();
+  /* قاعدة الزهر: اللي يرمي ٦ ويلعب ياخد دور تاني */
+  if(GS.dice===6 && GS.moved){
+    GS.moved=false; GS.rolled=false;
+    if(GS.turn===0){ NO_MOVE=0; paintHud(); return; }
+    paintHud(); setTimeout(aiTurn, 450); return;
+  }
+  GS.moved=false;
   GS.turn=(GS.turn+1)%4; GS.rolled=false;
   if(GS.turn===0){ NO_MOVE=0; paintHud(); return; }
   paintHud();
@@ -529,7 +543,7 @@ function endTurn(){
 }
 function aiTurn(){
   if(!GS||GS.over||GS.turn===0) return;
-  var p=GS.turn, d=rollDice(); GS.dice=d;
+  var p=GS.turn, d=rollDice(); GS.dice=d; GS.moved=false;
   setDieFace(d);
   var lg=legal(p,d);
   if(lg.length){ applyMove(p, lg[0], d, function(){ setTimeout(endTurn,240); }); }
