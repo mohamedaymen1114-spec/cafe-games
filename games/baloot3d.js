@@ -239,7 +239,7 @@ function renderTable(){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
-    m.position.set(_t*2.75, 0.02+(1-Math.abs(_t))*0.030, 3.15);
+    m.position.set(_t*2.75, 0.02+(1-Math.abs(_t))*0.030, 3.15+i*0.006);
     m.rotation.set(Math.PI/2, 0, _t*0.10);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
