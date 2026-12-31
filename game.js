@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1679';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1680';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -8435,12 +8435,12 @@ function confirmWithdraw(){
   var ov = el('div'); ov.id = 'cafe-wd';
   ov.style.cssText = 'position:fixed;inset:0;z-index:950;display:grid;place-items:center;background:rgba(4,10,30,.72);padding:20px;font-family:Tajawal,Cairo,sans-serif';
   var card = el('div');
-  card.style.cssText = 'width:min(86vw,320px);border-radius:20px;padding:20px 16px;text-align:center;color:#fff;background:linear-gradient(180deg,#2B4FC4,#16296E);border:3px solid #F5C451;box-shadow:0 22px 50px rgba(0,0,0,.6)';
-  card.innerHTML = '<div style="font:900 17px Tajawal,sans-serif;color:#FFD966;margin-bottom:6px">تنسحب من الجيم؟</div>' +
-                   '<div style="font:700 12.5px Tajawal,sans-serif;line-height:1.7;color:#EAF0FF">الجولة هتتحسب <b style="color:#FF8A8A">خسارة</b> ومش هتكسب كوينز ولا نقاط منها.</div>';
+  card.style.cssText = 'width:min(86vw,320px);border-radius:20px;padding:20px 16px;text-align:center;color:#fff;background:linear-gradient(180deg,#14533A,#0B3326);border:2px solid rgba(243,197,106,.55);box-shadow:0 22px 50px rgba(0,0,0,.6)';
+  card.innerHTML = '<div style="font:900 17px Tajawal,sans-serif;color:#F3C56A;margin-bottom:6px">تنسحب من الجيم؟</div>' +
+                   '<div style="font:700 12.5px Tajawal,sans-serif;line-height:1.7;color:#EFE2C4">الجولة هتتحسب <b style="color:#FF8A8A">خسارة</b> ومش هتكسب كوينز ولا نقاط منها.</div>';
   var row = el('div'); row.style.cssText = 'display:flex;gap:10px;margin-top:14px';
-  var keep = el('button'); keep.textContent = 'أكمّل'; keep.style.cssText = 'flex:1 1 0;padding:12px 0;border-radius:14px;border:2px solid #B9F5CE;background:linear-gradient(180deg,#3DE07F,#0E8C42);color:#04230F;font:900 13px Tajawal,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.4)';
-  var out = el('button'); out.textContent = 'أيوه، انسحاب'; out.style.cssText = 'flex:1 1 0;padding:12px 0;border-radius:14px;border:2px solid #F0A0A0;background:linear-gradient(180deg,#B93A3A,#6E1414);color:#fff;font:900 13px Tajawal,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.35)';
+  var keep = el('button'); keep.textContent = 'أكمّل'; keep.style.cssText = 'flex:1 1 0;padding:12px 0;border-radius:14px;border:2px solid rgba(255,246,226,.85);background:linear-gradient(180deg,#F7E3AE,#E0B45C);color:#231A08;font:900 13px Tajawal,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.4)';
+  var out = el('button'); out.textContent = 'أيوه، انسحاب'; out.style.cssText = 'flex:1 1 0;padding:12px 0;border-radius:14px;border:2px solid rgba(240,160,160,.5);background:linear-gradient(180deg,#8C2F2F,#521010);color:#FFE9E9;font:900 13px Tajawal,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.35)';
   keep.onclick = function(){ ov.remove(); };
   out.onclick = function(){
     try { if (window.CafePlayerStats) CafePlayerStats.bump(false); } catch(e){}
@@ -8460,6 +8460,7 @@ var TABLE_GAMES = { ludo:1, backgammon:1, domino:1, tarneeb:1, uno:1, billiards:
   reversi:1, reversi3d:1, xo:1, xo3d:1,
   baloot:1, concan:1, trix:1 };
 function mountExitButton(def){
+  try { var stale = document.getElementById('cafe-wd'); if (stale && stale.parentNode) stale.parentNode.removeChild(stale); } catch(e){}
   var old = document.getElementById('cafe-exit-btn');
   if (old && old.parentNode) old.parentNode.removeChild(old);
   var b = el('button','cafe-exit');
