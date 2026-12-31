@@ -50,7 +50,7 @@ function buildMats(){
   B.iceMat=new THREE.MeshPhysicalMaterial({ map:tex(iceCanvas(),1,1), roughness:0.16, metalness:0.02, clearcoat:0.9, clearcoatRoughness:0.12, envMapIntensity:0.7 });
   B.railMat=new THREE.MeshPhysicalMaterial({ map:tex(metalCanvas(),2,1), roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.0 });
   B.bodyMat=new THREE.MeshPhysicalMaterial({ color:0x1B2A44, roughness:0.45, metalness:0.35, clearcoat:0.5, envMapIntensity:0.7 });
-  B.puckMat=new THREE.MeshPhysicalMaterial({ color:0x14161B, roughness:0.18, metalness:0.55, clearcoat:1.0, clearcoatRoughness:0.08, envMapIntensity:1.1 });
+  B.puckMat=new THREE.MeshPhysicalMaterial({ color:0x2B303A, roughness:0.10, metalness:0.92, clearcoat:1.0, clearcoatRoughness:0.05, envMapIntensity:1.6 });
   B.meMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
   B.foeMat=new THREE.MeshPhysicalMaterial({ color:0x2C63D8, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
 }
@@ -109,8 +109,10 @@ function build(host){
   });
 
   /* القرص */
-  var puck=new THREE.Mesh(new THREE.CylinderGeometry(PR,PR,0.07,40), B.puckMat);
-  puck.castShadow=true; puck.position.y=0.065; sc.add(puck);
+  var puck=new THREE.Mesh(new THREE.CylinderGeometry(PR,PR,0.075,44), B.puckMat);
+  puck.castShadow=true; puck.receiveShadow=true; puck.position.y=0.068; sc.add(puck);
+  var puckRing=new THREE.Mesh(new THREE.TorusGeometry(PR*0.90,0.014,10,44), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:1.0, clearcoat:0.8, envMapIntensity:1.4 }));
+  puckRing.rotation.x=Math.PI/2; puckRing.position.y=0.106; puck.add(puckRing);
 
   /* المضارب */
   function paddle(mat){
@@ -323,7 +325,7 @@ function mount(host){
 }
 
 var CSS=''+
-'.hk-root{position:fixed;inset:0;top:0;z-index:60;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
+'.hk-root{position:fixed;inset:0;top:0;z-index:9999;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
 '.hk-top{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.hk-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.hk-row{display:flex;gap:9px}'+
