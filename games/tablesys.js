@@ -25,10 +25,10 @@ var CSS = ''
  + '.dm-game.dm-root .dm-hand{align-items:center !important;padding:2px 6px 8px !important;overflow:visible !important;min-height:0 !important}'
  + '.dm-game.dm-root .dm-hand .dm-tile.dm-hand{height:96px !important;max-height:96px !important}'
  /* أحجار الخصم: صف أفقي كامل في أعلى منطقته، مش شرائح على الشمال */
- + '.dm-game.dm-root .dm-seat-top .dm-backstack{flex-direction:row !important;flex-wrap:nowrap !important;gap:3px !important;align-items:center !important;justify-content:center !important;max-height:none !important;width:100% !important}'
- + '.dm-game.dm-root .dm-seat-top .dm-back{width:22px !important;height:44px !important;min-width:22px !important;max-width:none !important}'
+ + '.dm-game.dm-root .dm-seat-top .dm-backstack{flex-direction:row !important;flex-wrap:wrap !important;gap:3px !important;align-items:center !important;justify-content:center !important;max-height:none !important;min-height:0 !important;width:auto !important;min-width:0 !important;height:auto !important;position:static !important;margin:0 auto !important}'
+ + '.dm-game.dm-root .dm-seat-top .dm-back{width:22px !important;height:44px !important;min-width:22px !important;max-width:none !important;position:static !important;flex:0 0 22px !important;transform:none !important}'
  /* الكاركتر قاعد على حد الترابيزة من جوه على اليمين */
- + '.dm-game>.pp-wrap{bottom:calc(var(--ts-hand) - 6px) !important;right:8px !important;left:auto !important;width:auto !important;max-width:none !important;justify-content:flex-end !important}';
+ + '.dm-game>.pp-wrap{position:absolute !important;bottom:calc(var(--ts-hand) - 6px) !important;right:10px !important;left:auto !important;width:auto !important;max-width:none !important;justify-content:flex-end !important;z-index:7 !important}';
 var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
 (document.head || document.documentElement).appendChild(st);
 window.TableSys = { version: 1, css: CSS };
