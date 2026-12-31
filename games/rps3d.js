@@ -86,6 +86,49 @@ function scissorsGroup(){
   grp.rotation.z = Math.PI*0.06;
   return grp;
 }
+
+/* ===== أيدي 3D ===== */
+function handGroup(pose){
+  var grp = new THREE.Group();
+  var skin = new THREE.MeshStandardMaterial({ color:0xE9B78C, roughness:0.58, metalness:0.03 });
+  var skin2 = new THREE.MeshStandardMaterial({ color:0xDCA277, roughness:0.66, metalness:0.02 });
+  var nail = new THREE.MeshStandardMaterial({ color:0xF7DDC9, roughness:0.35, metalness:0.05 });
+  function add(geo, mat, x,y,z, rx,ry,rz, sx,sy,sz){
+    var m = new THREE.Mesh(geo, mat||skin);
+    m.position.set(x||0,y||0,z||0);
+    m.rotation.set(rx||0,ry||0,rz||0);
+    if (sx) m.scale.set(sx,sy,sz);
+    grp.add(m); return m;
+  }
+  add(new THREE.SphereGeometry(0.5,32,24), skin, 0,0.02,0, 0,0,0, 0.98,1.02,0.44);
+  add(new THREE.CylinderGeometry(0.26,0.31,0.8,22), skin2, 0,-0.86,0);
+  add(new THREE.SphereGeometry(0.34,24,18), skin, 0,-0.30,-0.03, 0,0,0, 1.12,0.78,0.5);
+  function finger(x,y,z,len,r,rx,rz){
+    return add(new THREE.CapsuleGeometry(r,len,10,18), skin, x,y,z, rx||0,0,rz||0);
+  }
+  var xs=[-0.33,-0.11,0.11,0.33], lens=[0.52,0.66,0.62,0.48], r=0.105;
+  if (pose==='paper'){
+    for (var i=0;i<4;i++){
+      var L=lens[i];
+      finger(xs[i], 0.44+L/2, 0.02, L, r, 0, 0);
+      add(new THREE.SphereGeometry(r*1.05,16,12), nail, xs[i], 0.44+L+0.03, 0.06, 0,0,0, 1,1,0.62);
+    }
+    finger(-0.60, 0.02, 0.10, 0.34, 0.115, 0, 0.95);
+  } else if (pose==='scissors'){
+    finger(-0.11, 0.44+0.62/2, 0.02, 0.62, r, 0, 0.09);
+    finger(0.11, 0.44+0.66/2, 0.02, 0.66, r, 0, -0.09);
+    finger(0.33, 0.16, 0.22, 0.22, r, 1.4, 0);
+    finger(-0.33, 0.16, 0.22, 0.22, r, 1.4, 0);
+    finger(-0.10, -0.04, 0.28, 0.28, 0.115, 0, 1.35);
+  } else {
+    for (var j=0;j<4;j++){
+      finger(xs[j], 0.20, 0.24, 0.22, 0.115, 1.45, 0);
+      finger(xs[j], -0.08, 0.28, 0.18, 0.108, 1.45, 0);
+    }
+    finger(-0.14, -0.10, 0.32, 0.24, 0.115, 0, 1.42);
+  }
+  return grp;
+}
 function build(){
   if (cache) return cache;
   if (!window.THREE) return null;
@@ -166,11 +209,9 @@ function build(){
     t.anisotropy = 4;
     return t;
   }
-  var rock = new THREE.Mesh(noisyRock(), stone);
-  shot('rock', rock, { scale:1.18, rot:[0.30, 0.55, 0.12], cam:5.6, look:-0.1 });
-  var sheet = new THREE.Mesh(paperSheet(), paper);
-  shot('paper', sheet, { scale:1.0, rot:[-0.14, 0.22, 0.04], cam:5.4, look:-0.05 });
-  shot('scissors', scissorsGroup(), { scale:1.0, rot:[0.22, 0.62, 0.10], cam:5.6, look:-0.02 });
+  shot('rock', handGroup('rock'), { rot:[0.10,-0.26,0.06] });
+  shot('paper', handGroup('paper'), { rot:[0.06,-0.22,0.04] });
+  shot('scissors', handGroup('scissors'), { rot:[0.08,-0.24,0.05] });
   try { ren.dispose(); } catch(e){}
   cache = out;
   return out;
