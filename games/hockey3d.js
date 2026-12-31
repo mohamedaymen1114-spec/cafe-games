@@ -70,7 +70,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0B1220);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 4.85, 5.85); cam.lookAt(0,0,-0.12);
+  cam.position.set(0, 5.05, 6.25); cam.lookAt(0,0,0.10);
 
   sc.add(new THREE.HemisphereLight(0xBFD8FF, 0x0A1020, 0.85));
   var key=new THREE.DirectionalLight(0xFFFFFF, 2.1); key.position.set(3.2,8,4.5);
@@ -253,6 +253,11 @@ function tick(dt){
   B.puck.position.set(G.bx, 0.065, G.bz);
   var spd2=Math.sqrt(G.bvx*G.bvx+G.bvz*G.bvz);
   B.puck.rotation.y += spd2*dt*2.2;
+  try{
+    var _d=document.getElementById('hk-dbg');
+    if(!_d){ _d=document.createElement('div'); _d.id='hk-dbg'; _d.style.cssText='position:absolute;left:-9999px'; document.body.appendChild(_d); }
+    _d.textContent='b='+G.bx.toFixed(2)+','+G.bz.toFixed(2)+' v='+G.bvx.toFixed(2)+','+G.bvz.toFixed(2)+' p='+G.px.toFixed(2)+','+G.pz.toFixed(2)+' s='+G.score[0]+'-'+G.score[1];
+  }catch(_e){}
 }
 
 function onResize(){
