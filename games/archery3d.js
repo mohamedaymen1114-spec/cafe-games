@@ -279,7 +279,7 @@ function shoot(){
 function ringScore(x,y){
   var dx=x-0, dy=y-TY;
   var r=Math.sqrt(dx*dx+dy*dy);
-  for(var i=0;i<RINGS.length;i++){ if(r<=RINGS[i]) return SCORES[i]; }
+  for(var i=RINGS.length-1;i>=0;i--){ if(r<=RINGS[i]) return SCORES[i]; }
   return 0;
 }
 function stickArrow(x,y){
