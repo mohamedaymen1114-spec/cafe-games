@@ -2,7 +2,9 @@
    اللي حواليها من نفس اللون، والكومبو بيزوّد النقاط. مفيش كوينز بتتحرك هنا. */
 (function(){
 'use strict';
-var COLS=15, ROWS=8, SECONDS=60, TARGET=400, COMBO_CAP=5;
+/* على شاشة بورتريه ١٥ عمود أعرض من الشاشة بكتير؛ ١٠ أعمدة تدخل كاملة
+   والبالبون يفضل بنفس الحجم (وأخف على الجهاز كمان) */
+var COLS=(window.innerWidth && window.innerWidth<window.innerHeight)?10:15, ROWS=8, SECONDS=60, TARGET=400, COMBO_CAP=5;
 var SX=1.02, SY=1.16;
 var GW=COLS*SX, GH=ROWS*SY;
 var COLS_C=[0xC1121F,0xD86200,0xD9A400,0x0E6B22,0x0A7A7A,0x1236C4,0x5E17B0,0xC2186E];
