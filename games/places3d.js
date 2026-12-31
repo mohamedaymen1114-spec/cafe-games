@@ -9,160 +9,96 @@ var STONE=mat(0xE4D3AE,0.75,0.04,0.12), STONE2=mat(0xCBB68C,0.82,0.03,0.08),
     BLUE=mat(0x2E6E9E,0.3,0.35,0.55), SAND=mat(0xC9A96B,0.92,0.02,0.05);
 
 var PLACES=[
-  { name:'أهرامات الجيزة', build:function(g){
-      for(var i=0;i<3;i++){
-        var h=2.7-i*0.6, r=1.55-i*0.32;
-        var p=new THREE.Mesh(new THREE.ConeGeometry(r,h,4), STONE);
-        p.position.set(-1.5+i*1.45, h/2, -0.35+i*0.45); p.rotation.y=Math.PI/4; p.castShadow=true; g.add(p);
-      }
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.3,0.18,40), SAND);
-      base.position.y=-0.09; base.receiveShadow=true; g.add(base);
-      var sun=new THREE.Mesh(new THREE.SphereGeometry(0.36,20,16), mat(0xF3C56A,0.3,0.1,0.5));
-      sun.position.set(2.0,2.0,-1.5); g.add(sun);
-      [[-2.5,1.3],[2.6,1.5]].forEach(function(pz){
-        var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.10,1.5,10), mat(0x6B4A2A,0.8,0.05,0.15));
-        tr.position.set(pz[0],0.75,pz[1]); tr.castShadow=true; g.add(tr);
-        for(var f=0;f<5;f++){
-          var fr=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.9,5), mat(0x1E5C41,0.8,0.03,0.12));
-          fr.position.set(pz[0],1.65,pz[1]); fr.rotation.set(0.9,f*1.25,0);
-          fr.position.x+=Math.cos(f*1.25)*0.28; fr.position.z+=Math.sin(f*1.25)*0.28; g.add(fr);
-        }
-      });
-  }},
-  { name:'برج إيفل', build:function(g){
-      for(var i=0;i<4;i++){
-        var a=Math.PI/4+i*Math.PI/2;
-        var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.15,2.5,12), mat(0x7A5A34,0.5,0.55,0.35));
-        leg.position.set(Math.cos(a)*0.66,1.25,Math.sin(a)*0.66);
-        leg.rotation.z=Math.cos(a)*0.17; leg.rotation.x=-Math.sin(a)*0.17; leg.castShadow=true; g.add(leg);
-      }
-      [0.95,1.68,2.30].forEach(function(y,i){
-        var r=0.78-i*0.19;
-        var ring=new THREE.Mesh(new THREE.BoxGeometry(r*2,0.07,r*2), mat(0x6B4A2A,0.55,0.5,0.3));
-        ring.position.y=y; g.add(ring);
-      });
-      for(var b=0;b<4;b++){
-        var a2=Math.PI/4+b*Math.PI/2;
-        var br=new THREE.Mesh(new THREE.BoxGeometry(0.05,1.55,0.05), mat(0x6B4A2A,0.55,0.5,0.3));
-        br.position.set(Math.cos(a2)*0.42,1.35,Math.sin(a2)*0.42);
-        br.rotation.set(Math.sin(a2)*0.22,-a2,Math.cos(a2)*0.22); g.add(br);
-      }
-      var top=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.72,10), mat(0x7A5A34,0.5,0.55,0.35));
-      top.position.y=2.85; top.castShadow=true; g.add(top);
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,0.16,40), STONE2);
-      base.position.y=-0.08; base.receiveShadow=true; g.add(base);
-      [[-1.9,1.5,0xE23B45],[1.9,1.7,0x2E6E9E]].forEach(function(car){
-        var cb=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.28,0.32), mat(car[2],0.35,0.6,0.5));
-        cb.position.set(car[0],0.20,car[1]); cb.castShadow=true; g.add(cb);
-        var rf=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.16,0.30), mat(0x222222,0.4,0.5,0.4));
-        rf.position.set(car[0],0.40,car[1]); g.add(rf);
-      });
-  }},
-  { name:'بيج بن', build:function(g){
-      var t=new THREE.Mesh(new THREE.BoxGeometry(0.95,3.1,0.95), STONE);
-      t.position.y=1.55; t.castShadow=true; g.add(t);
-      var clock=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.10,26), GOLD);
-      clock.rotation.x=Math.PI/2; clock.position.set(0,2.42,0.50); g.add(clock);
-      var clock2=clock.clone(); clock2.position.z=-0.50; g.add(clock2);
-      var roof=new THREE.Mesh(new THREE.ConeGeometry(0.76,0.9,4), DARK);
-      roof.position.y=3.5; roof.rotation.y=Math.PI/4; roof.castShadow=true; g.add(roof);
-      var spire=new THREE.Mesh(new THREE.ConeGeometry(0.10,0.55,10), GOLD);
-      spire.position.y=4.2; g.add(spire);
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,0.16,40), mat(0x2A3B33,0.85,0.05,0.1));
-      base.position.y=-0.08; base.receiveShadow=true; g.add(base);
-  }},
-  { name:'الكولوسيوم', build:function(g){
-      var ring=new THREE.Mesh(new THREE.CylinderGeometry(1.80,1.92,1.55,40,1,true), STONE);
-      ring.position.y=0.78; ring.castShadow=true; g.add(ring);
-      var inner=new THREE.Mesh(new THREE.CylinderGeometry(1.58,1.58,1.45,40,1,true), STONE2);
-      inner.position.y=0.72; g.add(inner);
-      for(var i=0;i<20;i++){
-        var a=i/20*Math.PI*2;
-        var arch=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.62,0.18), DARK);
-        arch.position.set(Math.cos(a)*1.86,0.52,Math.sin(a)*1.86); arch.rotation.y=-a; g.add(arch);
-      }
-      var top=new THREE.Mesh(new THREE.TorusGeometry(1.84,0.11,10,48), STONE2);
-      top.rotation.x=Math.PI/2; top.position.y=1.55; g.add(top);
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.7,0.16,40), SAND);
-      base.position.y=-0.08; base.receiveShadow=true; g.add(base);
-  }},
-  { name:'تاج محل', build:function(g){
-      var base=new THREE.Mesh(new THREE.BoxGeometry(2.7,0.24,2.7), STONE2);
-      base.position.y=0.12; base.receiveShadow=true; g.add(base);
-      var body=new THREE.Mesh(new THREE.BoxGeometry(1.65,1.05,1.65), STONE);
-      body.position.y=0.75; body.castShadow=true; g.add(body);
-      var dome=new THREE.Mesh(new THREE.SphereGeometry(0.75,28,20), STONE);
-      dome.position.y=1.62; dome.scale.y=1.15; dome.castShadow=true; g.add(dome);
-      var tip=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.36,10), GOLD);
-      tip.position.y=2.52; g.add(tip);
-      for(var i=0;i<4;i++){
-        var a=Math.PI/4+i*Math.PI/2;
-        var m=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,1.55,12), STONE);
-        m.position.set(Math.cos(a)*1.38,0.90,Math.sin(a)*1.38); m.castShadow=true; g.add(m);
-        var d=new THREE.Mesh(new THREE.SphereGeometry(0.16,14,12), STONE);
-        d.position.set(Math.cos(a)*1.38,1.74,Math.sin(a)*1.38); g.add(d);
-      }
-      var pool=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.05,1.7), BLUE);
-      pool.position.set(0,0.06,2.0); g.add(pool);
-  }},
-  { name:'سور الصين العظيم', build:function(g){
-      var wall=new THREE.Mesh(new THREE.BoxGeometry(4.8,0.72,0.62), STONE2);
-      wall.position.y=0.36; wall.castShadow=true; wall.receiveShadow=true; g.add(wall);
-      for(var i=0;i<15;i++){
-        var c=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.28,0.24), STONE);
-        c.position.set(-2.2+i*0.32,0.86,0.24); g.add(c);
-        var c2=c.clone(); c2.position.z=-0.24; g.add(c2);
-      }
-      [-1.6,0.95].forEach(function(x){
-        var t=new THREE.Mesh(new THREE.BoxGeometry(0.58,1.1,0.84), STONE);
-        t.position.set(x,0.55,0); t.castShadow=true; g.add(t);
-        var r=new THREE.Mesh(new THREE.ConeGeometry(0.52,0.34,4), DARK);
-        r.position.set(x,1.26,0); r.rotation.y=Math.PI/4; g.add(r);
-      });
-      var hill=new THREE.Mesh(new THREE.ConeGeometry(2.5,1.2,7), GREEN);
-      hill.position.set(2.0,-0.28,-1.6); g.add(hill);
-      var hill2=new THREE.Mesh(new THREE.ConeGeometry(2.1,0.95,6), GREEN);
-      hill2.position.set(-2.3,-0.32,-1.9); g.add(hill2);
-  }},
-  { name:'برج بيزا المائل', build:function(g){
-      var g2=new THREE.Group();
-      for(var i=0;i<7;i++){
-        var r=0.98-i*0.095;
-        var disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.22,26), STONE);
-        disc.position.y=0.35+i*0.42; disc.castShadow=true; g2.add(disc);
-        for(var c2=0;c2<14;c2++){
-          var aa=c2/14*Math.PI*2;
-          var col=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.16,7), STONE2);
-          col.position.set(Math.cos(aa)*r*0.92, 0.52+i*0.42, Math.sin(aa)*r*0.92);
-          g2.add(col);
-        }
-      }
-      var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.46,0.26,24), STONE2);
-      cap.position.y=2.98; g2.add(cap);
-      var capTop=new THREE.Mesh(new THREE.SphereGeometry(0.26,18,14), STONE);
-      capTop.position.y=3.14; g2.add(capTop);
-      g2.rotation.z=0.13; g.add(g2);
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,0.16,40), STONE2);
-      base.position.y=-0.08; base.receiveShadow=true; g.add(base);
-  }},
-  { name:'أوبرا سيدني', build:function(g){
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,0.20,44), BLUE);
-      base.position.y=-0.10; base.receiveShadow=true; g.add(base);
-      var plat=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.26,2.2), STONE2);
-      plat.position.y=0.13; plat.castShadow=true; g.add(plat);
-      var white=mat(0xF6F1E4,0.42,0.05,0.5);
-      for(var i=0;i<4;i++){
-        var rr=1.35-i*0.22;
-        var shell=new THREE.Mesh(new THREE.SphereGeometry(rr,28,18,0,Math.PI,0,Math.PI*0.52), white);
-        shell.scale.set(1,0.85,0.75);
-        shell.position.set(-1.15+i*0.72, 0.26, -0.05+i*0.10);
-        shell.rotation.set(-0.22, Math.PI*0.10, -0.26+i*0.06);
-        shell.castShadow=true; shell.receiveShadow=true; g.add(shell);
-      }
-      var hall=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.42,1.1), white);
-      hall.position.set(0.35,0.36,0.35); hall.castShadow=true; g.add(hall);
-  }}
+  {slug:'eiffel-tower',           name:'برج إيفل'},
+  {slug:'big-ben-clock-tower',    name:'بيج بن'},
+  {slug:'tower-bridge',           name:'جسر البرج'},
+  {slug:'roman-colosseum',        name:'الكولوسيوم'},
+  {slug:'leaning-tower-of-pisa',  name:'برج بيزا المائل'},
+  {slug:'egyptian-stone-pyramid', name:'الهرم'},
+  {slug:'great-sphinx-statue',    name:'أبو الهول'},
+  {slug:'taj-mahal',              name:'تاج محل'},
+  {slug:'statue-of-liberty',      name:'تمثال الحرية'},
+  {slug:'brooklyn-bridge',        name:'جسر بروكلين'},
+  {slug:'hagia-sophia',           name:'آيا صوفيا'},
+  {slug:'blue-mosque',            name:'المسجد الأزرق'},
+  {slug:'neuschwanstein-castle',  name:'قلعة نويشفانشتاين'},
+  {slug:'notre-dame-cathedral',   name:'كاتدرائية نوتردام'},
+  {slug:'arc-de-triomphe',        name:'قوس النصر'},
+  {slug:'buckingham-palace',      name:'قصر باكنغهام'},
+  {slug:'parthenon-temple',       name:'البارثينون'},
+  {slug:'machu-picchu-ruins',     name:'ماتشو بيتشو'},
+  {slug:'forbidden-city-gate',    name:'بوابة المدينة المحرمة'},
+  {slug:'temple-of-heaven',       name:'معبد السماء'}
 ];
+var MODELS={}, LOADING={}, TARGET_H=3.35;
+
+function parseGLB(buf){
+  var dv=new DataView(buf), len=dv.getUint32(8,true), off=12, json=null, bin=null;
+  while(off<len){
+    var clen=dv.getUint32(off,true), ct=dv.getUint32(off+4,true); off+=8;
+    if(ct===0x4E4F534A) json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off,clen)));
+    else if(ct===0x004E4942) bin=buf.slice(off,off+clen);
+    off+=clen;
+  }
+  return {json:json,bin:bin};
+}
+function accArr(G,idx){
+  var acc=G.json.accessors[idx], bv=G.json.bufferViews[acc.bufferView];
+  var CT=acc.componentType, Type=acc.type;
+  var num={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[Type]||3;
+  var Arr=CT===5126?Float32Array:(CT===5123?Uint16Array:(CT===5125?Uint32Array:Uint8Array));
+  var sz=CT===5126?4:(CT===5123?2:(CT===5125?4:1));
+  var stride=bv.byteStride||(num*sz);
+  var base=(bv.byteOffset||0)+(acc.byteOffset||0);
+  var dv=new DataView(G.bin);
+  if(stride===num*sz){
+    var out=new Arr(acc.count*num);
+    for(var i=0;i<acc.count*num;i++){
+      var o=base+i*sz;
+      out[i]=Arr===Float32Array?dv.getFloat32(o,true):(Arr===Uint16Array?dv.getUint16(o,true):(Arr===Uint32Array?dv.getUint32(o,true):dv.getUint8(o)));
+    }
+    return out;
+  }
+  var out2=new Arr(acc.count*num);
+  for(var k=0;k<acc.count;k++) for(var c=0;c<num;c++){
+    var o2=base+k*stride+c*sz;
+    out2[k*num+c]=Arr===Float32Array?dv.getFloat32(o2,true):(Arr===Uint16Array?dv.getUint16(o2,true):(Arr===Uint32Array?dv.getUint32(o2,true):dv.getUint8(o2)));
+  }
+  return out2;
+}
+function geoFromGLB(G){
+  var mesh=G.json.meshes[0], prim=mesh.primitives[0];
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(accArr(G,prim.attributes.POSITION),3));
+  if(prim.indices!=null) g.setIndex(new THREE.BufferAttribute(accArr(G,prim.indices),1));
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  return g;
+}
+function placeMesh(slug){
+  var geo=MODELS[slug];
+  if(!geo) return null;
+  var bb=geo.boundingBox, h=bb.max.y-bb.min.y, cx=(bb.max.x+bb.min.x)/2, cz=(bb.max.z+bb.min.z)/2;
+  var k=TARGET_H/h;
+  var m=new THREE.Mesh(geo, STONE);
+  m.scale.set(k,k,k);
+  m.position.set(-cx*k, -bb.min.y*k, -cz*k);
+  m.castShadow=true; m.receiveShadow=true;
+  return m;
+}
+function loadPlace(slug, cb){
+  if(MODELS[slug]){ cb(MODELS[slug]); return; }
+  if(LOADING[slug]){ LOADING[slug].push(cb); return; }
+  LOADING[slug]=[cb];
+  var url='assets/models/places/'+slug+'.glb';
+  fetch(url).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); })
+    .then(function(buf){
+      var G=parseGLB(buf); MODELS[slug]=geoFromGLB(G);
+      var q=LOADING[slug]||[]; delete LOADING[slug];
+      q.forEach(function(f){ try{ f(MODELS[slug]); }catch(e){} });
+    })
+    .catch(function(e){ MODELS[slug]=null; var q=LOADING[slug]||[]; delete LOADING[slug]; q.forEach(function(f){ try{ f(null); }catch(er){} }); });
+}
 var ROUNDS=8, ANSWERS=null, PICKED=false;
 
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -211,10 +147,24 @@ function build(host){
 }
 
 function clearPlace(){ if(GROUP){ B.sc.remove(GROUP); GROUP=null; } }
-function showPlace(p){
+function baseDisc(){
+  var g=new THREE.Group();
+  var b=new THREE.Mesh(new THREE.CylinderGeometry(2.45,2.6,0.30,44), STONE2);
+  b.position.y=-0.15; b.receiveShadow=true; b.castShadow=true; g.add(b);
+  var r=new THREE.Mesh(new THREE.TorusGeometry(2.47,0.06,10,52), GOLD);
+  r.rotation.x=Math.PI/2; r.position.y=0.02; g.add(r);
+  return g;
+}
+function showPlace(p, retry){
   clearPlace();
   GROUP=new THREE.Group();
-  p.build(GROUP);
+  var m=placeMesh(p.slug);
+  if(m){ GROUP.add(m); }
+  else if(MODELS[p.slug]===undefined){
+    if(!retry) say('بنجهّز المكان…');
+    loadPlace(p.slug, function(){ if(S.cur===p) showPlace(p,1); });
+  }
+  GROUP.add(baseDisc());
   B.sc.add(GROUP);
   S.phase=0;
 }
@@ -231,10 +181,11 @@ function nextRound(){
   var pool=PLACES.filter(function(x){ return x.name!==place.name; });
   shuffle(pool);
   var opts=shuffle([place.name, pool[0].name, pool[1].name, pool[2].name]);
-  ANSWERS=place.name;
+  ANSWERS=place.name; S.cur=place;
   if(HUD.round) HUD.round.textContent=(S.round+1)+' من '+ROUNDS;
   if(HUD.score) HUD.score.textContent=String(S.score);
   showPlace(place);
+  var nx=S.order[S.round+1]; if(nx) loadPlace(nx.slug, function(){});
   var box=HUD.opts; box.innerHTML='';
   opts.forEach(function(name){
     var b=document.createElement('button');
@@ -267,7 +218,9 @@ function endGame(){
   if(HUD.opts){
     Array.prototype.forEach.call(HUD.opts.children, function(b){ b.style.opacity='0.5'; b.style.pointerEvents='none'; });
     HUD.opts.style.bottom='104px';
+    HUD.opts.style.opacity='0.45';
   }
+  if(HUD.msg) HUD.msg.style.bottom='244px';
   if(HUD.btn){ HUD.btn.style.display='block'; HUD.btn.style.bottom='26px'; HUD.btn.style.top='auto'; }
 }
 function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
