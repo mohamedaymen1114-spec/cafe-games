@@ -61,11 +61,7 @@ function cardFace(suit,rank,compact){
   g.fillText(suit.ar, W/2, H/2+62);
   /* فهرس كبير في الركن اليمين فوق — الكارت اللي فوقه بيغطي نص الكارت،
      فالفهرس الكبير هو اللي لازم يبان */
-  g.textAlign='right'; g.fillStyle=col;
-  g.font='900 74px Tajawal,sans-serif'; g.fillText(rank, W-20, 82);
-  g.font='900 62px Tajawal,sans-serif'; g.fillText(suit.ar, W-20, 148);
   g.textAlign='center'; g.font='900 44px Tajawal,sans-serif';
-  g.save(); g.translate(44,H-30); g.rotate(Math.PI); g.fillText(rank,0,0); g.restore();
   return c;
 }
 function cardBack(){

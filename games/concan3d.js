@@ -53,11 +53,13 @@ function faceCanvas(card,compact){
   g.fillStyle=grd; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(120,104,70,0.45)'; g.lineWidth=4; g.strokeRect(6,6,W-12,H-12);
   if(compact && !isJoker(card)){
+    try{
     var _c2=suitOf(card.s).color; g.fillStyle=_c2;
     g.textAlign='left';
     g.font='900 92px Tajawal,sans-serif'; g.fillText(card.r, 34, 100);
     g.font='900 78px Tajawal,sans-serif'; g.fillText(suitOf(card.s).ar, 34, 184);
 
+    }catch(_e){ g.fillStyle='#C8102E'; g.textAlign='left'; g.font='900 24px monospace'; g.fillText('ERR '+String(_e&&_e.message||_e).slice(0,30), 12, 340); }
     return c;
   }
   if(isJoker(card)){
@@ -79,11 +81,7 @@ function faceCanvas(card,compact){
   g.fillText(card.r, W/2, 108);
   g.font='900 150px Tajawal,sans-serif';
   g.fillText(suitOf(card.s).ar, W/2, H/2+62);
-  g.textAlign='right'; g.fillStyle=col;
-  g.font='900 74px Tajawal,sans-serif'; g.fillText(card.r, W-20, 82);
-  g.font='900 62px Tajawal,sans-serif'; g.fillText(suitOf(card.s).ar, W-20, 148);
   g.textAlign='center'; g.font='900 44px Tajawal,sans-serif';
-  g.save(); g.translate(44,H-30); g.rotate(Math.PI); g.fillText(card.r,0,0); g.restore();
   return c;
 }
 function backCanvas(){
