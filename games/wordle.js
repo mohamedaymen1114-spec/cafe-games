@@ -29,7 +29,7 @@ var CSS = `
 .wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F6FF;direction:ltr}
 .wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;overflow:hidden}
 .wl-stage.wl-stage.wl-stage{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important}
-.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;height:calc(100vh - 330px);max-height:none;flex:0 0 auto;min-height:0;width:auto;max-width:100%;aspect-ratio:5/6}
+.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;height:calc(100vh - 370px);max-height:none;flex:0 0 auto;min-height:0;width:auto;max-width:100%;aspect-ratio:5/6}
 .wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:0}
 .wl-c{aspect-ratio:auto;height:100%;display:grid;place-items:center;border-radius:11px;
   border:2px solid rgba(243,197,106,.55);background:linear-gradient(180deg,#1d2433,#121722);
@@ -231,8 +231,10 @@ function mount(host, ctx){
 
   /* wide screens: the grid on one side and the keyboard on the other, so the tiles
      get the whole height instead of a strip of it */
+  /* الرسالة بين اللوح والكيبورد: سطر لوحده فوق الزرارين ومش فوقهم */
+  stage.appendChild(msg);
   stage.appendChild(keys);
-  root.appendChild(top); root.appendChild(stage); root.appendChild(msg); root.appendChild(tip);
+  root.appendChild(top); root.appendChild(stage); root.appendChild(tip);
   host.appendChild(root);
 
   document.addEventListener('keydown', function(e){
