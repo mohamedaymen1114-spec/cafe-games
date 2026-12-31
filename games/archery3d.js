@@ -179,7 +179,7 @@ function build(host){
 var S={ shots:0, total:0, left:10, flying:false, over:false };
 var P={ x:-0.44, y:1.04, z:-0.10, vx:0, vy:0, vz:0 };
 var AIMV={ vx:VX0(), vy:VY0() };
-var MARK=null, STUCK=[];
+var MARK=null, STUCK=[], LAST=null;
 var host0=null, hud=null, msgEl=null, btnEl=null;
 
 function hudCSS(){
@@ -298,6 +298,7 @@ function land(){
   var sc=0, onBoard=false;
   var dx=x, dy=y-TY, r=Math.sqrt(dx*dx+dy*dy);
   if(r<=TR){ onBoard=true; sc=ringScore(x,y); }
+  LAST={ x:x, y:y, r:r, sc:sc, on:onBoard };
   if(onBoard){
     stickArrow(x,y);
     S.total+=sc;
@@ -308,7 +309,7 @@ function land(){
     setMsg('بره الهدف');
   }
   refresh();
-  S.flying=false; P.z=-0.10;
+  S.flying=false; P.x=-0.44; P.y=1.04; P.z=-0.10;
   if(S.left<=0){ endGame(); }
   else { setTimeout(function(){ if(B.arrow){ B.arrow.visible=true; } setMsg('الأسهم '+S.left+' — صوّب تاني'); }, 520); }
 }
@@ -353,8 +354,12 @@ function onUp(e){
 /* ===== الحلقة والتشغيل ===== */
 function tick(dt){
   if(S.flying){
-    P.vy -= 9.8*dt;
-    P.x += P.vx*dt; P.y += P.vy*dt; P.z += P.vz*dt;
+    var n=Math.max(1, Math.ceil(dt/(1/120))), h=dt/n;
+    for(var i=0;i<n;i++){
+      P.vy -= 9.8*h;
+      P.x += P.vx*h; P.y += P.vy*h; P.z += P.vz*h;
+      if(P.z<=TZ){ P.z=TZ; break; }
+    }
     if(B.arrow){
       B.arrow.position.set(P.x,P.y,P.z);
       B.arrow.lookAt(P.x+P.vx*0.1, P.y+P.vy*0.1, P.z+P.vz*0.1);
@@ -412,7 +417,7 @@ function mount(host){
   dbg.style.cssText='position:fixed;left:4px;bottom:4px;color:#9FE6C4;font:11px monospace;z-index:99999;pointer-events:none;opacity:.85';
   document.body.appendChild(dbg);
   setInterval(function(){
-    dbg.textContent='a='+S.total+' l='+S.left+' fly='+(S.flying?1:0)+' x='+P.x.toFixed(2)+' y='+P.y.toFixed(2)+' z='+P.z.toFixed(2)+' avx='+AIMV.vx.toFixed(2)+' avy='+AIMV.vy.toFixed(2);
+    dbg.textContent=(LAST?('r='+LAST.r.toFixed(2)+' sc='+LAST.sc+' y='+LAST.y.toFixed(2)+' | '):'')+'a='+S.total+' l='+S.left+' fly='+(S.flying?1:0)+' x='+P.x.toFixed(2)+' y='+P.y.toFixed(2)+' z='+P.z.toFixed(2)+' avx='+AIMV.vx.toFixed(2)+' avy='+AIMV.vy.toFixed(2);
   }, 250);
   return { destroy:function(){
     cancelAnimationFrame(B.raf);
