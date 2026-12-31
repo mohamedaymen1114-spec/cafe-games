@@ -313,8 +313,8 @@ function ringShape(w,h,r,iw,ih,ir){
   s.holes.push(hole);
   return s;
 }
-var CARD_S = 3.60;
-var LAY = { boxesX:[-3.7,0,3.7], handZ:1.30, circleZ:3.60, circleR:0.46, labelZ:2.95, resZ:4.10, dealerZ:-2.40, dealerLabX:0, dealerLabZ:-1.25, tableW:12.6, tableH:8.4 };
+var CARD_S = 1.44;
+var LAY = { boxesX:[-1.18,0,1.18], handZ:2.15, circleZ:3.75, circleR:0.30, labelZ:3.15, resZ:4.42, dealerZ:-2.55, dealerLabX:0, dealerLabZ:-1.30, tableW:4.8, tableH:8.6 };
 var GEO = {}, MAT = {};
 
 function build3D(){
@@ -429,7 +429,7 @@ function build3D(){
   var dt=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.92), new THREE.MeshStandardMaterial({map:backTex(), roughness:0.55, metalness:0.06, transparent:true}));
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
   /* the shoe used to sit outside the camera box and was cut by the top edge */
-  deck.position.set(-5.15,0.0,-2.55); deck.rotation.y=0.12; deck.scale.setScalar(1.15);
+  deck.position.set(-1.62,0.0,-3.52); deck.rotation.y=0.12; deck.scale.setScalar(0.62);
   scene.add(deck);
   T.deck=deck;
 
@@ -449,37 +449,24 @@ function fitCamera(){
   var stage=S.stage; if(!stage||!T.ready) return;
   var w=stage.clientWidth||900, h=stage.clientHeight||420;
   T.ren.setSize(w,h,false);
-  T.cam.aspect=w/h;
-  /* الطاولة تملأ الكادر: بنجيب مسافة «تحتوي» الطاولة كلها وبعدين نقرّب ٣٢٪ عشان الجوخ ياخد الشاشة */
-  /* كروت الموزّع على z=-1.8 كانت بتتقص من فوق، فالكادر بقى يحتوي الصف ده كمان */
-  /* a tighter box around the cards: the felt fills the frame and the shoe stays inside it */
-  /* الكادر بيتحسب من صفين الكروت نفسهم: الموزّع فوق وبتوعك تحت،
-     وفيه مساحة فوق للشريط عشان كارت الموزّع ميتقصّش */
+  var aspect=w/h; T.cam.aspect=aspect;
+  /* الكادر بيتحسب من صف الكروت ودواير الشيبس نفسهم، مش من عرض الطاولة كله:
+     على موبايل 360×800 الحساب القديم كان يبعد الكاميرا لـ٢٥ وحدة فالطاولة تطلع شريحة فاضية. */
   var cardW=0.66*CARD_S, cardH=0.92*CARD_S;
-  var zTop=LAY.dealerZ-cardH*0.55-0.10;
-  var zBot=LAY.handZ+cardH*0.55+0.10;
-  var halfW=Math.max(cardW*0.62, (S.nBoxes>1?1.5:0)+cardW*0.62);
-  /* الطاولة كلها في الكادر: من كروت الموزّع لفوق لدواير الشيبس تحت */
-  zBot=Math.max(zBot, LAY.circleZ+0.85);
-  halfW=Math.max(halfW, LAY.tableW/2-0.05);
-  var corners=[[-halfW,zTop],[halfW,zTop],[-halfW,zBot],[halfW,zBot]];
-  var dFit=14;
-  for(var d=4.0; d<=30.0; d+=0.10){
-    T.cam.position.set(0, d*1.52, d*0.40);
-    T.cam.lookAt(0, 0, 0.10);
-    T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
-    var ok=true;
-    for(var i=0;i<corners.length;i++){
-      var v=new THREE.Vector3(corners[i][0], 0.05, corners[i][1]).project(T.cam);
-      if(Math.abs(v.x)>0.94 || v.y>0.76 || v.y<-0.92){ ok=false; break; }
-    }
-    if(ok){ dFit=d; break; }
-  }
-  /* dz هو بعد الكاميرا: كل ما يكبر، الكادر يوسع. الرقم الصغير كان بيقرّب ويقص صف الموزّع */
-  var dz=dFit*((w/h)<1.15?1.02:1.06);
-  T.cam.position.set(0, dz*1.52, dz*0.40);
-  T.cam.lookAt(0, 0, 0.10);
-  T.cam.updateProjectionMatrix();
+  var zTop=LAY.dealerZ-cardH*0.62-0.16;
+  var zBot=LAY.circleZ+0.78;
+  var halfW=LAY.boxesX[2]+cardW*0.66;
+  var vFov=T.cam.fov*Math.PI/180;
+  var cy=(zTop+zBot)/2, vExt=(zBot-zTop)/2;
+  var dV=vExt/Math.tan(vFov/2);
+  var dH=halfW/Math.tan(vFov/2)/Math.max(0.40,aspect);
+  var d=Math.max(dV,dH)*1.04;
+  d=Math.max(8,Math.min(d,18));
+  var el=58*Math.PI/180;
+  var tgt=new THREE.Vector3(0,0,cy*0.35);
+  T.cam.position.set(0, tgt.y+d*Math.sin(el), tgt.z+d*Math.cos(el));
+  T.cam.lookAt(tgt);
+  T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
 }
 
 /* ---------- رسم الحالة على الطاولة ---------- */
@@ -497,7 +484,7 @@ function drawMarks(){
   g.save();
   g.globalAlpha=0.055; g.fillStyle='#F3C56A';
   g.font='900 '+Math.round(0.62*WU)+'px Tajawal, Arial, sans-serif';
-  g.fillText('21', MX(2.35), MZ(0.55));
+  g.fillText('21', MX(0.0), MZ(0.30));
   g.restore();
   /* خط الموزّع */
   g.strokeStyle='rgba(243,197,106,.20)'; g.lineWidth=3;
@@ -660,7 +647,7 @@ function loop(){
     busy=true;
     if(p>=1) T.anims.splice(i,1);
   }
-  if(busy || T.dirty){ T.ren.render(T.scene,T.cam); T.dirty=false; }
+  if(true){ T.ren.render(T.scene,T.cam); T.dirty=false; }
   T.raf=requestAnimationFrame(loop);
 }
 function pickBox(ev){
