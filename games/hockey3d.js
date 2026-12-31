@@ -70,7 +70,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0A2A20);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(6.10, 4.35, 0.02); cam.lookAt(0,0,0.02);
+  cam.position.set(5.35, 3.05, 0.02); cam.lookAt(0,0,0.02);
 
   sc.add(new THREE.HemisphereLight(0xBFD8FF, 0x0A1020, 0.85));
   var key=new THREE.DirectionalLight(0xFFFFFF, 2.1); key.position.set(3.2,8,4.5);
@@ -149,7 +149,7 @@ function hudHtml(){
       '<div class="hk-box"><span>الأول لـ</span><b>5</b></div>'+
     '</div>'+
   '</div>'+
-  '<div class="hk-msg" id="hk-msg">حرّك مضربك بإيدك</div>';
+  '<div class="hk-msg" id="hk-msg" style="position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:9;pointer-events:none;font:900 16px Tajawal,sans-serif;color:#FFE6C0;background:rgba(8,20,16,.92);border:1px solid rgba(255,206,140,.45);border-radius:13px;padding:7px 20px;box-shadow:0 8px 22px rgba(0,0,0,.55);white-space:nowrap">حرّك مضربك بإيدك</div>';
 }
 function paintHud(){
   if(!HUD||!G) return;
