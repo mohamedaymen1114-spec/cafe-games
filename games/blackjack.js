@@ -532,10 +532,10 @@ function drawMarks(){
     g.stroke(); g.setLineDash([]);
     /* النتيجة تحت الدايره */
     if(b.res){
-      var rt = (b.res==='win'?'كسبت ':(b.res==='lose'?'خسرت ':'تعادل ')) + t;
+      var rt = (b.res==='blackjack'?'بلاك جاك ٣:٢ ':(b.res==='win'?'كسبت ':(b.res==='lose'?'خسرت ':'تعادل '))) + t;
       g.font='900 '+Math.round(0.125*WU)+'px Tajawal, Arial, sans-serif';
       var rw=g.measureText(rt).width+0.4*WU;
-      g.fillStyle = b.res==='win' ? 'rgba(46,160,110,.95)' : (b.res==='lose' ? 'rgba(200,58,52,.95)' : 'rgba(243,197,106,.95)');
+      g.fillStyle = (b.res==='win'||b.res==='blackjack') ? 'rgba(46,160,110,.95)' : (b.res==='lose' ? 'rgba(200,58,52,.95)' : 'rgba(243,197,106,.95)');
       roundRect(g, cx-rw/2, MZ(LAY.resZ)-0.13*WU, rw, 0.26*WU, 0.13*WU); g.fill();
       g.fillStyle = b.res==='push' ? '#2A1B04' : '#04170E';
       g.fillText(rt, cx, MZ(LAY.resZ)+1);
