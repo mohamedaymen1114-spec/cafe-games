@@ -16,6 +16,13 @@ var CSS = `
 .sc-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.3);
   border-radius:999px;padding:3px 12px}
 .sc-mid{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:4px}
+/* على الموبايل بالطول الكارت كان شريط رفيع في نص مساحة فاضية: ٢٥٠px فاضية فوقه
+   و٢٧٠px تحته. الكارت بياخد المساحة المتاحة كلها والمربع بيتوزّع عليها. */
+@media (orientation:portrait){
+  .sc-card{width:94%;aspect-ratio:1/1.06;max-height:78vh}
+  .sc-top{flex-wrap:wrap;row-gap:6px;justify-content:center;gap:6px}
+  .sc-tag{order:3;flex:1 0 100%;text-align:center}
+}
 .sc-card{position:relative;width:min(94%,960px);aspect-ratio:1.86/1;max-height:100%;
   border-radius:18px;padding:10px;
   background:linear-gradient(160deg,#FFE9A8,#E7BE62 34%,#C8922F 68%,#F3D89B);
