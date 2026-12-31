@@ -16,12 +16,12 @@ var CSS = `
   border:1px solid rgba(243,197,106,.28);background:rgba(8,14,10,.72)}
 .bk-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
 .bk-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF3D2;direction:ltr}
-.bk-stage{flex:1 1 auto;min-height:0;display:grid;place-items:center}
+.bk-stage{flex:0 0 auto;min-height:0;display:grid;place-items:center}
 .bk-grid{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));
   gap:3px;padding:6px;border-radius:16px;width:100%;max-width:min(100%,58vh);aspect-ratio:1/1;
   background:rgba(6,12,9,.8);box-shadow:inset 0 0 0 2px rgba(243,197,106,.25),0 14px 30px rgba(0,0,0,.5);touch-action:manipulation}
 .bk-cell{position:relative;border-radius:7px;background:rgba(255,246,220,.045);border:0;padding:0}
-.bk-cell.hint{box-shadow:inset 0 0 0 2px rgba(143,232,184,.7)}
+.bk-cell.hint{background:rgba(243,197,106,.20);box-shadow:inset 0 0 0 2px rgba(243,197,106,.6)}
 .bk-blk{position:absolute;inset:0;border-radius:7px;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.28),0 2px 5px rgba(0,0,0,.4)}
 .bk-c0{background:linear-gradient(180deg,#FFE9A8,#D9A33C)}
@@ -30,7 +30,7 @@ var CSS = `
 .bk-c3{background:linear-gradient(180deg,#E8A87C,#B03A2E)}
 .bk-c4{background:linear-gradient(180deg,#8A5A2B,#4A2C13)}
 .bk-c5{background:linear-gradient(180deg,#F3C56A,#B9772A)}
-.bk-body{flex:1 1 auto;display:flex;gap:10px;min-height:0;align-items:stretch}
+.bk-body{flex:1 1 auto;display:flex;gap:18px;min-height:0;align-items:center;justify-content:center}
 .bk-tray{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:10px;height:auto;
   padding:8px;border-radius:14px;border:1px solid rgba(243,197,106,.2);background:rgba(8,14,10,.55)}
 .bk-piece{display:grid;place-items:center;height:100%;border-radius:12px;border:1.5px solid transparent;background:none}
@@ -216,6 +216,7 @@ function layout(){
   S.gridEl.style.width = side + 'px';
   S.gridEl.style.height = side + 'px';
   S.gridEl.style.maxWidth = 'none';
+  if (S.stageEl){ S.stageEl.style.width = side + 'px'; S.stageEl.style.height = side + 'px'; }
   /* خلية الشريط = خلية اللوح، عشان اللاعب يشوف القطعة بمقاسها الحقيقي */
   var cell = Math.max(8, Math.floor((side - 12) / 8) - 2);
   S.cell = cell;
