@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1560';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1561';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7119,7 +7119,7 @@ function renderLobbyHome(){
 
     var _art = gameArtFor(id, g.name);
     var mid = el('div','ge-mid');
-    var CARD_ENTRY = { baloot:1, concan:1, trix:1, tarneeb:1, tarneeb3d:1, baloot3d:1, concan3d:1, trix3d:1, sumo:1, sumo3d:1, hockey3d:1, pong3d:1 };
+    var CARD_ENTRY = { baloot:1, concan:1, trix:1, tarneeb:1, tarneeb3d:1, baloot3d:1, concan3d:1, trix3d:1, sumo:1, sumo3d:1, hockey3d:1, pong3d:1, archery3d:1 };
     if (CARD_ENTRY[id]){
       /* كروت: البانر بيتغطى بصورة ترابيزة حقيقية بدل ما يبقى باند غامق فاضي */
       mid.style.backgroundImage = 'url("assets/bg-a-wide.jpg")';
@@ -7350,6 +7350,7 @@ function renderLobbyHome(){
       { name:'السومو الصيني', art:'assets/cards/card-sumo.svg', go:function(){ launch('sumo3d'); } },
       { name:'هوكي الطاولة', art:'assets/bg-a-wide.jpg', go:function(){ launch('hockey3d'); } },
       { name:'تنس طاولة', art:'assets/bg-a-wide.jpg', go:function(){ launch('pong3d'); } },
+      { name:'الرماية بالسهام', art:'assets/bg-a-wide.jpg', go:function(){ launch('archery3d'); } },
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
       { name:'الكوبايات 3D', art:'assets/cards/card-cups.webp', go:function(){ launch('cups3d'); } },
