@@ -46,7 +46,7 @@ function feltCanvas(){
   return c;
 }
 function faceCanvas(card,compact){
-  var W=256,H=384,S=4,c=cv(W*S,H*S),g=c.getContext('2d'); g.scale(S,S);
+  var W=256,H=384,S=(compact?2:4),c=cv(W*S,H*S),g=c.getContext('2d'); g.scale(S,S);
   g.fillStyle='#FFFFFF'; g.fillRect(0,0,W,H);
   var grd=g.createLinearGradient(0,0,W,H);
   grd.addColorStop(0,'rgba(255,255,255,0.9)'); grd.addColorStop(1,'rgba(226,218,198,0.9)');
