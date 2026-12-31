@@ -21,8 +21,14 @@ var CSS = ''
  + '.mm-game.mm-root>.mm-mid{flex:1 1 auto !important;min-height:0 !important;justify-content:flex-start !important;gap:6px !important}'
  + '.mm-game.mm-root .mm-board{flex:0 0 74% !important;min-height:0 !important;margin:auto !important}'
  + '.mm-game.mm-root .mm-side{flex:0 0 auto !important}'
- /* الكاركتر على حد الترابيزة من جوه */
- + '.dm-game>.pp-wrap{bottom:calc(var(--ts-hand) + 6px) !important}';
+ /* الإيد: كل الأحجار كاملة جوّه منطقتها، مفيش قص تحت ولا تراكب مع الأزرار */
+ + '.dm-game.dm-root .dm-hand{align-items:center !important;padding:2px 6px 8px !important;overflow:visible !important;min-height:0 !important}'
+ + '.dm-game.dm-root .dm-hand .dm-tile.dm-hand{height:96px !important;max-height:96px !important}'
+ /* أحجار الخصم: صف أفقي كامل في أعلى منطقته، مش شرائح على الشمال */
+ + '.dm-game.dm-root .dm-seat-top .dm-backstack{flex-direction:row !important;flex-wrap:nowrap !important;gap:3px !important;align-items:center !important;justify-content:center !important;max-height:none !important;width:100% !important}'
+ + '.dm-game.dm-root .dm-seat-top .dm-back{width:22px !important;height:44px !important;min-width:22px !important;max-width:none !important}'
+ /* الكاركتر قاعد على حد الترابيزة من جوه على اليمين */
+ + '.dm-game>.pp-wrap{bottom:calc(var(--ts-hand) - 6px) !important;right:8px !important;left:auto !important;width:auto !important;max-width:none !important;justify-content:flex-end !important}';
 var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
 (document.head || document.documentElement).appendChild(st);
 window.TableSys = { version: 1, css: CSS };
