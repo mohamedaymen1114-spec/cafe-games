@@ -35,7 +35,7 @@ function skyTex(){
 }
 
 function fitCam(cam,W,H){
-  var BASE=39, BA=1640/720, a=W/H;
+  var BASE=37.5, BA=1640/720, a=W/H;
   if(a>=BA){ cam.fov=BASE; }
   else { var h=Math.atan(Math.tan(BASE*Math.PI/360)*BA); cam.fov=Math.min(62, 2*Math.atan(Math.tan(h)/a)*180/Math.PI); }
   cam.aspect=a; cam.updateProjectionMatrix();
@@ -52,7 +52,7 @@ function build(host){
 
   var sc=new THREE.Scene();
   var cam=new THREE.PerspectiveCamera(39, W/H, 0.1, 200);
-  cam.position.set(0, 5.2, 9.8); cam.lookAt(0, 1.4, -1.8);
+  cam.position.set(0, 5.2, 9.8); cam.lookAt(0, 1.9, -1.8);
   fitCam(cam,W,H);
 
   sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x3A2C1E, 1.0));
@@ -69,6 +69,19 @@ function build(host){
   var floorTex=tileTex();
   var floor=new THREE.Mesh(new THREE.BoxGeometry(20,0.3,14), new THREE.MeshPhysicalMaterial({ map:tex(floorTex,5,4), roughness:0.38, metalness:0.12, clearcoat:0.7, envMapIntensity:0.9 }));
   floor.position.y=-0.15; floor.receiveShadow=true; sc.add(floor);
+  /* سجادة في المقدمة */
+  var rugTex=(function(){ var W2=512,H2=256,c2=cv(W2,H2),g2=c2.getContext('2d');
+    g2.fillStyle='#6B2B2A'; g2.fillRect(0,0,W2,H2);
+    g2.strokeStyle='#D9A94C'; g2.lineWidth=10; g2.strokeRect(10,10,W2-20,H2-20);
+    g2.lineWidth=3; g2.strokeRect(24,24,W2-48,H2-48);
+    g2.strokeStyle='rgba(217,169,76,.55)'; g2.lineWidth=2;
+    for(var dx=0;dx<5;dx++) for(var dy=0;dy<3;dy++){
+      var cxx=70+dx*95, cyy=70+dy*60;
+      g2.beginPath(); g2.moveTo(cxx,cyy-16); g2.lineTo(cxx+16,cyy); g2.lineTo(cxx,cyy+16); g2.lineTo(cxx-16,cyy); g2.closePath(); g2.stroke();
+    }
+    return c2; })();
+  var rug=new THREE.Mesh(new THREE.PlaneGeometry(17,4.6), new THREE.MeshPhysicalMaterial({ map:tex(rugTex,1,1), roughness:0.9, metalness:0.0, clearcoat:0.05 }));
+  rug.rotation.x=-Math.PI/2; rug.position.set(0,0.02,1.1); rug.receiveShadow=true; sc.add(rug);
 
   /* حيطة خلفية */
   var wallMat=mat(0xE4D6BA,0.86,0.04,0.10);
