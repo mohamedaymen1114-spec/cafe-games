@@ -314,19 +314,21 @@ function fitCam(cam, aspect){
   var TBL=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz]].map(function(p){
     return new THREE.Vector3(p[0],p[1],p[2]);
   });
-  function tableH(dd){
+  function tableFit(dd){
     place(dd);
-    var y0=9,y1=-9;
+    var y0=9,y1=-9,x0=9,x1=-9;
     for (var j=0;j<TBL.length;j++){
       var v=TBL[j].clone().project(cam);
       if (v.y<y0) y0=v.y; if (v.y>y1) y1=v.y;
+      if (v.x<x0) x0=v.x; if (v.x>x1) x1=v.x;
     }
-    return (y1-y0)/2;
+    /* أكبر نسبة من الشاشة بياخدها جسم الطربيزة: الارتفاع أو العرض، الأنسب للاتنين */
+    return Math.max((y1-y0)/2, (x1-x0)/2);
   }
   var lo=D*0.35, hi=D*2.2;
   for (var k=0;k<22;k++){
     var mid=(lo+hi)/2;
-    if (tableH(mid) < 0.80) hi=mid; else lo=mid;
+    if (tableFit(mid) < 0.85) hi=mid; else lo=mid;
   }
   D=(lo+hi)/2;
   place(D);
