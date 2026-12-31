@@ -104,8 +104,8 @@ var CSS = [
 '  padding:12px 96px 12px 14px !important;background:linear-gradient(180deg,#15241C,#0B1410) !important;',
 '  border-bottom:1px solid rgba(243,197,106,.30) !important;box-shadow:0 8px 20px rgba(0,0,0,.45) !important}',
 'html body .cafe-host [class$="-stage"]{background-color:transparent}',
-  'html body .cafe-host .bk-stage{flex:0 0 auto !important;display:block !important}',
-  'html body .cafe-host .bk-grid{max-width:100% !important;margin:0 auto !important}',
+  
+  
   'html body .cafe-host .bk-tray{flex:1 1 auto !important;height:auto !important;min-height:112px !important}',
   'html body .cafe-host .pz-stage,html body .cafe-host .nb-stage{flex:0 0 auto !important}',
   'html body .cafe-host .pz-board,html body .cafe-host .nb-grid{max-width:100%}',

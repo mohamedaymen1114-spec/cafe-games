@@ -13,7 +13,7 @@ var CSS = `
   background-image:linear-gradient(135deg,rgba(120,190,255,.10) 25%,transparent 25%,transparent 50%,rgba(120,190,255,.10) 50%,rgba(120,190,255,.10) 75%,transparent 75%);
   background-size:26px 26px}
 .sn-top{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 10px 2px}
-.sn-back{border:1px solid rgba(243,197,106,.32);border-radius:999px;padding:5px 12px;background:rgba(8,20,34,.75);color:#F3E3BE;font:800 11.5px 'Tajawal',sans-serif}
+.sn-back{display:none;border:1px solid rgba(243,197,106,.32);border-radius:999px;padding:5px 12px;background:rgba(8,20,34,.75);color:#F3E3BE;font:800 11.5px 'Tajawal',sans-serif}
 .sn-tries{white-space:nowrap;font:800 11px 'Tajawal',sans-serif;color:#C9BFA8}
 /* one tile per player: colour dot, name and the square they stand on */
 .sn-tiles{flex:1 1 auto;display:flex;gap:6px;justify-content:center;min-width:0}
@@ -32,7 +32,6 @@ var CSS = `
 /* the board is a real plank seen from above and a little in front: wood frame,
    a bevel and a soft shadow under it */
 .sn-board{position:relative;width:320px;height:320px;max-width:100%;max-height:100%;
-  transform:rotateX(13deg);transform-style:preserve-3d;
   border-radius:14px;padding:9px;
   background:linear-gradient(180deg,#7a4a22,#4d2c12 55%,#331b0a);
   box-shadow:0 26px 40px -12px rgba(0,0,0,.85),0 0 0 2px rgba(255,214,140,.35),
@@ -350,7 +349,7 @@ function roll(){
       return endTurn();
     }
     movePiece(pi, from, next, function(){
-      var note = (pi ? 'الكمبيوتر' : 'أنت') + ' · الزهر ' + d + ' · خنت على ' + next;
+      var note = (pi ? 'الكمبيوتر' : 'أنت') + ' · الزهر ' + d + ' · وصلت لـ ' + next;
       var jump = 0;
       if (LADDERS[next]){ jump = LADDERS[next]; note += ' · سلم! طلعت لـ' + jump; }
       else if (SNAKES[next]){ jump = SNAKES[next]; note += ' · تعبان! نزلت لـ' + jump; }
@@ -391,11 +390,14 @@ function layout(){
   var botH = S.botEl ? S.botEl.offsetHeight : 96;
   var availW = hw - 48;                       /* هامش آمن ٢٤ من كل حرف */
   var availH = hh - topH - botH - 6;
-  var side = Math.max(220, Math.min(availW, availH));
-  /* ميل اللوحة البسيط بيكبّر صندوقها المحيط شوية، فبنسيب ٥٪ */
-  side = Math.floor(side * 0.95);
+  var side = Math.max(220, Math.floor(Math.min(availW, availH)));
   S.board.style.width = side + 'px';
   S.board.style.height = side + 'px';
+  if (S.grid){
+    var inner = Math.max(120, side - 18);   /* اللوحة فيها padding ٩ من كل ناحية */
+    S.grid.style.width = inner + 'px';
+    S.grid.style.height = inner + 'px';
+  }
 }
 function relayout(){
   layout();

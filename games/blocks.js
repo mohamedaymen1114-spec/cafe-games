@@ -25,11 +25,11 @@ var CSS = `
 .bk-blk{position:absolute;inset:0;border-radius:7px;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.28),0 2px 5px rgba(0,0,0,.4)}
 .bk-c0{background:linear-gradient(180deg,#FFE9A8,#D9A33C)}
-.bk-c1{background:linear-gradient(180deg,#8FE8B8,#2E9A64)}
-.bk-c2{background:linear-gradient(180deg,#8FC8FF,#2E6FA8)}
-.bk-c3{background:linear-gradient(180deg,#FF9E8A,#C24C36)}
-.bk-c4{background:linear-gradient(180deg,#C9A8FF,#6B3FB8)}
-.bk-c5{background:linear-gradient(180deg,#FFD24A,#E09B32)}
+.bk-c1{background:linear-gradient(180deg,#A6C081,#4E6B34)}
+.bk-c2{background:linear-gradient(180deg,#F2E4C2,#CBB68C)}
+.bk-c3{background:linear-gradient(180deg,#E8A87C,#B03A2E)}
+.bk-c4{background:linear-gradient(180deg,#8A5A2B,#4A2C13)}
+.bk-c5{background:linear-gradient(180deg,#F3C56A,#B9772A)}
 .bk-tray{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;height:96px;
   padding:6px;border-radius:14px;border:1px solid rgba(243,197,106,.2);background:rgba(8,14,10,.55)}
 .bk-piece{display:grid;place-items:center;height:100%;border-radius:12px;border:1.5px solid transparent;background:none}
@@ -202,6 +202,15 @@ function start(){
   if (S.overEl) S.overEl.style.display = 'none';
   paint(); say('اختار قطعة وحطها في الشبكة');
 }
+function layout(){
+  if (!S.gridEl || !S.stageEl) return;
+  var w = S.stageEl.clientWidth || 0, h = S.stageEl.clientHeight || 0;
+  if (!w || !h) return;
+  var side = Math.max(200, Math.floor(Math.min(w, h)));
+  S.gridEl.style.width = side + 'px';
+  S.gridEl.style.height = side + 'px';
+  S.gridEl.style.maxWidth = 'none';
+}
 function mount(host, ctx){
   inject();
   var root = document.createElement('div'); root.className = 'bk-root';
@@ -216,7 +225,7 @@ function mount(host, ctx){
   top.appendChild(nm); top.appendChild(sc);
 
   try { var go = window.CafeGames.gopts('blocks'); if (go && go.size) N = Number(go.size) || 8; } catch(e){}
-  var stage = document.createElement('div'); stage.className = 'bk-stage';
+  var stage = document.createElement('div'); stage.className = 'bk-stage'; S.stageEl = stage;
   var grid = document.createElement('div'); grid.className = 'bk-grid'; S.gridEl = grid;
   grid.style.gridTemplateColumns = 'repeat(' + N + ',minmax(0,1fr))';
   grid.style.gridTemplateRows = 'repeat(' + N + ',minmax(0,1fr))';
@@ -243,7 +252,9 @@ function mount(host, ctx){
   });
 
   try { S.best = Number(store(KEY)) || 0; } catch(e){ S.best = 0; }
-  start();
+  layout(); start();
+  setTimeout(layout, 80); setTimeout(layout, 400);
+  window.addEventListener('resize', function(){ setTimeout(layout, 60); });
   return {};
 }
 window.CafeGames.register({
