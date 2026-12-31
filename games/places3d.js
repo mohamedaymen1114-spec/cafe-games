@@ -123,13 +123,17 @@ var PLACES=[
       base.position.y=-0.10; base.receiveShadow=true; g.add(base);
       var plat=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.26,2.2), STONE2);
       plat.position.y=0.13; plat.castShadow=true; g.add(plat);
-      for(var i=0;i<5;i++){
-        var s=1.5-i*0.20;
-        var shell=new THREE.Mesh(new THREE.SphereGeometry(s,24,16,0,Math.PI,0,Math.PI/2), STONE);
-        shell.position.set(-1.0+i*0.55, 0.28, -0.1+i*0.12);
-        shell.rotation.set(-0.45, 0, -0.30+i*0.10);
-        shell.castShadow=true; g.add(shell);
+      var white=mat(0xF6F1E4,0.42,0.05,0.5);
+      for(var i=0;i<4;i++){
+        var rr=1.35-i*0.22;
+        var shell=new THREE.Mesh(new THREE.SphereGeometry(rr,28,18,0,Math.PI,0,Math.PI*0.52), white);
+        shell.scale.set(1,0.85,0.75);
+        shell.position.set(-1.15+i*0.72, 0.26, -0.05+i*0.10);
+        shell.rotation.set(-0.22, Math.PI*0.10, -0.26+i*0.06);
+        shell.castShadow=true; shell.receiveShadow=true; g.add(shell);
       }
+      var hall=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.42,1.1), white);
+      hall.position.set(0.35,0.36,0.35); hall.castShadow=true; g.add(hall);
   }}
 ];
 var ROUNDS=8, ANSWERS=null, PICKED=false;
@@ -159,20 +163,20 @@ function build(host){
   host.appendChild(ren.domElement);
 
   var sc=new THREE.Scene();
-  var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 200);
-  cam.position.set(0, 2.6, 7.4); cam.lookAt(0, 1.15, 0);
+  var cam=new THREE.PerspectiveCamera(38, W/H, 0.1, 200);
+  cam.position.set(0, 3.4, 10.2); cam.lookAt(0, 1.30, 0);
 
-  sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x2A2018, 0.95));
-  var d1=new THREE.DirectionalLight(0xFFF0CE, 2.0); d1.position.set(4,7,5); d1.castShadow=true;
+  sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x3A2C1E, 0.55));
+  var d1=new THREE.DirectionalLight(0xFFF0CE, 1.15); d1.position.set(4,7,5); d1.castShadow=true;
   d1.shadow.mapSize.set(2048,2048); d1.shadow.camera.left=-6; d1.shadow.camera.right=6;
   d1.shadow.camera.top=6; d1.shadow.camera.bottom=-6; sc.add(d1);
-  var d2=new THREE.DirectionalLight(0x9FD8FF, 0.45); d2.position.set(-5,4,-4); sc.add(d2);
+  var d2=new THREE.DirectionalLight(0x9FD8FF, 0.30); d2.position.set(-5,4,-4); sc.add(d2);
 
   var sky=new THREE.Mesh(new THREE.PlaneGeometry(60,26),
     new THREE.MeshBasicMaterial({ map:tex(skyTex(),1,1), depthWrite:false, fog:false }));
   sky.position.set(0,7.5,-16); sc.add(sky);
 
-  var ground=new THREE.Mesh(new THREE.CylinderGeometry(9,9,0.4,48), SAND);
+  var ground=new THREE.Mesh(new THREE.CylinderGeometry(7,7.2,0.5,48), mat(0xB99760,0.95,0.02,0.04));
   ground.position.y=-0.42; ground.receiveShadow=true; sc.add(ground);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.W=W; B.H=H;
@@ -287,11 +291,11 @@ function mount(host){
     B.raf=requestAnimationFrame(loop);
     var t=ts/1000, dt=prev?Math.min(0.05,t-prev):0.016; prev=t;
     if(!t0) t0=t;
-    var a=Math.sin((t-t0)*0.35)*0.30;
-    B.cam.position.x=Math.sin(a)*7.3;
-    B.cam.position.z=Math.cos(a)*7.3;
-    B.cam.position.y=2.55+Math.sin((t-t0)*0.5)*0.18;
-    B.cam.lookAt(0,1.15,0);
+    var a=Math.sin((t-t0)*0.30)*0.34;
+    B.cam.position.x=Math.sin(a)*10.2;
+    B.cam.position.z=Math.cos(a)*10.2;
+    B.cam.position.y=3.35+Math.sin((t-t0)*0.5)*0.22;
+    B.cam.lookAt(0,1.30,0);
     try{ B.ren.render(B.sc,B.cam); }catch(e){}
   }
   B.raf=requestAnimationFrame(loop);
