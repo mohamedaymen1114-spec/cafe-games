@@ -805,11 +805,13 @@ var CSS = `
 
 /* محمد 9:15ص: على الترابيزة الواسعة كان «الخصم» مدفون تحت بادج النقط،
    و«دورك - نزّل حجر» لازق في الحرف اليمين. الاتنين بقوا في مكان مقروء. */
-.dm-game .dm-seat-top{position:absolute !important;width:max-content !important;max-width:74% !important;left:50% !important;right:auto !important;top:48px !important;transform:translateX(-50%) !important;
+.dm-game .dm-seat-top{position:absolute !important;width:max-content !important;max-width:74% !important;left:50% !important;right:auto !important;top:2px !important;transform:translateX(-50%) !important;
   transform:translateX(-50%) !important;align-items:center !important}
 .dm-game .dm-seat-top .dm-seat-name{padding:2px 12px !important;background:rgba(10,28,20,.85) !important;
   border:1px solid rgba(240,225,190,.28) !important;border-radius:999px !important;white-space:nowrap !important;
   color:#F2E6C8 !important;text-shadow:none !important}
+.dm-game .dm-seat-top .dm-back{width:14px !important;height:24px !important;}
+.dm-game .dm-seat-top .dm-backstack{gap:2px !important;}
 .dm-game .dm-seat-top .dm-seat-score{background:rgba(243,197,106,.16) !important;border-radius:999px !important;
   padding:2px 10px !important;white-space:nowrap !important}
 .dm-game .dm-status{position:fixed !important;left:24px !important;top:82px !important;right:auto !important;max-width:42% !important;
