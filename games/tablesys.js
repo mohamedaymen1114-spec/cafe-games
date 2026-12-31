@@ -25,6 +25,28 @@ var CSS = ''
  + '.dm-root .dm-game .dm-hand{align-items:center !important;padding:2px 6px 8px !important;overflow:visible !important;min-height:0 !important}'
  + '.dm-root .dm-game .dm-hand .dm-tile.dm-hand{height:96px !important;max-height:96px !important}'
  /* أحجار الخصم: صف أفقي كامل في أعلى منطقته، مش شرائح على الشمال */
+ /* ===== أفقي (1640×720 و932×430) ===== */
+ + '@media (orientation:landscape){'
+ + '.dm-root .dm-game>.dm-top{flex:0 0 10% !important;height:10% !important;min-height:0 !important}'
+ + '.dm-root .dm-game>.dm-table{flex:0 0 65% !important;height:65% !important;min-height:0 !important}'
+ /* الخصم: أفاتار + اسم + نتيجة + بادج عدد أحجاره — مفيش صف أحجار */
+ + '.dm-root .dm-game .dm-seat-top .dm-backstack{display:none !important}'
+ + '.dm-root .dm-game .dm-seat-top .dm-count{display:inline-grid !important;place-items:center !important;min-width:32px !important;height:32px !important;padding:0 8px !important;border-radius:999px !important;font:900 16px Tajawal,sans-serif !important;color:#2A1B04 !important;background:linear-gradient(180deg,#FFE9A8,#E0A63A) !important;box-shadow:0 3px 10px rgba(0,0,0,.45) !important}'
+ /* اللوح: سلسلة أفقية في التلت العلوي */
+ + '.dm-root .dm-game .dm-chain{padding:14px 150px 92px 150px !important}'
+ + '.dm-root .dm-game .dm-tile.dm-b{--w:92px !important;--h:46px !important}'
+ + '.dm-root .dm-game .dm-bet{top:auto !important;bottom:6px !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;font-size:13px !important;opacity:.85 !important}'
+ /* الإيد: أحجار كبيرة بإطار دهبي، صف واحد في النص، وشريط الأرقام تحتها */
+ + '.dm-root .dm-game>.dm-handwrap{position:absolute !important;left:0 !important;right:0 !important;bottom:0 !important;height:25% !important;padding:0 0 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-end !important;gap:3px !important}'
+ + '.dm-root .dm-game .dm-hand{position:static !important;height:auto !important;display:flex !important;align-items:flex-end !important;justify-content:center !important;gap:10px !important;padding:0 !important}'
+ + '.dm-root .dm-game .dm-hand .dm-tile.dm-hand{position:relative !important;width:84px !important;height:144px !important;border-radius:14px !important;margin:0 !important;flex:0 0 auto !important;box-shadow:0 0 0 2px rgba(255,214,140,.9),0 10px 20px rgba(0,0,0,.5) !important}'
+ + '.dm-root .dm-game .dm-strip{display:flex !important;position:static !important;transform:none !important;margin:0 auto !important;gap:6px !important;z-index:9 !important}'
+ + '.dm-root .dm-game .dm-strip b{min-width:26px !important;height:22px !important;font-size:12px !important}'
+ /* الأزرار على اليمين تحت، والأفاتار في الركن الشمال بدل الكاركتر العائم */
+ + '.dm-root .dm-game .dm-actions{position:absolute !important;right:18px !important;bottom:14px !important;top:auto !important;left:auto !important;transform:none !important;display:flex !important;flex-direction:column !important;gap:8px !important}'
+ + '.dm-root .dm-game>.pp-wrap{display:none !important}'
+ + '.dm-root .dm-game .dm-seat-me{left:18px !important;top:16px !important;bottom:auto !important}'
+ + '}'
  /* الكاركتر قاعد على حد الترابيزة من جوه على اليمين */
  + '.dm-game>.pp-wrap{position:absolute !important;bottom:calc(var(--ts-hand) - 6px) !important;right:10px !important;left:auto !important;width:auto !important;max-width:none !important;justify-content:flex-end !important;z-index:7 !important}';
 var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
