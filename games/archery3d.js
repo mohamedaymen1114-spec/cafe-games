@@ -231,7 +231,7 @@ function hudBuild(host){
                 '<div class="ar-pill"><small>الأسهم</small><b id="ar-left">10</b></div>';
   host.appendChild(hud);
   var hint=document.createElement('div'); hint.className='ar-hint';
-  hint.textContent='اسحب ناحية الهدف وسيب — النقطة الذهبية بتوريك مكان الإصابة';
+  hint.textContent='اضغط على الهدف في المكان اللي عايز تصيبه — ١٠ أسهم';
   host.appendChild(hint);
   msgEl=document.createElement('div'); msgEl.className='ar-msg';
   msgEl.textContent='١٠ أسهم — اضرب الهدف'; host.appendChild(msgEl);
