@@ -185,7 +185,7 @@ function fitCam(cam,W,H){
     pts.push(new THREE.Vector3(p[0],0,p[1]));
     pts.push(new THREE.Vector3(p[0],ey,p[1]));
   });
-  var tgt=new THREE.Vector3(0,0.12,0), dir=new THREE.Vector3(0,1.12,1).normalize();
+  var tgt=new THREE.Vector3(0,0.12,0), dir=new THREE.Vector3(0,(aspect<0.8?2.35:1.12),1).normalize();
   var off=new THREE.Vector3(0,0,0), d=4;
   function apply(dd){
     cam.position.copy(tgt).add(off).addScaledVector(dir,dd);
@@ -208,7 +208,7 @@ function fitCam(cam,W,H){
     var best=34;
     for(var dd=2.0; dd<=34; dd+=0.06){
       var b0=box(dd);
-      if(Math.max(-b0.x0,b0.x1,-b0.y0,b0.y1)<=0.90){ best=dd; break; }
+      if(Math.max(-b0.x0,b0.x1,-b0.y0,b0.y1)<=0.965){ best=dd; break; }
     }
     d=best;
     var b=box(d);
