@@ -191,15 +191,21 @@ function place(r, c){
   }
 }
 function showOver(){
-  if (!S.overEl || !S.gridEl) return;
-  S.overEl.innerHTML = '';
-  var h = document.createElement('h3'); h.textContent = 'مفيش مكان';
-  var p = document.createElement('p'); p.textContent = 'مجموعك ' + num(S.score) + ' · أحسن مجموع ' + num(S.best);
-  var again = document.createElement('button'); again.className = 'bk-btn'; again.textContent = 'من جديد';
-  again.onclick = function(){ start(); };
-  S.overEl.appendChild(h); S.overEl.appendChild(p); S.overEl.appendChild(again);
-  S.overEl.style.display = 'grid';
+  if (!S.gridEl) return;
+  /* the shared end screen: card, cream text, gold button, and it never sits under the bar */
+  if (S.overEl){ S.overEl.innerHTML = ''; S.overEl.style.display = 'none'; }
   snd('lose');
+  var again = function(){ try { start(); } catch(e){} };
+  if (window.CafeEndScreen && CafeEndScreen.show){
+    CafeEndScreen.show({
+      win: false,
+      title: 'مفيش مكان',
+      sub: 'الشبكة اتملت',
+      stats: [{ label:'مجموعك', value: S.score }, { label:'أحسن مجموع', value: S.best }],
+      button: 'من جديد',
+      onClose: again
+    });
+  } else { again(); }
 }
 function start(){
   freshGrid();
