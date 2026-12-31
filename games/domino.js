@@ -821,6 +821,12 @@ var CSS = `
 .dm-game .dm-timer::before{content:"⏱ " !important;font-size:13px !important;opacity:.9 !important}
 .dm-game .dm-timer.dm-low{color:#FF7B63 !important;border-color:rgba(255,110,80,.85) !important;background:linear-gradient(180deg,rgba(70,12,8,.92),rgba(40,6,4,.85)) !important}
 .dm-game .dm-wall{display:none !important}
+/* البورتريه: السلسلة كانت صغيرة في نص ترابيزة واسعة فالنص كله فراغ،
+   والحالة كانت طالعة فوق الشريط ومقطوعة من حد الشاشة. */
+.dm-game .dm-status{top:96px !important;left:14px !important;max-width:54% !important;font-size:12px !important;line-height:1.35 !important;}
+.dm-game .dm-chain{gap:2px !important;}
+.dm-game .dm-chain .dm-tile.dm-b{--w:78px !important;--h:48px !important;}
+.dm-game .dm-board{padding:8px !important;}
 `;
 
 function injectStyles(){
