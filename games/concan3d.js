@@ -381,10 +381,9 @@ function renderTable(){
     var _dbg=[];
     B.hand.forEach(function(mm,ii){
       var _c=mm.userData.card||{};
-      var _top=null,_kids=0;
-      mm.traverse(function(o){ if(o.isMesh){ _kids++; if(!_top && o.material && o.material.map) _top=o; } });
-      var _m=_top?_top.material:null;
-      _dbg.push(ii+':'+(_c.r||'?')+(_c.s||'?')+' kids='+_kids+' map='+(_m?'Y':'N')+(_m?(' t='+String(_m.map.uuid).slice(-5)+' m='+String(_m.uuid).slice(-5)):'')+' y='+mm.position.y.toFixed(3));
+      var _top=null,_body=null,_kids=0;
+      mm.traverse(function(o){ if(o.isMesh){ _kids++; if(!_top && o.material && o.material.map) _top=o; if(!_body && o.material && !o.material.map) _body=o; } });
+      _dbg.push(ii+':'+(_c.r||'?')+(_c.s||'?')+' topVis='+(_top?_top.visible:0)+' topY='+(_top?_top.position.y.toFixed(3):'-')+' topZ='+(_top?_top.position.z.toFixed(3):'-')+' bodyY='+(_body?_body.position.y.toFixed(3):'-')+' ro='+(_top?_top.renderOrder:'-')+' rot='+mm.rotation.z.toFixed(3)+' gy='+mm.position.y.toFixed(3)+' gz='+mm.position.z.toFixed(2));
     });
     _dbg.push('handLen='+B.hand.length+' cards='+B.cards.children.length);
     var _d=document.getElementById('cc-dbg');
