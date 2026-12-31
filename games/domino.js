@@ -116,7 +116,7 @@ var CSS = `
   background:linear-gradient(180deg,rgba(30,58,46,.95),rgba(6,22,16,.97));
   border:2px solid rgba(226,190,110,.9);
   box-shadow:0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,240,200,.35), inset 0 -2px 4px rgba(0,0,0,.4);}
-.dm-timer::after{content:'ث';font-size:9px;opacity:.72;margin-inline-start:2px;font-weight:800;}
+
 .dm-timer.dm-low{color:#FFB4A2;border-color:rgba(255,120,90,.6);}
 .dm-emoji-wrap{position:absolute;right:8px;bottom:10px;z-index:8;}
 .dm-emoji-wrap button{width:34px;height:34px;border-radius:50%;}
