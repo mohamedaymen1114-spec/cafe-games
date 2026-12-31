@@ -37,7 +37,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 4.0, 5.6); cam.lookAt(0, 0.35, -0.1);
+  cam.position.set(0, 3.4, 4.6); cam.lookAt(0, 0.55, -0.15);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
@@ -54,20 +54,20 @@ function build(host){
       g.beginPath(); g.moveTo(0,Math.random()*S2); g.bezierCurveTo(S2*.3,Math.random()*S2,S2*.7,Math.random()*S2,S2,Math.random()*S2); g.stroke(); }
     return c; })();
   var woodMat=new THREE.MeshPhysicalMaterial({ map:tex(woodTex,1,1), roughness:0.5, metalness:0.2, clearcoat:0.6, envMapIntensity:0.8 });
-  var base=new THREE.Mesh(new THREE.CylinderGeometry(2.05,2.15,0.26,48), woodMat);
-  base.position.y=-0.14; base.receiveShadow=true; base.castShadow=true; sc.add(base);
-  var rim=new THREE.Mesh(new THREE.TorusGeometry(2.05,0.05,10,56), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.3 }));
-  rim.rotation.x=Math.PI/2; rim.position.y=0.01; sc.add(rim);
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(2.35,2.45,0.34,48), woodMat);
+  base.position.y=-0.17; base.receiveShadow=true; base.castShadow=true; sc.add(base);
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(2.38,0.075,12,60), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.3 }));
+  rim.rotation.x=Math.PI/2; rim.position.y=0.02; sc.add(rim);
 
   /* الأسطوانة */
   var vinyl=new THREE.Group();
-  var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.30,1.30,0.07,64),
+  var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.52,1.52,0.10,64),
     new THREE.MeshPhysicalMaterial({ color:0x101010, roughness:0.22, metalness:0.55, clearcoat:1.0, clearcoatRoughness:0.06, envMapIntensity:1.1 }));
   disc.castShadow=true; vinyl.add(disc);
-  var grooves=new THREE.Mesh(new THREE.TorusGeometry(1.02,0.012,6,72),
+  var grooves=new THREE.Mesh(new THREE.TorusGeometry(1.20,0.014,6,72),
     new THREE.MeshPhysicalMaterial({ color:0x2A2A2A, roughness:0.4, metalness:0.6 }));
   grooves.rotation.x=Math.PI/2; grooves.position.y=0.038; vinyl.add(grooves);
-  var label=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.40,0.02,40),
+  var label=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.03,40),
     new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.6, clearcoat:0.8 }));
   label.position.y=0.045; vinyl.add(label);
   var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.10,16), new THREE.MeshBasicMaterial({ color:0x0A0A0A }));
@@ -75,13 +75,13 @@ function build(host){
   vinyl.position.y=0.10; sc.add(vinyl);
 
   /* ذراع التشغيل */
-  var armMat=new THREE.MeshPhysicalMaterial({ color:0xC9CED6, roughness:0.2, metalness:0.95, envMapIntensity:1.4 });
+  var armMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, clearcoat:0.6, envMapIntensity:1.5 });
   var pivot=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.10,0.30,20), armMat);
   pivot.position.set(1.55,0.20,-0.75); sc.add(pivot);
   var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.5,12), armMat);
   arm.position.set(1.15,0.28,-0.42); arm.rotation.set(Math.PI/2*0.92,0,-0.62); sc.add(arm);
-  var head=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.09,0.30), new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.3, metalness:0.4 }));
-  head.position.set(0.62,0.24,-0.14); head.rotation.y=0.5; sc.add(head);
+  var head=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.07,0.22), armMat);
+  head.position.set(0.88,0.20,-0.10); head.rotation.y=0.45; sc.add(head);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.vinyl=vinyl; B.W=W; B.H=H; B.spot=spot;
   return {ren:ren,sc:sc,cam:cam};
@@ -131,7 +131,7 @@ function nextRound(){
   shuffle(pool);
   var opts=shuffle([song.name, pool[0].name, pool[1].name, pool[2].name]);
   ANSWERS=song.name;
-  if(HUD.round) HUD.round.textContent=(S.round+1)+' / '+ROUNDS;
+  if(HUD.round) HUD.round.textContent=(S.round+1)+' من '+ROUNDS;
   if(HUD.score) HUD.score.textContent=String(S.score);
   var box=HUD.opts; box.innerHTML='';
   opts.forEach(function(name){
@@ -211,7 +211,7 @@ function mount(host){
   var w=document.createElement('div'); w.style.cssText='position:absolute;inset:0'; root.appendChild(w);
   var built=build(w); if(!built){ root.remove(); return null; }
   var hud=document.createElement('div'); hud.className='sng-hud';
-  hud.innerHTML='<div class="sng-pill"><small>الجولة</small><b id="sng-round">1 / 8</b></div>'+
+  hud.innerHTML='<div class="sng-pill"><small>الجولة</small><b id="sng-round">1 من 8</b></div>'+
                 '<div class="sng-pill"><small>النقاط</small><b id="sng-score">0</b></div>';
   w.appendChild(hud);
   HUD.round=document.getElementById('sng-round'); HUD.score=document.getElementById('sng-score');
