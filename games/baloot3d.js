@@ -238,8 +238,9 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
-    m.position.set((i-(n-1)/2)*(window.Cards3D&&Cards3D.handSpacing?Cards3D.handSpacing(THREE,B.cam,G.hands[0].length,3.15,0.66,0.43):0.66), 0.02, 3.15);
-    m.rotation.x=Math.PI/2; m.rotation.z=0.0;
+    var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
+    m.position.set(_t*2.75, 0.02+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
+    m.rotation.set(Math.PI/2, 0, -_t*0.16);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
     B.hand.push(m);
