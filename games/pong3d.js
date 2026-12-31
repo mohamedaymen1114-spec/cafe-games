@@ -34,6 +34,14 @@ function metalCanvas(){
   for(var i=0;i<900;i++){ g.fillStyle='rgba(255,255,255,'+(Math.random()*0.10)+')'; g.fillRect(Math.random()*W,Math.random()*H,2,1); }
   return c;
 }
+function netCanvas(){
+  var S=128,c=cv(S,S),g=c.getContext('2d');
+  g.clearRect(0,0,S,S);
+  g.strokeStyle='rgba(248,244,232,0.95)'; g.lineWidth=2;
+  for(var i=0;i<=S;i+=8){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,S); g.stroke();
+    g.beginPath(); g.moveTo(0,i); g.lineTo(S,i); g.stroke(); }
+  return c;
+}
 function ballCanvas(){
   var S=128,c=cv(S,S),g=c.getContext('2d');
   g.fillStyle='#FBF6E8'; g.fillRect(0,0,S,S);
@@ -48,7 +56,7 @@ function buildMats(){
   B.railMat=new THREE.MeshPhysicalMaterial({ map:tex(metalCanvas(),2,1), roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.0 });
   B.bodyMat=new THREE.MeshPhysicalMaterial({ color:0x14382C, roughness:0.42, metalness:0.30, clearcoat:0.55, envMapIntensity:0.7 });
   B.ballMat=new THREE.MeshPhysicalMaterial({ map:tex(ballCanvas(),1,1), color:0xFFFFFF, roughness:0.55, metalness:0.02, clearcoat:0.35, envMapIntensity:0.6 });
-  B.netMat=new THREE.MeshBasicMaterial({ color:0xE9E2CF, transparent:true, opacity:0.55 });
+  B.netMat=new THREE.MeshBasicMaterial({ map:tex(netCanvas(),6,1), color:0xFFFFFF, transparent:true, opacity:0.95, side:THREE.DoubleSide, depthWrite:false });
   B.meMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
   B.foeMat=new THREE.MeshPhysicalMaterial({ color:0x2F6FCB, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
 }
