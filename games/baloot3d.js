@@ -12,7 +12,9 @@ var SUITS=[
 ];
 var RANKS=[{k:'7',v:1},{k:'8',v:2},{k:'9',v:3},{k:'J',v:4},{k:'Q',v:5},{k:'K',v:6},{k:'10',v:7},{k:'A',v:8}];
 var ORDER_NORMAL='789JQK10A';
-var PTS={'A':11,'10':4,'K':4,'Q':3,'J':2,'9':0,'8':0,'7':0};
+var PTS={'A':11,'10':10,'K':4,'Q':3,'J':2,'9':0,'8':0,'7':0};
+/* ترتيب الحكم: الجاك والتسعة هما أقوى ورق الحكم، وبعدهم الإس */
+var TRUMP_ORDER={'J':8,'9':7,'A':6,'10':5,'K':4,'Q':3,'8':2,'7':1};
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 function tex(c,rx,ry){
@@ -213,7 +215,7 @@ function sortHand(h,trump){
 }
 function rankOrder(card,trump,sun){
   if(sun) return ORDER_NORMAL.indexOf(card.r)+1;
-  if(card.s===trump) return 20+card.v;
+  if(card.s===trump) return 20+(TRUMP_ORDER[card.r]||0);
   return card.v;
 }
 function beats(card, best, trump, sun, leadSuit){
@@ -397,6 +399,7 @@ function closeTrick(){
     if(beats(t.card,best?best.card:null,trump,sun,lead)){ best=t; bestSeat=t.seat; }
   });
   var pts=pointsOf(G.trick.map(function(t){ return t.card; }));
+  if(G.played===7) pts+=10;  /* آخر كوت في الجولة = ١٠ نقاط */
   G.pts[bestSeat<2?0:1]+=pts;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
   say('كوت '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين')))+' · '+pts+' نقطة · إحنا '+G.pts[0]+' / هم '+G.pts[1]);
