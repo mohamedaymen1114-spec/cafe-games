@@ -342,6 +342,11 @@ function endGame(){
 /* السحب للتصويب */
 var DRAG={ on:false };
 var PLANE=null;
+function pt(e){
+  var r=B.ren.domElement.getBoundingClientRect();
+  var p=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;
+  return { x:p.clientX-r.left, y:p.clientY-r.top, w:r.width, h:r.height };
+}
 function toTarget(cx, cy){
   if(!PLANE) PLANE=new THREE.Plane(new THREE.Vector3(0,0,1), -TZ);
   var r=B.ren.domElement.getBoundingClientRect();
