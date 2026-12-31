@@ -76,7 +76,7 @@ function build(host){
   /* الأسطوانة */
   var vinyl=new THREE.Group();
   var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.99,1.99,0.14,64),
-    new THREE.MeshPhysicalMaterial({ color:0x241C14, roughness:0.24, metalness:0.45, clearcoat:1.0, clearcoatRoughness:0.06, envMapIntensity:1.2 }));
+    new THREE.MeshPhysicalMaterial({ color:0x4A3524, roughness:0.30, metalness:0.32, clearcoat:1.0, clearcoatRoughness:0.08, envMapIntensity:1.1 }));
   disc.castShadow=true; vinyl.add(disc);
   var gMat=new THREE.MeshPhysicalMaterial({ color:0x4A3A28, roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.3 });
   for(var gi=0;gi<11;gi++){

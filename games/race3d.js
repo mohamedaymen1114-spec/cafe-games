@@ -13,7 +13,7 @@ function roadCanvas(){
   var W=256,H=512,c=cv(W,H),g=c.getContext('2d');
   g.fillStyle='#241811'; g.fillRect(0,0,W,H);
   for(var i=0;i<9000;i++){ g.fillStyle='rgba(255,255,255,'+(Math.random()*0.045)+')'; g.fillRect(Math.random()*W,Math.random()*H,2,2); }
-  g.fillStyle='#F7F1DF'; g.fillRect(W*0.5-6,0,12,H*0.55);
+  g.fillStyle='#F2E4C2'; g.fillRect(W*0.5-4,0,8,H*0.42);
   g.fillStyle='#D9A94C'; g.fillRect(6,0,7,H); g.fillRect(W-13,0,7,H);
   return c;
 }
@@ -26,9 +26,9 @@ function sandCanvas(){
 function skyCanvas(){
   var W=1024,H=512,c=cv(W,H),g=c.getContext('2d');
   var gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0.00,'#7FBBE4');
-  gr.addColorStop(0.28,'#9DCBE8');
-  gr.addColorStop(0.50,'#BEDCEF');
+  gr.addColorStop(0.00,'#D2704A');
+  gr.addColorStop(0.28,'#EBA678');
+  gr.addColorStop(0.50,'#F3C48D');
   gr.addColorStop(0.62,'#9CC6DC');
   gr.addColorStop(0.70,'#D6E6E4');
   gr.addColorStop(0.76,'#F2E4C2');
@@ -74,7 +74,7 @@ function build(host){
   road.rotation.x=-Math.PI/2; road.position.set(0,0.01,-240); road.receiveShadow=true; sc.add(road);
 
   /* سما */
-  host.style.background='linear-gradient(180deg,#5FA3D8 0%,#7FB8E2 14%,#9AC9EA 25%,#B4D8F0 31%,#CBE6F5 34.5%,#DFEDE6 36.5%,#F2E4C2 38.5%,#F2E4C2 100%)';
+  host.style.background='linear-gradient(180deg,#D2704A 0%,#E08A5E 12%,#EBA678 22%,#F2C08A 30%,#F6D7A6 35.5%,#F7E3BC 37.5%,#F2E4C2 39%,#F2E4C2 100%)';
 
   /* جبال في الأفق */
   var mtMat=new THREE.MeshPhysicalMaterial({ color:0x8A6B45, roughness:0.95, metalness:0.02, flatShading:true });

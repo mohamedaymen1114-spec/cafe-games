@@ -111,8 +111,8 @@ function tex(c,rx,ry){ var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.R
 function skyTex(){
   var W=1024,H=512,c=cv(W,H),g=c.getContext('2d');
   var gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0,'#0E3550'); gr.addColorStop(0.35,'#2C6A8E');
-  gr.addColorStop(0.62,'#7FAFC4'); gr.addColorStop(0.78,'#E8D3A6'); gr.addColorStop(1,'#F2E4C2');
+  gr.addColorStop(0,'#E2835C'); gr.addColorStop(0.30,'#EDA678');
+  gr.addColorStop(0.55,'#F3C48D'); gr.addColorStop(0.74,'#F6DCAE'); gr.addColorStop(0.88,'#F8E9C8'); gr.addColorStop(1,'#EFDDB4');
   g.fillStyle=gr; g.fillRect(0,0,W,H);
   return c;
 }
@@ -141,8 +141,18 @@ function build(host){
     new THREE.MeshBasicMaterial({ map:tex(skyTex(),1,1), side:THREE.BackSide, depthWrite:false, fog:false }));
   sky.position.y=2; sc.add(sky);
 
-  var ground=new THREE.Mesh(new THREE.CylinderGeometry(26,26.4,0.5,64), mat(0xB99760,0.95,0.02,0.04));
+  var ground=new THREE.Mesh(new THREE.CylinderGeometry(26,26.4,0.5,64), mat(0xC9A96B,0.95,0.02,0.04));
   ground.position.y=-0.42; ground.receiveShadow=true; sc.add(ground);
+  /* شمس غاربة + كثبان على خط الأفق */
+  var sun=new THREE.Mesh(new THREE.SphereGeometry(2.2,26,20), new THREE.MeshBasicMaterial({ color:0xFFD79A }));
+  sun.position.set(9,3.4,-22); sc.add(sun);
+  var halo=new THREE.Mesh(new THREE.SphereGeometry(3.6,26,20), new THREE.MeshBasicMaterial({ color:0xFFE6B8, transparent:true, opacity:0.28 }));
+  halo.position.copy(sun.position); sc.add(halo);
+  var duneMat=mat(0xD8B77A,0.96,0.02,0.03), duneMat2=mat(0xC09A5E,0.96,0.02,0.03);
+  [[-16,-26,17,2.6,7,0],[4,-30,21,3.2,8,1],[19,-24,15,2.2,6,0],[-6,-34,24,2.0,9,1]].forEach(function(d){
+    var du=new THREE.Mesh(new THREE.SphereGeometry(1,26,14), d[5]?duneMat2:duneMat);
+    du.scale.set(d[2],d[3],d[4]); du.position.set(d[0],-0.4,d[1]); du.receiveShadow=true; sc.add(du);
+  });
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.W=W; B.H=H;
   return {ren:ren,sc:sc,cam:cam};
@@ -151,8 +161,8 @@ function build(host){
 function clearPlace(){ if(GROUP){ B.sc.remove(GROUP); GROUP=null; } }
 function baseDisc(){
   var g=new THREE.Group();
-  var R=Math.max(1.9,(B.fitR||3)*0.62);
-  var b=new THREE.Mesh(new THREE.CylinderGeometry(R,R*1.06,0.30,44), STONE2);
+  var R=Math.max(1.55,(B.fitR||3)*0.50);
+  var b=new THREE.Mesh(new THREE.CylinderGeometry(R,R*1.06,0.26,44), mat(0xE4D3AE,0.55,0.14,0.35));
   b.position.y=-0.15; b.receiveShadow=true; b.castShadow=true; g.add(b);
   var r=new THREE.Mesh(new THREE.TorusGeometry(R+0.02,0.06,10,52), GOLD);
   r.rotation.x=Math.PI/2; r.position.y=0.02; g.add(r);
@@ -223,7 +233,6 @@ function endGame(){
     HUD.opts.style.bottom='104px';
     HUD.opts.style.opacity='0.45';
   }
-  if(HUD.msg) HUD.msg.style.bottom='244px';
   if(HUD.btn){ HUD.btn.style.display='block'; HUD.btn.style.bottom='26px'; HUD.btn.style.top='auto'; }
 }
 function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
@@ -237,7 +246,7 @@ function ensureCSS(){
     '.plc-pill{white-space:nowrap;min-width:104px;background:linear-gradient(180deg,rgba(28,20,10,.92),rgba(12,8,4,.92));border:2px solid #C9A24A;border-radius:14px;padding:6px 16px;text-align:center;color:#F2D48A;box-shadow:0 6px 16px rgba(0,0,0,.5)}',
     '.plc-pill small{display:block;font-size:13px;white-space:nowrap;font-weight:700;opacity:.85}',
     '.plc-pill b{display:block;font-size:22px;font-weight:900}',
-    '.plc-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:186px;z-index:6;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:10px 26px;color:#F6E7C2;font-size:20px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
+    '.plc-msg{position:absolute;left:50%;transform:translateX(-50%);top:14px;z-index:6;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:10px 26px;color:#F6E7C2;font-size:20px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
     '.plc-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:grid;grid-template-columns:repeat(2,minmax(240px,1fr));gap:10px;z-index:6;width:min(820px,90%)}',
     '.plc-opt{font-family:inherit;font-size:20px;font-weight:900;color:#F6E7C2;background:linear-gradient(180deg,#1B3F2F,#0D2318);border:2px solid #C9A24A;border-radius:14px;padding:16px 12px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .12s}',
     '.plc-opt:hover{transform:translateY(-2px)}',

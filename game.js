@@ -3778,7 +3778,15 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1637';   /* stamped by deploy.mjs on every build */
+/* ===== بالِت التطبيق: كل الألعاب تاخد ألوانها من هنا ===== */
+window.CAFE_PAL = window.CAFE_PAL || {
+  gold:0xD9A94C, goldLight:0xF3C56A, goldPale:0xF6DCA0,
+  cream:0xF2E4C2, stone:0xE4D3AE, stone2:0xCBB68C, sand:0xC9A96B, sandDark:0xB99760,
+  green:0x123024, greenMid:0x1B3F2F, greenDeep:0x1E5C41, greenDark:0x0A1E15,
+  brown:0x6B4A2A, brownLight:0x8A5A2B, brownDark:0x2B1A0E,
+  peach:0xE8A87C, sunset:0xE07A4F, terracotta:0xB03A2E, ink:0x22160A
+};
+var BUILD_VERSION = '1638';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [

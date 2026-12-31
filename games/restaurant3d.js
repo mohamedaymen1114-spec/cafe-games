@@ -162,7 +162,8 @@ function build(host){
   /* ترابيزات */
   B.tables=[];
   var spots=[[-3.4,1.9],[3.4,1.9],[-1.7,-1.1],[1.7,-1.1],[-3.4,-3.8],[3.4,-3.8]];
-  var chairCols=[0xB03A2E,0x24476B,0x8A6A2A,0x5B2A4A,0x2E5B4A,0x7A3A1E];
+  var PAL=window.CAFE_PAL||{};
+  var chairCols=[PAL.terracotta||0xB03A2E, PAL.brown||0x6B4A2A, PAL.gold||0xD9A94C, PAL.greenDeep||0x1E5C41, PAL.brownLight||0x8A5A2B, PAL.peach||0xE8A87C];
   function mkChair(colHex){
     var ch=new THREE.Group();
     var cc3=mat(colHex,0.72,0.05,0.2), legMat=mat(0x4A3520,0.55,0.35,0.25);
@@ -217,7 +218,8 @@ function build(host){
 function makeCustomer(item, sit){
   var g=new THREE.Group();
   var skin=[0xE8B98F,0xC98A55,0x8A5A34][Math.floor(Math.random()*3)];
-  var shirt=[0xE23B45,0x2E6E9E,0x1E5C41,0x8A5A2B,0x6A4C93,0xC08A3E][Math.floor(Math.random()*6)];
+  var _P=window.CAFE_PAL||{};
+  var shirt=[_P.terracotta||0xB03A2E, _P.greenDeep||0x1E5C41, _P.brownLight||0x8A5A2B, _P.gold||0xD9A94C, _P.peach||0xE8A87C, _P.cream||0xF2E4C2][Math.floor(Math.random()*6)];
   var skinMat=mat(skin,0.55,0.04,0.3), shirtMat=mat(shirt,0.68,0.05,0.25),
       pantsMat=mat(0x3C4456,0.7,0.08,0.2);
   /* جسم: كتفين أعرض من الوسط */
