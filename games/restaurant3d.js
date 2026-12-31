@@ -43,11 +43,11 @@ function build(host){
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 200);
   cam.position.set(0, 4.4, 9.2); cam.lookAt(0, 1.0, 0);
 
-  sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x2A2018, 0.6));
-  var d1=new THREE.DirectionalLight(0xFFE9C4, 1.15); d1.position.set(5,8,6); d1.castShadow=true;
+  sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x3A2C1E, 1.0));
+  var d1=new THREE.DirectionalLight(0xFFE9C4, 1.9); d1.position.set(5,8,6); d1.castShadow=true;
   d1.shadow.mapSize.set(2048,2048); d1.shadow.camera.left=-8; d1.shadow.camera.right=8;
   d1.shadow.camera.top=8; d1.shadow.camera.bottom=-8; sc.add(d1);
-  var warm=new THREE.PointLight(0xFFCF8A, 1.5, 22); warm.position.set(0,4.6,2.0); sc.add(warm);
+  var warm=new THREE.PointLight(0xFFCF8A, 2.4, 26); warm.position.set(0,4.6,2.0); sc.add(warm);
 
   var sky=new THREE.Mesh(new THREE.SphereGeometry(70,32,20),
     new THREE.MeshBasicMaterial({ map:tex(skyTex(),1,1), side:THREE.BackSide, depthWrite:false, fog:false }));
@@ -59,7 +59,7 @@ function build(host){
   floor.position.y=-0.15; floor.receiveShadow=true; sc.add(floor);
 
   /* حيطة خلفية */
-  var wall=new THREE.Mesh(new THREE.BoxGeometry(20,7,0.4), mat(0x123024,0.8,0.05,0.15));
+  var wall=new THREE.Mesh(new THREE.BoxGeometry(20,7,0.4), mat(0x1B4A38,0.8,0.05,0.15));
   wall.position.set(0,3.5,-6.4); wall.receiveShadow=true; sc.add(wall);
   var trim=new THREE.Mesh(new THREE.BoxGeometry(20,0.22,0.5), mat(0xD9A94C,0.25,0.9,0.6));
   trim.position.set(0,4.2,-6.35); sc.add(trim);
@@ -154,7 +154,7 @@ function spawnOne(){
   B.sc.add(c);
   t.cust=c; t.busy=true; t.order=item;
   CUSTS.push(t);
-  if(S.active<0) setActive();
+  if(S.active<0) setActive(); else updateBubbles();
 }
 function setActive(){
   var idx=-1;

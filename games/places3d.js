@@ -137,8 +137,10 @@ var PLACES=[
           g2.add(col);
         }
       }
-      var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,0.30,24), STONE2);
-      cap.position.y=3.02; g2.add(cap);
+      var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.46,0.26,24), STONE2);
+      cap.position.y=2.98; g2.add(cap);
+      var capTop=new THREE.Mesh(new THREE.SphereGeometry(0.26,18,14), STONE);
+      capTop.position.y=3.14; g2.add(capTop);
       g2.rotation.z=0.13; g.add(g2);
       var base=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,0.16,40), STONE2);
       base.position.y=-0.08; base.receiveShadow=true; g.add(base);
