@@ -193,15 +193,45 @@ function contactShadow(size){
 }
 var BOARD_TOP=0.16;
 function fitCam(cam, W, H){
-  var fov=38*Math.PI/180, vh=2*Math.tan(fov/2);
+  /* اللوح بالإسقاط: بنسقط زوايا اللوح (وعلوه) على الكاميرا ونبعّدها لحد ما يدخل كله،
+     في البورتريه واللاندسكيب، بدل معادلة تقريبية بتقص الجناب على الشاشات الضيقة */
   var aspect=(W||900)/(H||480);
-  var dV=(BOARD*1.16)/vh;                 /* الكادر بالطول */
-  var dW=(BOARD*1.10)/(vh*aspect);        /* الكادر بالعرض */
-  var d=Math.max(dV,dW);
-  cam.aspect=aspect;
-  cam.position.set(0, d*0.74, d*0.68);
-  cam.lookAt(0,0,0.05);
-  cam.updateProjectionMatrix();
+  cam.aspect=aspect; cam.updateProjectionMatrix();
+  var h=BOARD/2+0.06, y0=-0.03, y1=BOARD_TOP+0.30;
+  var pts=[[-h,y0,-h],[h,y0,-h],[-h,y0,h],[h,y0,h],
+           [-h,y1,-h],[h,y1,-h],[-h,y1,h],[h,y1,h]].map(function(p){
+    return new THREE.Vector3(p[0],p[1],p[2]);
+  });
+  function place(dd){
+    cam.position.set(0, dd*0.74, dd*0.68);
+    cam.lookAt(0,0,0.05);
+    cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+  }
+  function bbox(){
+    var x0=9,x1=-9,yy0=9,yy1=-9;
+    for (var j=0;j<pts.length;j++){
+      var v=pts[j].clone().project(cam);
+      if (v.x<x0) x0=v.x; if (v.x>x1) x1=v.x;
+      if (v.y<yy0) yy0=v.y; if (v.y>yy1) yy1=v.y;
+    }
+    return {w:(x1-x0)/2, h:(yy1-yy0)/2};
+  }
+  var d=1.2, ok=false;
+  for (var i=0;i<70 && !ok;i++){
+    place(d);
+    var b=bbox();
+    ok = (b.w<=0.95 && b.h<=0.95);
+    if (!ok) d*=1.05;
+  }
+  /* بعد ما دخل كله: نقرّب لحد ما اللوح ياخد ~90% من البُعد اللي بيقيّد الشاشة */
+  var lo=d*0.4, hi=d;
+  for (var k=0;k<22;k++){
+    var mid=(lo+hi)/2;
+    place(mid);
+    var bb=bbox();
+    if (Math.max(bb.w,bb.h) < 0.90) hi=mid; else lo=mid;
+  }
+  place((lo+hi)/2);
 }
 function build(host){
   if(!MAT.wood) buildMats();
