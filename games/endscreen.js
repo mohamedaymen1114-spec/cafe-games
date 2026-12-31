@@ -23,6 +23,7 @@
 .es-st{background:rgba(4,20,12,.55);border:1.5px solid rgba(243,197,106,.45);border-radius:14px;padding:8px 6px}
 .es-st span{display:block;font:800 10px 'Tajawal',sans-serif;color:#FFE9A8}
 .es-st b{display:block;font:900 19px 'Tajawal',sans-serif;color:#fff;direction:ltr}
+.es-note{margin:2px 0 10px;font:900 15px 'Tajawal',sans-serif;color:#FFE9A8;text-shadow:0 2px 8px rgba(0,0,0,.5);direction:rtl}
 .es-btn{width:100%;padding:14px 0;border-radius:16px;cursor:pointer;font:900 15px 'Tajawal',sans-serif;
   border:2px solid #FFF0B8;color:#22160A;background:linear-gradient(180deg,#FFE07A,#E0A21F);
   box-shadow:0 6px 0 rgba(0,0,0,.32),inset 0 2px 0 rgba(255,255,255,.6)}
@@ -115,6 +116,10 @@
           }, 34);
         });
       }, 260);
+    }
+    if (opts.note){
+      var nt = document.createElement('div'); nt.className = 'es-note';
+      nt.textContent = opts.note; card.appendChild(nt);
     }
     var btn = document.createElement('button'); btn.className='es-btn';
     btn.textContent = opts.button || (win ? 'تمام' : 'أكمّل');

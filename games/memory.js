@@ -445,6 +445,10 @@ function showResult(won){
       stats: [{ label:'أزواج', value: pairs + '/' + g.pairs },
               { label:'محاولات', value: S.moves },
               won ? { label:'الوقت', value: fmtTime(secs) } : null].filter(Boolean),
+      note: practiceMode()
+        ? ('تدريب · مفيش كوينز اتحركت · رصيدك ' + coins().balance())
+        : (won ? ('كسبت ' + bonus + ' كوينز · رصيدك ' + coins().balance())
+               : ('خسرت كوينز الدخول ' + (S.stake || 0) + ' · رصيدك ' + coins().balance())),
       button: 'لعبة جديدة',
       onClose: newGame,
       secondary: { label:'الألعاب', onClick: toLobby }

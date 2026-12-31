@@ -178,7 +178,7 @@ function showOver(won){
     CafeEndScreen.show({
       win: !!won,
       title: won ? 'وصلت للهدف' : 'مفيش حركة',
-      sub: won ? ('وصلت لـ ' + S.target) : 'الشبكة اتملت',
+      sub: won ? 'أعلى بلاطة وصلت للهدف' : 'الشبكة اتملت',
       stats: [{ label:'مجموعك', value: S.score }, { label:'أعلى بلاطة', value: S.top }],
       button: won ? 'كمّل' : 'من جديد',
       onClose: won ? keep : again,
