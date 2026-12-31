@@ -116,7 +116,7 @@ function build(host){
     var post=new THREE.Mesh(new THREE.CylinderGeometry(0.013,0.013,NET+0.05,12), B.railMat);
     post.position.set(s*(TW-0.045), (NET+0.05)/2+0.02, 0); post.castShadow=true; netG.add(post);
   });
-  netG.rotation.y=0.26;   /* ميل بسيط للشبكة نفسها عشان تبان شبكة والطربيزة تفضل أفقية */
+  netG.rotation.y=0;      /* الشبكة بعرض الطربيزة، مش مايلة */
   netG.position.z=0; sc.add(netG);
   /* الكرة */
   var ball=new THREE.Mesh(new THREE.SphereGeometry(BR, 28, 20), B.ballMat);
@@ -130,7 +130,7 @@ function build(host){
     rim.rotation.x=Math.PI/2; rim.position.y=0.009; g.add(rim);
     var handle=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.013,0.085,12), B.bodyMat);
     handle.position.set(0,-0.004,PADR+0.040); handle.rotation.x=Math.PI/2; handle.castShadow=true; g.add(handle);
-    g.rotation.x=-0.45;
+    g.rotation.x=0.95;    /* المضرب واقف مايل شوية، مش ملقى على الطربيزة */
     sc.add(g); return g;
   }
   var me=paddle(B.meMat), foe=paddle(B.foeMat);
@@ -262,8 +262,8 @@ function tick(dt){
     } else { G.serveT=0; }
   }
 
-  B.me.position.set(G.px, 0.028, G.pz);
-  B.foe.position.set(G.fx, 0.028, G.fz);
+  B.me.position.set(G.px, 0.17, G.pz);
+  B.foe.position.set(G.fx, 0.17, G.fz);
   B.ball.position.set(G.bx, G.by, G.bz);
   B.ball.rotation.x+=G.bvz*dt*8; B.ball.rotation.z-=G.bvx*dt*8;
   try{
