@@ -38,6 +38,11 @@ var CSS = ''
  + '.dm-root .dm-game .dm-chain .dm-tile.dm-b.dm-h{width:118px !important;height:59px !important}'
  + '.dm-root .dm-game .dm-chain .dm-tile.dm-b.dm-v{width:59px !important;height:118px !important}'
  + '.dm-root .dm-game .dm-chain .dm-tile.dm-b .dm-pip{width:15% !important}'
+ /* أحجار اللوح بنفس وضوح أحجار الإيد: أبيض ناصع ونقط واضحة، مفيش شفافية ولا أنيميشن */
+ + '.dm-root.dm-root .dm-game .dm-chain .dm-tile.dm-b{opacity:1 !important;filter:none !important;background:#fff !important;box-shadow:0 6px 14px rgba(0,0,0,.45) !important}'
+ + '.dm-root.dm-root .dm-game .dm-chain .dm-tile.dm-b .dm-face{opacity:1 !important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55)) brightness(1.08) contrast(1.12) !important}'
+ + '.dm-root.dm-root .dm-game .dm-chain .dm-tile.dm-b.dm-new{animation:none !important;opacity:1 !important;outline:0 !important}'
+ + '.dm-root.dm-root .dm-game .dm-chain{opacity:1 !important;filter:none !important}'
  + '.dm-root .dm-game .dm-bet{top:auto !important;bottom:6px !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;font-size:13px !important;opacity:.85 !important}'
  /* الإيد: أحجار كبيرة بإطار دهبي، صف واحد في النص، وشريط الأرقام تحتها */
  + '.dm-root .dm-game>.dm-handwrap{position:absolute !important;left:0 !important;right:0 !important;bottom:0 !important;height:25% !important;padding:2px 0 26px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;gap:0 !important}'
