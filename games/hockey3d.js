@@ -70,7 +70,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0A2A20);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(4.05, 2.92, 0.02); cam.lookAt(0,0,0.06);
+  cam.position.set(4.32, 3.10, 0.02); cam.lookAt(0,0,0.06);
 
   sc.add(new THREE.HemisphereLight(0xBFD8FF, 0x0A1020, 0.85));
   var key=new THREE.DirectionalLight(0xFFFFFF, 2.1); key.position.set(3.2,8,4.5);
