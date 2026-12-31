@@ -14,13 +14,13 @@ function tex(c,rx,ry){
 }
 function grassCanvas(){
   var S=512,c=cv(S,S),g=c.getContext('2d');
-  g.fillStyle='#1F6B4A'; g.fillRect(0,0,S,S);
+  g.fillStyle='#237A54'; g.fillRect(0,0,S,S);
   /* بقع لون عشوائية */
-  for(var i=0;i<220;i++){
+  for(var i=0;i<140;i++){
     var x=Math.random()*S,y=Math.random()*S,r=14+Math.random()*46;
     var rg=g.createRadialGradient(x,y,1,x,y,r);
     var dark=Math.random()>0.5;
-    rg.addColorStop(0, dark?'rgba(8,48,32,0.30)':'rgba(120,190,120,0.20)');
+    rg.addColorStop(0, dark?'rgba(8,48,32,0.13)':'rgba(130,200,130,0.12)');
     rg.addColorStop(1,'rgba(0,0,0,0)');
     g.fillStyle=rg; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
   }
@@ -136,9 +136,9 @@ function build(host){
   ground.rotation.x=-Math.PI/2; ground.position.set(0,0,-20); ground.receiveShadow=true; sc.add(ground);
 
   /* سما */
-  var sky=new THREE.Mesh(new THREE.PlaneGeometry(140,70),
+  var sky=new THREE.Mesh(new THREE.PlaneGeometry(150,30),
     new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false, fog:false }));
-  sky.position.set(0,35,-46); sc.add(sky);
+  sky.position.set(0,14.5,-46); sc.add(sky);
 
   /* خط الرمي الخشبي عند رجلين الرامي */
   var plank=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.06,0.30), B.wood);
@@ -171,8 +171,8 @@ function build(host){
   string.position.set(0.0,0,0); bow.add(string);
   var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.20,16), B.wood);
   grip.rotation.z=Math.PI/2; grip.position.set(0.15,0,0); bow.add(grip);
-  bow.scale.set(0.44,0.44,0.44);
-  bow.position.set(-0.56,0.78,-0.02); bow.rotation.set(0,0.50,-0.14); sc.add(bow);
+  bow.scale.set(0.46,0.46,0.46);
+  bow.position.set(-0.58,1.00,0.00); bow.rotation.set(0,0.46,-0.12); sc.add(bow);
 
   /* السهم */
   var arrow=new THREE.Group();
@@ -185,7 +185,7 @@ function build(host){
     f.position.set(0,0,-0.34); f.rotation.z=i*Math.PI/1.5; arrow.add(f);
   });
   arrow.scale.set(0.62,0.62,0.62);
-  arrow.position.set(-0.56,0.78,-0.02); sc.add(arrow);
+  arrow.position.set(-0.58,1.02,0.00); sc.add(arrow);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.bow=bow; B.arrow=arrow; B.tg=tg; B.W=W; B.H=H;
   return { ren:ren, sc:sc, cam:cam };
@@ -193,7 +193,7 @@ function build(host){
 
 /* ===== اللعب ===== */
 var S={ shots:0, total:0, left:10, flying:false, over:false };
-var P={ x:-0.56, y:0.80, z:-0.02, vx:0, vy:0, vz:0 };
+var P={ x:-0.58, y:1.02, z:0.00, vx:0, vy:0, vz:0 };
 var AIMV={ vx:VX0(), vy:VY0() };
 var MARK=null, STUCK=[], LAST=null;
 var host0=null, hud=null, msgEl=null, btnEl=null;
@@ -249,7 +249,7 @@ function resetGame(){
   S={ shots:0, total:0, left:10, flying:false, over:false };
   STUCK.forEach(function(m){ if(m.parent) m.parent.remove(m); });
   STUCK=[];
-  P={ x:-0.56, y:0.80, z:-0.02, vx:0, vy:0, vz:0 };
+  P={ x:-0.58, y:1.02, z:0.00, vx:0, vy:0, vz:0 };
   AIMV={ vx:VX0(), vy:VY0() };
   if(B.arrow) B.arrow.visible=true;
   if(btnEl) btnEl.style.display='none';
@@ -300,12 +300,16 @@ function ringScore(x,y){
 }
 function stickArrow(x,y){
   var g=new THREE.Group();
-  var sh=new THREE.Mesh(new THREE.CylinderGeometry(0.024,0.024,0.70,10), B.shaft);
-  sh.rotation.x=Math.PI/2; sh.position.z=0.34; g.add(sh);
-  var hd=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.13,12), B.head);
-  hd.rotation.x=-Math.PI/2; hd.position.z=-0.02; g.add(hd);
-  var fl=new THREE.Mesh(new THREE.BoxGeometry(0.010,0.11,0.20), B.fletch);
-  fl.position.z=0.64; g.add(fl);
+  var sh=new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.036,0.72,12), B.shaft);
+  sh.rotation.x=Math.PI/2; sh.position.z=0.36; sh.castShadow=true; g.add(sh);
+  var hd=new THREE.Mesh(new THREE.ConeGeometry(0.058,0.16,14), B.head);
+  hd.rotation.x=-Math.PI/2; hd.position.z=-0.06; g.add(hd);
+  for(var i=0;i<4;i++){
+    var f=new THREE.Mesh(new THREE.BoxGeometry(0.014,0.14,0.26), B.fletch);
+    f.position.set(0,0,0.60); f.rotation.z=i*Math.PI/2; g.add(f);
+  }
+  var nock=new THREE.Mesh(new THREE.CylinderGeometry(0.030,0.030,0.05,10), B.head);
+  nock.rotation.x=Math.PI/2; nock.position.z=0.72; g.add(nock);
   g.position.set(x,y,TZ+0.05);
   g.rotation.set(-0.42+Math.random()*0.16, (Math.random()-0.5)*0.30, 0);
   B.sc.add(g); STUCK.push(g);
@@ -326,7 +330,7 @@ function land(){
     setMsg('بره الهدف');
   }
   refresh();
-  S.flying=false; P.x=-0.56; P.y=0.80; P.z=-0.02;
+  S.flying=false; P.x=-0.58; P.y=1.02; P.z=0.00;
   if(S.left<=0){ endGame(); }
   else { setTimeout(function(){ if(B.arrow){ B.arrow.visible=true; } setMsg('الأسهم '+S.left+' — صوّب تاني'); }, 520); }
 }
