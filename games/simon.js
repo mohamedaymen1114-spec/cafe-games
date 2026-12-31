@@ -33,7 +33,7 @@ var CSS = `
 .sm-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6DE;direction:ltr}
 .sm-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .sm-pad{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;
-  width:min(100%,calc(100vh - 196px));max-width:min(100%,640px);aspect-ratio:1/1;padding:14px;border-radius:26px;
+  width:min(100%,calc(100vh - 214px));max-width:min(100%,640px);aspect-ratio:1/1;padding:14px;border-radius:26px;
   background:linear-gradient(180deg,#17553D,#0B3323);
   box-shadow:inset 0 0 0 2px rgba(243,197,106,.35),0 16px 34px rgba(0,0,0,.6)}
 .sm-btn{position:relative;border:0;border-radius:18px;cursor:pointer;overflow:hidden;
@@ -49,8 +49,8 @@ var CSS = `
 .sm-2{background:radial-gradient(circle at 40% 30%,#FFE3A0,#D9A33C 62%,#8A6010)}
 .sm-3{background:radial-gradient(circle at 40% 30%,#FFF6DC,#E4D3A0 62%,#9A8551)}
 .sm-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px}
-.sm-tip{flex:0 0 auto;margin-top:auto;padding:0 10px 8px;border:0;background:transparent;text-align:center;
-  font:700 11.5px 'Tajawal',sans-serif;color:rgba(255,246,222,.82);line-height:1.55}
+.sm-tip{flex:0 0 auto;margin-top:auto;padding:0 10px 4px;border:0;background:transparent;text-align:center;max-height:34px;overflow:hidden;
+  font:700 11px 'Tajawal',sans-serif;color:rgba(255,246,222,.82);line-height:1.5}
 .sm-acts{flex:0 0 auto;display:flex;gap:8px}
 .sm-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(243,197,106,.45);font-weight:900;
   background:linear-gradient(180deg,#1C5A3E,#0B2C1E);color:#FFE9A8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
