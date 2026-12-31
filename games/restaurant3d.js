@@ -145,8 +145,8 @@ function build(host){
     g.font='bold 34px sans-serif'; g.fillStyle='#F6E7C2';
     g.fillText('قهوة  ·  شاي  ·  عصير', 480, 110);
     g.fillText('كيك  ·  ساندويتش  ·  كرواسون', 480, 152);
-    g.font='bold 22px sans-serif'; g.fillStyle='#D9A94C';
-    g.fillText('كافيه موني', 480, 190);
+    g.font='bold 30px sans-serif'; g.fillStyle='#D9A94C';
+    g.fillText('كافيه موني', 480, 192);
     return c; })();
   var board=new THREE.Mesh(new THREE.BoxGeometry(6.0,1.4,0.12), new THREE.MeshBasicMaterial({ map:tex(menu,1,1) }));
   board.position.set(0.6,3.6,-6.06); sc.add(board);
@@ -161,7 +161,7 @@ function build(host){
 
   /* ترابيزات */
   B.tables=[];
-  var spots=[[-3.4,1.9],[3.4,1.9],[-1.7,-1.1],[1.7,-1.1],[-3.4,-3.8],[3.4,-3.8]];
+  var spots=[[-3.4,1.9],[3.4,1.9],[-1.7,-1.0],[1.7,-1.0],[-3.4,-3.0],[3.4,-3.0]];
   var PAL=window.CAFE_PAL||{};
   var chairCols=[PAL.terracotta||0xB03A2E, PAL.brown||0x6B4A2A, PAL.gold||0xD9A94C, PAL.greenDeep||0x1E5C41, PAL.brownLight||0x8A5A2B, PAL.peach||0xE8A87C];
   function mkChair(colHex){
@@ -247,14 +247,14 @@ function makeCustomer(item, sit){
     foot2.position.set(sd*0.13,0.05,0.10); g.add(foot2);
     if(sit){
       /* إيدين على حرف الترابيزة */
-      var up2=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.075,0.26,10), shirtMat);
-      up2.position.set(sd*0.40,1.08,0.04); up2.rotation.z=sd*0.16; up2.castShadow=true; g.add(up2);
-      var el2=new THREE.Mesh(new THREE.SphereGeometry(0.076,10,8), skinMat);
-      el2.position.set(sd*0.43,0.98,0.06); g.add(el2);
-      var fo2=new THREE.Mesh(new THREE.CylinderGeometry(0.066,0.056,0.40,10), skinMat);
-      fo2.position.set(sd*0.43,0.94,0.26); fo2.rotation.x=Math.PI/2; fo2.castShadow=true; g.add(fo2);
+      var up2=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.09,0.26,10), shirtMat);
+      up2.position.set(sd*0.47,1.08,0.05); up2.rotation.z=sd*0.24; up2.castShadow=true; g.add(up2);
+      var el2=new THREE.Mesh(new THREE.SphereGeometry(0.082,10,8), skinMat);
+      el2.position.set(sd*0.50,0.98,0.07); g.add(el2);
+      var fo2=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.062,0.40,10), skinMat);
+      fo2.position.set(sd*0.50,0.94,0.27); fo2.rotation.x=Math.PI/2; fo2.castShadow=true; g.add(fo2);
       var ha2=new THREE.Mesh(new THREE.SphereGeometry(0.076,12,10), skinMat);
-      ha2.position.set(sd*0.43,0.94,0.48); g.add(ha2);
+      ha2.position.set(sd*0.50,0.94,0.49); g.add(ha2);
       return;
     }
     /* دراع بكوع: عضد + ساعد */
