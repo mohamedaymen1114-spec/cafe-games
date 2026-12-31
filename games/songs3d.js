@@ -227,7 +227,8 @@ function ensureCSS(){
     'padding:7px 14px;color:#F7F1DF;font:700 20px/1.2 Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);min-width:92px;text-align:center}',
     '.sng-pill b{color:#F2C766;font-size:23px}',
     '.sng-pill small{display:block;font:700 12px/1.3 Tajawal,system-ui,sans-serif;color:#9FC4AE}',
-    '.sng-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:10px;z-index:6;width:min(760px,88%)}',
+    '.sng-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;z-index:6;width:min(760px,94%);box-sizing:border-box}',
+    '.sng-opts button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}',
     '.sng-opt{border:2px solid #D9A94C;border-radius:16px;padding:12px 16px;cursor:pointer;',
     'background:linear-gradient(180deg,#1C4231,#0A2018);color:#F7F1DF;font:800 19px/1.25 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.10)}',
@@ -237,7 +238,7 @@ function ensureCSS(){
     '.sng-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:166px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
     'border:2px solid #D9A94C;border-radius:16px;padding:9px 22px;color:#F7F1DF;font:700 20px/1.3 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;white-space:nowrap}',
-    '.sng-play{position:absolute;left:50%;transform:translateX(-50%);top:12px;border:2px solid #D9A94C;border-radius:14px;',
+    '.sng-play{position:absolute;left:50%;transform:translateX(-50%);top:58px;border:2px solid #D9A94C;border-radius:14px;',
     'background:linear-gradient(180deg,#245039,#0E2A1E);color:#F7F1DF;font:800 17px/1.2 Tajawal,system-ui,sans-serif;padding:8px 20px;cursor:pointer;z-index:7}',
     '.sng-again{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;background:linear-gradient(180deg,#E3B65C,#B8862F);',
     'border:2px solid #FFE9B0;border-radius:14px;padding:10px 28px;color:#241703;font:800 19px/1.2 Tajawal,system-ui,sans-serif;cursor:pointer;display:none;z-index:8}'
