@@ -49,7 +49,7 @@ function ballCanvas(){
   return c;
 }
 
-var TW=0.80, TL=1.42, NET=0.16, BR=0.028, PADR=0.075;
+var TW=0.80, TL=1.42, NET=0.16, BR=0.045, PADR=0.133;
 
 function buildMats(){
   B.topMat=new THREE.MeshPhysicalMaterial({ map:tex(tableCanvas(),1,1), roughness:0.22, metalness:0.03, clearcoat:0.85, clearcoatRoughness:0.15, envMapIntensity:0.7 });
@@ -76,7 +76,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0A2A20);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(1.72, 2.32, 1.02); cam.lookAt(0,0.02,0.02);
+  cam.position.set(0, 2.05, 2.35); cam.lookAt(0,0.05,-0.10);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A2A20, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.55); d1.position.set(3.2,5.4,2.6);
@@ -107,8 +107,8 @@ function build(host){
     leg.position.set(s[0]*(TW-0.12), -0.48, s[1]*(TL-0.18)); leg.castShadow=true; sc.add(leg);
   });
   /* الشبكة */
-  var net=new THREE.Mesh(new THREE.PlaneGeometry(TW*2+0.08, NET), B.netMat);
-  net.position.set(0, NET/2+0.025, 0); sc.add(net);
+  var net=new THREE.Mesh(new THREE.BoxGeometry(TW*2+0.08, NET, 0.012), B.netMat);
+  net.position.set(0, NET/2+0.025, 0); net.castShadow=true; sc.add(net);
   var netTop=new THREE.Mesh(new THREE.BoxGeometry(TW*2+0.10, 0.020, 0.020), B.railMat);
   netTop.position.set(0, NET+0.030, 0); netTop.castShadow=true; sc.add(netTop);
   [-1,1].forEach(function(s){
