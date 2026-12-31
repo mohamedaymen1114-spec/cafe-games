@@ -239,8 +239,11 @@ function roll(){
   S.rolled++;
   if (S.rollEl) S.rollEl.textContent=num(S.rolled)+' / '+num(S.rolls);
   var finish=function(){
-    var gained=(S.three && S.three.pinsDown)? S.three.pinsDown() : 0;
-    S.pins += gained; S.score += gained*10;
+    /* pinsDown() بيرجّع عدد الدبابيس الواقعة **الإجمالي**، مش اللي وقع في الرمية دي،
+       فكان بيعدّ نفس الدبابيس تاني في كل رمية (١+٢+٣ = ٦٠ نقطة بدل ٦٠ للـ٦ دبابيس). */
+    var totalDown=(S.three && S.three.pinsDown)? S.three.pinsDown() : 0;
+    var gained=Math.max(0, totalDown-(S.down||0)); S.down=totalDown;
+    S.pins += gained; S.score = S.pins*10;
     if (S.scoreEl) S.scoreEl.textContent=num(S.score);
     if (S.msgEl) S.msgEl.textContent=(gained? num(gained)+' دبوس':'ولا دبوس') + ' · مجموع ' + num(S.pins);
     snd(gained? 'win':'lose');
@@ -271,7 +274,7 @@ function finish2(){
 }
 function start(){
   var ov=S.rootEl.querySelector('.bw-over'); if (ov) ov.remove();
-  S.rolled=0; S.pins=0; S.score=0; S.locked=false; S.done=false; S.phase='aim'; S.aim=0.5; S.power=0.6;
+  S.rolled=0; S.pins=0; S.score=0; S.down=0; S.locked=false; S.done=false; S.phase='aim'; S.aim=0.5; S.power=0.6;
   if (S.scoreEl) S.scoreEl.textContent='0';
   if (S.rollEl) S.rollEl.textContent='0 / '+num(S.rolls);
   if (S.msgEl) S.msgEl.textContent='دوس للتصويب';
