@@ -482,7 +482,7 @@ var CSS=''+
   'background:rgba(8,28,26,.8);border:1px solid rgba(255,206,140,.3);box-shadow:0 8px 20px rgba(0,0,0,.45)}'+
 '.cc-box span{font:800 11px Tajawal,sans-serif;color:rgba(255,214,168,.9)}'+
 '.cc-box b{font:900 16px Tajawal,sans-serif;color:#FFF3E2;direction:ltr}'+
-'.cc-msg{position:absolute;left:50%;transform:translateX(-50%);top:140px;bottom:auto;max-width:min(92vw,880px);box-sizing:border-box;white-space:normal;line-height:1.45;text-align:center;font:900 16px Tajawal,sans-serif;color:#FFE6C0;'+
+'.cc-msg{position:absolute;left:50%;transform:translateX(-50%);top:152px;bottom:auto;max-width:min(92vw,880px);box-sizing:border-box;white-space:normal;line-height:1.45;text-align:center;font:900 16px Tajawal,sans-serif;color:#FFE6C0;'+
   'background:rgba(8,26,20,.9);border:1.5px solid rgba(243,197,106,.55);border-radius:13px;padding:6px 20px;'+
   'box-shadow:0 8px 22px rgba(0,0,0,.5);z-index:4;pointer-events:none;max-width:min(88%,720px)}'+
 '.cc-acts{position:absolute;left:0;right:0;bottom:18px;display:flex;gap:9px;justify-content:center;z-index:3;flex-wrap:wrap}'+
@@ -494,7 +494,7 @@ var CSS=''+
   'background:rgba(8,28,26,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none}'+
 '.cc-me{left:50%;transform:translateX(-50%);bottom:186px;background:rgba(217,169,76,.9);color:#2A1708}'+
 '.cc-partner{left:50%;transform:translateX(-50%);top:212px}'+
-'.cc-melds{position:absolute;left:50%;transform:translateX(-50%);top:100px;z-index:3;pointer-events:none;font:800 13px Tajawal,sans-serif;color:#FFF8EA!important;background:rgba(6,18,12,.86)!important;border:1px solid rgba(243,197,106,.6)!important;font-weight:900;border-radius:12px;padding:5px 16px}'+
+'.cc-melds{position:absolute;left:50%;transform:translateX(-50%);top:120px;z-index:3;pointer-events:none;font:800 13px Tajawal,sans-serif;color:#FFF8EA!important;background:rgba(6,18,12,.86)!important;border:1px solid rgba(243,197,106,.6)!important;font-weight:900;border-radius:12px;padding:5px 16px}'+
 '.cc-left{left:27%;top:27%}'+
 '.cc-right{right:27%;top:24%}';
 function actions(){
