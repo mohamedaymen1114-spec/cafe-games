@@ -57,9 +57,10 @@ function faceCanvas(card,compact){
     g.textAlign='left';
     g.font='900 92px Tajawal,sans-serif'; g.fillText(card.r, 34, 100);
     g.font='900 78px Tajawal,sans-serif'; g.fillText(suitOf(card.s).ar, 34, 184);
-    g.textAlign='right';
-    g.font='900 92px Tajawal,sans-serif'; g.fillText(card.r, W-34, 100);
-    g.font='900 78px Tajawal,sans-serif'; g.fillText(suitOf(card.s).ar, W-34, 184);
+    g.save(); g.translate(W,H); g.rotate(Math.PI); g.textAlign='left';
+    g.font='900 92px Tajawal,sans-serif'; g.fillText(card.r, 34, 100);
+    g.font='900 78px Tajawal,sans-serif'; g.fillText(suitOf(card.s).ar, 34, 184);
+    g.restore();
 
     return c;
   }
@@ -374,7 +375,7 @@ function renderTable(){
     var n=G.hands[0].length;
     var sel=G.sel.indexOf(i)>=0;
     var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
-    m.position.set(_t*2.15, (sel?0.14:0.02)+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
+    m.position.set(_t*2.75, (sel?0.14:0.02)+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
     m.rotation.set(Math.PI/2, 0, _t*0.10);
     m.userData.idx=i;
     m.userData.card=c;
