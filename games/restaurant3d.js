@@ -8,7 +8,9 @@ var ITEMS=[
   { id:'coffee', name:'قهوة',  color:0x5B3A1E, cup:0xF2E8D8 },
   { id:'tea',    name:'شاي',   color:0xA8442A, cup:0xF2E8D8 },
   { id:'juice',  name:'عصير',  color:0xE08A1E, cup:0xF6D9A0 },
-  { id:'cake',   name:'كيك',   color:0xD9A94C, cup:0xC98A55 }
+  { id:'cake',   name:'كيك',   color:0xD9A94C, cup:0xC98A55 },
+  { id:'sand',   name:'ساندويتش', color:0xC08A3E, cup:0xE8C88A },
+  { id:'crois',  name:'كرواسون',  color:0xD9A24A, cup:0xE0B070 }
 ];
 var ROUND_TIME=75, WIN_COINS=80, TABLES=4;
 
@@ -44,7 +46,7 @@ function build(host){
 
   var sc=new THREE.Scene();
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 200);
-  cam.position.set(0, 4.4, 9.2); cam.lookAt(0, 1.0, 0);
+  cam.position.set(0, 3.9, 5.9); cam.lookAt(0, 1.05, -1.6);
 
   sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x3A2C1E, 1.0));
   var d1=new THREE.DirectionalLight(0xFFE9C4, 1.9); d1.position.set(5,8,6); d1.castShadow=true;
@@ -69,9 +71,7 @@ function build(host){
   wallL.position.set(-10,3.5,-0.4); wallL.receiveShadow=true; sc.add(wallL);
   var wallR=new THREE.Mesh(new THREE.BoxGeometry(0.4,7,14), wallMat);
   wallR.position.set(10,3.5,-0.4); wallR.receiveShadow=true; sc.add(wallR);
-  var wallF=new THREE.Mesh(new THREE.BoxGeometry(20,7,0.4), wallMat);
-  wallF.position.set(0,3.5,6.6); wallF.receiveShadow=true; sc.add(wallF);
-  var ceil=new THREE.Mesh(new THREE.BoxGeometry(20.4,0.4,14), mat(0x14382A,0.9,0.03,0.08));
+  var ceil=new THREE.Mesh(new THREE.BoxGeometry(20.4,0.4,16), mat(0x14382A,0.9,0.03,0.08));
   ceil.position.set(0,7.0,-0.4); sc.add(ceil);
   var trim=new THREE.Mesh(new THREE.BoxGeometry(20,0.22,0.5), mat(0xD9A94C,0.25,0.9,0.6));
   trim.position.set(0,4.2,-6.35); sc.add(trim);
@@ -122,7 +122,7 @@ function build(host){
 
   /* ترابيزات */
   B.tables=[];
-  var spots=[[-4.4,0.6],[4.4,0.6],[-4.4,-2.4],[4.4,-2.4]];
+  var spots=[[-3.4,0.9],[3.4,0.9],[-3.4,-2.1],[3.4,-2.1]];
   spots.forEach(function(p,i){
     var g=new THREE.Group();
     var top=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,0.16,32), mat(0x8A5A2B,0.35,0.15,0.6));
@@ -203,6 +203,7 @@ function resetGame(){
   CUSTS=[];
   if(HUD.btn) HUD.btn.style.display='none';
   if(HUD.opts) HUD.opts.style.bottom='22px';
+  if(HUD.msg) HUD.msg.style.bottom='150px';
   updateHUD();
   say('خد الطلب الصح — الزبون اللي عليه إطار دهبي هو اللي مستني');
   spawnOne(); spawnOne();
@@ -216,7 +217,7 @@ function spawnOne(){
   c.position.set(t.pos[0]+(Math.random()>0.5?1.35:-1.35), 0, t.pos[1]+0.55);
   c.rotation.y=Math.PI;
   B.sc.add(c);
-  t.cust=c; t.busy=true; t.order=item;
+  t.cust=c; t.busy=true; t.order=item; t.wait=14;
   CUSTS.push(t);
   if(S.active<0) setActive(); else updateBubbles();
 }
@@ -243,7 +244,7 @@ function serve(itemId, btn){
     B.sc.remove(t.cust); t.cust=null; t.busy=false; t.order=null;
     S.active=-1; setActive(); spawnOne();
   } else {
-    S.coins-=5; S.miss++;
+    S.coins=Math.max(0,S.coins-5); S.miss++;
     say('غلط — عايز '+t.order.name);
     if(btn){ btn.classList.add('no'); setTimeout(function(){ btn.classList.remove('no'); }, 260); }
   }
@@ -256,6 +257,7 @@ function endGame(forced){
   var win=S.coins>=WIN_COINS;
   say(win?('فزت! '+S.coins+' كوينز و'+S.served+' طلب'):('خلص الوقت — '+S.coins+' كوينز، محتاج '+WIN_COINS));
   if(HUD.opts){ Array.prototype.forEach.call(HUD.opts.children, function(b){ b.style.opacity='0.5'; b.style.pointerEvents='none'; }); HUD.opts.style.bottom='104px'; }
+  if(HUD.msg) HUD.msg.style.bottom='210px';
   if(HUD.btn){ HUD.btn.style.display='block'; }
 }
 function say(t){ if(HUD.msg) HUD.msg.textContent=t; }
@@ -287,6 +289,7 @@ function ensureCSS(){
     '.rs-pill b{display:block;font-size:22px;font-weight:900}',
     '.rs-bubs{position:absolute;inset:0;z-index:6;pointer-events:none}',
     '.rs-bub{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:12px;padding:6px 14px;color:#F6E7C2;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.55)}',
+    '.rs-bub.hot{border-color:#E05A48;background:linear-gradient(180deg,#3A1712,#200B08);color:#FFD9CF}',
     '.rs-bub.on{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#22160A;border-color:#F6DCA0;font-size:19px}',
     '.rs-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:7;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:9px 22px;color:#F6E7C2;font-size:18px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
     '.rs-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;z-index:7;width:min(900px,92%)}',
@@ -335,6 +338,20 @@ function mount(host){
     if(!S.over){
       S.left-=dt; S.spawnT+=dt;
       if(S.spawnT>3.2){ S.spawnT=0; spawnOne(); }
+      B.tables.forEach(function(tb){
+        if(!tb.busy) return;
+        tb.wait-=dt;
+        if(tb.bub){
+          if(tb.wait<4) tb.bub.classList.add('hot');
+          tb.bub.textContent=tb.order.name+(tb.wait<6?' ('+Math.ceil(tb.wait)+')':'');
+        }
+        if(tb.wait<=0){
+          B.sc.remove(tb.cust); tb.cust=null; tb.busy=false; tb.order=null;
+          S.coins=Math.max(0,S.coins-3); S.miss++;
+          say('الزبون زهق ومشي — -3');
+          S.active=-1; setActive(); updateHUD();
+        }
+      });
       if(S.left<=0){ S.left=0; endGame(); }
       updateHUD();
     }
