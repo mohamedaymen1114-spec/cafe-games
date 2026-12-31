@@ -90,6 +90,7 @@ function tick(){
 }
 function nextQ(){
   S.locked = false;
+  if (S.msgEl) S.msgEl.textContent = '';
   var pool = QS.slice();
   var q = pool[Math.floor(Math.random() * pool.length)];
   S.q = q;

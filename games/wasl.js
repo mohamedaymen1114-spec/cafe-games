@@ -78,6 +78,7 @@ function tick(){
 }
 function nextQ(){
   S.locked = false;
+  if (S.msgEl) S.msgEl.textContent = '';
   var q = S.bank[S.idx % S.bank.length];
   S.q = q;
   if (S.qEl) S.qEl.textContent = q.q;

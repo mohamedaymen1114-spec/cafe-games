@@ -83,6 +83,7 @@ function tick(){
 }
 function nextQ(){
   S.locked = false;
+  if (S.msgEl) S.msgEl.textContent = '';
   var q = QS[Math.floor(Math.random() * QS.length)];
   S.q = q;
   if (S.qEl) S.qEl.textContent = q.q;

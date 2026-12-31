@@ -67,6 +67,7 @@ function tick(){
 }
 function nextQ(){
   S.locked = false;
+  if (S.msgEl) S.msgEl.textContent = '';
   var it = S.items[S.idx % S.items.length];
   S.q = it;
   if (S.imgEl){ S.imgEl.src = it.img; S.imgEl.alt = 'صورة'; }
