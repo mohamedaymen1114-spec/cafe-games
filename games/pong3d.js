@@ -312,7 +312,7 @@ function fitCam(cam, aspect){
     return (lo+hi)/2;
   }
 
-  if (aspect < 1.02){
+  if (false && aspect < 1.02){
     /* بورتريه: نجرّب ارتفاع كاميرا من ٠.٥ لـ١.٨ ونختار اللي الترابيزة فيه أكبر
        وكلها جوه الكادر في نفس الوقت */
     var best=null;
