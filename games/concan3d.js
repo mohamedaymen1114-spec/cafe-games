@@ -194,9 +194,19 @@ function fitCam(cam,W,H){
 function onResize(){
   if(!B.ren||!B.host) return;
   var W=B.host.clientWidth||900,H=B.host.clientHeight||480;
-  B.ren.setSize(W,H,false); fitCam(B.cam,W,H);
+  B.ren.setSize(W,H,false); fitCam(B.cam,W,H); markDirty();
 }
-function loop(){ B.raf=requestAnimationFrame(loop); if(B.ren&&B.scene&&B.cam) B.ren.render(B.scene,B.cam); }
+/* المشهد ثابت معظم الوقت: مانرسمش ٦٠ مرة في الثانية على الفاضي.
+   بنرسم لما يحصل تغيير، وبالكتير كل ٢٥٠ مللي لو التغيير ماناداش markDirty. */
+var _dirty=true, _last=0;
+function markDirty(){ _dirty=true; }
+function loop(){
+  B.raf=requestAnimationFrame(loop);
+  var now=(window.performance&&performance.now)?performance.now():Date.now();
+  if(!_dirty && now-_last<250) return;
+  _last=now; _dirty=false;
+  if(B.ren&&B.scene&&B.cam) B.ren.render(B.scene,B.cam);
+}
 function clearTable(){ if(B.cards) while(B.cards.children.length) B.cards.remove(B.cards.children[0]); }
 
 /* ================= اللعب ================= */
@@ -363,6 +373,7 @@ function finish(seat){
 
 /* ---------- الرسم ---------- */
 function renderTable(){
+  markDirty();
   if(!B.cards) return;
   clearTable();
   /* إيدك */
