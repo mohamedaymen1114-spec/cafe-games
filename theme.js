@@ -214,6 +214,14 @@ window.CafeFx = { confetti: confetti };
 var seen = new WeakSet();
 var _touched=[];
 function scan(){
+  /* أي لعبة 3D بتحسب كاميرتها أول مرة قبل ما الحاوية تاخد مقاسها الحقيقي (بترجع لـ900×480)،
+     فالمشهد بيطلع مقصوص. بنبعت resize مرة واحدة بعد ما التخطيط يستقر عشان كل لعبة تعيد الحساب. */
+  try{
+    if(document.body && document.body.classList.contains('in-game')){
+      if(!window.__cafeRefit){ window.__cafeRefit=1;
+        setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} }, 150); }
+    } else if(window.__cafeRefit){ window.__cafeRefit=0; }
+  }catch(e){}
   /* HUD مشترك: «رجوع» (#cafe-exit-btn) ثابت فوق يمين — بنحجز له مساحته في صف الهيدر
      بدل ما صف الكروت يمتد تحته ويركب عليه. الكروت تاخد الباقي، والرجوع ميشيلش مكان كارت */
   try{ if(document.body && document.body.classList.contains('in-game')){
