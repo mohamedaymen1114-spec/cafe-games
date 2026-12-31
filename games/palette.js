@@ -93,7 +93,8 @@ css +=
   'html body .lb-chip .lb-cat-tx b{font:900 26px/1.25 Tajawal,Cairo,sans-serif !important;color:#FFF6E2 !important;'+
   'text-shadow:0 2px 8px rgba(0,0,0,.6) !important;white-space:nowrap !important}'+
   'html body .lb-chip .lb-cat-sub{font:700 14px/1.3 Tajawal,Cairo,sans-serif !important;color:rgba(255,246,226,.82) !important;'+
-  'font-style:normal !important;white-space:nowrap !important}'+
+  'font-style:normal !important;white-space:normal !important;display:block !important;max-width:100% !important;'+
+  'overflow-wrap:break-word !important}'+
   /* الشريط العلوي: خلفية الصفحة كانت سودة (#0B0803) وباينة من ورا .lb-top */
   'html.cafe-nobuild,html.cafe-nobuild body,body{background:#0B3326 !important;background-image:none !important}'+
   'html body .lb-top.lb-top{background:linear-gradient(180deg,rgba(30,107,74,.96),rgba(11,51,38,.98)) !important;'+

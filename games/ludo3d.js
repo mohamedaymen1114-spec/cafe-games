@@ -483,7 +483,7 @@ function hudHtml(){
     '<span class="ld3-pill ld3-you">أنت <b class="ld3-me">0</b></span>'+
     '<span class="ld3-pill ld3-diepill">الزهر <b class="ld3-die">—</b></span>'+
     '<span class="ld3-pill">الخصوم</span></div>'+
-    '<div class="ld3-status">دورك — دوس «ارمِ الزهر»</div>'+
+    '<div class="ld3-status">دورك — ارم الزهر</div>'+
     '<button class="ld3-roll">ارمِ الزهر</button>';
 }
 function paintHud(){
@@ -499,7 +499,7 @@ function paintHud(){
   if(GS.over){ st.textContent = GS.winner===0?'كسبت! طلّعت كل حجارك':'الخصم كسب — العب تاني'; return; }
   if(GS.turn!==0){ st.textContent='دور '+NAMES[GS.turn]+'… استنى'; return; }
   if(NO_MOVE){ st.textContent='مفيش حركة بالزهر ده ('+GS.dice+') — الدور بيروح للي بعده'; return; }
-  if(!GS.rolled){ st.textContent='دورك — دوس «ارمِ الزهر»'; return; }
+  if(!GS.rolled){ st.textContent='دورك — ارم الزهر'; return; }
   if(SEL!==null){ st.textContent='رميت '+GS.dice+' — دوس على الخانة اللي عليها الدايرة الذهبية'; return; }
   st.textContent='رميت '+GS.dice+' — دوس على الحجر اللي عليه دايرة';
 }

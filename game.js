@@ -3841,7 +3841,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1829';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1830';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -6229,13 +6229,13 @@ var LOBBY_CSS = `
 .lb-gcard{position:relative;height:100%;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;
   background:#0b1119 center/cover no-repeat;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(243,197,106,.6);
-  filter:saturate(1.65) brightness(1.35) contrast(1.05);}
-.lb-gcard:active{transform:scale(.97);filter:saturate(1.7) brightness(1.45) contrast(1.05)}
+  filter:saturate(1.04) brightness(1.02) contrast(1.02);}
+.lb-gcard:active{transform:scale(.97);filter:saturate(1.1) brightness(1.12) contrast(1.03)}
 .lb-gcard-plate{position:absolute;left:0;right:0;bottom:0;height:26%;min-height:26px;
   display:flex;align-items:center;justify-content:center;
-  background:#000000;border-top:1px solid rgba(243,197,106,.7);
-  font:900 15px 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF !important;text-align:center;
-  text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.94));border-top:1px solid rgba(243,197,106,.7);
+  font:900 12.5px/1.15 'Tajawal','Cairo',system-ui,sans-serif;color:#FFFFFF !important;text-align:center;
+  text-shadow:0 1px 2px #000;white-space:normal;overflow:hidden;padding:2px 3px;box-sizing:border-box}
 .cafe-lobby .lb-gcard-plate,.cafe-lobby .lb-gcard-name{color:#FFFFFF !important}
 @media (max-width:560px){ .lb-gamegrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:118px} .lb-chip{font-size:15px;padding:9px 16px} }
 @media (max-height:420px){ .lb-hero{flex-basis:62px} .lb-hero-name{font-size:17px} .lb-gamegrid{grid-auto-rows:96px;grid-template-columns:repeat(4,minmax(0,1fr))} .lb-hero-sub{display:none} .lb-chip{min-height:36px;padding:7px 14px;font-size:13px} }
