@@ -492,7 +492,7 @@ function endGame(){
 }
 function start(){
   newGame(); renderTable(); paintHud(); bidButtons();
-  say('زايد من ٧ لـ١٣ أو بص');
+  say('زايد من 7 لـ13 أو بص');
 }
 function mount(host){
   host.innerHTML='';
