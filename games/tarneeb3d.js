@@ -240,7 +240,7 @@ function renderTable(){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var _n=G.hands[0].length, _t=(_n>1)?(i-(_n-1)/2)/((_n-1)/2):0;
-    m.position.set(_t*3.15*_sx, 0.02, 2.95+i*0.022);
+    m.position.set(_t*2.72*_sx, 0.02, 2.95+i*0.022);
     m.rotation.set(Math.PI/2, 0, 0);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
@@ -317,7 +317,7 @@ var CSS=''+
 '.tn3-seat{position:absolute;z-index:3;font:900 13px Tajawal,sans-serif;color:#FFE9C4;'+
   'background:rgba(10,26,20,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none;'+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
-'.tn3-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
+'.tn3-me{left:50%;transform:translateX(-50%);bottom:126px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.tn3-partner{left:50%;transform:translateX(-50%);top:112px}'+
 '.tn3-left{left:10%;top:15%}'+
 '.tn3-right{right:10%;top:15%}';
