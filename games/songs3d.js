@@ -37,7 +37,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 3.4, 4.6); cam.lookAt(0, 0.55, -0.15);
+  cam.position.set(0, 3.2, 4.4); cam.lookAt(0, 0.30, -0.15);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
@@ -180,6 +180,9 @@ function ensureCSS(){
   var st=document.createElement('style'); st.id='sng-css';
   st.textContent=[
     '.sng-root{background:radial-gradient(120% 90% at 50% 6%,#1C4433 0%,#0A1E15 62%,#06120C 100%) !important}',
+    '.sng-title{position:absolute;top:14px;left:50%;transform:translateX(-50%);text-align:center;z-index:5;pointer-events:none}',
+    '.sng-title b{display:block;font-size:34px;font-weight:900;letter-spacing:.5px;color:#F2D48A;text-shadow:0 2px 0 #6B4A16,0 6px 18px rgba(0,0,0,.65)}',
+    '.sng-title span{display:block;margin-top:4px;font-size:16px;font-weight:700;color:#E8DCC0;opacity:.85}',
     '.sng-hud{position:absolute;top:10px;right:12px;display:flex;gap:8px;flex-direction:row-reverse;z-index:5;pointer-events:none}',
     '.sng-pill{background:linear-gradient(180deg,rgba(18,40,30,.94),rgba(6,18,12,.96));border:2px solid #D9A94C;border-radius:14px;',
     'padding:7px 14px;color:#F7F1DF;font:700 20px/1.2 Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);min-width:92px;text-align:center}',
@@ -210,6 +213,9 @@ function mount(host){
   document.body.appendChild(root);
   var w=document.createElement('div'); w.style.cssText='position:absolute;inset:0'; root.appendChild(w);
   var built=build(w); if(!built){ root.remove(); return null; }
+  var title=document.createElement('div'); title.className='sng-title';
+  title.innerHTML='<b>تخمين الأغاني</b><span>اسمع اللحن واختار اسم الأغنية</span>';
+  root.appendChild(title);
   var hud=document.createElement('div'); hud.className='sng-hud';
   hud.innerHTML='<div class="sng-pill"><small>الجولة</small><b id="sng-round">1 من 8</b></div>'+
                 '<div class="sng-pill"><small>النقاط</small><b id="sng-score">0</b></div>';
