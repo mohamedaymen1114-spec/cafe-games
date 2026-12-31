@@ -172,14 +172,14 @@ function buildScene(field){
   try{
     var wallTex=woodTexture();
     var wall=new THREE.Mesh(new THREE.PlaneGeometry(30,10),
-      new THREE.MeshBasicMaterial({map:wallTex, color:0x9A6B3C, fog:false}));
+      new THREE.MeshBasicMaterial({map:wallTex, color:0x6E4726, fog:false}));
     wall.position.set(0,3.6,-13.4); scene.add(wall);
     var trim=new THREE.Mesh(new THREE.BoxGeometry(30,0.45,0.24),
       new THREE.MeshBasicMaterial({color:0x2B1B0E, fog:false}));
     trim.position.set(0,0.22,-13.25); scene.add(trim);
-    var glow=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.15),
-      new THREE.MeshBasicMaterial({color:0xF3C56A, transparent:true, opacity:0.20, fog:false}));
-    glow.position.set(0,1.55,-13.2); scene.add(glow);
+    var band=new THREE.Mesh(new THREE.BoxGeometry(30,0.16,0.22),
+      new THREE.MeshBasicMaterial({color:0xC89A55, fog:false}));
+    band.position.set(0,1.05,-13.28); scene.add(band);
   }catch(e){}
 
   var laneHalf=1.1;
