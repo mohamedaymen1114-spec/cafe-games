@@ -113,6 +113,23 @@ function build(host){
 function fitCam(cam,W,H){
   var fov=38*Math.PI/180, vh=2*Math.tan(fov/2);
   var Wp=W||900, Hp=H||480, aspect=Wp/Hp;
+  if (aspect < 1.02){
+    /* بالطول: اللوحة تاخد ٩٠% من العرض وتتوسّط، والكيبورد تحت — مش عمود على الشمال */
+    var bandTop=58, bandBot=Math.round(Hp*0.30);
+    var bandH=Math.max(180, Hp-bandTop-bandBot);
+    var target=Math.min(Wp*0.90, bandH*0.98);
+    var ppu=target/BOARD;
+    var d=Hp/(vh*ppu);
+    var boardPx=BOARD*ppu;
+    var wantTop=bandTop+Math.max(0,(bandH-boardPx)/2);
+    var curTop=Hp/2-boardPx/2;
+    var dz=(curTop-wantTop)/ppu;
+    cam.up.set(0,0,-1);
+    cam.position.set(0,d,dz);
+    cam.lookAt(0,0,dz);
+    cam.aspect=aspect; cam.updateProjectionMatrix();
+    return;
+  }
   var gl=348, gr=8;                                  /* عمود الأرقام على الشمال */
   var usable=Math.max(140,Wp-gl-gr);
   var dW=BOARD/(vh*aspect*(usable/Wp));
@@ -278,6 +295,16 @@ var CSS='<style>'+
 '.sd3-key{border:0;border-radius:16px;height:118px;font:900 30px inherit;background:linear-gradient(180deg,#FFF3CE,#E3B357);color:#2A1B04;box-shadow:0 5px 0 #8A6A1E,0 8px 16px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}'+
 '.sd3-key:active{transform:translateY(2px);box-shadow:0 3px 0 #8A6A1E,0 5px 10px rgba(0,0,0,.3)}'+
 '.sd3-key.clr{grid-column:1/-1;height:58px;background:linear-gradient(180deg,#F6D6B4,#C8794A);color:#2A1206;font-size:16px;box-shadow:0 5px 0 #7E4622,0 8px 16px rgba(0,0,0,.35)}'+
+/* الوضع بالطول: عمود الشمال بيتحوّل لشريط تحت اللوحة */
+'@media (max-aspect-ratio: 1/1){'+
+  '.sd3-top{left:0;right:0;width:auto;justify-content:center;gap:10px;top:8px}'+
+  '.sd3-pad{left:12px;right:12px;width:auto;top:auto;bottom:12px;grid-template-columns:repeat(5,1fr);gap:7px}'+
+  '.sd3-key{height:62px;font-size:26px;border-radius:14px}'+
+  '.sd3-key.clr{grid-column:auto;height:62px;font-size:15px}'+
+  '.sd3-bottom{left:12px;right:12px;width:auto;top:auto;bottom:152px;flex-direction:row;align-items:center;gap:10px}'+
+  '.sd3-msg{flex:1 1 auto;font-size:12.5px;padding:7px 10px}'+
+  '.sd3-btn{flex:0 0 auto;padding:10px 14px;font-size:13px}'+
+'}'+
 '</style>';
 function hudHtml(){
   return '<div class="sd3-top"><div class="sd3-pill">أخطاء <b id="sd3e">0</b></div><div class="sd3-pill">الخانة <b id="sd3s">—</b></div></div>'+

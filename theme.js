@@ -148,11 +148,11 @@ var CSS = `
 /* إصلاح عام لكل صفوف الـHUD في كل الألعاب: صف ٣ كروت لازم يدخل في ٣٦٠px
    (كان بيخرج من الشمال في السباق والأماكن والرماية وغيرهم) */
 var HUD_FIX = [
-  '.rc-hud,.ar-hud,.hk-row,.pn-row,.plc-hud,.ld3-top,.sm-row,.b3-hud,.rs-hud,.pl-hud,.gp-hud{',
+  '.rc-hud,.ar-hud,.hk-row,.pn-row,.plc-hud,.ld3-top,.sm-row,.b3-hud,.rs-hud,.pl-hud,.gp-hud,.mm3-top,.mj3-top,.sd3-top{',
   '  display:flex!important;gap:6px!important;padding:0 10px!important;',
   '  left:0!important;right:0!important;max-width:100%!important;box-sizing:border-box!important;',
   '  justify-content:center!important;flex-wrap:nowrap!important}',
-  '.rc-pill,.ar-pill,.hk-box,.pn-box,.plc-pill,.ld3-pill,.rs-pill,.pl-pill,.gp-pill{',
+  '.rc-pill,.ar-pill,.hk-box,.pn-box,.plc-pill,.ld3-pill,.rs-pill,.pl-pill,.gp-pill,.mm3-pill,.mj3-pill,.sd3-pill{',
   '  flex:1 1 0!important;min-width:0!important;overflow:hidden!important;',
   '  text-overflow:ellipsis!important;white-space:nowrap!important;',
   '  padding-left:6px!important;padding-right:6px!important}'

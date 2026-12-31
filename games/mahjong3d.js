@@ -264,7 +264,7 @@ function tick(){
 /* ---------- الواجهة ---------- */
 var CSS='<style>'+
 '.mj3hud{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:inherit}'+
-'.mj3-top{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:10px}'+
+'.mj3-top{position:absolute;top:64px;   /* تحت زرار الرجوع — كان بيدفن الكارت التالت */left:0;right:0;display:flex;justify-content:center;gap:10px}'+
 '.mj3-pill{background:rgba(8,20,14,.75);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}'+
 '.mj3-pill b{color:#F3C56A;margin-inline-start:6px}'+
 '.mj3-bottom{position:absolute;bottom:12px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px}'+
