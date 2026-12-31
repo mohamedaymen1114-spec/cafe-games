@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1712';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1713';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6139,7 +6139,7 @@ var LOBBY_CSS = `
 .ge-buy{min-height:38px;padding:0 14px;border-radius:999px;border:0;color:#231703;
   background:linear-gradient(180deg,#FFE9A8,#F3C56A 60%,#C89A3E);font:900 13px 'Tajawal',system-ui,sans-serif}
 .ge-ver{margin-inline-start:auto;font:800 10px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.45)}
-.ge-mid{position:relative;flex:1 1 auto;max-height:34vh;min-height:120px;border-radius:20px;overflow:hidden;background-color:#0E3B2A;background-image:radial-gradient(120% 120% at 50% 0%,#1B6A4A,#0B2E20 70%);background-size:auto 94%;background-position:center;background-repeat:no-repeat;
+.ge-mid{position:relative;flex:0 0 auto;height:164px;max-height:34vh;min-height:0;border-radius:20px;overflow:hidden;background-color:#0E3B2A;background-image:radial-gradient(120% 120% at 50% 0%,#1B6A4A,#0B2E20 70%);background-size:cover;background-position:center;background-repeat:no-repeat;
   box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(243,197,106,.5)}
 .ge-mid:after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(4,6,10,.92) 100%)}
@@ -6155,14 +6155,14 @@ var LOBBY_CSS = `
 .ge-mcard span{font:700 11.5px 'Tajawal',system-ui,sans-serif;color:rgba(246,231,200,.68);line-height:1.45}
 .ge-mcard.on{border-color:#FFE9A8;background:linear-gradient(180deg,rgba(255,233,168,.24),rgba(243,197,106,.08));
   box-shadow:0 0 0 1px rgba(255,233,168,.25)}
-.ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:1 1 auto;align-items:stretch}
-.ge-shops.ge-fit .ge-scard{flex:1 1 0;min-width:0}
+.ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:0 0 auto;align-items:stretch}
+.ge-shops.ge-fit{justify-content:center}.ge-shops.ge-fit .ge-scard{flex:0 0 auto;width:302px;max-width:302px}
 .ge-scard .sh-thumb.th-emerald{background:radial-gradient(120% 100% at 50% 0%,#1B7A56,#0B3A2A 70%);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
 .ge-scard .sh-thumb.th-night{background:radial-gradient(120% 100% at 50% 0%,#4A3A24,#120D07 72%);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
 .ge-scard .sh-thumb.th-cards{background:repeating-linear-gradient(45deg,#12324F 0 8px,#0C2338 8px 16px);box-shadow:inset 0 0 0 2px rgba(243,197,106,.55)}
 .ge-scard{flex:0 0 42%;min-width:118px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
   border:1.5px solid rgba(243,197,106,.32);background:linear-gradient(180deg,rgba(20,28,24,.95),rgba(9,14,12,.95))}
-.ge-scard .sh-thumb{position:relative;flex:1 1 auto;min-height:70px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
+.ge-scard .sh-thumb{position:relative;flex:0 0 auto;height:104px;min-height:0;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35)}
 .ge-scard .sh-thumb img,.ge-scard .sh-thumb .sh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ge-scard .sh-thumb.sh-art{background:radial-gradient(120% 100% at 50% 0%,#1B6A4A,#0A2418 75%)}
 .ge-sname{font:800 11.5px 'Tajawal',system-ui,sans-serif;color:#F4E7CB;text-align:center;line-height:1.25;min-height:16px}
