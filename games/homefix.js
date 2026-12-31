@@ -179,6 +179,9 @@ var CSS = [
   'html body .cafe-host .bk-tray{background:linear-gradient(180deg,#123024,#0B1712) !important;border:1px solid rgba(243,197,106,.25) !important;border-radius:14px !important}',
   'html body .cafe-host .bk-msg{padding-top:2px !important;min-height:20px !important}',
 'body.cg-playing .ps-col,body.cg-playing .ps-row-btns{display:none !important}',
+  /* محمد ٨:١٤ص: «رجوع» مكرر في ٦ ألعاب — القالب الأساسي بيحط زرار خروج ثابت في الركن،
+     فزرار الرجوع بتاع اللعبة نفسه بيتشال (بس لو هو زرار فعلاً، مش وش كارت اسمه -back) */
+  'html body .cafe-host button[class$="-back"],html body .cafe-host a[class$="-back"]{display:none !important}',
 /* board games: the board takes every pixel it can, and the turn line rides on top of it
    instead of being pushed under the buttons */
 '.rv-root{padding-bottom:0 !important;justify-content:center !important;gap:12px !important}',
