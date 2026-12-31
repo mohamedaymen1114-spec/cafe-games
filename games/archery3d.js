@@ -17,6 +17,11 @@ function grassCanvas(){
   var gr=g.createLinearGradient(0,0,0,S);
   gr.addColorStop(0,'#1E5C41'); gr.addColorStop(.5,'#22704E'); gr.addColorStop(1,'#174A34');
   g.fillStyle=gr; g.fillRect(0,0,S,S);
+  /* خطوط الحشيش المحلوقة */
+  for(var b=0;b<8;b++){
+    g.fillStyle = (b%2===0) ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.05)';
+    g.fillRect(0, b*S/8, S, S/8);
+  }
   for(var i=0;i<12000;i++){
     g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.045)':'rgba(0,0,0,0.05)';
     g.fillRect(Math.random()*S,Math.random()*S,2,3);
@@ -41,6 +46,22 @@ function woodCanvas(){
     g.beginPath(); g.moveTo(0,Math.random()*S); g.bezierCurveTo(S*.3,Math.random()*S,S*.7,Math.random()*S,S,Math.random()*S); g.stroke(); }
   return c;
 }
+function skyCanvas(){
+  var W=1024,H=512,c=cv(W,H),g=c.getContext('2d');
+  var gr=g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0.00,'#08130F');
+  gr.addColorStop(0.42,'#0E3A2B');
+  gr.addColorStop(0.72,'#2E6B4C');
+  gr.addColorStop(0.88,'#8FB98A');
+  gr.addColorStop(1.00,'#E8D9A8');
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+  /* وهج الشمس */
+  var rg=g.createRadialGradient(W*0.62,H*0.86,10,W*0.62,H*0.86,H*0.55);
+  rg.addColorStop(0,'rgba(255,236,180,0.55)'); rg.addColorStop(1,'rgba(255,236,180,0)');
+  g.fillStyle=rg; g.fillRect(0,0,W,H);
+  return c;
+}
+var SPD=17.0;              /* سرعة السهم م/ث */
 var TR=1.10;               /* نصف قطر الهدف */
 var TZ=-9.0, TY=1.25;      /* مكان الهدف */
 var RINGS=[1.10,0.88,0.66,0.44,0.22];
@@ -98,6 +119,15 @@ function build(host){
   var ground=new THREE.Mesh(new THREE.PlaneGeometry(60,80), B.grass);
   ground.rotation.x=-Math.PI/2; ground.position.set(0,0,-20); ground.receiveShadow=true; sc.add(ground);
 
+  /* سما */
+  var sky=new THREE.Mesh(new THREE.PlaneGeometry(140,70),
+    new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false }));
+  sky.position.set(0,22,-46); sc.add(sky);
+
+  /* خط الرمي الخشبي عند رجلين الرامي */
+  var plank=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.06,0.30), B.wood);
+  plank.position.set(0,0.03,-0.05); plank.receiveShadow=true; plank.castShadow=true; sc.add(plank);
+
   /* الهدف */
   var tg=new THREE.Group();
   var disc=new THREE.Mesh(new THREE.CylinderGeometry(TR,TR,0.10,64), B.face);
@@ -125,7 +155,8 @@ function build(host){
   string.position.x=-0.02; bow.add(string);
   var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.20,16), B.wood);
   grip.rotation.z=Math.PI/2; grip.position.set(0.20,0,0); bow.add(grip);
-  bow.position.set(0.0,1.05,-0.55); bow.rotation.y=-0.15; sc.add(bow);
+  bow.scale.set(0.62,0.62,0.62);
+  bow.position.set(-0.46,1.02,-0.16); bow.rotation.set(0,0.62,-0.20); sc.add(bow);
 
   /* السهم */
   var arrow=new THREE.Group();
@@ -137,7 +168,7 @@ function build(host){
     var f=new THREE.Mesh(new THREE.BoxGeometry(0.004,0.055,0.14), B.fletch);
     f.position.set(0,0,0.34); f.rotation.z=i*Math.PI/1.5; arrow.add(f);
   });
-  arrow.position.set(0.02,1.05,-0.50); sc.add(arrow);
+  arrow.position.set(-0.44,1.04,-0.10); arrow.rotation.y=0.30; sc.add(arrow);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.bow=bow; B.arrow=arrow; B.tg=tg; B.W=W; B.H=H;
   return { ren:ren, sc:sc, cam:cam };
@@ -145,8 +176,8 @@ function build(host){
 
 /* ===== اللعب ===== */
 var S={ shots:0, total:0, left:10, flying:false, over:false };
-var P={ x:0.02, y:1.05, z:-0.50, vx:0, vy:0, vz:0 };
-var AIMV={ vx:0, vy:2.6 };
+var P={ x:-0.44, y:1.04, z:-0.10, vx:0, vy:0, vz:0 };
+var AIMV={ vx:VX0(), vy:VY0() };
 var MARK=null, STUCK=[];
 var host0=null, hud=null, msgEl=null, btnEl=null;
 
@@ -201,8 +232,8 @@ function resetGame(){
   S={ shots:0, total:0, left:10, flying:false, over:false };
   STUCK.forEach(function(m){ if(m.parent) m.parent.remove(m); });
   STUCK=[];
-  P={ x:0.02, y:1.05, z:-0.50, vx:0, vy:0, vz:0 };
-  AIMV={ vx:0, vy:2.6 };
+  P={ x:-0.44, y:1.04, z:-0.10, vx:0, vy:0, vz:0 };
+  AIMV={ vx:VX0(), vy:VY0() };
   if(B.arrow) B.arrow.visible=true;
   if(btnEl) btnEl.style.display='none';
   if(MARK) MARK.visible=true;
@@ -221,8 +252,10 @@ function makeMark(){
   B.sc.add(g);
   return g;
 }
+function VY0(){ var t=(P.z-TZ)/SPD; return (TY - P.y + 4.9*t*t)/t; }
+function VX0(){ var t=(P.z-TZ)/SPD; return (0 - P.x)/t; }
 function predict(){
-  var vz=17.0;
+  var vz=SPD;
   var t=(P.z-TZ)/vz;
   var x=P.x + AIMV.vx*t;
   var y=P.y + AIMV.vy*t - 4.9*t*t;
@@ -274,7 +307,7 @@ function land(){
     setMsg('بره الهدف');
   }
   refresh();
-  S.flying=false; P.z=-0.50;
+  S.flying=false; P.z=-0.10;
   if(S.left<=0){ endGame(); }
   else { setTimeout(function(){ if(B.arrow){ B.arrow.visible=true; } setMsg('الأسهم '+S.left+' — صوّب تاني'); }, 520); }
 }
@@ -304,8 +337,8 @@ function onMove(e){
   var p=pt(e); DRAG.cx=p.x; DRAG.cy=p.y;
   var dx=p.x-DRAG.sx, dy=p.y-DRAG.sy;
   var k=0.0200*(720/Math.max(360,B.H));
-  AIMV.vx = dx*k;
-  AIMV.vy = 2.60 + dy*k;
+  AIMV.vx = VX0() + dx*k;
+  AIMV.vy = VY0() + dy*k;
   updateMark();
   e.preventDefault();
 }
