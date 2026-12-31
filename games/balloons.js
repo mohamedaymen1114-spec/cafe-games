@@ -17,7 +17,7 @@ var COLORS = [
 var COLS = 8, ROWS = 7, SECONDS = 60, TARGET = 350, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
 
 var CSS = ''
-+ '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:40px 10px calc(34px + env(safe-area-inset-bottom,0px));'
++ '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:36px 10px calc(78px + env(safe-area-inset-bottom,0px));'
 + '  font-family:Tajawal,Cairo,system-ui,sans-serif;color:#F6EEDC;'
 + '  background:url(assets/v2/scenes/scene-balloons.png) center center / cover no-repeat;overflow:hidden}'
 + '.bl-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}'
