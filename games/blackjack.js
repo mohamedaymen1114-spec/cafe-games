@@ -508,7 +508,7 @@ function drawMarks(){
     var plab=(S.nBoxes>1 ? (bi===0?'إنت':'بيت '+(bi+1)) : 'إنت') + '  ·  ' + total(bx0.hand);
     g.font='900 '+Math.round(0.125*WU)+'px Tajawal, Arial, sans-serif';
     var pw=g.measureText(plab).width+0.34*WU;
-    var px0=MX(S.nBoxes===1?0:LAY.boxesX[bi]), pz0=MZ(LAY.handZ+0.82);
+    var px0=MX(S.nBoxes===1?0:LAY.boxesX[bi]), pz0=MZ(LAY.handZ+0.58);
     g.fillStyle='rgba(4,26,18,.80)';
     roundRect(g, px0-pw/2, pz0-0.115*WU, pw, 0.23*WU, 0.115*WU); g.fill();
     g.strokeStyle='rgba(243,197,106,.45)'; g.lineWidth=3; g.stroke();
