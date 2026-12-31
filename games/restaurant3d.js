@@ -34,6 +34,12 @@ function skyTex(){
   g.fillStyle=gr; g.fillRect(0,0,W,H); return c;
 }
 
+function fitCam(cam,W,H){
+  var BASE=39, BA=1640/720, a=W/H;
+  if(a>=BA){ cam.fov=BASE; }
+  else { var h=Math.atan(Math.tan(BASE*Math.PI/360)*BA); cam.fov=Math.min(62, 2*Math.atan(Math.tan(h)/a)*180/Math.PI); }
+  cam.aspect=a; cam.updateProjectionMatrix();
+}
 function build(host){
   if(!THREE) return null;
   var W=host.clientWidth||1280, H=host.clientHeight||720;
@@ -47,6 +53,7 @@ function build(host){
   var sc=new THREE.Scene();
   var cam=new THREE.PerspectiveCamera(39, W/H, 0.1, 200);
   cam.position.set(0, 5.2, 9.8); cam.lookAt(0, 1.4, -1.8);
+  fitCam(cam,W,H);
 
   sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x3A2C1E, 1.0));
   var d1=new THREE.DirectionalLight(0xFFE9C4, 1.9); d1.position.set(5,8,6); d1.castShadow=true;
@@ -142,24 +149,18 @@ function build(host){
     g.font='bold 38px sans-serif'; g.fillStyle='#F6E7C2';
     g.fillText('قهوة  ·  شاي  ·  عصير', 480, 124);
     g.fillText('كيك  ·  ساندويتش  ·  كرواسون', 480, 172);
-    g.font='bold 26px sans-serif'; g.fillStyle='#D9A94C';
-    g.fillText('كافيه موني', 480, 216);
+    g.font='bold 24px sans-serif'; g.fillStyle='#D9A94C';
+    g.fillText('كافيه موني', 480, 202);
     return c; })();
   var board=new THREE.Mesh(new THREE.BoxGeometry(6.0,1.6,0.12), new THREE.MeshBasicMaterial({ map:tex(menu,1,1) }));
   board.position.set(0.6,4.6,-6.06); sc.add(board);
-  for(var fr2=0;fr2<2;fr2++){
-    var fz=-4.6-fr2*1.6;
-    var frame=new THREE.Mesh(new THREE.BoxGeometry(0.10,1.5,1.15), mat(0xD9A94C,0.28,0.9,0.6));
-    frame.position.set(9.72,3.6,fz); sc.add(frame);
-    var art=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.25,0.92), mat([0x6FB4E0,0xC86A50][fr2],0.45,0.05,0.35));
-    art.position.set(9.66,3.6,fz); sc.add(art);
-  }
-  for(var fr3=0;fr3<2;fr3++){
-    var bx=(fr3?6.9:-6.9);
+  var frX=[-8.4,-6.4,6.4,8.4], frC=[0x62B08A,0x6FB4E0,0xD98A5A,0xC86A50];
+  for(var fr3=0;fr3<4;fr3++){
+    var bx=frX[fr3];
     var fr=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.5,0.10), mat(0xD9A94C,0.28,0.9,0.6));
-    fr.position.set(bx,3.5,-6.14); sc.add(fr);
-    var ar=new THREE.Mesh(new THREE.BoxGeometry(0.92,1.25,0.06), mat([0x62B08A,0xD98A5A][fr3],0.45,0.05,0.35));
-    ar.position.set(bx,3.5,-6.08); sc.add(ar);
+    fr.position.set(bx,3.4,-6.14); sc.add(fr);
+    var ar=new THREE.Mesh(new THREE.BoxGeometry(0.92,1.25,0.06), mat(frC[fr3],0.45,0.05,0.35));
+    ar.position.set(bx,3.4,-6.08); sc.add(ar);
   }
 
   /* ترابيزات */
@@ -224,10 +225,10 @@ function makeCustomer(item, sit){
   var skinMat=mat(skin,0.55,0.04,0.3), shirtMat=mat(shirt,0.68,0.05,0.25),
       pantsMat=mat(0x2A2A33,0.7,0.08,0.2);
   /* جسم: كتفين أعرض من الوسط */
-  var torso=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.25,0.60,20), shirtMat);
+  var torso=new THREE.Mesh(new THREE.CylinderGeometry(0.335,0.275,0.60,20), shirtMat);
   torso.position.y=1.02; torso.castShadow=true; g.add(torso);
   var shoulders=new THREE.Mesh(new THREE.SphereGeometry(0.36,20,14), shirtMat);
-  shoulders.scale.set(1,0.62,0.85); shoulders.position.y=1.28; shoulders.castShadow=true; g.add(shoulders);
+  shoulders.scale.set(1.1,0.58,0.9); shoulders.position.y=1.265; shoulders.castShadow=true; g.add(shoulders);
   var hips=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.22,0.20,16), pantsMat);
   hips.position.y=0.66; g.add(hips);
   [-1,1].forEach(function(sd){
@@ -268,8 +269,8 @@ function makeCustomer(item, sit){
     var hand=new THREE.Mesh(new THREE.SphereGeometry(0.072,12,10), skinMat);
     hand.position.set(sd*0.46,0.74,0.22); g.add(hand);
   });
-  var neck=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.11,0.11,12), skinMat);
-  neck.position.y=1.40; g.add(neck);
+  var neck=new THREE.Mesh(new THREE.CylinderGeometry(0.088,0.105,0.20,12), skinMat);
+  neck.position.y=1.365; g.add(neck);
   var head=new THREE.Mesh(new THREE.SphereGeometry(0.215,26,20), skinMat);
   head.position.y=1.60; head.scale.set(1,1.12,0.96); head.castShadow=true; g.add(head);
   var hair=new THREE.Mesh(new THREE.SphereGeometry(0.221,24,16,0,Math.PI*2,0,Math.PI*0.34), mat(0x241811,0.72,0.05,0.2));
@@ -282,8 +283,8 @@ function makeCustomer(item, sit){
   });
   var nose=new THREE.Mesh(new THREE.ConeGeometry(0.037,0.088,10), skinMat);
   nose.position.set(0,1.572,0.210); nose.rotation.x=Math.PI/2; g.add(nose);
-  var mouth=new THREE.Mesh(new THREE.BoxGeometry(0.088,0.026,0.020), new THREE.MeshBasicMaterial({ color:0x8A3B2A }));
-  mouth.position.set(0,1.522,0.202); g.add(mouth);
+  var mouth=new THREE.Mesh(new THREE.BoxGeometry(0.060,0.016,0.014), new THREE.MeshBasicMaterial({ color:0x7A3A32 }));
+  mouth.position.set(0,1.534,0.198); g.add(mouth);
   return g;
 }
 
@@ -487,7 +488,7 @@ function onResize(){
   if(!B.ren) return;
   var host=B.ren.domElement.parentElement;
   var W=host?host.clientWidth:innerWidth, H=host?host.clientHeight:innerHeight;
-  B.ren.setSize(W,H,false); B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
+  B.ren.setSize(W,H,false); fitCam(B.cam,W,H);
   B.W=W; B.H=H;
 }
 try{
