@@ -282,6 +282,7 @@ function layout(){
 var HUD=null;
 function hudHtml(){
   return '<div class="rv3-top"><span class="rv3-pill">أنت <b class="rv3-me">2</b></span><span class="rv3-pill">الخصم <b class="rv3-opp">2</b></span></div>'+
+    '<div class="rv3-stats"><span class="rv3-stat">النقلات<b class="rv3-mv">0</b></span><span class="rv3-stat">الفرق<b class="rv3-diff">0</b></span></div>'+
     '<div class="rv3-status"></div>'+
     '<div class="rv3-over"><div class="rv3-card"><h2></h2><p></p><button>لعبة جديدة</button></div></div>';
 }
@@ -290,6 +291,9 @@ var CSS3='<style>'+
 '.rv3-top{position:absolute;top:10px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:14px;font-family:inherit}'+
 '.rv3-pill{background:rgba(8,20,14,.72);border:1px solid rgba(243,197,106,.45);color:#E8F0EA;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}'+
 '.rv3-pill b{color:#F3C56A;margin-inline-start:6px}'+
+'.rv3-stats{position:absolute;top:54px;left:0;right:0;display:flex;justify-content:center;gap:10px;font-family:inherit}'+
+'.rv3-stat{background:rgba(8,20,14,.6);border:1px solid rgba(243,197,106,.28);color:#CFE3D6;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}'+
+'.rv3-stat b{color:#F3C56A;margin-inline-start:5px}'+
 '.rv3-status{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#EAF6EE;font-size:15px;font-weight:700;text-shadow:0 2px 6px #123}'+
 '.rv3-over{position:absolute;inset:0;display:none;pointer-events:auto;align-items:center;justify-content:center;background:rgba(4,10,7,.78);z-index:8}'+
 '.rv3-over.on{display:flex}'+
@@ -309,6 +313,9 @@ function paintHud(){
   var s=score();
   q('.rv3-me').textContent=s.me;
   q('.rv3-opp').textContent=s.op;
+  var mv=q('.rv3-mv'), df=q('.rv3-diff');
+  if(mv) mv.textContent = Math.max(0, s.me + s.op - 4);
+  if(df) df.textContent = (s.me - s.op > 0 ? '+' : '') + (s.me - s.op);
   q('.rv3-status').textContent = GS.over
     ? (GS.winner===0?'كسبت!':(GS.winner<0?'تعادل':'الخصم كسب — العب تاني'))
     : (GS.turn===0 ? (legalMoves(0).length?'دورك — المس خانة تنزل فيها':'مفيش حركة ليك — الدور بيعدي') : 'دور الخصم…');

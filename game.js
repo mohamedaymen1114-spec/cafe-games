@@ -3841,7 +3841,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1900';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1901';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -8519,8 +8519,8 @@ function mountExitButton(def){
     S.exitBtn = b;
     return;
   }
-  b.setAttribute('aria-label','انسحاب من الجيم');
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11A2.5 2.5 0 0 1 17.5 20H14"/><path d="M9.5 8 5.5 12l4 4"/><path d="M5.5 12H15"/></svg><span>انسحاب من الجيم</span>';
+  b.setAttribute('aria-label','انسحاب');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11A2.5 2.5 0 0 1 17.5 20H14"/><path d="M9.5 8 5.5 12l4 4"/><path d="M5.5 12H15"/></svg><span>انسحاب</span>';
   b.addEventListener('click', function(){
     try { CafeAudio.sfx('tap'); } catch(e){}
     confirmWithdraw();
