@@ -84,14 +84,14 @@
     function corner(x, y, rot){
       g.save(); g.translate(x, y); g.rotate(rot);
       g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-      g.font = '900 ' + (String(rank).length > 1 ? 44 : 52) + "px Tajawal, system-ui, sans-serif";
+      g.font = '900 ' + (String(rank).length > 1 ? 58 : 68) + "px Tajawal, system-ui, sans-serif";
       g.fillText(String(rank), 0, 0);
-      g.font = "900 40px Tajawal, system-ui, sans-serif";
-      g.fillText(suit ? suit.ar : '', 0, 40);
+      g.font = "900 52px Tajawal, system-ui, sans-serif";
+      g.fillText(suit ? suit.ar : '', 0, 50);
       g.restore();
     }
-    corner(30, 52, 0);
-    corner(W - 30, H - 26, Math.PI);
+    corner(38, 66, 0);
+    corner(W - 38, H - 30, Math.PI);
     /* الرمز الكبير في النص */
     g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = "900 148px Tajawal, system-ui, sans-serif";
