@@ -11,14 +11,14 @@ function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h;
 function iceCanvas(){
   var W=512,H=1024,c=cv(W,H),g=c.getContext('2d');
   var gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0,'#EAF6FF'); gr.addColorStop(.5,'#F7FCFF'); gr.addColorStop(1,'#E4F1FB');
+  gr.addColorStop(0,'#F3E7CE'); gr.addColorStop(.5,'#FBF4E4'); gr.addColorStop(1,'#EFE1C6');
   g.fillStyle=gr; g.fillRect(0,0,W,H);
   for(var i=0;i<9000;i++){
-    g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.35)':'rgba(150,190,215,0.10)';
+    g.fillStyle=Math.random()>.5?'rgba(255,255,255,0.35)':'rgba(190,165,120,0.10)';
     g.fillRect(Math.random()*W,Math.random()*H,1.6,1.6);
   }
   /* خط النص */
-  g.strokeStyle='rgba(60,120,170,0.35)'; g.lineWidth=6;
+  g.strokeStyle='rgba(150,120,70,0.35)'; g.lineWidth=6;
   g.beginPath(); g.moveTo(0,H/2); g.lineTo(W,H/2); g.stroke();
   g.beginPath(); g.arc(W/2,H/2,110,0,Math.PI*2); g.stroke();
   g.beginPath(); g.arc(W/2,H/2,14,0,Math.PI*2); g.stroke();
@@ -49,10 +49,10 @@ var TW=1.55, TL=2.95, PR=0.19, PADR=0.30, GOAL=0.62;
 function buildMats(){
   B.iceMat=new THREE.MeshPhysicalMaterial({ map:tex(iceCanvas(),1,1), roughness:0.16, metalness:0.02, clearcoat:0.9, clearcoatRoughness:0.12, envMapIntensity:0.7 });
   B.railMat=new THREE.MeshPhysicalMaterial({ map:tex(metalCanvas(),2,1), roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.0 });
-  B.bodyMat=new THREE.MeshPhysicalMaterial({ color:0x1B2A44, roughness:0.45, metalness:0.35, clearcoat:0.5, envMapIntensity:0.7 });
+  B.bodyMat=new THREE.MeshPhysicalMaterial({ color:0x14382C, roughness:0.42, metalness:0.30, clearcoat:0.55, envMapIntensity:0.7 });
   B.puckMat=new THREE.MeshPhysicalMaterial({ color:0x2B303A, roughness:0.10, metalness:0.92, clearcoat:1.0, clearcoatRoughness:0.05, envMapIntensity:1.6 });
   B.meMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
-  B.foeMat=new THREE.MeshPhysicalMaterial({ color:0x2C63D8, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
+  B.foeMat=new THREE.MeshPhysicalMaterial({ color:0x2F6FCB, roughness:0.30, metalness:0.30, clearcoat:0.8, envMapIntensity:0.9 });
 }
 
 function build(host){
@@ -68,9 +68,9 @@ function build(host){
   host.appendChild(ren.domElement);
 
   var sc=new THREE.Scene();
-  sc.background=new THREE.Color(0x0B1220);
+  sc.background=new THREE.Color(0x0A2A20);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 4.55, 5.62); cam.lookAt(0,0,0.02);
+  cam.position.set(6.10, 4.35, 0.02); cam.lookAt(0,0,0.02);
 
   sc.add(new THREE.HemisphereLight(0xBFD8FF, 0x0A1020, 0.85));
   var key=new THREE.DirectionalLight(0xFFFFFF, 2.1); key.position.set(3.2,8,4.5);
@@ -280,7 +280,7 @@ function mount(host){
   host.innerHTML='';
   var wrap=document.createElement('div');
   wrap.className='hk-root';
-  wrap.style.cssText='position:fixed;inset:0;top:0;background:#0B1220;overflow:hidden';
+  wrap.style.cssText='position:fixed;inset:0;top:0;left:0;width:100%;height:100%;background:#0A2A20;overflow:hidden';
   host.appendChild(wrap);
   var api=build(wrap);
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
@@ -325,15 +325,15 @@ function mount(host){
 }
 
 var CSS=''+
-'.hk-root{position:fixed;inset:0;top:0;z-index:9999;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
-'.hk-top{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
+'.hk-root{position:fixed;inset:0;top:0;z-index:9999;background:#0A2A20;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
+'.hk-top{position:fixed;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.hk-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.hk-row{display:flex;gap:9px}'+
 '.hk-box{display:flex;flex-direction:column;align-items:center;padding:5px 15px;border-radius:13px;'+
   'background:rgba(8,16,30,.82);border:1px solid rgba(255,206,140,.3);box-shadow:0 8px 20px rgba(0,0,0,.45)}'+
 '.hk-box span{font:800 11px Tajawal,sans-serif;color:rgba(255,214,168,.9)}'+
 '.hk-box b{font:900 16px Tajawal,sans-serif;color:#FFF3E2;direction:ltr}'+
-'.hk-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;z-index:4;pointer-events:none;'+
+'.hk-msg{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:4;pointer-events:none;'+
   'font:900 16px Tajawal,sans-serif;color:#FFE6C0;background:rgba(8,16,30,.88);border:1px solid rgba(255,206,140,.35);'+
   'border-radius:13px;padding:7px 20px;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}'+
 '.hk-end{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(4,8,14,.72)}'+
