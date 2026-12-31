@@ -13,6 +13,9 @@ var CSS = ''
  + '.dm-game>.dm-handwrap{flex:0 0 var(--ts-hand) !important;height:var(--ts-hand) !important;min-height:0 !important}'
  + '.dm-game .dm-table>.dm-seat-top{flex:0 0 38.5% !important;min-height:0 !important}'
  + '.dm-game .dm-table>.dm-mid{flex:1 1 auto !important;min-height:0 !important}'
+ /* أحجار اللوح تكبر مع منطقتها (٤٠٪) بدل ما تسبح في فيلت فاضي */
+ + '.dm-game.dm-root .dm-chain .dm-tile.dm-b{--w:104px !important;--h:62px !important}'
+ + '.dm-game.dm-root .dm-chain{gap:4px !important}'
  /* الكاركتر على حد الترابيزة من جوه */
  + '.dm-game>.pp-wrap{bottom:calc(var(--ts-hand) + 6px) !important}';
 var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
