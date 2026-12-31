@@ -35,7 +35,7 @@ function skyTex(){
 }
 
 function fitCam(cam,W,H){
-  var BASE=37.5, BA=1640/720, a=W/H;
+  var BASE=38, BA=1640/720, a=W/H;
   if(a>=BA){ cam.fov=BASE; }
   else { var h=Math.atan(Math.tan(BASE*Math.PI/360)*BA); cam.fov=Math.min(62, 2*Math.atan(Math.tan(h)/a)*180/Math.PI); }
   cam.aspect=a; cam.updateProjectionMatrix();
@@ -479,7 +479,7 @@ function mount(host){
       if(S.left<=0){ S.left=0; endGame(); }
       updateHUD();
     }
-    if(B.sc) B.sc.rotation.y=Math.sin(t*0.25)*0.045;
+    if(B.sc) B.sc.rotation.y=Math.sin(t*0.25)*0.012;
     try{ B.ren.render(B.sc,B.cam); }catch(e){}
     B.tables.forEach(function(tb){
       if(tb.busy && tb.bub){
