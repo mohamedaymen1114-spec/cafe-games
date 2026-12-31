@@ -273,65 +273,76 @@ function tick(dt){
   }catch(_e){}
 }
 
-/* الكاميرا بتتحسب من نسبة الحاوية: الطربيزة تملأ العرض في كل المقاسات، وحدودها موازية لحواف الشاشة */
+/* الكاميرا بتتحسب من نسبة الحاوية: الترابيزة كلها جوه الكادر دايماً.
+   لاندسكيب: كاميرا منخفضة من طرف الطربيزة، الترابيزة تاخد ~85% من الارتفاع.
+   بورتريه: بنرفع الكاميرا (زاوية أبعد لتحت) وبنبحث على (الارتفاع + المسافة) مع بعض
+   لحد ما الترابيزة تاخد ~80% من ارتفاع الشاشة وهي كلها باينة، من غير قص. */
 function fitCam(cam, aspect){
-  /* نفس حساب الهوكي: بنسقط زوايا الطربيزة على الكاميرا ونبعّدها لحد ما تدخل كلها،
-     فمش بتتقطع من تحت على 720 ولا على أي نسبة */
   cam.aspect=aspect;
-  /* الكاميرا من طرف الطربيزة (محور الطول z) زي لاعب واقف على الطرف:
-     كده الشبكة بتبان بعرضها (شريط في النص) والمضارب بتبان قرص مستدير،
-     بدل ما كانت على الجنب فتظهر الشبكة والمضارب بحرفها */
   var tgt=new THREE.Vector3(0,0,-0.10);
-  var dir=new THREE.Vector3(0,0.45,1).normalize();
   var hx=TW+0.16, hz=TL+0.16;
-  /* زوايا الطربيزة + مكان المضرب القريب، عشان ما يتقطعش هو كمان */
   var pts=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz],[-hx,0.34,-hz],[hx,0.34,hz],
            [-TW,0.02,TL-0.62],[TW,0.02,TL-0.62],[-TW,0.34,TL-0.62],[TW,0.34,TL-0.62]].map(function(p){
     return new THREE.Vector3(p[0],p[1],p[2]);
   });
-  var D=1.4, ok=false;
-  function place(dd){
+  var TBL=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz]].map(function(p){
+    return new THREE.Vector3(p[0],p[1],p[2]);
+  });
+  function place(dd, el){
+    var dir=new THREE.Vector3(0,el,1).normalize();
     cam.position.copy(tgt).addScaledVector(dir, dd);
     cam.lookAt(tgt); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
   }
-  function extent(){
+  function bbox(list){
     var x0=9,x1=-9,y0=9,y1=-9;
-    for (var j=0;j<pts.length;j++){
-      var v=pts[j].clone().project(cam);
+    for (var j=0;j<list.length;j++){
+      var v=list[j].clone().project(cam);
       if (v.x<x0) x0=v.x; if (v.x>x1) x1=v.x;
       if (v.y<y0) y0=v.y; if (v.y>y1) y1=v.y;
     }
     return {w:(x1-x0)/2, h:(y1-y0)/2};
   }
-  for (var i=0;i<56 && !ok;i++){
-    place(D);
-    var e0=extent();
-    ok = (e0.w<=1.00 && e0.h<=0.90);
-    if (!ok) D*=1.05;
-  }
-  /* بعد ما دخلت كلها: بحث ثنائي على المسافة لحد ما جسم الطربيزة ياخد ~85% من ارتفاع الشاشة
-     (الترابيزة نفسها بس، من غير نقط المضارب، عشان القياس يبقى على اللي اللاعب شايفه) */
-  var TBL=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz]].map(function(p){
-    return new THREE.Vector3(p[0],p[1],p[2]);
-  });
-  function tableFit(dd){
-    place(dd);
-    var y0=9,y1=-9,x0=9,x1=-9;
-    for (var j=0;j<TBL.length;j++){
-      var v=TBL[j].clone().project(cam);
-      if (v.y<y0) y0=v.y; if (v.y>y1) y1=v.y;
-      if (v.x<x0) x0=v.x; if (v.x>x1) x1=v.x;
+  function heightAt(dd, el){ place(dd, el); return bbox(TBL).h; }
+  function distFor(el, targetH){
+    var lo=0.35, hi=9.0;
+    for (var k=0;k<24;k++){
+      var mid=(lo+hi)/2;
+      if (heightAt(mid, el) < targetH) lo=mid; else hi=mid;
     }
-    /* أكبر نسبة من الشاشة بياخدها جسم الطربيزة: الارتفاع أو العرض، الأنسب للاتنين */
-    return Math.max((y1-y0)/2, (x1-x0)/2);
+    return (lo+hi)/2;
   }
-  var lo=D*0.35, hi=D*2.2;
-  for (var k=0;k<22;k++){
-    var mid=(lo+hi)/2;
-    if (tableFit(mid) < 0.85) hi=mid; else lo=mid;
+
+  if (aspect < 1.02){
+    /* بورتريه: نجرّب ارتفاع كاميرا من ٠.٥ لـ١.٨ ونختار اللي الترابيزة فيه أكبر
+       وكلها جوه الكادر في نفس الوقت */
+    var best=null;
+    [0.5,0.65,0.8,1.0,1.2,1.45,1.7,1.95].forEach(function(el){
+      var dd=distFor(el, 0.80);
+      place(dd, el);
+      var b=bbox(pts);
+      if (b.w<=0.96 && b.h<=0.96){
+        if (!best || b.w>best.w) best={d:dd, el:el, w:b.w, h:b.h};
+      }
+    });
+    if (!best){ var dd2=distFor(0.8, 0.66); best={d:dd2, el:0.8}; }
+    place(best.d, best.el);
+  } else {
+    var el0=0.45, dd0=2.0, ok=false;
+    for (var i=0;i<56 && !ok;i++){
+      place(dd0, el0);
+      var e0=bbox(pts);
+      ok = (e0.w<=1.00 && e0.h<=0.90);
+      if (!ok) dd0*=1.05;
+    }
+    var lo=dd0*0.35, hi=dd0*2.2;
+    for (var k=0;k<22;k++){
+      var mid=(lo+hi)/2;
+      place(mid, el0);
+      var bb=bbox(TBL);
+      if (Math.max(bb.w, bb.h) < 0.85) hi=mid; else lo=mid;
+    }
+    place((lo+hi)/2, el0);
   }
-  D=(lo+hi)/2;
-  place(D);
   cam.updateProjectionMatrix();
 }
 
