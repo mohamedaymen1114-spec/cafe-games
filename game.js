@@ -3841,7 +3841,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1899';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1900';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -8640,7 +8640,7 @@ var SHELL_CSS = `
 .cafe-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:900;
   display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 16px;min-height:48px;min-width:48px;border-radius:16px;cursor:pointer;
   border:2px solid #F3C56A;background:linear-gradient(180deg,#2E7A54 0%,#1B5238 55%,#123B28 100%);
-  color:#FFF6E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13.5px;line-height:1;
+  color:#FFF6E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13.5px;line-height:1;white-space:nowrap;
   text-shadow:0 1px 2px rgba(0,0,0,.5);
   box-shadow:0 6px 0 rgba(8,26,18,.85),0 12px 22px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.18)}
 .cafe-exit-solo{border-color:rgba(243,197,106,.55);background:linear-gradient(180deg,rgba(30,46,36,.96),rgba(12,24,18,.97));color:#E8F0E4;
