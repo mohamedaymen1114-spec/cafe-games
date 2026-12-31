@@ -162,7 +162,7 @@ function build(){
   shot('rock', rock, { scale:1.18, rot:[0.30, 0.55, 0.12], cam:5.6, look:-0.1 });
   var sheet = new THREE.Mesh(paperSheet(), paper);
   shot('paper', sheet, { scale:1.0, rot:[-0.14, 0.22, 0.04], cam:5.4, look:-0.05 });
-  shot('scissors', scissorsGroup(), { scale:1.34, rot:[0.08, 0.28, 0.05], cam:5.6, look:-0.05 });
+  shot('scissors', scissorsGroup(), { scale:1.46, rot:[0.10, 0.34, -0.62], cam:5.6, look:-0.05 });
   try { ren.dispose(); } catch(e){}
   cache = out;
   return out;
