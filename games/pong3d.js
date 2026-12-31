@@ -205,7 +205,7 @@ function tick(dt){
     /* ارتداد على السطح */
     if(G.by<=BR && Math.abs(G.bx)<=TW+0.02 && Math.abs(G.bz)<=TL+0.02){
       G.by=BR;
-      if(G.bvy<0){ G.bvy=-G.bvy*0.62; G.bounced++; }
+      if(G.bvy<0){ G.bvy=Math.max(-G.bvy*0.62, 0.78); G.bounced++; }
       G.bvx*=0.995; G.bvz*=0.995;
       var _hs=Math.sqrt(G.bvx*G.bvx+G.bvz*G.bvz);
       if(_hs<0.95){ var _k=G.bvz>=0?1:-1; G.bvz=_k*0.95; G.bvx=G.bvx*0.5; }
@@ -223,7 +223,7 @@ function tick(dt){
       G.bvx=pvx*0.7+(G.bx-G.px)*2.2;
       G.bvy=Math.max(G.bvy,0.85);
       G.bounced=0; G.rally++;
-      say(G.rally>3?'تبادل '+G.rally+'!':'');
+      if(G.rally>3) say('تبادل '+G.rally+'!');
     }
     /* ضربة الخصم */
     var dfoe=Math.sqrt((G.bx-G.fx)*(G.bx-G.fx)+(G.bz-G.fz)*(G.bz-G.fz));
