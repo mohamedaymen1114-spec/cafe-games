@@ -51,10 +51,6 @@ function cardFace(suit,rank,compact){
     g.textAlign='left';
     g.font='900 92px Tajawal,sans-serif'; g.fillText(rank, 34, 100);
     g.font='900 78px Tajawal,sans-serif'; g.fillText(suit.ar, 34, 184);
-    g.save(); g.translate(W,H); g.rotate(Math.PI); g.textAlign='left';
-    g.font='900 92px Tajawal,sans-serif'; g.fillText(rank, 34, 100);
-    g.font='900 78px Tajawal,sans-serif'; g.fillText(suit.ar, 34, 184);
-    g.restore();
 
     return c;
   }
@@ -243,8 +239,8 @@ function renderTable(){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var _n=G.hands[0].length, _t=(_n>1)?(i-(_n-1)/2)/((_n-1)/2):0;
-    m.position.set(_t*2.75, 0.02+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
-    m.rotation.set(Math.PI/2, 0, _t*0.10);
+    m.position.set(_t*2.75, 0.02+i*0.0045, 3.15-Math.abs(_t)*0.34);
+    m.rotation.set(Math.PI/2, 0, _t*0.055);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
     B.hand.push(m);
@@ -321,9 +317,9 @@ var CSS=''+
   'background:rgba(10,26,20,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none;'+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
 '.tn3-me{left:50%;transform:translateX(-50%);bottom:76px;background:rgba(217,169,76,.92);color:#2A1708}'+
-'.tn3-partner{left:50%;transform:translateX(-50%);top:186px}'+
-'.tn3-left{left:22%;top:20%}'+
-'.tn3-right{right:22%;top:20%}';
+'.tn3-partner{left:50%;transform:translateX(-50%);top:148px}'+
+'.tn3-left{left:10%;top:15%}'+
+'.tn3-right{right:10%;top:15%}';
 
 var BID_VALUES=[7,8,9,10,11,12,13];
 function handStrength(hand){
@@ -457,7 +453,7 @@ function closeTrick(){
   G.tricks[bestSeat]=(G.tricks[bestSeat]||0)+1;
   G.pts[bestSeat<2?0:1]+=1;
   /* الكوت بيفضل ظاهر على الطربيزة شوية عشان اللاعب يشوفه */
-  say((bestSeat<2?'كوتنا':'كوتهم')+' · '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين')))+' · '+G.pts[0]+' مقابل '+G.pts[1]);
+  say('الكوت: '+(bestSeat===0?'إنت':(bestSeat===1?'شريكك':(bestSeat===2?'الخصم الشمال':'الخصم اليمين')))+' · '+G.pts[0]+' مقابل '+G.pts[1]);
   renderTable(); paintHud();
   var keep=G.trick.slice();
   setTimeout(function(){

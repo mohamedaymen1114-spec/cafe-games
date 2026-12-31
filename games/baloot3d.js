@@ -51,10 +51,6 @@ function cardFace(suit,rank,compact){
     g.textAlign='left';
     g.font='900 92px Tajawal,sans-serif'; g.fillText(rank, 34, 100);
     g.font='900 78px Tajawal,sans-serif'; g.fillText(suit.ar, 34, 184);
-    g.save(); g.translate(W,H); g.rotate(Math.PI); g.textAlign='left';
-    g.font='900 92px Tajawal,sans-serif'; g.fillText(rank, 34, 100);
-    g.font='900 78px Tajawal,sans-serif'; g.fillText(suit.ar, 34, 184);
-    g.restore();
 
     return c;
   }
@@ -243,8 +239,8 @@ function renderTable(){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
-    m.position.set(_t*2.75, 0.02+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
-    m.rotation.set(Math.PI/2, 0, _t*0.10);
+    m.position.set(_t*2.75, 0.02+i*0.0045, 3.15-Math.abs(_t)*0.34);
+    m.rotation.set(Math.PI/2, 0, _t*0.055);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
     B.hand.push(m);
