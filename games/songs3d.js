@@ -234,7 +234,7 @@ function ensureCSS(){
     '.sng-opt:hover{background:linear-gradient(180deg,#245039,#0E2A1E)}',
     '.sng-opt.ok{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#241703;border-color:#FFE9B0}',
     '.sng-opt.no{background:linear-gradient(180deg,#8E2230,#4A1018);border-color:#E23B45}',
-    '.sng-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:120px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
+    '.sng-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:152px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
     'border:2px solid #D9A94C;border-radius:16px;padding:9px 22px;color:#F7F1DF;font:700 20px/1.3 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;white-space:nowrap}',
     '.sng-play{position:absolute;left:50%;transform:translateX(-50%);top:12px;border:2px solid #D9A94C;border-radius:14px;',
