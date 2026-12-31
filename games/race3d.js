@@ -72,20 +72,25 @@ function build(host){
   road.rotation.x=-Math.PI/2; road.position.set(0,0.01,-240); road.receiveShadow=true; sc.add(road);
 
   /* سما */
-  var sky=new THREE.Mesh(new THREE.PlaneGeometry(1600,460),
+  var sky=new THREE.Mesh(new THREE.PlaneGeometry(1600,260),
     new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false, fog:false }));
-  sky.position.set(0,150,-420); sc.add(sky);
+  sky.position.set(0,130,-420); sc.add(sky);
 
   /* جبال في الأفق */
-  var mtMat=new THREE.MeshPhysicalMaterial({ color:0x6E5433, roughness:0.95, metalness:0.02 });
-  var mtMat2=new THREE.MeshPhysicalMaterial({ color:0xB79A6E, roughness:0.95, metalness:0.02 });
-  var mtMat3=new THREE.MeshPhysicalMaterial({ color:0x8D6E45, roughness:0.95, metalness:0.02 });
-  for(var mi=0;mi<26;mi++){
-    var mx=-260+mi*22+Math.random()*12;
-    var mh=10+Math.random()*34;
-    var mt=new THREE.Mesh(new THREE.ConeGeometry(12+Math.random()*20, mh, 5+((mi%3)===0?2:0)), [mtMat,mtMat2,mtMat3][mi%3]);
-    mt.position.set(mx, mh/2-1, -200-Math.random()*70);
-    mt.rotation.y=Math.random(); sc.add(mt);
+  var mtMat=new THREE.MeshPhysicalMaterial({ color:0x8A6B45, roughness:0.95, metalness:0.02, flatShading:true });
+  var mtMat2=new THREE.MeshPhysicalMaterial({ color:0xB79A6E, roughness:0.95, metalness:0.02, flatShading:true });
+  var mtMat3=new THREE.MeshPhysicalMaterial({ color:0x9C7C52, roughness:0.95, metalness:0.02, flatShading:true });
+  for(var mi=0;mi<34;mi++){
+    var grp=mi%3;                                  /* 3 صفوف على مسافات مختلفة */
+    var depth=-150-grp*95-Math.random()*45;
+    var mx=-320+Math.random()*640;
+    var scale=grp===0?1.0:(grp===1?1.5:2.2);
+    var mh=(9+Math.random()*30)*scale;
+    var mw=(10+Math.random()*22)*scale;
+    var mt=new THREE.Mesh(new THREE.ConeGeometry(mw, mh, 5+Math.floor(Math.random()*4)), [mtMat,mtMat2,mtMat3][mi%3]);
+    mt.position.set(mx, mh/2-1.5, depth);
+    mt.rotation.y=Math.random()*3.14;
+    sc.add(mt);
   }
 
   /* حواف الطريق */
