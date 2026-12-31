@@ -208,9 +208,9 @@ function tick(dt){
   G.px += (tx-G.px)*Math.min(1, 16*dt);
   G.px=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.px));
   /* الخصم: بيلاحق الكرة بسرعة محدودة */
-  var aim=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.bx*0.92));
+  var aim=Math.max(-(TW-PADR*1.1), Math.min(TW-PADR*1.1, G.bx*0.86+(Math.random()-0.5)*0.10));
   var dd=aim-G.fx;
-  G.fx += Math.max(-(1.05+0.05*G.score[1])*dt, Math.min((1.05+0.05*G.score[1])*dt, dd));
+  G.fx += Math.max(-(0.72+0.04*G.score[1])*dt, Math.min((0.72+0.04*G.score[1])*dt, dd));
 
   if(!G.wait){
     G.bvy+=g*dt;
