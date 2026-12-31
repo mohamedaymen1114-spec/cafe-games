@@ -493,7 +493,8 @@ function drawMarks(){
   g.strokeStyle='rgba(243,197,106,.20)'; g.lineWidth=3;
   g.beginPath(); g.moveTo(MX(-2.45),MZ(-0.62)); g.lineTo(MX(2.45),MZ(-0.62)); g.stroke();
   /* مجموع الموزّع تحت كروته، جوه الطاولة */
-  var dline='الموزّع' + (S.dealer.length? '  ·  '+total(S.dealer) : '');
+  var dvis=(S.hidden&&S.dealer.length>1)? S.dealer.slice(0,1) : S.dealer;
+  var dline='الموزّع' + (dvis.length? '  ·  '+total(dvis) : '');
   g.font='900 '+Math.round(0.135*WU)+'px Tajawal, Arial, sans-serif';
   var dw=g.measureText(dline).width+0.40*WU;
   g.fillStyle='rgba(4,26,18,.78)';
