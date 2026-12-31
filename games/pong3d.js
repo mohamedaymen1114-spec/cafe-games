@@ -278,13 +278,18 @@ function fitCam(cam, aspect){
   /* نفس حساب الهوكي: بنسقط زوايا الطربيزة على الكاميرا ونبعّدها لحد ما تدخل كلها،
      فمش بتتقطع من تحت على 720 ولا على أي نسبة */
   cam.aspect=aspect;
-  var tgt=new THREE.Vector3(0,0,0.02);
-  var dir=new THREE.Vector3(1,0.70,0).normalize();
+  /* الكاميرا من طرف الطربيزة (محور الطول z) زي لاعب واقف على الطرف:
+     كده الشبكة بتبان بعرضها (شريط في النص) والمضارب بتبان قرص مستدير،
+     بدل ما كانت على الجنب فتظهر الشبكة والمضارب بحرفها */
+  var tgt=new THREE.Vector3(0,0,-0.10);
+  var dir=new THREE.Vector3(0,0.95,1).normalize();
   var hx=TW+0.16, hz=TL+0.16;
-  var pts=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz],[-hx,0.34,-hz],[hx,0.34,hz]].map(function(p){
+  /* زوايا الطربيزة + مكان المضرب القريب، عشان ما يتقطعش هو كمان */
+  var pts=[[-hx,-0.12,-hz],[hx,-0.12,-hz],[-hx,-0.12,hz],[hx,-0.12,hz],[-hx,0.34,-hz],[hx,0.34,hz],
+           [-TW,0.02,TL-0.62],[TW,0.02,TL-0.62],[-TW,0.34,TL-0.62],[TW,0.34,TL-0.62]].map(function(p){
     return new THREE.Vector3(p[0],p[1],p[2]);
   });
-  var D=1.1, ok=false;
+  var D=1.4, ok=false;
   for (var i=0;i<56 && !ok;i++){
     cam.position.copy(tgt).addScaledVector(dir, D);
     cam.lookAt(tgt); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
