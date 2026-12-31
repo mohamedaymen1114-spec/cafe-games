@@ -834,6 +834,17 @@ var CSS = `
   border:1px solid rgba(243,197,106,.32) !important;border-radius:999px !important;padding:3px 10px !important;width:max-content !important;}
 .dm-game .dm-status{left:12px !important;right:12px !important;max-width:none !important;width:auto !important;
   text-align:center !important;white-space:normal !important;}
+/* اسم الخصم ونتيجته كانوا فوق بعض جوه الشيب (سطر فوق سطر) → سطر واحد أفقي */
+.dm-game .dm-seat-head{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;gap:6px !important;flex-wrap:nowrap !important;}
+.dm-game .dm-seat-pill{display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:6px !important;height:auto !important;}
+.dm-game .dm-seat-pill .dm-seat-name,.dm-game .dm-seat-pill .dm-seat-score{position:static !important;transform:none !important;}
+/* قيمة اللعب نزلت تحت يمين على الجوخ الفاضي، بعيد عن منطقة اللعب */
+.dm-game .dm-bet{top:auto !important;bottom:8px !important;right:10px !important;left:auto !important;}
+/* شريط القيم المفتوحة بقى نصّين حجر حقيقيين مش أزرار */
+.dm-game .dm-strip b{min-width:26px !important;height:24px !important;border-radius:6px !important;
+  background:linear-gradient(180deg,#FBF6E6,#E6DCC4) !important;color:#1A2231 !important;
+  border:1px solid rgba(120,90,40,.55) !important;box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9) !important;
+  font-weight:900 !important;}
 `;
 
 function injectStyles(){
