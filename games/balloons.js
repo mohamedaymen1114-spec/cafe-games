@@ -278,19 +278,25 @@ function mount(host, ctx){
     }
     var wallet = (ctx && ctx.coins) || (window.CafeGames && CafeGames.coins && CafeGames.coins()) || null;
     if (!signed && outcome === 'win' && bonus && wallet && wallet.add){ try { wallet.add(bonus); } catch(e){} }
-    var over = el('div','bl-over');
-    over.appendChild(el('h3', null, outcome === 'win' ? 'وصلت للهدف' : 'الوقت خلص'));
-    over.appendChild(el('p', null, 'نقطك ' + S.score + ' من ' + TARGET + ' · فرّغت ' + S.popped + ' بالونة'
-      + (outcome === 'win' && bonus ? (' · كسبت ' + bonus + ' كوينز') : '')));
-    /* net, not just the prize: the player sees what the run actually left him */
-    if (S.stake){
-      var _blNet = (outcome === 'win' ? (bonus || 0) : 0) - S.stake;
-      over.appendChild(el('p','bl-net', 'صافي ' + (_blNet >= 0 ? '+' : '−') + Math.abs(_blNet) + ' كوينز'));
-    }
-    var b = el('button','bl-btn','العب تاني');
-    b.addEventListener('click', function(){ root.removeChild(over); start(false); });
-    over.appendChild(b);
-    root.appendChild(over);
+    /* the shared end screen, like every other game: dark-green card, cream text,
+       gold button. The private overlay here drew pale-blue text on a blue-black
+       veil and its button sat on the bottom bar. */
+    var _win = outcome === 'win';
+    var _net = null;
+    if (S.stake) _net = (_win ? (bonus || 0) : 0) - S.stake;
+    var _stats = [{ label:'نقطك', value:S.score }, { label:'فرّغت', value:S.popped }];
+    if (_net !== null) _stats.push({ label:'صافي', value:(_net >= 0 ? '+' : '−') + Math.abs(_net) });
+    var _again = function(){ try { start(false); } catch(e){} };
+    if (window.CafeEndScreen && CafeEndScreen.show){
+      CafeEndScreen.show({
+        win: _win,
+        title: _win ? 'وصلت للهدف' : 'الوقت خلص',
+        sub: 'الهدف ' + TARGET + ' بالونة',
+        stats: _stats,
+        button: 'العب تاني',
+        onClose: _again
+      });
+    } else { _again(); }
   }
 
   function begin(){
