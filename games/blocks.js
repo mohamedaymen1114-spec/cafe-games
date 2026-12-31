@@ -19,7 +19,7 @@ var CSS = `
 .bk-stage{flex:1 1 auto;min-height:0;display:grid;place-items:center}
 .bk-grid{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));
   gap:3px;padding:6px;border-radius:16px;width:100%;max-width:min(100%,58vh);aspect-ratio:1/1;
-  background:rgba(6,12,9,.8);box-shadow:inset 0 0 0 2px rgba(243,197,106,.25),0 14px 30px rgba(0,0,0,.5);touch-action:manipulation}
+  background:linear-gradient(180deg,#0F4A2F,#0A3A24);box-shadow:inset 0 0 0 2px rgba(243,197,106,.25),0 14px 30px rgba(0,0,0,.5);touch-action:manipulation}
 .bk-cell{position:relative;border-radius:7px;background:rgba(255,246,220,.045);border:0;padding:0}
 .bk-cell.hint{background:rgba(243,197,106,.20);box-shadow:inset 0 0 0 2px rgba(243,197,106,.6)}
 .bk-blk{position:absolute;inset:0;border-radius:7px;

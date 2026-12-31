@@ -215,19 +215,26 @@ function mount(host, ctx){
     var wallet = (ctx && ctx.coins) || (window.CafeGames && CafeGames.coins && CafeGames.coins()) || null;
     if (!signed && outcome === 'win' && bonus && wallet && wallet.add){ try { wallet.add(bonus); } catch(e){} }
     if (outcome === 'win' && window.CafeAudio){ try { CafeAudio.sfx('fanfare'); } catch(e){} }
-    var over = el('div','gd-over');
-    over.appendChild(el('h3', null, outcome === 'win' ? 'الرف خلص' : 'الحركات خلصت'));
-    over.appendChild(el('p', null, outcome === 'win'
-      ? ('كسبت ' + (bonus || 0) + ' كوينز · ' + (MOVES - S.moves) + ' حركة')
-      : ('فاضل ' + S.board.reduce(function(n,col){ return n+col.length; },0) + ' حاجة على الرف')));
+    /* the shared end screen: card, cream text, gold button, never under the bar */
+    var _gw = outcome === 'win';
+    var _gstats = _gw
+      ? [{ label:'كسبت', value:(bonus || 0) }, { label:'حركات فاضلة', value:(MOVES - S.moves) }]
+      : [{ label:'فاضل على الرف', value:S.board.reduce(function(n,col){ return n+col.length; },0) }];
     if (S.stake){
-      var _gdNet = (outcome === 'win' ? (bonus || 0) : 0) - S.stake;
-      over.appendChild(el('p','gd-net', 'صافي ' + (_gdNet >= 0 ? '+' : '−') + Math.abs(_gdNet) + ' كوينز'));
+      var _gdNet = (_gw ? (bonus || 0) : 0) - S.stake;
+      _gstats.push({ label:'صافي', value:(_gdNet >= 0 ? '+' : '−') + Math.abs(_gdNet) });
     }
-    var b = el('button','gd-btn', 'العب تاني');
-    b.addEventListener('click', function(){ root.removeChild(over); start(true); });
-    over.appendChild(b);
-    root.appendChild(over);
+    var _gagain = function(){ try { start(true); } catch(e){} };
+    if (window.CafeEndScreen && CafeEndScreen.show){
+      CafeEndScreen.show({
+        win: _gw,
+        title: _gw ? 'الرف خلص' : 'الحركات خلصت',
+        sub: _gw ? 'شلت الرف كله' : 'جرّب تاني',
+        stats: _gstats,
+        button: 'العب تاني',
+        onClose: _gagain
+      });
+    } else { _gagain(); }
   }
 
   function start(free){

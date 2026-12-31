@@ -171,16 +171,21 @@ function trySwap(a, b){
   });
 }
 function endGame(){
-  if (!S.overEl) return;
-  S.overEl.innerHTML = '';
   var won = S.score >= S.target;
-  var h = document.createElement('h3'); h.textContent = won ? 'وصلت للهدف' : 'خلصت الحركات';
-  var p = document.createElement('p'); p.textContent = 'مجموعك ' + num(S.score) + ' · الهدف ' + num(S.target);
-  var again = document.createElement('button'); again.className = 'cd-btn'; again.textContent = 'من جديد';
-  again.onclick = function(){ start(); };
-  S.overEl.appendChild(h); S.overEl.appendChild(p); S.overEl.appendChild(again);
-  S.overEl.style.display = 'grid';
+  /* the shared end screen: card, cream text, gold button, never under the bar */
+  if (S.overEl){ S.overEl.innerHTML = ''; S.overEl.style.display = 'none'; }
   snd(won ? 'win' : 'lose');
+  var again = function(){ try { start(); } catch(e){} };
+  if (window.CafeEndScreen && CafeEndScreen.show){
+    CafeEndScreen.show({
+      win: won,
+      title: won ? 'وصلت للهدف' : 'خلصت الحركات',
+      sub: 'الهدف ' + S.target,
+      stats: [{ label:'مجموعك', value: S.score }, { label:'الهدف', value: S.target }],
+      button: 'من جديد',
+      onClose: again
+    });
+  } else { again(); }
 }
 function start(){
   makeGrid();
