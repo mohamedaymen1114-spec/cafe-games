@@ -151,14 +151,14 @@ function build(host){
     var fz=-4.6-fr2*1.6;
     var frame=new THREE.Mesh(new THREE.BoxGeometry(0.10,1.5,1.15), mat(0xD9A94C,0.28,0.9,0.6));
     frame.position.set(9.72,3.6,fz); sc.add(frame);
-    var art=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.25,0.92), mat([0x2E6E9E,0x8A3B2A,0x2E5B4A][fr2],0.6,0.1,0.3));
+    var art=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.25,0.92), mat([0x6FB4E0,0xC86A50][fr2],0.45,0.05,0.35));
     art.position.set(9.66,3.6,fz); sc.add(art);
   }
   for(var fr3=0;fr3<2;fr3++){
     var bx=(fr3?6.9:-6.9);
     var fr=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.5,0.10), mat(0xD9A94C,0.28,0.9,0.6));
     fr.position.set(bx,3.5,-6.14); sc.add(fr);
-    var ar=new THREE.Mesh(new THREE.BoxGeometry(0.92,1.25,0.06), mat([0x2E5B4A,0x8A3B2A][fr3],0.6,0.1,0.3));
+    var ar=new THREE.Mesh(new THREE.BoxGeometry(0.92,1.25,0.06), mat([0x62B08A,0xD98A5A][fr3],0.45,0.05,0.35));
     ar.position.set(bx,3.5,-6.08); sc.add(ar);
   }
 
@@ -246,6 +246,18 @@ function makeCustomer(item, sit){
     shin2.position.set(sd*0.13,0.10,0.06); g.add(shin2);
     var foot2=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.09,0.30), mat(0x1A1A20,0.6,0.15,0.2));
     foot2.position.set(sd*0.13,0.05,0.10); g.add(foot2);
+    if(sit){
+      /* إيدين على حرف الترابيزة */
+      var up2=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.075,0.26,10), shirtMat);
+      up2.position.set(sd*0.40,1.08,0.04); up2.rotation.z=sd*0.16; up2.castShadow=true; g.add(up2);
+      var el2=new THREE.Mesh(new THREE.SphereGeometry(0.076,10,8), skinMat);
+      el2.position.set(sd*0.43,0.98,0.06); g.add(el2);
+      var fo2=new THREE.Mesh(new THREE.CylinderGeometry(0.066,0.056,0.40,10), skinMat);
+      fo2.position.set(sd*0.43,0.94,0.26); fo2.rotation.x=Math.PI/2; fo2.castShadow=true; g.add(fo2);
+      var ha2=new THREE.Mesh(new THREE.SphereGeometry(0.076,12,10), skinMat);
+      ha2.position.set(sd*0.43,0.94,0.48); g.add(ha2);
+      return;
+    }
     /* دراع بكوع: عضد + ساعد */
     var upper=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.075,0.30,10), shirtMat);
     upper.position.set(sd*0.40,1.16,0.02); upper.rotation.z=sd*0.20; upper.castShadow=true; g.add(upper);
@@ -258,20 +270,20 @@ function makeCustomer(item, sit){
   });
   var neck=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.11,0.11,12), skinMat);
   neck.position.y=1.40; g.add(neck);
-  var head=new THREE.Mesh(new THREE.SphereGeometry(0.20,26,20), skinMat);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(0.215,26,20), skinMat);
   head.position.y=1.60; head.scale.set(1,1.12,0.96); head.castShadow=true; g.add(head);
-  var hair=new THREE.Mesh(new THREE.SphereGeometry(0.212,24,16,0,Math.PI*2,0,Math.PI*0.52), mat(0x241811,0.72,0.05,0.2));
-  hair.position.y=1.64; g.add(hair);
+  var hair=new THREE.Mesh(new THREE.SphereGeometry(0.221,24,16,0,Math.PI*2,0,Math.PI*0.34), mat(0x241811,0.72,0.05,0.2));
+  hair.position.y=1.60; g.add(hair);
   [-1,1].forEach(function(sd){
     var eye=new THREE.Mesh(new THREE.SphereGeometry(0.031,10,8), new THREE.MeshBasicMaterial({ color:0x1A1A1A }));
-    eye.position.set(sd*0.075,1.632,0.183); g.add(eye);
+    eye.position.set(sd*0.080,1.628,0.196); g.add(eye);
     var brow=new THREE.Mesh(new THREE.BoxGeometry(0.064,0.016,0.014), mat(0x2A1D14,0.8,0.02,0.1));
-    brow.position.set(sd*0.076,1.692,0.180); g.add(brow);
+    brow.position.set(sd*0.081,1.694,0.190); g.add(brow);
   });
   var nose=new THREE.Mesh(new THREE.ConeGeometry(0.037,0.088,10), skinMat);
-  nose.position.set(0,1.578,0.196); nose.rotation.x=Math.PI/2; g.add(nose);
+  nose.position.set(0,1.572,0.210); nose.rotation.x=Math.PI/2; g.add(nose);
   var mouth=new THREE.Mesh(new THREE.BoxGeometry(0.088,0.026,0.020), new THREE.MeshBasicMaterial({ color:0x8A3B2A }));
-  mouth.position.set(0,1.528,0.190); g.add(mouth);
+  mouth.position.set(0,1.522,0.202); g.add(mouth);
   return g;
 }
 
