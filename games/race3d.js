@@ -53,7 +53,7 @@ function build(host){
   host.appendChild(ren.domElement);
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x1E4E74);
-  sc.fog=new THREE.Fog(0x2A6A96, 45, 165);
+  sc.fog=new THREE.Fog(0xE6D2A6, 70, 230);
   var cam=new THREE.PerspectiveCamera(58, W/H, 0.1, 300);
   cam.position.set(0, 4.6, 9.5); cam.lookAt(0, 1.2, -6);
 
@@ -74,13 +74,24 @@ function build(host){
   /* سما */
   var sky=new THREE.Mesh(new THREE.PlaneGeometry(420,95),
     new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false, fog:false }));
-  sky.position.set(0,47,-170); sc.add(sky);
+  sky.position.set(0,40,-170); sc.add(sky);
+
+  /* جبال في الأفق */
+  var mtMat=new THREE.MeshPhysicalMaterial({ color:0x8A6B45, roughness:0.95, metalness:0.02 });
+  var mtMat2=new THREE.MeshPhysicalMaterial({ color:0xA8875C, roughness:0.95, metalness:0.02 });
+  for(var mi=0;mi<16;mi++){
+    var mx=-190+mi*26+Math.random()*10;
+    var mh=14+Math.random()*22;
+    var mt=new THREE.Mesh(new THREE.ConeGeometry(16+Math.random()*14, mh, 7), mi%2?mtMat:mtMat2);
+    mt.position.set(mx, mh/2-1, -175-Math.random()*30);
+    mt.rotation.y=Math.random(); sc.add(mt);
+  }
 
   /* حواف الطريق */
   var kerbMat=new THREE.MeshPhysicalMaterial({ color:0x2A1B04, roughness:0.9, metalness:0.05 });
   [-1,1].forEach(function(s){
     var k=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.16,600), kerbMat);
-    k.position.set(s*(ROADW/2+0.27), 0.08, -240); k.receiveShadow=true; sc.add(k);
+    k.position.set(s*(ROADW/2+0.46), 0.09, -240); k.receiveShadow=true; sc.add(k);
   });
 
   /* شجيرات وحجار على الجنبين */
@@ -102,30 +113,57 @@ function build(host){
 
   /* السيارة */
   var car=new THREE.Group();
-  var bodyMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.28, metalness:0.55, clearcoat:0.9, envMapIntensity:1.1 });
-  var body=new THREE.Mesh(new THREE.BoxGeometry(1.72,0.50,4.1), bodyMat);
-  body.position.y=0.58; body.castShadow=true; car.add(body);
-  var cabin=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.46,1.9),
-    new THREE.MeshPhysicalMaterial({ color:0x0E2A3C, roughness:0.12, metalness:0.4, clearcoat:1.0 }));
-  cabin.position.set(0,1.02,-0.15); cabin.castShadow=true; car.add(cabin);
-  var wing=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.07,0.34), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.85 }));
-  wing.position.set(0,1.02,1.95); car.add(wing);
-  var wheelMat=new THREE.MeshPhysicalMaterial({ color:0x14100C, roughness:0.85, metalness:0.1 });
+  var bodyMat=new THREE.MeshPhysicalMaterial({ color:0xE23B45, roughness:0.22, metalness:0.55, clearcoat:1.0, clearcoatRoughness:0.08, envMapIntensity:1.2 });
+  var prof=new THREE.Shape();
+  prof.moveTo(0.00,0.16); prof.lineTo(0.06,0.40); prof.lineTo(0.62,0.50);
+  prof.lineTo(1.02,0.54); prof.lineTo(1.46,0.96); prof.lineTo(2.46,1.00);
+  prof.lineTo(2.86,0.62); prof.lineTo(3.06,0.50); prof.lineTo(3.10,0.16);
+  prof.lineTo(0.00,0.16);
+  var ext=new THREE.ExtrudeGeometry(prof,{ depth:1.62, bevelEnabled:true, bevelSize:0.10, bevelThickness:0.10, bevelSegments:3, steps:1 });
+  var body=new THREE.Mesh(ext, bodyMat);
+  body.rotation.y=-Math.PI/2; body.position.set(0.81,0.05,-1.55);
+  body.castShadow=true; body.receiveShadow=true; car.add(body);
+
+  /* زجاج أمامي وخلفي */
+  var glassMat=new THREE.MeshPhysicalMaterial({ color:0x0B2233, roughness:0.06, metalness:0.35, clearcoat:1.0, envMapIntensity:1.4 });
+  var ws=new THREE.Mesh(new THREE.BoxGeometry(1.44,0.50,0.06), glassMat);
+  ws.position.set(0,0.80,-0.30); ws.rotation.x=-0.72; car.add(ws);
+  var rw=new THREE.Mesh(new THREE.BoxGeometry(1.38,0.40,0.06), glassMat);
+  rw.position.set(0,0.80,0.62); rw.rotation.x=0.62; car.add(rw);
+  [-1,1].forEach(function(sd){
+    var sw=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.32,1.30), glassMat);
+    sw.position.set(sd*0.80,0.80,0.16); car.add(sw);
+  });
+
+  /* عجلات */
+  var wheelMat=new THREE.MeshPhysicalMaterial({ color:0x14100C, roughness:0.88, metalness:0.08 });
+  var rimMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.4 });
   var wheels=[];
-  [[-0.92,0.38,1.30],[0.92,0.38,1.30],[-0.92,0.38,-1.30],[0.92,0.38,-1.30]].forEach(function(p){
-    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.40,0.34,20), wheelMat);
-    w.rotation.z=Math.PI/2; w.position.set(p[0],p[1],p[2]); w.castShadow=true; car.add(w); wheels.push(w);
+  [[-0.86,1.02],[0.86,1.02],[-0.86,-1.02],[0.86,-1.02]].forEach(function(pz){
+    var g=new THREE.Group();
+    var t=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.34,22), wheelMat);
+    t.rotation.z=Math.PI/2; t.castShadow=true; g.add(t);
+    var rim=new THREE.Mesh(new THREE.CylinderGeometry(0.23,0.23,0.36,18), rimMat);
+    rim.rotation.z=Math.PI/2; g.add(rim);
+    g.position.set(pz[0],0.42,pz[1]); car.add(g); wheels.push(g);
   });
-  var hl=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.14,0.08), new THREE.MeshBasicMaterial({ color:0xFFF2C0 }));
-  hl.position.set(-0.6,0.66,-2.06); car.add(hl);
-  var hl2=hl.clone(); hl2.position.x=0.6; car.add(hl2);
+
+  /* كشافات + تيل + إكصدام */
+  var hlMat=new THREE.MeshBasicMaterial({ color:0xFFF6CC });
+  [-0.52,0.52].forEach(function(x){
+    var hl=new THREE.Mesh(new THREE.BoxGeometry(0.40,0.15,0.09), hlMat);
+    hl.position.set(x,0.50,-1.60); car.add(hl);
+  });
   var tailMat=new THREE.MeshBasicMaterial({ color:0xFF3A2E });
-  [-0.55,0.55].forEach(function(x){
-    var tl=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.14,0.07), tailMat);
-    tl.position.set(x,0.62,2.06); car.add(tl);
+  [-0.52,0.52].forEach(function(x){
+    var tl=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.14,0.08), tailMat);
+    tl.position.set(x,0.52,1.60); car.add(tl);
   });
-  var bumper=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.16,0.12), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.85 }));
-  bumper.position.set(0,0.36,2.10); car.add(bumper);
+  var bumpMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.26, metalness:0.9, envMapIntensity:1.3 });
+  var bumper=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.15,0.14), bumpMat);
+  bumper.position.set(0,0.24,1.60); car.add(bumper);
+  var wing=new THREE.Mesh(new THREE.BoxGeometry(1.45,0.06,0.30), bumpMat);
+  wing.position.set(0,1.05,1.42); car.add(wing);
   car.position.set(0,0,0); sc.add(car);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.car=car; B.wheels=wheels; B.roadMat=roadMat; B.W=W; B.H=H;
@@ -175,7 +213,7 @@ function tick(dt){
   G.speed=Math.min(46, 16+G.t*0.55);
   G.dist+=G.speed*dt;
   if(B.roadMat && B.roadMat.map){ B.roadMat.map.offset.y = (B.roadMat.map.offset.y + G.speed*dt/600*26) % 1; }
-  B.wheels.forEach(function(w){ w.rotation.x -= G.speed*dt*2.6; });
+  B.wheels.forEach(function(w){ w.children.forEach(function(ch){ ch.rotation.x -= G.speed*dt*2.6; }); });
   B.car.position.x += (G.x - B.car.position.x)*Math.min(1,dt*9);
   B.car.rotation.z = (G.x - B.car.position.x)*-0.06;
   B.car.position.y = Math.sin(G.t*9)*0.012;
