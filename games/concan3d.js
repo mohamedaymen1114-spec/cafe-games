@@ -46,8 +46,8 @@ function feltCanvas(){
   return c;
 }
 function faceCanvas(card,compact){
-  var W=256,H=384,c=cv(W,H),g=c.getContext('2d');
-  g.fillStyle='#FBF7EE'; g.fillRect(0,0,W,H);
+  var W=256,H=384,S=4,c=cv(W*S,H*S),g=c.getContext('2d'); g.scale(S,S);
+  g.fillStyle='#FFFFFF'; g.fillRect(0,0,W,H);
   var grd=g.createLinearGradient(0,0,W,H);
   grd.addColorStop(0,'rgba(255,255,255,0.9)'); grd.addColorStop(1,'rgba(226,218,198,0.9)');
   g.fillStyle=grd; g.fillRect(0,0,W,H);
@@ -120,7 +120,11 @@ function buildMats(){
 }
 function faceMat(card,compact){
   var key=(isJoker(card)?'JOKER':(card.r+card.s))+(compact?'h':'');
-  if(!MAT.faces[key]) MAT.faces[key]=new THREE.MeshPhysicalMaterial({ map:tex(faceCanvas(card,compact),1,1), roughness:0.44, clearcoat:0.55, clearcoatRoughness:0.20, envMapIntensity:0.65, sheen:0.10, sheenRoughness:0.65, sheenColor:new THREE.Color(0xFFF3DC), toneMapped:false });
+  if(!MAT.faces[key]){
+    var _ft2=tex(faceCanvas(card,compact),1,1);
+    try{ if(THREE.SRGBColorSpace!==undefined) _ft2.colorSpace=THREE.SRGBColorSpace; }catch(e){}
+    MAT.faces[key]=new THREE.MeshBasicMaterial({ map:_ft2, transparent:false, opacity:1, toneMapped:false });
+  }
   return MAT.faces[key];
 }
 function backMat(){
@@ -366,8 +370,9 @@ function renderTable(){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var sel=G.sel.indexOf(i)>=0;
-    m.position.set((i-(n-1)/2)*(window.Cards3D&&Cards3D.handSpacing?Cards3D.handSpacing(THREE,B.cam,G.hands[0].length,3.15,0.66,0.43):0.56), sel?0.14:0.02, 3.15);
-    m.rotation.set(Math.PI/2,0,0);
+    var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
+    m.position.set(_t*2.75, (sel?0.14:0.02)+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
+    m.rotation.set(Math.PI/2, 0, -_t*0.16);
     m.userData.idx=i;
     m.userData.card=c;
     m.traverse(function(o){ o.userData.idx=i; o.userData.card=c; });

@@ -43,11 +43,8 @@ function feltCanvas(){
   return c;
 }
 function cardFace(suit,rank,compact){
-  var W=256,H=384,c=cv(W,H),g=c.getContext('2d');
-  g.fillStyle='#FBF7EE'; g.fillRect(0,0,W,H);
-  var grd=g.createLinearGradient(0,0,W,H);
-  grd.addColorStop(0,'rgba(255,255,255,0.9)'); grd.addColorStop(1,'rgba(228,220,200,0.9)');
-  g.fillStyle=grd; g.fillRect(0,0,W,H);
+  var W=256,H=384,S=4,c=cv(W*S,H*S),g=c.getContext('2d'); g.scale(S,S);
+  g.fillStyle='#FFFFFF'; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(120,104,70,0.5)'; g.lineWidth=4; g.strokeRect(6,6,W-12,H-12);
   if(compact){
     var _cc=suit.color; g.fillStyle=_cc; g.textAlign='right';
@@ -108,8 +105,10 @@ function buildMats(){
 function faceMat(card,compact){
   var key=card.r+card.s+(compact?'h':'');
   if(!MAT.cardFace[key]){
-    MAT.cardFace[key]=new THREE.MeshPhysicalMaterial({ map:tex(cardFace({ar:suitOf(card.s).ar,color:suitOf(card.s).color},card.r,compact),1,1),
-      roughness:0.44, clearcoat:0.55, clearcoatRoughness:0.20, envMapIntensity:0.65, sheen:0.10, sheenRoughness:0.65, sheenColor:new THREE.Color(0xFFF3DC), toneMapped:false });
+    /* وش الكارت مش بيتأثر بالضوء خالص: بيطلع زي ما هو مرسوم بالظبط */
+    var _ft=tex(cardFace({ar:suitOf(card.s).ar,color:suitOf(card.s).color},card.r,compact),1,1);
+    try{ if(THREE.SRGBColorSpace!==undefined) _ft.colorSpace=THREE.SRGBColorSpace; }catch(e){}
+    MAT.cardFace[key]=new THREE.MeshBasicMaterial({ map:_ft, transparent:false, opacity:1, toneMapped:false });
   }
   return MAT.cardFace[key];
 }
@@ -249,8 +248,9 @@ function renderTable(){
   G.hands[0].forEach(function(c,i){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
-    m.position.set((i-(n-1)/2)*(window.Cards3D&&Cards3D.handSpacing?Cards3D.handSpacing(THREE,B.cam,G.hands[0].length,3.15,0.66,0.43):0.56), 0.02, 3.15);
-    m.rotation.x=Math.PI/2; m.rotation.z=0.0;
+    var _n=G.hands[0].length, _t=(_n>1)?(i-(_n-1)/2)/((_n-1)/2):0;
+    m.position.set(_t*2.75, 0.02+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
+    m.rotation.set(Math.PI/2, 0, -_t*0.16);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
     B.hand.push(m);
