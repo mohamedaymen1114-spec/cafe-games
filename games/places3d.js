@@ -307,7 +307,10 @@ function onResize(){
   if(!B.ren) return;
   var host=B.ren.domElement.parentElement;
   var W=host?host.clientWidth:innerWidth, H=host?host.clientHeight:innerHeight;
-  B.ren.setSize(W,H,false); B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
+  B.ren.setSize(W,H,false); var _A=(W>0&&H>0)?(W/H):1.6; if(!isFinite(_A)||_A<=0)_A=1.6;
+    var _base=B.cam.userData._fov||B.cam.fov; B.cam.userData._fov=_base;
+    B.cam.fov=(_A<1.05)?Math.min(78, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.6/_A)*180/Math.PI):_base;
+    B.cam.aspect=_A; B.cam.updateProjectionMatrix();
 }
 try{
   if(window.CafeGames && CafeGames.register){
