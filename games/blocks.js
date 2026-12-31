@@ -11,7 +11,6 @@ var CSS = `
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 html body .cafe-host .bk-body{flex-direction:column!important;gap:10px!important;align-items:center!important;justify-content:flex-start!important}
 html body .cafe-host .bk-stage{width:100%!important;max-width:none!important;flex:1 1 auto!important;min-height:0!important;place-items:center!important}
-html body .cafe-host .bk-grid{width:100%!important;height:auto!important;max-width:none!important;aspect-ratio:1/1!important}
 html body .cafe-host .bk-tray{flex-direction:row!important;width:100%!important;height:auto!important;flex:0 0 auto!important;justify-content:center!important;gap:8px!important;box-sizing:border-box!important}
 html body .cafe-host .bk-tray .bk-piece{flex:0 0 auto!important;width:auto!important;height:auto!important;align-items:center!important}
 html body .cafe-host .bk-root.bk-root{padding-top:46px!important;padding-bottom:8px!important;padding-left:8px!important;padding-right:8px!important}
@@ -226,15 +225,13 @@ function layout(){
   var h = host.clientHeight || 0;
   if (!h) return;
   /* الأول بنحسب خلية من الارتفاع، ومنها عرض الشريط، وبعدها اللوح = أصغر الاتنين */
-  var cellH = Math.max(8, Math.floor((h - 12) / 8) - 2);
-  var trayW = cellH * 4 + 40;
-  var w = (host.clientWidth || 0) - trayW - 20;
-  if (w < 160) w = 160;
-  var side = Math.max(200, Math.floor(Math.min(w, h)));
+  var hostW = (host.clientWidth || 0);
+  /* الشريط بقى تحت اللوح (عمود) — اللوح مربع بياخد أصغر الاتنين */
+  var side = Math.max(200, Math.floor(Math.min(hostW, h * 0.76)));
   S.gridEl.style.width = side + 'px';
   S.gridEl.style.height = side + 'px';
   S.gridEl.style.maxWidth = 'none';
-  if (S.stageEl){ S.stageEl.style.maxWidth = side + 'px'; }
+  if (S.stageEl){ S.stageEl.style.maxWidth = 'none'; }
   /* خلية الشريط = خلية اللوح، عشان اللاعب يشوف القطعة بمقاسها الحقيقي */
   var cell = Math.max(8, Math.floor((side - 12) / 8) - 2);
   S.cell = cell;
