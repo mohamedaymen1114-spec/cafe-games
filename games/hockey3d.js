@@ -148,8 +148,7 @@ function hudHtml(){
       '<div class="hk-box"><span>الخصم</span><b id="hk-foe">0</b></div>'+
       '<div class="hk-box"><span>الأول لـ</span><b>5</b></div>'+
     '</div>'+
-  '</div>'+
-  '<div class="hk-msg" id="hk-msg" style="position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:9;pointer-events:none;font:900 16px Tajawal,sans-serif;color:#FFE6C0;background:rgba(8,20,16,.92);border:1px solid rgba(255,206,140,.45);border-radius:13px;padding:7px 20px;box-shadow:0 8px 22px rgba(0,0,0,.55);white-space:nowrap">حرّك مضربك بإيدك</div>';
+  '</div>'+';
 }
 function paintHud(){
   if(!HUD||!G) return;
@@ -286,6 +285,12 @@ function mount(host){
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
   var hud=document.createElement('div'); hud.style.cssText='position:absolute;inset:0;z-index:3;pointer-events:none';
   hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
+  var _oldM=document.getElementById('hk-msg'); if(_oldM) _oldM.remove();
+  var _msg=document.createElement('div'); _msg.id='hk-msg'; _msg.textContent='حرّك مضربك بإيدك';
+  _msg.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
+    'font:900 16px Tajawal,sans-serif;color:#FFE6C0;background:rgba(8,20,16,.92);border:1px solid rgba(255,206,140,.45);'+
+    'border-radius:13px;padding:7px 20px;box-shadow:0 8px 22px rgba(0,0,0,.55);white-space:nowrap;direction:rtl';
+  document.body.appendChild(_msg);
 
   newGame(); paintHud();
   setTimeout(function(){ try{ onResize(); }catch(e){} }, 90);
@@ -320,6 +325,7 @@ function mount(host){
     cancelAnimationFrame(B.raf);
     window.removeEventListener('resize', onResize);
     clearInterval(chk);
+    var _m2=document.getElementById('hk-msg'); if(_m2) _m2.remove();
     try{ B.ren.dispose(); }catch(e){}
   }};
 }
