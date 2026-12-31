@@ -148,7 +148,7 @@ function hudHtml(){
       '<div class="hk-box"><span>الخصم</span><b id="hk-foe">0</b></div>'+
       '<div class="hk-box"><span>الأول لـ</span><b>5</b></div>'+
     '</div>'+
-  '</div>'+';
+  '</div>';
 }
 function paintHud(){
   if(!HUD||!G) return;
@@ -156,7 +156,7 @@ function paintHud(){
   if(a) a.textContent=String(G.score[0]);
   if(b) b.textContent=String(G.score[1]);
 }
-function say(t){ if(G) G.msg=t; var m=HUD?HUD.querySelector('#hk-msg'):null; if(m) m.textContent=t; }
+function say(t){ if(G) G.msg=t; var m=document.getElementById('hk-msg'); if(m) m.textContent=t; }
 
 function serve(dir){
   G.bx=0; G.bz=dir>0?-0.6:0.6;
