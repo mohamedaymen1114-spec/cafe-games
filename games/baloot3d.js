@@ -47,9 +47,13 @@ function cardFace(suit,rank,compact){
   g.fillStyle='#FFFFFF'; g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(120,104,70,0.5)'; g.lineWidth=4; g.strokeRect(6,6,W-12,H-12);
   if(compact){
-    var _cc=suit.color; g.fillStyle=_cc; g.textAlign='left';
+    var _cc=suit.color; g.fillStyle=_cc;
+    g.textAlign='left';
     g.font='900 92px Tajawal,sans-serif'; g.fillText(rank, 34, 100);
     g.font='900 78px Tajawal,sans-serif'; g.fillText(suit.ar, 34, 184);
+    g.textAlign='right';
+    g.font='900 92px Tajawal,sans-serif'; g.fillText(rank, W-34, 100);
+    g.font='900 78px Tajawal,sans-serif'; g.fillText(suit.ar, W-34, 184);
     g.globalAlpha=0.07; g.textAlign='center'; g.font='900 210px Tajawal,sans-serif';
     g.fillText(suit.ar, W/2, H/2+90); g.globalAlpha=1;
     return c;
@@ -240,7 +244,7 @@ function renderTable(){
     var n=G.hands[0].length;
     var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
     m.position.set(_t*2.75, 0.02+(1-Math.abs(_t))*0.035, 3.15-Math.abs(_t)*0.34);
-    m.rotation.set(Math.PI/2, 0, _t*0.14);
+    m.rotation.set(Math.PI/2, 0, _t*0.10);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });
     B.hand.push(m);
