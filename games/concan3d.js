@@ -173,7 +173,7 @@ function build(host){
   scene.add(new THREE.AmbientLight(0xFFEBD2,0.18));
   var key=new THREE.SpotLight(0xFFF0D6,210,34,Math.PI/4.4,0.5,1.3);
   key.position.set(-3,9.5,6); key.target.position.set(0,0,0);
-  key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0005; key.shadow.normalBias=0.02; key.shadow.radius=4;
+  key.castShadow=true; key.shadow.mapSize.set(1024,1024); key.shadow.bias=-0.0005; key.shadow.normalBias=0.02; key.shadow.radius=4;
   key.shadow.camera.near=2; key.shadow.camera.far=30;
   scene.add(key); scene.add(key.target);
   var fill=new THREE.DirectionalLight(0xFFD9AE,0.32); fill.position.set(7,5,-4); scene.add(fill);
@@ -188,7 +188,7 @@ function fitCam(cam,W,H){
   cam.position.set(0,7.0,8.8); cam.lookAt(0,-0.2,0.2);
   if(a>1.35){ cam.position.set(0,6.6,8.2); cam.lookAt(0,-0.15,0.25); cam.fov=39; }
   /* بورتريه: الكاميرا تبعد بنسبة تحفظ إيد الكروت والخصوم جوه الشاشة (كانت بتتقص من الناحيتين) */
-  if(a<0.75){ var _k=1.45; cam.position.set(0,7.0*_k,8.8*_k); cam.lookAt(0,-0.2,0.2); }
+  if(a<0.75){ var _k=1.58; cam.position.set(0,7.0*_k,8.8*_k); cam.lookAt(0,-0.2,0.2); }
   cam.aspect=a; cam.updateProjectionMatrix();
 }
 function onResize(){
@@ -492,9 +492,9 @@ var CSS=''+
 '.cc-acts button:active{transform:translateY(2px)}'+
 '.cc-seat{position:absolute;z-index:3;font:900 13px Tajawal,sans-serif;color:#FFE9C4;'+
   'background:rgba(8,28,26,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none}'+
-'.cc-me{left:50%;transform:translateX(-50%);bottom:86px;background:rgba(217,169,76,.9);color:#2A1708}'+
+'.cc-me{left:50%;transform:translateX(-50%);bottom:186px;background:rgba(217,169,76,.9);color:#2A1708}'+
 '.cc-partner{left:50%;transform:translateX(-50%);top:196px}'+
-'.cc-melds{position:absolute;left:50%;transform:translateX(-50%);top:46%;z-index:3;pointer-events:none;font:800 13px Tajawal,sans-serif;color:#FFF8EA!important;background:rgba(6,18,12,.86)!important;border:1px solid rgba(243,197,106,.6)!important;font-weight:900;border-radius:12px;padding:5px 16px}'+
+'.cc-melds{position:absolute;left:50%;transform:translateX(-50%);top:82px;z-index:3;pointer-events:none;font:800 13px Tajawal,sans-serif;color:#FFF8EA!important;background:rgba(6,18,12,.86)!important;border:1px solid rgba(243,197,106,.6)!important;font-weight:900;border-radius:12px;padding:5px 16px}'+
 '.cc-left{left:27%;top:24%}'+
 '.cc-right{right:27%;top:24%}';
 function actions(){
