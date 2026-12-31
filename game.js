@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1716';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1717';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6158,6 +6158,7 @@ var LOBBY_CSS = `
 .ge-two{display:flex;gap:12px;flex:1 1 auto;min-height:0;align-items:stretch}
 .ge-two>.ge-fill{flex:1 1 42%}
 .ge-two>.ge-shopwrap{flex:1 1 58%}
+.ge-two.ge-two-solo>.ge-shopwrap{flex:1 1 100%}
 @media (orientation:portrait){.ge-two{flex-direction:column}.ge-two>.ge-fill,.ge-two>.ge-shopwrap{flex:0 0 auto}}
 .ge-shopwrap{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden;justify-content:center}
 .ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:0 0 auto;align-items:stretch}
@@ -7210,8 +7211,9 @@ function renderLobbyHome(){
     /* settings and shop side by side: the landscape width carries both, so neither the
        settings cards nor the shop cards get cut off by the action bar */
     var midRow = el('div','ge-two');
-    midRow.appendChild(entryFill(id, g));
-    midRow.appendChild(shopWrap);
+    var fillEl = entryFill(id, g);
+    if (fillEl.childNodes.length){ midRow.appendChild(fillEl); midRow.appendChild(shopWrap); }
+    else { midRow.classList.add('ge-two-solo'); midRow.appendChild(shopWrap); }
     root.appendChild(midRow);
     fillGameShop(strip, id);
 
