@@ -123,6 +123,7 @@ function build(){
     if (opts && opts.rot) obj.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
     if (opts && opts.pos) obj.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
     /* fit the WHOLE object: bounding sphere against the vertical fov, then back off 15% */
+    obj.updateMatrixWorld(true);
     var _bb = new THREE.Box3().setFromObject(obj);
     var _sp = _bb.getBoundingSphere(new THREE.Sphere());
     var _half = (cam.fov * Math.PI / 180) / 2;
