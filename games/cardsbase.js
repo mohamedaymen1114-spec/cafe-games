@@ -179,7 +179,7 @@
       uv.needsUpdate = true;
       face.rotateX(-Math.PI/2);
       C._faceGeo = face;
-      C._edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xF4EDDD, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.5 });
+      C._edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xE6DCC4, roughness: 0.78, clearcoat: 0.04, clearcoatRoughness: 0.5, envMapIntensity: 0.18 });
       C._edgeMats = { '16707005': C._edgeMat };
     }
     /* a card lying face down must read as its BACK from every angle. the cream paper
@@ -188,7 +188,7 @@
     var edgeMat = C._edgeMat;
     if (edgeHex != null){
       var key = String(edgeHex);
-      if (!C._edgeMats[key]) C._edgeMats[key] = new THREE.MeshPhysicalMaterial({ color: edgeHex, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.5 });
+      if (!C._edgeMats[key]) C._edgeMats[key] = new THREE.MeshPhysicalMaterial({ color: edgeHex, roughness: 0.78, clearcoat: 0.04, clearcoatRoughness: 0.5, envMapIntensity: 0.18 });
       edgeMat = C._edgeMats[key];
     }
     var g = new THREE.Group();
