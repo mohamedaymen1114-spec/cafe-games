@@ -196,6 +196,16 @@ function mount(host, ctx){
   inject();
   try { var go = window.CafeGames.gopts('wordsearch'); if (go && go.size) S.n = Number(go.size); if (go && go.words) S.count = Number(go.words); } catch(e){}
   var root = document.createElement('div'); root.className = 'ws-root'; S.rootEl = root;
+  /* بورتريه: لوحة الكلمات تبقى صف تحت الشبكة، مش عمود مطلق فوق الحروف */
+  requestAnimationFrame(function(){
+    try{
+      if (window.innerWidth > window.innerHeight) return;
+      var sd = root.querySelector('.ws-side'); if(!sd) return;
+      sd.style.position='static'; sd.style.left='auto'; sd.style.top='auto'; sd.style.bottom='auto';
+      sd.style.width='auto'; sd.style.flexDirection='row'; sd.style.flexWrap='wrap';
+      sd.style.justifyContent='center'; sd.style.alignItems='center'; sd.style.gap='6px'; sd.style.padding='0 10px';
+    }catch(e){}
+  });
   var top = document.createElement('div'); top.className = 'ws-top';
   var nm = document.createElement('div'); nm.className = 'ws-name'; nm.textContent = 'وصل الكلمات';
   var sc = document.createElement('div'); sc.className = 'ws-scores';
