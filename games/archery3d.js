@@ -104,7 +104,7 @@ function build(host){
 
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0A2A20);
-  sc.fog=new THREE.Fog(0x0A2A20, 16, 40);
+  sc.fog=new THREE.Fog(0x143A2C, 30, 95);
   var cam=new THREE.PerspectiveCamera(46, W/H, 0.05, 200);
   fitCam(cam, W/H);
 
@@ -121,7 +121,7 @@ function build(host){
 
   /* سما */
   var sky=new THREE.Mesh(new THREE.PlaneGeometry(140,70),
-    new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false }));
+    new THREE.MeshBasicMaterial({ map:tex(skyCanvas(),1,1), depthWrite:false, fog:false }));
   sky.position.set(0,35,-46); sc.add(sky);
 
   /* خط الرمي الخشبي عند رجلين الرامي */
