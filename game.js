@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1672';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1673';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -4755,7 +4755,7 @@ function renderAuthServer(){
   var doors = el('div','au-doors'); doors.appendChild(quick);
 
   var guest = el('button','cafe-btn cafe-ghost','العب من غير حساب');
-  guest.style.cssText = 'margin-top:2px;flex:0 0 auto;';
+  guest.style.cssText = 'margin-top:2px;flex:0 0 auto;background:linear-gradient(180deg,#F6EEDC,#E4D3AE);color:#2B1A0E;border:1px solid rgba(243,197,106,.6);';
   guest.addEventListener('click', function(){ enterGuest(); });
   doors.appendChild(guest); wrap.appendChild(doors);
 

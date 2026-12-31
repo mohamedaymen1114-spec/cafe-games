@@ -29,7 +29,7 @@ var CSS = `
 .wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F6FF;direction:ltr}
 .wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;overflow:hidden}
 .wl-stage.wl-stage.wl-stage{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important}
-.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;height:calc(100vh - 386px);max-height:none;flex:0 0 auto;min-height:0;width:auto;max-width:100%;aspect-ratio:5/6}
+.wl-grid{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;height:calc(100vh - 386px);max-height:none;flex:0 0 auto;min-height:0;width:auto;max-width:100%;aspect-ratio:1/1}
 .wl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:0}
 .wl-c{aspect-ratio:auto;height:100%;display:grid;place-items:center;border-radius:11px;
   border:2px solid rgba(243,197,106,.55);background:linear-gradient(180deg,#1d2433,#121722);
@@ -55,12 +55,12 @@ var CSS = `
 .wl-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(159,182,255,.2);background:rgba(6,7,12,.62);
   font:700 11px 'Tajawal',sans-serif;color:rgba(236,240,255,.8);line-height:1.5}
 .wl-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,4,8,.88);border-radius:16px;z-index:5}
-.wl-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(159,182,255,.4);
-  background:rgba(10,12,20,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.wl-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#9FB6FF}
-.wl-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E9EDFA}
-.wl-act{padding:11px 22px;border-radius:13px;border:1px solid rgba(159,182,255,.4);
-  background:linear-gradient(180deg,#26304a,#121724);color:#EEF2FF;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+.wl-card{text-align:center;padding:18px 22px;border-radius:16px;border:2px solid rgba(243,197,106,.6);
+  background:linear-gradient(180deg,#3A2110,#241207);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.wl-card h3{margin:0 0 6px;font:900 18px 'Tajawal',sans-serif;color:#FFE9A8}
+.wl-card p{margin:0 0 12px;font:700 13px 'Tajawal',sans-serif;color:#E8D9BE}
+.wl-act{padding:11px 24px;border-radius:13px;border:1px solid rgba(243,197,106,.55);
+  background:linear-gradient(180deg,#F3C56A,#B9772A);color:#22160A;font:900 13.5px 'Tajawal',sans-serif;cursor:pointer}
 `;
 function inject(){
   if (document.getElementById('wl-css')) return;
@@ -139,9 +139,9 @@ function submit(){
   S.row++;
   S.cur = '';
   if (S.winsEl) S.winsEl.textContent = num(S.row);   /* العدّاد كان واقف على ٠ */
-  if (S.row >= S.tries){ S.over = true; finish(false); return; }
+  if (S.row >= S.tries){ S.over = true; if (S.msgEl) S.msgEl.textContent = 'خلصت المحاولات'; finish(false); return; }
   paint();
-  if (S.msgEl) S.msgEl.textContent = 'باقي ' + num(S.tries - S.row) + ' محاولات';
+  if (S.msgEl){ var left = S.tries - S.row; S.msgEl.textContent = left === 1 ? 'باقي محاولة واحدة' : ('باقي ' + num(left) + ' محاولات'); }
   snd('tap');
 }
 function type(ch){
@@ -159,7 +159,7 @@ function finish(won){
   var ov = document.createElement('div'); ov.className = 'wl-over';
   var card = document.createElement('div'); card.className = 'wl-card';
   var h = document.createElement('h3'); h.textContent = won ? 'عرفتها' : 'الكلمة كانت: ' + S.answer;
-  var p = document.createElement('p'); p.textContent = won ? ('حليتها في ' + num(S.row + 1) + ' محاولات') : 'جرّب كلمة تانية';
+  var p = document.createElement('p'); p.textContent = won ? ((S.row + 1) === 1 ? 'حلّيتها من أول محاولة' : ('حلّيتها في ' + num(S.row + 1) + ' محاولات')) : 'جرّب كلمة تانية';
   var b = document.createElement('button'); b.className = 'wl-act'; b.textContent = 'من جديد';
   b.onclick = function(){ start(); };
   card.appendChild(h); card.appendChild(p); card.appendChild(b); ov.appendChild(card);
