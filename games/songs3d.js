@@ -11,16 +11,30 @@ function tex(c,rx,ry){
 /* نوتات: [تردد, مدة] — لحن مبسّط */
 var N={ 'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.00,'A4':440.00,'B4':493.88,
         'C5':523.25,'D5':587.33,'E5':659.25,'F5':698.46,'G5':783.99,'A5':880.00,'B5':987.77,
-        'C6':1046.5,'A3':220.00,'G3':196.00,'F3':174.61 };
+        'C6':1046.5,'A3':220.00,'G3':196.00,'F3':174.61,
+        'B3':246.94,'C3':130.81,'D3':146.83,'E3':164.81,'A2':110.00,'G2':98.00,'F2':87.31,
+        'C#5':554.37,'D#5':622.25,'F#4':369.99,'G#4':415.30,'A#4':466.16,'C#4':277.18,'D#4':311.13 };
 var SONGS=[
-  { name:'عيد ميلاد سعيد', notes:['G4','G4','A4','G4','C5','B4','G4','G4','A4','G4','D5','C5'] },
-  { name:'نجمة صغيرة (توينكل)', notes:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4'] },
-  { name:'أجراس العيد', notes:['E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4'] },
-  { name:'فريديريك', notes:['C4','D4','E4','C4','C4','D4','E4','C4','E4','F4','G4','E4','F4','G4'] },
-  { name:'يا سوزانا', notes:['C4','D4','E4','G4','G4','A4','G4','E4','C4','D4','E4','E4','D4','C4','D4'] },
-  { name:'ماري والخروف', notes:['E4','D4','C4','D4','E4','E4','E4','D4','D4','D4','E4','G4','G4'] },
-  { name:'أغنية الجرس الكبير', notes:['C5','E5','F5','G5','C5','E5','F5','D5','C5','E5','F5','G5','E5','C5','D5','C5'] },
-  { name:'أولد لانج ساين', notes:['C4','F4','F4','F4','A4','G4','F4','G4','A4','F4','F4','A4','C5','D5'] }
+  { name:'عيد ميلاد سعيد', tempo:0.30, wave:'triangle', notes:['G4','G4','A4','G4','C5','B4','G4','G4','A4','G4','D5','C5'] },
+  { name:'نجمة صغيرة (توينكل)', tempo:0.34, wave:'sine', notes:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4'] },
+  { name:'أجراس العيد', tempo:0.26, wave:'square', bass:'C3', notes:['E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4'] },
+  { name:'ماري والخروف', tempo:0.32, wave:'triangle', notes:['E4','D4','C4','D4','E4','E4','E4','D4','D4','D4','E4','G4','G4'] },
+  { name:'فريديريك', tempo:0.30, wave:'sine', notes:['C4','D4','E4','C4','C4','D4','E4','C4','E4','F4','G4','E4','F4','G4'] },
+  { name:'أولد ماكدونالد', tempo:0.24, wave:'square', notes:['G4','G4','G4','D4','E4','E4','D4','B3','B3','A3','A3','G3'] },
+  { name:'الصفّيف بالمركب', tempo:0.38, wave:'sine', notes:['C4','C4','C4','D4','E4','E4','D4','E4','F4','G4'] },
+  { name:'لندن بريدج', tempo:0.28, wave:'triangle', notes:['G4','A4','G4','F4','E4','F4','G4','D4','E4','F4','E4','F4','G4'] },
+  { name:'يانكي دودل', tempo:0.24, wave:'square', notes:['C4','C4','D4','E4','E4','D4','C4','B3','G3','A3','B3','C4','C4','B3','B3'] },
+  { name:'أولد لانج ساين', tempo:0.40, wave:'sine', notes:['C4','F4','F4','F4','A4','G4','F4','G4','A4','F4','F4','A4','C5','D5'] },
+  { name:'أود تو جوي', tempo:0.36, wave:'triangle', notes:['E4','E4','F4','G4','G4','F4','E4','D4','C4','C4','D4','E4','E4','D4','D4'] },
+  { name:'فور إليزه', tempo:0.22, wave:'triangle', notes:['E5','D#5','E5','D#5','E5','B4','D5','C5','A4','C4','E4','A4','B4','E4','G#4','B4'] },
+  { name:'المارش التركي', tempo:0.18, wave:'square', bass:'A2', notes:['B4','A4','G#4','A4','C5','B4','A4','G#4','A4','B4','C5','D5','C5','B4','A4','G#4'] },
+  { name:'ويليام تل', tempo:0.20, wave:'square', notes:['B4','B4','B4','B4','B4','A4','G4','A4','B4','G4','A4','B4','D5','C5','B4'] },
+  { name:'مارش الزفاف', tempo:0.30, wave:'sine', bass:'F2', notes:['C4','F4','F4','F4','G4','A4','A4','G4','A4','F4','C5','A4','F4'] },
+  { name:'جرينسليفز', tempo:0.36, wave:'sine', notes:['A4','C5','D5','E5','F5','E5','D5','B4','G4','A4','B4','C5','A4','A4','G#4','A4'] },
+  { name:'موسيقى صغيرة (موتسارت)', tempo:0.24, wave:'triangle', bass:'G2', notes:['G4','D4','G4','D4','G4','D4','G4','B4','D5','C5','A4','C5','B4','G4','B4','D5'] },
+  { name:'يا سوزانا', tempo:0.28, wave:'square', notes:['C4','D4','E4','G4','G4','A4','G4','E4','C4','D4','E4','E4','D4','C4','D4'] },
+  { name:'كليمنتاين', tempo:0.34, wave:'sine', bass:'C3', notes:['C4','C4','C4','E4','G4','G4','E4','C4','C4','E4','G4','E4','D4','C4'] },
+  { name:'تهايدة برامز', tempo:0.44, wave:'sine', notes:['E4','E4','G4','E4','E4','G4','E4','G4','C5','B4','A4','A4','G4','D4','E4'] }
 ];
 var ROUNDS=8;
 var ANSWERS=null, AUDIO=null, PICKED=false, FINISHED=false;
@@ -37,7 +51,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 3.2, 4.4); cam.lookAt(0, 0.30, -0.15);
+  cam.position.set(0, 3.05, 4.05); cam.lookAt(0, 0.42, -0.18);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
@@ -54,45 +68,45 @@ function build(host){
       g.beginPath(); g.moveTo(0,Math.random()*S2); g.bezierCurveTo(S2*.3,Math.random()*S2,S2*.7,Math.random()*S2,S2,Math.random()*S2); g.stroke(); }
     return c; })();
   var woodMat=new THREE.MeshPhysicalMaterial({ map:tex(woodTex,1,1), roughness:0.5, metalness:0.2, clearcoat:0.6, envMapIntensity:0.8 });
-  var base=new THREE.Mesh(new THREE.CylinderGeometry(2.35,2.45,0.34,48), woodMat);
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(2.85,2.95,0.40,48), woodMat);
   base.position.y=-0.17; base.receiveShadow=true; base.castShadow=true; sc.add(base);
-  var rim=new THREE.Mesh(new THREE.TorusGeometry(2.38,0.075,12,60), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.3 }));
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(2.88,0.085,12,60), new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.3 }));
   rim.rotation.x=Math.PI/2; rim.position.y=0.02; sc.add(rim);
 
   /* الأسطوانة */
   var vinyl=new THREE.Group();
-  var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.52,1.52,0.10,64),
-    new THREE.MeshPhysicalMaterial({ color:0x101010, roughness:0.22, metalness:0.55, clearcoat:1.0, clearcoatRoughness:0.06, envMapIntensity:1.1 }));
+  var disc=new THREE.Mesh(new THREE.CylinderGeometry(1.86,1.86,0.12,64),
+    new THREE.MeshPhysicalMaterial({ color:0x241C14, roughness:0.24, metalness:0.45, clearcoat:1.0, clearcoatRoughness:0.06, envMapIntensity:1.2 }));
   disc.castShadow=true; vinyl.add(disc);
-  var gMat=new THREE.MeshPhysicalMaterial({ color:0x3A3A3A, roughness:0.34, metalness:0.75, clearcoat:0.5 });
+  var gMat=new THREE.MeshPhysicalMaterial({ color:0x4A3A28, roughness:0.32, metalness:0.85, clearcoat:0.6, envMapIntensity:1.3 });
   for(var gi=0;gi<11;gi++){
-    var gr=0.58+gi*0.085;
+    var gr=0.70+gi*0.105;
     var g=new THREE.Mesh(new THREE.TorusGeometry(gr,0.0075,6,80), gMat);
     g.rotation.x=Math.PI/2; g.position.y=0.052; vinyl.add(g);
   }
-  var sheen=new THREE.Mesh(new THREE.RingGeometry(0.60,1.44,64,1),
+  var sheen=new THREE.Mesh(new THREE.RingGeometry(0.72,1.78,64,1),
     new THREE.MeshBasicMaterial({ color:0x6E6E6E, transparent:true, opacity:0.10, side:THREE.DoubleSide }));
   sheen.rotation.x=-Math.PI/2; sheen.position.y=0.0505; vinyl.add(sheen);
-  var label=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.03,40),
+  var label=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,0.03,40),
     new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.3, metalness:0.6, clearcoat:0.8 }));
   label.position.y=0.045; vinyl.add(label);
   var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.10,16), new THREE.MeshBasicMaterial({ color:0x0A0A0A }));
-  hole.position.y=0.05; vinyl.add(hole);
+  hole.position.y=0.06; vinyl.add(hole);
   var mark=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.012,0.05),
     new THREE.MeshPhysicalMaterial({ color:0x1B3B2A, roughness:0.35, metalness:0.3 }));
-  mark.position.set(0.30,0.062,0.0); vinyl.add(mark);
-  vinyl.position.y=0.10; sc.add(vinyl);
+  mark.position.set(0.36,0.075,0.0); vinyl.add(mark);
+  vinyl.position.y=0.11; sc.add(vinyl);
 
   /* ذراع التشغيل */
   var armMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, clearcoat:0.6, envMapIntensity:1.5 });
   var pivot=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.10,0.30,20), armMat);
-  pivot.position.set(1.55,0.20,-0.75); sc.add(pivot);
+  pivot.position.set(1.88,0.22,-0.90); sc.add(pivot);
   var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.5,12), armMat);
-  arm.position.set(1.16,0.235,-0.42); arm.rotation.set(Math.PI/2*0.95,0,-0.62); sc.add(arm);
+  arm.position.set(1.42,0.26,-0.50); arm.rotation.set(Math.PI/2*0.95,0,-0.62); sc.add(arm);
   var head=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.07,0.22), armMat);
-  head.position.set(0.90,0.163,-0.075); head.rotation.y=0.45; sc.add(head);
+  head.position.set(1.10,0.185,-0.09); head.rotation.y=0.45; sc.add(head);
   var stylus=new THREE.Mesh(new THREE.ConeGeometry(0.028,0.09,8), armMat);
-  stylus.position.set(0.95,0.135,-0.05); sc.add(stylus);
+  stylus.position.set(1.16,0.152,-0.06); sc.add(stylus);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.vinyl=vinyl; B.W=W; B.H=H; B.spot=spot;
   return {ren:ren,sc:sc,cam:cam};
@@ -108,13 +122,13 @@ function actx(){
   if(AUDIO.state==='suspended'){ try{ AUDIO.resume(); }catch(e){} }
   return AUDIO;
 }
-function playMelody(notes, tempo){
+function playMelody(notes, tempo, wave, bass){
   var ac=actx(); if(!ac) return 0;
-  var t0=ac.currentTime+0.06, step=(tempo||0.34);
+  var t0=ac.currentTime+0.06, step=(tempo||0.34), wv=wave||'triangle';
   notes.forEach(function(n,i){
     var f=N[n]||0; if(!f) return;
     var o=ac.createOscillator(), g=ac.createGain();
-    o.type='triangle'; o.frequency.value=f;
+    o.type=wv; o.frequency.value=f;
     var st=t0+i*step;
     g.gain.setValueAtTime(0.0001, st);
     g.gain.exponentialRampToValueAtTime(0.30, st+0.02);
@@ -122,6 +136,15 @@ function playMelody(notes, tempo){
     o.connect(g); g.connect(ac.destination);
     o.start(st); o.stop(st+step*0.95);
   });
+  if(bass){
+    var bo=ac.createOscillator(), bg=ac.createGain();
+    bo.type='sine'; bo.frequency.value=(N[bass]||0)||130.81;
+    bg.gain.setValueAtTime(0.0001,t0);
+    bg.gain.exponentialRampToValueAtTime(0.16,t0+0.05);
+    bg.gain.exponentialRampToValueAtTime(0.0001,t0+notes.length*step);
+    bo.connect(bg); bg.connect(ac.destination);
+    bo.start(t0); bo.stop(t0+notes.length*step+0.05);
+  }
   return notes.length*step;
 }
 function stopMelody(){ /* الأصوات قصيرة وبتقف لوحدها */ }
@@ -159,7 +182,7 @@ function playCurrent(){
   var song=S.order[S.round];
   S.playing=true;
   if(HUD.play) HUD.play.textContent='♪ بيعزف…';
-  var dur=playMelody(song.notes, 0.34);
+  var dur=playMelody(song.notes, song.tempo, song.wave, song.bass);
   setTimeout(function(){ S.playing=false; if(HUD.play) HUD.play.textContent='♪ اسمع تاني'; }, dur*1000+120);
 }
 function answer(name, btn){
@@ -228,10 +251,6 @@ function mount(host){
   document.body.appendChild(root);
   var w=document.createElement('div'); w.style.cssText='position:absolute;inset:0'; root.appendChild(w);
   var built=build(w); if(!built){ root.remove(); return null; }
-  Array.prototype.forEach.call(document.querySelectorAll('.sng-title'), function(x){ x.remove(); });
-  var title=document.createElement('div'); title.className='sng-title';
-  title.innerHTML='<b>تخمين الأغاني</b>';
-  root.appendChild(title);
   var hud=document.createElement('div'); hud.className='sng-hud';
   hud.innerHTML='<div class="sng-pill"><small>الجولة</small><b id="sng-round">1 من 8</b></div>'+
                 '<div class="sng-pill"><small>النقاط</small><b id="sng-score">0</b></div>';
