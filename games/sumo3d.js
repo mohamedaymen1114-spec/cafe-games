@@ -313,7 +313,9 @@ function onResize(){
 function loop(){
   B.raf=requestAnimationFrame(loop);
   var t=B.clock?B.clock.getElapsedTime():0;
-  try{ tick(t); }catch(e){}
+  var _dt=t-(B._pt===undefined?t:B._pt); B._pt=t;
+  if(_dt>0.05) _dt=0.05; if(_dt<0) _dt=0;
+  try{ tick(_dt); }catch(e){}
   if(B.ren&&B.scene&&B.cam) B.ren.render(B.scene,B.cam);
 }
 
