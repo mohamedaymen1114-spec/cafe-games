@@ -129,8 +129,9 @@ function build(){
     var _vfov = cam.fov * Math.PI / 180;
     var _hfov = 2 * Math.atan(Math.tan(_vfov/2) * cam.aspect);
     var _dz = Math.max((_sz.y/2) / Math.tan(_vfov/2), (_sz.x/2) / Math.tan(_hfov/2)) * 1.06;
-    cam.position.z = _dz + (_sz.z/2);
-    cam.lookAt(0, (opts && opts.look) || 0, 0);
+    var _ctr = _bb.getCenter(new THREE.Vector3());
+    cam.position.set(_ctr.x, _ctr.y, _dz + (_sz.z/2));
+    cam.lookAt(_ctr.x, _ctr.y, _ctr.z);
     cam.updateProjectionMatrix();
     ren.render(scene, cam);
     out[name] = cv.toDataURL('image/png');
