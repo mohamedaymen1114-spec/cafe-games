@@ -1,0 +1,21 @@
+/* ===== نظام الترابيزة الموحد =====
+   كل ألعاب الورق والبورد بتقسم الشاشة بنفس النسب:
+   ١) بار علوي ١٠٪  ٢) منطقة الخصم ٢٥٪  ٣) اللوح ٤٠٪  ٤) الإيد والأزرار ٢٥٪
+   والكاركتر يقف على حد الترابيزة من جوه، مش عايم في الفراغ. */
+(function(){
+'use strict';
+if (window.TableSys) return;
+var CSS = ''
+ + ':root{--ts-top:10%;--ts-opp:25%;--ts-board:40%;--ts-hand:25%}'
+ /* دومينو */
+ + '.dm-game>.dm-top{flex:0 0 var(--ts-top) !important;height:var(--ts-top) !important;min-height:0 !important;max-height:var(--ts-top) !important;overflow:visible !important}'
+ + '.dm-game>.dm-table{flex:0 0 65% !important;height:65% !important;min-height:0 !important}'
+ + '.dm-game>.dm-handwrap{flex:0 0 var(--ts-hand) !important;height:var(--ts-hand) !important;min-height:0 !important}'
+ + '.dm-game .dm-table>.dm-seat-top{flex:0 0 38.5% !important;min-height:0 !important}'
+ + '.dm-game .dm-table>.dm-mid{flex:1 1 auto !important;min-height:0 !important}'
+ /* الكاركتر على حد الترابيزة من جوه */
+ + '.dm-game>.pp-wrap{bottom:calc(var(--ts-hand) + 6px) !important}';
+var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
+(document.head || document.documentElement).appendChild(st);
+window.TableSys = { version: 1, css: CSS };
+})();
