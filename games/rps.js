@@ -2,6 +2,17 @@
    حجر يكسر المقص، مقص يقص الورقة، ورقة تغطي الحجر. أول واحد يوصل لأغلبية الجولات يكسب. */
 (function(){
 'use strict';
+/* props الـ3D (حجر/ورقة/مقص متجسمين) بتتبني في rps3d.js — لازم نحمّله،
+   من غيره الأيدي بتفضل فاضية والأزرار بترجع لأيقونات SVG مسطحة */
+if (!window.RpsProps && !window.__rpsPropsLoading){
+  window.__rpsPropsLoading = 1;
+  try {
+    var gs = document.querySelector('script[src*=game]'), mm = gs ? /v=(\d+)/.exec(gs.getAttribute('src')) : null;
+    var sc = document.createElement('script');
+    sc.src = 'games/rps3d.js?v=' + (mm ? mm[1] : '1');
+    document.head.appendChild(sc);
+  } catch(e){}
+}
 function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 .rp-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;
