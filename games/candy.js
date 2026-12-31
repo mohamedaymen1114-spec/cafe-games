@@ -35,11 +35,11 @@ var CSS = `
 .cd-prog{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:0 2px}
 .cd-prog-l{display:flex;align-items:center;gap:6px;font:800 11.5px 'Tajawal',sans-serif;color:rgba(255,217,232,.9)}
 .cd-prog-l b{font:900 13px 'Tajawal',sans-serif;color:#FFF3F8;margin-inline-start:auto;direction:ltr}
-.cd-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,217,232,.25)}
+.cd-bar{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,217,232,.25)}
 .cd-bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#E85C96,#FFD9E8);transition:width .18s ease}
-.cd-tip{flex:0 0 auto;padding:9px 12px;border-radius:13px;border:1px solid rgba(255,217,232,.2);background:rgba(10,5,10,.55);
-  font:700 11.5px 'Tajawal',sans-serif;color:rgba(255,240,246,.82);line-height:1.55}
-.cd-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFD9E8;min-height:18px}
+.cd-tip{flex:0 0 auto;padding:7px 10px;border-radius:13px;border:1px solid rgba(255,217,232,.2);background:rgba(10,5,10,.55);
+  font:700 10.5px 'Tajawal',sans-serif;color:rgba(255,240,246,.82);line-height:1.4}
+.cd-msg{flex:0 0 auto;text-align:center;font:900 12px 'Tajawal',sans-serif;color:#FFD9E8;min-height:14px}
 .cd-acts{flex:0 0 auto;display:flex;gap:8px}
 .cd-btn{flex:1 1 0;border:0;border-radius:14px;padding:13px 10px;font:900 14px 'Tajawal',sans-serif;
   background:linear-gradient(180deg,#FFE0EC,#E85C96);color:#3A0618}
