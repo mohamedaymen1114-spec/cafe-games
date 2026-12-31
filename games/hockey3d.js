@@ -363,7 +363,7 @@ function mount(host){
 
 var CSS=''+
 '.hk-root{position:fixed;inset:0;top:0;z-index:9999;background:#0A2A20;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
-'.hk-top{position:fixed;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
+'.hk-top{position:fixed;top:64px;   /* تحت زرار الرجوع — كان راكب على كارت «أهدافك» */left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.hk-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.hk-row{display:flex;gap:9px}'+
 '.hk-box{display:flex;flex-direction:column;align-items:center;padding:5px 15px;border-radius:13px;'+

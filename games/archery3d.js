@@ -101,7 +101,8 @@ function fitCam(cam, aspect){
   /* نخلي مسافة الهدف تغطي العرض المتاح */
   var need=2.6;
   var D=(need/2)/Math.tan(hfov/2);
-  cam.position.set(0, 1.62, Math.min(3.2, Math.max(1.6, D*0.42)));
+  /* في البورتريه الـhfov ضيق فـD بيكبر — الحد الأقصى 3.2 كان بيقص القوس من الشمال */
+  cam.position.set(0, 1.62, Math.min(5.4, Math.max(1.6, D*0.42)));
   cam.lookAt(0, 1.28, TZ+2.2);
   cam.updateProjectionMatrix();
 }
@@ -213,7 +214,7 @@ function hudCSS(){
     '.ar-again{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;background:linear-gradient(180deg,#E3B65C,#B8862F);',
     'border:2px solid #FFE9B0;border-radius:14px;padding:9px 26px;color:#241703;font:800 19px/1.2 "Tajawal",system-ui,sans-serif;',
     'cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.5);z-index:7;display:none}',
-    '.ar-hint{position:absolute;left:50%;transform:translateX(-50%);top:12px;color:#CFE7D8;font:700 16px/1.3 "Tajawal",system-ui,sans-serif;',
+    '.ar-hint{position:absolute;left:50%;transform:translateX(-50%);top:78px;   /* تحت بانل الأسهم — كان راكب عليه */color:#CFE7D8;font:700 16px/1.3 "Tajawal",system-ui,sans-serif;',
     'background:rgba(6,20,15,.62);border-radius:10px;padding:5px 14px;z-index:5;pointer-events:none;direction:rtl}'
   ].join('');
 }

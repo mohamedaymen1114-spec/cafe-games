@@ -1757,14 +1757,14 @@ function mount(host, ctx){
 
   /* ---- the power bar down the side: pull it, let go, the ball goes ---- */
   var pwWrap = el('div','b3-pw');
-  pwWrap.style.cssText = 'position:absolute;right:5px;bottom:96px;width:17px;height:176px;border-radius:14px;border:1px solid rgba(243,197,106,.42);background:rgba(4,10,7,.72);box-shadow:inset 0 2px 10px rgba(0,0,0,.65),0 6px 18px rgba(0,0,0,.45);overflow:hidden;';
+  pwWrap.style.cssText = 'position:absolute;right:12px;bottom:96px;width:16px;height:176px;border-radius:14px;border:1px solid rgba(243,197,106,.42);background:rgba(4,10,7,.72);box-shadow:inset 0 2px 10px rgba(0,0,0,.65),0 6px 18px rgba(0,0,0,.45);overflow:hidden;';
   var pwFill = el('div');
   pwFill.style.cssText = 'position:absolute;left:3px;right:3px;bottom:3px;height:0%;border-radius:11px;background:linear-gradient(180deg,#E2453A 0%,#F2C230 45%,#35C46A 100%);background-size:20px 204px;background-position:center bottom;background-repeat:no-repeat;box-shadow:0 0 14px rgba(53,196,106,.45);transition:height .06s linear;';
   pwWrap.appendChild(pwFill);
   var pwTxt = el('div','b3-pwtxt','القوة');
-  pwTxt.style.cssText = 'position:absolute;right:0px;bottom:280px;width:32px;text-align:center;font:900 12px Tajawal,sans-serif;color:#F3E3BE;text-shadow:0 2px 6px rgba(0,0,0,.8);';
+  pwTxt.style.cssText = 'position:absolute;right:0px;bottom:308px;width:40px;text-align:center;font:900 12px Tajawal,sans-serif;color:#F3E3BE;text-shadow:0 2px 6px rgba(0,0,0,.8);';
   var pwPct = el('div','b3-pwpct','0%');
-  pwPct.style.cssText = 'position:absolute;right:0px;bottom:52px;width:30px;text-align:center;font:900 19px Tajawal,sans-serif;color:#0B1712;background:linear-gradient(180deg,#FFE9A8,#E7BE63);border-radius:10px;padding:4px 0;box-shadow:0 4px 12px rgba(0,0,0,.5);';
+  pwPct.style.cssText = 'position:absolute;right:0px;bottom:286px;width:40px;text-align:center;font:900 19px Tajawal,sans-serif;color:#0B1712;background:linear-gradient(180deg,#FFE9A8,#E7BE63);border-radius:10px;padding:4px 0;box-shadow:0 4px 12px rgba(0,0,0,.5);';
   root.appendChild(pwWrap); root.appendChild(pwTxt); root.appendChild(pwPct);
   function setPw(v){
     S.pw = Math.max(0, Math.min(1, v));
