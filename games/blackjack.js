@@ -430,6 +430,7 @@ function build3D(){
   dt.rotation.x=-Math.PI/2; dt.rotation.z=Math.PI; dt.position.y=0.161; deck.add(dt);
   /* the shoe used to sit outside the camera box and was cut by the top edge */
   deck.position.set(-1.62,0.0,-3.52); deck.rotation.y=0.12; deck.scale.setScalar(0.62);
+  deck.visible=false; /* الكارت الباك المايل في الركن كان بيبان كعنصر غريب بره اللعب */
   scene.add(deck);
   T.deck=deck;
 
@@ -501,6 +502,18 @@ function drawMarks(){
   roundRect(g, MX(LAY.dealerLabX)-dw/2, MZ(LAY.dealerLabZ)-0.13*WU, dw, 0.26*WU, 0.13*WU); g.fill();
   g.strokeStyle='rgba(243,197,106,.45)'; g.lineWidth=3; g.stroke();
   g.fillStyle='#FFE9A8'; g.fillText(dline, MX(LAY.dealerLabX), MZ(LAY.dealerLabZ)+2);
+  /* مجموع إيدك تحت كروتك — زي سطر الموزّع */
+  for(var bi=0;bi<S.nBoxes;bi++){
+    var bx0=S.boxes[bi]; if(!bx0||!bx0.hand||!bx0.hand.length) continue;
+    var plab=(S.nBoxes>1 ? (bi===0?'إنت':'بيت '+(bi+1)) : 'إنت') + '  ·  ' + total(bx0.hand);
+    g.font='900 '+Math.round(0.125*WU)+'px Tajawal, Arial, sans-serif';
+    var pw=g.measureText(plab).width+0.34*WU;
+    var px0=MX(LAY.boxesX[bi]), pz0=MZ(LAY.handZ+0.82);
+    g.fillStyle='rgba(4,26,18,.80)';
+    roundRect(g, px0-pw/2, pz0-0.115*WU, pw, 0.23*WU, 0.115*WU); g.fill();
+    g.strokeStyle='rgba(243,197,106,.45)'; g.lineWidth=3; g.stroke();
+    g.fillStyle='#FFE9A8'; g.fillText(plab, px0, pz0+2);
+  }
   /* كل بيت في عمود لوحده: الاسم فوق، الدايره في النص، النتيجة تحت */
   for(var i=0;i<3;i++){
     var on = i<S.nBoxes;

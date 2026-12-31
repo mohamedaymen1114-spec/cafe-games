@@ -312,7 +312,7 @@ var CSS=''+
   'background:rgba(12,26,20,.8);border:1px solid rgba(255,206,140,.3);box-shadow:0 8px 20px rgba(0,0,0,.45)}'+
 '.bl-box span{font:800 11px Tajawal,sans-serif;color:rgba(255,214,168,.9)}'+
 '.bl-box b{font:900 16px Tajawal,sans-serif;color:#FFF3E2;direction:ltr}'+
-'.bl-msg{position:fixed!important;top:150px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;z-index:9!important;max-width:92vw;box-sizing:border-box;white-space:normal;line-height:1.45;text-align:center;font:900 16px Tajawal,sans-serif;color:#FFE6C0;'+
+'.bl-msg{position:fixed!important;top:108px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;z-index:9!important;max-width:92vw;box-sizing:border-box;white-space:normal;line-height:1.45;text-align:center;font:900 16px Tajawal,sans-serif;color:#FFE6C0;'+
   'background:rgba(8,26,20,.88);border:1px solid rgba(255,206,140,.35);border-radius:13px;padding:6px 18px;'+
   'box-shadow:0 8px 22px rgba(0,0,0,.5);z-index:4;pointer-events:none;max-width:min(88%,720px)}'+
 '.bl-bid{position:absolute;left:0;right:0;bottom:18px;display:flex;flex-wrap:wrap;gap:9px;row-gap:8px;justify-content:center;padding:0 12px;box-sizing:border-box;z-index:3}'+
@@ -325,8 +325,8 @@ var CSS=''+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
 '.bl-me{left:50%;transform:translateX(-50%);bottom:150px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.bl-partner{left:50%;transform:translateX(-50%);top:186px}'+
-'.bl-left{left:22%;top:20%}'+
-'.bl-right{right:22%;top:20%}';
+'.bl-left{left:22%;top:23%}'+
+'.bl-right{right:22%;top:23%}';
 
 /* ---------------- المزاد: ٣ / ٤ / ٥ / ٦ وبس ---------------- */
 function handStrength(h){
