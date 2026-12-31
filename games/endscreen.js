@@ -87,6 +87,7 @@
     var stats = (opts.stats || []).slice(0,4);
     if (stats.length){
       var g = document.createElement('div'); g.className='es-stats';
+      if (stats.length === 1) g.style.gridTemplateColumns = '1fr';   /* one stat fills the card, not half of it */
       stats.forEach(function(s){
         var d = document.createElement('div'); d.className='es-st';
         var l = document.createElement('span'); l.textContent = s.label;
