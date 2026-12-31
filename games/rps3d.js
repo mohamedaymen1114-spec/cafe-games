@@ -125,10 +125,11 @@ function build(){
     /* fit the WHOLE object: bounding sphere against the vertical fov, then back off 15% */
     obj.updateMatrixWorld(true);
     var _bb = new THREE.Box3().setFromObject(obj);
-    var _sp = _bb.getBoundingSphere(new THREE.Sphere());
-    var _half = (cam.fov * Math.PI / 180) / 2;
-    var _dist = (_sp.radius / Math.sin(_half)) * 1.15;
-    cam.position.z = Math.max(_dist, (opts && opts.cam) || 0);
+    var _sz = _bb.getSize(new THREE.Vector3());
+    var _vfov = cam.fov * Math.PI / 180;
+    var _hfov = 2 * Math.atan(Math.tan(_vfov/2) * cam.aspect);
+    var _dz = Math.max((_sz.y/2) / Math.tan(_vfov/2), (_sz.x/2) / Math.tan(_hfov/2)) * 1.06;
+    cam.position.z = _dz + (_sz.z/2);
     cam.lookAt(0, (opts && opts.look) || 0, 0);
     cam.updateProjectionMatrix();
     ren.render(scene, cam);
