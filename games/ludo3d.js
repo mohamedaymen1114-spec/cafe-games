@@ -202,8 +202,11 @@ function fitCam(cam, W, H){
            [-h,y1,-h],[h,y1,-h],[-h,y1,h],[h,y1,h]].map(function(p){
     return new THREE.Vector3(p[0],p[1],p[2]);
   });
+  /* البورتريه: نرفع زاوية الكاميرا لحد ما اللوح يبان مربع فعلياً على الشاشة
+     (الارتفاع المسقط ≈ العرض × sin الزاوية)، فاللوح ياخد أكبر ارتفاع ممكن بدل 33% */
+  var el = (aspect < 1.02) ? (75*Math.PI/180) : Math.atan2(0.74,0.68);
   function place(dd){
-    cam.position.set(0, dd*0.74, dd*0.68);
+    cam.position.set(0, dd*Math.sin(el), dd*Math.cos(el));
     cam.lookAt(0,0,0.05);
     cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
   }
