@@ -750,15 +750,15 @@ body[data-table="night"] .dm-board,body[data-table="night"] .ld-board::before{ba
   color:rgba(243,214,160,.72);animation:cafe-name-rise .9s ease-out 1.0s both;}
 
 /* ---------- accounts ---------- */
-.au-wrap{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 18px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;}
+.au-wrap{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 18px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;width:100%;max-width:600px;margin-inline:auto;}
 /* محمد ٨:٤٥ص: كل الصفوف ٤٤px والفراغ ٦px عشان زرار «العب من غير حساب» يبان من غير سكرول */
 .au-wrap .cafe-input{padding:10px 13px;font-size:14.5px;}
 .au-wrap .cafe-btn{padding:11px 16px;font-size:15px;}
 .au-wrap .au-tabs{padding:4px;margin:0 0 6px;}
 .au-wrap .au-tab{padding:7px 0;}
 /* البابين تحت في صف واحد: نفس الحاجة في نص المساحة */
-.au-doors{display:flex;gap:8px;align-items:stretch;margin-top:2px;}
-.au-doors > *{flex:1 1 0;margin-top:0 !important;}
+.au-doors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;}
+.au-doors > *{width:100% !important;margin-top:0 !important;min-width:0;white-space:nowrap;}
 .au-logo{width:60px;height:60px;margin:2px auto 0;display:grid;place-items:center;
   filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));}
 .au-logo img{display:block;width:100%;height:100%;object-fit:contain;}
@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1663';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1664';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
