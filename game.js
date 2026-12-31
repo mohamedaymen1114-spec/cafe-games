@@ -3778,7 +3778,7 @@ window.CafeGames.myAvatar = function(){ var p = Profile.current(); return p ? p.
    release. the server flag is the second lock: with settings.trial_topup.on off the
    function refuses even if a client asks */
 var TRIAL_BUILD = false;
-var BUILD_VERSION = '1609';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1610';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -7119,7 +7119,7 @@ function renderLobbyHome(){
 
     var _art = gameArtFor(id, g.name);
     var mid = el('div','ge-mid');
-    var CARD_ENTRY = { baloot:1, concan:1, trix:1, tarneeb:1, tarneeb3d:1, baloot3d:1, concan3d:1, trix3d:1, sumo:1, sumo3d:1, hockey3d:1, pong3d:1, archery3d:1, race3d:1, songs3d:1, places3d:1 };
+    var CARD_ENTRY = { baloot:1, concan:1, trix:1, tarneeb:1, tarneeb3d:1, baloot3d:1, concan3d:1, trix3d:1, sumo:1, sumo3d:1, hockey3d:1, pong3d:1, archery3d:1, race3d:1, songs3d:1, places3d:1, restaurant3d:1 };
     if (CARD_ENTRY[id]){
       /* كروت: البانر بيتغطى بصورة ترابيزة حقيقية بدل ما يبقى باند غامق فاضي */
       mid.style.backgroundImage = 'url("assets/bg-a-wide.jpg")';
@@ -7354,6 +7354,7 @@ function renderLobbyHome(){
       { name:'سباق سيارات', art:'assets/bg-a-wide.jpg', go:function(){ launch('race3d'); } },
       { name:'تخمين الأغاني', art:'assets/bg-a-wide.jpg', go:function(){ launch('songs3d'); } },
       { name:'خمّن المكان', art:'assets/bg-a-wide.jpg', go:function(){ launch('places3d'); } },
+      { name:'إدارة مطعم', art:'assets/bg-a-wide.jpg', go:function(){ launch('restaurant3d'); } },
       { name:'روليت', art:'assets/cards/card-roulette.webp', go:function(){ launch('roulette'); } },
       { name:'الكوبايات', art:'assets/cards/card-cups.webp', go:function(){ launch('cups'); } },
       { name:'الكوبايات 3D', art:'assets/cards/card-cups.webp', go:function(){ launch('cups3d'); } },

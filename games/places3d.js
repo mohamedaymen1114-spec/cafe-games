@@ -19,6 +19,15 @@ var PLACES=[
       base.position.y=-0.09; base.receiveShadow=true; g.add(base);
       var sun=new THREE.Mesh(new THREE.SphereGeometry(0.36,20,16), mat(0xF3C56A,0.3,0.1,0.5));
       sun.position.set(2.0,2.0,-1.5); g.add(sun);
+      [[-2.5,1.3],[2.6,1.5]].forEach(function(pz){
+        var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.10,1.5,10), mat(0x6B4A2A,0.8,0.05,0.15));
+        tr.position.set(pz[0],0.75,pz[1]); tr.castShadow=true; g.add(tr);
+        for(var f=0;f<5;f++){
+          var fr=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.9,5), mat(0x1E5C41,0.8,0.03,0.12));
+          fr.position.set(pz[0],1.65,pz[1]); fr.rotation.set(0.9,f*1.25,0);
+          fr.position.x+=Math.cos(f*1.25)*0.28; fr.position.z+=Math.sin(f*1.25)*0.28; g.add(fr);
+        }
+      });
   }},
   { name:'برج إيفل', build:function(g){
       for(var i=0;i<4;i++){
@@ -40,8 +49,14 @@ var PLACES=[
       }
       var top=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.72,10), mat(0x7A5A34,0.5,0.55,0.35));
       top.position.y=2.85; top.castShadow=true; g.add(top);
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,0.16,40), GREEN);
+      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,0.16,40), STONE2);
       base.position.y=-0.08; base.receiveShadow=true; g.add(base);
+      [[-1.9,1.5,0xE23B45],[1.9,1.7,0x2E6E9E]].forEach(function(car){
+        var cb=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.28,0.32), mat(car[2],0.35,0.6,0.5));
+        cb.position.set(car[0],0.20,car[1]); cb.castShadow=true; g.add(cb);
+        var rf=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.16,0.30), mat(0x222222,0.4,0.5,0.4));
+        rf.position.set(car[0],0.40,car[1]); g.add(rf);
+      });
   }},
   { name:'بيج بن', build:function(g){
       var t=new THREE.Mesh(new THREE.BoxGeometry(0.95,3.1,0.95), STONE);
@@ -112,7 +127,7 @@ var PLACES=[
   { name:'برج بيزا المائل', build:function(g){
       var g2=new THREE.Group();
       for(var i=0;i<7;i++){
-        var r=0.95-i*0.055;
+        var r=0.98-i*0.095;
         var disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.22,26), STONE);
         disc.position.y=0.35+i*0.42; disc.castShadow=true; g2.add(disc);
         for(var c2=0;c2<14;c2++){
@@ -123,13 +138,13 @@ var PLACES=[
         }
       }
       var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,0.30,24), STONE2);
-      cap.position.y=3.35; g2.add(cap);
+      cap.position.y=3.02; g2.add(cap);
       g2.rotation.z=0.13; g.add(g2);
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,0.16,40), GREEN);
+      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,0.16,40), STONE2);
       base.position.y=-0.08; base.receiveShadow=true; g.add(base);
   }},
   { name:'أوبرا سيدني', build:function(g){
-      var base=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,0.20,40), BLUE);
+      var base=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,0.20,44), BLUE);
       base.position.y=-0.10; base.receiveShadow=true; g.add(base);
       var plat=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.26,2.2), STONE2);
       plat.position.y=0.13; plat.castShadow=true; g.add(plat);
@@ -174,7 +189,7 @@ function build(host){
 
   var sc=new THREE.Scene();
   var cam=new THREE.PerspectiveCamera(38, W/H, 0.1, 200);
-  cam.position.set(0, 3.4, 10.2); cam.lookAt(0, 1.30, 0);
+  cam.position.set(0, 2.9, 8.6); cam.lookAt(0, 1.55, 0);
 
   sc.add(new THREE.HemisphereLight(0xFFF3DC, 0x3A2C1E, 0.55));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.15); d1.position.set(4,7,5); d1.castShadow=true;
@@ -186,7 +201,7 @@ function build(host){
     new THREE.MeshBasicMaterial({ map:tex(skyTex(),1,1), side:THREE.BackSide, depthWrite:false, fog:false }));
   sky.position.y=2; sc.add(sky);
 
-  var ground=new THREE.Mesh(new THREE.CylinderGeometry(7,7.2,0.5,48), mat(0xB99760,0.95,0.02,0.04));
+  var ground=new THREE.Mesh(new THREE.CylinderGeometry(26,26.4,0.5,64), mat(0xB99760,0.95,0.02,0.04));
   ground.position.y=-0.42; ground.receiveShadow=true; sc.add(ground);
 
   B.ren=ren; B.sc=sc; B.cam=cam; B.W=W; B.H=H;
@@ -260,9 +275,9 @@ function ensureCSS(){
   var st=document.createElement('style'); st.id='plc-css';
   st.textContent=[
     '.plc-root{background:radial-gradient(120% 90% at 50% 8%,#1D4A38 0%,#0A1E15 64%,#06120C 100%) !important}',
-    '.plc-hud{position:absolute;top:10px;right:12px;display:flex;gap:8px;flex-direction:row-reverse;z-index:5;pointer-events:none}',
-    '.plc-pill{background:linear-gradient(180deg,rgba(28,20,10,.92),rgba(12,8,4,.92));border:2px solid #C9A24A;border-radius:14px;padding:6px 16px;text-align:center;color:#F2D48A;box-shadow:0 6px 16px rgba(0,0,0,.5)}',
-    '.plc-pill small{display:block;font-size:12px;font-weight:700;opacity:.85}',
+    '.plc-hud{position:absolute;top:10px;right:16px;display:flex;gap:8px;flex-direction:row-reverse;z-index:5;pointer-events:none;max-width:calc(100% - 32px)}',
+    '.plc-pill{white-space:nowrap;min-width:104px;background:linear-gradient(180deg,rgba(28,20,10,.92),rgba(12,8,4,.92));border:2px solid #C9A24A;border-radius:14px;padding:6px 16px;text-align:center;color:#F2D48A;box-shadow:0 6px 16px rgba(0,0,0,.5)}',
+    '.plc-pill small{display:block;font-size:13px;white-space:nowrap;font-weight:700;opacity:.85}',
     '.plc-pill b{display:block;font-size:22px;font-weight:900}',
     '.plc-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:186px;z-index:6;background:linear-gradient(180deg,#123024,#08170F);border:2px solid #C9A24A;border-radius:14px;padding:10px 26px;color:#F6E7C2;font-size:20px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.55)}',
     '.plc-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:grid;grid-template-columns:repeat(2,minmax(240px,1fr));gap:10px;z-index:6;width:min(820px,90%)}',
@@ -302,10 +317,10 @@ function mount(host){
     var t=ts/1000, dt=prev?Math.min(0.05,t-prev):0.016; prev=t;
     if(!t0) t0=t;
     var a=Math.sin((t-t0)*0.30)*0.34;
-    B.cam.position.x=Math.sin(a)*10.2;
-    B.cam.position.z=Math.cos(a)*10.2;
-    B.cam.position.y=3.35+Math.sin((t-t0)*0.5)*0.22;
-    B.cam.lookAt(0,1.05,0);
+    B.cam.position.x=Math.sin(a)*8.6;
+    B.cam.position.z=Math.cos(a)*8.6;
+    B.cam.position.y=2.85+Math.sin((t-t0)*0.5)*0.18;
+    B.cam.lookAt(0,1.55,0);
     try{ B.ren.render(B.sc,B.cam); }catch(e){}
   }
   B.raf=requestAnimationFrame(loop);
