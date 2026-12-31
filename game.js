@@ -3835,7 +3835,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '1711';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '1712';   /* stamped by deploy.mjs on every build */
 var APP_VERSION = '114';
 var SEEN_KEY = 'cafe-seen-version';
 var CHANGELOG = [
@@ -6933,8 +6933,12 @@ function renderLobbyHome(){
     for (var i = 0; i < all.length; i++){
       var it = all[i];
       if (!it || !it.art) continue;
-      var r = /launch\('([A-Za-z0-9_]+)'/.exec(String(it.go || ''));
+      var src = String(it.go || '');
+      var r = /launch\('([A-Za-z0-9_]+)'/.exec(src);
       var lid = r ? r[1] : '';
+      /* a card that picks its game at run time (launch(BILLIARDS_3D ? 'billiards3d' : …))
+         still names the id, so the banner gets its real art instead of an empty band */
+      if (!lid && src.indexOf("'" + id + "'") >= 0) lid = id;
       var sc = 0;
       if (lid === id) sc = 100;
       else if (lid && (lid.indexOf(id) === 0 || id.indexOf(lid) === 0)) sc = 70;
@@ -7129,7 +7133,7 @@ function renderLobbyHome(){
         if (it.img){ var im=document.createElement('img'); im.src=it.img; im.alt=it.name; im.loading='lazy'; th.appendChild(im); }
         card.appendChild(th);
         card.appendChild(el('div','ge-sname', it.name));
-        var act = el('button','ge-sbuy','سجّل دخول · ' + fmtNum(it.price_coins));
+        var act = el('button','ge-sbuy','افتح بـ ' + fmtNum(it.price_coins));
         act.type = 'button';
         act.addEventListener('click', function(){ try { notice('سجّل دخول الأول عشان تشتري من المتجر'); } catch(e){} });
         card.appendChild(act);
@@ -8415,7 +8419,18 @@ function openGameNow(def){
     showGameError(def, e);
     return;
   }
-  screenIn(S.hostEl);
+  /* the game screen is opaque from its first frame: fading the whole host let the lobby
+     show through the board for the first second, so the host stays solid and only the
+     game's own content fades in */
+  try { S.hostEl.style.background = '#0A2A20'; } catch(e){}
+  var _fade = null;
+  try {
+    var _kids = S.hostEl.children;
+    for (var _k=0; _k<_kids.length; _k++){
+      if (!_kids[_k].classList || !_kids[_k].classList.contains('game-ver')){ _fade = _kids[_k]; break; }
+    }
+  } catch(e){}
+  screenIn(_fade || S.hostEl);
   try { if (window.CafePlayerStats) CafePlayerStats.attach(S.hostEl, def && def.id); } catch(e){}
   refreshPracticeBadge();
   /* a section lobby carries the icon bar; the game takes it away with it */
