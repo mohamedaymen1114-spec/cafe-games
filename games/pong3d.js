@@ -76,7 +76,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0A2A20);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 2.72, 1.98); cam.lookAt(0,0.02,-0.30);
+  cam.position.set(0, 2.86, 2.32); cam.lookAt(0,0.02,-0.22);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A2A20, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.55); d1.position.set(3.2,5.4,2.6);
@@ -139,8 +139,8 @@ function build(host){
 /* ---------- اللعب ---------- */
 function newGame(){
   G={ score:[0,0], over:false, serveT:1.2, wait:false, rally:0 };
-  G.px=0; G.pz=TL-0.13;
-  G.fx=0; G.fz=-(TL-0.13);
+  G.px=0; G.pz=TL-0.42;
+  G.fx=0; G.fz=-(TL-0.42);
   G.bx=0; G.by=0.34; G.bz=TL-0.55;
   G.bvx=0; G.bvy=0; G.bvz=0;
   G.bounced=0;
