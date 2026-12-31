@@ -55,7 +55,7 @@ function build(host){
   sc.background=new THREE.Color(0x1E4E74);
   sc.fog=new THREE.Fog(0xE6D2A6, 70, 230);
   var cam=new THREE.PerspectiveCamera(58, W/H, 0.1, 300);
-  cam.position.set(0, 4.6, 9.5); cam.lookAt(0, 1.2, -6);
+  cam.position.set(0, 3.9, 10.2); cam.lookAt(0, 1.05, -7);
 
   sc.add(new THREE.HemisphereLight(0xCFE9FF, 0x2A1B04, 0.95));
   var sun=new THREE.DirectionalLight(0xFFF0CE, 1.6); sun.position.set(6,12,6);
@@ -119,9 +119,9 @@ function build(host){
   prof.lineTo(1.02,0.54); prof.lineTo(1.46,0.96); prof.lineTo(2.46,1.00);
   prof.lineTo(2.86,0.62); prof.lineTo(3.06,0.50); prof.lineTo(3.10,0.16);
   prof.lineTo(0.00,0.16);
-  var ext=new THREE.ExtrudeGeometry(prof,{ depth:1.62, bevelEnabled:true, bevelSize:0.10, bevelThickness:0.10, bevelSegments:3, steps:1 });
+  var ext=new THREE.ExtrudeGeometry(prof,{ depth:1.46, bevelEnabled:true, bevelSize:0.09, bevelThickness:0.09, bevelSegments:3, steps:1 });
   var body=new THREE.Mesh(ext, bodyMat);
-  body.rotation.y=-Math.PI/2; body.position.set(0.81,0.05,-1.55);
+  body.rotation.y=-Math.PI/2; body.position.set(0.73,0.05,-1.55);
   body.castShadow=true; body.receiveShadow=true; car.add(body);
 
   /* زجاج أمامي وخلفي */
@@ -139,11 +139,11 @@ function build(host){
   var wheelMat=new THREE.MeshPhysicalMaterial({ color:0x14100C, roughness:0.88, metalness:0.08 });
   var rimMat=new THREE.MeshPhysicalMaterial({ color:0xD9A94C, roughness:0.22, metalness:0.95, envMapIntensity:1.4 });
   var wheels=[];
-  [[-0.86,1.02],[0.86,1.02],[-0.86,-1.02],[0.86,-1.02]].forEach(function(pz){
+  [[-0.99,1.04],[0.99,1.04],[-0.99,-1.04],[0.99,-1.04]].forEach(function(pz){
     var g=new THREE.Group();
-    var t=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.34,22), wheelMat);
+    var t=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,0.38,22), wheelMat);
     t.rotation.z=Math.PI/2; t.castShadow=true; g.add(t);
-    var rim=new THREE.Mesh(new THREE.CylinderGeometry(0.23,0.23,0.36,18), rimMat);
+    var rim=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,0.40,18), rimMat);
     rim.rotation.z=Math.PI/2; g.add(rim);
     g.position.set(pz[0],0.42,pz[1]); car.add(g); wheels.push(g);
   });
