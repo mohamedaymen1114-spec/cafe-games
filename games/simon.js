@@ -19,6 +19,9 @@ function tone(i, ms){
   }catch(e){}
 }
 var CSS = `
+html body .cafe-host .sm-root{justify-content:space-between!important;height:100%!important}
+html body .cafe-host .sm-pad{width:100%!important;max-width:100%!important}
+
 .sm-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 90% at 50% 0%,#17553D,#0B3323 76%)!important;
   background-color:#0B3323!important;box-shadow:inset 0 0 0 2000px #0A2E1F;
