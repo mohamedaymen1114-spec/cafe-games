@@ -460,10 +460,13 @@ function fitCamera(){
   var cy=(zTop+zBot)/2, vExt=(zBot-zTop)/2;
   var dV=vExt/Math.tan(vFov/2);
   var dH=halfW/Math.tan(vFov/2)/Math.max(0.40,aspect);
-  var d=Math.max(dV,dH)*1.04;
-  d=Math.max(8,Math.min(d,18));
+  /* الشريط العلوي والأزرار تحت بيغطوا جزء من الستيدج، فالكادر بيتحسب على المنطقة اللي باينة بس */
+  var topPx=112, botPx=104;
+  var band=Math.max(0.45, 1-(topPx+botPx)/h);
+  var d=Math.max(dV,dH)*1.04/band;
+  d=Math.max(9,Math.min(d,22));
   var el=58*Math.PI/180;
-  var tgt=new THREE.Vector3(0,0,cy*0.35);
+  var tgt=new THREE.Vector3(0,0,cy*0.35 - ((topPx-botPx)/2)*0.0);
   T.cam.position.set(0, tgt.y+d*Math.sin(el), tgt.z+d*Math.cos(el));
   T.cam.lookAt(tgt);
   T.cam.updateMatrixWorld(); T.cam.updateProjectionMatrix();
