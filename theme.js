@@ -203,6 +203,15 @@ window.CafeFx = { confetti: confetti };
 /* رصد أي شاشة فوز جديدة في أي لعبة → كونفيتي */
 var seen = new WeakSet();
 function scan(){
+  /* زرار الصوت: جوه أي لعبة يروح الهيدر فوق شمال. بعض الألعاب بتحط inset inline بـ!important
+     فمفيش CSS بيقدر يغيّره — بنكتبه إحنا inline بـ!important بعدهم */
+  try{ if(document.body && document.body.classList.contains('in-game')){
+    var _mb=document.getElementById('cafe-mute-btn');
+    if(_mb && _mb.style.getPropertyValue('inset')!=='8px auto auto 8px'){
+      _mb.style.setProperty('inset','8px auto auto 8px','important');
+      _mb.style.setProperty('transform','none','important');
+    }
+  } }catch(e){}
   var wins = document.querySelectorAll('.ld-win,.mm-win,.cv-win,[class*="win-sheet"],[class*="winScreen"],[class*="win-screen"],[class$="-win"]');
   for (var i=0;i<wins.length;i++){
     var w = wins[i];
