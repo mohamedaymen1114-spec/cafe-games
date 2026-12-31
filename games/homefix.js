@@ -106,11 +106,11 @@ var CSS = [
 'html body .cafe-host [class$="-stage"]{background-color:transparent}',
   
   
-  'html body .cafe-host .bk-tray{flex:1 1 auto !important;height:auto !important;min-height:112px !important}',
+  
   'html body .cafe-host .pz-stage,html body .cafe-host .nb-stage{flex:0 0 auto !important}',
   'html body .cafe-host .pz-board,html body .cafe-host .nb-grid{max-width:100%}',
   'html body .cafe-host .pz-tip,html body .cafe-host .nb-tip{flex:1 1 auto !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important}',
-  'html body .cafe-host .bk-mini{transform:scale(1.55) !important}',
+  
   'html body .cafe-host .sl-stage,html body .cafe-host .pp-stage{flex:0 0 auto !important}',
   'html body .cafe-host .sl-board,html body .cafe-host .pp-board,html body .cafe-host .mn-grid{max-width:100%}',
   'html body .cafe-host .sl-tip,html body .cafe-host .pp-tip{flex:1 1 auto !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important}',
