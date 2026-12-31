@@ -270,14 +270,14 @@ function tick(dt){
   }catch(_e){}
 }
 
-/* الكاميرا بتتحسب من نسبة الحاوية: الطربيزة تملأ العرض في كل المقاسات */
+/* الكاميرا بتتحسب من نسبة الحاوية: الطربيزة تملأ العرض في كل المقاسات، وحدودها موازية لحواف الشاشة */
 function fitCam(cam, aspect){
   var fov=cam.fov*Math.PI/180;
   var hfov=2*Math.atan(Math.tan(fov/2)*aspect);
-  var want=1.74;                        /* عرض الطربيزة + هامش بسيط */
-  var R=(want/2)/Math.tan(hfov/2);
-  var el=68*Math.PI/180;                /* ارتفاع الكاميرا: بتبص لتحت */
-  cam.position.set(0, R*Math.sin(el), R*Math.cos(el)+0.02);
+  var want=3.02;                          /* طول الطربيزة + هامش بسيط */
+  var D=(want/2)/Math.tan(hfov*0.475);    /* مسافة أفقية على محور الطول */
+  var H=D*0.70;                           /* ارتفاع: بتبص لتحت ~35 درجة */
+  cam.position.set(D, H, 0.02);
   cam.lookAt(0,0,0.02);
   cam.updateProjectionMatrix();
 }
