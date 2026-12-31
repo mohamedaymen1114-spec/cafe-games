@@ -437,6 +437,10 @@ function build3D(){
   fitCamera();
   window.addEventListener('resize', onResize);
   document.addEventListener('orientationchange', onResize);
+  /* لازم رندر أول واحد بعد البناء: الـloop بيرسم بس لما يكون فيه حركة أو dirty،
+     فكانت الترابيزة تفضل فاضية (خضرا) لحد أول توزيع. */
+  T.dirty=true;
+  try{ T.ren.render(T.scene,T.cam); }catch(e){}
   loop();
   return true;
 }
