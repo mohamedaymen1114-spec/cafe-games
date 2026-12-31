@@ -9,6 +9,7 @@ var CSS = `
   background-color:#050907!important;
   color:#EDE3CE;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+html body .cafe-host .bk-root.bk-root{padding-top:46px!important;padding-bottom:8px!important;padding-left:8px!important;padding-right:8px!important}
 .bk-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .bk-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#FFE9A8}
 .bk-scores{display:flex;gap:8px;justify-content:center}

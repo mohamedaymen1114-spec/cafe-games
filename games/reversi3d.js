@@ -200,7 +200,7 @@ function build(host){
   scene.background=new THREE.Color(0x2E6B4B);
   scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 120);
-  cam.position.set(0, 10.2, 5.6);
+  cam.position.set(0, 9.4, 3.6);
   cam.lookAt(0, 0, 0.15);
 
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
