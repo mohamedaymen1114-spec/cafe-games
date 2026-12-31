@@ -51,7 +51,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.fog=new THREE.Fog(0x0A1A14, 12, 34);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(0, 3.70, 5.35); cam.lookAt(0, 0.22, -0.25);
+  cam.position.set(0, 3.82, 5.60); cam.lookAt(0, 0.30, -0.25);
 
   sc.add(new THREE.HemisphereLight(0xFFF2D8, 0x0A1A14, 0.85));
   var d1=new THREE.DirectionalLight(0xFFF0CE, 1.8); d1.position.set(3,6,4); d1.castShadow=true;
@@ -227,14 +227,14 @@ function ensureCSS(){
     'padding:7px 14px;color:#F7F1DF;font:700 20px/1.2 Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);min-width:92px;text-align:center}',
     '.sng-pill b{color:#F2C766;font-size:23px}',
     '.sng-pill small{display:block;font:700 12px/1.3 Tajawal,system-ui,sans-serif;color:#9FC4AE}',
-    '.sng-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:10px;z-index:6;width:min(760px,88%)}',
+    '.sng-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:10px;z-index:6;width:min(760px,88%)}',
     '.sng-opt{border:2px solid #D9A94C;border-radius:16px;padding:12px 16px;cursor:pointer;',
     'background:linear-gradient(180deg,#1C4231,#0A2018);color:#F7F1DF;font:800 19px/1.25 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.10)}',
     '.sng-opt:hover{background:linear-gradient(180deg,#245039,#0E2A1E)}',
     '.sng-opt.ok{background:linear-gradient(180deg,#E3B65C,#B8862F);color:#241703;border-color:#FFE9B0}',
     '.sng-opt.no{background:linear-gradient(180deg,#8E2230,#4A1018);border-color:#E23B45}',
-    '.sng-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:152px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
+    '.sng-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:166px;background:linear-gradient(180deg,rgba(18,40,30,.95),rgba(6,18,12,.97));',
     'border:2px solid #D9A94C;border-radius:16px;padding:9px 22px;color:#F7F1DF;font:700 20px/1.3 Tajawal,system-ui,sans-serif;',
     'box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;white-space:nowrap}',
     '.sng-play{position:absolute;left:50%;transform:translateX(-50%);top:12px;border:2px solid #D9A94C;border-radius:14px;',
