@@ -235,13 +235,16 @@ function layout(){
   /* خلية الشريط = خلية اللوح، عشان اللاعب يشوف القطعة بمقاسها الحقيقي */
   var cell = Math.max(8, Math.floor((side - 12) / 8) - 2);
   S.cell = cell;
-  if (S.trayEl){ S.trayEl.style.width = (cell * 4 + 34) + 'px'; }
+  /* خلية الشريط أصغر من خلية اللوح عشان الـ3 قطع يسعوا في صف واحد */
+  var tcell = Math.max(8, Math.min(cell, Math.floor((hostW - 44) / 13)));
+  S.tcell = tcell;
+  if (S.trayEl){ S.trayEl.style.width = '100%'; }
   var minis = S.trayEl ? S.trayEl.querySelectorAll('.bk-mini') : [];
   for (var i = 0; i < minis.length; i++){
     var g = minis[i];
     var cols = Number(g.getAttribute('data-cols')) || 1, rows = Number(g.getAttribute('data-rows')) || 1;
-    g.style.gridTemplateColumns = 'repeat(' + cols + ',' + cell + 'px)';
-    g.style.gridTemplateRows = 'repeat(' + rows + ',' + cell + 'px)';
+    g.style.gridTemplateColumns = 'repeat(' + cols + ',' + tcell + 'px)';
+    g.style.gridTemplateRows = 'repeat(' + rows + ',' + tcell + 'px)';
   }
 }
 function mount(host, ctx){
