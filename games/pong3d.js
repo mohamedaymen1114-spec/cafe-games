@@ -107,14 +107,17 @@ function build(host){
     leg.position.set(s[0]*(TW-0.12), -0.48, s[1]*(TL-0.18)); leg.castShadow=true; sc.add(leg);
   });
   /* الشبكة */
-  var net=new THREE.Mesh(new THREE.BoxGeometry(TW*2-0.02, NET, 0.016), B.netMat);
-  net.position.set(0, NET/2+0.025, 0); sc.add(net);
-  var netTop=new THREE.Mesh(new THREE.BoxGeometry(TW*2-0.01, 0.020, 0.022), B.railMat);
-  netTop.position.set(0, NET+0.030, 0); netTop.castShadow=true; sc.add(netTop);
+  var netG=new THREE.Group();
+  var net=new THREE.Mesh(new THREE.BoxGeometry(TW*2-0.06, NET, 0.020), B.netMat);
+  net.position.set(0, NET/2+0.025, 0); netG.add(net);
+  var netTop=new THREE.Mesh(new THREE.BoxGeometry(TW*2-0.05, 0.022, 0.026), B.railMat);
+  netTop.position.set(0, NET+0.030, 0); netTop.castShadow=true; netG.add(netTop);
   [-1,1].forEach(function(s){
-    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,NET+0.04,12), B.railMat);
-    post.position.set(s*(TW-0.015), (NET+0.04)/2+0.02, 0); post.castShadow=true; sc.add(post);
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.013,0.013,NET+0.05,12), B.railMat);
+    post.position.set(s*(TW-0.045), (NET+0.05)/2+0.02, 0); post.castShadow=true; netG.add(post);
   });
+  netG.rotation.y=0.26;   /* ميل بسيط للشبكة نفسها عشان تبان شبكة والطربيزة تفضل أفقية */
+  netG.position.z=0; sc.add(netG);
   /* الكرة */
   var ball=new THREE.Mesh(new THREE.SphereGeometry(BR, 28, 20), B.ballMat);
   ball.castShadow=true; ball.position.set(0, 0.30, 0.6); sc.add(ball);
@@ -277,7 +280,7 @@ function fitCam(cam, aspect){
   var want=3.02;                          /* طول الطربيزة + هامش بسيط */
   var D=(want/2)/Math.tan(hfov*0.475);    /* مسافة أفقية على محور الطول */
   var H=D*0.70;                           /* ارتفاع: بتبص لتحت ~35 درجة */
-  var yaw=0.135;                           /* ميل بسيط عشان الشبكة تبان شبكة مش عمود */
+  var yaw=0.0;                           /* ميل بسيط عشان الشبكة تبان شبكة مش عمود */
   cam.position.set(D*Math.cos(yaw), H, D*Math.sin(yaw));
   cam.lookAt(0,0,0.02);
   cam.updateProjectionMatrix();
