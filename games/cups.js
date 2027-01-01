@@ -27,6 +27,12 @@ var CSS = `
     radial-gradient(130% 100% at 50% 58%,rgba(0,0,0,0) 46%,rgba(0,0,0,.55) 100%),
     #251508;
     #0b2114;}
+/* بند ٢٢ (Main 9:41م): الجوخ الأخضر المسطّح كان واخد أكتر من نص الشاشة ومفيش فيه حاجة.
+   بقى ورا المشهد صورة طربيزة الكافيه الحقيقية والكوبايات قاعدة عليها. */
+.cp-root{background:url(assets/tex/cafe-table.jpg) center/cover no-repeat #1A100A!important}
+.cp-mat{background:none!important;box-shadow:none!important;filter:none!important}
+.cp-stitch{display:none!important}
+.cp-felt{opacity:.10!important}
 .cp-felt{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;
   background-image:radial-gradient(rgba(255,255,255,.10) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;}
 .cp-stitch{position:absolute;z-index:1;pointer-events:none;border:2px dashed rgba(243,197,106,.20);border-radius:20px;}
