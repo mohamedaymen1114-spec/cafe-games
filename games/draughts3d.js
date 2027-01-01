@@ -9,9 +9,9 @@ function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h;
 
 function woodCanvas(dark){
   var N=1024, c=cv(N,N), g=c.getContext('2d');
-  var grd=g.createLinearGradient(0,0,N,N*0.6);
-  if(dark){ grd.addColorStop(0,'#4A2C17'); grd.addColorStop(.45,'#5E3A20'); grd.addColorStop(1,'#38200F'); }
-  else { grd.addColorStop(0,'#B07A3F'); grd.addColorStop(.5,'#C98F4E'); grd.addColorStop(1,'#9A6633'); }
+  var grd=g.createLinearGradient(0,0,N,0);
+  if(dark){ grd.addColorStop(0,'#4A2C17'); grd.addColorStop(.5,'#5E3A20'); grd.addColorStop(1,'#4A2C17'); }
+  else { grd.addColorStop(0,'#B07A3F'); grd.addColorStop(.5,'#C98F4E'); grd.addColorStop(1,'#B07A3F'); }
   g.fillStyle=grd; g.fillRect(0,0,N,N);
   for(var i=0;i<420;i++){
     g.strokeStyle='rgba('+(Math.random()>.5?'255,226,180':'60,32,14')+','+(0.03+Math.random()*0.13)+')';
