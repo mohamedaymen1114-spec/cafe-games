@@ -59,12 +59,14 @@ var CSS = ''
  + '.dm-root.dm-root .dm-game>.dm-table::after{content:"" !important;display:block !important;position:absolute !important;inset:10px 30px 6px 30px !important;border-radius:20px !important;border:1px solid rgba(255,214,140,.30) !important;background:radial-gradient(ellipse at 50% 45%, rgba(255,246,214,.05), rgba(0,0,0,.10) 72%) !important;box-shadow:inset 0 0 0 5px rgba(255,214,140,.06), inset 0 0 46px rgba(0,0,0,.22) !important;pointer-events:none !important;z-index:0 !important}'
  /* الذاكرة أفقي: اللوح ياخد ارتفاع الشاشة كلها بدل ما يبقى مربع صغير في النص */
  + '@media (orientation:landscape){'
- + '.mm-root .mm-game .mm-mid{flex-direction:row !important;justify-content:center !important;align-items:center !important;gap:18px !important}'
- + '.mm-root .mm-game .mm-board{flex:0 0 auto !important;height:calc(100vh - 130px) !important;max-height:none !important;max-width:none !important;width:auto !important;margin:0 !important}'
- + '.mm-root .mm-game .mm-side{display:flex !important;flex-direction:column !important;justify-content:center !important;align-items:stretch !important;width:150px !important}'
+ + '.mm-root .mm-game .mm-mid{flex-direction:row !important;justify-content:center !important;align-items:center !important;gap:0 !important;position:relative !important}'
+ + '.mm-root .mm-game .mm-board{flex:0 0 auto !important;height:calc(100vh - 104px) !important;max-height:none !important;max-width:none !important;width:auto !important;margin:0 auto !important}'
+ /* بانل شمال بإطار دهبي: عنوان اللعبة + الأرقام (قاعدة لكل لعبة لوحها مربع على شاشة عريضة) */
+ + '.mm-root .mm-game .mm-side{position:absolute !important;left:18px !important;top:50% !important;transform:translateY(-50%) !important;width:216px !important;display:flex !important;flex-direction:column !important;justify-content:center !important;align-items:stretch !important;gap:10px !important;padding:14px 14px 16px !important;border-radius:22px !important;border:1px solid rgba(255,214,140,.34) !important;background:linear-gradient(165deg,rgba(26,17,10,.93),rgba(9,6,3,.95)) !important;box-shadow:0 18px 44px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.06) !important;z-index:6 !important}'
+ + '.mm-root .mm-game .mm-side::before{content:"لعبة الذاكرة" !important;display:block !important;text-align:center !important;font:900 19px Tajawal,Cairo,sans-serif !important;color:#FFE3A8 !important;padding-bottom:8px !important;border-bottom:1px solid rgba(255,214,140,.22) !important;margin-bottom:2px !important;letter-spacing:.2px !important}'
  + '.mm-root .mm-game .mm-stats{flex-direction:column !important;align-items:stretch !important;gap:6px !important}'
  + '.mm-root .mm-game .mm-foot{position:static !important;width:auto !important;margin:0 !important;gap:8px !important}'
- + '.mm-root .mm-game .mm-mid::before{content:"" !important;width:150px !important;flex:0 0 auto !important}'
+ + '.mm-root .mm-game .mm-mid::before{content:none !important;display:none !important}'
  + '.mm-root .mm-game::after{content:"" !important;position:absolute !important;inset:62px 26px 18px 26px !important;border-radius:26px !important;border:1px solid rgba(255,214,140,.28) !important;background:radial-gradient(ellipse at 50% 45%, rgba(255,246,214,.05), rgba(0,0,0,.10) 72%) !important;box-shadow:inset 0 0 46px rgba(0,0,0,.22) !important;pointer-events:none !important;z-index:0 !important}'
  + '}'
  /* نص الإرشاد: تحت البادج في سطر لوحده، في الفراغ اللي بين اللوح والإيد */
