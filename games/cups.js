@@ -38,6 +38,8 @@ var CSS = `
 .cp-top{background:linear-gradient(180deg,rgba(8,5,3,.92),rgba(8,5,3,.55) 70%,rgba(8,5,3,0))!important;
   padding-top:6px!important;height:60px!important}
 .cp-felt{opacity:.10!important}
+/* بند ٢٢: الكونفيتي كان بيطلع على بداية الجولة ومنتشر في نص الشاشة. Main: «شيله» */
+.cp-win{display:none!important}
 .cp-felt{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;
   background-image:radial-gradient(rgba(255,255,255,.10) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;}
 .cp-stitch{position:absolute;z-index:1;pointer-events:none;border:2px dashed rgba(243,197,106,.20);border-radius:20px;}
