@@ -261,10 +261,10 @@ function build(host){
   /* نفس بيئة الدومينو: جوخ أخضر بيملأ الكادر + حرف خشب + شريط دهبي */
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.02; felt.receiveShadow=true; scene.add(felt);
-  var railGeo=new THREE.ExtrudeGeometry(ringShape(17.4,11.8,0.75, 15,9.4,0.55), { depth:0.34, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.03, bevelSegments:2, curveSegments:10 });
+  var railGeo=new THREE.ExtrudeGeometry(ringShape(13.4,7.8,0.75, 12.2,7.0,0.55), { depth:0.34, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.03, bevelSegments:2, curveSegments:10 });
   var rail=new THREE.Mesh(railGeo, MAT.rail);
   rail.rotation.x=-Math.PI/2; rail.position.y=-0.04; rail.castShadow=true; rail.receiveShadow=true; scene.add(rail);
-  var trimGeo=new THREE.ExtrudeGeometry(ringShape(17.4,11.8,0.75, 16.9,11.3,0.7), { depth:0.03, bevelEnabled:false, curveSegments:10 });
+  var trimGeo=new THREE.ExtrudeGeometry(ringShape(13.4,7.8,0.75, 12.9,7.3,0.7), { depth:0.03, bevelEnabled:false, curveSegments:10 });
   var trim=new THREE.Mesh(trimGeo, MAT.gold);
   trim.rotation.x=-Math.PI/2; trim.position.y=0.31; scene.add(trim);
 
@@ -334,8 +334,8 @@ function fitCam(cam, W, H){
   var fov=40*Math.PI/180, vh=2*Math.tan(fov/2);
   var aspect=(W||900)/(H||480);
   /* البورتريه ٣٦٠×٨٠٠: اللوح بيتلف ٩٠° في الكادر (الضلع الطويل لفوق) وبيملا العرض */
-  var dW=(8.6*1.0)/(vh*aspect);
-  var dV=(12.1*1.0)/vh;
+  var dW=(14.0*1.0)/(vh*aspect);
+  var dV=(8.0*1.0)/vh;
   var d=Math.max(dW,dV);
   cam.aspect=aspect;
   if(aspect<0.8){ cam.position.set(d*0.50, d*0.866, 0); }
