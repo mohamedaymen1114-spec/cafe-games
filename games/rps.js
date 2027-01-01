@@ -37,6 +37,7 @@ var CSS = `
 .rp-hand svg{width:44%;height:74%;stroke:#FFE9A8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rp-hand.you svg{stroke:#8FE8B8}
 .rp-hand.cpu svg{stroke:#FF9E8A}
+.rp-hand:empty:after{content:'؟';font:900 40px 'Tajawal',sans-serif;color:rgba(243,197,106,.22)}
 .rp-hand.throw{animation:rpthrow .28s ease-out}
 @keyframes rpthrow{0%{transform:translateY(10px) scale(.9)}60%{transform:translateY(-6px) scale(1.04)}100%{transform:none}}
 .rp-who{position:absolute;margin-top:-104px;font:900 12px 'Tajawal',sans-serif;color:rgba(246,231,200,.6)}
