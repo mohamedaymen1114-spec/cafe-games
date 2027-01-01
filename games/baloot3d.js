@@ -257,9 +257,10 @@ function renderTable(){
     var n=G.hands[s[0]].length;
     for(var i=0;i<n;i++){
       var m=cardMesh(G.hands[s[0]][i],false);
-      var off=(i-(n-1)/2)*0.34;
+      /* الشريك (فوق في النص) صف كروت متباعد قدام شوية — كان 0.34 متداخل وبيقرى كشريط */
+      var off=(i-(n-1)/2)*(s[0]===2?0.60:0.34);
       if(s[0]===1) m.position.set(-4.05*_sx+off*0.2, 0.02, -0.35+off);
-      else if(s[0]===2) m.position.set(off, 0.02, -3.6);
+      else if(s[0]===2) m.position.set(off, 0.02, -3.15);
       else m.position.set(4.05*_sx+off*0.2, 0.02, -0.35+off);
       m.rotation.x=-Math.PI/2;
       if(s[0]===2) m.rotation.z=0;
