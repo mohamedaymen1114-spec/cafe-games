@@ -5,9 +5,9 @@
   if (window.CafeScene) return;
   window.CafeScene = {
     /* سؤال + أربع أزرار: المشهد كامل (خلفية + كارت + تايلز) */
-    on: { cap:1, fg:1, gn:1, gp:1, ml:1, cu:1, an:1, tf:1 },
+    on: { cap:1, fg:1, gn:1, gp:1, ml:1, cu:1, tf:1 },
     /* أشكال تانية: خلفية الطاولة بس، من غير سكين الكارت والتايلز */
-    bg: { nb:1, wt:1, wl:1, an2:1, wsd:1, sy:1, hg:1, ch:1, kc:1, hr:1, sp:1, wh:1, dn:1, spt:1, wsl:1, fl2:1 }
+    bg: { nb:1, wt:1, wl:1, an:1, ws:1, hg:1, wsp:1, sy:1, ch:1, kc:1, hr:1, sp:1, wh:1, dn:1, spt:1, wsl:1, fl:1 }
   };
   var CSS = [
     'html body .cafe-host.cafe-host .cafe-scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;'
