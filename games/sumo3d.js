@@ -337,7 +337,7 @@ function fitCam(cam,W,H){
     return new THREE.Vector3(1.6/rXZ*Math.cos(rad), Math.sin(rad), 3.4/rXZ*Math.cos(rad)).normalize();
   }
   var last=26.0;
-  for (var el=62; el<=72; el+=2){
+  for (var el=36; el<=62; el+=4){
     dir.copy(elevDir(el));
     var lo=4.0, hi=44.0;
     for (var it=0; it<24; it++){
