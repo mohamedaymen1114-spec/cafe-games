@@ -144,6 +144,19 @@ var CSS = `
 .cafe-lobby .lb-foot .lb-flab{font-size:8.8px !important;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .cafe-lobby .lb-foot .cafe-3d-ico{width:21px !important;height:21px !important}
 .cafe-lobby .lb-foot .lb-fico{width:19px !important;height:19px !important}
+
+/* ---------- قاعدة محمد: مفيش لون مسطّح ياخد أكتر من ربع الشاشة في أي لعبة ----------
+   التدرّج العنابي فوق كان بيغطّي خلفية كل لعبة (لأنه بيستهدف [class$="-root"] بـ!important)
+   فكان بيغلب صورة الترابيزة اللي كل لعبة بتحطها بنفسها. هنا بنرجّع الصورة الحقيقية
+   لكل شاشات الألعاب، واللوبي والرئيسية بيفضلوا بهويتهم. */
+[class$="-root"]{
+  background-color:#2A1A10 !important;
+  background-image:url(assets/tex/cafe-table.jpg) !important;
+  background-size:cover !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  background-attachment:fixed !important;
+}
 `;
 
 /* إصلاح عام لكل صفوف الـHUD في كل الألعاب: صف ٣ كروت لازم يدخل في ٣٦٠px
