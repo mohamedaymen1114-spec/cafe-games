@@ -20,7 +20,8 @@ var CSS = `
   color:#EDEFF7;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(34px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))}
 .wl-root.wl-root.wl-root{background:radial-gradient(120% 80% at 50% -10%,#1E6B4A 0%,#14533A 45%,#0B3326 100%)!important;background-color:#14533A!important}
-.wl-top{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;flex:0 0 auto}
+.wl-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;
+  padding:6px 12px;border-radius:14px;border:1px solid rgba(159,182,255,.18);background:rgba(8,14,10,.55)}
 .wl-name{text-align:center;font:900 20px 'Tajawal',sans-serif;color:#9FB6FF;white-space:nowrap}
 .wl-scores{display:flex;gap:8px;justify-content:center}
 .wl-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
