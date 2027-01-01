@@ -1417,7 +1417,7 @@ var STAKE_OPTIONS = (function(){
   } catch(e){}
   return d;
 })();
-/* محمد ٦:٣٩م: مفيش رهان متحدد لوحده — الافتراضي «بدون رهان» */
+/* محمد ٦:٣٩م: مفيش مبلغ لعب متحدد لوحده — الافتراضي «بدون مبلغ» */
 function stakeCurrent(){ var v = Number(store(STAKE_KEY)); return STAKE_OPTIONS.indexOf(v) >= 0 ? v : 0; }
 function stakePayout(stake){ return stake + Math.floor(stake * BONUS_PCT / 100); }
 
@@ -3884,7 +3884,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '2062';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '2063';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
