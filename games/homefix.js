@@ -112,7 +112,7 @@ var CSS = [
   'html body .cafe-host .pz-tip,html body .cafe-host .nb-tip{flex:1 1 auto !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important}',
   
   'html body .cafe-host .sl-stage,html body .cafe-host .pp-stage{flex:0 0 auto !important}',
-  'html body .cafe-host .sl-board,html body .cafe-host .pp-board,html body .cafe-host .mn-grid{max-width:100%}',
+  'html body .cafe-host .sl-board,html body .cafe-host .mn-grid{max-width:100%}',
   'html body .cafe-host .sl-tip,html body .cafe-host .pp-tip{flex:1 1 auto !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important}',
   'html body .cafe-host .mn-legend{flex:1 1 auto !important;align-items:center !important}',
   'html body .cafe-host .mn-grid{background:linear-gradient(180deg,#0f231a,#0a1610) !important;box-shadow:inset 0 0 0 2px rgba(243,197,106,.35),0 14px 30px rgba(0,0,0,.55) !important}',
