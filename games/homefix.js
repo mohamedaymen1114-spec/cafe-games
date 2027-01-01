@@ -699,3 +699,23 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* محمد ٧:٢١م: باكارات — صندوق الرسالة كان بيقعد فوق زرار «وزّع» فيبلع الضغطة،
+   فالكروت مش بتتوزّع. الرسالة بقت فوق النص ومش بتاخد ضغطات، والكروت والأزرار كبرت شوية. */
+(function(){
+  try{
+    if (document.getElementById('cafe-baccarat-fit')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-baccarat-fit';
+    st.textContent = [
+      'html body .cafe-host.cafe-host .bc-msg{pointer-events:none !important;top:auto !important;bottom:auto !important;',
+      '  left:50% !important;transform:translateX(-50%) !important;margin-top:6px !important;position:relative !important;',
+      '  order:-1 !important;z-index:4 !important}',
+      'html body .cafe-host.cafe-host .bc-root{--cw:clamp(70px,14vh,132px) !important}',
+      'html body .cafe-host.cafe-host .bc-btn{padding:11px 20px !important;font-size:13px !important;min-width:96px !important}',
+      'html body .cafe-host.cafe-host .bc-ctl{padding:6px 12px 12px !important;gap:10px !important}',
+      'html body .cafe-host.cafe-host .bc-card{box-shadow:0 8px 18px rgba(0,0,0,.62),inset 0 2px 3px rgba(255,255,255,.7) !important}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
