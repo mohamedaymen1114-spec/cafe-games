@@ -644,3 +644,22 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* محمد ٦:٥٨م: «ترتيب العناصر» — الشبكة بتتقلب ٦ أعمدة × ٤ صفوف في الوضع الأفقي
+   (نفس الـ٢٤ خلية، ترتيب بصري بس) والكروت بتبقى مربعة. */
+(function(){
+  try{
+    if (document.getElementById('cafe-goods-grid64')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-goods-grid64';
+    st.textContent = [
+      'html body .cafe-host .gd-shelf{display:grid !important;width:auto !important;max-width:100% !important;',
+      '  grid-template-columns:repeat(6,auto) !important;grid-template-rows:repeat(4,auto) !important;',
+      '  justify-content:center !important;align-content:center !important;gap:8px !important;overflow:visible !important}',
+      'html body .cafe-host .gd-cell{width:calc((100vh - 330px) / 4) !important;height:calc((100vh - 330px) / 4) !important;',
+      '  aspect-ratio:1/1 !important;min-width:0 !important;min-height:0 !important}',
+      'html body .cafe-host .gd-cell img{width:86% !important;height:86% !important;object-fit:contain !important;transform:none !important}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
