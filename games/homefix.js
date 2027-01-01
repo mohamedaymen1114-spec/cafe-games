@@ -605,8 +605,8 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     var st = document.createElement('style');
     st.id = 'cafe-mines-fit';
     st.textContent = [
-      'html body .cafe-host.cafe-host .mn-stage{grid-template-columns:auto minmax(240px,1fr) !important;',
-      '  gap:14px 26px !important;padding:4px 10px !important}',
+      'html body .cafe-host.cafe-host .mn-stage{grid-template-columns:auto 520px !important;justify-content:center !important;',
+      '  gap:14px 30px !important;padding:4px 10px !important}',
       'html body .cafe-host.cafe-host .mn-grid{height:100% !important;',
       '  max-height:100% !important;width:auto !important;max-width:none !important;margin:0 auto !important}',
       'html body .cafe-host.cafe-host .mn-prog{align-self:center !important}',
