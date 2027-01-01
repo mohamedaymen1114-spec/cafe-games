@@ -571,3 +571,28 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     build();
   }catch(e){}
 })();
+
+/* محمد ٦:٢٦م: كلمة السر — الصف التالت من الكيبورد مقطوع عند الحد السفلي على ١٦٤٠×٧٢٠.
+   الكيبورد والشبكة بيتقاسموا الارتفاع بدل ما الكيبورد يطلع بره الشاشة. */
+(function(){
+  try{
+    if (document.getElementById('cafe-wordle-fit')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-wordle-fit';
+    st.textContent = [
+      'html body .cafe-host .wl-root{gap:6px !important;padding-bottom:12px !important}',
+      'html body .cafe-host .wl-keys{gap:6px !important;width:min(100%,560px) !important;max-width:560px !important}',
+      'html body .cafe-host .wl-kr{gap:6px !important}',
+      'html body .cafe-host .wl-k{height:46px !important;font-size:22px !important;border-radius:12px !important}',
+      'html body .cafe-host .wl-k.wl-k2{font-size:19px !important}',
+      'html body .cafe-host .wl-grid{height:calc(100vh - 410px) !important;max-height:calc(100vh - 410px) !important;margin:0 auto !important}',
+      'html body .cafe-host .wl-stage{gap:8px !important;justify-content:center !important}',
+      'html body .cafe-host .wl-msg{margin-top:0 !important}',
+      '@media (max-height:640px){',
+      '  html body .cafe-host .wl-k{height:40px !important;font-size:19px !important}',
+      '  html body .cafe-host .wl-grid{height:calc(100vh - 380px) !important;max-height:calc(100vh - 380px) !important}',
+      '}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
