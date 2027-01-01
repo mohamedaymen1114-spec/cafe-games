@@ -39,15 +39,17 @@ var CSS = ''
 + '.bl-b{position:relative;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;'
 + '  transition:transform .12s ease}'
 + '.bl-b::before{content:"";position:absolute;width:46%;height:46%;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%);opacity:.42;pointer-events:none;z-index:2}'
-+ '.bl-b img{width:auto;height:100%;max-width:100%;display:block;object-fit:contain;'
-+ '  filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4));animation:blSway 3.6s ease-in-out infinite;will-change:transform}'
++ '.bl-b img{width:auto;height:78%;max-width:100%;display:block;object-fit:contain;'
++ '  filter:saturate(1.5) brightness(1.12) drop-shadow(0 6px 8px rgba(0,0,0,.5));animation:blSway 3.6s ease-in-out infinite;will-change:transform}'
++ '.bl-b::after{content:"";position:absolute;left:50%;top:88%;width:1px;height:14%;margin-left:-.5px;z-index:1;pointer-events:none;'
++ '  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,rgba(255,255,255,0))}'
 + '@keyframes blSway{0%,100%{transform:translateY(0) rotate(-2.2deg)}50%{transform:translateY(-3px) rotate(2.2deg)}}'
 + '.bl-rib{position:absolute;width:3px;height:8px;border-radius:1px;pointer-events:none;z-index:5}'
 + '.bl-rib.go{animation:blRib .44s ease-out forwards}'
 + '@keyframes blRib{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}'
 + '.bl-b:active{transform:scale(.92)}'
 + '.bl-b.pop img,.bl-b.pop .bl-bub{animation:blPop .3s ease forwards}'
-+ '.bl-bub{display:block;width:auto;height:90%;aspect-ratio:205/256;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;'
++ '.bl-bub{display:block;width:auto;height:78%;aspect-ratio:205/256;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;'
 + '  box-shadow:inset -6px -10px 18px rgba(0,0,0,.32),inset 5px 7px 14px rgba(255,255,255,.35),0 8px 12px rgba(0,0,0,.45);'
 + '  animation:blSway 3.6s ease-in-out infinite;will-change:transform}'
 + '@keyframes blPop{to{transform:scale(.2);opacity:0}}'
@@ -74,13 +76,24 @@ function el(tag, cls, text){
 
 /* the balloon art: eight real images, one per colour, from the artist */
 function balloonImg(col, i){
-  /* the board balloons are drawn, not loaded: one vivid colour per balloon, an even size in
-     every cell and no row overlap. (the old webp artwork came out muted stone/olive/brown) */
-  var d = document.createElement('span');
-  d.className = 'bl-bub';
-  d.style.background = 'radial-gradient(circle at 34% 26%,#FFFFFF 0%,' + col.hex + ' 34%,' + col.dark + ' 100%)';
-  d.style.animationDelay = ((i * 137) % 1000 / 1000 * 3.6).toFixed(2) + 's';
-  return d;
+  /* the real balloon picture, with the drawn balloon kept only as a fallback if the
+     picture never arrives (so the board can never turn into a dark grid) */
+  var im = document.createElement('img');
+  im.src = col.img; im.alt = ''; im.draggable = false; im.loading = 'eager';
+  im.style.animationDelay = ((i * 137) % 1000 / 1000 * 3.6).toFixed(2) + 's';
+  var done = false;
+  function fallback(){
+    if (done || !im.parentNode) return;
+    done = true;
+    var d = document.createElement('span');
+    d.className = 'bl-bub';
+    d.style.background = 'radial-gradient(circle at 34% 26%,#FFFFFF 0%,' + col.hex + ' 34%,' + col.dark + ' 100%)';
+    d.style.animationDelay = im.style.animationDelay;
+    im.parentNode.replaceChild(d, im);
+  }
+  im.addEventListener('error', fallback);
+  setTimeout(function(){ if (!(im.complete && im.naturalWidth > 0)) fallback(); }, 1500);
+  return im;
 }
 
 /* the celebration sky behind the board: distant blurred balloons, stars, confetti */
