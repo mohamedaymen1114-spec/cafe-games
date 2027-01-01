@@ -70,7 +70,7 @@ html body .cafe-host .cap-root{background:radial-gradient(130% 70% at 50% -10%,#
 html body .cafe-host .cap-root .cap-scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 html body .cafe-host .cap-root .cap-scene::before{content:"";position:absolute;left:-30%;right:-30%;top:32%;bottom:-16%;
   transform:perspective(820px) rotateX(58deg);transform-origin:50% 0%;
-  background:url(assets/tex/wood_color.jpg) center/cover no-repeat,#5E3A1F;
+  background:url(assets/tex/wood_color.jpg) repeat,#5E3A1F;background-size:300px auto;
   box-shadow:inset 0 26px 44px -22px rgba(0,0,0,.8),inset 0 -30px 50px -30px rgba(0,0,0,.7);
   filter:saturate(.92) brightness(.82) contrast(1.05)}
 html body .cafe-host .cap-root .cap-scene::after{content:"";position:absolute;inset:0;
@@ -78,7 +78,7 @@ html body .cafe-host .cap-root .cap-scene::after{content:"";position:absolute;in
     linear-gradient(180deg,rgba(2,10,6,0) 0%,rgba(2,10,6,0) 62%,rgba(0,0,0,.42) 100%)}
 html body .cafe-host .cap-root .cap-lamp{position:absolute;left:50%;top:-4%;width:70%;height:42%;margin-left:-35%;
   background:radial-gradient(50% 50% at 50% 0%,rgba(255,214,150,.26),rgba(255,214,150,0) 72%)}
-html body .cafe-host .cap-root .cap-cup{position:absolute;left:4%;bottom:5%;width:76px;height:66px}
+html body .cafe-host .cap-root .cap-cup{position:absolute;left:4%;bottom:11%;width:76px;height:66px}
 html body .cafe-host .cap-root .cap-cup::before{content:"";position:absolute;left:0;bottom:0;width:76px;height:20px;border-radius:50%;
   background:radial-gradient(ellipse at 50% 38%,#F6EBD4,#CBB68F 68%,#8A7350);
   box-shadow:0 8px 12px -4px rgba(0,0,0,.65)}
@@ -93,10 +93,10 @@ html body .cafe-host .cap-root .cap-cup s{position:absolute;left:60px;bottom:26p
 html body .cafe-host .cap-root .cap-sc{position:absolute;width:54px;height:76px;border-radius:8px;
   background:linear-gradient(180deg,#FCF3DF,#E5D4B2);border:1px solid #C7AC7C;
   box-shadow:0 12px 16px -8px rgba(0,0,0,.85),inset 0 2px 0 rgba(255,255,255,.85)}
-html body .cafe-host .cap-root .cap-sc.a{right:6%;bottom:17%;transform:rotate(-12deg)}
-html body .cafe-host .cap-root .cap-sc.b{right:12%;bottom:11%;transform:rotate(7deg)}
-html body .cafe-host .cap-root .cap-sc.c{left:8%;bottom:17%;width:46px;height:64px;transform:rotate(15deg)}
-html body .cafe-host .cap-root .cap-chip{position:absolute;right:20%;bottom:8%;width:34px;height:34px;
+html body .cafe-host .cap-root .cap-sc.a{right:6%;bottom:23%;transform:rotate(-12deg)}
+html body .cafe-host .cap-root .cap-sc.b{right:12%;bottom:16%;transform:rotate(7deg)}
+html body .cafe-host .cap-root .cap-sc.c{left:9%;bottom:23%;width:46px;height:64px;transform:rotate(15deg)}
+html body .cafe-host .cap-root .cap-chip{position:absolute;right:23%;bottom:12%;width:36px;height:36px;
   background:url(assets/chips/chip-50.png) center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
 html body .cafe-host .cap-root .cap-q{max-width:min(100%,760px)!important;margin:0 auto!important;background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;
   color:#2A190B!important;border:1px solid #D6C098!important;border-radius:18px!important;
