@@ -534,7 +534,9 @@ function mount(host){
      swallowed every tap: hide it for real (the inline !important beats that sheet) */
   try{ var _h=document.querySelector('.cafe-home'); if(_h) _h.style.setProperty('display','none','important'); }catch(e){}
   var wrap=document.createElement('div'); wrap.className='cc-root';
-  wrap.style.cssText='position:fixed;inset:0;z-index:60;background:#0F1A18';
+  /* absolute مش fixed: في وضع الموبايل الـfixed بيتقاس على layout viewport (٤× أكبر)
+     فاللعبة كانت بتتحسب بره الشاشة. نفس إصلاح تنس الطاولة والهوكي (v2010/v2011). */
+  wrap.style.cssText='position:absolute;inset:0;top:0;left:0;width:100%;height:100%;z-index:60;background:#0F1A18';
   host.appendChild(wrap);
   var api=build(wrap);
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
