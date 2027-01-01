@@ -65,30 +65,31 @@ var CSS = `
 .cap-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#8FE0B8}
 .cap-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E6F8EE}
 /* ===== المشهد: طاولة حقيقية بإضاءة وعمق، الكارت قاعد عليها ===== */
-.cap-root{background:radial-gradient(120% 80% at 50% 0%,#17422F 0%,#0A2A1D 55%,#061A12 100%)!important}
+html body .cafe-host .cap-root{background:radial-gradient(130% 70% at 50% -10%,#1C5340 0%,#0C2E22 46%,#06190F 100%)!important}
 .cap-root>*{position:relative;z-index:1}
-.cap-root::before{content:"";position:absolute;left:-25%;right:-25%;bottom:-8%;height:78%;z-index:0;
-  transform:perspective(760px) rotateX(56deg);transform-origin:50% 100%;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,rgba(0,0,0,.05) 2px 26px),
-    radial-gradient(60% 70% at 50% 26%,#7A4E2C 0%,#5A371D 48%,#331D0E 100%);
-  box-shadow:inset 0 40px 60px -30px rgba(0,0,0,.85),0 -2px 0 rgba(255,214,150,.16)}
+.cap-root::before{content:"";position:absolute;left:-30%;right:-30%;top:34%;bottom:-14%;z-index:0;
+  transform:perspective(820px) rotateX(58deg);transform-origin:50% 0%;
+  background:repeating-linear-gradient(90deg,rgba(255,236,200,.05) 0 2px,rgba(0,0,0,.06) 2px 30px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,rgba(255,255,255,.02) 1px 7px),
+    radial-gradient(62% 66% at 50% 12%,#8A5A33 0%,#5E3A1F 46%,#341E10 100%);
+  box-shadow:inset 0 26px 44px -22px rgba(0,0,0,.75)}
 .cap-root::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(46% 38% at 50% 16%,rgba(255,224,168,.15),rgba(255,224,168,0) 70%)}
-.cap-q{background:linear-gradient(180deg,#FDF6E7,#EDDFC2)!important;color:#2B1B0D!important;
-  border:1px solid #D7C39A!important;
-  box-shadow:0 22px 26px -16px rgba(0,0,0,.85),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -6px 12px -8px rgba(0,0,0,.3);
-  transform:perspective(900px) rotateX(5deg);transform-origin:50% 100%;
-  text-shadow:0 1px 0 rgba(255,255,255,.7)}
-.cap-o{background:linear-gradient(180deg,#FFF9EC,#E4D2AE)!important;color:#2B1B0D!important;
-  border:1px solid #C9AF80!important;
-  box-shadow:0 5px 0 #8A6A3C,0 14px 18px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.85);
-  transition:transform .08s ease,box-shadow .08s ease}
-.cap-o:active{transform:translateY(4px);box-shadow:0 1px 0 #8A6A3C,0 6px 10px -8px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.85)}
-.cap-o.ok{background:linear-gradient(180deg,#54D08A,#1E7C4A)!important;color:#04160B!important;border-color:#3FBF7A!important;
-  box-shadow:0 5px 0 #145633,0 14px 18px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5)!important}
-.cap-o.no{background:linear-gradient(180deg,#C7564F,#7A2A26)!important;color:#FFF1F0!important;border-color:#8A3A3A!important;
-  box-shadow:0 5px 0 #4A1714,0 14px 18px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.35)!important}
-.cap-track{background:rgba(0,0,0,.45)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+  background:radial-gradient(48% 34% at 50% 8%,rgba(255,226,170,.16),rgba(255,226,170,0) 72%)}
+html body .cafe-host .cap-root .cap-q{background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;
+  color:#2A190B!important;border:1px solid #D6C098!important;border-radius:18px!important;
+  box-shadow:0 24px 26px -18px rgba(0,0,0,.9),inset 0 3px 0 rgba(255,255,255,.85),inset 0 -7px 14px -8px rgba(0,0,0,.28)!important;
+  transform:perspective(900px) rotateX(5deg);transform-origin:50% 100%;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
+html body .cafe-host .cap-root .cap-o{background:linear-gradient(180deg,#FFFDF6,#E7D6B2)!important;
+  color:#2A190B!important;border:1px solid #C7AC7C!important;
+  box-shadow:0 6px 0 #8A6A3C,0 16px 20px -12px rgba(0,0,0,.85),inset 0 2px 0 rgba(255,255,255,.9)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.75)!important;transition:transform .08s ease,box-shadow .08s ease}
+html body .cafe-host .cap-root .cap-o:active{transform:translateY(4px)!important;
+  box-shadow:0 2px 0 #8A6A3C,0 8px 12px -10px rgba(0,0,0,.85),inset 0 2px 0 rgba(255,255,255,.9)!important}
+html body .cafe-host .cap-root .cap-o.ok{background:linear-gradient(180deg,#5AD893,#1E7C4A)!important;color:#04160B!important;border-color:#3FBF7A!important;
+  box-shadow:0 6px 0 #145633,0 16px 20px -12px rgba(0,0,0,.85),inset 0 2px 0 rgba(255,255,255,.55)!important}
+html body .cafe-host .cap-root .cap-o.no{background:linear-gradient(180deg,#CE5F57,#7A2A26)!important;color:#FFF1F0!important;border-color:#8A3A3A!important;
+  box-shadow:0 6px 0 #4A1714,0 16px 20px -12px rgba(0,0,0,.85),inset 0 2px 0 rgba(255,255,255,.35)!important}
+.cap-track{background:rgba(0,0,0,.5)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
 `;
 function inject(){
   if (document.getElementById('cap-css')) return;
