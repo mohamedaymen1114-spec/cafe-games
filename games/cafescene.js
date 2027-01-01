@@ -3,7 +3,12 @@
    CSS + صورة بس — مفيش WebGL ومفيش تغيير في طريقة اللعب. */
 (function(){
   if (window.CafeScene) return;
-  window.CafeScene = { on: { cap:1, fg:1, gn:1, gp:1, ml:1, cu:1, an:1, tf:1 } };
+  window.CafeScene = {
+    /* سؤال + أربع أزرار: المشهد كامل (خلفية + كارت + تايلز) */
+    on: { cap:1, fg:1, gn:1, gp:1, ml:1, cu:1, an:1, tf:1 },
+    /* أشكال تانية: خلفية الطاولة بس، من غير سكين الكارت والتايلز */
+    bg: { nb:1, wt:1, wl:1, an2:1, wsd:1, sy:1, hg:1, ch:1, kc:1, hr:1, sp:1, wh:1, dn:1, spt:1, wsl:1, fl2:1 }
+  };
   var CSS = [
     'html body .cafe-host.cafe-host .cafe-scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;'
       + 'background:url(assets/tex/cafe-table.jpg) center/cover no-repeat,#1A100A}',
@@ -12,13 +17,13 @@
       + 'linear-gradient(180deg,rgba(5,3,1,.82) 0%,rgba(5,3,1,.42) 17%,rgba(5,3,1,.06) 40%,'
       + 'rgba(5,3,1,.38) 86%,rgba(5,3,1,.74) 100%)}',
     'html body .cafe-host.cafe-host .cafe-scene-on>*:not(.cafe-scene){position:relative;z-index:1}',
-    'html body .cafe-host.cafe-host .cafe-scene-on [class$="-top"]{background:none!important;'
+    'html body .cafe-host.cafe-host .cafe-scene-on:not(.cafe-scene-plain) [class$="-top"]{background:none!important;'
       + 'border-color:rgba(255,225,180,.14)!important;box-shadow:none!important}',
-    'html body .cafe-host.cafe-host .cafe-scene-on [class$="-q"]{background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;'
+    'html body .cafe-host.cafe-host .cafe-scene-on:not(.cafe-scene-plain) [class$="-q"]{background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;'
       + 'color:#2A190B!important;border:1px solid #D6C098!important;border-radius:18px!important;'
       + 'box-shadow:0 30px 34px -20px rgba(0,0,0,.95),0 6px 10px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.85)!important;'
       + 'text-shadow:0 1px 0 rgba(255,255,255,.8)!important}',
-    'html body .cafe-host.cafe-host .cafe-scene-on [class$="-o"]:not(.ok):not(.no):not(.right):not(.wrong):not(.good):not(.bad){'
+    'html body .cafe-host.cafe-host .cafe-scene-on:not(.cafe-scene-plain) [class$="-o"]:not(.ok):not(.no):not(.right):not(.wrong):not(.good):not(.bad){'
       + 'background:linear-gradient(180deg,#E7D2A8,#C6A774)!important;color:#2A190B!important;border:1px solid #B49468!important;'
       + 'box-shadow:0 9px 0 #6A4C26,0 26px 30px -16px rgba(0,0,0,.95),inset 0 2px 0 rgba(255,255,255,.55)!important;'
       + 'text-shadow:0 1px 0 rgba(255,255,255,.55)!important}'
@@ -38,13 +43,15 @@
     }
     if (!root) return;
     var p = (root.className.match(/([a-z0-9]+)-root/) || [])[1];
-    if (!p || !window.CafeScene.on[p]) return;
+    var full = !!(p && window.CafeScene.on[p]);
+    if (!full && !(p && window.CafeScene.bg[p])) return;
     if (root.getAttribute('data-cafe-scene')) return;
     root.setAttribute('data-cafe-scene', '1');
     var d = document.createElement('div');
     d.className = 'cafe-scene'; d.setAttribute('aria-hidden', 'true');
     root.insertBefore(d, root.firstChild);
     root.classList.add('cafe-scene-on');
+    if (!full) root.classList.add('cafe-scene-plain');
   }
   attach();
   setInterval(attach, 500);
