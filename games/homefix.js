@@ -620,3 +620,27 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* محمد ٦:٥٥م: «ترتيب العناصر» مكسورة — الصور مكبّرة ومتراكبة.
+   بنفرض الشبكة والمقاسات من بره ملف اللعبة عشان أي قاعدة ضايعة جواه متأثرش. */
+(function(){
+  try{
+    if (document.getElementById('cafe-goods-fit')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-goods-fit';
+    st.textContent = [
+      'html body .cafe-host .gd-wrap{position:absolute !important;inset:0 !important;display:flex !important;',
+      '  flex-direction:column !important;gap:8px !important;padding:52px 12px 12px !important}',
+      'html body .cafe-host .gd-shelf{flex:1 1 auto !important;min-height:0 !important;display:grid !important;',
+      '  grid-template-columns:repeat(4,minmax(0,1fr)) !important;grid-template-rows:repeat(6,minmax(0,1fr)) !important;',
+      '  gap:6px !important;padding:8px !important;border-radius:14px !important;overflow:hidden !important}',
+      'html body .cafe-host .gd-cell{display:grid !important;place-items:center !important;overflow:hidden !important;',
+      '  padding:2px !important;min-width:0 !important;min-height:0 !important}',
+      'html body .cafe-host .gd-cell img{width:100% !important;height:100% !important;max-width:100% !important;',
+      '  max-height:100% !important;object-fit:contain !important;transform:none !important}',
+      'html body .cafe-host .gd-top{flex:0 0 auto !important}',
+      'html body .cafe-host .gd-bar{flex:0 0 auto !important;position:relative !important;z-index:9 !important}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
