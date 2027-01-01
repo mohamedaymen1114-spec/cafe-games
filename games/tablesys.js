@@ -118,6 +118,8 @@ CSS += '.tn3-root .tn3-title,.bl-root .bl-title,.tx-root .tx-title,.cc-root .cc-
 CSS += '.tn3-root .tn3-row,.bl-root .bl-row,.tx-root .tx-row,.cc-root .cc-row{display:flex !important;flex-direction:column !important;gap:8px !important;align-items:stretch !important;flex-wrap:nowrap !important}';
 CSS += '.tn3-root .tn3-box,.bl-root .bl-box,.tx-root .tx-box,.cc-root .cc-box{flex-direction:row !important;justify-content:space-between !important;align-items:center !important;padding:6px 12px !important;border-radius:12px !important;background:rgba(255,255,255,.045) !important;border:1px solid rgba(255,214,140,.16) !important;box-shadow:none !important}';
 CSS += '.tn3-msg,.bl-msg,.tx-msg,.cc-msg{left:calc(50% + 126px) !important}';
+CSS += '.rv3hud .rv3-stat{background:linear-gradient(165deg,rgba(26,17,10,.93),rgba(9,6,3,.95)) !important;border:1px solid rgba(255,214,140,.28) !important}';
+CSS += '.rv3hud .rv3-status,.bg3hud .bg3-status,.ch3hud .ch3-status{background:linear-gradient(165deg,rgba(26,17,10,.93),rgba(9,6,3,.95)) !important;border:1px solid rgba(255,214,140,.28) !important}';
 var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
 (document.head || document.documentElement).appendChild(st);
 
