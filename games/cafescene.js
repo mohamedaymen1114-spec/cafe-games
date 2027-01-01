@@ -7,13 +7,17 @@
     /* سؤال + أربع أزرار: المشهد كامل (خلفية + كارت + تايلز) */
     on: { cap:1, fg:1, gn:1, gp:1, ml:1, cu:1, tf:1 },
     /* أشكال تانية: خلفية الطاولة بس، من غير سكين الكارت والتايلز */
-    bg: { nb:1, wt:1, wl:1, an:1, ws:1, hg:1, wsp:1, sy:1, ch:1, kc:1, hr:1, sp:1, wh:1, dn:1, spt:1, fl:1, g2:1 },
+    bg: { nb:1, wt:1, wl:1, an:1, ws:1, hg:1, wsp:1, sy:1, ch:1, kc:1, hr:1, sp:1, wh:1, dn:1, spt:1, fl:1, g2:1,
+      /* محمد ٧:١٢م: جوخ فاضي أو أسود مخضر — صورة الطاولة ورا اللعبة من غير ما نلمسها */
+      cd:1, mn:1, sm:1, pp:1, tg:1, rp:1, bg:1, sn:1, pz:1, cp:1, bl:1, bc:1, gd:1, sc:1, bs:1, sk:1, fw:1 }, 
     /* خلفية + تايلز بس (أزرارهم شفافة فبتغرق في الخشب) */
     tiles: { wsl:1 }
   };
   var CSS = [
     'html body .cafe-host.cafe-host .cafe-scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;'
-      + 'background:url(assets/tex/cafe-table.jpg) center/cover no-repeat,#1A100A}',
+      + 'background:url(assets/tex/cafe-table.jpg) center/cover no-repeat,#1A100A;'
+      /* الصورة نفسها فيها حواف خضرا — بنزوّم شوية عشان تتقص */
+      + 'transform:scale(1.08)}',
     'html body .cafe-host.cafe-host .cafe-scene::after{content:"";position:absolute;inset:0;'
       + 'background:radial-gradient(58% 42% at 50% 4%,rgba(255,206,140,.22),rgba(255,206,140,0) 70%),'
       + 'linear-gradient(180deg,rgba(5,3,1,.82) 0%,rgba(5,3,1,.42) 17%,rgba(5,3,1,.06) 40%,'
@@ -46,10 +50,10 @@
     var kids = host.children, root = null, i, cn;
     for (i = 0; i < kids.length; i++){
       cn = kids[i].className || '';
-      if (typeof cn === 'string' && /-root(\s|$)/.test(cn)) { root = kids[i]; break; }
+      if (typeof cn === 'string' && /-(root|wrap)(\s|$)/.test(cn)) { root = kids[i]; break; }
     }
     if (!root) return;
-    var p = (root.className.match(/([a-z0-9]+)-root/) || [])[1];
+    var p = (root.className.match(/([a-z0-9]+)-(root|wrap)/) || [])[1];
     var full = !!(p && window.CafeScene.on[p]);
     var tilesOnly = !!(p && window.CafeScene.tiles[p]);
     if (!full && !tilesOnly && !(p && window.CafeScene.bg[p])) return;
