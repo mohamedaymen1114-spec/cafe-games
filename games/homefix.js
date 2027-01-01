@@ -151,7 +151,7 @@ var CSS = [
 'html body .cafe-host .tg-tip{background:linear-gradient(180deg,#173026,#0B1712) !important;color:#EAF7F0 !important}',
 'html body .cafe-host .tg-power{background:linear-gradient(180deg,#173026,#0B1712) !important}',
 'html body .cafe-host .wt-stage{justify-content:flex-start !important;gap:4px !important;background-color:rgba(11,23,18,.62) !important}',
-'html body .cafe-host .wt-scale{flex:1 1 auto !important;height:auto !important;max-height:none !important;max-width:100% !important;min-height:0 !important}',
+'html body .cafe-host .wt-scale{flex:1 1 auto !important;height:auto !important;max-height:none !important;max-width:min(100%,860px) !important;min-height:0 !important}',
 'html body .cafe-host .wt-beam{bottom:90% !important}',
 'html body .cafe-host .wt-knob{bottom:calc(90% - 6px) !important}',
 'html body .cafe-host .wt-post{height:88% !important}',
