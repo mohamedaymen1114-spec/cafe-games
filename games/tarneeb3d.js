@@ -245,7 +245,7 @@ function renderTable(){
     var _n=G.hands[0].length, _rows=(_n>7)?2:1, _per=Math.ceil(_n/_rows);
     var _r=Math.floor(i/_per), _cnt=(_r===0)?_per:(_n-_per), _k=i%_per;
     var _t=(_cnt>1)?(_k-(_cnt-1)/2)/((_cnt-1)/2):0;
-    m.position.set(_t*2.72*_sx, 0.02, (_rows===2?2.56:2.95) + _r*0.82 + i*0.022);
+    m.position.set(_t*2.72*_sx, 0.02, (_rows===2?2.18:2.70) + _r*0.74 + i*0.022);
     m.rotation.set(Math.PI/2, 0, 0);
     m.userData.card=c; m.userData.idx=i;
     m.traverse(function(o){ o.userData.card=c; o.userData.idx=i; });

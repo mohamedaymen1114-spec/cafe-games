@@ -234,7 +234,7 @@ function build(host){
   scene.add(key); scene.add(key.target);
   var fill=new THREE.DirectionalLight(0xFFF2E2, 0.30); fill.position.set(7.5,5,-3); scene.add(fill);
   var top=new THREE.DirectionalLight(0xFFF1DC, 0.26); top.position.set(0.8,14,2.2);
-  top.castShadow=true; top.shadow.mapSize.set(2048,2048); top.shadow.radius=6; top.shadow.bias=-0.0004;
+  top.castShadow=true; top.shadow.mapSize.set(2048,2048); top.shadow.radius=2; top.shadow.bias=-0.0004;
   top.shadow.camera.left=-7; top.shadow.camera.right=7; top.shadow.camera.top=7; top.shadow.camera.bottom=-7;
   top.shadow.camera.near=2; top.shadow.camera.far=32;
   scene.add(top);
@@ -259,7 +259,7 @@ function onResize(){
       var _vf=B.cam.fov*Math.PI/180, _vHalf=_vf/2, _hHalf=Math.atan(Math.tan(_vHalf)*_A);
       var _safe=Math.max(0.55, 1-140/(H||800));
       var _eff=Math.min(_vHalf*_safe, _hHalf);
-      var _R=5.15, _d=_R/Math.sin(_eff)*0.786;
+      var _R=5.15, _d=_R/Math.sin(_eff)*0.82;
       var _dir=new THREE.Vector3(0,0.829,0.559).normalize();
       var _tz=(_A>=1.0)?1.0:0.15;
       B.cam.position.copy(_dir.multiplyScalar(_d)).add(new THREE.Vector3(0,0,0.15));

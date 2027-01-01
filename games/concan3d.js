@@ -383,8 +383,10 @@ function renderTable(){
     var m=cardMesh(c,true,true);
     var n=G.hands[0].length;
     var sel=G.sel.indexOf(i)>=0;
-    var _t=(n>1)?(i-(n-1)/2)/((n-1)/2):0;
-    m.position.set(_t*3.15*_sx, (sel?0.14:0.02), 2.95+i*0.022);
+    var _rows=(n>6)?2:1, _per=Math.ceil(n/_rows);
+    var _r=Math.floor(i/_per), _cnt=(_r===0)?_per:(n-_per), _k=i%_per;
+    var _t=(_cnt>1)?(_k-(_cnt-1)/2)/((_cnt-1)/2):0;
+    m.position.set(_t*2.94*_sx, (sel?0.14:0.02), (_rows===2?2.16:2.70)+_r*0.76+i*0.022);
     m.rotation.set(Math.PI/2, 0, 0);
     m.userData.idx=i;
     m.userData.card=c;
