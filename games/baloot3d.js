@@ -262,7 +262,8 @@ function renderTable(){
       if(s[0]===1) m.position.set(-4.05*_sx+off*0.2, 0.02, -0.35+off);
       else if(s[0]===2) m.position.set(off, 0.02, -3.15);
       else m.position.set(4.05*_sx+off*0.2, 0.02, -0.35+off);
-      m.rotation.x=-Math.PI/2;
+      /* كروت الشريك واقفة بضهرها ناحية اللاعب زي كونكان — مش نايمة على الطربيزة */
+      m.rotation.x=(s[0]===2?Math.PI/2:-Math.PI/2);
       if(s[0]===2) m.rotation.z=0;
       B.cards.add(m);
     }
