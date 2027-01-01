@@ -29,6 +29,16 @@ var CSS = `
 .pk-acts{flex:0 0 auto;display:flex;gap:8px}
 .pk-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(155,232,184,.4);
   background:linear-gradient(180deg,#1d4a33,#0a2016);color:#EFFFF8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+@media (min-aspect-ratio:4/3){
+  .pk-root{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;
+    gap:8px 14px;padding:calc(var(--hudh,51px) + 14px) 14px 12px}
+  .pk-stage{grid-column:2;grid-row:1 / span 4;min-height:0;min-width:0}
+  .pk-field{height:100%;width:auto;max-width:100% !important;aspect-ratio:4/5}
+  .pk-top{grid-column:1;grid-row:1}
+  .pk-tip{grid-column:1;grid-row:2}
+  .pk-msg{grid-column:1;grid-row:3;min-height:0}
+  .pk-acts{grid-column:1;grid-row:4;align-self:end}
+}
 .pk-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(2,6,4,.9);border-radius:16px;z-index:9}
 .pk-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(155,232,184,.4);
   background:rgba(6,14,10,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
