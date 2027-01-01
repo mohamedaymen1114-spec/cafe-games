@@ -45,13 +45,13 @@ var CSS = `
 .cap-q{width:100%;max-width:none;padding:24px 16px;border-radius:18px;text-align:center;
   border:1px solid rgba(143,224,184,.3);background:rgba(9,16,13,.9);
   font:900 18px 'Tajawal',sans-serif;color:#F2FFF8;line-height:1.6}
-.cap-opts{max-width:min(100%,760px)!important;margin:0 auto!important;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:none}
+.cap-opts{max-width:none!important;margin:0 auto!important;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:none}
 .cap-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(143,224,184,.3);cursor:pointer;
   background:linear-gradient(180deg,#1c3029,#0d1a16);color:#EFFFFA;font:900 15px 'Tajawal',sans-serif}
 .cap-o:active{transform:translateY(1px)}
 .cap-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .cap-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
-.cap-track{width:100%;max-width:min(100%,760px);height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.cap-track{width:100%;max-width:none;height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .cap-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
 .cap-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .cap-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
