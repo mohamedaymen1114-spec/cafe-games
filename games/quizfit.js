@@ -3,7 +3,7 @@
    وده اللي كان بيخلي ٦٤٠ بكسل فاضي على كل جنب. ده يوسّع السؤال والإجابات لعرض الشاشة. */
 (function(){
 'use strict';
-var P = ['fg','cu','dn','ws','ch','wsp','nb','gp','hg','tf','sy','an','wl','wsl','ml','sp','wh','pz','sm','hr','cp','cap','bn','fx','cv'];
+var P = ['fg','cu','dn','ws','ch','wsp','nb','gp','hg','tf','sy','an','wl','ml','sp','wh','pz','sm','hr','cp','cap','bn','fx','cv'];
 var css = '';
 P.forEach(function(p){
   css +=
