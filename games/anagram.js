@@ -59,6 +59,9 @@ var CSS = `
 .an-slot.filled{border-style:solid;background:rgba(201,166,255,.16);border-color:rgba(201,166,255,.8)}
 .an-slot.good{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 html body .cafe-host.cafe-host .an-slot{background:rgba(247,240,224,.92)!important;border:2px dashed rgba(199,154,62,.9)!important;color:#1a1207!important}
+html body .cafe-host.cafe-host .an-slot{width:104px!important;height:120px!important;font-size:54px!important}
+html body .cafe-host.cafe-host .an-t{width:104px!important;height:116px!important;font-size:50px!important}
+html body .cafe-host.cafe-host .an-stage{gap:20px!important}
 html body .cafe-host.cafe-host .an-slot.good{background:linear-gradient(180deg,#3FBF7A,#1E7C4A)!important;border-style:solid!important;border-color:#3FBF7A!important;color:#04160b!important}
 .an-tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;direction:rtl;padding:0 6px}
 .an-t{position:relative;width:96px;height:104px;border-radius:14px;border:0;cursor:pointer;font-size:44px;
