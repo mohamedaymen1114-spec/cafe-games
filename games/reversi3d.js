@@ -235,7 +235,7 @@ function build(host){
   var fill=new THREE.DirectionalLight(0xFFF2E2, 0.30); fill.position.set(7.5,5,-3); scene.add(fill);
   var top=new THREE.DirectionalLight(0xFFF1DC, 0.26); top.position.set(0.8,14,2.2);
   top.castShadow=true; top.shadow.mapSize.set(2048,2048); top.shadow.radius=2; top.shadow.bias=-0.0004;
-  top.shadow.camera.left=-7; top.shadow.camera.right=7; top.shadow.camera.top=7; top.shadow.camera.bottom=-7;
+  top.shadow.camera.left=-9; top.shadow.camera.right=9; top.shadow.camera.top=9; top.shadow.camera.bottom=-9;
   top.shadow.camera.near=2; top.shadow.camera.far=32;
   scene.add(top);
 
