@@ -50,13 +50,13 @@ var CSS = `
 .kc-top{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:236px;padding:14px;border-radius:20px;
   border:1px solid rgba(243,197,106,.34);background:linear-gradient(165deg,rgba(26,17,10,.93),rgba(9,6,3,.95));
   box-shadow:0 18px 44px rgba(0,0,0,.52);z-index:9}
-.kc-name{font-size:20px;padding-bottom:8px;border-bottom:1px solid rgba(243,197,106,.22)}
+.kc-name{font-size:17px;white-space:nowrap;padding-bottom:8px;border-bottom:1px solid rgba(243,197,106,.22)}
 .kc-scores{flex-direction:column;gap:8px}
 .kc-box{flex-direction:row;justify-content:space-between;align-items:center;padding:8px 12px}
 .kc-box span{font-size:12px}
 .kc-box b{font-size:16px}
 .kc-grid{max-width:min(100%,58vh)}
-.kc-track{max-width:min(100%,58vh)}
+.kc-track{max-width:min(100%,58vh);margin:0 auto}
 }
 `;
 
