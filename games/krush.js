@@ -47,6 +47,9 @@ var CSS = `
 /* شاشة عريضة: بانل شمال فيه العنوان والنقط والوقت، والشبكة تاخد الباقي وتكبر */
 @media (min-width:900px) and (orientation:landscape){
 .kc-root{padding-left:266px}
+.kc-tip{font-size:11.5px;line-height:1.6;padding:8px 10px;text-align:center}
+.kc-acts{width:100%}
+.kc-act{padding:10px 0;font-size:13px}
 .kc-top{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:236px;padding:14px;border-radius:20px;
   border:1px solid rgba(243,197,106,.34);background:linear-gradient(165deg,rgba(26,17,10,.93),rgba(9,6,3,.95));
   box-shadow:0 18px 44px rgba(0,0,0,.52);z-index:9}
@@ -55,8 +58,8 @@ var CSS = `
 .kc-box{flex-direction:row;justify-content:space-between;align-items:center;padding:8px 12px}
 .kc-box span{font-size:12px}
 .kc-box b{font-size:16px}
-.kc-grid{max-width:min(100%,56vh)}
-.kc-track{max-width:min(100%,56vh);margin:0 auto}
+.kc-grid{max-width:min(100%,68vh)}
+.kc-track{max-width:min(100%,68vh);margin:0 auto}
 }
 `;
 
@@ -232,6 +235,13 @@ function mount(host, ctx){
 
   root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); root.appendChild(acts);
   host.appendChild(root);
+  /* شاشة عريضة: التعليمات و«من جديد» بينتقلوا جوّه بانل الشمال تحت النقط والوقت،
+     فالشبكة تاخد ارتفاع الشاشة كله. الاتنين بيفضلوا ظاهرين ومتاحين. */
+  try{
+    if (window.matchMedia && matchMedia('(min-width:900px) and (orientation:landscape)').matches){
+      top.appendChild(tip); top.appendChild(acts);
+    }
+  }catch(e){}
 
   grid.addEventListener('pointerdown', function(e){
     if (S.done) return;
