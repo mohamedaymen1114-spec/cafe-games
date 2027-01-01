@@ -473,3 +473,53 @@ try {
 /* ارتفاع الهيدر الفعلي بيتغير مع عرض الشاشة — الألعاب تاخد padding-top منه */
 (function(){function h(){try{var t=document.querySelector('.lb-top');var v=t?Math.round(t.getBoundingClientRect().height):0;if(v>0)document.documentElement.style.setProperty('--hudh',v+'px');}catch(e){}}
 h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);setInterval(h,4000);})();
+
+/* محمد ٦:٢٨م (١/١): على ١٦٤٠×٧٢٠ اللوحة المربعة بتسيب نص الشاشة فاضي، والبانل لازق على الجنب.
+   في الوضع الأفقي اللوحة بتاخد ارتفاع الشاشة كلها والألواح بتقعد على الجنبين. */
+(function(){
+  try{
+    if (document.getElementById('cafe-wide-split')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-wide-split';
+    st.textContent = [
+      '@media (min-aspect-ratio:4/3){',
+      /* ===== 2048 ===== */
+      'html body .cafe-host.cafe-host .g2-root.g2-root{display:grid !important;',
+      '  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important;',
+      '  grid-template-rows:auto auto auto 1fr 46px 56px !important;',
+      '  align-items:start !important;column-gap:22px !important;row-gap:10px !important;',
+      '  padding:10px 24px 12px !important}',
+      'html body .cafe-host.cafe-host .g2-root.g2-root .cafe-scene{grid-area:1 / 1 / 7 / 4 !important;z-index:0 !important}',
+      'html body .cafe-host.cafe-host .g2-root.g2-root > *:not(.cafe-scene){z-index:2 !important}',
+      'html body .cafe-host.cafe-host .g2-top.g2-top{grid-column:1 !important;grid-row:1 !important;',
+      '  width:100% !important;max-width:none !important;padding:0 !important}',
+      'html body .cafe-host.cafe-host .g2-scores{grid-column:1 !important;grid-row:2 !important;',
+      '  width:100% !important;justify-content:center !important}',
+      'html body .cafe-host.cafe-host .g2-prog.g2-prog{grid-column:1 !important;grid-row:3 !important;',
+      '  width:100% !important;padding:0 !important;align-self:start !important}',
+      'html body .cafe-host.cafe-host .g2-stage.g2-stage{grid-column:2 !important;grid-row:1 / span 6 !important;',
+      '  align-self:center !important;height:auto !important;min-height:0 !important;width:auto !important}',
+      'html body .cafe-host.cafe-host .g2-board.g2-board{width:calc(100vh - 30px) !important;',
+      '  height:calc(100vh - 30px) !important;max-width:none !important;max-height:none !important;margin:0 auto !important}',
+      'html body .cafe-host.cafe-host .g2-msg{grid-column:3 !important;grid-row:1 !important;width:100% !important}',
+      'html body .cafe-host.cafe-host .g2-tip{grid-column:3 !important;grid-row:2 / span 2 !important;',
+      '  width:100% !important;align-self:start !important}',
+      'html body .cafe-host.cafe-host .g2-pad{grid-column:3 !important;grid-row:5 !important;',
+      '  width:100% !important;align-self:end !important}',
+      'html body .cafe-host.cafe-host .g2-acts.g2-acts{grid-column:3 !important;grid-row:6 !important;',
+      '  width:100% !important;align-self:end !important}',
+      /* ===== مطابقة الحلويات ===== */
+      'html body .cafe-host.cafe-host .cd-root.cd-root{padding:10px 24px 12px !important;',
+      '  column-gap:22px !important;align-items:stretch !important}',
+      'html body .cafe-host.cafe-host .cd-grid{width:calc(100vh - 26px) !important;',
+      '  max-width:calc(100vh - 26px) !important;height:auto !important}',
+      'html body .cafe-host.cafe-host .cd-top{width:100% !important}',
+      'html body .cafe-host.cafe-host .cd-scores{justify-content:center !important}',
+      'html body .cafe-host.cafe-host .cd-prog,html body .cafe-host.cafe-host .cd-msg,',
+      'html body .cafe-host.cafe-host .cd-tip,html body .cafe-host.cafe-host .cd-acts{',
+      '  width:100% !important;max-width:none !important}',
+      '}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
