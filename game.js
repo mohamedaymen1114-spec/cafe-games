@@ -3884,7 +3884,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '2101';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '2102';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -6217,7 +6217,9 @@ var LOBBY_CSS = `
 .ge-two>.ge-fill{flex:1 1 42%}
 .ge-two>.ge-shopwrap{flex:1 1 58%}
 .ge-two.ge-two-solo>.ge-shopwrap{flex:1 1 100%}
-@media (orientation:portrait){.ge-two{flex-direction:column}.ge-two>.ge-fill,.ge-two>.ge-shopwrap{flex:0 0 auto}}
+@media (orientation:portrait){.ge-two{flex-direction:column}.ge-two>.ge-fill,.ge-two>.ge-shopwrap{flex:0 0 auto}
+  /* بند ٢١: الكروت كانت بتتوسّط في مساحة ٥٠٠px فيطلع فراغ ~١٨٠px فوقها. بتلزق تحت البانل. */
+  .ge-two>.ge-shopwrap{justify-content:flex-start;padding-top:2px}}
 .ge-shopwrap{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden;justify-content:center}
 .ge-shops{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:0 0 auto;align-items:stretch}
 .ge-shops.ge-fit{justify-content:center}.ge-shops.ge-fit .ge-scard{flex:0 0 auto;width:296px;max-width:296px}
