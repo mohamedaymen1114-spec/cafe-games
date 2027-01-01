@@ -75,6 +75,15 @@ var CSS = `
   background:linear-gradient(180deg,#FFE1A6,#E8A63C);box-shadow:0 5px 0 #8a5a13,0 10px 18px rgba(0,0,0,.55);}
 .cp-go:active{transform:translateY(2px);box-shadow:0 3px 0 #8a5a13;}
 .cp-go[disabled]{opacity:.5;}
+/* بند ٢١ (طولي): الشريط العلوي كان داخل في زرار الصوت والرصيد راكب على «شراء رصيد»،
+   والسفرة كانت متمدّدة ١٠٠٪×١٠٠٪ فبتطلّع شريط غامق فاضي فوق. */
+@media (orientation:portrait){
+  .cp-top{padding:0 60px;height:52px;gap:6px}
+  .cp-bal{font-size:11px;padding:3px 8px;gap:4px}
+  .cp-bal b{font-size:12px}
+  .cp-chip{font-size:10px;padding:3px 7px}
+  .cp-mat{background-size:cover;background-position:center 42%;top:56px;border-radius:26px}
+}
 .cp-msg{position:absolute;z-index:7;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
   font-size:12px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.86);border:1px solid rgba(243,197,106,.3);
   border-radius:999px;padding:4px 16px;text-shadow:0 1px 4px rgba(0,0,0,.9);}
