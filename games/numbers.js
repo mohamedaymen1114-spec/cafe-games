@@ -6,7 +6,7 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 html body .cafe-host .nb-root{gap:6px!important}
 html body .cafe-host.cafe-host .nb-root{padding-top:calc(20px + env(safe-area-inset-top))!important}
-html body .cafe-host.cafe-host .nb-board{max-width:min(100%,64vh)!important;aspect-ratio:auto!important;height:calc(100vh - 356px)!important;max-height:64vh!important}
+html body .cafe-host.cafe-host .nb-board{max-width:min(100%,64vh)!important;aspect-ratio:auto!important;height:calc(100vh - 470px)!important;max-height:52vh!important}
 html body .cafe-host.cafe-host .nb-bar{max-width:min(100%,64vh)!important}
 html body .cafe-host.cafe-host .nb-t{font-size:28px!important;border-radius:12px!important;height:auto!important;min-height:0!important}
 html body .cafe-host.cafe-host .nb-tip{flex:0 0 auto!important;align-self:center!important;width:auto!important;
