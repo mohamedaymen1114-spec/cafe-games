@@ -6,11 +6,11 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 var CSS = `
 html body .cafe-host .nb-root{gap:6px!important}
 html body .cafe-host.cafe-host .nb-root{padding-top:calc(20px + env(safe-area-inset-top))!important}
-html body .cafe-host.cafe-host .nb-board{max-width:min(100%,57vh)!important}
-html body .cafe-host.cafe-host .nb-bar{max-width:min(100%,57vh)!important}
-html body .cafe-host.cafe-host .nb-t{font-size:27px!important;border-radius:12px!important}
+html body .cafe-host.cafe-host .nb-board{max-width:min(100%,64vh)!important}
+html body .cafe-host.cafe-host .nb-bar{max-width:min(100%,64vh)!important}
+html body .cafe-host.cafe-host .nb-t{font-size:28px!important;border-radius:12px!important;height:76px!important}
 html body .cafe-host.cafe-host .nb-tip{flex:0 0 auto!important;align-self:center!important;width:auto!important;
-  max-width:min(100%,57vh)!important;margin:0 auto!important;padding:7px 12px!important;font-size:11.5px!important;
+  max-width:min(100%,64vh)!important;margin:0 auto!important;padding:7px 12px!important;font-size:11.5px!important;
   line-height:1.45!important;min-height:0!important;height:auto!important}
 .nb-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 90% at 50% 0%,#1d1a12,#070604 76%)!important;
