@@ -83,7 +83,7 @@ function makeEnv(ren){
 var MAT={}, GEO={};
 function buildMats(){
   MAT.wood=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),2,1), roughness:0.42, clearcoat:0.35, clearcoatRoughness:0.35, envMapIntensity:0.75, color:0xC69A6E });
-  MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58, roughness:0.45, metalness:0.1, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.9 });
+  MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58, roughness:0.74, metalness:0.06, clearcoat:0.04, clearcoatRoughness:0.7, envMapIntensity:0.55 });
   MAT.tileLight=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#E3CB9E',false),1,1), bumpMap:tex(tileCanvas('#E3CB9E',false),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.tileDark=new THREE.MeshPhysicalMaterial({ map:tex(tileCanvas('#4E2C1A',true),1,1), bumpMap:tex(tileCanvas('#4E2C1A',true),1,1), bumpScale:0.008, color:0xFFFFFF, roughness:0.5, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.6 });
   MAT.felt=new THREE.MeshPhysicalMaterial({ map:tex(feltCanvas(),6,4), normalMap:tex(feltNormal(),6,4), normalScale:new THREE.Vector2(2.0,2.0), color:0xDDE9DC, roughness:0.96, sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
