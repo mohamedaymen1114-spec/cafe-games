@@ -75,7 +75,7 @@ function build(host){
   /* شفاف: الورا canvas فيه صورة ترابيزة الكافيه، واللون الأخضر المسطّح كان بيغطيها */
   sc.background=null;
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(2.44, 3.48, 0.02); cam.lookAt(0,0,0.10);
+  cam.position.set(0.55, 2.55, 3.05); cam.lookAt(0,0,0.10);
   /* الكاميرا بتتظبط على مقاس الشاشة: الطربيزة كلها تدخل في الكادر،
      مش تتقطع من تحت على 720 */
   var FIT_TGT=new THREE.Vector3(0,0,0.10);
@@ -323,7 +323,7 @@ function mount(host){
   hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var _oldM=document.getElementById('hk-msg'); if(_oldM) _oldM.remove();
   var _msg=document.createElement('div'); _msg.id='hk-msg'; _msg.textContent='حرّك مضربك بإيدك';
-  _msg.style.cssText='position:absolute;left:50%;top:158px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
+  _msg.style.cssText='position:absolute;left:50%;top:208px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
     'font:900 16px Tajawal,sans-serif;color:#FFE6C0;background:rgba(8,20,16,.92);border:1px solid rgba(255,206,140,.45);'+
     'border-radius:13px;padding:7px 20px;box-shadow:0 8px 22px rgba(0,0,0,.55);white-space:nowrap;direction:rtl';
   document.body.appendChild(_msg);
