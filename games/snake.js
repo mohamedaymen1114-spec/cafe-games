@@ -15,10 +15,10 @@ var CSS = `
 .sn-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
 .sn-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
 .sn-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
-.sn-field{position:relative;width:100%;max-width:min(100%,52vh);aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+.sn-field{position:relative;height:100%;width:auto;max-height:100%;max-width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
   border:1px solid rgba(143,224,184,.22);background:#04100a;touch-action:none}
 .sn-field canvas{display:block;width:100%;height:100%}
-.sn-pad{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:min(100%,52vh);width:100%;margin:0 auto}
+.sn-pad{position:absolute;inset-inline-end:26px;bottom:74px;z-index:4;display:grid;grid-template-columns:repeat(3,72px);gap:6px;width:auto}
 .sn-btn{padding:12px 0;border-radius:12px;border:1px solid rgba(143,224,184,.35);
   background:linear-gradient(180deg,#173a2a,#08170f);color:#E9FFF4;font:900 16px 'Tajawal',sans-serif;cursor:pointer}
 .sn-btn.blank{visibility:hidden}
