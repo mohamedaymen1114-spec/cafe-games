@@ -611,7 +611,11 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       '  max-height:100% !important;width:auto !important;max-width:none !important;margin:0 auto !important}',
       'html body .cafe-host.cafe-host .mn-prog{align-self:center !important}',
       'html body .cafe-host.cafe-host .mn-legend{align-self:center !important}',
-      'html body .cafe-host.cafe-host .mn-prog,html body .cafe-host.cafe-host .mn-legend{max-width:520px !important}'
+      'html body .cafe-host.cafe-host .mn-prog,html body .cafe-host.cafe-host .mn-legend{max-width:520px !important}',
+      /* محمد ٦:٥٣م: شريط الإرشاد ينقل لأعلى العمود الشمال (تحت بانل النقاط) عشان اللوحة تكبر — نقل مش إزالة */
+      'html body .cafe-host.cafe-host .mn-tip{position:absolute !important;left:24px !important;right:auto !important;',
+      '  top:174px !important;width:calc(54% - 40px) !important;max-width:620px !important;margin:0 !important;z-index:6 !important}',
+      'html body .cafe-host.cafe-host .mn-grid{height:370px !important;max-height:370px !important;width:370px !important}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
