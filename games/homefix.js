@@ -754,7 +754,14 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       'html body .ge-root.ge-root .ge-name{font-size:27px !important;text-shadow:0 2px 14px rgba(0,0,0,.9) !important}',
       'html body .ge-root.ge-root .ge-play{border:1.5px solid #FFF3CE !important;background:linear-gradient(180deg,#FFF3CE 0%,#FFE1A0 40%,#F3C56A 64%,#C89A3E 100%) !important;box-shadow:0 8px 0 -1px #A9791F,0 18px 32px rgba(0,0,0,.55),inset 0 2px 0 #FFFDF2,inset 0 -3px 0 rgba(120,80,15,.4) !important}',
       'html body .ge-root.ge-root .ge-play:active{transform:translateY(3px) !important;box-shadow:0 3px 0 -1px #A9791F,0 8px 16px rgba(0,0,0,.5) !important}',
-      'html body .ge-root.ge-root .ge-shop{border:1.5px solid rgba(243,197,106,.6) !important;box-shadow:0 6px 0 -1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08) !important}'
+      'html body .ge-root.ge-root .ge-shop{border:1.5px solid rgba(243,197,106,.6) !important;box-shadow:0 6px 0 -1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08) !important}',
+      /* كاسحة الألغام: اللوحة في النص وكبيرة قد ما الشاشة تسمح */
+      'html body .cafe-host.cafe-host .mn-stage{grid-template-columns:1fr !important;grid-template-rows:auto auto auto !important;justify-items:center !important;align-content:center !important;gap:8px !important}',
+      'html body .cafe-host.cafe-host .mn-grid{grid-column:1 !important;grid-row:2 !important;width:min(100%,calc(100vh - 300px)) !important;height:auto !important;max-height:none !important;aspect-ratio:1/1 !important;margin:0 auto !important}',
+      'html body .cafe-host.cafe-host .mn-prog{grid-column:1 !important;grid-row:1 !important;width:min(100%,760px) !important;max-width:760px !important}',
+      'html body .cafe-host.cafe-host .mn-legend{grid-column:1 !important;grid-row:3 !important;width:min(100%,760px) !important}',
+      /* الفرق بين الصورتين: الكارت ياخد أطول ارتفاع متاح */
+      'html body .cafe-host.cafe-host .spt-stage{max-height:calc(100vh - 190px) !important}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
