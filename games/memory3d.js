@@ -7,7 +7,8 @@ var CW=1.05, CD=1.56, GAP=0.14, T=0.10;
 var B={ready:false,scene:null,cam:null,ren:null,host:null,root:null,cards:[]};
 var S={pairs:0,moves:0,left:SECONDS,busy:false,over:false,msg:'اقلب كرتين ولاقي الزوج'};
 var HUD=null, MAT={}, timer=null, raf=0, anims=[];
-var MMTOP=126; /* الشريط العلوي بياخد 78px — اللوح بيبدأ تحته فمافيش كارت متغطي */
+var MMTOP=126;
+var MMBOT=118; /* مساحة الأزرار تحت — اللوح بيخلص فوقها فمافيش تراكب مع «لعبة جديدة» */ /* الشريط العلوي بياخد 78px — اللوح بيبدأ تحته فمافيش كارت متغطي */
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 function feltCanvas(){
@@ -224,7 +225,7 @@ function fitCam(cam,W,H){
 }
 function build(host){
   if(!MAT.wood) buildMats();
-  var W=host.clientWidth||900, H=(host.clientHeight||480)-MMTOP;
+  var W=host.clientWidth||900, H=(host.clientHeight||480)-MMTOP-MMBOT;
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   ren.setSize(W,H,false);
@@ -277,7 +278,7 @@ function build(host){
 function render(){ if(B.ready&&B.ren){ B.ren.render(B.scene,B.cam); } }
 function onResize(){
   if(!B.ren||!B.host) return;
-  var W=B.host.clientWidth||900, H=(B.host.clientHeight||480)-MMTOP;
+  var W=B.host.clientWidth||900, H=(B.host.clientHeight||480)-MMTOP-MMBOT;
   B.ren.setSize(W,H,false); fitCam(B.cam,W,H); render();
 }
 /* ---------- حركة القلب ---------- */
