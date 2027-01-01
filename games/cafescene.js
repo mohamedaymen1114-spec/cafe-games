@@ -12,6 +12,8 @@
       + 'linear-gradient(180deg,rgba(5,3,1,.82) 0%,rgba(5,3,1,.42) 17%,rgba(5,3,1,.06) 40%,'
       + 'rgba(5,3,1,.38) 86%,rgba(5,3,1,.74) 100%)}',
     'html body .cafe-host.cafe-host .cafe-scene-on>*:not(.cafe-scene){position:relative;z-index:1}',
+    'html body .cafe-host.cafe-host .cafe-scene-on [class$="-top"]{background:none!important;'
+      + 'border-color:rgba(255,225,180,.14)!important;box-shadow:none!important}',
     'html body .cafe-host.cafe-host .cafe-scene-on [class$="-q"]{background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;'
       + 'color:#2A190B!important;border:1px solid #D6C098!important;border-radius:18px!important;'
       + 'box-shadow:0 30px 34px -20px rgba(0,0,0,.95),0 6px 10px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.85)!important;'
