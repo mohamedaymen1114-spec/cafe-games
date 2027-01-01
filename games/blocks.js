@@ -227,7 +227,9 @@ function layout(){
   /* الأول بنحسب خلية من الارتفاع، ومنها عرض الشريط، وبعدها اللوح = أصغر الاتنين */
   var hostW = (host.clientWidth || 0);
   /* الشريط بقى تحت اللوح (عمود) — اللوح مربع بياخد أصغر الاتنين */
-  var side = Math.max(200, Math.floor(Math.min(hostW, h * 0.76)));
+  /* اللوح بيتقاس بارتفاع منطقته هو، مش بارتفاع الجسم كله — كان بيطلع 338 في ستيدج 292 فيركب على الشريط */
+  var stageH = (S.stageEl && S.stageEl.clientHeight) || h;
+  var side = Math.max(180, Math.floor(Math.min(hostW, stageH)));
   S.gridEl.style.width = side + 'px';
   S.gridEl.style.height = side + 'px';
   S.gridEl.style.maxWidth = 'none';
