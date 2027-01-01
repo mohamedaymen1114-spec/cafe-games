@@ -60,6 +60,8 @@ var CSS = `
   background:rgba(255,255,255,.05);border-bottom:3px solid rgba(243,197,106,.5);
   font:900 20px 'Tajawal',sans-serif;color:#FFF8EA}
 .hg-slot.miss{border-bottom-color:#FF7A6B;color:#FF9B90}
+html body .cafe-host.cafe-host .hg-slot{background:rgba(247,240,224,.92)!important;border:2px solid rgba(199,154,62,.85)!important;border-bottom:4px solid rgba(199,154,62,.95)!important;color:#1a1207!important}
+html body .cafe-host.cafe-host .hg-slot.miss{border-color:rgba(255,122,107,.9)!important;color:#B3261E!important}
 .hg-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;width:100%;max-width:min(100%,640px);align-self:center!important;margin:0 auto!important}
 .hg-kr{display:flex;gap:4px;justify-content:center}
 .hg-k{flex:1 1 0;min-width:0;padding:14px 0;border-radius:11px;border:1px solid rgba(243,197,106,.25);

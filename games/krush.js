@@ -59,6 +59,9 @@ var CSS = `
 .kc-box span{font-size:12px}
 .kc-box b{font-size:16px}
 .kc-grid{grid-template-columns:repeat(7,1fr)!important;max-width:min(100%,64vh)!important}
+html body .cafe-host.cafe-host .kc-root{padding-left:0!important;padding-right:300px!important}
+html body .cafe-host.cafe-host .kc-top{position:absolute!important;top:50%!important;right:14px!important;left:auto!important;transform:translateY(-50%)!important;z-index:9!important}
+html body .cafe-host.cafe-host .kc-grid{max-width:min(100%,76vh)!important}
 .kc-track{max-width:min(100%,68vh);margin:0 auto}
 }
 `;
