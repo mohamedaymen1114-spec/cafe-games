@@ -767,7 +767,19 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       'html body .cafe-host.cafe-host .spt-stage{max-height:calc(100vh - 190px) !important}',
       /* الفرق بين الصورتين: الكارت المربع جوه بانل دهبي بعرض الشاشة */
       'html body .cafe-host.cafe-host .spt-panel-wrap{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:20px;border:2px solid rgba(245,196,81,.55);background:linear-gradient(180deg,rgba(24,16,8,.88),rgba(10,7,4,.92));box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}',
-      'html body .cafe-host.cafe-host .spt-panel-wrap .spt-stage{flex:0 0 auto;margin:0 !important}'
+      'html body .cafe-host.cafe-host .spt-panel-wrap .spt-stage{flex:0 0 auto;margin:0 !important}',
+      /* ——— موبايل طولي: اللوحات والألعاب تتحسب على العرض مش على ارتفاع الشاشة الأفقي ——— */
+      '@media (orientation:portrait){',
+      'html body .cafe-host.cafe-host .mn-stage{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important}',
+      'html body .cafe-host.cafe-host .mn-grid{position:static !important;left:auto !important;top:auto !important;transform:none !important;width:min(100%,calc(100vh - 430px)) !important;height:auto !important;max-width:100% !important;aspect-ratio:1/1 !important;margin:0 auto !important;flex:0 0 auto !important}',
+      'html body .cafe-host.cafe-host .mn-prog{position:static !important;right:auto !important;top:auto !important;width:100% !important;max-width:100% !important;order:-1 !important}',
+      'html body .cafe-host.cafe-host .mn-legend{position:static !important;right:auto !important;bottom:auto !important;width:100% !important;max-width:100% !important}',
+      'html body .cafe-host.cafe-host .mn-tip{position:static !important;left:auto !important;top:auto !important;max-width:100% !important;margin:0 8px 4px !important;font-size:11px !important}',
+      'html body .cafe-host.cafe-host .spt-panel-wrap .spt-stage{height:auto !important;width:min(100%,calc(100vh - 260px)) !important;aspect-ratio:1/1 !important;max-height:none !important}',
+      '}',
+      '@media (orientation:landscape){',
+      'html body .cafe-host.cafe-host .spt-panel-wrap .spt-stage{height:auto !important;aspect-ratio:1/1 !important;width:min(100%,calc(100vh - 200px)) !important;max-height:100% !important}',
+      '}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
