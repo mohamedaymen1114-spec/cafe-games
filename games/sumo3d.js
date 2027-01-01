@@ -344,10 +344,10 @@ function fitCam(cam,W,H){
       var mid=(lo+hi)/2;
       place(mid);
       var bb=bbox();
-      if (bb.w>0.88) lo=mid; else hi=mid;
+      if (bb.w>0.78) lo=mid; else hi=mid;
     }
     last=(lo+hi)/2; place(last);
-    if (bbox().h<=0.96) break;
+    if (bbox().h<=0.86) break;
   }
   place(last);
 }
