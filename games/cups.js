@@ -82,7 +82,7 @@ var CSS = `
   .cp-bal{font-size:11px;padding:3px 8px;gap:4px}
   .cp-bal b{font-size:12px}
   .cp-chip{font-size:10px;padding:3px 7px}
-  .cp-mat{background-size:cover;background-position:center 42%;top:56px;border-radius:26px}
+  .cp-mat{background-size:cover;background-position:center 78%;top:56px;border-radius:26px}
 }
 .cp-msg{position:absolute;z-index:7;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;
   font-size:12px;font-weight:800;color:#FFE9BE;background:rgba(10,7,4,.86);border:1px solid rgba(243,197,106,.3);
