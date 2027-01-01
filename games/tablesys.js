@@ -57,6 +57,11 @@ var CSS = ''
  + '.dm-root .dm-game .dm-seat-me{left:18px !important;top:16px !important;bottom:auto !important}'
  /* ملعب الترابيزة: إطار دهبي خفيف جوّه الفيلت عشان الفراغ يبان ملعب مش فراغ */
  + '.dm-root.dm-root .dm-game>.dm-table::after{content:"" !important;display:block !important;position:absolute !important;inset:10px 30px 6px 30px !important;border-radius:20px !important;border:1px solid rgba(255,214,140,.30) !important;background:radial-gradient(ellipse at 50% 45%, rgba(255,246,214,.05), rgba(0,0,0,.10) 72%) !important;box-shadow:inset 0 0 0 5px rgba(255,214,140,.06), inset 0 0 46px rgba(0,0,0,.22) !important;pointer-events:none !important;z-index:0 !important}'
+ /* الذاكرة أفقي: اللوح ياخد ارتفاع الشاشة كلها بدل ما يبقى مربع صغير في النص */
+ + '@media (orientation:landscape){'
+ + '.mm-game.mm-root .mm-board{height:calc(100vh - 132px) !important;max-height:calc(100vh - 132px) !important;max-width:none !important;width:auto !important;margin:auto !important}'
+ + '.mm-game.mm-root .mm-foot{gap:10px !important}'
+ + '}'
  /* نص الإرشاد: تحت البادج في سطر لوحده، في الفراغ اللي بين اللوح والإيد */
  + '.dm-root.dm-root .dm-game .dm-status{position:fixed !important;left:50% !important;right:auto !important;top:auto !important;bottom:calc(25% + 10px) !important;transform:translateX(-50%) !important;width:max-content !important;max-width:70% !important;min-height:0 !important;margin:0 !important;padding:4px 18px !important;border-radius:999px !important;background:rgba(6,30,24,.6) !important;color:#FFE9A8 !important;font:800 12.5px Tajawal,sans-serif !important;line-height:1.6 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;box-shadow:0 0 0 1px rgba(255,214,140,.22) !important;z-index:8 !important}'
  /* أزرار طرف اللوح: ملزوقة على حد اللوح على خط السلسلة، شكل زر واضح */
