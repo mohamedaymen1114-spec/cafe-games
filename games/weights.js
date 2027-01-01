@@ -55,8 +55,8 @@ var CSS = `
   background:linear-gradient(180deg,#3a2c18,#1d1509);color:#FFF3DE;font:900 15px 'Tajawal',sans-serif;cursor:pointer}
 .wt-pc:active{transform:translateY(1px)}
 .wt-pc.on{background:linear-gradient(180deg,#6d5a2a,#3a2c12);border-color:#F3C56A}
-.wt-tip{flex:0 0 auto;padding:9px 12px;border-radius:13px;border:1px solid rgba(243,197,106,.2);background:rgba(9,7,4,.6);
-  font:700 11.5px 'Tajawal',sans-serif;color:rgba(250,242,228,.82);line-height:1.55}
+.wt-tip{flex:0 0 auto;align-self:center;max-width:min(100%,760px);padding:8px 14px;border-radius:13px;border:1px solid rgba(243,197,106,.2);background:rgba(9,7,4,.6);
+  font:700 12px 'Tajawal',sans-serif;color:rgba(250,242,228,.82);line-height:1.5}
 .wt-acts{flex:0 0 auto;display:flex;gap:8px}
 .wt-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(243,197,106,.4);
   background:linear-gradient(180deg,#3a2c18,#1d1509);color:#FFF3DE;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
