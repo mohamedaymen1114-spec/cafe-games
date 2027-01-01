@@ -339,7 +339,7 @@ function fitCam(cam, W, H){
   var d=Math.max(dW,dV);
   cam.aspect=aspect;
   if(aspect<0.8){ cam.position.set(d*0.50, d*0.866, 0); }
-  else { cam.position.set(0, d*0.70, d*0.66); }
+  else { cam.position.set(0, d*0.762, d*0.647); }
   cam.lookAt(0,0,0);
   cam.updateProjectionMatrix();
 }
