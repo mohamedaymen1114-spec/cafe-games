@@ -23,7 +23,7 @@ var CSS = `
 .sp-name{flex:0 0 auto;text-align:center;font:900 18px 'Tajawal',sans-serif;color:#FFD966;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 .sp-hint{flex:0 0 auto;text-align:center;font:800 12px 'Tajawal',sans-serif;color:#CFE8DA;line-height:1.5}
 .sp-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
-html body .cafe-host.cafe-host .sp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%!important;max-width:min(100%,900px)!important;margin:0 auto!important;align-self:center!important}
+html body .cafe-host.cafe-host .sp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:100%!important;max-width:min(100%,880px)!important;margin:0 auto!important;align-self:center!important}
 html body .cafe-host.cafe-host .sp-num{padding:0!important;height:112px!important;font-size:36px!important;border-radius:18px!important}
 .sp-num{padding:14px 0;border-radius:14px;cursor:pointer;font:900 18px 'Tajawal',sans-serif;color:#22160A;
   border:2px solid #FFF0B8;background:linear-gradient(180deg,#FFD966,#E0A21F);
