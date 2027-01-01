@@ -169,7 +169,7 @@ var CSS = [
   'html body .cafe-host .sl-root .sl-mid{justify-content:center !important;padding:6px 0 0 !important;width:100% !important}',
   'html body .cafe-host .sl-root .sl-col{flex:0 0 auto !important;width:calc(var(--cw) * 1.12) !important;max-width:none !important}',
   /* كوتشينة على صورة طاولة الكافيه الحقيقية بدل الجوخ المرسوم بالكود (مفيش WebGL) */
-  'html body .cafe-host .un-root,html body .cafe-host .sl-root{background:linear-gradient(180deg,rgba(5,3,1,.55),rgba(5,3,1,.18) 30%,rgba(5,3,1,.18) 70%,rgba(5,3,1,.62)),url(assets/tex/cafe-table.jpg) center/cover no-repeat !important}',
+  'html body .cafe-host .un-root,html body .cafe-host .sl-root.sl-root.sl-root{background:linear-gradient(180deg,rgba(5,3,1,.55),rgba(5,3,1,.18) 30%,rgba(5,3,1,.18) 70%,rgba(5,3,1,.62)),url(assets/tex/cafe-table.jpg) center/cover no-repeat !important}',
   'html body .cafe-host .un-table,html body .cafe-host .sl-table{display:none !important}',
   'html body .cafe-host .cu-stage,html body .cafe-host .gp-stage,html body .cafe-host .cp-stage,html body .cafe-host .fg-stage,html body .cafe-host .dn-stage,html body .cafe-host .an-stage,html body .cafe-host .ml-stage,html body .cafe-host .ws-stage,html body .cafe-host .wh-stage,html body .cafe-host .wm-stage,html body .cafe-host .wsp-stage,html body .cafe-host .tf-stage{justify-content:flex-start !important}',
   /* سكين موحّد لألعاب الأسئلة: بانل السؤال بإطار دهبي على جوخ الكافيه، وكروت الإجابة بحواف ولمعة */
