@@ -65,7 +65,7 @@ function build(host){
   if(!THREE) return null;
   buildMats();
   var W=host.clientWidth||1280, H=host.clientHeight||720;
-  var ren=new THREE.WebGLRenderer({antialias:true, alpha:false});
+  var ren=new THREE.WebGLRenderer({antialias:true, alpha:true});
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   ren.setSize(W,H,false);
   ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
