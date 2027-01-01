@@ -33,7 +33,7 @@ var CSS = `
 .lb-title,.h2-title,.fw-name,.rv-name,.fl-name,.sd-name,.ld-name,.mm-name,.cv-title,.game-title,
 [class$="-name"]{
   font-weight:900 !important;
-  line-height:1.45 !important;padding:.16em .12em !important;
+  line-height:1.6 !important;padding-block:.3em !important;padding-inline:.12em !important;overflow:visible !important;
   background:linear-gradient(180deg,#FFF6CE 0%,#FFD75A 38%,#E9A61F 68%,#FFE9A0 100%) !important;
   -webkit-background-clip:text !important;background-clip:text !important;
   color:transparent !important;
