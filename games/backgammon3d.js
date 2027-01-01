@@ -338,9 +338,8 @@ function fitCam(cam, W, H){
   var dV=(8.0*1.0)/vh;
   var d=Math.max(dW,dV);
   cam.aspect=aspect;
-  if(aspect<0.8){ cam.position.set(d*0.50, d*0.866, 0); }
-  else { cam.position.set(0, d*0.762, d*0.647); }
-  cam.lookAt(0,0,0);
+  if(aspect<0.8){ cam.position.set(d*0.50, d*0.866, 0); cam.lookAt(0,0,0); }
+  else { cam.position.set(0, d*0.762, d*0.647); cam.lookAt(0,-0.5,0); }
   cam.updateProjectionMatrix();
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }

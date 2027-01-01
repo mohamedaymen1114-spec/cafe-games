@@ -108,6 +108,9 @@ var CSS = ''
  + '}'
  /* الكاركتر قاعد على حد الترابيزة من جوه على اليمين */
  + '.dm-game>.pp-wrap{position:absolute !important;bottom:calc(var(--ts-hand) - 6px) !important;right:10px !important;left:auto !important;width:auto !important;max-width:none !important;justify-content:flex-end !important;z-index:7 !important}';
+CSS += '.cafe-pav{display:flex !important;justify-content:center !important;margin:0 0 9px !important}';
+CSS += '.cafe-pav .ava-node{width:54px !important;height:54px !important;flex:0 0 54px !important;border-radius:50% !important;border:2px solid rgba(255,214,140,.72) !important;box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12) !important;background:linear-gradient(160deg,#3a2a14,#120c05) !important}';
+CSS += '.cafe-pav .ava-glyph svg{width:32px !important;height:32px !important}';
 var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
 (document.head || document.documentElement).appendChild(st);
 
@@ -133,9 +136,6 @@ setInterval(function(){
   syncOppCount();
 }, 700);
 
- + '.cafe-pav{display:flex !important;justify-content:center !important;margin:0 0 9px !important}'
- + '.cafe-pav .ava-node{width:54px !important;height:54px !important;flex:0 0 54px !important;border-radius:50% !important;border:2px solid rgba(255,214,140,.72) !important;box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12) !important;background:linear-gradient(160deg,#3a2a14,#120c05) !important}'
- + '.cafe-pav .ava-glyph svg{width:32px !important;height:32px !important}'
 
 /* ===== أفاتار جوه بانل الشمال (طلب محمد: العنوان + الأرقام + الأفاتار) ===== */
 var PAV = '.mm-root .mm-game .mm-side,.ch3hud .ch3-top,.rv3hud .rv3-top,.bg3hud .bg3-top,.tn3hud .tn3-top,.bl-hud .bl-top,.tx-hud .tx-top,.cc-hud .cc-top';
