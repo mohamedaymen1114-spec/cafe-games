@@ -742,7 +742,13 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       'html body .cv-top button.cafe-icon{display:none !important}',
       'html body .cv-cover.cv-photo .cv-title{margin-top:0 !important}',
       'html body .cv-cover.cv-photo{padding-top:6px !important;gap:8px !important}',
-      'html body .cv-cover.cv-photo .cv-modes{margin-top:2px !important}'
+      'html body .cv-cover.cv-photo .cv-modes{margin-top:2px !important}',
+      'html body .ge-root.ge-root{background-image:linear-gradient(180deg,rgba(6,9,13,.30) 0%,rgba(6,9,13,.40) 34%,rgba(6,9,13,.78) 64%,rgba(6,9,13,.94) 100%),url("assets/tex/cafe-table.jpg") !important;background-size:cover,cover !important;background-position:center center !important;background-repeat:no-repeat !important;background-color:#0b120e !important}',
+      'html body .ge-root.ge-root .ge-mid{height:172px !important;box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(243,197,106,.6) !important}',
+      'html body .ge-root.ge-root .ge-name{font-size:27px !important;text-shadow:0 2px 14px rgba(0,0,0,.9) !important}',
+      'html body .ge-root.ge-root .ge-play{border:1.5px solid #FFF3CE !important;background:linear-gradient(180deg,#FFF3CE 0%,#FFE1A0 40%,#F3C56A 64%,#C89A3E 100%) !important;box-shadow:0 8px 0 -1px #A9791F,0 18px 32px rgba(0,0,0,.55),inset 0 2px 0 #FFFDF2,inset 0 -3px 0 rgba(120,80,15,.4) !important}',
+      'html body .ge-root.ge-root .ge-play:active{transform:translateY(3px) !important;box-shadow:0 3px 0 -1px #A9791F,0 8px 16px rgba(0,0,0,.5) !important}',
+      'html body .ge-root.ge-root .ge-shop{border:1.5px solid rgba(243,197,106,.6) !important;box-shadow:0 6px 0 -1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08) !important}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
