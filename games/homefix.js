@@ -596,3 +596,21 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* محمد ٦:٤٩م: كاسحة الألغام — اللوحة كانت لازقة يمين ونص الشاشة الشمال جوخ فاضي.
+   اللوحة بتاخد ارتفاع الشاشة والألواح بتقعد جنبها على الشمال. */
+(function(){
+  try{
+    if (document.getElementById('cafe-mines-fit')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-mines-fit';
+    st.textContent = [
+      'html body .cafe-host.cafe-host .mn-stage{grid-template-columns:auto minmax(240px,1fr) !important;',
+      '  gap:14px 26px !important;padding:4px 10px !important}',
+      'html body .cafe-host.cafe-host .mn-grid{height:calc(100vh - 250px) !important;',
+      '  max-height:calc(100vh - 250px) !important;width:auto !important;max-width:none !important;margin:0 auto !important}',
+      'html body .cafe-host.cafe-host .mn-prog,html body .cafe-host.cafe-host .mn-legend{max-width:520px !important}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
