@@ -7,7 +7,7 @@ var CW=1.05, CD=1.56, GAP=0.14, T=0.10;
 var B={ready:false,scene:null,cam:null,ren:null,host:null,root:null,cards:[]};
 var S={pairs:0,moves:0,left:SECONDS,busy:false,over:false,msg:'اقلب كرتين ولاقي الزوج'};
 var HUD=null, MAT={}, timer=null, raf=0, anims=[];
-var MMTOP=78; /* الشريط العلوي بياخد 78px — اللوح بيبدأ تحته فمافيش كارت متغطي */
+var MMTOP=126; /* الشريط العلوي بياخد 78px — اللوح بيبدأ تحته فمافيش كارت متغطي */
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 function feltCanvas(){
