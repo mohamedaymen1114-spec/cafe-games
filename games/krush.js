@@ -55,8 +55,8 @@ var CSS = `
 .kc-box{flex-direction:row;justify-content:space-between;align-items:center;padding:8px 12px}
 .kc-box span{font-size:12px}
 .kc-box b{font-size:16px}
-.kc-grid{max-width:min(100%,64vh)}
-.kc-track{max-width:min(100%,64vh);margin:0 auto}
+.kc-grid{max-width:min(100%,56vh)}
+.kc-track{max-width:min(100%,56vh);margin:0 auto}
 }
 `;
 

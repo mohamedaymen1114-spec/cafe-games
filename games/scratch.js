@@ -16,7 +16,7 @@ var CSS = `
 .sc-tag{font:900 11.5px 'Tajawal',sans-serif;color:#FFE9A8;background:rgba(6,20,13,.55);border:1px solid rgba(243,197,106,.3);
   border-radius:999px;padding:3px 12px}
 .sc-mid{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:4px}
-.sc-card{position:relative;width:min(94%,960px);aspect-ratio:1.86/1;max-height:100%;
+.sc-card{position:relative;width:min(94%,1120px);aspect-ratio:1.86/1;max-height:100%;
   border-radius:18px;padding:10px;
   background:linear-gradient(160deg,#FFE9A8,#E7BE62 34%,#C8922F 68%,#F3D89B);
   box-shadow:0 18px 40px rgba(0,0,0,.62),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -8px 20px rgba(0,0,0,.22)}
