@@ -3884,7 +3884,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '2074';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '2075';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -7453,7 +7453,8 @@ function renderLobbyHome(){
       { name:'شطرنج', art:'assets/cards/card-chess-3d.png', go:function(){ launch('chess3d'); } },
       { name:'سلم وتعبان', art:'assets/cards/card-snakeladder.webp', go:function(){ launch('snakeladder'); } },
       { name:'سلم وتعبان 3D', art:'assets/cards/card-snakeladder.webp', go:function(){ launch('snakeladder3d'); } },
-      { name:'باكجامون', art:'assets/cards/card-backgammon.webp', go:function(){ launch('backgammon3d'); } },
+      /* محمد ٧:١٦م: باكجامون 3D بتفضل على ٠٪ (شاشة سودة) — الكارت بيفتح نسخة 2D اللي بتشتغل */
+      { name:'باكجامون', art:'assets/cards/card-backgammon.webp', go:function(){ launch('backgammon'); } },
       { name:'داما', art:'assets/draughts/board-field.webp', go:function(){ launch('draughts3d'); } },
       { name:'سودوكو 3D', art:'assets/cards/card-sudoku.webp', go:function(){ launch('sudoku3d'); } },
       { name:'أربعة في صف 3D', art:'assets/cards/card-fourline.webp', go:function(){ launch('fourline3d'); } },
