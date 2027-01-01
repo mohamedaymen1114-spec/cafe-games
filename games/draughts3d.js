@@ -18,7 +18,7 @@ function woodCanvas(dark){
     g.lineWidth=0.6+Math.random()*3.4;
     g.beginPath();
     var y=Math.random()*N; g.moveTo(0,y);
-    for(var x=0;x<=N;x+=24) g.lineTo(x, y+Math.sin(x*0.012+y*0.01)*(7+Math.random()*5)+(Math.random()-0.5)*2.2);
+    for(var x=0;x<=N;x+=24) g.lineTo(x, y+Math.sin(2*Math.PI*3*x/N+y*0.01)*(7+Math.random()*5)+(Math.random()-0.5)*2.2);
     g.stroke();
   }
   return c;
@@ -123,6 +123,7 @@ function buildMats(){
     sheen:0.35, sheenColor:new THREE.Color(0x2f8f5e), sheenRoughness:0.9, envMapIntensity:0.3 });
   MAT.rail=new THREE.MeshPhysicalMaterial({ map:tex(woodCanvas(true),3,2), color:0x9A7A58,
     roughness:0.45, metalness:0.1, clearcoat:0.3, clearcoatRoughness:0.4, envMapIntensity:0.9 });
+  if(MAT.rail){ MAT.rail.roughness=0.62; MAT.rail.clearcoat=0.08; MAT.rail.clearcoatRoughness=0.6; MAT.rail.envMapIntensity=0.35; }
   MAT.pieceLight=new THREE.MeshPhysicalMaterial({
     map:tex(checkerWoodCanvas('#C89A62',false),1,1), bumpMap:tex(checkerWoodCanvas('#C89A62',false),1,1), bumpScale:0.02,
     color:0xFFFFFF, roughness:0.52, metalness:0.0, clearcoat:0.34, clearcoatRoughness:0.34, envMapIntensity:0.55 });
