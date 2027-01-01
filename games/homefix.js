@@ -734,7 +734,7 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       'html body .cafe-host.cafe-host .mn-top{padding-top:8px !important}',
       'html body .cafe-host.cafe-host .mn-name{padding-top:2px !important}',
       'html body .cv-cover.cv-photo::before{background:linear-gradient(180deg,rgba(6,9,13,.50) 0%,rgba(6,9,13,.18) 12%,rgba(6,9,13,.04) 26%,rgba(6,9,13,.34) 38%,rgba(6,9,13,.74) 48%,rgba(6,9,13,.90) 60%,rgba(6,9,13,.95) 74%,rgba(6,9,13,.97) 100%) !important}',
-      'html body .cv-cover.cv-photo{background-position:center 32% !important}',
+      'html body .cv-cover.cv-photo{background-image:linear-gradient(180deg,rgba(6,9,13,.28) 0%,rgba(6,9,13,.34) 30%,rgba(6,9,13,.72) 62%,rgba(6,9,13,.93) 100%),url("assets/tex/cafe-table.jpg") !important;background-size:cover,cover !important;background-position:center center !important;background-repeat:no-repeat !important;background-color:#0b120e !important}',
       'html body .cv-cover.cv-photo .cv-mode.cv-primary{border:1.5px solid #FFF3CE !important;background:linear-gradient(180deg,#FFF3CE 0%,#FFE1A0 40%,#F3C56A 64%,#C89A3E 100%) !important;box-shadow:0 8px 0 -1px #A9791F,0 18px 32px rgba(0,0,0,.55),inset 0 2px 0 #FFFDF2,inset 0 -3px 0 rgba(120,80,15,.4) !important}',
       'html body .cv-cover.cv-photo .cv-mode.cv-primary:active{transform:translateY(3px) !important;box-shadow:0 3px 0 -1px #A9791F,0 8px 16px rgba(0,0,0,.5) !important}',
       'html body .cv-cover.cv-photo .cv-title{font-size:34px !important}',
@@ -760,7 +760,7 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       if(!bi||bi==='none') return;
       if(host.getAttribute('data-cvbg')===bi) return;
       host.setAttribute('data-cvbg',bi);
-      host.style.setProperty('background-image',bi,'important');
+      host.style.setProperty('background-image','linear-gradient(180deg,rgba(6,9,13,.28),rgba(6,9,13,.93)),url("assets/tex/cafe-table.jpg")','important');
       host.style.setProperty('background-size','cover','important');
       host.style.setProperty('background-position','center center','important');
       host.style.setProperty('background-repeat','no-repeat','important');
