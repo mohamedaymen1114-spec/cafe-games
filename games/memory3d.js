@@ -7,6 +7,7 @@ var CW=1.05, CD=1.56, GAP=0.14, T=0.10;
 var B={ready:false,scene:null,cam:null,ren:null,host:null,root:null,cards:[]};
 var S={pairs:0,moves:0,left:SECONDS,busy:false,over:false,msg:'اقلب كرتين ولاقي الزوج'};
 var HUD=null, MAT={}, timer=null, raf=0, anims=[];
+var MMTOP=78; /* الشريط العلوي بياخد 78px — اللوح بيبدأ تحته فمافيش كارت متغطي */
 
 function cv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 function feltCanvas(){
@@ -223,12 +224,13 @@ function fitCam(cam,W,H){
 }
 function build(host){
   if(!MAT.wood) buildMats();
-  var W=host.clientWidth||900, H=host.clientHeight||480;
+  var W=host.clientWidth||900, H=(host.clientHeight||480)-MMTOP;
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   ren.setSize(W,H,false);
   ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=0.86;
+  ren.domElement.style.marginTop=MMTOP+'px'; ren.domElement.style.display='block';
   host.appendChild(ren.domElement);
 
   var scene=new THREE.Scene(); scene.background=new THREE.Color(0x2E5A42); scene.environment=makeEnv(ren);
@@ -275,7 +277,7 @@ function build(host){
 function render(){ if(B.ready&&B.ren){ B.ren.render(B.scene,B.cam); } }
 function onResize(){
   if(!B.ren||!B.host) return;
-  var W=B.host.clientWidth||900, H=B.host.clientHeight||480;
+  var W=B.host.clientWidth||900, H=(B.host.clientHeight||480)-MMTOP;
   B.ren.setSize(W,H,false); fitCam(B.cam,W,H); render();
 }
 /* ---------- حركة القلب ---------- */

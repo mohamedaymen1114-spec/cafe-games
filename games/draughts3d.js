@@ -346,7 +346,7 @@ function build(host){
   var rim=new THREE.SpotLight(0xA9C8FF, 90, 30, Math.PI/3.2, 0.9, 1.5);
   rim.position.set(5.5,6.5,-6.5); rim.target.position.set(0,0,0); scene.add(rim); scene.add(rim.target);
 
-  B.ren=ren; B.scene=scene; B.cam=cam; B.host=host; B.ready=true; try{window.__DB=B;}catch(e){}
+  B.ren=ren; B.scene=scene; B.cam=cam; B.host=host; B.ready=true;
   B.pieces=new THREE.Group(); scene.add(B.pieces);
   B.pickG=new THREE.Group(); scene.add(B.pickG);
   layout();

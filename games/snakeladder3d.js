@@ -131,7 +131,7 @@ function fitCam(cam,W,H){
   cam.aspect=aspect;
   /* القياس على الترابيزة الخشبية اللي تحت اللوح (SIDE+3.4) مش على الشبكة،
      وإلا إطارها بيتقص من تحت */
-  var th=(aspect<0.8?70:44)*Math.PI/180, ext=(SIDE+3.4)/2+0.12, best=34;
+  var th=(aspect<0.8?70:42)*Math.PI/180, ext=(SIDE+0.9)/2+0.10, best=34;
   var pts=[];
   [[-ext,0,-ext],[ext,0,-ext],[-ext,0,ext],[ext,0,ext],[-ext,1.0,-ext],[ext,1.0,-ext],[-ext,1.0,ext],[ext,1.0,ext]].forEach(function(c){
     pts.push(new THREE.Vector3(c[0],c[1],c[2]));
@@ -144,7 +144,7 @@ function fitCam(cam,W,H){
     var ok=true;
     for(var i=0;i<pts.length;i++){
       var p=pts[i].clone().project(cam);
-      if(Math.abs(p.x)>0.965||Math.abs(p.y)>0.96){ ok=false; break; }
+      if(Math.abs(p.x)>0.985||Math.abs(p.y)>0.975){ ok=false; break; }
     }
     if(ok){ best=d; found=true; break; }
   }
@@ -155,7 +155,7 @@ function fitCam(cam,W,H){
 }
 function build(host){
   if(!MAT.wood) buildMats();
-  var W=host.clientWidth||900, H=(host.clientHeight||480)-200;
+  var W=host.clientWidth||900, H=(host.clientHeight||480)-180;
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   ren.setSize(W,H,false);
@@ -165,7 +165,7 @@ function build(host){
      السفلي بارتفاع ٩٦px، فاللوح كله بيرتفع عن الزراير */
   ren.domElement.style.position = 'absolute';
   ren.domElement.style.left = '0'; ren.domElement.style.right = '0';
-  ren.domElement.style.top = '104px'; ren.domElement.style.bottom = '96px';
+  ren.domElement.style.top = '96px'; ren.domElement.style.bottom = '84px';
   host.appendChild(ren.domElement);
 
   var scene=new THREE.Scene(); scene.background=new THREE.Color(0x2E5A42); scene.environment=makeEnv(ren);
