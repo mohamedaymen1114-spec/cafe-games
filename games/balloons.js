@@ -17,10 +17,10 @@ var COLORS = [
 var COLS = 8, ROWS = 5, SECONDS = 60, TARGET = 70, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
 
 var CSS = ''
-+ '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:36px 10px calc(78px + env(safe-area-inset-bottom,0px));'
++ '.bl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:36px 10px calc(106px + env(safe-area-inset-bottom,0px));'
 + '  font-family:Tajawal,Cairo,system-ui,sans-serif;color:#F6EEDC;'
 + '  background:radial-gradient(85% 62% at 50% 0%,#1C5233 0%,#123A25 42%,#0A1F15 78%,#07150E 100%);overflow:hidden}'
-+ '.bl-bg{position:absolute;inset:0 0 78px 0;overflow:hidden;pointer-events:none;z-index:0}'
++ '.bl-bg{position:absolute;inset:0 0 106px 0;overflow:hidden;pointer-events:none;z-index:0}'
 + '.bl-far{position:absolute;opacity:.26;filter:blur(2.5px) saturate(.9)}'
 + '.bl-star{position:absolute;border-radius:50%;background:#FFF6E0}'
 + '.bl-conf{position:absolute;border-radius:2px;opacity:.45}'
