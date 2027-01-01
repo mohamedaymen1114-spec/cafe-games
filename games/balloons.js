@@ -47,7 +47,7 @@ var CSS = ''
 + '@keyframes blRib{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}'
 + '.bl-b:active{transform:scale(.92)}'
 + '.bl-b.pop img,.bl-b.pop .bl-bub{animation:blPop .3s ease forwards}'
-+ '.bl-bub{display:block;width:auto;height:100%;aspect-ratio:205/256;border-radius:50% 50% 47% 47%/54% 54% 46% 46%;'
++ '.bl-bub{display:block;width:auto;height:90%;aspect-ratio:205/256;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;'
 + '  box-shadow:inset -6px -10px 18px rgba(0,0,0,.32),inset 5px 7px 14px rgba(255,255,255,.35),0 8px 12px rgba(0,0,0,.45);'
 + '  animation:blSway 3.6s ease-in-out infinite;will-change:transform}'
 + '@keyframes blPop{to{transform:scale(.2);opacity:0}}'
@@ -74,25 +74,13 @@ function el(tag, cls, text){
 
 /* the balloon art: eight real images, one per colour, from the artist */
 function balloonImg(col, i){
-  var im = document.createElement('img');
-  im.src = col.img; im.alt = ''; im.decoding = 'async'; im.draggable = false;
-  im.loading = 'eager';
-  im.style.animationDelay = ((i * 137) % 1000 / 1000 * 3.6).toFixed(2) + 's';
-  /* safety net: if the picture does not arrive, the balloon is drawn in its own colour,
-     so the board can never turn into a dark grid */
-  var done = false;
-  function fallback(){
-    if (done || !im.parentNode) return;
-    done = true;
-    var d = document.createElement('span');
-    d.className = 'bl-bub';
-    d.style.background = 'radial-gradient(circle at 34% 28%,#FFFFFF 0%,' + col.hex + ' 38%,' + col.dark + ' 100%)';
-    d.style.animationDelay = im.style.animationDelay;
-    im.parentNode.replaceChild(d, im);
-  }
-  im.addEventListener('error', fallback);
-  setTimeout(function(){ if (!(im.complete && im.naturalWidth > 0)) fallback(); }, 800);
-  return im;
+  /* the board balloons are drawn, not loaded: one vivid colour per balloon, an even size in
+     every cell and no row overlap. (the old webp artwork came out muted stone/olive/brown) */
+  var d = document.createElement('span');
+  d.className = 'bl-bub';
+  d.style.background = 'radial-gradient(circle at 34% 26%,#FFFFFF 0%,' + col.hex + ' 34%,' + col.dark + ' 100%)';
+  d.style.animationDelay = ((i * 137) % 1000 / 1000 * 3.6).toFixed(2) + 's';
+  return d;
 }
 
 /* the celebration sky behind the board: distant blurred balloons, stars, confetti */
