@@ -46,9 +46,9 @@ var CSS = `
   border:2px solid rgba(245,196,81,.55);background:rgba(6,26,18,.6);color:#FFF6DE;
   font:700 15px 'Tajawal',sans-serif;outline:none}
 .hr-in:focus{border-color:#FFD966;box-shadow:0 0 0 3px rgba(255,217,102,.25)}
-html body .cafe-host.cafe-host .hr-in{height:36px!important;font-size:16px!important;background:rgba(247,240,224,.94)!important;color:#141008!important;border:2px solid rgba(199,154,62,.85)!important}
-html body .cafe-host.cafe-host .hr-fl{font-size:13.5px!important}
-html body .cafe-host.cafe-host .hr-l{width:84px!important;height:84px!important;font-size:44px!important}
+html body .cafe-host.cafe-host .hr-in{height:30px!important;font-size:15px!important;background:rgba(247,240,224,.94)!important;color:#141008!important;border:2px solid rgba(199,154,62,.85)!important}
+html body .cafe-host.cafe-host .hr-fl{font-size:12px!important;line-height:1.15!important}
+html body .cafe-host.cafe-host .hr-l{width:64px!important;height:64px!important;font-size:36px!important}
 html body .cafe-host.cafe-host .hr-form{gap:4px!important}
 html body .cafe-host.cafe-host .hr-f{gap:2px!important}
 .hr-in.ok{border-color:#4ADE80;background:rgba(12,60,30,.6)}
