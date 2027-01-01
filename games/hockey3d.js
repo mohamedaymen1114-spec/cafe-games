@@ -58,10 +58,14 @@ function buildMats(){
 function build(host){
   if(!THREE) return null;
   buildMats();
-  var W=host.clientWidth||900, H=host.clientHeight||520;
+  var W=Math.min(host.clientWidth||900, 2400), H=Math.min(host.clientHeight||520, 1500);
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
-  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  var _dpr=Math.min(window.devicePixelRatio||1,2);
+  _dpr=Math.max(1, Math.min(_dpr, 2400/Math.max(W,1), 1500/Math.max(H,1)));
+  ren.setPixelRatio(_dpr);
   ren.setSize(W,H,false);
+  ren.domElement.addEventListener('webglcontextlost',function(e){e.preventDefault();try{ren.setSize(1,1,false);}catch(_){}},false);
+  ren.domElement.addEventListener('webglcontextrestored',function(){try{onResize();}catch(_){}},false);
   ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace!==undefined?THREE.SRGBColorSpace:ren.outputColorSpace;
   ren.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
@@ -300,7 +304,7 @@ function tick(dt){
 function onResize(){
   if(!B.ren||!B.cam) return;
   var host=el('.hk-root'); if(!host) return;
-  var W=host.clientWidth||900, H=host.clientHeight||520;
+  var W=Math.min(host.clientWidth||900, 2400), H=Math.min(host.clientHeight||520, 1500);
   B.ren.setSize(W,H,false);
   B.cam.aspect=W/H; B.cam.updateProjectionMatrix();
   try{ if (B.fitCam) B.fitCam(); }catch(e){}
@@ -362,7 +366,7 @@ function mount(host){
 }
 
 var CSS=''+
-'.hk-root{position:fixed;inset:0;top:0;z-index:9999;background:#0A2A20;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
+'.hk-root{position:absolute;inset:0;top:0;z-index:9999;background:#0A2A20;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
 '.hk-top{position:fixed;top:64px;   /* تحت زرار الرجوع — كان راكب على كارت «أهدافك» */left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.hk-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.hk-row{display:flex;gap:9px}'+

@@ -411,7 +411,7 @@ function mount(host){
 }
 
 var CSS=''+
-'.pn-root{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:#0A2A20;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
+'.pn-root{position:absolute;top:0;left:0;width:100%;height:100%;z-index:9999;background:#0A2A20;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
 '.pn-top{position:fixed;top:16px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.pn-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.pn-row{display:flex;gap:9px}'+

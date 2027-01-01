@@ -485,7 +485,7 @@ function hudHtml(){
     '<div class="cc-seat cc-right">خصم</div>';
 }
 var CSS=''+
-'.cc-root{position:fixed;inset:0;z-index:60;background:#0B3A2A;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl}'+
+'.cc-root{position:absolute;inset:0;z-index:60;background:#0B3A2A;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl}'+
 '.cc-top{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.cc-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.cc-row{display:flex;gap:9px}'+
