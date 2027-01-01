@@ -26,8 +26,8 @@ var CSS = `
 .fw-back{border:1px solid rgba(243,197,106,.3);border-radius:999px;padding:6px 13px;background:rgba(243,197,106,.12);color:#F3E3BE;font:800 12.5px 'Tajawal',sans-serif}
 .fw-name{flex:1 1 auto;text-align:center;font:900 16px 'Tajawal',sans-serif;color:#F6EEDC;line-height:1.6;padding:3px 14px;margin-top:6px;overflow:visible;background:rgba(58,33,16,.78);border:1px solid rgba(243,197,106,.5);border-radius:999px}
 .fw-main{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:10px;padding:0 10px 10px;min-height:0}
-.fw-stage{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding-top:44px}
-.fw-wrap{position:relative;width:100%;max-width:100%;aspect-ratio:1/1;display:block}
+.fw-stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding-top:6px}
+.fw-wrap{position:relative;height:100%;width:auto;max-height:100%;max-width:100%;aspect-ratio:1/1;display:block;margin:0 auto}
 .fw-wheel{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
   transition:transform 4s cubic-bezier(.1,.72,.06,1);will-change:transform;
   filter:drop-shadow(0 14px 26px rgba(0,0,0,.65))}
