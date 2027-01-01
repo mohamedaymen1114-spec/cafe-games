@@ -339,7 +339,7 @@ function build(host){
   top.shadow.camera.near=2; top.shadow.camera.far=32;
   scene.add(top);
 
-  B.ren=ren; B.scene=scene; B.cam=cam; B.host=host; B.ready=true;
+  B.ren=ren; B.scene=scene; B.cam=cam; B.host=host; B.ready=true; try{window.__XB=B;}catch(e){}
   B.pieces=new THREE.Group(); scene.add(B.pieces);
   B.pickG=new THREE.Group(); scene.add(B.pickG);
   layout(); render();
