@@ -56,6 +56,9 @@ var CSS = `
   font:900 20px 'Tajawal',sans-serif;color:#F6FFF1}
 .sy-slot.filled{border-style:solid;background:rgba(185,232,159,.16);border-color:rgba(185,232,159,.8)}
 .sy-slot.good{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
+html body .cafe-host.cafe-host .sy-slot{min-width:120px!important;height:132px!important;font-size:46px!important;background:rgba(247,240,224,.92)!important;border:2px dashed rgba(199,154,62,.9)!important;color:#1a1207!important}
+html body .cafe-host.cafe-host .sy-t{min-width:128px!important;height:132px!important;font-size:44px!important}
+html body .cafe-host.cafe-host .sy-stage{gap:24px!important}
 .sy-tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;direction:rtl;padding:0 6px}
 .sy-t{position:relative;min-width:70px;padding:14px 10px;border-radius:10px;border:0;cursor:pointer;
   background:linear-gradient(180deg,#e8d9b8,#c2ab7c 55%,#8a7448);
