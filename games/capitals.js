@@ -45,13 +45,13 @@ var CSS = `
 .cap-q{width:100%;max-width:min(100%,50vh);padding:24px 16px;border-radius:18px;text-align:center;
   border:1px solid rgba(143,224,184,.3);background:rgba(9,16,13,.9);
   font:900 18px 'Tajawal',sans-serif;color:#F2FFF8;line-height:1.6}
-.cap-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:min(100%,50vh)}
+.cap-opts{max-width:min(100%,760px)!important;margin:0 auto!important;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:min(100%,50vh)}
 .cap-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(143,224,184,.3);cursor:pointer;
   background:linear-gradient(180deg,#1c3029,#0d1a16);color:#EFFFFA;font:900 15px 'Tajawal',sans-serif}
 .cap-o:active{transform:translateY(1px)}
 .cap-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .cap-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
-.cap-track{width:100%;max-width:min(100%,50vh);height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.cap-track{width:100%;max-width:min(100%,760px);height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .cap-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
 .cap-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
 .cap-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
@@ -69,13 +69,12 @@ html body .cafe-host .cap-root{background:radial-gradient(130% 70% at 50% -10%,#
 .cap-root>*{position:relative;z-index:1}
 .cap-root::before{content:"";position:absolute;left:-30%;right:-30%;top:34%;bottom:-14%;z-index:0;
   transform:perspective(820px) rotateX(58deg);transform-origin:50% 0%;
-  background:repeating-linear-gradient(90deg,rgba(255,236,200,.05) 0 2px,rgba(0,0,0,.06) 2px 30px),
-    repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,rgba(255,255,255,.02) 1px 7px),
+  background:repeating-linear-gradient(90deg,rgba(255,236,200,.035) 0 2px,rgba(0,0,0,.035) 2px 34px),
     radial-gradient(62% 66% at 50% 12%,#8A5A33 0%,#5E3A1F 46%,#341E10 100%);
   box-shadow:inset 0 26px 44px -22px rgba(0,0,0,.75)}
 .cap-root::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(48% 34% at 50% 8%,rgba(255,226,170,.16),rgba(255,226,170,0) 72%)}
-html body .cafe-host .cap-root .cap-q{background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;
+html body .cafe-host .cap-root .cap-q{max-width:min(100%,760px)!important;margin:0 auto!important;background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;
   color:#2A190B!important;border:1px solid #D6C098!important;border-radius:18px!important;
   box-shadow:0 24px 26px -18px rgba(0,0,0,.9),inset 0 3px 0 rgba(255,255,255,.85),inset 0 -7px 14px -8px rgba(0,0,0,.28)!important;
   transform:perspective(900px) rotateX(5deg);transform-origin:50% 100%;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
