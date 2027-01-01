@@ -37,7 +37,7 @@ var CSS = `
   -webkit-background-clip:text !important;background-clip:text !important;
   color:transparent !important;
   -webkit-text-stroke:1.2px #5A2A05;
-  filter:drop-shadow(0 2px 0 rgba(90,42,5,.85)) drop-shadow(0 0 12px rgba(255,196,80,.55));
+  text-shadow:0 2px 0 rgba(90,42,5,.55), 0 0 12px rgba(255,196,80,.45);
 }
 
 /* ---------- بانل/كارت بحواف دهبي ولمعة ---------- */
