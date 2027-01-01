@@ -16,7 +16,7 @@ var CSS = `
   border:1px solid rgba(159,232,216,.28);background:rgba(8,14,16,.72)}
 .mn-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(159,232,216,.85)}
 .mn-box b{font:900 15px 'Tajawal',sans-serif;color:#F0FFFB;direction:ltr}
-.mn-stage{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:auto minmax(190px,24%);grid-template-rows:auto auto;align-content:center;align-items:center;justify-items:center;gap:12px 22px;padding:2px 4px}
+.mn-stage{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:auto minmax(190px,24%);grid-template-rows:1fr 1fr;align-items:center;justify-items:center;gap:12px 22px;padding:2px 4px}
 .mn-prog{grid-column:2;grid-row:1;width:100%;max-width:100%;align-self:end;display:flex;flex-direction:column;gap:5px}
 .mn-prog-l{display:flex;align-items:center;gap:6px;font:800 11.5px 'Tajawal',sans-serif;color:rgba(159,232,216,.9)}
 .mn-prog-l b{font:900 13px 'Tajawal',sans-serif;color:#F0FFFB;margin-inline-start:auto;direction:ltr}
