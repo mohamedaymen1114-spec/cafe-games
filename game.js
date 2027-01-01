@@ -235,7 +235,7 @@ var CSS = `
 .cafe-ov{position:fixed;inset:0;background:rgba(3,6,10,.92);display:flex;align-items:flex-end;
   /* above the section screens (9600) and their intro (9700): a sheet opened from a
      section header used to land behind the section and never show */
-  justify-content:center;z-index:9750;animation:cafe-fade .2s ease;}
+  justify-content:center;z-index:2147483400;animation:cafe-fade .2s ease;}
 @keyframes cafe-fade{from{opacity:0}to{opacity:1}}
 #cafe-net{position:fixed;left:50%;transform:translateX(-50%);z-index:70;pointer-events:none;
   font-size:10.5px;font-weight:800;letter-spacing:.2px;border-radius:999px;
@@ -3884,7 +3884,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '2099';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '2100';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -8549,10 +8549,27 @@ function confirmWithdraw(){
 var TABLE_GAMES = { ludo:1, backgammon:1, domino:1, tarneeb:1, uno:1, billiards:1, billiards3d:1,
   reversi:1, reversi3d:1, xo:1, xo3d:1,
   baloot:1, concan:1, trix:1 };
+function mountGameSound(){
+  var old = document.getElementById('cafe-game-sound');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var b = el('button','cafe-game-sound');
+  b.id = 'cafe-game-sound';
+  b.setAttribute('aria-label','الصوت');
+  var paint = function(){ var on = soundOn(); b.innerHTML = on ? '🔊' : '🔇'; b.classList.toggle('cafe-muted', !on); };
+  paint();
+  b.addEventListener('click', function(){
+    try { CafeAudio.unlock(); } catch(e){}
+    try { CafeAudio.sfx('tap'); } catch(e){}
+    showSoundSheet();
+    setTimeout(paint, 350); setTimeout(paint, 900);
+  });
+  document.body.appendChild(b);
+}
 function mountExitButton(def){
   try { var stale = document.getElementById('cafe-wd'); if (stale && stale.parentNode) stale.parentNode.removeChild(stale); } catch(e){}
   var old = document.getElementById('cafe-exit-btn');
   if (old && old.parentNode) old.parentNode.removeChild(old);
+  mountGameSound();
   var b = el('button','cafe-exit');
   b.id = 'cafe-exit-btn';
   var solo = !(def && TABLE_GAMES[def.id]);
@@ -8633,6 +8650,8 @@ function dropGameBar(){
 function dropExitButton(){
   var old = document.getElementById('cafe-exit-btn');
   if (old && old.parentNode) old.parentNode.removeChild(old);
+  var gs = document.getElementById('cafe-game-sound');
+  if (gs && gs.parentNode) gs.parentNode.removeChild(gs);
   S.exitBtn = null;
   var on = document.getElementById('cafe-online-btn');
   if (on && on.parentNode) on.parentNode.removeChild(on);
@@ -8676,7 +8695,7 @@ function showGameError(def, e){
 }
 
 var SHELL_CSS = `
-.cafe-gbar{position:fixed;left:0;right:0;bottom:0;z-index:880;height:calc(44px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:6px;
+.cafe-gbar{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;height:calc(44px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:6px;
   padding:0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   background:linear-gradient(180deg,rgba(20,13,5,.94),rgba(8,5,1,.98));border-top:1px solid rgba(246,214,138,.30);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);
@@ -8686,7 +8705,7 @@ var SHELL_CSS = `
   background:rgba(10,7,4,.72);border:1px solid rgba(246,214,138,.28);color:#F3C56A;padding:0}
 .cafe-gbar .g-fbtn:active{transform:scale(.94)}
 .cafe-gbar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cafe-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:900;
+.cafe-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:2147483000;
   display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 16px;min-height:48px;min-width:48px;border-radius:16px;cursor:pointer;
   border:2px solid #F3C56A;background:linear-gradient(180deg,#2E7A54 0%,#1B5238 55%,#123B28 100%);
   color:#FFF6E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13.5px;line-height:1;white-space:nowrap;
@@ -8699,7 +8718,12 @@ var SHELL_CSS = `
   background:linear-gradient(115deg,rgba(255,255,255,.45),rgba(255,255,255,0) 45%,rgba(255,255,255,.22) 78%,rgba(255,255,255,0))}
 .cafe-exit:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(8,26,18,.85),0 8px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.2)}
 .cafe-exit svg{display:block;flex:0 0 auto;color:#FFF2CC;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-.cafe-online-btn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right) + 78px);z-index:900;
+.cafe-game-sound{position:fixed;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));z-index:2147483000;
+  width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;cursor:pointer;
+  border:2px solid rgba(243,197,106,.85);background:linear-gradient(180deg,#2E7A54 0%,#1B5238 55%,#123B28 100%);color:#FFF6E4;
+  box-shadow:0 6px 0 rgba(8,26,18,.85),0 12px 22px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.18)}
+.cafe-game-sound:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(8,26,18,.85),0 8px 16px rgba(0,0,0,.5)}
+.cafe-online-btn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right) + 78px);z-index:2147483000;
   display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;cursor:pointer;
   border:1px solid rgba(120,230,160,.7);background:linear-gradient(180deg,rgba(12,44,26,.96),rgba(4,18,10,.97));
   color:#C8F7D6;font-family:'Tajawal','Cairo',system-ui,sans-serif;font-weight:900;font-size:13px;line-height:1;
