@@ -79,7 +79,9 @@ function build(host){
   /* الكاميرا بتتظبط على مقاس الشاشة: الطربيزة كلها تدخل في الكادر،
      مش تتقطع من تحت على 720 */
   var FIT_TGT=new THREE.Vector3(0,0,0.10);
-  var FIT_DIR=new THREE.Vector3(3.05,4.35,0.02).sub(FIT_TGT).normalize();
+  /* Main: الطربيزة كانت صغيرة في النص (١٧٠px في شاشة ٩١٥). الكاميرا بقت من آخر
+     الطربيزة بدل جنبها، فطولها يملا الطولي بدل ما تفضل شريط أفقي. */
+  var FIT_DIR=new THREE.Vector3(0.55,2.55,3.05).sub(FIT_TGT).normalize();
   function fitCam(){
     var _W=host.clientWidth||900, _H=host.clientHeight||520;
     cam.aspect=_W/_H; cam.updateProjectionMatrix();
@@ -94,7 +96,7 @@ function build(host){
       ok=true;
       for (var j=0;j<pts.length;j++){
         var v=pts[j].clone().project(cam);
-        if (Math.abs(v.x)>0.93 || v.y>0.90 || v.y<-0.86){ ok=false; break; }
+        if (Math.abs(v.x)>0.96 || v.y>0.94 || v.y<-0.92){ ok=false; break; }
       }
       if (!ok) d*=1.05;
     }
