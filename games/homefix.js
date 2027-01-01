@@ -738,8 +738,33 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       'html body .cv-cover.cv-photo .cv-mode.cv-primary{border:1.5px solid #FFF3CE !important;background:linear-gradient(180deg,#FFF3CE 0%,#FFE1A0 40%,#F3C56A 64%,#C89A3E 100%) !important;box-shadow:0 8px 0 -1px #A9791F,0 18px 32px rgba(0,0,0,.55),inset 0 2px 0 #FFFDF2,inset 0 -3px 0 rgba(120,80,15,.4) !important}',
       'html body .cv-cover.cv-photo .cv-mode.cv-primary:active{transform:translateY(3px) !important;box-shadow:0 3px 0 -1px #A9791F,0 8px 16px rgba(0,0,0,.5) !important}',
       'html body .cv-cover.cv-photo .cv-title{font-size:34px !important}',
-      'html body .cv-cover.cv-photo .cv-modes{gap:12px !important}'
+      'html body .cv-cover.cv-photo .cv-modes{gap:12px !important}',
+      'html body .cv-top button.cafe-icon{display:none !important}',
+      'html body .cv-cover.cv-photo .cv-title{margin-top:0 !important}',
+      'html body .cv-cover.cv-photo{padding-top:6px !important;gap:8px !important}',
+      'html body .cv-cover.cv-photo .cv-modes{margin-top:2px !important}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
+})();
+
+/* ——— صورة الكوفر تغطي الصفحة كلها مش صندوق في النص ——— */
+(function(){
+  function paint(){
+    try{
+      var cv=document.querySelector('.cv-cover.cv-photo');
+      if(!cv) return;
+      var host=cv.closest('.cafe-host')||cv.closest('.cafe-root');
+      if(!host) return;
+      var bi=cv.style.backgroundImage||'';
+      if(!bi||bi==='none') return;
+      if(host.getAttribute('data-cvbg')===bi) return;
+      host.setAttribute('data-cvbg',bi);
+      host.style.setProperty('background-image',bi,'important');
+      host.style.setProperty('background-size','cover','important');
+      host.style.setProperty('background-position','center center','important');
+      host.style.setProperty('background-repeat','no-repeat','important');
+    }catch(e){}
+  }
+  setInterval(paint,400);
 })();
