@@ -51,6 +51,18 @@ var CSS = `
 .wl-k.near{background:linear-gradient(180deg,#E0B23A,#9C7412);border-color:#E0B23A;color:#231a03}
 .wl-k.no{background:linear-gradient(180deg,#20211a,#141610);color:#8a8778;border-color:#20211a}
 .wl-k.wl-k2{flex:1 1 0;font-size:24px;background:linear-gradient(180deg,#4a3218,#20150a);border-color:rgba(243,197,106,.55)}
+/* بند ٢١ (طولي): العنوان كان راكب على صناديق المحاولات، والشبكة كانت ١٠٠vh-386
+   فبتدفع الكيبورد وأزرار مسح/تأكيد تحت الشاشة. الترتيب بقى: عنوان، صناديق، شبكة، كيبورد. */
+@media (orientation:portrait){
+  .wl-root{padding-top:calc(58px + env(safe-area-inset-top))!important}
+  .wl-top{flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:5px 10px!important}
+  .wl-name{font-size:17px!important;text-align:center!important;order:-1}
+  .wl-scores{justify-content:center!important}
+  .wl-grid{height:min(calc(100vh - 500px),42vh)!important;max-width:92vw!important;margin:0 auto!important}
+  .wl-k{height:46px!important;font-size:23px!important}
+  .wl-k.wl-k2{font-size:15px!important}
+  .wl-stage{gap:6px!important}
+}
 @media (orientation:landscape){ .wl-tip{display:none!important} }
 .wl-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px;margin-top:6px;padding:0 8px}
 .wl-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(159,182,255,.2);background:rgba(6,7,12,.62);
