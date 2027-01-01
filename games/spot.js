@@ -22,7 +22,7 @@ var CSS = `
   background:radial-gradient(120% 60% at 50% -10%,#4A3A20 0%,rgba(74,58,32,0) 62%),
     linear-gradient(180deg,#241A0E 0%,#1A130A 58%,#120D07 100%)!important;background-color:#120D07!important;
   color:#F6E7C8;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(58px + env(safe-area-inset-top)) 54px calc(66px + env(safe-area-inset-bottom)) 40px;
+  padding:calc(52px + env(safe-area-inset-top)) 54px calc(50px + env(safe-area-inset-bottom)) 40px;
   overflow-y:auto}
 .spt-name{flex:0 0 auto;text-align:center;font:900 18px 'Tajawal',sans-serif;color:#FFD966;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 .spt-bar{flex:0 0 auto;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -31,7 +31,7 @@ var CSS = `
   box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .spt-box span{font:800 10px 'Tajawal',sans-serif;color:#FFE9A8}
 .spt-box b{font:900 15px 'Tajawal',sans-serif;color:#fff;direction:ltr}
-.spt-stage{flex:0 0 auto;position:relative;width:min(100%,calc(100vh - 250px));margin-inline:auto;aspect-ratio:1/1;border-radius:16px;overflow:hidden;
+.spt-stage{flex:1 1 auto;min-height:0;position:relative;width:auto;max-width:100%;height:100%;max-height:calc(100vh - 320px);aspect-ratio:1/1;margin-inline:auto;aspect-ratio:1/1;border-radius:16px;overflow:hidden;
   border:2px solid rgba(245,196,81,.55);box-shadow:0 10px 24px rgba(0,0,0,.5);background:#120D07;touch-action:manipulation}
 .spt-img{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
 .spt-mark{position:absolute;border-radius:50%;border:3px solid #4ADE80;background:rgba(74,222,128,.18);
