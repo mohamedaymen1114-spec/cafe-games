@@ -59,7 +59,7 @@ function build(host){
   if(!THREE) return null;
   buildMats();
   var W=Math.min(host.clientWidth||900, 2400), H=Math.min(host.clientHeight||520, 1500);
-  var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
+  var ren=new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' });
   var _dpr=Math.min(window.devicePixelRatio||1,2);
   _dpr=Math.max(1, Math.min(_dpr, 2400/Math.max(W,1), 1500/Math.max(H,1)));
   ren.setPixelRatio(_dpr);
@@ -72,7 +72,8 @@ function build(host){
   host.appendChild(ren.domElement);
 
   var sc=new THREE.Scene();
-  sc.background=new THREE.Color(0x0A2A20);
+  /* شفاف: الورا canvas فيه صورة ترابيزة الكافيه، واللون الأخضر المسطّح كان بيغطيها */
+  sc.background=null;
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
   cam.position.set(2.44, 3.48, 0.02); cam.lookAt(0,0,0.10);
   /* الكاميرا بتتظبط على مقاس الشاشة: الطربيزة كلها تدخل في الكادر،
