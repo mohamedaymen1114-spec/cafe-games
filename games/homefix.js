@@ -523,3 +523,51 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* محمد ٦:٣٨م: العمود الشمال في مطابقة الحلويات كان فاضي تحت الإرشاد —
+   عدّاد «حركات متبقية» بيتحط هناك وبيتابع نفس رقم الحركات بتاع اللعبة. */
+(function(){
+  try{
+    if (document.getElementById('cd-moves-css')) return;
+    var st = document.createElement('style');
+    st.id = 'cd-moves-css';
+    st.textContent = [
+      '@media (min-aspect-ratio:4/3){',
+      'html body .cafe-host.cafe-host .cd-root.cd-root{grid-template-rows:auto auto auto auto 1fr !important}',
+      'html body .cafe-host.cafe-host .cd-stage{grid-row:1 / span 5 !important}',
+      'html body .cafe-host.cafe-host .cd-acts{grid-row:5 !important}',
+      'html body .cafe-host.cafe-host .cd-moves-mirror{grid-column:3 !important;grid-row:4 !important;align-self:start !important}',
+      '}',
+      'html body .cafe-host .cd-moves-mirror{display:flex;align-items:center;justify-content:space-between;gap:10px;',
+      '  margin-top:10px;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,217,232,.28);',
+      '  background:linear-gradient(180deg,rgba(20,8,16,.82),rgba(10,4,10,.9));box-shadow:0 6px 16px rgba(0,0,0,.35)}',
+      'html body .cafe-host .cd-moves-mirror span{font:800 13px Tajawal,sans-serif;color:rgba(255,217,232,.9)}',
+      'html body .cafe-host .cd-moves-mirror b{font:900 26px Tajawal,sans-serif;color:#FFF3F8;direction:ltr}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+
+    function build(){
+      var root = document.querySelector('.cd-root'); if (!root) return;
+      if (root.querySelector('.cd-moves-mirror')) return;
+      var tip = root.querySelector('.cd-tip'); if (!tip) return;
+      var boxes = root.querySelectorAll('.cd-box'), src = null;
+      for (var i = 0; i < boxes.length; i++){ if (/حرك/.test(boxes[i].textContent || '')){ src = boxes[i]; break; } }
+      if (!src) return;
+      var sb = src.querySelector('b'); if (!sb) return;
+      var m = document.createElement('div');
+      m.className = 'cd-moves-mirror';
+      m.innerHTML = '<span>حركات متبقية</span><b>' + sb.textContent + '</b>';
+      tip.parentNode.insertBefore(m, tip.nextSibling);
+      try{
+        new MutationObserver(function(){ var b = m.querySelector('b'); if (b) b.textContent = sb.textContent; })
+          .observe(sb, {childList:true, characterData:true, subtree:true});
+      }catch(e){}
+    }
+    var tmr = null;
+    new MutationObserver(function(){
+      if (tmr) return;
+      tmr = setTimeout(function(){ tmr = null; build(); }, 80);
+    }).observe(document.body, {childList:true, subtree:true});
+    build();
+  }catch(e){}
+})();
