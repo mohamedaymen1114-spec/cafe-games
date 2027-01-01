@@ -681,3 +681,21 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* محمد ٧:١٢م: أونو — اسم اللاعب بيتزنق تحت أيقونة الكوتشينة في شريط المقاعد.
+   الاسم بياخد مساحته الأول والمروحة بتتصغّر. */
+(function(){
+  try{
+    if (document.getElementById('cafe-uno-names')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-uno-names';
+    st.textContent = [
+      'html body .cafe-host .un-top{padding:6px 14px 0 !important;gap:6px !important}',
+      'html body .cafe-host .un-seat{max-width:35% !important;padding:4px 8px !important}',
+      'html body .cafe-host .un-nm{max-width:none !important;flex:1 1 auto !important;min-width:38px !important;font-size:11.5px !important}',
+      'html body .cafe-host .un-fan{flex:0 0 auto !important}',
+      'html body .cafe-host .un-cnt{flex:0 0 auto !important}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
