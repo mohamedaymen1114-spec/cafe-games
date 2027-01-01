@@ -18,7 +18,7 @@ var CSS = `
 .wt-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
 .wt-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF8EA;direction:ltr}
 .wt-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.wt-scale{position:relative;width:100%;max-width:min(100%,64vh);height:min(29vh,230px);flex:0 0 auto}
+html body .cafe-host.cafe-host .wt-scale{position:relative;width:100%;max-width:min(100%,62vh)!important;height:min(30vh,240px)!important;flex:0 0 auto!important;min-height:0!important}
 .wt-base{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:56%;height:12px;border-radius:6px;
   background:linear-gradient(180deg,#c9a05a,#6d4a1c);box-shadow:0 6px 14px rgba(0,0,0,.6)}
 .wt-post{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:10px;height:56%;
