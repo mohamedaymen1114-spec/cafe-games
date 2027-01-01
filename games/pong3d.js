@@ -74,7 +74,9 @@ function build(host){
   host.appendChild(ren.domElement);
 
   var sc=new THREE.Scene();
-  sc.background=new THREE.Color(0x0A2A20);
+  /* المشهد شفاف عن قصد: الريندرر alpha:true والورا canvas فيه صورة ترابيزة الكافيه
+     الحقيقية (assets/tex/cafe-table.jpg على .pn-root). لون مسطّح هنا كان بيغطّي الصورة. */
+  sc.background=null;
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
   fitCam(cam, W/H);
 

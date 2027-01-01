@@ -39,6 +39,9 @@ var CSS = `
   .sn-pad{position:static;transform:none;top:auto;inset-inline-end:auto;width:100%;box-sizing:border-box;
     grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;flex:0 0 auto;order:3}
   .sn-field{height:auto;width:100%;max-height:100%}
+  /* اللوح مربّع والمسرح أطول منه، فالفراغ فوقه وتحتيه كان أسود مسطّح.
+     الفراغ بقى صورة ترابيزة الكافيه الحقيقية بدل اللون. */
+  .sn-stage{background:url(assets/tex/cafe-table.jpg) center/cover no-repeat;border-radius:14px;overflow:hidden}
 }
 `;
 function inject(){ if (document.getElementById('sn-css')) return;
