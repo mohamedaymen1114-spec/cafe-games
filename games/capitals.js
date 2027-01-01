@@ -64,29 +64,6 @@ var CSS = `
   background:rgba(9,16,13,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .cap-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#8FE0B8}
 .cap-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E6F8EE}
-/* ===== المشهد: طاولة حقيقية بإضاءة وعمق، الكارت قاعد عليها ===== */
-html body .cafe-host .cap-root{background:radial-gradient(130% 70% at 50% -10%,#1C5340 0%,#0C2E22 46%,#06190F 100%)!important}
-.cap-root>*{position:relative;z-index:1}
-html body .cafe-host .cap-root .cap-scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  background:url(assets/tex/cafe-table.jpg) center/cover no-repeat,#1A100A}
-html body .cafe-host .cap-root .cap-scene::after{content:"";position:absolute;inset:0;
-  background:radial-gradient(58% 42% at 50% 4%,rgba(255,206,140,.22),rgba(255,206,140,0) 70%),
-    linear-gradient(180deg,rgba(6,3,1,.72) 0%,rgba(6,3,1,.18) 22%,rgba(6,3,1,0) 42%,rgba(6,3,1,.35) 88%,rgba(6,3,1,.7) 100%)}
-html body .cafe-host .cap-root .cap-q{max-width:min(100%,760px)!important;margin:0 auto!important;background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;
-  color:#2A190B!important;border:1px solid #D6C098!important;border-radius:18px!important;
-  box-shadow:0 30px 34px -20px rgba(0,0,0,.95),0 6px 10px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.85),inset 0 -7px 14px -8px rgba(0,0,0,.28)!important;
-  transform:perspective(900px) rotateX(5deg);transform-origin:50% 100%;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
-html body .cafe-host .cap-root .cap-o{background:linear-gradient(180deg,#EFDCB8,#D3B98B)!important;
-  color:#2A190B!important;border:1px solid #C7AC7C!important;
-  box-shadow:0 9px 0 #6E5028,0 26px 30px -16px rgba(0,0,0,.95),0 6px 12px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.7)!important;
-  text-shadow:0 1px 0 rgba(255,255,255,.75)!important;transition:transform .08s ease,box-shadow .08s ease}
-html body .cafe-host .cap-root .cap-o:active{transform:translateY(4px)!important;
-  box-shadow:0 3px 0 #6E5028,0 10px 14px -10px rgba(0,0,0,.9),inset 0 2px 0 rgba(255,255,255,.7)!important}
-html body .cafe-host .cap-root .cap-o.ok{background:linear-gradient(180deg,#5AD893,#1E7C4A)!important;color:#04160B!important;border-color:#3FBF7A!important;
-  box-shadow:0 9px 0 #145633,0 22px 26px -14px rgba(0,0,0,.9),inset 0 2px 0 rgba(255,255,255,.55)!important}
-html body .cafe-host .cap-root .cap-o.no{background:linear-gradient(180deg,#CE5F57,#7A2A26)!important;color:#FFF1F0!important;border-color:#8A3A3A!important;
-  box-shadow:0 9px 0 #4A1714,0 22px 26px -14px rgba(0,0,0,.9),inset 0 2px 0 rgba(255,255,255,.35)!important}
-.cap-track{background:rgba(0,0,0,.5)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
 `;
 function inject(){
   if (document.getElementById('cap-css')) return;
@@ -175,8 +152,6 @@ function mount(host, ctx){
   inject();
   try { var go = window.CafeGames.gopts('capitals'); if (go && go.count) S.total = Number(go.count); if (go && go.per) S.per = Number(go.per) * 1000; } catch(e){}
   var root = document.createElement('div'); root.className = 'cap-root'; S.rootEl = root;
-  var scene = document.createElement('div'); scene.className = 'cap-scene'; scene.setAttribute('aria-hidden','true');
-  root.appendChild(scene);
   var top = document.createElement('div'); top.className = 'cap-top';
   var nm = document.createElement('div'); nm.className = 'cap-name'; nm.textContent = 'العواصم';
   var sc = document.createElement('div'); sc.className = 'cap-scores';
