@@ -23,6 +23,8 @@
       + 'box-shadow:0 9px 0 #6A4C26,0 26px 30px -16px rgba(0,0,0,.95),inset 0 2px 0 rgba(255,255,255,.55)!important;'
       + 'text-shadow:0 1px 0 rgba(255,255,255,.55)!important}'
   ].join('\n');
+  /* الصورة بتتحمّل من بدري عشان أول ما اللعبة تفتح تبقى جاهزة وميحصلش لمحة سودة */
+  try { var pre = new Image(); pre.src = 'assets/tex/cafe-table.jpg'; } catch(e){}
   var st = document.createElement('style'); st.id = 'cafe-scene-css'; st.textContent = CSS;
   document.head.appendChild(st);
 
