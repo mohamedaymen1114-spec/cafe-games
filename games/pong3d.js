@@ -339,7 +339,7 @@ function fitCam(cam, aspect){
       var mid=(lo+hi)/2;
       place(mid, el0);
       var bb=bbox(TBL);
-      if (Math.max(bb.w, bb.h) < 0.85) hi=mid; else lo=mid;
+      if (Math.max(bb.w, bb.h) < 0.96) hi=mid; else lo=mid;
     }
     place((lo+hi)/2, el0);
   }
@@ -358,7 +358,7 @@ function mount(host){
   host.innerHTML='';
   var wrap=document.createElement('div');
   wrap.className='pn-root';
-  wrap.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;background:#0A2A20;overflow:hidden';
+  wrap.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;background:#0A2A20 url(assets/tex/cafe-table.jpg) center/cover no-repeat;overflow:hidden';
   document.body.appendChild(wrap);
   build(wrap);
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
@@ -366,7 +366,7 @@ function mount(host){
   hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var _oldM=document.getElementById('pn-msg'); if(_oldM) _oldM.remove();
   var _msg=document.createElement('div'); _msg.id='pn-msg'; _msg.textContent='حرّك مضربك بإيدك';
-  _msg.style.cssText='position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
+  _msg.style.cssText='position:fixed;left:50%;top:158px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
     'font:900 16px Tajawal,sans-serif;color:#FFE6C0;background:rgba(8,20,16,.92);border:1px solid rgba(255,206,140,.45);'+
     'border-radius:13px;padding:7px 20px;box-shadow:0 8px 22px rgba(0,0,0,.55);white-space:nowrap;direction:rtl';
   document.body.appendChild(_msg);
@@ -411,7 +411,7 @@ function mount(host){
 }
 
 var CSS=''+
-'.pn-root{position:absolute;top:0;left:0;width:100%;height:100%;z-index:9999;background:#0A2A20;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
+'.pn-root{position:absolute;top:0;left:0;width:100%;height:100%;z-index:9999;background:#0A2A20 url(assets/tex/cafe-table.jpg) center/cover no-repeat;font-family:Tajawal,Cairo,system-ui,sans-serif;direction:rtl;touch-action:none}'+
 '.pn-top{position:fixed;top:16px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;pointer-events:none}'+
 '.pn-title{font:900 20px Tajawal,sans-serif;color:#FFE0AE;text-shadow:0 2px 10px rgba(0,0,0,.85)}'+
 '.pn-row{display:flex;gap:9px}'+
