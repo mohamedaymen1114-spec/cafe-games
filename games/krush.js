@@ -44,6 +44,20 @@ var CSS = `
   background:rgba(6,26,18,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .kc-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#F3C56A}
 .kc-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#FFEFCB}
+/* شاشة عريضة: بانل شمال فيه العنوان والنقط والوقت، والشبكة تاخد الباقي وتكبر */
+@media (min-width:900px) and (orientation:landscape){
+.kc-root{padding-left:266px}
+.kc-top{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:236px;padding:14px;border-radius:20px;
+  border:1px solid rgba(243,197,106,.34);background:linear-gradient(165deg,rgba(26,17,10,.93),rgba(9,6,3,.95));
+  box-shadow:0 18px 44px rgba(0,0,0,.52);z-index:9}
+.kc-name{font-size:20px;padding-bottom:8px;border-bottom:1px solid rgba(243,197,106,.22)}
+.kc-scores{flex-direction:column;gap:8px}
+.kc-box{flex-direction:row;justify-content:space-between;align-items:center;padding:8px 12px}
+.kc-box span{font-size:12px}
+.kc-box b{font-size:16px}
+.kc-grid{max-width:min(100%,58vh)}
+.kc-track{max-width:min(100%,58vh)}
+}
 `;
 
 function inject(){
