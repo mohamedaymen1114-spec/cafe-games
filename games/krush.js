@@ -17,10 +17,10 @@ var CSS = `
   border:1px solid rgba(243,197,106,.35);background:rgba(6,26,18,.72)}
 .kc-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
 .kc-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF6DE;direction:ltr}
-.kc-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+.kc-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   background:radial-gradient(120% 90% at 50% 18%,#1B6446,#0C3524 80%);border:1px solid rgba(243,197,106,.28);
-  border-radius:18px;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.35);padding:10px 6px}
-.kc-word{height:34px;display:flex;align-items:center;justify-content:center;font:900 20px 'Tajawal',sans-serif;
+  border-radius:18px;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.35);padding:4px 6px}
+.kc-word{height:26px;display:flex;align-items:center;justify-content:center;font:900 20px 'Tajawal',sans-serif;
   color:#FFE9A8;letter-spacing:2px;min-width:60px}
 .kc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;max-width:min(100%,46vh);
   touch-action:none;user-select:none;-webkit-user-select:none}
@@ -55,8 +55,8 @@ var CSS = `
 .kc-box{flex-direction:row;justify-content:space-between;align-items:center;padding:8px 12px}
 .kc-box span{font-size:12px}
 .kc-box b{font-size:16px}
-.kc-grid{max-width:min(100%,58vh)}
-.kc-track{max-width:min(100%,58vh);margin:0 auto}
+.kc-grid{max-width:min(100%,64vh)}
+.kc-track{max-width:min(100%,64vh);margin:0 auto}
 }
 `;
 
