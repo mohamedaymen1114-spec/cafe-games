@@ -756,10 +756,13 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       'html body .ge-root.ge-root .ge-play:active{transform:translateY(3px) !important;box-shadow:0 3px 0 -1px #A9791F,0 8px 16px rgba(0,0,0,.5) !important}',
       'html body .ge-root.ge-root .ge-shop{border:1.5px solid rgba(243,197,106,.6) !important;box-shadow:0 6px 0 -1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08) !important}',
       /* كاسحة الألغام: اللوحة في النص وكبيرة قد ما الشاشة تسمح */
-      'html body .cafe-host.cafe-host .mn-stage{grid-template-columns:minmax(0,1fr) auto !important;grid-template-rows:auto 1fr !important;justify-content:stretch !important;align-items:stretch !important;gap:12px 28px !important;padding:4px 10px !important}',
-      'html body .cafe-host.cafe-host .mn-grid{grid-column:2 !important;grid-row:1 / span 2 !important;height:100% !important;width:auto !important;max-height:100% !important;max-width:none !important;aspect-ratio:1/1 !important;align-self:center !important}',
-      'html body .cafe-host.cafe-host .mn-prog{grid-column:1 !important;grid-row:1 !important;width:100% !important;max-width:100% !important;align-self:start !important}',
-      'html body .cafe-host.cafe-host .mn-legend{grid-column:1 !important;grid-row:2 !important;width:100% !important;align-self:end !important;margin-bottom:6px !important}',
+      'html body .cafe-host.cafe-host .mn-top{padding:0 !important;gap:2px !important}',
+      'html body .cafe-host.cafe-host .mn-stage{display:block !important;position:relative !important;padding:0 !important}',
+      'html body .cafe-host.cafe-host .mn-grid{position:absolute !important;left:50% !important;top:0 !important;transform:translateX(-50%) !important;height:100% !important;width:auto !important;max-height:100% !important;max-width:none !important;aspect-ratio:1/1 !important;margin:0 !important}',
+      'html body .cafe-host.cafe-host .mn-prog{position:absolute !important;right:6px !important;top:2px !important;width:min(30%,430px) !important;max-width:430px !important}',
+      'html body .cafe-host.cafe-host .mn-legend{position:absolute !important;right:6px !important;bottom:2px !important;width:min(30%,430px) !important;max-width:430px !important}',
+      'html body .cafe-host.cafe-host .mn-tip{max-width:min(32%,420px) !important;font-size:11.5px !important;line-height:1.5 !important}',
+      'html body .cafe-host.cafe-host .mn-tip{top:6px !important}',
       /* الفرق بين الصورتين: الكارت ياخد أطول ارتفاع متاح */
       'html body .cafe-host.cafe-host .spt-stage{max-height:calc(100vh - 190px) !important}'
     ].join('\n');
