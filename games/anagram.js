@@ -53,13 +53,13 @@ var CSS = `
 .an-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .an-hint{text-align:center;font:800 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px;padding:0 12px}
 .an-slots{display:flex;gap:7px;direction:rtl;flex-wrap:wrap;justify-content:center}
-.an-slot{width:44px;height:52px;border-radius:9px;display:grid;place-items:center;
+.an-slot{width:92px;height:104px;border-radius:14px;display:grid;place-items:center;font-size:46px;
   background:rgba(255,255,255,.05);border:2px dashed rgba(201,166,255,.35);
   font:900 22px 'Tajawal',sans-serif;color:#F8F4FF}
 .an-slot.filled{border-style:solid;background:rgba(201,166,255,.16);border-color:rgba(201,166,255,.8)}
 .an-slot.good{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .an-tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;direction:rtl;padding:0 6px}
-.an-t{position:relative;width:48px;height:52px;border-radius:9px;border:0;cursor:pointer;
+.an-t{position:relative;width:96px;height:104px;border-radius:14px;border:0;cursor:pointer;font-size:44px;
   background:linear-gradient(180deg,#f0dcb4,#c9a873 55%,#8f7040);
   box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(90,65,30,.5),0 3px 7px rgba(0,0,0,.5);
   color:#2b1d08;font:900 22px 'Tajawal',sans-serif;transition:transform .1s ease,opacity .15s ease}

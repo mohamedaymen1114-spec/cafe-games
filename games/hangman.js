@@ -47,7 +47,7 @@ var CSS = `
 .hg-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .hg-hint{text-align:center;font:800 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px;padding:0 14px}
 .hg-cups{display:flex;gap:10px;justify-content:center;direction:ltr}
-.hg-cup{position:relative;width:34px;height:40px}
+.hg-cup{position:relative;width:52px;height:62px}
 .hg-cup .body{position:absolute;inset:0;border-radius:6px 6px 12px 12px;
   background:linear-gradient(180deg,#f6efe2,#ded2bd 60%,#b9ab92);
   box-shadow:inset 0 3px 0 rgba(255,255,255,.7),inset 0 -5px 0 rgba(120,100,70,.35),0 3px 8px rgba(0,0,0,.5)}
@@ -56,14 +56,14 @@ var CSS = `
 .hg-cup .body:after{content:'';position:absolute;right:-30%;top:34%;width:34%;height:34%;border:3px solid #ded2bd;border-left:0;border-radius:0 50% 50% 0}
 .hg-cup.out .body{filter:grayscale(1) brightness(.55);opacity:.45}
 .hg-slots{display:flex;gap:7px;direction:rtl;flex-wrap:wrap;justify-content:center}
-.hg-slot{width:40px;height:48px;border-radius:8px;display:grid;place-items:center;
+.hg-slot{width:76px;height:92px;border-radius:12px;display:grid;place-items:center;font-size:38px;
   background:rgba(255,255,255,.05);border-bottom:3px solid rgba(243,197,106,.5);
   font:900 20px 'Tajawal',sans-serif;color:#FFF8EA}
 .hg-slot.miss{border-bottom-color:#FF7A6B;color:#FF9B90}
-.hg-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;width:100%;max-width:min(100%,52vh)}
+.hg-keys{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;width:100%;max-width:min(100%,640px);align-self:center!important;margin:0 auto!important}
 .hg-kr{display:flex;gap:4px;justify-content:center}
-.hg-k{flex:1 1 0;min-width:0;padding:10px 0;border-radius:9px;border:1px solid rgba(243,197,106,.25);
-  background:linear-gradient(180deg,#332a1c,#1a1409);color:#FFF3DE;font:900 14px 'Tajawal',sans-serif;cursor:pointer}
+.hg-k{flex:1 1 0;min-width:0;padding:14px 0;border-radius:11px;border:1px solid rgba(243,197,106,.25);
+  background:linear-gradient(180deg,#332a1c,#1a1409);color:#FFF3DE;font:900 20px 'Tajawal',sans-serif;cursor:pointer}
 .hg-k.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
 .hg-k.no{background:linear-gradient(180deg,#3a2620,#1c110d);color:#8b6a62;border-color:#3a2620}
 .hg-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
