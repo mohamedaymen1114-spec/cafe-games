@@ -155,18 +155,22 @@ function fitCam(cam,W,H){
 }
 function build(host){
   if(!MAT.wood) buildMats();
-  var W=host.clientWidth||900, H=(host.clientHeight||480)-228;
   var ren=new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-  ren.setSize(W,H,false);
   ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.outputColorSpace=THREE.SRGBColorSpace; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.0;
   /* محمد ٨:٢٢ص: زراير اللعبة كانت قاعده فوق الخانات ١–٧. الكانفس بيقف فوق الشريط
      السفلي بارتفاع ٩٦px، فاللوح كله بيرتفع عن الزراير */
   ren.domElement.style.position = 'absolute';
   ren.domElement.style.left = '0'; ren.domElement.style.right = '0';
-  ren.domElement.style.top = '96px'; ren.domElement.style.bottom = '132px';
+  ren.domElement.style.top = '48px'; ren.domElement.style.bottom = '96px';
   host.appendChild(ren.domElement);
+  /* القياس من صندوق الكانفس نفسه بعد ما يتحط في الصفحة، مش من ارتفاع الهوست
+     ناقص رقم ثابت — الرقم الثابت كان بيسيب ٢٢٨px فاضية واللوح صغير */
+  var _r0 = ren.domElement.getBoundingClientRect();
+  var W = Math.max(320, Math.round(_r0.width) || host.clientWidth || 900);
+  var H = Math.max(240, Math.round(_r0.height) || ((host.clientHeight||480) - 144));
+  ren.setSize(W, H, false);
 
   var scene=new THREE.Scene(); scene.background=new THREE.Color(0x2E5A42); scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(36, W/H, 0.1, 200);
@@ -222,7 +226,9 @@ function build(host){
 function render(){ if(B.ready&&B.ren&&B.scene&&B.cam){ B.ren.render(B.scene,B.cam); } }
 function onResize(){
   if(!B.ren||!B.host) return;
-  var W=B.host.clientWidth||900, H=(B.host.clientHeight||480)-228;
+  var r=B.ren.domElement.getBoundingClientRect();
+  var W=Math.max(320, Math.round(r.width)||B.host.clientWidth||900);
+  var H=Math.max(240, Math.round(r.height)||((B.host.clientHeight||480)-144));
   B.ren.setSize(W,H,false); fitCam(B.cam,W,H); render();
 }
 function placePawns(){

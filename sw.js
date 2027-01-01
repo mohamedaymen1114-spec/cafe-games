@@ -1,9 +1,9 @@
-var SHELL = 'domino-cafe-shell-v1987';   /* يتبع رقم البناء: كل نسخة كاش لوحدها */
+var SHELL = 'domino-cafe-shell-v1988';   /* يتبع رقم البناء: كل نسخة كاش لوحدها */
 /* pictures, sounds and fonts never change name, so they are cached once and kept
    across every version. only the shell (html/js) is versioned. */
 var MEDIA = 'domino-cafe-media-v1';
 var CACHE = SHELL;
-var META = 'domino-cafe-meta-v1987';
+var META = 'domino-cafe-meta-v1988';
 
 /* what a cold open truly needs: the shell, the fonts, the lobby pictures.
    everything else is cached the first time a screen asks for it. */
