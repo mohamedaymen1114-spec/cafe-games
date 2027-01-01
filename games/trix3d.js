@@ -349,7 +349,7 @@ var CSS=''+
 '.tx-seat{position:absolute;z-index:3;font:900 13px Tajawal,sans-serif;color:#FFE9C4;'+
   'background:rgba(10,26,20,.75);border:1px solid rgba(255,206,140,.3);border-radius:11px;padding:3px 12px;pointer-events:none;'+
   'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
-'.tx-me{left:50%;transform:translateX(-50%);bottom:150px;background:rgba(217,169,76,.92);color:#2A1708}'+
+'.tx-me{left:50%;transform:translateX(-50%);bottom:272px;background:rgba(217,169,76,.92);color:#2A1708}'+
 '.tx-partner{left:50%;transform:translateX(-50%);top:206px}'+
 '.tx-left{left:10%;top:15%}'+
 '.tx-right{right:10%;top:15%}';

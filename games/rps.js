@@ -29,10 +29,11 @@ var CSS = `
 .rp-hand{position:relative;flex:1 1 0;min-height:0;max-height:44%;aspect-ratio:1/0.6;border-radius:18px;display:grid;place-items:center;
   border:1.5px solid rgba(243,197,106,.35);background:linear-gradient(180deg,rgba(24,34,28,.95),rgba(9,14,12,.95));
   box-shadow:0 12px 26px rgba(0,0,0,.45)}
-.rp-hand:before{content:attr(data-who);position:absolute;top:7px;inset-inline-start:13px;
+.rp-hand:before{content:attr(data-who);position:absolute;top:7px;inset-inline-start:13px;white-space:nowrap;z-index:2;
   font:900 12px 'Tajawal',sans-serif;color:rgba(246,231,200,.6);letter-spacing:.01em}
 .rp-hand .rp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
-.rp-pick .rp-img.sm{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.rp-pick .rp-img.sm{width:auto;height:auto;max-width:78px;max-height:78px;object-fit:contain;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .rp-hand svg{width:44%;height:74%;stroke:#FFE9A8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rp-hand.you svg{stroke:#8FE8B8}
 .rp-hand.cpu svg{stroke:#FF9E8A}
@@ -45,7 +46,7 @@ var CSS = `
 .rp-chip.w{color:#8FE8B8;border-color:rgba(143,232,184,.5)}
 .rp-chip.l{color:#FF9E8A;border-color:rgba(255,158,138,.5)}
 .rp-msg{flex:0 0 auto;text-align:center;font:900 14px 'Tajawal',sans-serif;color:#FFE9A8;min-height:20px}
-.rp-picks{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.rp-picks{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-height:132px}
 .rp-pick{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;border-radius:16px;
   border:1.5px solid rgba(243,197,106,.4);background:rgba(12,20,16,.9);color:#F4E7CB;font:900 13px 'Tajawal',sans-serif}
 .rp-pick svg{width:34px;height:34px;stroke:#FFE9A8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
