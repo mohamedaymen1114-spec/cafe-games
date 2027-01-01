@@ -3884,7 +3884,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '2079';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '2080';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -7218,7 +7218,7 @@ function renderLobbyHome(){
     root.setAttribute('dir','rtl');
     setTimeout(function(){
       try { if (root.parentNode && !root.classList.contains('ge-in')) root.parentNode.removeChild(root); } catch(e){}
-    }, 1500);
+    }, 600);
 
     var top = el('div','ge-top');
     var back = el('button','ge-back','›');
@@ -7398,9 +7398,9 @@ function renderLobbyHome(){
           }
         }
       }
-      root.classList.add('ge-out');
-      setTimeout(function(){ if (root.parentNode) root.parentNode.removeChild(root); }, 180);
-      setTimeout(function(){ launch(id, cab, true); }, 220);
+      /* محمد ٧:٢٧م: صفحة الدخول كانت تفضل فوق اللعبة ثواني — بتتشال فورًا واللعبة تفتح على طول */
+      try { if (root.parentNode) root.parentNode.removeChild(root); } catch(e){}
+      launch(id, cab, true);
     });
     var shop = el('button','ge-shop','المتجر');
     shop.type = 'button';
