@@ -305,9 +305,12 @@ var CSS = [
 /* فك الحروف (بند ٢٣): الخمس خانات لازم في سطر واحد. الجذر كان بياخد ٤٦px من كل ناحية
    فالمتاح ٣٢٠px بس، والـ٥×٧٠+فراغات = ٣٧٨ فبينكسروا ٤+١. في الطولي نقلل الحواف والفراغ */
 '@media (orientation:portrait){',
-'  html body .cafe-host.cafe-host .an-root{padding-left:10px !important;padding-right:10px !important}',
-'  html body .cafe-host.cafe-host .an-slots{flex-wrap:nowrap !important;gap:5px !important}',
-'  html body .cafe-host.cafe-host .an-tiles{gap:5px !important;padding:0 !important;flex-wrap:nowrap !important}',
+'  html body .cafe-host.cafe-host .an-root{padding-left:2px !important;padding-right:2px !important}',
+'  html body .cafe-host.cafe-host .an-slots{flex-wrap:nowrap !important;gap:2px !important}',
+'  html body .cafe-host.cafe-host .an-tiles{gap:2px !important;padding:0 !important;flex-wrap:nowrap !important}',
+'  html body .cafe-host.cafe-host .an-t{width:80px !important;height:94px !important;font-size:38px !important}',
+'  html body .cafe-host.cafe-host .an-slot{width:80px !important;height:94px !important;font-size:38px !important}',
+'  html body .cafe-host.cafe-host .an-stage{margin-block:auto !important;flex:0 0 auto !important}',
 '}',
 
 ].join('\n');
