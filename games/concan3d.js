@@ -64,17 +64,25 @@ function faceCanvas(card,compact){
     return c;
   }
   if(isJoker(card)){
-    var band=g.createLinearGradient(0,0,W,H);
-    band.addColorStop(0,'#8A1F2B'); band.addColorStop(0.5,'#C9A24A'); band.addColorStop(1,'#1B4F8A');
-    g.fillStyle=band; g.fillRect(10,10,W-20,H-20);
-    g.fillStyle='rgba(255,250,238,.94)'; g.fillRect(22,22,W-44,H-44);
+    /* وش الجوكر بنفس أسلوب باقي الكروت: كل الرسم في نص الكارت وبهامش من كل ناحية.
+       قبل كده الشريط كان لازق في حرف الكارت والكلمة تحت خالص، والمنظور بيمطط
+       الناحية القريبة فالكلمة كانت بتتقص والكارت يبان أكبر من الصف. */
+    g.textAlign='center';
+    g.fillStyle='#8A1F2B'; g.font='900 44px Tajawal,sans-serif';
+    g.fillText('جوكر',W/2,110);
+    var _cy=172;
     /* قبعة المهرّج */
-    g.fillStyle='#8A1F2B'; g.beginPath(); g.moveTo(W/2-70,H/2-56); g.lineTo(W/2-24,H/2-104); g.lineTo(W/2,H/2-58); g.lineTo(W/2+26,H/2-106); g.lineTo(W/2+70,H/2-54); g.closePath(); g.fill();
-    g.fillStyle='#C9A24A'; g.beginPath(); g.arc(W/2-26,H/2-106,11,0,7); g.fill();
-    g.fillStyle='#1B4F8A'; g.beginPath(); g.arc(W/2+28,H/2-108,11,0,7); g.fill();
-    g.fillStyle='#2A1708'; g.font='900 78px Tajawal,sans-serif'; g.textAlign='center';
-    g.fillText('جوكر',W/2,H/2+56);
-    g.fillStyle='#8A5F1C'; g.font='800 30px Tajawal,sans-serif'; g.fillText('JOKER',W/2,H-46);
+    g.fillStyle='#8A1F2B'; g.beginPath(); g.moveTo(W/2-62,_cy+14); g.lineTo(W/2-27,_cy-46); g.lineTo(W/2,_cy+6); g.lineTo(W/2+27,_cy-48); g.lineTo(W/2+62,_cy+12); g.closePath(); g.fill();
+    g.fillStyle='#C9A24A'; g.beginPath(); g.arc(W/2-27,_cy-46,9,0,7); g.fill();
+    g.fillStyle='#1B4F8A'; g.beginPath(); g.arc(W/2+27,_cy-48,9,0,7); g.fill();
+    g.fillStyle='#C9A24A'; g.fillRect(W/2-62,_cy+12,124,9);
+    /* وش المهرّج */
+    g.fillStyle='#FFF6E2'; g.beginPath(); g.arc(W/2,_cy+46,24,0,7); g.fill();
+    g.strokeStyle='#8A1F2B'; g.lineWidth=3; g.beginPath(); g.arc(W/2,_cy+46,24,0,7); g.stroke();
+    g.fillStyle='#2A1708';
+    g.beginPath(); g.arc(W/2-9,_cy+40,3.4,0,7); g.fill();
+    g.beginPath(); g.arc(W/2+9,_cy+40,3.4,0,7); g.fill();
+    g.strokeStyle='#8A1F2B'; g.lineWidth=3; g.beginPath(); g.arc(W/2,_cy+48,11,0.15*Math.PI,0.85*Math.PI); g.stroke();
     return c;
   }
   var col=suitOf(card.s).color;
