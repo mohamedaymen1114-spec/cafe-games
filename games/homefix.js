@@ -719,3 +719,21 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* محمد ٧:٢٤م: في كاسحة الألغام وشد الحبل فيه زرار «رجوع» بيقعد تحت-شمال فوق أول زرار
+   في الشريط السفلي. بنسيب فراغ 86px على شمال الشريط عشان الزرار يبان من غير تراكب.
+   وكمان عنوان كاسحة الألغام كان مقطوع من فوق. */
+(function(){
+  try{
+    if (document.getElementById('cafe-bottom-gutter')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-bottom-gutter';
+    st.textContent = [
+      'html body .cafe-host.cafe-host .mn-acts{padding-left:86px !important;box-sizing:border-box !important}',
+      'html body .cafe-host.cafe-host .tg-acts{padding-left:86px !important;box-sizing:border-box !important}',
+      'html body .cafe-host.cafe-host .mn-top{padding-top:8px !important}',
+      'html body .cafe-host.cafe-host .mn-name{padding-top:2px !important}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
