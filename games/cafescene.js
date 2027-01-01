@@ -26,7 +26,11 @@
       + 'background:radial-gradient(58% 42% at 50% 4%,rgba(255,206,140,.22),rgba(255,206,140,0) 70%),'
       + 'linear-gradient(180deg,rgba(5,3,1,.82) 0%,rgba(5,3,1,.42) 17%,rgba(5,3,1,.06) 40%,'
       + 'rgba(5,3,1,.38) 86%,rgba(5,3,1,.74) 100%)}',
-    'html body .cafe-host.cafe-host .cafe-scene-on>*:not(.cafe-scene){position:relative;z-index:1}',
+    /* بند ٢١: القاعدة دي كانت بتغلب على أي عنصر اللعبة نفسه حاططه absolute، فتحوّله
+       relative و top بيبقى نسبة من مكانه في التدفق — فزرار «ابدأ» في الكوبايات
+       ولوحة الثعبان كانت بتنزل تحت الشاشة. بنستثني أي عنصر اللعبة مديّاله ستايل
+       بنفسها (position/top/left/bottom) ونسيبه يتصرف. */
+    'html body .cafe-host.cafe-host .cafe-scene-on>*:not(.cafe-scene):not([style*="position"]):not([style*="top:"]):not([style*="left:"]):not([style*="bottom:"]){position:relative;z-index:1}',
     'html body .cafe-host.cafe-host .cafe-scene-plain [class$="-stage"]{background-color:transparent!important;background-image:none!important}',
     'html body .cafe-host.cafe-host .cafe-scene-on [class$="-top"]{background:none!important;border-color:transparent!important;box-shadow:none!important;'
       + 'border-color:rgba(255,225,180,.14)!important;box-shadow:none!important}',
