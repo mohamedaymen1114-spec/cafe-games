@@ -46,11 +46,11 @@ var CSS = `
 .kc-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#FFEFCB}
 /* شاشة عريضة: بانل شمال فيه العنوان والنقط والوقت، والشبكة تاخد الباقي وتكبر */
 @media (min-width:900px) and (orientation:landscape){
-.kc-root{padding-left:266px}
-.kc-tip{font-size:11.5px;line-height:1.6;padding:8px 10px;text-align:center}
+.kc-root{padding-left:300px}
+.kc-tip{font-size:11px;line-height:1.5;padding:7px 9px;text-align:center}
 .kc-acts{width:100%}
 .kc-act{padding:10px 0;font-size:13px}
-.kc-top{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:236px;padding:14px;border-radius:20px;
+.kc-top{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:272px;padding:12px;border-radius:20px;
   border:1px solid rgba(243,197,106,.34);background:linear-gradient(165deg,rgba(26,17,10,.93),rgba(9,6,3,.95));
   box-shadow:0 18px 44px rgba(0,0,0,.52);z-index:9}
 .kc-name{font-size:17px;white-space:nowrap;padding-bottom:8px;border-bottom:1px solid rgba(243,197,106,.22)}
