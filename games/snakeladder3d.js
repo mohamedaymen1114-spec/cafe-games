@@ -131,7 +131,7 @@ function fitCam(cam,W,H){
   cam.aspect=aspect;
   /* القياس على الترابيزة الخشبية اللي تحت اللوح (SIDE+3.4) مش على الشبكة،
      وإلا إطارها بيتقص من تحت */
-  var th=(aspect<0.8?70:58)*Math.PI/180, ext=(SIDE+0.9)/2+0.10, best=34;
+  var th=(aspect<0.8?70:52)*Math.PI/180, ext=(SIDE+0.9)/2+0.10, best=34;
   var pts=[];
   [[-ext,0,-ext],[ext,0,-ext],[-ext,0,ext],[ext,0,ext],[-ext,1.0,-ext],[ext,1.0,-ext],[-ext,1.0,ext],[ext,1.0,ext]].forEach(function(c){
     pts.push(new THREE.Vector3(c[0],c[1],c[2]));
@@ -144,7 +144,7 @@ function fitCam(cam,W,H){
     var ok=true;
     for(var i=0;i<pts.length;i++){
       var p=pts[i].clone().project(cam);
-      if(Math.abs(p.x)>0.99||Math.abs(p.y)>0.99){ ok=false; break; }
+      if(Math.abs(p.x)>0.90||Math.abs(p.y)>0.86){ ok=false; break; }
     }
     if(ok){ best=d; found=true; break; }
   }
