@@ -308,9 +308,10 @@ var CSS = [
 '  html body .cafe-host.cafe-host .an-root{padding-left:2px !important;padding-right:2px !important}',
 '  html body .cafe-host.cafe-host .an-slots{flex-wrap:nowrap !important;gap:2px !important}',
 '  html body .cafe-host.cafe-host .an-tiles{gap:2px !important;padding:0 !important;flex-wrap:nowrap !important}',
-'  html body .cafe-host.cafe-host .an-t{width:80px !important;height:94px !important;font-size:38px !important}',
-'  html body .cafe-host.cafe-host .an-slot{width:80px !important;height:94px !important;font-size:38px !important}',
+'  html body .cafe-host.cafe-host .an-t{width:75px !important;height:88px !important;font-size:36px !important}',
+'  html body .cafe-host.cafe-host .an-slot{width:75px !important;height:88px !important;font-size:36px !important}',
 '  html body .cafe-host.cafe-host .an-stage{margin-block:auto !important;flex:0 0 auto !important}',
+'html body .cafe-host.cafe-host .bl-root,html body .cafe-host.cafe-host .bl-wrap{background:#2A1A10 url(assets/tex/cafe-table.jpg) center/cover no-repeat !important}',
 '}',
 
 ].join('\n');
