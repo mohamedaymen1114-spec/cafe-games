@@ -19,6 +19,7 @@
       + 'linear-gradient(180deg,rgba(5,3,1,.82) 0%,rgba(5,3,1,.42) 17%,rgba(5,3,1,.06) 40%,'
       + 'rgba(5,3,1,.38) 86%,rgba(5,3,1,.74) 100%)}',
     'html body .cafe-host.cafe-host .cafe-scene-on>*:not(.cafe-scene){position:relative;z-index:1}',
+    'html body .cafe-host.cafe-host .cafe-scene-plain [class$="-stage"]{background-color:transparent!important;background-image:none!important}',
     'html body .cafe-host.cafe-host .cafe-scene-on [class$="-top"]{background:none!important;border-color:transparent!important;box-shadow:none!important;'
       + 'border-color:rgba(255,225,180,.14)!important;box-shadow:none!important}',
     'html body .cafe-host.cafe-host .cafe-scene-on:not(.cafe-scene-plain) [class$="-q"]{background:linear-gradient(180deg,#FFFBF0,#EBDCBC)!important;'
