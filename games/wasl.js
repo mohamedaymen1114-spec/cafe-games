@@ -23,46 +23,46 @@ var QS = [
   { q:'«باب» و«مفتاح»', a:'قفل', w:['خشب','جرس','سلسلة'] }
 ];
 var CSS = `
-.ws-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
+.wl-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 90% at 50% 0%,#1E6B4A,#0B3326 78%)!important;
   background-color:#0B3326!important;
   color:#EAF7F0;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
-.ws-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
-.ws-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#8FE0B8}
-.ws-scores{display:flex;gap:8px;justify-content:center}
-.ws-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
+.wl-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.wl-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#8FE0B8}
+.wl-scores{display:flex;gap:8px;justify-content:center}
+.wl-box{display:flex;flex-direction:column;align-items:center;padding:5px 13px;border-radius:12px;
   border:1px solid rgba(143,224,184,.28);background:rgba(7,12,10,.72)}
-.ws-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
-.ws-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
-.ws-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.ws-q.ws-q.ws-q{width:90% !important;max-width:min(100%,1480px) !important;padding:22px 20px !important;padding:24px 16px;border-radius:18px;text-align:center;
+.wl-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
+.wl-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
+.wl-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.wl-q.wl-q.wl-q{width:90% !important;max-width:min(100%,1480px) !important;padding:22px 20px !important;padding:24px 16px;border-radius:18px;text-align:center;
   border:1px solid rgba(143,224,184,.3);background:rgba(9,16,13,.9);
   font:900 18px 'Tajawal',sans-serif;color:#F2FFF8;line-height:1.6}
-.ws-opts.ws-opts.ws-opts{display:grid;grid-template-columns:1fr 1fr;gap:16px !important;width:90% !important;max-width:min(100%,1480px) !important;margin:0 auto !important}
-.ws-opts.ws-opts.ws-opts > button{min-height:132px !important;font-size:30px !important;border-radius:18px !important}
-.ws-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(143,224,184,.3);cursor:pointer;
+.wl-opts.wl-opts.wl-opts{display:grid;grid-template-columns:1fr 1fr;gap:16px !important;width:90% !important;max-width:min(100%,1480px) !important;margin:0 auto !important}
+.wl-opts.wl-opts.wl-opts > button{min-height:132px !important;font-size:30px !important;border-radius:18px !important}
+.wl-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(143,224,184,.3);cursor:pointer;
   background:linear-gradient(180deg,#1c3029,#0d1a16);color:#EFFFFA;font:900 15px 'Tajawal',sans-serif}
-.ws-o:active{transform:translateY(1px)}
-.ws-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
-.ws-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
-.ws-track.ws-track.ws-track{width:90% !important;max-width:min(100%,1480px) !important;height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
-.ws-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
-.ws-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
-.ws-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
+.wl-o:active{transform:translateY(1px)}
+.wl-o.ok{background:linear-gradient(180deg,#3FBF7A,#1E7C4A);border-color:#3FBF7A;color:#04160b}
+.wl-o.no{background:linear-gradient(180deg,#8a3a3a,#5a1f1f);border-color:#8a3a3a;color:#ffe9e9}
+.wl-track.wl-track.wl-track{width:90% !important;max-width:min(100%,1480px) !important;height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.wl-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#1d7a68,#8FE0B8)}
+.wl-msg{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
+.wl-tip{flex:0 0 auto;padding:8px 12px;border-radius:13px;border:1px solid rgba(143,224,184,.2);background:rgba(4,8,7,.6);
   font:700 11px 'Tajawal',sans-serif;color:rgba(236,250,244,.8);line-height:1.5}
-.ws-acts{flex:0 0 auto;display:flex;gap:8px}
-.ws-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(143,224,184,.4);
+.wl-acts{flex:0 0 auto;display:flex;gap:8px}
+.wl-act{flex:1 1 0;padding:11px 0;border-radius:13px;border:1px solid rgba(143,224,184,.4);
   background:linear-gradient(180deg,#1d3f33,#0c1e18);color:#EFFFF8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
-.ws-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,7,5,.9);border-radius:16px;z-index:5}
-.ws-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(143,224,184,.4);
+.wl-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,7,5,.9);border-radius:16px;z-index:5}
+.wl-card{text-align:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(143,224,184,.4);
   background:rgba(9,16,13,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.ws-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#8FE0B8}
-.ws-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E6F8EE}
+.wl-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#8FE0B8}
+.wl-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E6F8EE}
 `;
 function inject(){
-  if (document.getElementById('ws-css')) return;
-  var st = document.createElement('style'); st.id = 'ws-css'; st.textContent = CSS;
+  if (document.getElementById('wl-css')) return;
+  var st = document.createElement('style'); st.id = 'wl-css'; st.textContent = CSS;
   document.head.appendChild(st);
 }
 var S = { total:10, idx:0, right:0, score:0, locked:false, done:false, q:null, per:12000, t0:0, raf:null,
@@ -85,7 +85,7 @@ function nextQ(){
   var opts = (window.CafeOpts && CafeOpts.build(q)) || q.w.concat([q.a]);
   for (var i = opts.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
   S.optEls.forEach(function(el, i){
-    el.textContent = opts[i]; el.className = 'ws-o'; el.setAttribute('data-v', opts[i]);
+    el.textContent = opts[i]; el.className = 'wl-o'; el.setAttribute('data-v', opts[i]);
   });
   if (S.idxEl) S.idxEl.textContent = num(S.idx + 1) + ' / ' + num(S.total);
   S.t0 = Date.now();
@@ -127,15 +127,15 @@ function finish(){
       button: 'رجوع للألعاب', onClose: function(){ try { backHome(); } catch(e){} } });
     return;
   }
-  var ov = document.createElement('div'); ov.className = 'ws-over';
-  var card = document.createElement('div'); card.className = 'ws-card';
+  var ov = document.createElement('div'); ov.className = 'wl-over';
+  var card = document.createElement('div'); card.className = 'wl-card';
   var h = document.createElement('h3'); h.textContent = num(S.right) + ' صح من ' + num(S.total);
   var p = document.createElement('p'); p.textContent = num(S.score) + ' نقطة';
   card.appendChild(h); card.appendChild(p); ov.appendChild(card);
   S.rootEl.appendChild(ov);
 }
 function start(){
-  var ov = S.rootEl.querySelector('.ws-over'); if (ov) ov.remove();
+  var ov = S.rootEl.querySelector('.wl-over'); if (ov) ov.remove();
   S.idx = 0; S.right = 0; S.score = 0; S.done = false; S.locked = false;
   S.bank = QS.slice();
   for (var i = S.bank.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = S.bank[i]; S.bank[i] = S.bank[j]; S.bank[j] = t; }
@@ -146,35 +146,35 @@ function start(){
 function mount(host, ctx){
   inject();
   try { var go = window.CafeGames.gopts('wasl'); if (go && go.count) S.total = Number(go.count); if (go && go.per) S.per = Number(go.per) * 1000; } catch(e){}
-  var root = document.createElement('div'); root.className = 'ws-root'; S.rootEl = root;
-  var top = document.createElement('div'); top.className = 'ws-top';
-  var nm = document.createElement('div'); nm.className = 'ws-name'; nm.textContent = 'وصلة';
-  var sc = document.createElement('div'); sc.className = 'ws-scores';
-  var b1 = document.createElement('div'); b1.className = 'ws-box';
+  var root = document.createElement('div'); root.className = 'wl-root'; S.rootEl = root;
+  var top = document.createElement('div'); top.className = 'wl-top';
+  var nm = document.createElement('div'); nm.className = 'wl-name'; nm.textContent = 'وصلة';
+  var sc = document.createElement('div'); sc.className = 'wl-scores';
+  var b1 = document.createElement('div'); b1.className = 'wl-box';
   b1.innerHTML = '<span>سؤال</span><b>1 / 10</b>'; S.idxEl = b1.querySelector('b');
-  var b2 = document.createElement('div'); b2.className = 'ws-box';
+  var b2 = document.createElement('div'); b2.className = 'wl-box';
   b2.innerHTML = '<span>نقط</span><b>0</b>'; S.scoreEl = b2.querySelector('b');
   sc.appendChild(b1); sc.appendChild(b2);
   top.appendChild(nm); top.appendChild(sc);
 
-  var stage = document.createElement('div'); stage.className = 'ws-stage';
-  var qEl = document.createElement('div'); qEl.className = 'ws-q'; S.qEl = qEl;
-  var opts = document.createElement('div'); opts.className = 'ws-opts';
+  var stage = document.createElement('div'); stage.className = 'wl-stage';
+  var qEl = document.createElement('div'); qEl.className = 'wl-q'; S.qEl = qEl;
+  var opts = document.createElement('div'); opts.className = 'wl-opts';
   S.optEls = [];
   for (var i = 0; i < 4; i++){
     (function(){
-      var b = document.createElement('button'); b.className = 'ws-o'; b.type = 'button';
+      var b = document.createElement('button'); b.className = 'wl-o'; b.type = 'button';
       b.onclick = function(){ judge(b.getAttribute('data-v')); };
       opts.appendChild(b); S.optEls.push(b);
     })();
   }
   stage.appendChild(qEl); stage.appendChild(opts);
 
-  var track = document.createElement('div'); track.className = 'ws-track';
+  var track = document.createElement('div'); track.className = 'wl-track';
   var bar = document.createElement('i'); track.appendChild(bar); S.barEl = bar;
 
-  var msg = document.createElement('div'); msg.className = 'ws-msg'; S.msgEl = msg;
-  var tip = document.createElement('div'); tip.className = 'ws-tip';
+  var msg = document.createElement('div'); msg.className = 'wl-msg'; S.msgEl = msg;
+  var tip = document.createElement('div'); tip.className = 'wl-tip';
   tip.textContent = 'كلمتين قدامك، اختار الكلمة اللي تربط بينهم قبل ما الشريط يخلص. الصح بيزود 10 نقط.';
 
   root.appendChild(top); root.appendChild(stage); root.appendChild(track); root.appendChild(msg); root.appendChild(tip); 
