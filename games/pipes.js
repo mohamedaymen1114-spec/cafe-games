@@ -18,7 +18,7 @@ var CSS = `
 .pp-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(127,227,200,.85)}
 .pp-box b{font:900 15px 'Tajawal',sans-serif;color:#F1FFFB;direction:ltr}
 .pp-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.pp-board{position:relative;display:grid;gap:4px;padding:8px;border-radius:16px;width:100%;max-width:min(100%,54vh);aspect-ratio:1/1;
+.pp-board{position:relative;display:grid;gap:4px;padding:8px;border-radius:16px;width:100%;max-width:min(100%,50vh);aspect-ratio:1/1;
   background:linear-gradient(180deg,#1b2a2c,#080f10);
   box-shadow:inset 0 0 0 2px rgba(127,227,200,.16),0 14px 30px rgba(0,0,0,.55);touch-action:manipulation}
 .pp-c{position:relative;border:0;padding:0;background:rgba(255,255,255,.03);border-radius:9px;overflow:hidden;
