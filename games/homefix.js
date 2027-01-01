@@ -762,7 +762,7 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       'html body .cafe-host.cafe-host .mn-prog{position:absolute !important;right:6px !important;top:2px !important;width:min(30%,430px) !important;max-width:430px !important}',
       'html body .cafe-host.cafe-host .mn-legend{position:absolute !important;right:6px !important;bottom:2px !important;width:min(30%,430px) !important;max-width:430px !important}',
       'html body .cafe-host.cafe-host .mn-tip{max-width:min(32%,420px) !important;font-size:11.5px !important;line-height:1.5 !important}',
-      'html body .cafe-host.cafe-host .mn-tip{top:6px !important}',
+      'html body .cafe-host.cafe-host .mn-tip{top:190px !important;left:16px !important}',
       /* الفرق بين الصورتين: الكارت ياخد أطول ارتفاع متاح */
       'html body .cafe-host.cafe-host .spt-stage{max-height:calc(100vh - 190px) !important}'
     ].join('\n');
