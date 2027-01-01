@@ -192,12 +192,16 @@ function contactShadow(size){
   m.rotation.x=-Math.PI/2; m.position.y=0.004; m.renderOrder=1; return m;
 }
 var BOARD_TOP=0.16;
+/* حدود منطقة اللعب اللي اللوح لازم يدخل فيها (نسبة لنص الشاشة):
+   فوق في شريط المعلومات (بيغطي أول ~19% من الشاشة) فبنسبله مساحة،
+   وتحت هامش صغير. الإطار الخشبي أوسع من الشبكة (BOARD+1.5) فالقياس عليه هو. */
+var FIT_TOP=0.58, FIT_BOT=-0.94, FIT_SIDE=0.90;
 function fitCam(cam, W, H){
-  /* اللوح بالإسقاط: بنسقط زوايا اللوح (وعلوه) على الكاميرا ونبعّدها لحد ما يدخل كله،
+  /* اللوح بالإسقاط: بنسقط زوايا الإطار (وعلوه) على الكاميرا ونبعّدها لحد ما يدخل كله،
      في البورتريه واللاندسكيب، بدل معادلة تقريبية بتقص الجناب على الشاشات الضيقة */
   var aspect=(W||900)/(H||480);
   cam.aspect=aspect; cam.updateProjectionMatrix();
-  var h=BOARD/2+0.06, y0=-0.03, y1=BOARD_TOP+0.30;
+  var h=(BOARD+1.5)/2+0.05, y0=-0.03, y1=BOARD_TOP+0.30;
   var pts=[[-h,y0,-h],[h,y0,-h],[-h,y0,h],[h,y0,h],
            [-h,y1,-h],[h,y1,-h],[-h,y1,h],[h,y1,h]].map(function(p){
     return new THREE.Vector3(p[0],p[1],p[2]);
@@ -205,9 +209,10 @@ function fitCam(cam, W, H){
   /* البورتريه: نرفع زاوية الكاميرا لحد ما اللوح يبان مربع فعلياً على الشاشة
      (الارتفاع المسقط ≈ العرض × sin الزاوية)، فاللوح ياخد أكبر ارتفاع ممكن بدل 33% */
   var el = (aspect < 1.02) ? (75*Math.PI/180) : Math.atan2(0.74,0.68);
-  function place(dd){
+  var midY=(FIT_TOP+FIT_BOT)/2;
+  function place(dd,tyy){
     cam.position.set(0, dd*Math.sin(el), dd*Math.cos(el));
-    cam.lookAt(0,-0.16,0.05);   /* الهدف تحت مركز اللوح شوية → اللوح يطلع لفوق ويستغل فراغ الهيدر */
+    cam.lookAt(0,tyy,0.05);
     cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
   }
   function bbox(){
@@ -217,24 +222,30 @@ function fitCam(cam, W, H){
       if (v.x<x0) x0=v.x; if (v.x>x1) x1=v.x;
       if (v.y<yy0) yy0=v.y; if (v.y>yy1) yy1=v.y;
     }
-    return {w:(x1-x0)/2, h:(yy1-yy0)/2};
+    return {w:(x1-x0)/2, top:yy1, bot:yy0};
   }
-  var d=1.2, ok=false;
-  for (var i=0;i<70 && !ok;i++){
-    place(d);
-    var b=bbox();
-    ok = (b.w<=0.95 && b.h<=0.95);
-    if (!ok) d*=1.05;
+  /* نرفع هدف الكاميرا شوية عشان اللوح ينزل تحت شريط المعلومات (مش يتغطى بيه) */
+  function placeCentred(dd){
+    var tyy=0;
+    for (var q=0;q<12;q++){
+      place(dd,tyy);
+      var b=bbox(), c=(b.top+b.bot)/2;
+      if (Math.abs(c-midY)<0.008) break;
+      tyy += (c-midY)*dd*(cam.fov*Math.PI/360);
+    }
+    place(dd,tyy);
+    return bbox();
   }
-  /* بعد ما دخل كله: نقرّب لحد ما اللوح ياخد ~90% من البُعد اللي بيقيّد الشاشة */
+  function fits(b){ return b.w<=FIT_SIDE && b.top<=FIT_TOP+0.01 && b.bot>=FIT_BOT-0.01; }
+  var d=1.2;
+  for (var i=0;i<60 && !fits(placeCentred(d));i++) d*=1.06;
+  /* بعد ما دخل كله: نقرّب لحد ما ياخد أكبر مساحة مسموحة */
   var lo=d*0.4, hi=d;
-  for (var k=0;k<22;k++){
-    var mid=(lo+hi)/2;
-    place(mid);
-    var bb=bbox();
-    if (Math.max(bb.w,bb.h) < 0.90) hi=mid; else lo=mid;
+  for (var k=0;k<24;k++){
+    var md=(lo+hi)/2;
+    if (fits(placeCentred(md))) hi=md; else lo=md;
   }
-  place((lo+hi)/2);
+  placeCentred((lo+hi)/2);
 }
 function build(host){
   if(!MAT.wood) buildMats();

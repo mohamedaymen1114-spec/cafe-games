@@ -238,6 +238,53 @@ function squareAt(x,z){
   return r*8+c;
 }
 
+/* اللوح لازم يدخل كله بإطاره: بنسقط زوايا القاعدة الخشبية (9.4) على الكاميرا
+   ونبعّدها لحد ما تدخل، ونرفع الهدف شوية عشان اللوح ينزل تحت شريط النتيجة فوق. */
+var FIT_TOP=0.84, FIT_BOT=-0.94, FIT_SIDE=0.90;
+function fitCam(cam, W, H){
+  var aspect=(W||900)/(H||480);
+  cam.aspect=aspect; cam.updateProjectionMatrix();
+  var h=4.75, y0=-0.70, y1=0.48;
+  var pts=[[-h,y0,-h],[h,y0,-h],[-h,y0,h],[h,y0,h],
+           [-h,y1,-h],[h,y1,-h],[-h,y1,h],[h,y1,h]].map(function(p){
+    return new THREE.Vector3(p[0],p[1],p[2]);
+  });
+  var el=Math.atan2(11.0,5.1), midY=(FIT_TOP+FIT_BOT)/2;
+  function place(dd,tyy){
+    cam.position.set(0, dd*Math.sin(el), dd*Math.cos(el));
+    cam.lookAt(0,tyy,0.0);
+    cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+  }
+  function bbox(){
+    var x0=9,x1=-9,yy0=9,yy1=-9;
+    for (var j=0;j<pts.length;j++){
+      var v=pts[j].clone().project(cam);
+      if (v.x<x0) x0=v.x; if (v.x>x1) x1=v.x;
+      if (v.y<yy0) yy0=v.y; if (v.y>yy1) yy1=v.y;
+    }
+    return {w:(x1-x0)/2, top:yy1, bot:yy0};
+  }
+  function placeCentred(dd){
+    var tyy=0;
+    for (var q=0;q<12;q++){
+      place(dd,tyy);
+      var b=bbox(), c=(b.top+b.bot)/2;
+      if (Math.abs(c-midY)<0.008) break;
+      tyy += (c-midY)*dd*(cam.fov*Math.PI/360);
+    }
+    place(dd,tyy);
+    return bbox();
+  }
+  function fits(b){ return b.w<=FIT_SIDE && b.top<=FIT_TOP+0.01 && b.bot>=FIT_BOT-0.01; }
+  var d=6;
+  for (var i=0;i<60 && !fits(placeCentred(d));i++) d*=1.06;
+  var lo=d*0.4, hi=d;
+  for (var k=0;k<24;k++){
+    var md=(lo+hi)/2;
+    if (fits(placeCentred(md))) hi=md; else lo=md;
+  }
+  placeCentred((lo+hi)/2);
+}
 function build(host){
   if(!MAT.wood){ buildMats(); buildGeo(); }
   var W=host.clientWidth||900, H=host.clientHeight||480;
@@ -253,8 +300,7 @@ function build(host){
   scene.background=new THREE.Color(0x2E6B4B);
   scene.environment=makeEnv(ren);
   var cam=new THREE.PerspectiveCamera(40, W/H, 0.1, 120);
-  cam.position.set(0, 11.0, 5.1);
-  cam.lookAt(0, 0, 0.0);
+  fitCam(cam, W, H);
 
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
   felt.rotation.x=-Math.PI/2; felt.position.y=-0.02; felt.receiveShadow=true; scene.add(felt);
@@ -307,6 +353,7 @@ function onResize(){
     var _base=B.cam.userData._fov||B.cam.fov; B.cam.userData._fov=_base;
     B.cam.fov=(_A<1.0)?Math.min(78, 2*Math.atan(Math.tan(_base*Math.PI/360)*1.0/_A)*180/Math.PI):_base;
     B.cam.aspect=_A; B.cam.updateProjectionMatrix();
+    try{ fitCam(B.cam, W, H); }catch(e){}
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }
 function layout(){

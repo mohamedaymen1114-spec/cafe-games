@@ -129,7 +129,9 @@ function snake(a,b){
 function fitCam(cam,W,H){
   var aspect=(W||900)/(H||480);
   cam.aspect=aspect;
-  var th=(aspect<0.8?70:44)*Math.PI/180, ext=HALF+0.62, best=34;
+  /* القياس على الترابيزة الخشبية اللي تحت اللوح (SIDE+3.4) مش على الشبكة،
+     وإلا إطارها بيتقص من تحت */
+  var th=(aspect<0.8?70:44)*Math.PI/180, ext=(SIDE+3.4)/2+0.12, best=34;
   var pts=[];
   [[-ext,0,-ext],[ext,0,-ext],[-ext,0,ext],[ext,0,ext],[-ext,1.0,-ext],[ext,1.0,-ext],[-ext,1.0,ext],[ext,1.0,ext]].forEach(function(c){
     pts.push(new THREE.Vector3(c[0],c[1],c[2]));
