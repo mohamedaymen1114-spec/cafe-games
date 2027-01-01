@@ -463,3 +463,7 @@ try {
     document.addEventListener('click',function(){ setTimeout(scan,300); setTimeout(scan,900); setTimeout(scan,6000); setTimeout(scan,7500); },true);
   }catch(e){}
 })();
+
+/* ارتفاع الهيدر الفعلي بيتغير مع عرض الشاشة — الألعاب تاخد padding-top منه */
+(function(){function h(){try{var t=document.querySelector('.lb-top');var v=t?Math.round(t.getBoundingClientRect().height):0;if(v>0)document.documentElement.style.setProperty('--hudh',v+'px');}catch(e){}}
+h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);setInterval(h,4000);})();

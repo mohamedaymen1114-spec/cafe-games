@@ -3,12 +3,12 @@
    وده اللي كان بيخلي ٦٤٠ بكسل فاضي على كل جنب. ده يوسّع السؤال والإجابات لعرض الشاشة. */
 (function(){
 'use strict';
-var P = ['fg','cu','dn','ws','ch','wsp','nb','gp','hg','tf','sy','an','wl','ml','sp','wh','pz','sm','hr','cp','bn','fx','cv'];
+var P = ['fg','cu','dn','ws','ch','wsp','nb','gp','hg','tf','sy','an','wl','wsl','ml','sp','wh','pz','sm','hr','cp','bn','fx','cv'];
 var css = '';
 P.forEach(function(p){
   css +=
     '.'+p+'-root{padding-left:clamp(16px,3.6vw,64px) !important;padding-right:clamp(16px,3.6vw,64px) !important;'+
-      'padding-top:calc(54px + env(safe-area-inset-top)) !important}'+
+      'padding-top:calc(var(--hudh,51px) + 26px + env(safe-area-inset-top)) !important}'+
     /* الإجابات كلها لون واحد محايد: الأحمر والأخضر قبل الإجابة بيوحيوا بصح/غلط */
     '.'+p+'-opts > button:not(.ok):not(.no), .'+p+'-opts > div > button:not(.ok):not(.no){'+
       'background:linear-gradient(180deg,#FFEFC4,#E0A63A) !important;color:#123322 !important;border-color:#F3C56A !important}'+
@@ -25,7 +25,7 @@ P.forEach(function(p){
     '.'+p+'-opts > button{padding:0 12px !important;font-size:clamp(30px,4.2vh,36px) !important;line-height:1.2 !important}'+
     '.'+p+'-opts > div > button{padding:0 12px !important;font-size:clamp(30px,4.2vh,36px) !important;line-height:1.2 !important}'+
     '.'+p+'-track{max-width:none !important}'+
-    'html body .cafe-host .'+p+'-root{padding-top:calc(72px + env(safe-area-inset-top)) !important}'+
+    'html body .cafe-host .'+p+'-root{padding-top:calc(var(--hudh,51px) + 26px + env(safe-area-inset-top)) !important}'+
     'html body .cafe-host .'+p+'-name{margin-top:8px !important}'+
     /* الشريط المكرر تحت: نسيب رسالة الصح/الغلط ونشيل شريط الشرح الطويل */
     'html body .cafe-host .'+p+'-tip{display:none !important}'+

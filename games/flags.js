@@ -5,7 +5,7 @@ function snd(n){ try{ if(window.CafeAudio) CafeAudio.sfx(n); }catch(e){} }
 function svg(inner){ return '<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">' + inner + '</svg>'; }
 var FLAGS = [
   { name:'مصر', w:['السودان','سوريا','العراق'],
-    s:svg('<rect width="60" height="13.3" fill="#CE1126"/><rect y="13.3" width="60" height="13.3" fill="#fff"/><rect y="26.6" width="60" height="13.4" fill="#111"/>') },
+    s:svg('<rect width="60" height="13.3" fill="#CE1126"/><rect y="13.3" width="60" height="13.3" fill="#fff"/><rect y="26.6" width="60" height="13.4" fill="#111"/><path d="M30 25.4c-1.1-2.1-3-3.2-5.7-3.7 1.4-.4 2.5-1.1 3.2-2.1-2.3.4-4.1-.2-5.3-1.4 3.2-.5 5.1-1.6 6-3 .5.9 1.2 1.4 1.8 1.4s1.3-.5 1.8-1.4c.9 1.4 2.8 2.5 6 3-1.2 1.2-3 1.8-5.3 1.4.7 1 1.8 1.7 3.2 2.1-2.7.5-4.6 1.6-5.7 3.7z" fill="#C09300"/>') },
   { name:'السعودية', w:['الإمارات','الكويت','قطر'],
     s:svg('<rect width="60" height="40" fill="#006C35"/><rect x="10" y="17" width="40" height="4" fill="#fff" rx="2"/><rect x="14" y="24" width="30" height="2.5" fill="#fff"/>') },
   { name:'الإمارات', w:['قطر','البحرين','عمان'],

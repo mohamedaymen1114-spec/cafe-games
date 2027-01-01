@@ -43,7 +43,7 @@ var CSS = `
   border:1px solid rgba(143,211,255,.28);background:rgba(8,11,17,.72)}
 .tf-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,211,255,.85)}
 .tf-box b{font:900 15px 'Tajawal',sans-serif;color:#F4F9FF;direction:ltr}
-.tf-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.tf-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:14px}
 .tf-q{width:100%;max-width:min(100%,52vh);padding:22px 16px;border-radius:18px;text-align:center;
   border:1px solid rgba(243,197,106,.32);background:rgba(10,22,16,.92);
   font:900 17px 'Tajawal',sans-serif;color:#F2F8FF;line-height:1.6}
