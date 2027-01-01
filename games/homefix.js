@@ -591,6 +591,15 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       '@media (max-height:640px){',
       '  html body .cafe-host.cafe-host .wl-k{height:40px !important;font-size:19px !important}',
       '  html body .cafe-host.cafe-host .wl-grid{height:calc(100vh - 380px) !important;max-height:calc(100vh - 380px) !important}',
+      '}',
+      /* بند ٢١ (طولي): الصف الأخير من الكيبورد (مسح/تأكيد) كان بيتقص تحت الشاشة */
+      '@media (orientation:portrait){',
+      '  html body .cafe-host.cafe-host .wl-root{padding-top:calc(58px + env(safe-area-inset-top)) !important}',
+      '  html body .cafe-host.cafe-host .wl-top{flex-direction:column !important;align-items:stretch !important;gap:5px !important;padding:5px 10px !important}',
+      '  html body .cafe-host.cafe-host .wl-name{font-size:17px !important;text-align:center !important;order:-1}',
+      '  html body .cafe-host.cafe-host .wl-grid{height:min(calc(100vh - 560px),38vh) !important;max-height:min(calc(100vh - 560px),38vh) !important}',
+      '  html body .cafe-host.cafe-host .wl-k{height:42px !important;font-size:21px !important}',
+      '  html body .cafe-host.cafe-host .wl-k.wl-k2{font-size:15px !important}',
       '}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
