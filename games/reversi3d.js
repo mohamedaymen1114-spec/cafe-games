@@ -328,6 +328,7 @@ function paintHud(){
 function mount(host){
   host.innerHTML='';
   var wrap=document.createElement('div');
+  wrap.className='rv3-wrap';
   wrap.style.cssText='position:absolute;inset:0;background:#2E6B4B';
   host.appendChild(wrap);
   var api=build(wrap);

@@ -430,6 +430,7 @@ function paintHud(){
 function mount(host){
   host.innerHTML='';
   var wrap=document.createElement('div');
+  wrap.className='bg3-wrap';
   wrap.style.cssText='position:absolute;inset:0;background:#0A0F0C';
   host.appendChild(wrap);
   var menu=document.createElement('div');
