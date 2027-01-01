@@ -303,7 +303,7 @@ function build(host){
   fitCam(cam, W, H);
 
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
-  felt.rotation.x=-Math.PI/2; felt.position.y=-0.02; felt.receiveShadow=true; scene.add(felt);
+  felt.rotation.x=-Math.PI/2; felt.position.y=-0.085; felt.receiveShadow=true; scene.add(felt);
 
   var OPEN=7.3, RW=0.8, OUT=OPEN+2*RW, half=OPEN/2;
   [[0,-(half+RW/2),OUT,RW,'z'],[0,(half+RW/2),OUT,RW,'z'],[-(half+RW/2),0,RW,OPEN,'x'],[(half+RW/2),0,RW,OPEN,'x']].forEach(function(e){

@@ -295,7 +295,7 @@ function build(host){
 
   /* جوخ بيملأ الكادر */
   var felt=new THREE.Mesh(new THREE.PlaneGeometry(40,40,1,1), MAT.felt);
-  felt.rotation.x=-Math.PI/2; felt.position.y=-0.02; felt.receiveShadow=true; scene.add(felt);
+  felt.rotation.x=-Math.PI/2; felt.position.y=-0.085; felt.receiveShadow=true; scene.add(felt);
 
   /* حرف خشب + خيط دهبي رفيع على الحرف الداخلي */
   var OPEN=8.62, RW=0.8, OUT=OPEN+2*RW, half=OPEN/2;
