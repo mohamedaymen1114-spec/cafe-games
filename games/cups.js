@@ -83,7 +83,7 @@ var CSS = `
 .cp-root{background:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) center/cover no-repeat !important;}
 `;
 
-var S = { el:null, ctx:null, busy:false, stake:50, phase:'idle', ballAt:1, picked:null, scale:1 };
+var S = { el:null, ctx:null, busy:false, stake:0, phase:'idle', ballAt:1, picked:null, scale:1 };
 
 function injectCSS(){
   var st=document.getElementById('cp-css');
@@ -144,13 +144,18 @@ function mount(host, ctx){
   }
   var foot = document.createElement('div'); foot.className='cp-foot';
   var stake = document.createElement('div'); stake.className='cp-stake';
-  [50,75,100].forEach(function(v){
-    var b = document.createElement('button'); b.className='cp-chip'+(v===S.stake?' on':''); b.textContent=String(v);
+  [0,50,75,100].forEach(function(v){
+    var b = document.createElement('button'); b.className='cp-chip'+(v===S.stake?' on':''); b.textContent=(v?String(v):'بدون');
     b.addEventListener('click', function(){ sfx('tap'); S.stake=v; [].slice.call(stake.children).forEach(function(x){x.className='cp-chip';}); b.className='cp-chip on'; });
     stake.appendChild(b);
   });
   var go = document.createElement('button'); go.className='cp-go'; go.textContent='ابدأ';
-  go.addEventListener('click', function(){ sfx('tap'); startRound(); });
+  go.addEventListener('click', function(){
+    sfx('tap');
+    /* محمد ٦:٣٩م: مفيش خصم من غير موافقة */
+    if (S.stake > 0 && window.CafeGames && CafeGames.confirmSpend){ CafeGames.confirmSpend(S.stake, startRound); return; }
+    startRound();
+  });
   foot.appendChild(stake); foot.appendChild(go);
   var msg = document.createElement('div'); msg.className='cp-msg'; msg.textContent='دوس ابدأ وبعدين اختار كوباية';
 

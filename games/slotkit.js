@@ -350,7 +350,7 @@ function opening(host, o){
    introScene(sceneEl), onStep(step, S), litFor(grid, step), freeExtra(S) */
 function create(cfg){
   inject();
-  var S = { cfg:cfg, stake:cfg.stake||50, busy:false, free:0, grid:[], el:null, host:null, ctx:null,
+  var S = { cfg:cfg, stake:cfg.stake||((cfg.stakes&&cfg.stakes[0])||(window.CAFE_STAKES&&CAFE_STAKES[0])||10), busy:false, free:0, grid:[], el:null, host:null, ctx:null,
             rollTimer:null, introOpen:false };
 
   function mount(host, ctx){

@@ -1417,7 +1417,8 @@ var STAKE_OPTIONS = (function(){
   } catch(e){}
   return d;
 })();
-function stakeCurrent(){ var v = Number(store(STAKE_KEY)); return STAKE_OPTIONS.indexOf(v) >= 0 ? v : 50; }
+/* محمد ٦:٣٩م: مفيش رهان متحدد لوحده — الافتراضي «بدون رهان» */
+function stakeCurrent(){ var v = Number(store(STAKE_KEY)); return STAKE_OPTIONS.indexOf(v) >= 0 ? v : 0; }
 function stakePayout(stake){ return stake + Math.floor(stake * BONUS_PCT / 100); }
 
 /* ---- entry ticket: the stake is charged on entry, the server holds it on a
@@ -1552,9 +1553,8 @@ function pickStake(game, difficulty, cb){
   if (typeof game === 'function'){ cb = game; game = ''; difficulty = ''; }
   if (window.CAFE_QA_BUILD && /[?&]qa=1(&|$)/.test(location.search)){ try{ cb(stakeCurrent()); }catch(e){ console.error('QA pickStake', e); } return; }
   var bal = Coins.balance();
-  var idx = STAKE_OPTIONS.indexOf(stakeCurrent());
-  if (idx < 0) idx = 0;
-  var chosen = STAKE_OPTIONS[idx];
+  var idx = -1;
+  var chosen = 0;
 
   var wrap = el('div','st-bar-wrap');
   var note = el('div','st-note');
@@ -1611,13 +1611,12 @@ function pickStake(game, difficulty, cb){
   minus.addEventListener('click', function(){
     CafeAudio.sfx('tap');
     if (idx > 0){ idx--; chosen = STAKE_OPTIONS[idx]; }
-    else { chosen = 0; }
+    else { idx = -1; chosen = 0; }
     paint();
   });
-  clear.addEventListener('click', function(){ CafeAudio.sfx('tap'); chosen = 0; paint(); });
-  go.addEventListener('click', function(){
-    if (go.disabled) return;
-    store(STAKE_KEY, chosen || STAKE_OPTIONS[0]);
+  clear.addEventListener('click', function(){ CafeAudio.sfx('tap'); idx = -1; chosen = 0; paint(); });
+  function doStart(){
+    store(STAKE_KEY, chosen);
     go.disabled = true;
     var label = go.lastChild.textContent;
     go.lastChild.textContent = 'بنجهز التذكرة...';
@@ -1626,6 +1625,14 @@ function pickStake(game, difficulty, cb){
       closeOverlay();
       cb(chosen);
     });
+  }
+  go.addEventListener('click', function(){
+    if (go.disabled) return;
+    if (chosen > 0){
+      confirmSpend(chosen, doStart, function(){ pickStake(game, difficulty, cb); });
+      return;
+    }
+    doStart();
   });
 
   wrap.appendChild(note);
@@ -1638,6 +1645,42 @@ function pickStake(game, difficulty, cb){
     }).catch(function(){});
   }
   paint();
+  openOverlay(wrap);
+}
+
+/* محمد ٦:٣٩م: «شريط الرهان بيخصم من غير تأكيد» — مفيش خصم كوينز من غير موافقة صريحة */
+function confirmSpend(amount, onOk, onCancel){
+  if (!document.getElementById('st-conf-css')){
+    var s = document.createElement('style');
+    s.id = 'st-conf-css';
+    s.textContent = [
+      '.st-conf{display:grid;place-items:center;padding:18px;max-width:460px;width:100%}',
+      '.st-conf-card{width:100%;border-radius:20px;padding:20px 18px 16px;text-align:center;',
+      '  background:linear-gradient(180deg,#1B2A22,#0C1712);border:1px solid rgba(243,197,106,.45);',
+      '  box-shadow:0 18px 44px rgba(0,0,0,.6)}',
+      '.st-conf-t{font:900 18px Tajawal,sans-serif;color:#FFD966;margin-bottom:8px}',
+      '.st-conf-m{font:800 15px Tajawal,sans-serif;color:#EAF2E6;line-height:1.6;margin-bottom:16px}',
+      '.st-conf-row{display:flex;gap:10px}',
+      '.st-conf-ok,.st-conf-no{flex:1 1 0;border:0;border-radius:14px;padding:14px 10px;',
+      '  font:900 15px Tajawal,sans-serif;cursor:pointer}',
+      '.st-conf-ok{background:linear-gradient(180deg,#F3C56A,#B9772A);color:#22160A}',
+      '.st-conf-no{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#EAF2E6}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(s);
+  }
+  var wrap = el('div','st-conf');
+  wrap.setAttribute('dir','rtl');
+  var card = el('div','st-conf-card');
+  card.appendChild(el('div','st-conf-t','تأكيد الدخول'));
+  card.appendChild(el('div','st-conf-m','هتخصم ' + fmtNum(amount) + ' كوينز من رصيدك. موافق؟'));
+  var row = el('div','st-conf-row');
+  var ok = el('button','st-conf-ok','موافق');
+  var no = el('button','st-conf-no','إلغاء');
+  row.appendChild(ok); row.appendChild(no);
+  card.appendChild(row);
+  wrap.appendChild(card);
+  ok.addEventListener('click', function(){ try{ CafeAudio.sfx('tap'); }catch(e){} closeOverlay(); if (onOk) onOk(); });
+  no.addEventListener('click', function(){ try{ CafeAudio.sfx('tap'); }catch(e){} closeOverlay(); if (onCancel) onCancel(); });
   openOverlay(wrap);
 }
 
@@ -3841,7 +3884,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '2061';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '2062';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -8818,7 +8861,7 @@ function gameRng(seed){
     shuffle: function(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor((step()/4294967296)*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   };
 }
-var api = { mount: mount, register: register, rng: gameRng, settleRun: settleRun, ticketSeed: function(){ var t = readTicket(); return (t && t.seed) || 0; }, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, openTicket: openMatchTicket, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
+var api = { mount: mount, register: register, rng: gameRng, settleRun: settleRun, ticketSeed: function(){ var t = readTicket(); return (t && t.seed) || 0; }, games: GAMES, coins: Coins, settleGame: settleGame, recordResult: recordResult, pickStake: pickStake, confirmSpend: confirmSpend, openTicket: openMatchTicket, avatarNode: function(id, cls, size){ var p = Profile.current(); return avatarNode(id || (p ? p.avatar : AVATARS[0].id), cls || 'ava-node', size); }, myAvatar: function(){ var p = Profile.current(); return p ? p.avatar : AVATARS[0].id; }, chargeEntry: chargeEntry, stakeCurrent: stakeCurrent, stakePayout: stakePayout, showChangelog: showChangelog, practice: { on: practiceOn, set: setPractice }, notice: notice, audio: CafeAudio, state: S, cover: cover, icons: ICO, presenter: Presenter,
   gopts: gopts, setGopts: setGopts, applyTable: applyTable, showGameOptions: showGameOptions, tables: TABLES,
   refreshMail: refreshMailBadge, showInbox: showInbox, showCoins: showCoins, showStore: showStore, showMyItems: showMyItems,
   t: t, fmtNum: fmtNum, lang: function(){ return LANG; }, setLang: setLang, ui: { header: uiHeader, card: uiCard, row: uiRow, seg: uiSeg, stat: uiStat, empty: uiEmpty },

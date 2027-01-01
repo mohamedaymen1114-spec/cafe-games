@@ -67,7 +67,7 @@ var BETS = [
   { id:'d3',   label:'25-36', pay:2 }
 ];
 
-var S = { el:null, host:null, ctx:null, busy:false, stake:50, bet:null, rot:0 };
+var S = { el:null, host:null, ctx:null, busy:false, stake:0, bet:null, rot:0 };
 
 function pick(){}
 
@@ -136,17 +136,21 @@ function mount(host, ctx){
 
   var foot = document.createElement('div'); foot.className='rl-foot';
   var stake = document.createElement('div'); stake.className='rl-stake';
-  var LADDER = [50,100,200,500];
+  var LADDER = [0,50,100,200,500];
   if (LADDER.indexOf(S.stake) < 0) LADDER.push(S.stake);
   LADDER.forEach(function(v){
-    var c = document.createElement('button'); c.className='rl-chip'+(v===S.stake?' on':''); c.textContent=String(v);
+    var c = document.createElement('button'); c.className='rl-chip'+(v===S.stake?' on':''); c.textContent=(v?String(v):'بدون');
     c.addEventListener('click', function(){
       S.stake=v; [].slice.call(stake.children).forEach(function(x){ x.className='rl-chip'; }); c.className='rl-chip on';
     });
     stake.appendChild(c);
   });
   var spin = document.createElement('button'); spin.className='rl-spin'; spin.textContent='لف العجلة';
-  spin.addEventListener('click', function(){ doSpin(); });
+  spin.addEventListener('click', function(){
+    /* محمد ٦:٣٩م: مفيش خصم من غير موافقة */
+    if (S.stake > 0 && window.CafeGames && CafeGames.confirmSpend){ CafeGames.confirmSpend(S.stake, doSpin); return; }
+    doSpin();
+  });
   foot.appendChild(stake); foot.appendChild(spin);
 
   var msg = document.createElement('div'); msg.className='rl-msg'; msg.textContent='اختار اللي هتلعب عليه وبعدين لف';
