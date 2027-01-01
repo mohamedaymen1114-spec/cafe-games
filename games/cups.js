@@ -193,7 +193,7 @@ function layout(){
   /* the row sits in the middle of the felt rather than on its bottom edge: a row
      pinned to the apron reads as a layout that ran out of room, and it leaves the
      whole table above it empty */
-  var baseY = playTop + (playBottom - playTop) * 0.52 + cupH / 2;
+  var baseY = playTop + (playBottom - playTop) * (portrait ? 0.70 : 0.52) + cupH / 2;
   S.W = W; S.H = H; S.cupW = cupW; S.cupH = cupH; S.baseY = baseY;
   S.slots = [0.5 - gap, 0.5, 0.5 + gap];
   S.cups.forEach(function(c){
