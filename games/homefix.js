@@ -95,9 +95,13 @@ var CSS = [
 'body.cg-playing .cafe-practice-badge{bottom:8px !important}',
 /* the player-stat quick icons are lobby furniture: inside a game the board owns the screen */
 /* Main 11:52ص: كل لعبة على مشهد الكافيه الأخضر — مفيش لعبة بلون مختلف */
-'html body .cafe-host [class$="-root"]{background-image:linear-gradient(rgba(12,7,4,.52),rgba(12,7,4,.72)),url(assets/style1/ludo/ludo-scene.png) !important;',
+/* Main 21:41: مفيش لون مسطّح ياخد أكتر من ربع الشاشة — المشهد الأخضر الغامق بتاع لودو
+   كان بيتحط ورا كل لعبة فبيبان زي لون مسطّح. بقى صورة ترابيزة الكافيه الحقيقية. */
+'html body .cafe-host [class$="-root"]{background-image:linear-gradient(rgba(12,7,4,.30),rgba(12,7,4,.46)),url(assets/tex/cafe-table.jpg) !important;',
 '  background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;',
-'  background-color:#0B1410 !important}',
+'  background-color:#2A1A10 !important}',
+/* طرنيب: الجذر كان بينكمش لعمود ١٦٠px على يمين الشاشة (نص اللعبة بره الكادر) */
+'html body .cafe-host.cafe-host .tn3-root{width:100% !important;max-width:100% !important;left:0 !important;right:0 !important}',
 /* Main 11:52ص: هيدر معتم + اللوحة بعرض الشاشة + مفيش فراغ ميت في كل لعبة */
 'html body .cafe-host [class$="-root"]{padding-left:6px !important;padding-right:6px !important;padding-top:0 !important;padding-bottom:4px !important}',
 'html body .cafe-host [class$="-root"] > [class$="-top"]{position:relative !important;min-height:50px !important;',
