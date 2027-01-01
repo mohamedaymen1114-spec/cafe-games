@@ -242,8 +242,8 @@ var CSS = [
 'html body .cafe-host.cafe-host .cc-msg{position:absolute !important;top:340px !important;bottom:auto !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;max-width:88vw !important;z-index:20 !important}',
 /* صفحة دخول اللعبة: كروت المتجر كانت بتاخد ١٧٨px وبعدها ~٣٢٧px فراغ. بتكبر تاخد المساحة */
 'html body .ge-root.ge-root .ge-shops{flex:1 1 auto !important;min-height:0 !important;align-items:stretch !important}',
-'html body .ge-root.ge-root .ge-shop{height:100% !important;max-height:none !important}',
-'html body .ge-root.ge-root .ge-shop img{flex:1 1 auto !important;min-height:0 !important;height:auto !important;object-fit:cover !important}',
+'html body .ge-root.ge-root .ge-shop{height:100% !important;max-height:none !important;display:flex !important;flex-direction:column !important}',
+'html body .ge-root.ge-root .ge-shop img{flex:1 1 auto !important;min-height:0 !important;height:0 !important;object-fit:cover !important;width:100% !important}',
 
 
 
