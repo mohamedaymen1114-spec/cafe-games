@@ -334,8 +334,8 @@ function fitCam(cam, W, H){
   var fov=40*Math.PI/180, vh=2*Math.tan(fov/2);
   var aspect=(W||900)/(H||480);
   /* البورتريه ٣٦٠×٨٠٠: اللوح بيتلف ٩٠° في الكادر (الضلع الطويل لفوق) وبيملا العرض */
-  var dW=(12.6*1.0)/(vh*aspect);
-  var dV=(17.7*1.0)/vh;
+  var dW=(8.6*1.0)/(vh*aspect);
+  var dV=(12.1*1.0)/vh;
   var d=Math.max(dW,dV);
   cam.aspect=aspect;
   if(aspect<0.8){ cam.position.set(d*0.50, d*0.866, 0); }
