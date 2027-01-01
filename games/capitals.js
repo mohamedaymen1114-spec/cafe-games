@@ -64,6 +64,31 @@ var CSS = `
   background:rgba(9,16,13,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .cap-card h3{margin:0 0 4px;font:900 17px 'Tajawal',sans-serif;color:#8FE0B8}
 .cap-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E6F8EE}
+/* ===== المشهد: طاولة حقيقية بإضاءة وعمق، الكارت قاعد عليها ===== */
+.cap-root{background:radial-gradient(120% 80% at 50% 0%,#17422F 0%,#0A2A1D 55%,#061A12 100%)!important}
+.cap-root>*{position:relative;z-index:1}
+.cap-root::before{content:"";position:absolute;left:-25%;right:-25%;bottom:-8%;height:78%;z-index:0;
+  transform:perspective(760px) rotateX(56deg);transform-origin:50% 100%;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,rgba(0,0,0,.05) 2px 26px),
+    radial-gradient(60% 70% at 50% 26%,#7A4E2C 0%,#5A371D 48%,#331D0E 100%);
+  box-shadow:inset 0 40px 60px -30px rgba(0,0,0,.85),0 -2px 0 rgba(255,214,150,.16)}
+.cap-root::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(46% 38% at 50% 16%,rgba(255,224,168,.15),rgba(255,224,168,0) 70%)}
+.cap-q{background:linear-gradient(180deg,#FDF6E7,#EDDFC2)!important;color:#2B1B0D!important;
+  border:1px solid #D7C39A!important;
+  box-shadow:0 22px 26px -16px rgba(0,0,0,.85),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -6px 12px -8px rgba(0,0,0,.3);
+  transform:perspective(900px) rotateX(5deg);transform-origin:50% 100%;
+  text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.cap-o{background:linear-gradient(180deg,#FFF9EC,#E4D2AE)!important;color:#2B1B0D!important;
+  border:1px solid #C9AF80!important;
+  box-shadow:0 5px 0 #8A6A3C,0 14px 18px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.85);
+  transition:transform .08s ease,box-shadow .08s ease}
+.cap-o:active{transform:translateY(4px);box-shadow:0 1px 0 #8A6A3C,0 6px 10px -8px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.85)}
+.cap-o.ok{background:linear-gradient(180deg,#54D08A,#1E7C4A)!important;color:#04160B!important;border-color:#3FBF7A!important;
+  box-shadow:0 5px 0 #145633,0 14px 18px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5)!important}
+.cap-o.no{background:linear-gradient(180deg,#C7564F,#7A2A26)!important;color:#FFF1F0!important;border-color:#8A3A3A!important;
+  box-shadow:0 5px 0 #4A1714,0 14px 18px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.cap-track{background:rgba(0,0,0,.45)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 `;
 function inject(){
   if (document.getElementById('cap-css')) return;
