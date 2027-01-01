@@ -158,7 +158,11 @@ function paintPanelAvatar(){
       var box = document.createElement('div');
       box.className = 'cafe-pav';
       try { box.appendChild(CafeGames.avatarNode(null, 'ava-node', 'chip')); } catch(err){}
-      e.insertBefore(box, e.firstChild);
+      var ttl = null, kids = e.children;
+      for (var k=0;k<kids.length;k++){ if(/\S*-title(\s|$)/.test(kids[k].className||'')){ ttl = kids[k]; break; } }
+      if (ttl && ttl.nextSibling) e.insertBefore(box, ttl.nextSibling);
+      else if (ttl) e.appendChild(box);
+      else e.insertBefore(box, e.firstChild);
     }
   }catch(e){}
 }

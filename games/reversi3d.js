@@ -259,10 +259,11 @@ function onResize(){
       var _vf=B.cam.fov*Math.PI/180, _vHalf=_vf/2, _hHalf=Math.atan(Math.tan(_vHalf)*_A);
       var _safe=Math.max(0.55, 1-140/(H||800));
       var _eff=Math.min(_vHalf*_safe, _hHalf);
-      var _R=5.15, _d=_R/Math.sin(_eff)*0.72;
+      var _R=5.15, _d=_R/Math.sin(_eff)*0.786;
       var _dir=new THREE.Vector3(0,0.829,0.559).normalize();
+      var _tz=(_A>=1.0)?1.0:0.15;
       B.cam.position.copy(_dir.multiplyScalar(_d)).add(new THREE.Vector3(0,0,0.15));
-      B.cam.lookAt(0,0,0.15); B.cam.updateProjectionMatrix();
+      B.cam.lookAt(0,0,_tz); B.cam.updateProjectionMatrix();
     }catch(e){}
 }
 function render(){ if(B.ready){ B.ren.render(B.scene,B.cam); } }
