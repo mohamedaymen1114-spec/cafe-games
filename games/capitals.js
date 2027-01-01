@@ -42,10 +42,10 @@ var CSS = `
 .cap-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(143,224,184,.85)}
 .cap-box b{font:900 15px 'Tajawal',sans-serif;color:#F2FFF8;direction:ltr}
 .cap-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.cap-q{width:100%;max-width:min(100%,50vh);padding:24px 16px;border-radius:18px;text-align:center;
+.cap-q{width:100%;max-width:none;padding:24px 16px;border-radius:18px;text-align:center;
   border:1px solid rgba(143,224,184,.3);background:rgba(9,16,13,.9);
   font:900 18px 'Tajawal',sans-serif;color:#F2FFF8;line-height:1.6}
-.cap-opts{max-width:min(100%,760px)!important;margin:0 auto!important;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:min(100%,50vh)}
+.cap-opts{max-width:min(100%,760px)!important;margin:0 auto!important;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:none}
 .cap-o{padding:18px 8px;border-radius:13px;border:1px solid rgba(143,224,184,.3);cursor:pointer;
   background:linear-gradient(180deg,#1c3029,#0d1a16);color:#EFFFFA;font:900 15px 'Tajawal',sans-serif}
 .cap-o:active{transform:translateY(1px)}
