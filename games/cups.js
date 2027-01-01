@@ -376,7 +376,25 @@ function reveal(idx, ballAt, res){
       S.ring.classList.remove('on'); void S.ring.offsetWidth; S.ring.classList.add('on');
     }
   }
-  if (win && S.winFx){ S.winFx.classList.remove('on'); void S.winFx.offsetWidth; S.winFx.classList.add('on'); }
+  /* بند ٢٢ (Main 9:41م): الكونفيتي كان منتشر في نص الشاشة. اتقصّر على مكان
+     الكوباية الكسبانة نفسها بدل ما يغطي اللعبة. */
+  if (win && S.winFx){
+    try {
+      var _c = ballCup || null;
+      if (_c && S.el){
+        var _cr = _c.getBoundingClientRect(), _rr = S.el.getBoundingClientRect(), _p = 30;
+        S.winFx.style.left = (_cr.left - _rr.left - _p) + 'px';
+        S.winFx.style.top = (_cr.top - _rr.top - _p) + 'px';
+        S.winFx.style.width = (_cr.width + _p*2) + 'px';
+        S.winFx.style.height = (_cr.height + _p*2) + 'px';
+        S.winFx.style.right = 'auto';
+        S.winFx.style.bottom = 'auto';
+        S.winFx.style.borderRadius = '50%';
+        S.winFx.style.overflow = 'hidden';
+      }
+    } catch(e){}
+    S.winFx.classList.remove('on'); void S.winFx.offsetWidth; S.winFx.classList.add('on');
+  }
   sfx(win ? 'win' : 'lose');
   if (win) setTimeout(function(){ sfx('coin'); }, 180);
   setTimeout(function(){
