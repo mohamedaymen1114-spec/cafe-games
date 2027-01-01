@@ -236,6 +236,10 @@ var CSS = [
 '  background:rgba(4,8,6,.58) !important;border-radius:10px !important;margin:2px auto !important;',
 '  max-width:min(92vw,520px) !important}',
 '.cafe-host [class*="-actions"]{position:relative !important;z-index:9 !important}',
+/* طرنيب/كونكان: صندوق الرسالة كان بيقع فوق الكروت على اليمين. بقى شريط في الفراغ
+   بين شريط اللاعبين والكروت، في النص، ومش بيركب على حاجة. */
+'html body .cafe-host.cafe-host .tn3-msg{position:absolute !important;top:196px !important;bottom:auto !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;max-width:88vw !important;z-index:20 !important}',
+'html body .cafe-host.cafe-host .cc-msg{position:absolute !important;top:340px !important;bottom:auto !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;max-width:88vw !important;z-index:20 !important}',
 
 
 
