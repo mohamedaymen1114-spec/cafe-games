@@ -3884,7 +3884,7 @@ window.CafeSafe = window.CafeSafe || (function(){
 })();
 if (window.CafeGames) window.CafeGames.safeRect = window.CafeSafe.rect;
 if (window.CafeGames) window.CafeGames.safeSquare = window.CafeSafe.square;
-var BUILD_VERSION = '2081';   /* stamped by deploy.mjs on every build */
+var BUILD_VERSION = '2082';   /* stamped by deploy.mjs on every build */
 var DEV_MODE = /[?&]dev=1/.test(location.search);
 try { if (!DEV_MODE){ var _vs = document.createElement('style'); _vs.id='cafe-dev-hide';
   _vs.textContent = '.cafe-ver,.ge-ver,.sec-ver,.game-ver,.cafe-build-row{display:none !important}';
@@ -4130,7 +4130,12 @@ function cover(cfg){
   root.appendChild(top);
 
   var photo = cfg.photo && global.CAFE_ART && global.CAFE_ART[cfg.photo];
-  if (photo){ root.classList.add('cv-photo'); root.style.backgroundImage = 'url("' + photo + '")'; }
+  if (photo){
+    root.classList.add('cv-photo');
+    root.style.backgroundImage = 'url("' + photo + '")';
+    /* لو الصورة مش موجودة (بعض الألعاب بتبعت اسم بدل مسار) نحط صورة طاولة الكافيه */
+    try { var _ph = new Image(); _ph.onerror = function(){ root.style.backgroundImage = 'url("assets/tex/cafe-table.jpg")'; }; _ph.src = photo; } catch(e){}
+  }
   else {
     var art = el('div','cv-art');
     if (cfg.artNode) art.appendChild(cfg.artNode);
