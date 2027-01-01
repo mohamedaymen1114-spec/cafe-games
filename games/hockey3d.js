@@ -314,7 +314,7 @@ function mount(host){
   host.innerHTML='';
   var wrap=document.createElement('div');
   wrap.className='hk-root';
-  wrap.style.cssText='position:fixed;inset:0;top:0;left:0;width:100%;height:100%;background:#0A2A20;overflow:hidden';
+  wrap.style.cssText='position:absolute;inset:0;top:0;left:0;width:100%;height:100%;background:#0A2A20;overflow:hidden';
   host.appendChild(wrap);
   var api=build(wrap);
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
@@ -322,7 +322,7 @@ function mount(host){
   hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var _oldM=document.getElementById('hk-msg'); if(_oldM) _oldM.remove();
   var _msg=document.createElement('div'); _msg.id='hk-msg'; _msg.textContent='حرّك مضربك بإيدك';
-  _msg.style.cssText='position:fixed;left:50%;top:158px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
+  _msg.style.cssText='position:absolute;left:50%;top:158px;transform:translateX(-50%);z-index:10000;pointer-events:none;'+
     'font:900 16px Tajawal,sans-serif;color:#FFE6C0;background:rgba(8,20,16,.92);border:1px solid rgba(255,206,140,.45);'+
     'border-radius:13px;padding:7px 20px;box-shadow:0 8px 22px rgba(0,0,0,.55);white-space:nowrap;direction:rtl';
   document.body.appendChild(_msg);
