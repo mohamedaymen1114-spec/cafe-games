@@ -33,12 +33,12 @@ var CSS = `
 .lb-title,.h2-title,.fw-name,.rv-name,.fl-name,.sd-name,.ld-name,.mm-name,.cv-title,.game-title,
 [class$="-name"]{
   font-weight:900 !important;
-  line-height:1.6 !important;padding-block:.3em !important;padding-inline:.12em !important;overflow:visible !important;
-  background:linear-gradient(180deg,#FFF6CE 0%,#FFD75A 38%,#E9A61F 68%,#FFE9A0 100%) !important;
-  -webkit-background-clip:text !important;background-clip:text !important;
-  color:transparent !important;
-  -webkit-text-stroke:1.2px #5A2A05;
-  text-shadow:0 2px 0 rgba(90,42,5,.55), 0 0 12px rgba(255,196,80,.45);
+  line-height:1.45 !important;padding-block:.14em !important;overflow:visible !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;background-clip:border-box !important;
+  color:#FFD75A !important;-webkit-text-fill-color:#FFD75A !important;
+  -webkit-text-stroke:0 !important;
+  text-shadow:0 2px 3px rgba(0,0,0,.65),0 0 10px rgba(255,196,80,.35);
 }
 
 /* ---------- بانل/كارت بحواف دهبي ولمعة ---------- */
