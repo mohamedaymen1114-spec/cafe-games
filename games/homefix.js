@@ -775,7 +775,7 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
       'html body .cafe-host.cafe-host .mn-prog{position:static !important;right:auto !important;top:auto !important;width:100% !important;max-width:100% !important;order:-1 !important}',
       'html body .cafe-host.cafe-host .mn-legend{position:static !important;right:auto !important;bottom:auto !important;width:100% !important;max-width:100% !important}',
       'html body .cafe-host.cafe-host .mn-tip{position:absolute !important;top:166px !important;left:10px !important;right:10px !important;width:auto !important;max-width:none !important;margin:0 !important;font-size:10.5px !important;line-height:1.45 !important;padding:6px 9px !important;z-index:2 !important}',
-      'html body .cafe-host.cafe-host .spt-panel-wrap{flex:0 0 auto !important;height:auto !important;padding:10px 12px !important}',
+      'html body .cafe-host.cafe-host .spt-panel-wrap{flex:0 0 auto !important;height:auto !important;padding:10px 12px !important;margin:auto 0 !important}',
       'html body .cafe-host.cafe-host .spt-panel-wrap .spt-stage{height:auto !important;width:100% !important;aspect-ratio:1/1 !important;max-height:none !important}',
       '}',
       '@media (orientation:landscape){',
