@@ -663,3 +663,21 @@ h();window.addEventListener('resize',h);setTimeout(h,1200);setTimeout(h,3000);se
     (document.head || document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* محمد ٧:١٢م: سيمون — زرار «ابدأ/من جديد» كان بيتقص عند الحد السفلي، فبيبان إن مفيش زرار.
+   اللوحة بتصغر شوية عشان الرسالة والزرار يبانوا كاملين. */
+(function(){
+  try{
+    if (document.getElementById('cafe-simon-fit')) return;
+    var st = document.createElement('style');
+    st.id = 'cafe-simon-fit';
+    st.textContent = [
+      'html body .cafe-host .sm-pad{width:min(100%,calc(100vh - 330px)) !important;max-width:min(100%,520px) !important}',
+      'html body .cafe-host .sm-root{justify-content:flex-start !important;gap:6px !important;padding-bottom:12px !important}',
+      'html body .cafe-host .sm-stage{flex:1 1 auto !important;min-height:0 !important}',
+      'html body .cafe-host .sm-msg{min-height:22px !important;position:relative !important;z-index:9 !important}',
+      'html body .cafe-host .sm-acts{position:relative !important;z-index:9 !important;flex:0 0 auto !important}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+})();
