@@ -5,14 +5,14 @@
 'use strict';
 
 var COLORS = [
-  { key:'red',    img:'assets/balloons/red.webp?v=1675' },
-  { key:'orange', img:'assets/balloons/orange.webp?v=1675' },
-  { key:'yellow', img:'assets/balloons/yellow.webp?v=1675' },
-  { key:'green',  img:'assets/balloons/green.webp?v=1675' },
-  { key:'teal',   img:'assets/balloons/teal.webp?v=1675' },
-  { key:'blue',   img:'assets/balloons/blue.webp?v=1675' },
-  { key:'purple', img:'assets/balloons/purple.webp?v=1675' },
-  { key:'pink',   img:'assets/balloons/pink.webp?v=1675' }
+  { key:'red',    hex:'#E23A2E', dark:'#8E1B14', img:'assets/balloons/red.webp?v=1675' },
+  { key:'orange', hex:'#F0862A', dark:'#A34C0C', img:'assets/balloons/orange.webp?v=1675' },
+  { key:'yellow', hex:'#F5C518', dark:'#A37A00', img:'assets/balloons/yellow.webp?v=1675' },
+  { key:'green',  hex:'#3FAE4A', dark:'#1D6B25', img:'assets/balloons/green.webp?v=1675' },
+  { key:'teal',   hex:'#17B3A6', dark:'#0A6B63', img:'assets/balloons/teal.webp?v=1675' },
+  { key:'blue',   hex:'#2E7FE0', dark:'#15498C', img:'assets/balloons/blue.webp?v=1675' },
+  { key:'purple', hex:'#9B5BE0', dark:'#5A2A93', img:'assets/balloons/purple.webp?v=1675' },
+  { key:'pink',   hex:'#EE6FA8', dark:'#A33166', img:'assets/balloons/pink.webp?v=1675' }
 ];
 var COLS = 8, ROWS = 5, SECONDS = 60, TARGET = 70, COMBO_CAP = 5;   /* r=0 is the top row: gravity drops to r=ROWS-1 */
 
@@ -46,7 +46,10 @@ var CSS = ''
 + '.bl-rib.go{animation:blRib .44s ease-out forwards}'
 + '@keyframes blRib{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}'
 + '.bl-b:active{transform:scale(.92)}'
-+ '.bl-b.pop img{animation:blPop .3s ease forwards}'
++ '.bl-b.pop img,.bl-b.pop .bl-bub{animation:blPop .3s ease forwards}'
++ '.bl-bub{display:block;width:auto;height:100%;aspect-ratio:205/256;border-radius:50% 50% 47% 47%/54% 54% 46% 46%;'
++ '  box-shadow:inset -6px -10px 18px rgba(0,0,0,.32),inset 5px 7px 14px rgba(255,255,255,.35),0 8px 12px rgba(0,0,0,.45);'
++ '  animation:blSway 3.6s ease-in-out infinite;will-change:transform}'
 + '@keyframes blPop{to{transform:scale(.2);opacity:0}}'
 + '.bl-b.gone{visibility:hidden}'
 + '.bl-bar{display:flex;gap:10px;flex:0 0 54px;height:54px;align-items:center;justify-content:center;padding:6px 10px;border-radius:15px;background:linear-gradient(180deg,rgba(6,22,36,.88),rgba(2,10,18,.95));border:1px solid rgba(190,231,255,.32);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}'
@@ -73,7 +76,22 @@ function el(tag, cls, text){
 function balloonImg(col, i){
   var im = document.createElement('img');
   im.src = col.img; im.alt = ''; im.decoding = 'async'; im.draggable = false;
+  im.loading = 'eager';
   im.style.animationDelay = ((i * 137) % 1000 / 1000 * 3.6).toFixed(2) + 's';
+  /* safety net: if the picture does not arrive, the balloon is drawn in its own colour,
+     so the board can never turn into a dark grid */
+  var done = false;
+  function fallback(){
+    if (done || !im.parentNode) return;
+    done = true;
+    var d = document.createElement('span');
+    d.className = 'bl-bub';
+    d.style.background = 'radial-gradient(circle at 34% 28%,#FFFFFF 0%,' + col.hex + ' 38%,' + col.dark + ' 100%)';
+    d.style.animationDelay = im.style.animationDelay;
+    im.parentNode.replaceChild(d, im);
+  }
+  im.addEventListener('error', fallback);
+  setTimeout(function(){ if (!(im.complete && im.naturalWidth > 0)) fallback(); }, 800);
   return im;
 }
 
