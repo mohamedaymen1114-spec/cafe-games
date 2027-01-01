@@ -222,7 +222,7 @@ function build(host){
 function render(){ if(B.ready&&B.ren&&B.scene&&B.cam){ B.ren.render(B.scene,B.cam); } }
 function onResize(){
   if(!B.ren||!B.host) return;
-  var W=B.host.clientWidth||900, H=(B.host.clientHeight||480)-96;
+  var W=B.host.clientWidth||900, H=(B.host.clientHeight||480)-228;
   B.ren.setSize(W,H,false); fitCam(B.cam,W,H); render();
 }
 function placePawns(){
