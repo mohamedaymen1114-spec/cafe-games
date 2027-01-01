@@ -123,8 +123,8 @@ function buildScene(field){
   scene.background=new THREE.Color(0x0A2E1F);
   scene.fog=new THREE.Fog(0x0A2E1F, 10, 30);
   /* البن كان صغير على شاشة التليفون: زوّدنا التقريب من ٤٢° لـ٣٤° */
-  var cam=new THREE.PerspectiveCamera(34, 0.75, 0.1, 60);
-  cam.position.set(0, 1.62, 3.30); cam.lookAt(0, -0.55, -7.5);
+  var cam=new THREE.PerspectiveCamera(40, 0.75, 0.1, 60);
+  cam.position.set(0, 2.02, 4.05); cam.lookAt(0, -0.34, -7.5);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.5));
   var key=new THREE.DirectionalLight(0xFFF6E2, 1.9); key.position.set(2.6, 6.5, 4.0); key.castShadow=true;
