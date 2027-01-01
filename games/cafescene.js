@@ -18,7 +18,7 @@
     tiles: { wsl:1 }
   };
   var CSS = [
-    'html body .cafe-host.cafe-host .cafe-scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;'
+    'html body .cafe-host.cafe-host .cafe-scene{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;'
       + 'background:url(assets/tex/cafe-table.jpg) center/cover no-repeat,#1A100A;'
       /* الصورة نفسها فيها حواف خضرا — بنزوّم شوية عشان تتقص */
       + 'transform:scale(1.08)}',
@@ -30,7 +30,11 @@
        relative و top بيبقى نسبة من مكانه في التدفق — فزرار «ابدأ» في الكوبايات
        ولوحة الثعبان كانت بتنزل تحت الشاشة. بنستثني أي عنصر اللعبة مديّاله ستايل
        بنفسها (position/top/left/bottom) ونسيبه يتصرف. */
-    'html body .cafe-host.cafe-host .cafe-scene-on>*:not(.cafe-scene):not([style*="position"]):not([style*="top:"]):not([style*="left:"]):not([style*="bottom:"]):not([class$="-pad"]):not([class$="-foot"]):not([class$="-bar"]):not([class$="-hud"]):not([class$="-panel"]):not([class$="-acts"]):not([class$="-actions"]):not([class$="-tools"]){position:relative;z-index:1}',
+    /* بند ٢١: بدل ما نفرض position:relative على أولاد الجذر (وكان بيقلب أي عنصر
+       اللعبة حاططاه absolute — زرار «ابدأ» في الكوبايات، باد الثعبان، سيف الكوبايات)،
+       بنعمل stacking context معزول للجذر والسين راحت ورا المحتوى بـ z-index:-1.
+       كده المحتوى فوق الصورة من غير ما نلمس positioning أي لعبة. */
+    'html body .cafe-host.cafe-host .cafe-scene-on{isolation:isolate}',
     'html body .cafe-host.cafe-host .cafe-scene-plain [class$="-stage"]{background-color:transparent!important;background-image:none!important}',
     'html body .cafe-host.cafe-host .cafe-scene-on [class$="-top"]{background:none!important;border-color:transparent!important;box-shadow:none!important;'
       + 'border-color:rgba(255,225,180,.14)!important;box-shadow:none!important}',
