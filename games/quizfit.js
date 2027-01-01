@@ -39,12 +39,12 @@ P.forEach(function(p){
 /* من سيربح: في اللاندسكيب السلم يبقى عمود ضيق على الجنب، والسؤال والإجابات واخدين باقي العرض
    (كان السلم واخد نص الشاشة فاضي والمحتوى محبوس في عمود ٥٠٠px) */
 css += '@media (min-width:900px) and (orientation:landscape){'+
-  'html body .cafe-host .ml-stage{display:grid !important;grid-template-columns:minmax(0,1fr) clamp(210px,17vw,270px) !important;'+
+  'html body .cafe-host .ml-stage{display:grid !important;grid-template-columns:minmax(0,1fr) clamp(250px,20vw,330px) !important;'+
     'grid-template-rows:auto auto auto auto !important;gap:12px clamp(16px,2vw,28px) !important;align-items:center !important;'+
     'align-content:center !important;justify-items:stretch !important;width:100% !important;max-width:none !important}'+
   'html body .cafe-host .ml-ladder{grid-column:2 !important;grid-row:1 / span 4 !important;width:100% !important;max-width:none !important;'+
-    'align-self:center !important;gap:2px !important;padding-left:48px !important}'+
-  'html body .cafe-host .ml-step{padding:2px 9px !important;font-size:13px !important}'+
+    'align-self:center !important;gap:3px !important;padding-left:44px !important}'+
+  'html body .cafe-host .ml-step{padding:3px 10px !important;font-size:15px !important}'+
   'html body .cafe-host .ml-q{grid-column:1 !important;grid-row:1 !important;width:100% !important;max-width:none !important;'+
     'font-size:clamp(24px,3.2vh,32px) !important;padding:clamp(16px,2.6vh,26px) 20px !important}'+
   'html body .cafe-host .ml-opts{grid-column:1 !important;grid-row:2 !important;width:100% !important;max-width:none !important;'+
