@@ -31,7 +31,12 @@ var CSS = `
    بقى ورا المشهد صورة طربيزة الكافيه الحقيقية والكوبايات قاعدة عليها. */
 .cp-root{background:url(assets/tex/cafe-table.jpg) center/cover no-repeat #1A100A!important}
 .cp-mat{background:none!important;box-shadow:none!important;filter:none!important}
-.cp-stitch{display:none!important}
+\.cp-stitch{display:none!important}
+/* ظل حقيقي تحت الكوباية عشان تبان قاعدة على الخشب مش لازقة عليه */
+.cp-shadow{background:radial-gradient(closest-side,rgba(0,0,0,.78),rgba(0,0,0,.35) 55%,rgba(0,0,0,0))!important}
+/* شريط علوي بيفصل النص عن الخشب المزدحم */
+.cp-top{background:linear-gradient(180deg,rgba(8,5,3,.92),rgba(8,5,3,.55) 70%,rgba(8,5,3,0))!important;
+  padding-top:6px!important;height:60px!important}
 .cp-felt{opacity:.10!important}
 .cp-felt{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;
   background-image:radial-gradient(rgba(255,255,255,.10) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;}
