@@ -6,7 +6,7 @@ var CSS = `
 .pk-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 80% at 50% 0%,#0d2418,#030806 78%)!important;
   background-color:#030806!important;color:#EAF7F0;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  padding:calc(var(--hudh,51px) + 14px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .pk-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .pk-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#9BE8B8}
 .pk-scores{display:flex;gap:8px;justify-content:center}

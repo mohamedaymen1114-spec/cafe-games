@@ -6,7 +6,7 @@ var CSS = `
 .bw-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 80% at 50% 0%,#17553D,#0B3323 78%)!important;background-color:#0B3323!important;box-shadow:inset 0 0 0 2000px #0A2E1F;
   color:#F6F3E4;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  padding:calc(var(--hudh,51px) + 14px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .bw-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .bw-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#F3C56A}
 .bw-scores{display:flex;gap:8px;justify-content:center}
@@ -37,7 +37,7 @@ var CSS = `
 /* الشاشة العريضة: الميدان بياخد طول الشاشة كله والعدادات جنبه، مش فوقه */
 @media (min-aspect-ratio:4/3){
   .bw-root{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;
-    gap:8px 14px;padding:calc(34px + env(safe-area-inset-top)) 14px 12px}
+    gap:8px 14px;padding:calc(var(--hudh,51px) + 10px + env(safe-area-inset-top)) 14px 12px}
   .bw-top,.bw-tip,.bw-msg{background:none;rgba(4,20,14,.82);border-radius:14px;padding:8px 10px;
     box-shadow:inset 0 0 0 1px rgba(243,197,106,.22)}
   .bw-acts{background:none;border-radius:0;padding:0}

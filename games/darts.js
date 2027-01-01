@@ -7,7 +7,7 @@ var CSS = `
 .dt-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
   background:radial-gradient(120% 80% at 50% 0%,#1E6B4A,#0B3326 78%)!important;background-color:#0B3326!important;
   color:#F6EEE2;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(42px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  padding:calc(var(--hudh,51px) + 14px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .dt-top{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .dt-name{text-align:center;font:900 18px 'Tajawal',sans-serif;color:#F3C56A}
 .dt-scores{display:flex;gap:8px;justify-content:center}
@@ -37,7 +37,7 @@ var CSS = `
 /* الشاشة العريضة: البورد بياخد طول الشاشة كله والعدادات جنبه، مش فوقه */
 @media (min-aspect-ratio:4/3){
   .dt-root{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;
-    gap:8px 14px;padding:calc(34px + env(safe-area-inset-top)) 14px 12px}
+    gap:8px 14px;padding:calc(var(--hudh,51px) + 10px + env(safe-area-inset-top)) 14px 12px}
   .dt-top,.dt-tip,.dt-msg{background:none;rgba(8,5,3,.82);border-radius:14px;padding:8px 10px;
     box-shadow:inset 0 0 0 1px rgba(243,197,106,.22)}
   .dt-acts{background:none;border-radius:0;padding:0}
