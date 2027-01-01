@@ -74,7 +74,7 @@ function build(host){
   var sc=new THREE.Scene();
   sc.background=new THREE.Color(0x0A2A20);
   var cam=new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
-  cam.position.set(3.05, 4.35, 0.02); cam.lookAt(0,0,0.10);
+  cam.position.set(2.44, 3.48, 0.02); cam.lookAt(0,0,0.10);
   /* الكاميرا بتتظبط على مقاس الشاشة: الطربيزة كلها تدخل في الكادر،
      مش تتقطع من تحت على 720 */
   var FIT_TGT=new THREE.Vector3(0,0,0.10);
@@ -314,7 +314,7 @@ function mount(host){
   host.innerHTML='';
   var wrap=document.createElement('div');
   wrap.className='hk-root';
-  wrap.style.cssText='position:absolute;inset:0;top:0;left:0;width:100%;height:100%;background:#0A2A20;overflow:hidden';
+  wrap.style.cssText='position:absolute;inset:0;top:0;left:0;width:100%;height:100%;background:#2A1A10 url(assets/tex/cafe-table.jpg) center/cover no-repeat;overflow:hidden';
   host.appendChild(wrap);
   var api=build(wrap);
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
