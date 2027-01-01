@@ -255,7 +255,10 @@ function mount(host){
   var wrap=document.createElement('div');
   wrap.style.cssText='position:absolute;inset:0;background:#2E5A42;overflow:hidden';
   host.appendChild(wrap);
-  var api=build(wrap);
+  var view=document.createElement('div');
+  view.style.cssText='position:absolute;inset:96px 0 84px 0;overflow:hidden';
+  wrap.appendChild(view);
+  var api=build(view);
   var hud=document.createElement('div'); hud.className='gd3hud'; hud.innerHTML=hudHtml(); wrap.appendChild(hud); HUD=hud;
   var st=document.createElement('style'); st.textContent=CSS; wrap.appendChild(st);
   hud.querySelector('#gd3new').addEventListener('click', start);
@@ -263,7 +266,7 @@ function mount(host){
   window.addEventListener('resize', onResize);
   wrap.addEventListener('pointerup', function(e){
     if(!B.ready||S.over) return;
-    var r=wrap.getBoundingClientRect();
+    var r=view.getBoundingClientRect();
     var nx=((e.clientX-r.left)/r.width)*2-1, ny=-(((e.clientY-r.top)/r.height)*2-1);
     try{
       var ray=new THREE.Raycaster();
