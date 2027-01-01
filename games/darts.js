@@ -18,10 +18,10 @@ var CSS = `
 .dt-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
 .dt-field.dt-field.dt-field{position:relative;width:auto;max-width:min(94vw,80vh) !important;max-height:100% !important;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
   border:1px solid rgba(243,197,106,.22);background:#0b0806;touch-action:manipulation}
-.dt-field canvas{display:block;width:100%;height:100%}
-.dt-h{position:absolute;left:6%;right:6%;height:2px;background:linear-gradient(90deg,transparent,#FFE9A8,transparent);
+.dt-field canvas{display:block;width:100%;height:100%;position:relative;z-index:2}
+.dt-h{position:absolute;z-index:1;left:6%;right:6%;height:2px;background:linear-gradient(90deg,transparent,#FFE9A8,transparent);
   box-shadow:0 0 12px rgba(255,233,168,.9);display:none;z-index:4}
-.dt-v{position:absolute;top:6%;bottom:6%;width:2px;background:linear-gradient(180deg,transparent,#FFE9A8,transparent);
+.dt-v{position:absolute;z-index:1;top:6%;bottom:6%;width:2px;background:linear-gradient(180deg,transparent,#FFE9A8,transparent);
   box-shadow:0 0 12px rgba(255,233,168,.9);display:none;z-index:4}
 .dt-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE3A8;min-height:18px}
 .dt-tip{flex:0 0 auto;padding:4px 10px;max-height:none;overflow:visible;border-radius:13px;border:1px solid rgba(243,197,106,.2);background:rgba(8,5,3,.6);
