@@ -46,6 +46,9 @@ var CSS = `
   border:2px solid rgba(245,196,81,.55);background:rgba(6,26,18,.6);color:#FFF6DE;
   font:700 15px 'Tajawal',sans-serif;outline:none}
 .hr-in:focus{border-color:#FFD966;box-shadow:0 0 0 3px rgba(255,217,102,.25)}
+html body .cafe-host.cafe-host .hr-in{height:44px!important;font-size:18px!important;background:rgba(247,240,224,.94)!important;color:#141008!important;border:2px solid rgba(199,154,62,.85)!important}
+html body .cafe-host.cafe-host .hr-fl{font-size:13.5px!important}
+html body .cafe-host.cafe-host .hr-l{width:84px!important;height:84px!important;font-size:44px!important}
 .hr-in.ok{border-color:#4ADE80;background:rgba(12,60,30,.6)}
 .hr-in.no{border-color:#FF6B6B;background:rgba(70,16,16,.6)}
 .hr-msg{flex:0 0 auto;text-align:center;font:900 13px 'Tajawal',sans-serif;color:#FFE9A8;min-height:18px}
