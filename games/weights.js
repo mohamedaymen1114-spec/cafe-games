@@ -18,7 +18,7 @@ var CSS = `
 .wt-box span{font:800 10px 'Tajawal',sans-serif;color:rgba(243,197,106,.85)}
 .wt-box b{font:900 15px 'Tajawal',sans-serif;color:#FFF8EA;direction:ltr}
 .wt-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.wt-scale{position:relative;width:100%;max-width:min(100%,50vh);height:min(38vh,300px);flex:0 0 auto}
+.wt-scale{position:relative;width:100%;max-width:min(100%,64vh);height:min(29vh,230px);flex:0 0 auto}
 .wt-base{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:56%;height:12px;border-radius:6px;
   background:linear-gradient(180deg,#c9a05a,#6d4a1c);box-shadow:0 6px 14px rgba(0,0,0,.6)}
 .wt-post{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:10px;height:56%;
@@ -50,9 +50,9 @@ var CSS = `
   background:#c08b34}
 .wt-tray-w{position:absolute;bottom:0;left:0;width:100%;height:22px;display:flex;align-items:flex-end;justify-content:center;gap:2px}
 .wt-sum{flex:0 0 auto;text-align:center;font:900 12.5px 'Tajawal',sans-serif;color:#FFE3A8;min-height:17px}
-.wt-traybar{width:100%;max-width:min(100%,52vh);display:flex;gap:8px;justify-content:center}
-.wt-pc{position:relative;flex:1 1 0;padding:16px 0 12px;border-radius:12px;border:1px solid rgba(243,197,106,.35);
-  background:linear-gradient(180deg,#3a2c18,#1d1509);color:#FFF3DE;font:900 15px 'Tajawal',sans-serif;cursor:pointer}
+.wt-traybar{width:100%;max-width:min(100%,780px);display:flex;gap:10px;justify-content:center;align-self:center;margin:0 auto}
+.wt-pc{position:relative;flex:0 1 150px;padding:17px 0 13px;border-radius:13px;border:1px solid rgba(243,197,106,.35);
+  background:linear-gradient(180deg,#3a2c18,#1d1509);color:#FFF3DE;font:900 17px 'Tajawal',sans-serif;cursor:pointer}
 .wt-pc:active{transform:translateY(1px)}
 .wt-pc.on{background:linear-gradient(180deg,#6d5a2a,#3a2c12);border-color:#F3C56A}
 .wt-tip{flex:0 0 auto;align-self:center;max-width:min(100%,760px);padding:8px 14px;border-radius:13px;border:1px solid rgba(243,197,106,.2);background:rgba(9,7,4,.6);

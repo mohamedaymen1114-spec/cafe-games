@@ -24,6 +24,7 @@ var CSS = `
   color:#F6E7C8;font-family:'Tajawal','Cairo',system-ui,sans-serif;
   padding:calc(16px + env(safe-area-inset-top)) 18px calc(8px + env(safe-area-inset-bottom)) 18px;
   overflow-y:auto}
+html body .cafe-host.cafe-host .spt-root{background:linear-gradient(180deg,rgba(5,3,1,.72) 0%,rgba(5,3,1,.30) 17%,rgba(5,3,1,0) 42%,rgba(5,3,1,.28) 86%,rgba(5,3,1,.62) 100%),url(assets/tex/cafe-table.jpg) center/cover no-repeat,#1A100A!important}
 .spt-name{flex:0 0 auto;text-align:center;font:900 18px 'Tajawal',sans-serif;color:#FFD966;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 .spt-bar{flex:0 0 auto;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .spt-box{display:flex;flex-direction:column;align-items:center;padding:4px 12px;border-radius:12px;
