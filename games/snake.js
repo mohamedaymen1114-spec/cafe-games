@@ -18,7 +18,7 @@ var CSS = `
 .sn-field{position:relative;height:100%;width:auto;max-height:100%;max-width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
   border:1px solid rgba(143,224,184,.22);background:#04100a;touch-action:none}
 .sn-field canvas{display:block;width:100%;height:100%}
-.sn-pad{position:absolute;inset-inline-end:26px;bottom:74px;z-index:4;display:grid;grid-template-columns:repeat(3,72px);gap:6px;width:auto}
+.sn-pad{position:absolute;inset-inline-end:44px;top:50%;transform:translateY(-50%);z-index:4;display:grid;grid-template-columns:repeat(3,76px);gap:8px;width:auto;padding:14px;border-radius:20px;border:1px solid rgba(143,224,184,.28);background:rgba(3,12,8,.6);box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .sn-btn{padding:12px 0;border-radius:12px;border:1px solid rgba(143,224,184,.35);
   background:linear-gradient(180deg,#173a2a,#08170f);color:#E9FFF4;font:900 16px 'Tajawal',sans-serif;cursor:pointer}
 .sn-btn.blank{visibility:hidden}
