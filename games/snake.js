@@ -32,6 +32,14 @@ var CSS = `
 .sn-card p{margin:0 0 10px;font:700 12px 'Tajawal',sans-serif;color:#E6F8EE}
 .sn-act{padding:11px 18px;border-radius:13px;border:1px solid rgba(143,224,184,.4);
   background:linear-gradient(180deg,#1d4a33,#0a2016);color:#EFFFF8;font:900 13px 'Tajawal',sans-serif;cursor:pointer}
+/* بند ٢١: في الطولي الباد كان في نص الشاشة راكب على اللوح. بينزل تحت اللوح
+   واللوح ياخد عرض الشاشة بدل ارتفاعها. */
+@media (orientation:portrait){
+  .sn-root{padding-top:calc(56px + env(safe-area-inset-top))}
+  .sn-pad{position:static;transform:none;top:auto;inset-inline-end:auto;width:100%;box-sizing:border-box;
+    grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;flex:0 0 auto;order:3}
+  .sn-field{height:auto;width:100%;max-height:100%}
+}
 `;
 function inject(){ if (document.getElementById('sn-css')) return;
   var st=document.createElement('style'); st.id='sn-css'; st.textContent=CSS; document.head.appendChild(st); }
