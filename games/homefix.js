@@ -294,6 +294,14 @@ var CSS = [
 '}',
 'body.cg-playing .cafe-emo-btn{display:none !important}',
 
+/* فك الحروف (بند ٢٣): الخمس خانات لازم في سطر واحد. الجذر كان بياخد ٤٦px من كل ناحية
+   فالمتاح ٣٢٠px بس، والـ٥×٧٠+فراغات = ٣٧٨ فبينكسروا ٤+١. في الطولي نقلل الحواف والفراغ */
+'@media (orientation:portrait){',
+'  html body .cafe-host.cafe-host .an-root{padding-left:10px !important;padding-right:10px !important}',
+'  html body .cafe-host.cafe-host .an-slots{flex-wrap:nowrap !important;gap:5px !important}',
+'  html body .cafe-host.cafe-host .an-tiles{gap:5px !important;padding:0 !important;flex-wrap:nowrap !important}',
+'}',
+
 ].join('\n');
 function inject(){
   if (document.getElementById('cg-homefix-css')) return;
