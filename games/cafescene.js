@@ -30,7 +30,7 @@
        relative و top بيبقى نسبة من مكانه في التدفق — فزرار «ابدأ» في الكوبايات
        ولوحة الثعبان كانت بتنزل تحت الشاشة. بنستثني أي عنصر اللعبة مديّاله ستايل
        بنفسها (position/top/left/bottom) ونسيبه يتصرف. */
-    'html body .cafe-host.cafe-host .cafe-scene-on>*:not(.cafe-scene):not([style*="position"]):not([style*="top:"]):not([style*="left:"]):not([style*="bottom:"]){position:relative;z-index:1}',
+    'html body .cafe-host.cafe-host .cafe-scene-on>*:not(.cafe-scene):not([style*="position"]):not([style*="top:"]):not([style*="left:"]):not([style*="bottom:"]):not([class$="-pad"]):not([class$="-foot"]):not([class$="-bar"]):not([class$="-hud"]):not([class$="-panel"]):not([class$="-acts"]):not([class$="-actions"]):not([class$="-tools"]){position:relative;z-index:1}',
     'html body .cafe-host.cafe-host .cafe-scene-plain [class$="-stage"]{background-color:transparent!important;background-image:none!important}',
     'html body .cafe-host.cafe-host .cafe-scene-on [class$="-top"]{background:none!important;border-color:transparent!important;box-shadow:none!important;'
       + 'border-color:rgba(255,225,180,.14)!important;box-shadow:none!important}',
