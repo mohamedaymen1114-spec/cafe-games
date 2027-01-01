@@ -111,6 +111,13 @@ var CSS = ''
 CSS += '.cafe-pav{display:flex !important;justify-content:center !important;margin:0 0 9px !important}';
 CSS += '.cafe-pav .ava-node{width:54px !important;height:54px !important;flex:0 0 54px !important;border-radius:50% !important;border:2px solid rgba(255,214,140,.72) !important;box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12) !important;background:linear-gradient(160deg,#3a2a14,#120c05) !important}';
 CSS += '.cafe-pav .ava-glyph svg{width:32px !important;height:32px !important}';
+/* ===== ألعاب الورق ٣د: بانل شمال + اللوح في المساحة الباقية ===== */
+CSS += '.tn3-root,.bl-root,.tx-root,.cc-root{left:252px !important}';
+CSS += '.tn3-root .tn3-top,.bl-root .bl-top,.tx-root .tx-top,.cc-root .cc-top{position:absolute !important;left:-234px !important;right:auto !important;top:50% !important;transform:translateY(-50%) !important;width:216px !important;display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:10px !important;padding:14px 14px 16px !important;border-radius:22px !important;border:1px solid rgba(255,214,140,.34) !important;background:linear-gradient(165deg,rgba(26,17,10,.93),rgba(9,6,3,.95)) !important;box-shadow:0 18px 44px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.06) !important;z-index:9 !important}';
+CSS += '.tn3-root .tn3-title,.bl-root .bl-title,.tx-root .tx-title,.cc-root .cc-title{text-align:center !important;padding-bottom:8px !important;border-bottom:1px solid rgba(255,214,140,.22) !important;font:900 19px Tajawal,Cairo,sans-serif !important;color:#FFE3A8 !important;text-shadow:none !important}';
+CSS += '.tn3-root .tn3-row,.bl-root .bl-row,.tx-root .tx-row,.cc-root .cc-row{display:flex !important;flex-direction:column !important;gap:8px !important;align-items:stretch !important;flex-wrap:nowrap !important}';
+CSS += '.tn3-root .tn3-box,.bl-root .bl-box,.tx-root .tx-box,.cc-root .cc-box{flex-direction:row !important;justify-content:space-between !important;align-items:center !important;padding:6px 12px !important;border-radius:12px !important;background:rgba(255,255,255,.045) !important;border:1px solid rgba(255,214,140,.16) !important;box-shadow:none !important}';
+CSS += '.tn3-msg,.bl-msg,.tx-msg,.cc-msg{left:calc(50% + 126px) !important}';
 var st = document.createElement('style'); st.id = 'ts-css'; st.textContent = CSS;
 (document.head || document.documentElement).appendChild(st);
 
@@ -138,7 +145,7 @@ setInterval(function(){
 
 
 /* ===== أفاتار جوه بانل الشمال (طلب محمد: العنوان + الأرقام + الأفاتار) ===== */
-var PAV = '.mm-root .mm-game .mm-side,.ch3hud .ch3-top,.rv3hud .rv3-top,.bg3hud .bg3-top,.tn3hud .tn3-top,.bl-hud .bl-top,.tx-hud .tx-top,.cc-hud .cc-top';
+var PAV = '.mm-root .mm-game .mm-side,.ch3hud .ch3-top,.rv3hud .rv3-top,.bg3hud .bg3-top,.tn3-root .tn3-top,.bl-root .bl-top,.tx-root .tx-top,.cc-root .cc-top';
 function paintPanelAvatar(){
   try{
     if (!window.CafeGames || !CafeGames.avatarNode) return;
