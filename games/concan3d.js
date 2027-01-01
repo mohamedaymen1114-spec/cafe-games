@@ -434,7 +434,7 @@ function renderTable(){
       /* الشريك (فوق في النص) صف كروت متباعد قدام شوية — كان 0.30 متداخل وبيقرى كشريط */
       var off=(i-(n-1)/2)*(sd[0]===2?0.52:0.30);
       if(sd[0]===1) m.position.set(-4.0,0.02,0.4+off);
-      else if(sd[0]===2) m.position.set(off,0.02,-3.15);
+      else if(sd[0]===2) m.position.set(off,0.62,-3.15);
       else m.position.set(4.0,0.02,0.4+off);
       m.rotation.set(Math.PI/2,0,0);
       B.cards.add(m);
