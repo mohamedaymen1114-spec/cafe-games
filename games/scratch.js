@@ -126,8 +126,9 @@ function render(){
   updateLeft();
 }
 function updateLeft(){
+  /* محمد ٦:٢٦م: العداد بيعدّ الكروت اللي لسه تتخدش، مش خانات — طول ما فيه كارت قدامك يبقى ١ */
   var left=S.root&&S.root.querySelector('.sc-left');
-  if (left) left.textContent='فاضل ' + (9 - S.open.length) + ' خانة';
+  if (left) left.textContent = S.done ? 'فاضل 0 كارت' : 'فاضل 1 كارت';
 }
 /* طبقة الخدش: كانفس فوق الكارت، والخدش بيشيل البكسل تحته */
 function paintCover(cv){
@@ -143,13 +144,37 @@ function paintCover(cv){
   var g=ctx.createLinearGradient(0,0,r.width,r.height);
   g.addColorStop(0,'#D8B45E'); g.addColorStop(.4,'#9A7630'); g.addColorStop(.7,'#C79C46'); g.addColorStop(1,'#7A5C24');
   ctx.fillStyle=g; ctx.fillRect(0,0,r.width,r.height);
-  /* خطوط فضية خفيفة عشان تبان طبقة خدش */
-  ctx.strokeStyle='rgba(255,255,255,.14)'; ctx.lineWidth=2;
-  for (var x=-r.height; x<r.width; x+=14){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+r.height,r.height); ctx.stroke(); }
-  ctx.fillStyle='rgba(255,255,255,.55)';
-  ctx.font='900 '+Math.max(13,Math.round(r.width*0.017))+'px Tajawal,sans-serif';
-  ctx.textAlign='center';
-  ctx.fillText('اخدش بإصبعك هنا', r.width/2, r.height/2);
+  var W=r.width, H=r.height, rad=Math.min(26,H*0.09);
+  function rr(x,y,w,h,r2){ ctx.beginPath(); ctx.moveTo(x+r2,y); ctx.lineTo(x+w-r2,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+r2); ctx.lineTo(x+w,y+h-r2);
+    ctx.quadraticCurveTo(x+w,y+h,x+w-r2,y+h); ctx.lineTo(x+r2,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-r2); ctx.lineTo(x,y+r2);
+    ctx.quadraticCurveTo(x,y,x+r2,y); ctx.closePath(); }
+  /* نقش خفيف على الطبقة */
+  ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.lineWidth=1.5;
+  for (var x2=-H; x2<W; x2+=13){ ctx.beginPath(); ctx.moveTo(x2,0); ctx.lineTo(x2+H,H); ctx.stroke(); }
+  /* إطار الكارت: خط فاتح جوه وخط غامق بره */
+  ctx.strokeStyle='rgba(255,244,214,.60)'; ctx.lineWidth=3; rr(9,9,W-18,H-18,rad); ctx.stroke();
+  ctx.strokeStyle='rgba(88,62,20,.45)'; ctx.lineWidth=1.5; rr(17,17,W-34,H-34,Math.max(10,rad-6)); ctx.stroke();
+  /* شعار الكافيه في نص الكارت */
+  var cx=W/2, cy=H*0.44, R=Math.max(16,Math.min(W,H)*0.15);
+  var rg=ctx.createRadialGradient(cx-R*0.3,cy-R*0.3,R*0.2,cx,cy,R);
+  rg.addColorStop(0,'#2C8A5F'); rg.addColorStop(1,'#0B3324');
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle=rg; ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle='rgba(255,233,168,.88)'; ctx.stroke();
+  ctx.fillStyle='#FFE9A8'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='900 '+Math.round(R*1.05)+'px Tajawal,sans-serif';
+  ctx.fillText('\u2660', cx, cy+R*0.06);
+  /* النص تحت الشعار */
+  ctx.fillStyle='rgba(255,255,255,.92)';
+  ctx.font='900 '+Math.max(13,Math.round(H*0.075))+'px Tajawal,sans-serif';
+  ctx.fillText('اخدش بإصبعك هنا', cx, H*0.80);
+  /* لمعة قطرية */
+  var sh=ctx.createLinearGradient(0,0,W,H);
+  sh.addColorStop(0,'rgba(255,255,255,0)'); sh.addColorStop(.42,'rgba(255,255,255,0)');
+  sh.addColorStop(.50,'rgba(255,255,255,.26)'); sh.addColorStop(.58,'rgba(255,255,255,0)');
+  sh.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=sh; ctx.fillRect(0,0,W,H);
   S.cv=cv; S.cvRect=r;
 }
 function tileRect(i){
