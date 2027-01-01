@@ -22,7 +22,7 @@ var CSS = `
   background:radial-gradient(120% 60% at 50% -10%,#4A3A20 0%,rgba(74,58,32,0) 62%),
     linear-gradient(180deg,#241A0E 0%,#1A130A 58%,#120D07 100%)!important;background-color:#120D07!important;
   color:#F6E7C8;font-family:'Tajawal','Cairo',system-ui,sans-serif;
-  padding:calc(52px + env(safe-area-inset-top)) 54px calc(50px + env(safe-area-inset-bottom)) 40px;
+  padding:calc(16px + env(safe-area-inset-top)) 18px calc(8px + env(safe-area-inset-bottom)) 18px;
   overflow-y:auto}
 .spt-name{flex:0 0 auto;text-align:center;font:900 18px 'Tajawal',sans-serif;color:#FFD966;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 .spt-bar{flex:0 0 auto;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
