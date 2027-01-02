@@ -234,6 +234,34 @@
     toast("اتبعتت"); location.reload();
   };
 
+  // سحب بياناتي من السيرفر عند الفتح (لو في نت) — التطبيق شغال عادي من غيره
+  (async () => {
+    try {
+      const code = S.isShared ? S.code : null;
+      if (!code || typeof Hisabi === "undefined") return;
+      const res = await Hisabi.fetchSlot(code);
+      if (res && res.ok && res.data) {
+        const d = res.data;
+        const sh = (typeof CardShare !== "undefined") ? CardShare.current() : null;
+        if (sh && sh.data) {
+          const pay = {};
+          (d.payments || []).forEach(x => { if (x.is_paid) pay[x.month] = true; });
+          sh.data.payments = sh.data.payments || {};
+          sh.data.payments[code] = Object.assign({}, sh.data.payments[code] || {}, pay);
+          if (d.messages && d.messages.length) {
+            sh.data.groupChat = sh.data.groupChat || { open: true, studentsCanTalk: false, messages: [] };
+            const known = (sh.data.groupChat.messages || []).map(m => m.text);
+            d.messages.forEach(m => {
+              if (known.indexOf(m.body) < 0) sh.data.groupChat.messages.push({ id: "S" + (m.id || Math.random()), at: m.created_at || new Date().toISOString(), from: "المدرس", role: "teacher", text: m.body });
+            });
+          }
+          try { localStorage.setItem("educards.shared.v1", JSON.stringify(sh)); } catch (e) {}
+          location.reload();
+        }
+      }
+    } catch (e) {}
+  })();
+
   let t;
   function toast(msg) {
     const el = $("#toast");

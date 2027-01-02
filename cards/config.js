@@ -59,9 +59,13 @@ window.EDU_CONFIG = {
     minTopup: 100
   },
 
-  // Supabase — سيبها فاضية واشتغل محلي، واملاها لما المشروع يبقى جاهز
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  // Supabase — السيرفر المجاني (خطة Free)
+  supabaseUrl: "https://kliyczjgzuijzpmwawek.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtsaXljempnenVpanpwbXdhd2VrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4NDM5MjYsImV4cCI6MjExNDQxOTkyNn0.60vicBdiB9f4v11bgAKsuvhVC20oI90sEDgP9RewDaU",
+  sync: {
+    url: "https://kliyczjgzuijzpmwawek.supabase.co",
+    key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtsaXljempnenVpanpwbXdhd2VrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4NDM5MjYsImV4cCI6MjExNDQxOTkyNn0.60vicBdiB9f4v11bgAKsuvhVC20oI90sEDgP9RewDaU"
+  },
 
   currentMonth: "يناير",
   locale: "ar-EG"

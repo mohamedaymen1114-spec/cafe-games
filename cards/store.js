@@ -23,20 +23,47 @@ const Store = (() => {
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   // ---------- seed ----------
+  const SUF = ["K7QX","M2RT","P9WD","Q4LN","R8YZ","T3HB","V6KC","W2PF","X9DM","Y5GN","Z7QA","B4RC"];
+  const slotCode = (cardId, seat, i) => String(cardId).replace(/[^0-9]/g, "") + "S" + seat + "-" + (SUF[i] || "AAAA");
+
   function mkCard(id, grade, subject, teacher, fee, names) {
-    const students = names.map((n, i) => ({ id: id.slice(-4) + "S" + (i + 1), name: n[0], phone: n[1], paidCount: n[2] }));
+    const students = names.map((n, i) => ({ id: slotCode(id, i + 1, i), legacy: id.slice(-4) + "S" + (i + 1), name: n[0], phone: n[1], paidCount: n[2] }));
     const payments = {};
     students.forEach(s => {
       payments[s.id] = {};
       MONTHS.forEach((m, i) => { payments[s.id][m] = i < s.paidCount; });
     });
-    return {
+    const card = {
       id, grade, subject, teacher, fee, seats: 10, cost: Math.round(fee * 0.76),
       name: grade + " — " + subject,
       students, payments, posts: [], requests: [],
       absent: [], ratings: {}, attendance: [],
       groupChat: { open: true, studentsCanTalk: true, messages: [] }, quizzes: []
     };
+    // ترحيل الأكواد القديمة (1001S3) للأكواد الجديدة (1001S3-K7QX)
+    const map = {};
+    students.forEach(st => { map[st.legacy] = st.id; });
+    const fixId = x => map[x] || x;
+    card.absent = (card.absent || []).map(fixId);
+    card.attendance = (card.attendance || []).map(r => Object.assign({}, r, { absent: (r.absent || []).map(fixId) }));
+    card.requests = (card.requests || []).map(r => Object.assign({}, r, { studentId: fixId(r.studentId) }));
+    const rk = {};
+    Object.keys(card.ratings || {}).forEach(k => { rk[fixId(k)] = card.ratings[k]; });
+    card.ratings = rk;
+    return card;
+  }
+
+  function remapCard(card) {
+    const map = {};
+    (card.students || []).forEach(st => { if (st.legacy) map[st.legacy] = st.id; });
+    const fix = x => map[x] || x;
+    card.absent = (card.absent || []).map(fix);
+    card.attendance = (card.attendance || []).map(r => Object.assign({}, r, { absent: (r.absent || []).map(fix) }));
+    card.requests = (card.requests || []).map(r => Object.assign({}, r, { studentId: fix(r.studentId) }));
+    const rk = {};
+    Object.keys(card.ratings || {}).forEach(k => { rk[fix(k)] = card.ratings[k]; });
+    card.ratings = rk;
+    return card;
   }
 
   function seed() {
@@ -102,6 +129,7 @@ const Store = (() => {
       { id: "RQ-1042", at: "2027-01-02T00:30:00", sender: "010 2222 1111", receiver: CFG.payments.vodafone, amount: 1500, method: "vodafone", student: "مالك عادل", studentId: "1002S1", status: "pending", proof: "receipt2.png" }
     ];
 
+    [c1, c2].forEach(remapCard);
     return { cards: [c1, c2], activeId: c1.id, version: 2 };
   }
 
@@ -115,6 +143,22 @@ const Store = (() => {
     messages: { pending: "تم إرسال الطلب، انتظر من يوم لثلاثة أيام", rejected: "التحويل مش واضح، ابعت صورة تانية" },
     security: { backupDaily: true }
   })));
+
+  // ---------- المزامنة (السيرفر طبقة زيادة — التطبيق شغال من غيره) ----------
+  const SY = (typeof Hisabi !== "undefined") ? Hisabi : null;
+  function syncRec(op) { try { if (SY) SY.record(op); } catch (e) {} }
+  function monthDate(m) {
+    const i = MONTHS.indexOf(m);
+    const year = i <= 3 ? 2026 : 2027;      // سبتمبر..ديسمبر 2026 · يناير..أغسطس 2027
+    return year + "-" + String((i + 9) % 12 + 1).padStart(2, "0") + "-01";
+  }
+  try {
+    if (SY && CFG.sync) {
+      SY.config(CFG.sync);
+      const c0 = active();
+      if (c0 && c0.syncKey) SY.setCard({ code: c0.id, key: c0.syncKey, subject: c0.subject, stage: c0.grade, color: CFG.primary });
+    }
+  } catch (e) {}
 
   const subs = [];
   function save() { saveJSON(DKEY, db); subs.forEach(fn => fn()); }
@@ -131,12 +175,39 @@ const Store = (() => {
     // الكروت
     cards() { return db.cards.map(c => ({ id: c.id, name: c.name, grade: c.grade, subject: c.subject, teacher: c.teacher, fee: c.fee, students: c.students.length })); },
     activeId() { return active().id; },
-    switchCard(id) { if (db.cards.some(c => c.id === id)) { db.activeId = id; save(); } },
+    switchCard(id) {
+      const c = db.cards.find(x => x.id === id);
+      if (!c) return;
+      db.activeId = id; save();
+      try {
+        if (SY && c.syncKey) SY.setCard({ code: c.id, key: c.syncKey, subject: c.subject, stage: c.grade, color: CFG.primary });
+        else if (SY) SY.setCard({ code: c.id, key: "", subject: c.subject, stage: c.grade, color: CFG.primary });
+      } catch (e) {}
+    },
+    // تشغيل المزامنة لكارت موجود (بيولّد مفتاح)
+    enableSync() {
+      if (!SY) return null;
+      const c = active();
+      if (!c.syncKey) c.syncKey = SY.newCardKey();
+      save();
+      SY.setCard({ code: c.id, key: c.syncKey, subject: c.subject, stage: c.grade, color: CFG.primary });
+      syncRec({ t: "card", code: c.id, subject: c.subject, stage: c.grade, color: CFG.primary });
+      return { key: c.syncKey, text: SY.cardKeyForSharing() };
+    },
+    syncPending() { try { return SY ? SY.pending() : 0; } catch (e) { return 0; } },
+    syncNow() { try { return SY ? SY.sync() : null; } catch (e) { return null; } },
+    syncCard() { try { return SY ? SY.card() : null; } catch (e) { return null; } },
     addCard({ grade, subject, teacher, fee }) {
       const n = db.cards.length + 1;
       const card = mkCard("EDU-" + (1000 + n), grade, subject, teacher, Number(fee) || settings.prices.cardMonthly, []);
       card.groupLink = arguments[0] && arguments[0].groupLink ? arguments[0].groupLink : "";
+      if (SY) {
+        const key = SY.newCardKey();
+        card.syncKey = key;
+        SY.setCard({ code: card.id, key, subject: card.subject, stage: card.grade, color: CFG.primary });
+      }
       db.cards.push(card); db.activeId = card.id; save();
+      syncRec({ t: "card", code: card.id, subject: card.subject, stage: card.grade, color: CFG.primary });
       return card;
     },
     card() {
@@ -175,18 +246,20 @@ const Store = (() => {
       c.payments[studentId] = c.payments[studentId] || {};
       c.payments[studentId][month] = !c.payments[studentId][month];
       save();
+      syncRec({ t: "payment", slot: studentId, month: monthDate(month), paid: !!c.payments[studentId][month] });
       return c.payments[studentId][month];
     },
     collectAll(month) {
       const c = active(); let n = 0;
       c.students.forEach(s => {
         c.payments[s.id] = c.payments[s.id] || {};
-        if (!c.payments[s.id][month]) { c.payments[s.id][month] = true; n++; }
+        if (!c.payments[s.id][month]) { c.payments[s.id][month] = true; n++; syncRec({ t: "payment", slot: s.id, month: monthDate(month), paid: true }); }
       });
       save(); return n;
     },
     removeStudent(id) {
       const c = active();
+      syncRec({ t: "slot_delete", slot: id });
       c.students = c.students.filter(s => s.id !== id);
       delete c.payments[id]; delete (c.ratings || {})[id];
       c.absent = (c.absent || []).filter(x => x !== id);
@@ -204,11 +277,14 @@ const Store = (() => {
     },
     addStudent(name, phone) {
       const c = active();
-      const id = c.id.slice(-4) + "S" + (c.students.length + 1);
+      const seat = c.students.length + 1;
+      const id = (window.Hisabi ? Hisabi.newSlotCode(c.id, seat) : slotCode(c.id, seat, seat - 1));
       c.students.push({ id, name, phone, paidCount: 0 });
       c.payments[id] = {};
       MONTHS.forEach(m => c.payments[id][m] = false);
-      save(); return id;
+      save();
+      syncRec({ t: "slot", slot: id, seat_no: seat, active: true });
+      return id;
     },
 
     // لينك جروب الواتس بتاع الكارت
@@ -250,7 +326,9 @@ const Store = (() => {
       const rec = { id, date, lesson: lesson || "", absent: (absent || []).slice() };
       c.attendance.unshift(rec);
       c.absent = rec.absent.slice();     // النهارده = آخر تسجيل
-      save(); return rec;
+      save();
+      c.students.forEach(st => syncRec({ t: "attendance", slot: st.id, day: date, status: (absent || []).indexOf(st.id) >= 0 ? "absent" : "present" }));
+      return rec;
     },
     attendanceOf(studentId) {
       const c = active();
@@ -297,7 +375,9 @@ const Store = (() => {
     setRating(studentId, stars, note) {
       const c = active(); c.ratings = c.ratings || {};
       c.ratings[studentId] = { stars, note: note || "" };
-      save(); return c.ratings[studentId];
+      save();
+      syncRec({ t: "grade", slot: studentId, title: "تقييم المدرس", score: stars, max_score: 5 });
+      return c.ratings[studentId];
     },
     // الشهادات: اللي خلّص كل شهور السنة لحد الشهر الحالي
     certificateDue() {
@@ -345,7 +425,9 @@ const Store = (() => {
       const c = active();
       const id = "P-" + (300 + c.posts.length);
       const row = Object.assign({ id, at: new Date().toISOString(), pinned: false, kind: "اعلان", audience: "all" }, p);
-      c.posts = [row].concat(c.posts); save(); return row;
+      c.posts = [row].concat(c.posts); save();
+      syncRec({ t: "message", body: row.title + ": " + row.body });
+      return row;
     },
     removePost(id) { const c = active(); c.posts = c.posts.filter(p => p.id !== id); save(); },
     pinPost(id) { const c = active(); c.posts = c.posts.map(p => p.id === id ? Object.assign({}, p, { pinned: !p.pinned }) : p); save(); },

@@ -17,6 +17,17 @@
     const card = Store.card();
     const students = Store.students();
     screen.innerHTML = `
+      <div class="sect" style="margin:4px 20px 8px 20px"><h3>المزامنة</h3><span class="more">${Store.syncPending() ? Store.syncPending() + " في الطابور" : "مفيش معلّق"}</span></div>
+      <div class="panel" style="margin:0 16px 10px;padding:12px 13px">
+        <div style="font-size:8.5px;color:#8CA69C;line-height:1.9">السيرفر طبقة زيادة — التطبيق شغال من غيره. اللي بيتبعت: كود الكارت + كود الطالب + الدفع/الحضور/الدرجات/رسايل المدرس. <b style="color:#F0DCA6">مفيش أسماء ولا أرقام.</b></div>
+        ${Store.syncCard() && Store.syncCard().key
+          ? `<div class="btn btn-ghost" id="sync-now" style="margin-top:9px;height:38px;border-radius:12px"><span>ارفع اللي في الطابور (${Store.syncPending()})</span></div>
+             <div class="btn btn-ghost" id="sync-key" style="margin-top:8px;height:38px;border-radius:12px"><span>احتفظ بمفتاح الكارت</span></div>
+             <div style="font-size:8px;color:#7FD3A8;margin-top:7px">المزامنة مفعّلة للكارت ده</div>`
+          : `<div class="btn btn-gold" id="sync-on" style="margin-top:9px;height:38px;border-radius:12px"><span>فعّل المزامنة للكارت</span></div>
+             <div style="font-size:8px;color:#7E948B;margin-top:7px">بيولّد مفتاح للكارت — احتفظ بيه، من غيره مش هتقدر تعدّل من تليفون تاني.</div>`}
+      </div>
+
       <div class="sect" style="margin:4px 20px 8px 20px"><h3>الكارت على واتساب</h3><span class="more">من غير سيرفر</span></div>
       <div class="panel" style="margin:0 16px 10px;padding:12px 13px">
         <label style="display:block;font-size:9px;color:#8CA69C;margin:0 2px 5px">لينك جروب الواتس للكارت ده</label>
@@ -77,6 +88,31 @@
           <div style="font-size:8px;color:#7E948B;margin-top:8px">كل شهر بيتغيّر بضغطة منك — مفيش أي تسجيل تلقائي.</div>
         </div>`;
       })() : ""}`;
+
+    const sOn = $("#sync-on");
+    if (sOn) sOn.onclick = () => {
+      const r = Store.enableSync();
+      if (!r) return toast("مش قادر أفعّل المزامنة");
+      toast("اتفعّلت — احتفظ بالمفتاح");
+      render();
+    };
+    const sNow = $("#sync-now");
+    if (sNow) sNow.onclick = async () => {
+      const r = await Store.syncNow();
+      toast(r && r.offline ? "مفيش نت — الطابور مستني" : "اترفع");
+      render();
+    };
+    const sKey = $("#sync-key");
+    if (sKey) sKey.onclick = () => {
+      const c = Store.syncCard();
+      const txt = (typeof Hisabi !== "undefined") ? Hisabi.cardKeyForSharing() : "";
+      if (!txt) return toast("مفيش مفتاح");
+      const el = document.createElement("textarea");
+      el.value = txt; document.body.appendChild(el); el.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      el.remove();
+      toast("المفتاح اتنسخ — ابعته لنفسك");
+    };
 
     $("#grp-save").onclick = () => {
       Store.setGroupLink($("#grp-link").value);
