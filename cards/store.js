@@ -66,9 +66,10 @@ const Store = (() => {
     return card;
   }
 
-  // كود الكارت: عشوائي مش متسلسل. السيرفر بيقبل EDU- + ٤ أرقام، فبنولّد ٤ أرقام عشوائية
+  // كود الكارت: عشوائي ٨ خانات (حروف كابيتال + أرقام) — السيرفر بيقبل EDU- + ٤ لـ٨
   function newCardCode() {
     const used = new Set(db.cards.map(c => c.id));
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // من غير الحروف اللي بتتلخبط
     const rnd = (n) => {
       if (window.crypto && crypto.getRandomValues) {
         const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0] % n;
@@ -76,7 +77,10 @@ const Store = (() => {
       return Math.floor(Math.random() * n);
     };
     let code = "";
-    do { code = "EDU-" + String(1000 + rnd(9000)); } while (used.has(code));
+    do {
+      code = "EDU-";
+      for (let i = 0; i < 8; i++) code += A[rnd(A.length)];
+    } while (used.has(code));
     return code;
   }
 
