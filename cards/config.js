@@ -67,6 +67,14 @@ window.EDU_CONFIG = {
     key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtsaXljempnenVpanpwbXdhd2VrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4NDM5MjYsImV4cCI6MjExNDQxOTkyNn0.60vicBdiB9f4v11bgAKsuvhVC20oI90sEDgP9RewDaU"
   },
 
+  // جروب التطبيق على واتساب — اللينك بيتحط هنا أول ما يتبعت (فاضي = اللوحة بتقول «قريب»)
+  appGroup: "",
+
   currentMonth: "يناير",
   locale: "ar-EG"
+};
+
+// رابط جروب التطبيق (فاضي لحد ما يتبعت اللينك الرسمي)
+window.appGroupLink = function () {
+  try { return (window.EDU_CONFIG && window.EDU_CONFIG.appGroup) || ""; } catch (e) { return ""; }
 };

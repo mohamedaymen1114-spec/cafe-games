@@ -1,0 +1,39 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/logo-192.png">
+<title>Teacher Assistant</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.in{min-height:42px;border-radius:12px;padding:0 12px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.in input{flex:1;background:none;border:0;outline:0;color:#EAF3EE;font-family:"IBM Plex Sans Arabic",Cairo;font-size:11px;text-align:right}
+.mini{border-radius:9px;padding:5px 9px;font-size:9px;font-weight:700;border:1px solid rgba(255,255,255,.14);color:#CFE0D8;background:rgba(255,255,255,.05);cursor:pointer}
+</style>
+</head><body data-role="teacher">
+<div class="phone">
+  <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
+
+  <div class="hd">
+    <a href="card.html" id="back-link" style="text-decoration:none"><div class="ibtn"><span class="i i-chev" style="transform:rotate(180deg)"></span></div></a>
+    <div class="grow"><div class="ttl" style="font-size:18px">أوائل الطلاب</div><div class="sub" id="sub"></div></div>
+    <div class="ibtn" id="live-dot" title="لحظي"><span class="i i-spark"></span></div>
+  </div>
+
+  <div id="screen"></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="sync.js"></script>
+<script src="store.js"></script>
+<script src="guard.js"></script>
+<script src="icons.js"></script>
+<script src="cardkit.js"></script>
+<script src="top.js"></script>
+<script src="nav.js"></script>
+</body></html>

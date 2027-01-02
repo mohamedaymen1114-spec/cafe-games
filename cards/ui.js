@@ -110,16 +110,7 @@
         </a>
       </div>
 
-      ${Store.isDemo && Store.isDemo() ? `
-      <div style="margin:12px 16px 0;border-radius:14px;padding:11px 12px;background:rgba(240,220,166,.1);border:1px dashed rgba(231,201,126,.55)">
-        <div style="display:flex;align-items:center;gap:9px">
-          <div style="flex:1">
-            <div style="font-size:10.5px;font-weight:900;color:#F4E2AE">كارت تجريبي — مثال</div>
-            <div style="font-size:8.5px;color:#8CA69C;margin-top:3px;line-height:1.8">الأرقام اللي تحت (${Store.students().length} طالب و${(Number(Store.totalCollected ? Store.totalCollected() : 0) || 0).toLocaleString("en-US")} ج.م) مش حقيقية — دي بيانات مثال عشان تشوف الشكل.</div>
-          </div>
-          <div class="mini del" id="rm-demo" style="flex:0 0 auto;padding:7px 10px">امسحه</div>
-        </div>
-      </div>` : ""}
+
 
       <!-- كارت جديد — واضح من أول الشاشة -->
       <div style="margin:12px 16px 0">
@@ -320,16 +311,6 @@
     clearTimeout(t);
     t = setTimeout(() => el.classList.remove("show"), 1900);
   }
-
-  // تفويض: البانر بيترسم من جديد مع كل render
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("#rm-demo");
-    if (!b) return;
-    if (!confirm("تمسح الكارت التجريبي وكل بيانات المثال؟")) return;
-    Store.removeDemo();
-    toast("اتشال الكارت التجريبي");
-    location.href = "index.html";
-  });
 
   const _br = $("#btn-reset");
   if (_br) _br.onclick = () => {

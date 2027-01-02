@@ -22,6 +22,18 @@ const Store = (() => {
   }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
+  // ---------- ألوان الكروت (كل كارت بلونه) ----------
+  const PALETTE = [
+    { id: "gold",    main: "#E7C97E", deep: "#8C6320" },
+    { id: "emerald", main: "#7FD3A8", deep: "#0F7A4C" },
+    { id: "sky",     main: "#8FB8F0", deep: "#1F5C9E" },
+    { id: "rose",    main: "#F2A0BC", deep: "#9B2E56" },
+    { id: "amber",   main: "#F0B57A", deep: "#9A5A17" },
+    { id: "violet",  main: "#BBA6F0", deep: "#55349B" },
+    { id: "teal",    main: "#7FD5D8", deep: "#0E6B70" }
+  ];
+  const colorAt = i => PALETTE[(Number(i) || 0) % PALETTE.length];
+
   // ---------- seed ----------
   const SUF = ["K7QX","M2RT","P9WD","Q4LN","R8YZ","T3HB","V6KC","W2PF","X9DM","Y5GN","Z7QA","B4RC"];
   const slotCode = (cardId, seat, i) => String(cardId).replace(/[^0-9]/g, "") + "S" + seat + "-" + (SUF[i] || "AAAA");
@@ -36,9 +48,11 @@ const Store = (() => {
     const card = {
       id, grade, subject, teacher, fee, seats: 10, cost: Math.round(fee * 0.76),
       name: grade + " — " + subject,
+      color: colorAt(db.cards.length).main,
+      createdAt: new Date().toISOString(),
       students, payments, posts: [], requests: [],
       absent: [], ratings: {}, attendance: [],
-      groupChat: { open: true, studentsCanTalk: true, messages: [] }, quizzes: []
+      groupChat: { open: true, studentsCanTalk: true, messages: [] }, quizzes: [], grades: []
     };
     // ترحيل الأكواد القديمة (1001S3) للأكواد الجديدة (1001S3-K7QX)
     const map = {};
@@ -89,6 +103,16 @@ const Store = (() => {
     return { version: 2, activeId: null, cards: [] };
   }
   let db = loadJSON(DKEY, null) || seed();
+  // ترحيل ناعم: أي كارت قديم بياخد لونه وتاريخه لو مش موجودين
+  (function migrateCards() {
+    let touched = false;
+    (db.cards || []).forEach((c, i) => {
+      if (!c.color) { c.color = colorAt(i).main; touched = true; }
+      if (!c.createdAt) { c.createdAt = new Date().toISOString(); touched = true; }
+      if (!c.grades) { c.grades = []; touched = true; }
+    });
+    if (touched) { try { localStorage.setItem(DKEY, JSON.stringify(db)); } catch (e) {} }
+  })();
 
   const settings = loadJSON(SKEY, JSON.parse(JSON.stringify({
     prices: CFG.prices,
@@ -179,12 +203,17 @@ const Store = (() => {
     if (!phone) return;
     let bar = document.querySelector("#subbar");
     const days = s.days_left;
+    subSuspended = (s.known && s.active === false);
+    if (subSuspended) {                      // التوقف له بانر واحد بس (اللي فيه زرار الشحن)
+      const old = document.querySelector("#subbar");
+      if (old) old.remove();
+      return;
+    }
     let text, bg, fg, clickable = true;
     if (!s.known || s.active === null) { text = "الكارت لسه مش مفعّل — ادفع أول شهر"; bg = "rgba(231,201,126,.16)"; fg = "#F0DCA6"; }
     else if (s.active && (days === null || days > s.grace_days)) { text = "الكارت شغال — فاضل " + days + " يوم"; bg = "rgba(127,211,168,.14)"; fg = "#9FE7C0"; }
     else if (s.active) { text = "فاضل " + Math.max(0, days) + " يوم مهلة — ادفع " + s.price + " ج.م"; bg = "rgba(231,201,126,.2)"; fg = "#F0DCA6"; }
     else { text = "الاشتراك خلص — ادفع " + s.price + " ج.م عشان ترجع تشتغل"; bg = "rgba(240,167,167,.16)"; fg = "#F0A7A7"; }
-    subSuspended = (s.known && s.active === false);
     if (!bar) {
       bar = document.createElement("div");
       bar.id = "subbar";
@@ -198,19 +227,34 @@ const Store = (() => {
     bar.style.color = fg;
     bar.innerHTML = `<span style="flex:1;text-align:right">${text}</span><span style="font-size:8px;opacity:.8">التفاصيل ›</span>`;
   }
-  // قفل المدرس لو الاشتراك خلص: أي دوسة تقول «تأكد من الاشتراك»
-  document.addEventListener("click", (e) => {
-    if (!subSuspended) return;
-    if (e.target.closest("#subbar")) return;
-    e.preventDefault(); e.stopPropagation();
-    subToast("تأكد من الاشتراك — ادفع ٥٠ جنيه");
-  }, true);
+  // ---------- حالة التوقف: بتمنع الكتابة على الكارت، ومش بتمنع الدفع ----------
+  // قاعدة ثابتة: شاشات الدفع والرصيد والاشتراك والإعدادات والتنقل شغالة دايمًا.
+  const PAY_PAGES = ["topup.html", "sub.html", "settings.html", "index.html", "mycards.html",
+    "card.html", "start.html", "login.html", "admin.html", "admin-ai.html", "assistant.html", "addcard.html"];
+  const pageName = () => (location.pathname.split("/").pop() || "index.html");
+  const payOpen = () => PAY_PAGES.indexOf(pageName()) >= 0;
+  function lockBanner() {
+    if (!subSuspended || payOpen()) return;
+    const phone = document.querySelector(".phone");
+    if (!phone || document.querySelector("#lockbar")) return;
+    const s = subOf();
+    const bar = document.createElement("div");
+    bar.id = "lockbar";
+    bar.style.cssText = "position:sticky;top:0;z-index:45;margin:0 12px 8px;border-radius:12px;padding:9px 11px;display:flex;align-items:center;gap:8px;font-size:9.5px;font-weight:800;background:rgba(240,167,167,.16);border:1px solid rgba(240,167,167,.45);color:#F6C4C4";
+    bar.innerHTML = `<span style="flex:1">الكارت متوقف — اشحن رصيدك${s.days_left !== null && s.days_left < 0 ? "" : ""}</span>
+      <span style="background:linear-gradient(160deg,#FCEBC2,#E4BC66 45%,#B5852F);color:#12261D;border-radius:9px;padding:5px 10px;font-weight:900;cursor:pointer" id="lock-go">اشحن رصيدك</span>`;
+    const sb = phone.querySelector(".sb");
+    if (sb && sb.nextSibling) phone.insertBefore(bar, sb.nextSibling); else phone.insertBefore(bar, phone.firstChild);
+    const go = bar.querySelector("#lock-go");
+    if (go) go.onclick = () => { location.href = "topup.html"; };
+  }
   document.addEventListener("DOMContentLoaded", () => {
     if (!SY) return;
     if (document.body.getAttribute("data-role") !== "teacher") return;
     paintSubBar();
-    refreshSub().then(paintSubBar).catch(() => {});
-    setInterval(() => { refreshSub().then(paintSubBar).catch(() => {}); }, 10 * 60 * 1000);
+    lockBanner();
+    refreshSub().then(() => { paintSubBar(); lockBanner(); }).catch(() => {});
+    setInterval(() => { refreshSub().then(() => { paintSubBar(); lockBanner(); }).catch(() => {}); }, 10 * 60 * 1000);
   });
 
   const subs = [];
@@ -218,8 +262,9 @@ const Store = (() => {
 
   const EMPTY_CARD = {
     id: "", name: "", grade: "", subject: "", teacher: "", fee: 0, seats: 0, cost: 0, empty: true,
+    color: "#E7C97E", createdAt: "",
     students: [], payments: {}, posts: [], requests: [], absent: [], ratings: {}, attendance: [],
-    expenses: [], books: [], private: {}, comments: [], groupChat: { open: true, studentsCanTalk: false, messages: [] }, quizzes: []
+    expenses: [], books: [], private: {}, comments: [], groupChat: { open: true, studentsCanTalk: false, messages: [] }, quizzes: [], grades: []
   };
   function active() {
     return db.cards.find(c => c.id === db.activeId) || db.cards[0] || EMPTY_CARD;
@@ -232,7 +277,30 @@ const Store = (() => {
     subscribe(fn) { subs.push(fn); return () => subs.splice(subs.indexOf(fn), 1); },
 
     // الكروت
-    cards() { return db.cards.map(c => ({ id: c.id, name: c.name, grade: c.grade, subject: c.subject, teacher: c.teacher, fee: c.fee, students: c.students.length })); },
+    cards() {
+      return db.cards.map((c, i) => ({
+        id: c.id, name: c.name, grade: c.grade, subject: c.subject, teacher: c.teacher, fee: c.fee,
+        color: c.color || colorAt(i).main, createdAt: c.createdAt || "", index: i,
+        students: c.students.length,
+        paidNow: c.students.filter(s => c.payments && c.payments[s.id] && c.payments[s.id][CFG.currentMonth]).length,
+        collected: c.students.reduce((sum, s) => sum + MONTHS.filter(m => c.payments && c.payments[s.id] && c.payments[s.id][m]).length * (Number(c.fee) || 0), 0),
+        grades: (c.grades || []).length,
+        posts: (c.posts || []).length,
+        chat: ((c.groupChat && c.groupChat.messages) || []).length,
+        open: !c.groupChat || c.groupChat.open !== false
+      }));
+    },
+    palette() { return PALETTE.slice(); },
+    colorOf(id) { const i = db.cards.findIndex(c => c.id === id); return colorAt(i < 0 ? 0 : i); },
+    updateCard(patch) {
+      const c = active();
+      Object.keys(patch || {}).forEach(k => {
+        if (["subject", "grade", "teacher", "groupLink"].indexOf(k) >= 0) c[k] = String(patch[k] || "").trim();
+      });
+      if (patch && patch.fee !== undefined) c.fee = Math.max(0, Number(patch.fee) || 0);
+      c.name = (c.grade || "") + " — " + (c.subject || "");
+      save(); return api.card();
+    },
     activeId() { return active().id; },
     switchCard(id) {
       const c = db.cards.find(x => x.id === id);
@@ -369,21 +437,6 @@ const Store = (() => {
       const r = await SY.requestMonthly(note || "", proofPath || null);
       if (r && !r.error) await refreshSub();
       return r;
-    },
-
-    // ---------- الكارت التجريبي ----------
-    isDemo() { return !!active().demo; },
-    demoCount() { return db.cards.filter(c => c.demo).length; },
-    removeDemo() {
-      db.cards = db.cards.filter(c => !c.demo);
-      if (!db.cards.length) {
-        // نسيبه على كارت فاضي حقيقي بدل ما التطبيق يبقى من غير كارت
-        const empty = mkCard(newCardCode(), "أولى ثانوي", "مادة", settings.branding.teacherPhone, settings.prices.cardMonthly, []);
-        db.cards.push(empty);
-      }
-      db.activeId = db.cards[0].id;
-      save();
-      return { cards: db.cards.length };
     },
 
     // ---------- الرصيد (محفظة المدرس) ----------
@@ -583,6 +636,94 @@ const Store = (() => {
       if (role === "student" && !c.groupChat.studentsCanTalk) return { error: "المدرس قافل الكلام للطلاب" };
       const msg = { id: "G-" + (Date.now() % 100000), at: new Date().toISOString(), from, role, text };
       c.groupChat.messages.push(msg); save(); return { message: msg };
+    },
+
+    // ---------- الدرجات (امتحانات بدرجة لكل طالب) ----------
+    grades() { return (active().grades || []).slice().sort((a, b) => String(a.at || "").localeCompare(String(b.at || ""))); },
+    addGrade(title, max, at) {
+      const c = active();
+      c.grades = c.grades || [];
+      const g = {
+        id: "EX-" + Date.now().toString(36).toUpperCase().slice(-5),
+        title: String(title || "").trim() || "امتحان",
+        max: Math.max(1, Number(max) || 20),
+        at: at || new Date().toISOString(),
+        scores: {}
+      };
+      c.grades.push(g); save(); return g;
+    },
+    removeGrade(id) { const c = active(); c.grades = (c.grades || []).filter(g => g.id !== id); save(); },
+    setScore(gradeId, studentId, score) {
+      const c = active();
+      const g = (c.grades || []).find(x => x.id === gradeId);
+      if (!g) return null;
+      g.scores = g.scores || {};
+      if (score === "" || score === null || score === undefined) { delete g.scores[studentId]; }
+      else {
+        const v = Math.max(0, Math.min(Number(g.max) || 0, Number(score) || 0));
+        g.scores[studentId] = v;
+        syncRec({ t: "grade", slot: studentId, title: g.title, score: v, max_score: g.max });
+      }
+      save(); return g.scores[studentId];
+    },
+    scoreOf(studentId, gradeId) {
+      const g = (active().grades || []).find(x => x.id === gradeId);
+      return g && g.scores ? g.scores[studentId] : undefined;
+    },
+    // مؤشر التفوق: الحضور ٣٠ · الدرجات ٤٠ · الالتزام ٢٠ · التقييم ١٠ (بيتوزن على المتاح)
+    excellence(studentId) {
+      const c = active();
+      const lessons = (c.attendance || []).length;
+      const absent = api.attendanceOf(studentId).length;
+      const attendance = lessons ? Math.round((lessons - absent) / lessons * 100) : null;
+      const gs = api.grades();
+      let got = 0, maxTot = 0;
+      gs.forEach(g => {
+        const v = g.scores ? g.scores[studentId] : undefined;
+        if (typeof v === "number" && Number(g.max) > 0) { got += v; maxTot += Number(g.max); }
+      });
+      const grades = maxTot ? Math.round(got / maxTot * 100) : null;
+      const ytd = api.ytdMonths();
+      const paid = ytd.filter(m => api.isPaid(studentId, m)).length;
+      const commit = ytd.length ? Math.round(paid / ytd.length * 100) : null;
+      const r = (c.ratings || {})[studentId];
+      const rating = r && r.stars ? Math.round(Number(r.stars) / 5 * 100) : null;
+      const parts = [
+        { key: "attendance", name: "الحضور", value: attendance, weight: 30 },
+        { key: "grades", name: "الدرجات", value: grades, weight: 40 },
+        { key: "commit", name: "الالتزام", value: commit, weight: 20 },
+        { key: "rating", name: "التقييم", value: rating, weight: 10 }
+      ];
+      let wsum = 0, acc = 0;
+      parts.forEach(p => { if (p.value !== null) { wsum += p.weight; acc += p.value * p.weight; } });
+      const total = wsum ? Math.round(acc / wsum) : 0;
+      const level = total >= 85 ? { name: "متفوق", color: "#7FD3A8" }
+        : total >= 70 ? { name: "جيد جدًا", color: "#8FB8F0" }
+        : total >= 55 ? { name: "جيد", color: "#F0DCA6" }
+        : { name: "محتاج متابعة", color: "#F0A7A7" };
+      return { total, level, parts, known: wsum > 0, got, maxTot };
+    },
+    ranking() {
+      return active().students
+        .map(s => ({ id: s.id, name: s.name, phone: s.phone, ex: api.excellence(s.id) }))
+        .sort((a, b) => b.ex.total - a.ex.total || String(a.name).localeCompare(String(b.name)));
+    },
+
+    // دمج آمن للي جاي من السيرفر: بنضيف بس، مش بنمسح ومش بنعدّل
+    mergeRemote(data) {
+      const c = active();
+      if (!c || !data) return false;
+      let touched = false;
+      const msgs = data.messages || data.chat || (data.groupChat && data.groupChat.messages) || [];
+      if (Array.isArray(msgs) && msgs.length) {
+        c.groupChat = c.groupChat || { open: true, studentsCanTalk: true, messages: [] };
+        const have = new Set((c.groupChat.messages || []).map(m => m && m.id));
+        msgs.forEach(m => { if (m && m.id && !have.has(m.id)) { c.groupChat.messages.push(m); touched = true; } });
+        c.groupChat.messages.sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+      }
+      if (data.status && typeof data.status === "object") { c.subState = data.status; touched = true; }
+      if (touched) save();
+      return touched;
     },
 
     // الاختبارات

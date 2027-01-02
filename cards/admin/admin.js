@@ -540,13 +540,8 @@
       if (n1 !== n2) return toast("التأكيد مش مطابق");
       pwSave.classList.add("is-busy");
       try {
-        const args = { p_phone: phone(), p_old: oldPw, p_new: n1 };
-        try { await call("admin_change_password", args, true); }
-        catch (e) {
-          const m = String((e && (e.code || e.message)) || "");
-          if (!/PGRST202|does not exist|Could not find the function/i.test(m)) throw e;
-          await call("admin_change_password", args, false);   // لو الدالة مش بتاخد p_key
-        }
+        // admin_change_password(p_phone, p_old, p_new) — مفيش p_key، والهوية بتتأكد من الباسورد القديم
+        await call("admin_change_password", { p_phone: phone(), p_old: oldPw, p_new: n1 }, false);
         // السيرفر بيبطّل كل الجلسات القديمة → دخول تاني
         setKey(""); setExp(""); cache = {}; openCard = null; tab = "overview"; sessionDead = true;
         login("اتغيّر الباسورد — ادخل بالباسورد الجديد");
@@ -556,6 +551,7 @@
         if (e.expired) return;
         if (c.indexOf("WEAK_PASSWORD") >= 0) return toast("الباسورد الجديد ٨ حروف على الأقل");
         if (c.indexOf("BAD_CREDENTIALS") >= 0) return toast("الباسورد القديم غلط");
+        if (c.indexOf("TOO_MANY") >= 0) return toast("محاولات كتير — استنى ١٥ دقيقة");
         toast("مش قادر أغيّره: " + c);
       }
     };

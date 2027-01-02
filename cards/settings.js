@@ -21,8 +21,33 @@
     const card = Store.card ? Store.card() : null;
     const teacher = Store.settings().branding.teacherPhone;
 
+    const grp = (window.appGroupLink ? window.appGroupLink() : "");
     screen.innerHTML = `
-      <div class="sect" style="margin:4px 20px 8px 20px"><h3>الشكل</h3><span class="more">${p.theme === "light" ? "نهاري" : "ليلي"}</span></div>
+      <div class="sect" style="margin:4px 20px 8px 20px"><h3>الإعدادات السريعة</h3><span class="more">٣ خيارات</span></div>
+      <div style="margin:0 16px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <a class="opt" href="settings.html#logo" data-jump="logo">
+          <span style="display:block;width:22px;height:22px;margin:0 auto 6px">${ICO.svg("award", 22)}</span>
+          <span class="l">إعدادات اللوجو</span></a>
+        <a class="opt" href="settings.html#app" data-jump="app">
+          <span style="display:block;width:22px;height:22px;margin:0 auto 6px">${ICO.svg("gear", 22)}</span>
+          <span class="l">إعدادات التطبيق</span></a>
+        <a class="opt" href="${grp || "#group"}" id="grp-tile" ${grp ? 'target="_blank" rel="noopener"' : ""}>
+          <span style="display:block;width:22px;height:22px;margin:0 auto 6px">${ICO.svg("whats", 22)}</span>
+          <span class="l">جروب وحل المشكلة</span></a>
+      </div>
+
+      <div id="group" class="panel" style="margin:6px 16px 10px;padding:12px 13px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="display:block;width:20px;height:20px">${ICO.svg("whats", 20)}</span>
+          <div style="flex:1">
+            <div style="font-size:11px;font-weight:800;color:#FFF6DE">جروب التطبيق على واتساب</div>
+            <div style="font-size:8.5px;color:#8CA69C;margin-top:2px;line-height:1.8">كل تحديثات التطبيق بتنزل في الجروب — والمدرس والطالب يقدروا ينضموا.</div>
+          </div>
+        </div>
+        <div id="grp-btn" class="btn ${grp ? "btn-gold" : "btn-ghost"}" style="margin-top:10px;height:40px;border-radius:12px"><span>${grp ? "افتح الجروب" : "اللينك قريب — هيتحدد هنا"}</span></div>
+      </div>
+
+      <div id="app" class="sect" style="margin:14px 20px 8px 20px"><h3>الشكل</h3><span class="more">${p.theme === "light" ? "نهاري" : "ليلي"}</span></div>
       <div class="panel" style="margin:0 16px 10px;padding:13px">
         <div style="display:flex;gap:8px">
           <div class="btn ${p.theme === "dark" ? "btn-gold" : "btn-ghost"}" data-theme="dark" style="flex:1;height:42px;border-radius:12px"><span>الوضع الليلي</span></div>
@@ -46,7 +71,6 @@
           <div class="btn ${p.lang === "ar" ? "btn-gold" : "btn-ghost"}" data-lang="ar" style="flex:1;height:42px;border-radius:12px"><span>العربية</span></div>
           <div class="btn ${p.lang === "en" ? "btn-gold" : "btn-ghost"}" data-lang="en" style="flex:1;height:42px;border-radius:12px"><span>English</span></div>
         </div>
-        <div style="font-size:8.5px;color:#8CA69C;margin-top:8px;line-height:1.9">التطبيق عربي بالكامل. اختيار English بيتحفظ ويغيّر شاشة الإعدادات والتابات بس دلوقتي — الترجمة الكاملة محتاجة شغل لوحده.</div>
       </div>
 
       <div class="sect" style="margin:14px 20px 9px 20px"><h3>الكارت</h3><span class="more">${card ? card.id : ""}</span></div>
@@ -75,6 +99,16 @@
         <div class="btn btn-ghost" id="logout" style="height:44px;border-radius:13px"><span>تسجيل الخروج</span></div>
       </div>`;
 
+    const gb = $("#grp-btn");
+    if (gb) gb.onclick = () => {
+      const g = (window.appGroupLink ? window.appGroupLink() : "");
+      if (g) location.href = g; else toast("اللينك لسه ماوصلش — هيتحدد هنا أول ما يتبعت");
+    };
+    screen.querySelectorAll("[data-jump]").forEach(el => el.onclick = (e) => {
+      e.preventDefault();
+      const t = document.getElementById(el.dataset.jump);
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     screen.querySelectorAll("[data-theme]").forEach(el => el.onclick = () => {
       Store.setPref("theme", el.dataset.theme); applyTheme(el.dataset.theme); toast("اتحفظ"); render();
     });

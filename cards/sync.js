@@ -183,6 +183,49 @@ const Hisabi = (() => {
     return rpc('teacher_status', { p_code: c.code, p_key: c.key });
   };
 
+  // ---------- إعدادات السيرفر (السعر من السيرفر، مش من الكود) ----------
+  const APP_CFG_KEY = 'hisabi.appcfg.v2';
+  const appConfig = async (force) => {
+    const cached = read(APP_CFG_KEY, null);
+    if (!force && cached && cached.data && (Date.now() - (cached.at || 0) < 10 * 60 * 1000)) return cached.data;
+    try {
+      const d = await rpc('app_config', {});
+      if (d) { write(APP_CFG_KEY, { at: Date.now(), data: d }); return d; }
+    } catch (e) {}
+    return cached && cached.data ? cached.data : null;
+  };
+  const cardPrice = async () => {
+    const c = await appConfig();
+    const p = c && Number(c.card_price_piasters);
+    return p ? p / 100 : null;
+  };
+  // شعار الكارت: ارفع على الباكت العام الأول، وبعدين ابعت المسار
+  const uploadCardLogo = async (file) => {
+    const c = cfg();
+    if (!c.url || !c.key) return { error: 'NO_CONFIG' };
+    const ext = (file.name || 'x.png').split('.').pop().toLowerCase().replace('jpeg', 'jpg');
+    if (['jpg', 'png', 'webp'].indexOf(ext) === -1) return { error: 'BAD_TYPE' };
+    if (file.size > 2 * 1024 * 1024) return { error: 'TOO_LARGE' };
+    const path = 'logo-' + ((crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2))) + '.' + ext;
+    const res = await fetch(c.url + '/storage/v1/object/card-logos/' + path, {
+      method: 'POST',
+      headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': file.type || 'image/png' },
+      body: file
+    });
+    if (!res.ok) return { error: 'UPLOAD_FAILED', status: res.status };
+    return { ok: true, path };
+  };
+  const setCardLogo = (path) => {
+    const c = card();
+    if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
+    return rpc('set_card_logo', { p_code: c.code, p_key: c.key, p_logo_path: path });
+  };
+  const deleteMyCard = (confirm) => {
+    const c = card();
+    if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
+    return rpc('delete_my_card', { p_code: c.code, p_key: c.key, p_confirm: confirm !== false });
+  };
+
   // ---------- صور التحويل ----------
   // ارفع الصورة الأول، وخد المسار اللي بترجع، وحطه في requestMonthly.
   const uploadProof = async (file) => {
@@ -230,11 +273,188 @@ const Hisabi = (() => {
       rpc('admin_decide_order', { p_key: adminKey, p_order_id: orderId, p_approve: approve })
   };
 
+  // ---------- اللحظي (Realtime) ----------
+  // عقد السيرفر: قناة «card:<hex sha256(upper(trim(code)))» · حدث «changed» · broadcast عام.
+  // الـpayload فيه {kind, at} بس — مفيش صفوف. عشان كده بنعمل refetch (debounce ٣٠٠ms)
+  // وبعدها بنرسم. لو الـjoin اترفض (too_many_connections) أو النت قطع: سحب دوري هادي.
+  const LIVE_KEY = 'hisabi.live.v2';
+  let liveWs = null, liveRetryAt = 0, liveSubs = [], liveRef = 0, liveHexCache = {};
+  const liveCfg = () => read(LIVE_KEY, { ok: 0, last: 0, via: '' });
+
+  // sha256 بالجافاسكريبت لو crypto.subtle مش موجود
+  const sha256hexJS = (str) => {
+    const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const rr = (x, n) => (x >>> n) | (x << (32 - n));
+    const bytes = new TextEncoder().encode(str);
+    const l = bytes.length, withOne = l + 1;
+    const total = ((withOne + 8 + 63) >> 6) << 6;
+    const buf = new Uint8Array(total); buf.set(bytes); buf[l] = 0x80;
+    const bits = l * 8;
+    for (let i = 0; i < 4; i++) buf[total - 1 - i] = (bits >>> (8 * i)) & 0xff;
+    const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const w = new Uint32Array(64);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = (buf[off+i*4]<<24) | (buf[off+i*4+1]<<16) | (buf[off+i*4+2]<<8) | buf[off+i*4+3];
+      for (let i = 16; i < 64; i++) {
+        const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3);
+        const s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+      }
+      let [a,b,c,d,e,f,g,h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22);
+        const mj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + mj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0]+a)>>>0; H[1] = (H[1]+b)>>>0; H[2] = (H[2]+c)>>>0; H[3] = (H[3]+d)>>>0;
+      H[4] = (H[4]+e)>>>0; H[5] = (H[5]+f)>>>0; H[6] = (H[6]+g)>>>0; H[7] = (H[7]+h)>>>0;
+    }
+    return H.map(x => x.toString(16).padStart(8, '0')).join('');
+  };
+
+  const channelName = async (code) => {
+    const key = String(code || '').trim().toUpperCase();
+    if (liveHexCache[key]) return liveHexCache[key];
+    let hex = '';
+    try {
+      if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+        const buf = new TextEncoder().encode(key);
+        hex = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)))
+          .map(b => b.toString(16).padStart(2, '0')).join('');
+      } else hex = sha256hexJS(key);
+    } catch (e) { hex = sha256hexJS(key); }
+    liveHexCache[key] = 'card:' + hex;
+    return liveHexCache[key];
+  };
+
+  // السحب الافتراضي: الكارت كله للمدرس (أو الحاجة اللي الطالب بيشوفها)
+  const liveFetchAll = async () => {
+    const c = card();
+    if (!c || !c.code) return null;
+    try { return c.key ? await rpc('teacher_pull', { p_code: c.code, p_key: c.key }) : null; }
+    catch (e) { return null; }
+  };
+
+  const liveFire = (via) => { liveSubs.forEach(fn => { try { fn(via); } catch (e) {} }); };
+
+  const liveClose = () => {
+    if (!liveWs) return;
+    try { liveWs.send(JSON.stringify({ topic: 'phoenix', event: 'phx_leave', ref: String(++liveRef), payload: {} })); } catch (e) {}
+    try { liveWs.close(); } catch (e) {}
+    liveWs = null;
+  };
+
+  const liveConnect = async (code) => {
+    const c = cfg();
+    if (!c.url || !c.key || !code) return null;
+    if (Date.now() < liveRetryAt) return null;
+    if (liveWs && (liveWs.readyState === 0 || liveWs.readyState === 1)) return liveWs;
+    let topic;
+    try { topic = 'realtime:' + await channelName(code); } catch (e) { return null; }
+    let ws;
+    try {
+      ws = new WebSocket(c.url.replace(/^https/, 'wss').replace(/^http/, 'ws') +
+        '/realtime/v1/websocket?apikey=' + encodeURIComponent(c.key) + '&vsn=1.0.0');
+    } catch (e) { liveRetryAt = Date.now() + 600000; return null; }
+    liveWs = ws;
+    ws.onopen = () => {
+      try {
+        ws.send(JSON.stringify({
+          topic, event: 'phx_join', ref: String(++liveRef),
+          payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [] } }
+        }));
+      } catch (e) {}
+    };
+    ws.onmessage = (ev) => {
+      let m = null; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!m) return;
+      if (m.event === 'phx_reply' && m.payload && m.payload.status === 'error') {
+        // الـjoin اترفض — منعملش ضجة، السحب الدوري شغال
+        liveRetryAt = Date.now() + 600000; liveClose(); return;
+      }
+      const inner = m.payload && m.payload.event ? m.payload.event : m.event;
+      if (inner === 'changed') liveFire('rt');
+      else if (m.event === 'broadcast' || m.event === 'presence_diff') liveFire('rt');
+    };
+    ws.onclose = () => { liveWs = null; };
+    ws.onerror = () => { liveRetryAt = Date.now() + 600000; liveClose(); };
+    return ws;
+  };
+
+  // live({ fetch, onData, every, initial }) → { stop, refresh, lastAt }
+  const live = (opts) => {
+    const o = opts || {};
+    const fetcher = o.fetch || liveFetchAll;
+    const every = Math.max(5000, Number(o.every) || 12000);
+    let last = '', stopped = false, busy = false, debounce = null;
+
+    const run = async (why) => {
+      if (stopped || busy) return;
+      if (document.visibilityState === 'hidden') return;
+      busy = true;
+      try {
+        const data = await fetcher();
+        const sig = JSON.stringify(data || null);
+        if (sig !== last) {
+          const first = !last;
+          last = sig;
+          const st = liveCfg(); st.ok = (st.ok || 0) + 1; st.last = Date.now(); st.via = why; write(LIVE_KEY, st);
+          if (!first || o.initial !== false) { try { o.onData && o.onData(data, { first, why }); } catch (e) {} }
+        }
+      } catch (e) {}
+      busy = false;
+    };
+
+    const onSignal = (via) => {
+      clearTimeout(debounce);
+      debounce = setTimeout(() => run(via || 'rt'), 300);
+    };
+    liveSubs.push(onSignal);
+
+    const codeNow = () => {
+      if (o.code) return o.code;
+      const c = card();
+      return c && c.code ? c.code : '';
+    };
+    if (codeNow()) liveConnect(codeNow());
+    const id = setInterval(() => run('poll'), every);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') {
+        if (codeNow()) liveConnect(codeNow());
+        run('vis');
+      } else liveClose();   // القناة بتتقفل في الخلفية (اتصال واحد بس)
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('beforeunload', liveClose);
+    run('start');
+
+    const stop = () => {
+      stopped = true; clearInterval(id); clearTimeout(debounce);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('beforeunload', liveClose);
+      liveSubs = liveSubs.filter(fn => fn !== onSignal);
+      if (!liveSubs.length) liveClose();
+    };
+    return { stop, refresh: () => run('manual'), lastAt: () => liveCfg().last };
+  };
+
   return {
-    config, newCardKey, newSlotCode,
+    config, newCardKey, newSlotCode, live, liveFetchAll,
     setCard, card, cardKeyForSharing, restoreCard,
     record, queue, pending, sync, push,
-    fetchSlot, fetchCard,
+    fetchSlot, fetchCard, appConfig, cardPrice, uploadCardLogo, setCardLogo, deleteMyCard,
     status, requestMonthly, uploadProof, proofBlobUrl, admin,
     lastPushAt: () => read(LAST_KEY, 0)
   };

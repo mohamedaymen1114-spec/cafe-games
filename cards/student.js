@@ -109,7 +109,7 @@
       const mine = gc.messages.slice(-4);
       const blocked = S.isBlocked(ME.id);
       const canTalk = gc.open && gc.studentsCanTalk && !blocked;
-      return `${S.groupLink && S.groupLink() ? `<a class="btn btn-gold" style="margin:12px 16px 0;height:44px;border-radius:13px;text-decoration:none" target="_blank" rel="noopener" href="${S.groupLink()}"><span class="i i-whats"></span><span>جروب الواتس</span></a>` : ""}
+      return `${S.groupLink && S.groupLink() ? `<a class="btn btn-gold" style="margin:12px 16px 0;height:44px;border-radius:13px;text-decoration:none;width:calc(100% - 32px)" target="_blank" rel="noopener" href="${S.groupLink()}"><span class="i i-whats"></span><span>جروب الواتس</span></a>` : ""}
       <div class="sect" style="margin:14px 20px 9px 20px"><h3>الجروب</h3><span class="more">${gc.open ? (gc.studentsCanTalk ? "مفتوح" : "قراءة بس") : "مقفول"}</span></div>
       <div class="panel" style="margin:0 16px;padding:11px 12px">
         ${blocked ? `<div style="font-size:9px;color:#F0A08B;margin-bottom:8px">حسابك موقوف عن الكلام في الجروب — كلّم المدرس.</div>` : ""}
@@ -261,41 +261,68 @@
     toast("اتبعتت"); location.reload();
   };
 
-  // سحب بياناتي من السيرفر عند الفتح (لو في نت) — التطبيق شغال عادي من غيره
+  // سحب بياناتي من السيرفر + تحديث لحظي (لو في نت) — التطبيق شغال عادي من غيره
   (async () => {
     try {
       const code = S.isShared ? S.code : null;
       if (!code || typeof Hisabi === "undefined") return;
-      const res = await Hisabi.fetchSlot(code);
-      if (res && res.ok && res.data) {
-        const d = res.data;
+
+      const applySlot = (d) => {
+        if (!d) return false;
         const sh = (typeof CardShare !== "undefined") ? CardShare.current() : null;
-        if (sh && sh.data) {
-          const pay = {};
-          (d.payments || []).forEach(x => {
-            if (!(x.paid || x.is_paid)) return;
-            const m = (typeof Store !== "undefined" && Store.dateMonth) ? Store.dateMonth(x.month) : null;
-            if (m) pay[m] = true;
+        if (!sh || !sh.data) return false;
+        let changed = false;
+        const pay = {};
+        (d.payments || []).forEach(x => {
+          if (!(x.paid || x.is_paid)) return;
+          const m = (typeof Store !== "undefined" && Store.dateMonth) ? Store.dateMonth(x.month) : null;
+          if (m) pay[m] = true;
+        });
+        sh.data.payments = sh.data.payments || {};
+        const before = sh.data.payments[code] || {};
+        Object.keys(pay).forEach(k => { if (!before[k]) changed = true; });
+        sh.data.payments[code] = Object.assign({}, before, pay);
+        if (d.messages && d.messages.length) {
+          sh.data.groupChat = sh.data.groupChat || { open: true, studentsCanTalk: false, messages: [] };
+          const known = (sh.data.groupChat.messages || []).map(m => m.text);
+          d.messages.forEach(m => {
+            if (known.indexOf(m.body) < 0) {
+              changed = true;
+              sh.data.groupChat.messages.push({ id: "S" + (m.id || Math.random()), at: m.at || m.created_at || new Date().toISOString(), from: "المدرس", role: "teacher", text: m.body });
+            }
           });
-          sh.data.payments = sh.data.payments || {};
-          const before = sh.data.payments[code] || {};
-          let changed = false;
-          Object.keys(pay).forEach(k => { if (!before[k]) changed = true; });
-          sh.data.payments[code] = Object.assign({}, before, pay);
-          if (d.messages && d.messages.length) {
-            sh.data.groupChat = sh.data.groupChat || { open: true, studentsCanTalk: false, messages: [] };
-            const known = (sh.data.groupChat.messages || []).map(m => m.text);
-            d.messages.forEach(m => {
-              if (known.indexOf(m.body) < 0) { changed = true; sh.data.groupChat.messages.push({ id: "S" + (m.id || Math.random()), at: m.at || m.created_at || new Date().toISOString(), from: "المدرس", role: "teacher", text: m.body }); }
-            });
-          }
-          // مفيش إعادة تحميل إلا لو في جديد فعلًا (من غير لوب)
-          if (changed) {
-            try { localStorage.setItem("educards.shared.v1", JSON.stringify(sh)); } catch (e) {}
-            location.reload();
-          }
         }
-      }
+        if (d.card) {
+          sh.data.card = sh.data.card || {};
+          ["subject", "stage", "grade", "color", "name"].forEach(k => {
+            const v = d.card[k];
+            if (v !== undefined && v !== null && sh.data.card[k] !== v) { sh.data.card[k] = v; changed = true; }
+          });
+        }
+        return changed;
+      };
+
+      const save = () => {
+        const sh = CardShare.current();
+        if (sh) { try { localStorage.setItem("educards.shared.v1", JSON.stringify(sh)); } catch (e) {} }
+      };
+
+      const one = async () => {
+        const res = await Hisabi.fetchSlot(code);
+        return (res && res.ok && res.data) || null;
+      };
+
+      const first = await one();
+      if (first && applySlot(first)) { save(); location.reload(); return; }
+
+      // لحظي: قناة الكارت على السيرفر (لو اتقفلت بترجع للسحب الدوري الهادي)
+      const cardCode = (first && first.card && (first.card.code || first.card.id)) || null;
+      try {
+        Hisabi.live({
+          code: cardCode, fetch: one,
+          onData: (d) => { if (applySlot(d)) { save(); location.reload(); } }
+        });
+      } catch (e) {}
     } catch (e) {}
   })();
 

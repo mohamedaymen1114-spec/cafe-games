@@ -39,8 +39,9 @@
   // ---------- قايمة المحادثات ----------
   function renderList() {
     const students = Store.students().filter(s => !q || s.name.includes(q) || s.phone.includes(q));
-    $("#hd-title").textContent = "محادثات الكارت";
-    $("#hd-sub").textContent = `${Store.students().length} طلاب · كل واحد له محادثة لوحده`;
+    const h1 = $("#hd-title"), h2 = $("#hd-sub");
+    if (h1) h1.textContent = "محادثات الكارت";
+    if (h2) h2.textContent = `${Store.students().length} طلاب · كل واحد له محادثة لوحده`;
     screen.innerHTML = `
       <div style="margin:0 16px 10px">
         <div class="search"><span class="i i-search" style="width:14px;height:14px;color:#8CA69C"></span>
@@ -77,8 +78,9 @@
   function renderThread() {
     const s = Store.students().find(x => x.id === open);
     delete unread[open];
-    $("#hd-title").textContent = s.name;
-    $("#hd-sub").innerHTML = `<span dir="ltr" class="num">${s.phone}</span> · مدفوع ${Store.paidCount(s.id)}/12`;
+    const h1 = $("#hd-title"), h2 = $("#hd-sub");
+    if (h1) h1.textContent = s.name;
+    if (h2) h2.innerHTML = `<span dir="ltr" class="num">${s.phone}</span> · مدفوع ${Store.paidCount(s.id)}/12`;
     const msgs = chats[s.id] || [];
     screen.innerHTML = `
       <div style="padding:0 16px 96px">

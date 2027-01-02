@@ -60,7 +60,7 @@
       <div class="panel" style="margin:0 16px;padding:4px 13px">
         ${students.map(s => row(s, absentIds.indexOf(s.id) >= 0)).join("")}
       </div>
-      <div class="btn btn-gold" id="save-att" style="margin:10px 16px 0;height:42px;border-radius:13px"><span class="i i-check"></span><span>احفظ حصة النهارده في السجل</span></div>
+      <div class="btn btn-gold" id="save-att" style="margin:10px 16px 0;height:42px;border-radius:13px;width:calc(100% - 32px)"><span class="i i-check"></span><span>احفظ حصة النهارده في السجل</span></div>
       <div style="font-size:8.5px;color:#7E948B;margin:7px 20px 0;line-height:1.8">الحضور والغياب بيتسجّلوا بضغطتك إنت — التطبيق ما بيسجّلش حاجة لوحده.</div>`;
     // محتاجين وقفة: أعلى غياب حقيقي من الكارت
     const wl = document.getElementById("watch-list");

@@ -49,8 +49,16 @@
           <div class="in"><input id="sender" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx"></div></div>
         <div class="fld"><label>الرقم اللي حوّلت ليه</label>
           <div class="in"><input id="receiver" dir="ltr" inputmode="numeric" value="${fmtPhone(cur.num)}"></div></div>
-        <div class="fld"><label>المبلغ (${S.prices.currency || "ج.م"})</label>
-          <div class="in"><input id="amount" dir="ltr" inputmode="numeric" placeholder="${S.prices.cardMonthly}"></div></div>
+        <div class="fld"><label>اختار الباقة</label>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="pkgs">
+            ${[50, 100, 200, 500].map(v => `<div class="mini" data-pkg="${v}" style="padding:12px 8px;text-align:center;border-radius:13px;${v === 50 ? "border-color:rgba(231,201,126,.7);background:rgba(231,201,126,.16);color:#FBE6B4" : ""}">
+              <div class="num" style="font-size:15px;font-weight:900">${v}</div>
+              <div style="font-size:8px;opacity:.85;margin-top:2px">${v === 50 ? "شهر واحد للكارت" : v === 100 ? "شهرين للكارت" : v === 200 ? "٤ شهور للكارت" : "١٠ شهور للكارت"}</div>
+            </div>`).join("")}
+          </div>
+          <input type="hidden" id="amount" value="50">
+          <div style="font-size:8.5px;color:#8CA69C;margin-top:8px;line-height:1.8">الباقة بتتحوّل لرصيد في حسابك، والـ٥٠ جنيه بتتخصم كل شهر للكارت.</div>
+        </div>
         <div class="fld"><label>صورة التحويل</label>
           <div class="up" id="up">
             ${proof ? `<img src="${proof}"><div style="font-size:9px;color:#7FD3A8;margin-top:6px">${proofName} ✓</div>`
@@ -60,7 +68,7 @@
         </div>
       </div>
 
-      <div class="btn btn-gold" style="margin:6px 16px 18px" id="send"><span class="i i-check"></span><span>ابعت الطلب</span></div>`;
+      <div class="btn btn-gold" style="margin:6px 16px 18px;width:calc(100% - 32px)" id="send"><span class="i i-check"></span><span>ابعت الطلب</span></div>`;
 
     screen.querySelectorAll("[data-m]").forEach(el => el.onclick = () => { method = el.dataset.m; render(); });
     $("#up").onclick = () => $("#file").click();
@@ -72,13 +80,14 @@
       r.onload = () => { proof = r.result; render(); };
       r.readAsDataURL(f);
     };
+    bindPkgs();
     $("#send").onclick = () => {
       const sender = ($("#sender").value || "").replace(/[^\d]/g, "");
       const receiver = ($("#receiver").value || "").replace(/[^\d]/g, "");
       const amount = Number(($("#amount").value || "").replace(/[^\d]/g, ""));
       if (!sender || sender.length < 10) return toast("اكتب الرقم اللي حوّلت منه");
       if (!receiver) return toast("اكتب الرقم اللي حوّلت ليه");
-      if (!amount || amount < (S.prices.minTopup || 100)) return toast(`أقل مبلغ ${money(S.prices.minTopup || 100)}`);
+      if ([50, 100, 200, 500].indexOf(amount) < 0) return toast("اختار باقة من اللي فوق");
       if (!proof) return toast("ارفع صورة التحويل");
 
       const dup = Store.duplicateProof(proofName);
@@ -86,6 +95,20 @@
       step = "done";
       render();
     };
+  }
+
+  function bindPkgs() {
+    document.querySelectorAll("[data-pkg]").forEach(el => el.onclick = () => {
+      const v = el.dataset.pkg;
+      const hid = document.querySelector("#amount");
+      if (hid) hid.value = v;
+      document.querySelectorAll("[data-pkg]").forEach(x => {
+        const on = x.dataset.pkg === v;
+        x.style.borderColor = on ? "rgba(231,201,126,.7)" : "";
+        x.style.background = on ? "rgba(231,201,126,.16)" : "";
+        x.style.color = on ? "#FBE6B4" : "";
+      });
+    });
   }
 
   function renderDone() {
@@ -113,7 +136,7 @@
             ${r.status === "paid" ? "مقبول" : r.status === "rejected" ? "مرفوض" : "مراجعة"}</span>
         </div>`).join("")}
       </div>
-      <div class="btn btn-ghost" style="margin:13px 16px 18px" id="again"><span class="i i-plus"></span><span>طلب تاني</span></div>`;
+      <div class="btn btn-ghost" style="margin:13px 16px 18px;width:calc(100% - 32px)" id="again"><span class="i i-plus"></span><span>طلب تاني</span></div>`;
     $("#again").onclick = () => { step = "form"; proof = null; render(); };
   }
 
