@@ -1,0 +1,128 @@
+// ============================================================
+//  topup.js — شحن الرصيد: الطالب يحوّل ويرفع الطلب بالأدلة
+//  الطلب بيروح لطابور الأدمن بالصورة والبيانات كلها.
+// ============================================================
+(() => {
+  const CFG = window.EDU_CONFIG;
+  const $ = s => document.querySelector(s);
+  const screen = $("#screen");
+  const S = Store.settings();
+  // الطالب اللي فاتح الشاشة (نفس اختيار شاشة الطالب)
+  const ME = Store.students()[7] || Store.students()[0] || { id: "", name: "" };
+  const money = n => (Number(n) || 0).toLocaleString("en-US") + " " + (S.prices.currency || "ج.م");
+
+  let method = "vodafone";
+  let proof = null;      // dataURL
+  let proofName = "";
+  let step = "form";     // form | done
+
+  const methods = [
+    { k: "vodafone", name: "فودافون كاش", num: S.payments.vodafone, color: "#E60000", ltr: "V" },
+    { k: "etisalat", name: "اتصالات كاش", num: S.payments.etisalat, color: "#8CC63F", ltr: "E" }
+  ].filter(m => S.methods[m.k] !== false);
+
+  function render() {
+    if (step === "done") return renderDone();
+
+    const cur = methods.find(m => m.k === method) || methods[0];
+
+    screen.innerHTML = `
+      <div class="sect" style="margin:4px 20px 8px 20px"><h3>حوّل على</h3><span class="more">${methods.length === 2 ? "طريقتين" : methods.length + " طرق"}</span></div>
+      <div style="margin:0 16px;display:flex;flex-direction:column;gap:9px">
+        ${methods.map(m => `<div class="pm ${m.k === method ? "on" : ""}" data-m="${m.k}">
+          <div class="lg" style="background:${m.color};color:#fff">${m.ltr}</div>
+          <div style="flex:1">
+            <div style="font-size:11.5px;font-weight:700;color:#E4EEE8">${m.name}</div>
+            <div class="num" dir="ltr" style="font-size:11px;color:#F4E2AE;margin-top:2px;letter-spacing:1px">${fmtPhone(m.num)}</div>
+          </div>
+          <div class="ck ${m.k === method ? "p" : ""}" style="width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;border:1px solid rgba(231,201,126,.5);background:${m.k === method ? "linear-gradient(150deg,#FFF3CF,#E7C97E)" : "transparent"};color:${m.k === method ? "#12281F" : "transparent"}">✓</div>
+        </div>`).join("")}
+      </div>
+
+      <div style="margin:11px 16px 0;padding:10px 12px;border-radius:13px;background:rgba(231,201,126,.09);border:1px solid rgba(231,201,126,.28);font-size:9px;color:#F0DCA6;line-height:1.8">
+        حوّل المبلغ على الرقم اللي فوق من رقمك، وبعدها املا البيانات هنا وارفع صورة التحويل. الطلب بيروح للإدارة على طول.
+      </div>
+
+      <div class="sect" style="margin:13px 20px 8px 20px"><h3>بيانات التحويل</h3></div>
+      <div style="margin:0 16px">
+        <div class="fld"><label>الرقم اللي حوّلت منه</label>
+          <div class="in"><input id="sender" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx"></div></div>
+        <div class="fld"><label>الرقم اللي حوّلت ليه</label>
+          <div class="in"><input id="receiver" dir="ltr" inputmode="numeric" value="${fmtPhone(cur.num)}"></div></div>
+        <div class="fld"><label>المبلغ (${S.prices.currency || "ج.م"})</label>
+          <div class="in"><input id="amount" dir="ltr" inputmode="numeric" placeholder="${S.prices.cardMonthly}"></div></div>
+        <div class="fld"><label>صورة التحويل</label>
+          <div class="up" id="up">
+            ${proof ? `<img src="${proof}"><div style="font-size:9px;color:#7FD3A8;margin-top:6px">${proofName} ✓</div>`
+                    : `<div style="font-size:22px;color:#E7C97E">＋</div><div style="font-size:9.5px;color:#8CA69C;margin-top:6px">ارفع صورة الإيصال</div>`}
+          </div>
+          <input type="file" id="file" accept="image/*" style="display:none">
+        </div>
+      </div>
+
+      <div class="btn btn-gold" style="margin:6px 16px 18px" id="send"><span class="i i-check"></span><span>ابعت الطلب</span></div>`;
+
+    screen.querySelectorAll("[data-m]").forEach(el => el.onclick = () => { method = el.dataset.m; render(); });
+    $("#up").onclick = () => $("#file").click();
+    $("#file").onchange = e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      proofName = f.name;
+      const r = new FileReader();
+      r.onload = () => { proof = r.result; render(); };
+      r.readAsDataURL(f);
+    };
+    $("#send").onclick = () => {
+      const sender = ($("#sender").value || "").replace(/[^\d]/g, "");
+      const receiver = ($("#receiver").value || "").replace(/[^\d]/g, "");
+      const amount = Number(($("#amount").value || "").replace(/[^\d]/g, ""));
+      if (!sender || sender.length < 10) return toast("اكتب الرقم اللي حوّلت منه");
+      if (!receiver) return toast("اكتب الرقم اللي حوّلت ليه");
+      if (!amount || amount < (S.prices.minTopup || 100)) return toast(`أقل مبلغ ${money(S.prices.minTopup || 100)}`);
+      if (!proof) return toast("ارفع صورة التحويل");
+
+      const dup = Store.duplicateProof(proofName);
+      Store.addRequest({ sender, receiver, amount, method, proof: proofName || "image", student: ME.name, studentId: ME.id, duplicate: dup > 0 });
+      step = "done";
+      render();
+    };
+  }
+
+  function renderDone() {
+    screen.innerHTML = `
+      <div style="margin:8px 16px;border-radius:20px;padding:1.5px;background:linear-gradient(150deg,#FFF8E2,#E7C97E 30%,#8C6320 62%,#E7C97E 100%)">
+        <div style="border-radius:19px;padding:22px 16px;text-align:center;background:linear-gradient(150deg,#143A2C,#0B2119 60%,#071510)">
+          <div style="width:56px;height:56px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:linear-gradient(150deg,#FFF3CF,#E7C97E 45%,#B98F3E)">
+            <span class="i i-check" style="width:26px;height:26px;color:#12281F"></span></div>
+          <div style="font-size:15px;font-weight:800;color:#FFF6DE;margin-top:13px;line-height:1.6">تم إرسال الطلب</div>
+          <div style="font-size:9.5px;color:#8CA69C;margin-top:5px;line-height:1.8">${S.messages.pending}</div>
+        </div>
+      </div>
+      <div class="panel" style="margin:0 16px;padding:12px 13px">
+        <div class="between" style="font-size:10.5px;color:#8CA69C"><span>رقم الطلب</span><span class="num" style="color:#F0DCA6;font-weight:800">${Store.requests()[0].id}</span></div>
+        <div class="between" style="font-size:10.5px;color:#8CA69C;margin-top:8px"><span>الحالة</span><span style="color:#E7C97E;font-weight:800">في انتظار المراجعة</span></div>
+      </div>
+      <div class="sect" style="margin:13px 20px 8px 20px"><h3>طلباتي</h3><span class="more">${Store.requests().length}</span></div>
+      <div class="panel" style="margin:0 16px;padding:4px 13px">
+        ${Store.requests().slice(0, 5).map(r => `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.055)">
+          <div style="flex:1">
+            <div style="font-size:10.5px;font-weight:700;color:#E4EEE8">${money(r.amount)} · ${r.method === "vodafone" ? "فودافون كاش" : "اتصالات كاش"}</div>
+            <div style="font-size:8.5px;color:#8CA69C;margin-top:2px"><span class="num">${r.id}</span> · ${new Date(r.at).toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long"})}</div>
+          </div>
+          <span style="font-size:8.5px;font-weight:800;padding:3px 8px;border-radius:20px;${r.status === "paid" ? "background:rgba(127,211,168,.14);border:1px solid rgba(127,211,168,.35);color:#9FE7C0" : r.status === "rejected" ? "background:rgba(226,96,63,.16);border:1px solid rgba(226,96,63,.4);color:#F0A08B" : "background:rgba(231,201,126,.14);border:1px solid rgba(231,201,126,.35);color:#F0DCA6"}">
+            ${r.status === "paid" ? "مقبول" : r.status === "rejected" ? "مرفوض" : "مراجعة"}</span>
+        </div>`).join("")}
+      </div>
+      <div class="btn btn-ghost" style="margin:13px 16px 18px" id="again"><span class="i i-plus"></span><span>طلب تاني</span></div>`;
+    $("#again").onclick = () => { step = "form"; proof = null; render(); };
+  }
+
+  let t;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(t); t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  render();
+})();

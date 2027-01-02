@@ -1,0 +1,372 @@
+// ============================================================
+//  store.js — طبقة البيانات (كل كارت مستقل تمامًا)
+//  أوفلاين على localStorage، وبتزامن Supabase لما يبقى متظبط.
+//
+//  قواعد ثابتة في الكود:
+//  · التطبيق عمره ما بيعلّم حد «دفع» من نفسه. الحالة بتتغيّر
+//    بضغطة من المدرس/الأدمن بس (toggle / collectAll / approveRequest).
+//  · مفيش مؤقت ولا استنتاج ولا مزامنة بتغيّر حالة دفع.
+//  · كل كارت: طلابه، مدفوعاتهم، فلوسه، منشوراته، طلباته لوحده.
+// ============================================================
+const Store = (() => {
+  const CFG = window.EDU_CONFIG;
+  const MONTHS = ["سبتمبر","أكتوبر","نوفمبر","ديسمبر","يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس"];
+  const remote = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+
+  const DKEY = "educards.cards.v2";      // الكروت + الكارت المفتوح
+  const SKEY = "educards.settings.v2";   // إعدادات عامة (أسعار، أرقام دفع، رسائل)
+
+  function loadJSON(k, def) {
+    try { const r = localStorage.getItem(k); if (r) return JSON.parse(r); } catch (e) {}
+    return def;
+  }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // ---------- seed ----------
+  function mkCard(id, grade, subject, teacher, fee, names) {
+    const students = names.map((n, i) => ({ id: id.slice(-4) + "S" + (i + 1), name: n[0], phone: n[1], paidCount: n[2] }));
+    const payments = {};
+    students.forEach(s => {
+      payments[s.id] = {};
+      MONTHS.forEach((m, i) => { payments[s.id][m] = i < s.paidCount; });
+    });
+    return {
+      id, grade, subject, teacher, fee, seats: 10, cost: Math.round(fee * 0.76),
+      name: grade + " — " + subject,
+      students, payments, posts: [], requests: [],
+      absent: [], ratings: {}, attendance: [],
+      groupChat: { open: true, studentsCanTalk: true, messages: [] }, quizzes: []
+    };
+  }
+
+  function seed() {
+    const c1 = mkCard("EDU-1001", "أولى ثانوي", "رياضيات", "أ. محمود الشريف", 1200, [
+      ["يوسف محمد", "010 1234 5678", 5],
+      ["سارة مدحت", "011 2233 4455", 5],
+      ["أحمد فتحي", "012 7788 9900", 4],
+      ["مريم شريف", "015 5566 7788", 5],
+      ["عمر جمال", "010 3344 5566", 4],
+      ["نور الدين سامي", "010 9876 5432", 4],
+      ["هالة عبد الرحمن", "011 9988 7766", 4],
+      ["كريم مصطفى", "012 4455 6677", 3],
+      ["ياسمين رأفت", "015 1122 3344", 3],
+      ["زياد صلاح", "010 6655 4433", 2]
+    ]);
+    c1.posts = [
+      { id: "P-201", kind: "اعلان", title: "امتحان الشهر", body: "امتحان يناير يوم السبت الجاي الساعة ٦ في السنتر. راجعوا الوحدة ٣ و٤.", audience: "all", at: "2027-01-01T20:15:00", pinned: true },
+      { id: "P-200", kind: "واجب", title: "واجب الأسبوع", body: "٢٠ مسألة على قانون أوم، التسليم قبل الحصة الجاية.", audience: "all", at: "2026-12-30T18:00:00", pinned: false }
+    ];
+    c1.absent = ["1001S3", "1001S10"];
+    c1.attendance = [
+      { id: "A-1", date: "2027-01-02", lesson: "المتابعات — 4:00 م", absent: ["1001S3", "1001S10"] },
+      { id: "A-2", date: "2026-12-26", lesson: "المتتابعات — 4:00 م", absent: ["1001S5"] },
+      { id: "A-3", date: "2026-12-19", lesson: "المعادلات — 4:00 م", absent: ["1001S3", "1001S9"] }
+    ];
+    c1.groupLink = "https://chat.whatsapp.com/DEMO-GROUP-1001";
+    c1.groupChat = { open: true, studentsCanTalk: true, messages: [
+      { id: "G-1", at: "2027-01-01T19:30:00", from: "أ. محمود الشريف", role: "teacher", text: "مراجعة بكرة ٨ م — الحضور بالكارت." },
+      { id: "G-2", at: "2027-01-01T19:44:00", from: "سارة مدحت", role: "student", text: "هي المراجعة في القاعة الكبيرة؟" }
+    ]};
+    c1.quizzes = [
+      { id: "Q-1", title: "اختبار الوحدة 3", date: "2026-12-18", total: 20 },
+      { id: "Q-2", title: "اختبار سريع — المتتابعات", date: "2026-12-24", total: 10 }
+    ];
+    c1.students[7].avatar = { type: "boy" };
+    c1.students[1].avatar = { type: "girl" };
+    c1.ratings = { "1001S1": { stars: 5, note: "ممتاز ومنظم" }, "1001S8": { stars: 3, note: "محتاج متابعة في الواجب" } };
+    c1.requests = [
+      { id: "RQ-1041", at: "2027-01-02T01:40:00", sender: "010 5555 1234", receiver: CFG.payments.vodafone, amount: 1200, method: "vodafone", student: "كريم مصطفى", studentId: "1001S8", status: "pending", proof: "receipt1.png" },
+      { id: "RQ-1040", at: "2027-01-01T22:10:00", sender: "011 7777 8899", receiver: CFG.payments.etisalat, amount: 1200, method: "etisalat", student: "زياد صلاح", studentId: "1001S10", status: "pending", proof: "receipt2.png" },
+      { id: "RQ-1039", at: "2027-01-01T18:02:00", sender: "012 1111 2222", receiver: CFG.payments.vodafone, amount: 1200, method: "vodafone", student: "ياسمين رأفت", studentId: "1001S9", status: "paid", proof: "receipt1.png", month: "نوفمبر" }
+    ];
+
+    const c2 = mkCard("EDU-1002", "تالتة ثانوي", "فيزياء", "أ. محمود الشريف", 1500, [
+      ["مالك عادل", "010 2222 1111", 6],
+      ["حبيبة طارق", "011 3333 2222", 5],
+      ["أنس شوقي", "012 4444 3333", 4],
+      ["روان سامح", "015 5555 4444", 3],
+      ["طه إبراهيم", "010 6666 5555", 2],
+      ["لمار وليد", "011 7777 6666", 1]
+    ]);
+    c2.posts = [
+      { id: "P-101", kind: "اعلان", title: "مراجعة ليلة الامتحان", body: "المراجعة النهائية يوم الخميس ٨ م في القاعة الكبيرة. الحضور بالكارت.", audience: "all", at: "2027-01-01T19:00:00", pinned: true }
+    ];
+    c2.absent = ["1002S2"];
+    c2.attendance = [{ id: "A-9", date: "2027-01-02", lesson: "مراجعة ليلة الامتحان", absent: ["1002S2"] }];
+    c2.groupChat = { open: true, studentsCanTalk: false, messages: [
+      { id: "G-9", at: "2027-01-01T19:00:00", from: "أ. محمود الشريف", role: "teacher", text: "المراجعة الخميس ٨ م — ممنوع الكلام في الجروب." }
+    ]};
+    c2.quizzes = [{ id: "Q-9", title: "اختبار الكهربية", date: "2026-12-20", total: 15 }];
+    c2.ratings = { "1002S1": { stars: 5, note: "أقوى طالب في المجموعة" } };
+    c2.requests = [
+      { id: "RQ-1042", at: "2027-01-02T00:30:00", sender: "010 2222 1111", receiver: CFG.payments.vodafone, amount: 1500, method: "vodafone", student: "مالك عادل", studentId: "1002S1", status: "pending", proof: "receipt2.png" }
+    ];
+
+    return { cards: [c1, c2], activeId: c1.id, version: 2 };
+  }
+
+  let db = loadJSON(DKEY, null) || seed();
+
+  const settings = loadJSON(SKEY, JSON.parse(JSON.stringify({
+    prices: CFG.prices,
+    payments: CFG.payments,
+    branding: { appName: CFG.APP_NAME_AR, teacherPhone: "01112494998", primary: CFG.primary, gold: CFG.gold, font: "Cairo", logo: "ح", homeText: "كل كارت لوحده", lang: "ar" },
+    methods: { vodafone: true, etisalat: true, instapay: false },
+    messages: { pending: "تم إرسال الطلب، انتظر من يوم لثلاثة أيام", rejected: "التحويل مش واضح، ابعت صورة تانية" },
+    security: { backupDaily: true }
+  })));
+
+  const subs = [];
+  function save() { saveJSON(DKEY, db); subs.forEach(fn => fn()); }
+
+  function active() {
+    return db.cards.find(c => c.id === db.activeId) || db.cards[0];
+  }
+
+  // ---------- API ----------
+  const api = {
+    MONTHS, remote,
+    subscribe(fn) { subs.push(fn); return () => subs.splice(subs.indexOf(fn), 1); },
+
+    // الكروت
+    cards() { return db.cards.map(c => ({ id: c.id, name: c.name, grade: c.grade, subject: c.subject, teacher: c.teacher, fee: c.fee, students: c.students.length })); },
+    activeId() { return active().id; },
+    switchCard(id) { if (db.cards.some(c => c.id === id)) { db.activeId = id; save(); } },
+    addCard({ grade, subject, teacher, fee }) {
+      const n = db.cards.length + 1;
+      const card = mkCard("EDU-" + (1000 + n), grade, subject, teacher, Number(fee) || settings.prices.cardMonthly, []);
+      card.groupLink = arguments[0] && arguments[0].groupLink ? arguments[0].groupLink : "";
+      db.cards.push(card); db.activeId = card.id; save();
+      return card;
+    },
+    card() {
+      const c = active();
+      const fee = Number(c.fee) || settings.prices.cardMonthly;
+      const profit = Number(settings.prices.profitDefault);
+      const cost = profit >= 0 && profit < 100 ? Math.round(fee * (1 - profit / 100)) : c.cost;
+      return { id: c.id, name: c.name, grade: c.grade, subject: c.subject, teacher: c.teacher, seats: c.seats, fee, cost, currency: settings.prices.currency };
+    },
+
+    // الطلاب
+    students() { return active().students.slice(); },
+    isPaid(studentId, month) { const p = active().payments[studentId]; return !!(p && p[month]); },
+    paidCount(studentId) { return MONTHS.filter(m => api.isPaid(studentId, m)).length; },
+    paidInMonth(month) { return active().students.filter(s => api.isPaid(s.id, month)).length; },
+    collectedInMonth(month) { return api.paidInMonth(month) * api.card().fee; },
+    totalCollected() { return active().students.reduce((sum, s) => sum + api.paidCount(s.id) * api.card().fee, 0); },
+    ytdMonths() { return MONTHS.slice(0, MONTHS.indexOf(CFG.currentMonth) + 1); },
+    collectedYtd() {
+      const y = api.ytdMonths();
+      return active().students.reduce((sum, s) => sum + y.filter(m => api.isPaid(s.id, m)).length * api.card().fee, 0);
+    },
+    expectedYtd() { return active().students.length * api.card().fee * api.ytdMonths().length; },
+    totalExpected() { return active().students.length * api.card().fee * MONTHS.length; },
+    collectionRate() { const e = api.expectedYtd(); return e ? Math.round(api.collectedYtd() / e * 100) : 0; },
+    profitRate() {
+      const fee = api.card().fee, cost = api.card().cost;
+      const margin = fee ? (fee - cost) / fee : 0;
+      return { profit: Math.round(margin * 100), loss: 100 - api.collectionRate() };
+    },
+    debtors(month) { return active().students.filter(s => !api.isPaid(s.id, month)); },
+
+    // ⚠️ الوحيد اللي بيغيّر حالة الدفع — لازم يتنادى من ضغطة مدرس
+    toggle(studentId, month) {
+      const c = active();
+      c.payments[studentId] = c.payments[studentId] || {};
+      c.payments[studentId][month] = !c.payments[studentId][month];
+      save();
+      return c.payments[studentId][month];
+    },
+    collectAll(month) {
+      const c = active(); let n = 0;
+      c.students.forEach(s => {
+        c.payments[s.id] = c.payments[s.id] || {};
+        if (!c.payments[s.id][month]) { c.payments[s.id][month] = true; n++; }
+      });
+      save(); return n;
+    },
+    removeStudent(id) {
+      const c = active();
+      c.students = c.students.filter(s => s.id !== id);
+      delete c.payments[id]; delete (c.ratings || {})[id];
+      c.absent = (c.absent || []).filter(x => x !== id);
+      save();
+    },
+    setStudentAvatar(studentId, avatar) {
+      const c = active();
+      const st = c.students.find(x => x.id === studentId);
+      if (!st) return null;
+      st.avatar = avatar; save(); return st;
+    },
+    studentByPhone(phone) {
+      const d = String(phone || "").replace(/\D/g, "");
+      return active().students.find(s => String(s.phone).replace(/\D/g, "") === d) || null;
+    },
+    addStudent(name, phone) {
+      const c = active();
+      const id = c.id.slice(-4) + "S" + (c.students.length + 1);
+      c.students.push({ id, name, phone, paidCount: 0 });
+      c.payments[id] = {};
+      MONTHS.forEach(m => c.payments[id][m] = false);
+      save(); return id;
+    },
+
+    // لينك جروب الواتس بتاع الكارت
+    groupLink() { return active().groupLink || ""; },
+    setGroupLink(url) {
+      const c = active();
+      c.groupLink = String(url || "").trim();
+      save(); return c.groupLink;
+    },
+
+    // سعر الكارت (بيتغيّر من الأدمن أو المساعد)
+    setCardFee(fee) {
+      const c = active(); c.fee = Math.max(0, Math.round(Number(fee) || 0));
+      save(); return c.fee;
+    },
+
+    // الغياب النهارده (بيتسجّل بضغطة المدرس — مفيش استنتاج)
+    absentToday() {
+      const c = active();
+      return (c.absent || []).map(id => c.students.find(s => s.id === id)).filter(Boolean);
+    },
+    setAbsent(studentId, isAbsent) {
+      const c = active();
+      c.absent = (c.absent || []).filter(x => x !== studentId);
+      if (isAbsent) c.absent.push(studentId);
+      save();
+    },
+    topStudents() { return active().students.filter(s => api.paidCount(s.id) >= 4); },
+
+    // سجل الغياب: كل حصة بتاريخها
+    attendanceLog() {
+      const c = active();
+      return (c.attendance || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    },
+    logAttendance({ date, lesson, absent }) {
+      const c = active();
+      c.attendance = c.attendance || [];
+      const id = "A-" + (100 + c.attendance.length);
+      const rec = { id, date, lesson: lesson || "", absent: (absent || []).slice() };
+      c.attendance.unshift(rec);
+      c.absent = rec.absent.slice();     // النهارده = آخر تسجيل
+      save(); return rec;
+    },
+    attendanceOf(studentId) {
+      const c = active();
+      return (c.attendance || []).filter(r => (r.absent || []).indexOf(studentId) >= 0);
+    },
+
+    // حظر / فك حظر طالب (المدرس بس)
+    setBlocked(studentId, blocked) {
+      const c = active();
+      const st = c.students.find(x => x.id === studentId);
+      if (!st) return null;
+      st.blocked = !!blocked; save(); return st;
+    },
+    isBlocked(studentId) {
+      const st = active().students.find(x => x.id === studentId);
+      return !!(st && st.blocked);
+    },
+
+    // الجروب العام — المدرس بيتحكم فيه
+    groupChat() {
+      const c = active();
+      c.groupChat = c.groupChat || { open: true, studentsCanTalk: true, messages: [] };
+      return JSON.parse(JSON.stringify(c.groupChat));
+    },
+    setChatSettings(patch) {
+      const c = active();
+      c.groupChat = Object.assign({ open: true, studentsCanTalk: true, messages: [] }, c.groupChat, patch);
+      save(); return c.groupChat;
+    },
+    sendGroupMessage({ from, role, text }) {
+      const c = active();
+      c.groupChat = c.groupChat || { open: true, studentsCanTalk: true, messages: [] };
+      if (!c.groupChat.open) return { error: "الجروب مقفول" };
+      if (role === "student" && !c.groupChat.studentsCanTalk) return { error: "المدرس قافل الكلام للطلاب" };
+      const msg = { id: "G-" + (Date.now() % 100000), at: new Date().toISOString(), from, role, text };
+      c.groupChat.messages.push(msg); save(); return { message: msg };
+    },
+
+    // الاختبارات
+    quizzes() { return (active().quizzes || []).slice(); },
+
+    // التقييمات (نجوم + ملاحظة) — بضغطة المدرس
+    ratings() { return Object.assign({}, active().ratings || {}); },
+    setRating(studentId, stars, note) {
+      const c = active(); c.ratings = c.ratings || {};
+      c.ratings[studentId] = { stars, note: note || "" };
+      save(); return c.ratings[studentId];
+    },
+    // الشهادات: اللي خلّص كل شهور السنة لحد الشهر الحالي
+    certificateDue() {
+      const n = api.ytdMonths().length;
+      return active().students.filter(s => api.paidCount(s.id) >= n);
+    },
+
+    // إعدادات عامة
+    settings() { return JSON.parse(JSON.stringify(settings)); },
+    saveSettings(patch) { Object.assign(settings, patch); saveJSON(SKEY, settings); subs.forEach(fn => fn()); return settings; },
+    resetSettings() { try { localStorage.removeItem(SKEY); } catch (e) {} subs.forEach(fn => fn()); },
+
+    // طلبات الشحن — لكل كارت
+    requests() { return active().requests.slice().sort((a, b) => (a.at < b.at ? 1 : -1)); },
+    addRequest(r) {
+      const c = active();
+      const id = "RQ-" + (1043 + c.requests.length);
+      const req = Object.assign({ id, at: new Date().toISOString(), status: "pending", card: c.id }, r);
+      c.requests.push(req); save();
+      return req;
+    },
+    setRequest(id, status, reason) {
+      const r = active().requests.find(x => x.id === id);
+      if (!r) return;
+      r.status = status; if (reason) r.reason = reason;
+      save();
+    },
+    // القبول: بيعلّم الشهر مدفوع — بضغطة المدرس + الشهر اللي هو اختاره
+    approveRequest(id, month) {
+      const r = active().requests.find(x => x.id === id);
+      if (!r) return null;
+      r.status = "paid"; r.month = month; r.approvedAt = new Date().toISOString();
+      if (r.studentId && month) {
+        const c = active();
+        c.payments[r.studentId] = c.payments[r.studentId] || {};
+        c.payments[r.studentId][month] = true;
+      }
+      save(); return r;
+    },
+    duplicateProof(proof) { return active().requests.filter(r => r.proof === proof).length; },
+
+    // المنشورات (الجروب العام للكارت)
+    posts() { return active().posts.slice(); },
+    addPost(p) {
+      const c = active();
+      const id = "P-" + (300 + c.posts.length);
+      const row = Object.assign({ id, at: new Date().toISOString(), pinned: false, kind: "اعلان", audience: "all" }, p);
+      c.posts = [row].concat(c.posts); save(); return row;
+    },
+    removePost(id) { const c = active(); c.posts = c.posts.filter(p => p.id !== id); save(); },
+    pinPost(id) { const c = active(); c.posts = c.posts.map(p => p.id === id ? Object.assign({}, p, { pinned: !p.pinned }) : p); save(); },
+    postsFor(student) {
+      return active().posts.filter(p => !student || p.audience === "all" || p.audience === student.id || p.audience === (student.month || ""));
+    },
+
+    exportCards() { return JSON.parse(JSON.stringify(db.cards)); },
+    importCards(cards) {
+      if (!Array.isArray(cards) || !cards.length) return false;
+      db.cards = cards; db.activeId = cards[0].id; save(); return true;
+    },
+    reset() { db = seed(); save(); }
+  };
+
+  // الثيم والاسم من إعدادات الأدمن (بتتغيّر من غير تحديث التطبيق)
+  try {
+    const b = settings.branding || {};
+    if (b.primary) document.documentElement.style.setProperty("--primary", b.primary);
+    if (b.gold) document.documentElement.style.setProperty("--gold", b.gold);
+  } catch (e) {}
+
+  return api;
+})();

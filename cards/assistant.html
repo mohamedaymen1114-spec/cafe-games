@@ -1,0 +1,52 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<title>حسابي</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.rc{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.rc:last-child{border-bottom:0}
+.ck{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;flex:0 0 auto;font-size:10px;font-weight:900;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:transparent;cursor:pointer}
+.ck.p{background:linear-gradient(150deg,#FFF3CF,#E7C97E 45%,#B98F3E);border-color:#E7C97E;color:#12281F}
+.msgbox{border-radius:14px;padding:11px 12px;font-size:10.5px;line-height:1.85;color:#DCE9E2;
+  background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.09)}
+.msgbox[contenteditable]:focus{outline:1px solid rgba(231,201,126,.5)}
+.gate{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;margin-top:11px;
+  background:rgba(231,201,126,.1);border:1px solid rgba(231,201,126,.32);font-size:9.5px;color:#F0DCA6;line-height:1.7}
+</style>
+</head><body data-role="teacher">
+<div class="phone">
+  <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
+
+  <div class="sb">
+    <div class="right"><span class="num">9:41</span></div>
+    <div class="left">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><rect y="7.4" width="3" height="3.6" rx="1" fill="#F1F6F2"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="#F1F6F2"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="#F1F6F2"/><rect x="13.8" width="3" height="11" rx="1" fill="#F1F6F2" opacity=".4"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 10.6l2.3-2.5a3.2 3.2 0 0 0-4.6 0z" fill="#F1F6F2"/><path d="M8 1.8c1.9 0 3.7.75 5 1.95" stroke="#F1F6F2" stroke-width="1.3" stroke-linecap="round"/><path d="M8 4.9c1.05 0 2.05.4 2.8 1.05" stroke="#F1F6F2" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <div class="batt"></div>
+    </div>
+  </div>
+
+  <div class="hd">
+    <div class="ibtn"><span class="i i-chev"></span></div>
+    <div class="grow">
+      <div class="ttl" style="font-size:18px">المساعد</div>
+      <div class="sub">مش بيبعت حاجة غير بموافقتك</div>
+    </div>
+    <div class="ibtn"><span class="i i-spark"></span></div>
+  </div>
+
+  <div id="screen"></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="store.js"></script>
+<script src="guard.js"></script>
+<script src="assistant.js"></script>
+</body></html>
