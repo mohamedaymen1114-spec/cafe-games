@@ -30,7 +30,7 @@ window.avatarHTML = function (obj, size) {
 };
 
 window.EDU_CONFIG = {
-  APP_NAME_AR: "حسابي",
+  APP_NAME_AR: "كارت",
   APP_NAME_EN: "HESABY",
   TAGLINE: "كل حاجة للكارت ده لوحده",
 

@@ -1,0 +1,47 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<link rel="icon" type="image/png" href="../assets/img/favicon-32.png">
+<title>كارت — لوحة الأدمن</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="../assets/app-ui.css">
+<style>
+  body{background:#08150F;color:#EAF3EE;font-family:"IBM Plex Sans Arabic",Cairo,sans-serif;margin:0}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 14px 90px}
+  .hd{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+  .ttl{font-size:18px;font-weight:900;color:#FFF6DE}
+  .sub{font-size:9.5px;color:#8CA69C;margin-top:2px}
+  .sect{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 9px}
+  .sect h3{font-size:12px;color:#F0DCA6;margin:0;font-weight:800}
+  .sect .more{font-size:8.5px;color:#8CA69C}
+  .panel{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:13px;margin:0 0 10px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;font-size:11.5px;font-weight:800;height:44px;cursor:pointer;border:0;width:100%}
+  .btn-gold{background:linear-gradient(160deg,#F4E2AE,#C9A25C);color:#12261D}
+  .btn-ghost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#CFE0D8}
+  .in{min-height:42px;border-radius:12px;padding:0 12px;display:flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  .in input{flex:1;background:none;border:0;outline:0;color:#EAF3EE;font-size:11px;text-align:right;font-family:inherit}
+  .mini{border-radius:9px;padding:5px 10px;font-size:9px;font-weight:700;border:1px solid rgba(255,255,255,.14);color:#CFE0D8;background:rgba(255,255,255,.05);cursor:pointer}
+  .mini.gold{border-color:rgba(231,201,126,.5);color:#F4E2AE}
+  .mini.green{border-color:rgba(127,211,168,.5);color:#9FE7C0}
+  .mini.red{border-color:rgba(240,167,167,.5);color:#F0A7A7}
+  .num{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+  .toast{position:fixed;bottom:20px;right:50%;transform:translateX(50%);background:rgba(20,40,30,.96);border:1px solid rgba(231,201,126,.4);color:#FFF6DE;font-size:10.5px;padding:9px 15px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.on{opacity:1}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
+  .tabs .t{flex:0 0 auto;font-size:10px;font-weight:800;padding:7px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.12);color:#A9C0B6;cursor:pointer}
+  .tabs .t.on{background:rgba(231,201,126,.16);border-color:rgba(231,201,126,.5);color:#F4E2AE}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="hd"><div style="flex:1"><div class="ttl">لوحة الأدمن</div><div class="sub">كل المدرسين والكروت والطلبات</div></div>
+  <div class="mini" id="out">خروج</div></div>
+  <div id="screen"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="../config.js"></script>
+<script src="../sync.js"></script>
+<script src="admin.js"></script>
+</body></html>
