@@ -4,7 +4,10 @@
 (() => {
   const $ = s => document.querySelector(s);
   const screen = $("#screen");
-  const VERSION = "1.0.15";
+  // النسخة من الشل (APK) لو موجودة — غير كده الرقم الثابت كـ fallback
+  const VERSION = (typeof window !== "undefined" && window.__APP_VERSION)
+    ? String(window.__APP_VERSION)
+    : ((window.EDU_CONFIG && window.EDU_CONFIG.VERSION) || "1.0.15");
 
   function toast(t) {
     const el = $("#toast"); el.textContent = t; el.classList.add("on");

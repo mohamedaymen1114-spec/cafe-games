@@ -81,3 +81,7 @@ window.EDU_CONFIG = {
 window.appGroupLink = function () {
   try { return (window.EDU_CONFIG && window.EDU_CONFIG.appGroup) || ""; } catch (e) { return ""; }
 };
+
+// نسخة التطبيق: الشل (APK/Capacitor) بيحط window.__APP_VERSION.
+// لو مش موجود (متصفح/اختبار) بنرجع لنسخة الكود. المقارنة في شريط التحديث رقمية.
+window.EDU_CONFIG.VERSION = (window.__APP_VERSION ? String(window.__APP_VERSION) : window.EDU_CONFIG.VERSION);
