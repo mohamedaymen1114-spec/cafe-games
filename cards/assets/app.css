@@ -223,3 +223,94 @@ html, body { overflow-x: hidden; max-width: 100%; }
 *, *::before, *::after { box-sizing: border-box; }
 .phone { overflow-x: hidden; }
 img, svg, table { max-width: 100%; }
+
+/* ============================================================
+   طبقة التصميم الموحّدة — مقاسات · مسافات · عمق · حركة
+   ============================================================ */
+:root{
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r1:10px; --r2:14px; --r3:18px; --r4:22px;
+  --fs-title:18px; --fs-h:12.5px; --fs-body:11px; --fs-small:9.5px; --fs-label:8.5px;
+  --gold:#E7C97E; --gold-2:#F4E2AE; --gold-deep:#C9A25C;
+  --ink:#0B241C;
+  --sh-1:0 2px 8px rgba(0,0,0,.35);
+  --sh-2:0 10px 26px -14px rgba(0,0,0,.85);
+  --sh-3:0 18px 40px -22px rgba(0,0,0,.95);
+  --line:rgba(255,255,255,.09);
+  --line-gold:rgba(231,201,126,.35);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+/* العناوين والنصوص */
+.ttl{font-size:var(--fs-title);letter-spacing:-.2px}
+.hd .sub{font-size:var(--fs-small);opacity:.9}
+.sect{margin:var(--s5) var(--s4) var(--s2)}
+.sect h3{font-size:var(--fs-h);letter-spacing:0}
+.sect .more{font-size:var(--fs-label);opacity:.85}
+
+/* الكروت */
+.panel{
+  border-radius:var(--r3);
+  border:1px solid var(--line);
+  background:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  box-shadow:var(--sh-2);
+  transition:transform .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease);
+}
+.panel[data-card], .card2, .st{cursor:pointer}
+.panel[data-card]:active, .card2:active{transform:scale(.992)}
+
+/* الأزرار: عادي · مضغوط · مشغول · معطّل */
+.btn{
+  position:relative; border-radius:var(--r2); font-size:var(--fs-body); font-weight:800;
+  transition:transform .12s var(--ease), filter .18s var(--ease), opacity .18s var(--ease);
+  box-shadow:var(--sh-2);
+}
+.btn:active{transform:scale(.975); filter:brightness(.96)}
+.btn-gold{background:linear-gradient(160deg,#F7E9BE,#E7C97E 45%,#C9A25C);color:#12261D;border:1px solid rgba(255,255,255,.25)}
+.btn-ghost{background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);color:#DCE9E2}
+.btn-danger{background:linear-gradient(170deg,rgba(214,72,72,.26),rgba(150,40,40,.16));border:1px solid rgba(240,140,140,.42);color:#F6C4C4}
+.btn-danger:active{filter:brightness(.95)}
+.btn[disabled], .btn.is-busy{opacity:.6;pointer-events:none}
+.btn.is-busy::after{
+  content:""; position:absolute; inset:0; margin:auto; width:16px; height:16px; border-radius:50%;
+  border:2px solid rgba(0,0,0,.25); border-top-color:#12261D; animation:spin .7s linear infinite;
+}
+.btn.is-busy span{opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* المدخلات */
+.in{
+  border-radius:var(--r1); border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.045); transition:border-color .18s var(--ease), background .18s var(--ease);
+}
+.in:focus-within{border-color:var(--line-gold);background:rgba(231,201,126,.07)}
+.in input{font-size:var(--fs-body)}
+.fld label{font-size:var(--fs-label);letter-spacing:.2px;color:#8CA69C}
+.mini{font-size:var(--fs-label);border-radius:9px;transition:transform .12s var(--ease),border-color .18s var(--ease)}
+.mini:active{transform:scale(.95)}
+
+/* شارة/شيب */
+.mini.on, .tabs .t.on{box-shadow:0 0 0 1px var(--line-gold) inset, var(--sh-1)}
+
+/* حركة دخول الشاشة */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#screen{animation:fadeUp .26s var(--ease) both}
+.sect, .panel{animation:fadeUp .3s var(--ease) both}
+.panel:nth-of-type(2){animation-delay:.03s}
+.panel:nth-of-type(3){animation-delay:.06s}
+
+/* الشيت من تحت */
+.sheet{animation:sheetUp .26s var(--ease) both}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+
+/* حالات: تحميل · فاضي · خطأ */
+.state{padding:var(--s6) var(--s5);text-align:center}
+.state .ic{width:56px;height:56px;margin:0 auto var(--s3);border-radius:var(--r3);display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.state .t{font-size:13px;font-weight:900;color:#FFF6DE}
+.state .d{font-size:var(--fs-small);color:#8CA69C;line-height:1.9;margin-top:var(--s2)}
+.state.error .ic{border-color:rgba(240,167,167,.4);background:rgba(240,167,167,.08)}
+
+/* الهيدر والشريط: نفس الشكل في كل الصفحات */
+.hd{padding:var(--s3) var(--s4) var(--s3)}
+#appnav{box-shadow:0 -10px 24px -18px rgba(0,0,0,.9)}

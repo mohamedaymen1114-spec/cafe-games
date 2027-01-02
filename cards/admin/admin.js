@@ -6,6 +6,11 @@
   const $ = s => document.querySelector(s);
   const screen = $("#screen");
   const KKEY = "educards.admin.key.v1";
+  const PKEY = "educards.admin.phone.v1";
+  const EXPKEY = "educards.admin.exp.v1";   // التوكن صالح ١٢ ساعة
+  let sessionDead = false;                  // الجلسة خلصت → مفيش رسايل زيادة
+  const phone = () => { try { return localStorage.getItem(PKEY) || ""; } catch (e) { return ""; } };
+  const setPhone = p => { try { p ? localStorage.setItem(PKEY, p) : localStorage.removeItem(PKEY); } catch (e) {} };
   const CFG = window.EDU_CONFIG;
   let tab = "overview";
   let busy = false;
@@ -16,29 +21,53 @@
   const money = p => (Number(p || 0) / 100).toLocaleString("en-US") + " ج.م";
   const key = () => { try { return localStorage.getItem(KKEY) || ""; } catch (e) { return ""; } };
   const setKey = k => { try { k ? localStorage.setItem(KKEY, k) : localStorage.removeItem(KKEY); } catch (e) {} };
+  const setExp = v => { try { v ? localStorage.setItem(EXPKEY, String(v)) : localStorage.removeItem(EXPKEY); } catch (e) {} };
+  const expLeft = () => {
+    try {
+      const v = localStorage.getItem(EXPKEY); if (!v) return null;
+      const t = Date.parse(v); if (!t) return null;
+      return t - Date.now();
+    } catch (e) { return null; }
+  };
 
   function toast(t) {
+    if (sessionDead) return;
     const el = $("#toast"); el.textContent = t; el.classList.add("on");
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2200);
   }
 
   // ---------- نداء RPC ----------
-  async function rpc(name, args) {
+  // الأخطاء ممكن تيجي كـHTTP error، وممكن تيجي في الـbody {ok:false, error:"..."}
+  async function call(name, args, withKey) {
     const cfg = CFG.sync || {};
+    const body = Object.assign(withKey === false ? {} : { p_key: key() }, args || {});
     const res = await fetch(cfg.url + "/rest/v1/rpc/" + name, {
       method: "POST",
       headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, "Content-Type": "application/json" },
-      body: JSON.stringify(Object.assign({ p_key: key() }, args || {}))
+      body: JSON.stringify(body)
     });
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
-    if (!res.ok) {
-      const err = new Error((data && (data.message || data.code)) || ("HTTP " + res.status));
-      err.code = data && data.code; err.status = res.status;
+    const isObj = data && typeof data === "object" && !Array.isArray(data);
+    const bodyErr = isObj && data.ok === false ? String(data.error || data.message || "ERROR") : "";
+    const code = bodyErr || (isObj ? String(data.code || "") : "");
+    if (bodyErr || !res.ok) {
+      const err = new Error(code || (data && data.message) || ("HTTP " + res.status));
+      err.code = code; err.status = res.status; err.body = data;
+      // الجلسة خلصت (توكن ١٢ ساعة) → امسح التوكن وروّح للدخول
+      if (code === "42501" || code === "NOT_ADMIN" || res.status === 401) { err.expired = true; expired(); }
       throw err;
     }
     return data;   // null = نجاح للدوال اللي مش بترجع حاجة
+  }
+  const rpc = (name, args) => call(name, args, true);
+
+  function expired() {
+    if (sessionDead) return;
+    setKey(""); setExp("");
+    cache = {}; openCard = null; tab = "overview";
+    login("الجلسة خلصت — ادخل تاني");
   }
 
   const STATUS_AR = { active: "شغال", grace: "مهلة", suspended: "موقوف", unpaid: "لسه مدفعش" };
@@ -46,26 +75,61 @@
   const ORDER_AR = { pending: "بانتظار", approved: "اتوافق", rejected: "اترفض" };
   const days = n => (n === null || n === undefined) ? "—" : (Number(n) < 0 ? "متأخر " + Math.abs(Number(n)) + " يوم" : Number(n) + " يوم");
 
-  // ---------- الدخول ----------
+  // ---------- الدخول: رقم تليفون + باسورد ----------
+  // admin_login(p_phone, p_password) → {ok:true, admin_key, expires_at}
+  // أخطاء في الـbody: BAD_CREDENTIALS / TOO_MANY_ATTEMPTS (+ attempts_left / locked_until)
   function login(msg) {
+    sessionDead = true;
+    const ph0 = phone();
     screen.innerHTML = `
-      <div class="sect"><h3>مفتاح الأدمن</h3><span class="more">بيتحفظ على الجهاز بس</span></div>
+      <div class="sect"><h3>دخول الأدمن</h3><span class="more">رقم + باسورد</span></div>
       <div class="panel">
-        <div style="font-size:9px;color:#8CA69C;line-height:1.9">اكتب مفتاح الأدمن. المفتاح مش مكتوب في التطبيق ولا بيتبعت لحد.</div>
-        <div class="in" style="margin-top:11px"><input id="k" type="password" dir="ltr" placeholder="admin key"></div>
-        <button class="btn btn-gold" id="go" style="margin-top:10px">دخول</button>
-        <div style="font-size:8px;color:#7E948B;margin-top:8px;text-align:center">${msg || "مفتاح غلط → السيرفر بيرجع NOT_ADMIN"}</div>
+        <div style="font-size:9px;color:#8CA69C;line-height:1.9">ادخل برقم تليفونك والباسورد. التوكن بيجيب من السيرفر وبيتحفظ على الجهاز — مش بيتبعت لحد.</div>
+        <div class="in" style="margin-top:11px"><input id="ph" dir="ltr" inputmode="numeric" value="${ph0}" placeholder="01xxxxxxxxx"></div>
+        <div class="in" style="margin-top:8px"><input id="pw" type="password" dir="ltr" placeholder="الباسورد"></div>
+        <button class="btn btn-gold" id="go" style="margin-top:10px"><span>دخول</span></button>
+        <div id="login-msg" style="font-size:8.5px;color:${msg ? "#F0A7A7" : "#7E948B"};margin-top:8px;text-align:center;line-height:1.9">${msg || "الحساب بيتعمل من السيرفر — مفيش تسجيل هنا"}</div>
       </div>`;
-    $("#go").onclick = async () => {
-      const k = ($("#k").value || "").trim();
-      if (!k) return toast("اكتب المفتاح");
-      setKey(k);
-      try { cache.overview = await rpc("admin_overview"); tab = "overview"; render(); }
-      catch (e) {
-        setKey("");
-        toast(e.code === "42501" || e.code === "NOT_ADMIN" ? "المفتاح غلط" : "مش قادر أوصل للسيرفر");
+    const btn = $("#go");
+    const run = async () => {
+      const ph = ($("#ph").value || "").replace(/\D/g, "");
+      const pw = ($("#pw").value || "").trim();
+      const phOk = ph.length === 11 || (ph.length === 12 && ph.indexOf("20") === 0);
+      if (!phOk) return toast("اكتب رقم تليفون صحيح");
+      if (!pw) return toast("اكتب الباسورد");
+      btn.classList.add("is-busy");
+      try {
+        const r = await fetch(CFG.sync.url + "/rest/v1/rpc/admin_login", {
+          method: "POST",
+          headers: { apikey: CFG.sync.key, Authorization: "Bearer " + CFG.sync.key, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_phone: ph, p_password: pw })
+        });
+        const txt = await r.text();
+        let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+        const code = (data && (data.error || data.code || data.message)) || "";
+        if (!data || data.ok !== true || !data.admin_key) {
+          btn.classList.remove("is-busy");
+          const left = data && data.attempts_left;
+          if (code.indexOf("TOO_MANY") >= 0 || (data && data.locked_until))
+            return login("محاولات كتير — استنى ١٥ دقيقة");
+          if (code.indexOf("BAD_CREDENTIALS") >= 0)
+            return login("الرقم أو الباسورد غلط" + (left !== null && left !== undefined ? " — فاضلك " + left + " محاولة" : ""));
+          return login("مش قادر أدخل — جرّب تاني");
+        }
+        setKey(data.admin_key); setPhone(ph); setExp(data.expires_at);
+        sessionDead = false;
+        btn.classList.remove("is-busy");
+        const ok = await load("overview");
+        tab = "overview";
+        if (ok) render();
+      } catch (e) {
+        btn.classList.remove("is-busy");
+        toast("مش قادر أوصل للسيرفر");
       }
     };
+    btn.onclick = run;
+    $("#pw").onkeydown = e => { if (e.key === "Enter") run(); };
+    $("#ph").onkeydown = e => { if (e.key === "Enter") $("#pw").focus(); };
   }
 
   async function load(what) {
@@ -77,7 +141,7 @@
       if (what === "audit") cache.audit = await rpc("admin_audit", { p_limit: 100 });
       return true;
     } catch (e) {
-      if (e.code === "42501" || e.code === "NOT_ADMIN") { setKey(""); login("المفتاح بقى غلط — ادخل تاني"); return false; }
+      if (e.expired) return false;
       toast("مش قادر أحمّل: " + (e.code || e.message));
       return false;
     }
@@ -146,6 +210,14 @@
         <div class="in" style="margin-bottom:7px"><input id="e-stage" value="${c.stage || ""}" placeholder="الصف"></div>
         <div class="in" style="margin-bottom:7px"><input id="e-until" dir="ltr" value="${s.paid_until || ""}" placeholder="مدفوع لحد (YYYY-MM-DD)"></div>
         <button class="btn btn-gold" id="save-card">حفظ تعديلات الكارت</button>
+      </div>
+
+      <div class="sect"><h3>مسح الكارت</h3><span class="more">مفيش رجوع</span></div>
+      <div class="panel">
+        <div style="font-size:9px;color:#8CA69C;line-height:1.9">المسح بيشيل طلاب الكارت وطلباته ورسايله. الكارت نفسه بيتمسح. مفيش رجوع بعد التأكيد.</div>
+        <div id="del-wrap" style="margin-top:10px">
+          <button class="btn btn-danger" id="del-card"><span>امسح الكارت</span></button>
+        </div>
       </div>
 
       <div class="sect"><h3>الطلاب</h3><span class="more">${(d.students || []).length}</span></div>
@@ -301,15 +373,32 @@
       </div>`;
   }
 
+  // ---------- الحساب ----------
+  function accountTab() {
+    return `
+      <div class="sect"><h3>الحساب</h3><span class="more">${phone() || "—"}</span></div>
+      <div class="panel">
+        <div style="font-size:9.5px;color:#8CA69C">رقم التليفون</div>
+        <div class="num" dir="ltr" style="font-size:12px;color:#E4EEE8;margin-top:3px">${phone() || "—"}</div>
+        <div class="gold-line" style="margin:12px 0"></div>
+        <div style="font-size:9px;color:#8CA69C;margin-bottom:6px">تغيير الباسورد</div>
+        <div class="in" style="margin-bottom:7px"><input id="pw-old" type="password" dir="ltr" placeholder="الباسورد القديم"></div>
+        <div class="in" style="margin-bottom:7px"><input id="pw-new" type="password" dir="ltr" placeholder="الباسورد الجديد"></div>
+        <div class="in" style="margin-bottom:9px"><input id="pw-new2" type="password" dir="ltr" placeholder="تأكيد الباسورد الجديد"></div>
+        <button class="btn btn-gold" id="pw-save">احفظ الباسورد الجديد</button>
+        <div style="font-size:8px;color:#7E948B;margin-top:8px;text-align:center">٨ حروف على الأقل · بعد التغيير بتدخل تاني</div>
+      </div>`;
+  }
+
   // ---------- الرسم ----------
   function render() {
-    if (!key()) return login();
-    const tabs = [["overview", "نظرة"], ["cards", "الكروت"], ["orders", "الطلبات"], ["revenue", "التقارير"], ["broadcast", "رسالة"], ["audit", "السجل"], ["prices", "الأسعار"]];
+    if (!key() || sessionDead) return;
+    const tabs = [["overview", "نظرة"], ["cards", "الكروت"], ["orders", "الطلبات"], ["revenue", "التقارير"], ["broadcast", "رسالة"], ["audit", "السجل"], ["prices", "الأسعار"], ["account", "الحساب"]];
     let body;
     if (openCard) body = detailTab();
     else body = tab === "overview" ? overviewTab() : tab === "cards" ? cardsTab() : tab === "orders" ? ordersTab()
       : tab === "revenue" ? revenueTab() : tab === "broadcast" ? broadcastTab()
-      : tab === "audit" ? auditTab() : pricesTab();
+      : tab === "audit" ? auditTab() : tab === "account" ? accountTab() : pricesTab();
 
     screen.innerHTML = (openCard ? "" : `<div class="tabs">${tabs.map(([id, l]) => `<div class="t ${tab === id ? "on" : ""}" data-tab="${id}">${l}</div>`).join("")}</div>`) + body;
 
@@ -347,6 +436,45 @@
                             : `<div style="font-size:9px;color:#F0A7A7">الصورة مش متاحة</div>`;
       } catch (e) { box.innerHTML = `<div style="font-size:9px;color:#F0A7A7">الصورة مش متاحة</div>`; }
     });
+
+    // مسح الكارت — تأكيد مكتوب بكود الكارت
+    const delBtn = $("#del-card");
+    if (delBtn) delBtn.onclick = () => {
+      const wrap = $("#del-wrap");
+      if (!wrap) return;
+      wrap.innerHTML = `
+        <div style="font-size:9px;color:#F0A7A7;line-height:1.9">اكتب كود الكارت <span class="num" dir="ltr">${openCard}</span> عشان تأكد المسح.</div>
+        <div class="in" style="margin-top:9px"><input id="del-code" dir="ltr" placeholder="كود الكارت"></div>
+        <div style="display:flex;gap:8px;margin-top:9px">
+          <button class="btn btn-danger" id="del-go" style="flex:1"><span>أكد المسح</span></button>
+          <button class="btn btn-ghost" id="del-no" style="flex:0 0 96px">إلغاء</button>
+        </div>`;
+      const code = openCard;
+      const cancel = () => { wrap.innerHTML = `<button class="btn btn-danger" id="del-card"><span>امسح الكارت</span></button>`; bind(); };
+      const bind = () => { const b = $("#del-card"); if (b) b.onclick = delBtn.onclick; };
+      const no = $("#del-no"); if (no) no.onclick = cancel;
+      const go = $("#del-go");
+      if (go) go.onclick = async () => {
+        const typed = ($("#del-code").value || "").trim().toUpperCase();
+        if (!typed) return toast("اكتب كود الكارت");
+        if (typed !== String(code).toUpperCase()) return toast("الكود مش مطابق");
+        go.classList.add("is-busy");
+        try {
+          const r = await rpc("admin_delete_card", { p_code: code });
+          const dd = (r && r.deleted) || {};
+          toast("اتمسح — طلاب: " + (dd.students || 0) + " · طلبات: " + (dd.orders || 0) + " · رسايل: " + (dd.messages || 0));
+          openCard = null; cache.cards = null; cache.overview = null; tab = "cards";
+          await load("cards"); render();
+        } catch (e) {
+          go.classList.remove("is-busy");
+          if (e.expired) return;
+          const c = String((e && (e.code || e.message)) || "");
+          if (c.indexOf("CARD_NOT_FOUND") >= 0) return toast("الكارت مش موجود");
+          if (c.indexOf("42501") >= 0 || c.indexOf("NOT_ADMIN") >= 0) return toast("مش مسموح");
+          toast("مش قادر أمسح: " + c);
+        }
+      };
+    };
 
     // تعديل الكارت
     const sc = $("#save-card");
@@ -402,6 +530,36 @@
       } catch (e) { toast("مش قادر أحفظ: " + (e.code || e.message)); }
     };
 
+    const pwSave = $("#pw-save");
+    if (pwSave) pwSave.onclick = async () => {
+      const oldPw = ($("#pw-old").value || "").trim();
+      const n1 = ($("#pw-new").value || "").trim();
+      const n2 = ($("#pw-new2").value || "").trim();
+      if (!oldPw) return toast("اكتب الباسورد القديم");
+      if (n1.length < 8) return toast("الباسورد الجديد ٨ حروف على الأقل");
+      if (n1 !== n2) return toast("التأكيد مش مطابق");
+      pwSave.classList.add("is-busy");
+      try {
+        const args = { p_phone: phone(), p_old: oldPw, p_new: n1 };
+        try { await call("admin_change_password", args, true); }
+        catch (e) {
+          const m = String((e && (e.code || e.message)) || "");
+          if (!/PGRST202|does not exist|Could not find the function/i.test(m)) throw e;
+          await call("admin_change_password", args, false);   // لو الدالة مش بتاخد p_key
+        }
+        // السيرفر بيبطّل كل الجلسات القديمة → دخول تاني
+        setKey(""); setExp(""); cache = {}; openCard = null; tab = "overview"; sessionDead = true;
+        login("اتغيّر الباسورد — ادخل بالباسورد الجديد");
+      } catch (e) {
+        pwSave.classList.remove("is-busy");
+        const c = String((e && (e.code || e.message)) || "");
+        if (e.expired) return;
+        if (c.indexOf("WEAK_PASSWORD") >= 0) return toast("الباسورد الجديد ٨ حروف على الأقل");
+        if (c.indexOf("BAD_CREDENTIALS") >= 0) return toast("الباسورد القديم غلط");
+        toast("مش قادر أغيّره: " + c);
+      }
+    };
+
     // نسخة احتياطية من السيرفر
     const bak = $("#bak");
     if (bak) bak.onclick = async () => {
@@ -432,11 +590,13 @@
     }
   }
 
-  $("#out").onclick = () => { setKey(""); cache = {}; openCard = null; login(); };
+  $("#out").onclick = () => { setKey(""); cache = {}; openCard = null; tab = "overview"; login(); };
 
   (async () => {
     if (!key()) return login();
+    const left = expLeft();
+    if (left !== null && left < 60000) return login("الجلسة خلصت — ادخل تاني");
     const ok = await load("overview");
-    if (ok) render();
+    if (ok) { sessionDead = false; render(); }
   })();
 })();
