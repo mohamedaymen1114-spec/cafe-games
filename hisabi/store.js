@@ -162,6 +162,13 @@ const Store = (() => {
       });
       save(); return n;
     },
+    removeStudent(id) {
+      const c = active();
+      c.students = c.students.filter(s => s.id !== id);
+      delete c.payments[id]; delete (c.ratings || {})[id];
+      c.absent = (c.absent || []).filter(x => x !== id);
+      save();
+    },
     addStudent(name, phone) {
       const c = active();
       const id = c.id.slice(-4) + "S" + (c.students.length + 1);

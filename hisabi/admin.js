@@ -78,6 +78,7 @@
       { k: "msg.sendAll", t: "action", l: "إرسال للكل دلوقتي" }
     ]},
     { id: "security", name: "الأمان", icon: "i-check", fields: [
+      { k: "security.resetCode", t: "text", l: "كود إعادة تعيين الباسورد", h: "بيديه للطالب اللي نسي باسورده" },
       { k: "sec.logins", t: "action", l: "كل عمليات الدخول" },
       { k: "sec.failed", t: "action", l: "محاولات الدخول الفاشلة" },
       { k: "sec.audit", t: "action", l: "سجل مين غيّر إيه وامتى" },

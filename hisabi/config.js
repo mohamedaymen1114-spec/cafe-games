@@ -40,14 +40,6 @@ window.EDU_CONFIG = {
   },
 
   // Supabase — سيبها فاضية واشتغل محلي، واملاها لما المشروع يبقى جاهز
-  // تسجيل الدخول بجوجل — حط الـClient ID هنا لما يبقى جاهز (Web client)
-  google: {
-    clientId: "",                 // ← فاضي مؤقتًا. لما يتحط، الدخول يشتغل
-    redirectUri: "https://mohamedaymen1114-spec.github.io/cafe-games/hisabi/auth-callback.html",
-    androidRedirect: "hisabi://auth",
-    scope: "openid email profile"
-  },
-
   supabaseUrl: "",
   supabaseAnonKey: "",
 
