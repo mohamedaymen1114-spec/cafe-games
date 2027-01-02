@@ -6,6 +6,9 @@
   const $ = s => document.querySelector(s);
   const screen = $("#screen");
   let tab = "login";      // login | signup | forgot
+  const RKEY = "educards.role.v1";
+  const pickedRole = () => { try { const r = localStorage.getItem(RKEY); return (r === "teacher" || r === "student") ? r : null; } catch (e) { return null; } };
+  const setPickedRole = r => { try { localStorage.setItem(RKEY, r); } catch (e) {} };
 
   function toast(t) {
     const el = $("#toast"); el.textContent = t; el.classList.add("on");
@@ -35,6 +38,7 @@
   function render() {
     const acc = Auth.current();
 
+    if (acc && !acc.role && pickedRole()) { Auth.setRole(pickedRole()); return render(); }
     if (acc && !acc.role) {
       screen.innerHTML = `
         <div class="sect" style="margin:4px 20px 8px 20px"><h3>إنت مين؟</h3><span class="more">${acc.name}</span></div>
@@ -151,6 +155,10 @@
         <div class="tab ${tab === "signup" ? "on" : ""}" data-t="signup">حساب جديد</div>
         <div class="tab ${tab === "forgot" ? "on" : ""}" data-t="forgot">نسيت الباسورد</div>
       </div>
+      ${pickedRole() ? `<div style="margin:0 16px 10px;display:flex;align-items:center;gap:8px;border-radius:12px;padding:9px 12px;background:rgba(231,201,126,.12);border:1px solid rgba(231,201,126,.4)">
+        <span style="font-size:9.5px;color:#F0DCA6;flex:1">بتدخل كـ${pickedRole() === "student" ? "طالب" : "مدرس"}</span>
+        <a href="start.html" style="text-decoration:none;font-size:8.5px;color:#9DB3A9">تغيير</a>
+      </div>` : ""}
       <div class="panel" style="margin:0 16px;padding:14px">
         ${tab === "signup" ? `<div class="fld"><label>الاسم</label><div class="in"><input id="nm" placeholder="اسمك"></div></div>` : ""}
         <div class="fld"><label>رقم التليفون</label><div class="in"><input id="ph" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx"></div></div>
@@ -181,6 +189,13 @@
       if (tab === "signup") {
         const r = Auth.signup({ phone, pass: pw, name: $("#nm").value });
         if (r.error) return toast(r.error);
+        const role = pickedRole();
+        if (role) {
+          Auth.setRole(role);
+          toast("اتعمل الحساب");
+          setTimeout(() => location.replace(role === "student" ? "student.html" : "index.html"), 300);
+          return;
+        }
         toast("اتعمل الحساب"); render(); return;
       }
       const r = Auth.resetPass({ phone, code: $("#code").value, pass: pw, masterCode: masterCode() });

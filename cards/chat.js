@@ -111,7 +111,8 @@
     $("#back").onclick = () => { view = "list"; renderList(); };
   }
 
-  $("#hd-action").onclick = () => { view = "list"; renderList(); };
+  const _hda = $("#hd-action");
+  if (_hda) _hda.onclick = () => { view = "list"; renderList(); };
 
   let t;
   function toast(msg) {

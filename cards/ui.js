@@ -33,6 +33,29 @@
   }
 
   function render() {
+    // حساب جديد: مفيش كروت — حالة فاضية واضحة
+    if (!Store.hasCard()) {
+      $("#app-sub").textContent = "ابدأ أول كارت";
+      screen.innerHTML = `
+        <div style="padding:34px 22px 10px;text-align:center">
+          <img src="assets/img/icons/students.png" width="84" height="84" style="border-radius:22px" alt="">
+          <div style="font-size:16px;font-weight:900;color:#FFF6DE;margin-top:16px">لسه مفيش كروت</div>
+          <div style="font-size:10.5px;color:#8CA69C;line-height:2;margin-top:8px">ابدأ أول كارت: اختار الصف والمادة واسمك، وبعدها ضيف طلابك. كل حاجة على جهازك.</div>
+        </div>
+        <div style="margin:16px 16px 0">
+          <a href="newcard.html" style="display:block;text-decoration:none">
+            <div style="border-radius:18px;padding:16px;text-align:center;background:linear-gradient(160deg,rgba(231,201,126,.24),rgba(9,24,18,.94));border:1px solid rgba(231,201,126,.6)">
+              <div style="font-size:14px;font-weight:900;color:#FFF6DE">ابدأ أول كارت</div>
+              <div style="font-size:9px;color:#CFE0D8;margin-top:4px">صف + مادة + اسم المدرس</div>
+            </div>
+          </a>
+        </div>
+        <div class="sect" style="margin:18px 20px 9px 20px"><h3>بعد ما تعمل الكارت</h3><span class="more">هتلاقي</span></div>
+        <div class="panel" style="margin:0 16px;padding:13px">
+          <div style="font-size:9.5px;color:#9DB3A9;line-height:2.1">• تضيف طلاب وتدّيهم كود لكل واحد<br>• تعلّم الشهور المدفوعة بضغطة<br>• تسجّل الغياب والدرجات<br>• تبعت رسايل وكتب وشهادات</div>
+        </div>`;
+      return;
+    }
     const card = Store.card();
     const students = Store.students();
     const rate = Store.collectionRate();

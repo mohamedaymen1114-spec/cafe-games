@@ -1,7 +1,7 @@
 <!doctype html>
 <html dir="rtl" lang="ar"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=412,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#0F3B2C">
 <link rel="icon" type="image/png" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/logo-192.png">
@@ -23,15 +23,6 @@
 </head><body data-role="teacher">
 <div class="phone">
   <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
-
-  <div class="sb">
-    <div class="right"><span class="num">9:41</span></div>
-    <div class="left">
-      <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><rect y="7.4" width="3" height="3.6" rx="1" fill="#F1F6F2"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="#F1F6F2"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="#F1F6F2"/><rect x="13.8" width="3" height="11" rx="1" fill="#F1F6F2" opacity=".4"/></svg>
-      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 10.6l2.3-2.5a3.2 3.2 0 0 0-4.6 0z" fill="#F1F6F2"/><path d="M8 1.8c1.9 0 3.7.75 5 1.95" stroke="#F1F6F2" stroke-width="1.3" stroke-linecap="round"/><path d="M8 4.9c1.05 0 2.05.4 2.8 1.05" stroke="#F1F6F2" stroke-width="1.3" stroke-linecap="round"/></svg>
-      <div class="batt"></div>
-    </div>
-  </div>
 
   <div class="hd">
     <div class="ibtn"><span class="i i-bell"></span></div>
@@ -77,20 +68,9 @@
     </div>
   </div>
 
-  <div class="sect" style="margin:13px 20px 8px 20px"><h3>غابوا النهارده</h3><span class="more">2</span></div>
-  <div class="panel" style="margin:0 16px;padding:4px 13px">
-    <div class="ar">
-      <div style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;font-family:Cairo;font-weight:900;font-size:12px;color:#1A2A22;background:linear-gradient(150deg,#FFF3CF,#E7C97E 45%,#B98F3E)">ز</div>
-      <div style="flex:1"><div style="font-size:11px;font-weight:700;color:#E4EEE8">زياد صلاح</div>
-        <div style="font-size:8.5px;color:#E2603F;margin-top:2px">غايب 3 مرات ورا بعض</div></div>
-      <div class="btn btn-gold" style="width:auto;height:26px;padding:0 9px;font-size:9px;border-radius:8px"><span>ابعت</span></div>
-    </div>
-    <div class="ar">
-      <div style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;font-family:Cairo;font-weight:900;font-size:12px;color:#1A2A22;background:linear-gradient(150deg,#FFF3CF,#E7C97E 45%,#B98F3E)">ي</div>
-      <div style="flex:1"><div style="font-size:11px;font-weight:700;color:#E4EEE8">ياسمين رأفت</div>
-        <div style="font-size:8.5px;color:#8CA69C;margin-top:2px">غايبة أول مرة</div></div>
-      <div class="btn btn-ghost" style="width:auto;height:26px;padding:0 9px;font-size:9px;border-radius:8px"><span>ابعت</span></div>
-    </div>
+  <div class="sect" style="margin:13px 20px 8px 20px"><h3>غابوا النهارده</h3><span class="more" id="abs-count">0</span></div>
+  <div class="panel" style="margin:0 16px;padding:4px 13px" id="abs-list">
+    <div style="padding:14px;text-align:center;font-size:10px;color:#8CA69C">مفيش غياب متسجّل النهارده</div>
   </div>
 
   <div class="sect" style="margin:13px 20px 8px 20px"><h3>محتاجين وقفة</h3><span class="more" id="watch-count">0</span></div>

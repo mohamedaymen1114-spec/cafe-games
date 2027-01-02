@@ -30,7 +30,7 @@
         <div class="fld" style="margin-top:12px"><label>المادة</label>
           <div class="in"><input id="sub" placeholder="مثال: رياضيات"></div></div>
         <div class="fld"><label>اسم المدرس</label>
-          <div class="in"><input id="tch" value="${S.branding && S.branding.teacher ? S.branding.teacher : "أ. محمود الشريف"}"></div></div>
+          <div class="in"><input id="tch" value="${S.branding && S.branding.teacher ? S.branding.teacher : ""}" placeholder="اسمك زي ما الطلبة يعرفوك"></div></div>
         <div class="fld"><label>لينك جروب الواتس (اختياري)</label>
           <div class="in"><input id="grp" dir="ltr" placeholder="https://chat.whatsapp.com/..."></div></div>
         <div class="fld"><label>سعر الشهر للطالب (${cur})</label>
