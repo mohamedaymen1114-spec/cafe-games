@@ -60,7 +60,16 @@
       <div class="panel" style="margin:0 16px;padding:4px 13px">
         ${students.map(s => row(s, absentIds.indexOf(s.id) >= 0)).join("")}
       </div>
+      <div class="btn btn-gold" id="save-att" style="margin:10px 16px 0;height:42px;border-radius:13px"><span class="i i-check"></span><span>احفظ حصة النهارده في السجل</span></div>
       <div style="font-size:8.5px;color:#7E948B;margin:7px 20px 0;line-height:1.8">الحضور والغياب بيتسجّلوا بضغطتك إنت — التطبيق ما بيسجّلش حاجة لوحده.</div>`;
+    const sv = $("#save-att");
+    if (sv) sv.onclick = () => {
+      const absent = Store.absentToday().map(s => s.id);
+      const d = new Date();
+      const date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      Store.logAttendance({ date, lesson: "حصة النهارده", absent });
+      toast("اتحفظت في سجل الغياب");
+    };
 
     reg.querySelectorAll("[data-id]").forEach(el => el.onclick = () => {
       const id = el.dataset.id;

@@ -44,7 +44,25 @@
 
   function render() {
     const posts = Store.posts();
+    const gc = Store.groupChat();
     screen.innerHTML = `
+      <div class="sect" style="margin:4px 20px 8px 20px"><h3>الجروب</h3><span class="more">${gc.open ? "مفتوح" : "مقفول"}</span></div>
+      <div class="panel" style="margin:0 16px 10px;padding:12px 13px">
+        <div style="display:flex;align-items:center;gap:9px;padding:6px 0">
+          <div style="flex:1"><div style="font-size:10.5px;font-weight:700;color:#E4EEE8">الجروب مفتوح</div>
+          <div style="font-size:8.5px;color:#8CA69C;margin-top:2px">لو قفلته، الطلاب مش هيشوفوا رسايل</div></div>
+          <div class="sw ${gc.open ? "" : "off"}" data-sw="open" style="width:40px;height:22px;border-radius:20px;position:relative;cursor:pointer;background:${gc.open ? "linear-gradient(150deg,#FFF3CF,#E7C97E)" : "rgba(255,255,255,.12)"}">
+            <span style="position:absolute;top:2px;${gc.open ? "right:2px" : "left:2px"};width:18px;height:18px;border-radius:50%;background:#0B2119"></span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)">
+          <div style="flex:1"><div style="font-size:10.5px;font-weight:700;color:#E4EEE8">الطلاب يقدروا يتكلموا</div>
+          <div style="font-size:8.5px;color:#8CA69C;margin-top:2px">لو قفلته، الطلاب يقرأوا بس</div></div>
+          <div class="sw ${gc.studentsCanTalk ? "" : "off"}" data-sw="talk" style="width:40px;height:22px;border-radius:20px;position:relative;cursor:pointer;background:${gc.studentsCanTalk ? "linear-gradient(150deg,#FFF3CF,#E7C97E)" : "rgba(255,255,255,.12)"}">
+            <span style="position:absolute;top:2px;${gc.studentsCanTalk ? "right:2px" : "left:2px"};width:18px;height:18px;border-radius:50%;background:#0B2119"></span></div>
+        </div>
+        <div style="font-size:8.5px;color:#7E948B;margin-top:6px">آخر رسايل: ${gc.messages.length}</div>
+      </div>
+
       <div class="sect" style="margin:4px 20px 8px 20px"><h3>منشور جديد</h3><span class="more">${posts.length} منشور</span></div>
 
       <div class="panel" style="margin:0 16px;padding:13px">
@@ -112,6 +130,12 @@
     const am = $("#am"); if (am) am.onchange = () => { audMonth = am.value; };
     const as = $("#as"); if (as) as.onchange = () => { audStudent = as.value; };
 
+    screen.querySelectorAll("[data-sw]").forEach(el => el.onclick = () => {
+      const k = el.dataset.sw;
+      const cur = Store.groupChat();
+      Store.setChatSettings(k === "open" ? { open: !cur.open } : { studentsCanTalk: !cur.studentsCanTalk });
+      toast("اتحفظ"); render();
+    });
     $("#pub").onclick = () => {
       const t = ($("#pt").value || "").trim();
       const b = ($("#pb").value || "").trim();

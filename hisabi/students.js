@@ -31,6 +31,7 @@
             <div class="num" dir="ltr" style="font-size:8.5px;color:#8CA69C;margin-top:2px">${fmtPhone(s.phone)}</div></div>
           <div style="text-align:left"><div class="num" style="font-size:9px;color:#F0DCA6">${Store.paidCount(s.id)}/12</div>
             <div style="font-size:7.5px;color:#7E948B">مدفوع</div></div>
+          <div class="mini ${s.blocked ? "" : "del"}" data-block="${s.id}" style="${s.blocked ? "border-color:rgba(127,211,168,.45);color:#9FE7C0" : ""}">${s.blocked ? "فك الحظر" : "حظر"}</div>
           <div class="mini del" data-del="${s.id}">حذف</div>
         </div>`).join("") || `<div style="padding:14px;text-align:center;font-size:10px;color:#8CA69C">مفيش طلاب في الكارت ده</div>`}
       </div>`;
@@ -44,6 +45,12 @@
       toast("اتضاف " + nm);
       render();
     };
+    screen.querySelectorAll("[data-block]").forEach(el => el.onclick = () => {
+      const st = Store.students().find(x => x.id === el.dataset.block);
+      Store.setBlocked(el.dataset.block, !(st && st.blocked));
+      toast(st && st.blocked ? "اتفك الحظر" : "اتحظر — مش هيقدر يتكلم في الجروب");
+      render();
+    });
     screen.querySelectorAll("[data-del]").forEach(el => el.onclick = () => {
       const s = Store.students().find(x => x.id === el.dataset.del);
       if (confirm("تحذف " + (s ? s.name : "الطالب") + "؟ مدفوعاته وتقييمه هيتمسحوا كمان.")) {

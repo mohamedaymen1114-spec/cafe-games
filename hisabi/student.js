@@ -82,6 +82,43 @@
       </div>`;
     })()}
 
+    ${(() => {
+      const gc = Store.groupChat();
+      const mine = gc.messages.slice(-4);
+      const blocked = Store.isBlocked(ME.id);
+      const canTalk = gc.open && gc.studentsCanTalk && !blocked;
+      return `<div class="sect" style="margin:14px 20px 9px 20px"><h3>الجروب</h3><span class="more">${gc.open ? (gc.studentsCanTalk ? "مفتوح" : "قراءة بس") : "مقفول"}</span></div>
+      <div class="panel" style="margin:0 16px;padding:11px 12px">
+        ${blocked ? `<div style="font-size:9px;color:#F0A08B;margin-bottom:8px">حسابك موقوف عن الكلام في الجروب — كلّم المدرس.</div>` : ""}
+        ${gc.open ? (mine.length ? mine.map(m => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+            <div style="font-size:8.5px;color:${m.role === "teacher" ? "#F2D796" : "#9DB3A9"}">${m.from}</div>
+            <div style="font-size:10px;color:#DCE9E2;margin-top:2px;line-height:1.8">${m.text}</div>
+          </div>`).join("") : `<div style="font-size:9.5px;color:#8CA69C">مفيش رسايل لسه</div>`)
+          : `<div style="font-size:9.5px;color:#8CA69C">المدرس قافل الجروب مؤقتًا</div>`}
+        ${canTalk ? `<div style="display:flex;gap:7px;margin-top:9px">
+          <input id="gmsg" placeholder="اكتب في الجروب" style="flex:1;height:38px;border-radius:11px;padding:0 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#EAF3EE;font-family:'IBM Plex Sans Arabic',Cairo;font-size:10.5px">
+          <div class="btn btn-gold" id="gsend" style="width:auto;height:38px;padding:0 14px;font-size:10px;border-radius:11px"><span>ابعت</span></div>
+        </div>` : ""}
+      </div>`; })()}
+
+    <div class="sect" style="margin:14px 20px 9px 20px"><h3>اختباراتك</h3><span class="more">${Store.quizzes().length}</span></div>
+    <div class="panel" style="margin:0 16px;padding:2px 13px">
+      ${Store.quizzes().map(q => `<div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+        <div style="flex:1"><div style="font-size:10.5px;font-weight:700;color:#E4EEE8">${q.title}</div>
+        <div style="font-size:8.5px;color:#8CA69C;margin-top:2px">${new Date(q.date).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" })} · من ${q.total}</div></div>
+        <span class="num" style="font-size:11px;font-weight:800;color:#F0DCA6">${q.id === "Q-1" ? "17" : "—"}</span>
+      </div>`).join("")}
+    </div>
+
+    <div class="sect" style="margin:14px 20px 9px 20px"><h3>غيابك</h3><span class="more">${Store.attendanceOf(ME.id).length}</span></div>
+    <div class="panel" style="margin:0 16px;padding:2px 13px">
+      ${Store.attendanceOf(ME.id).length ? Store.attendanceOf(ME.id).map(r => `<div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+        <div style="flex:1"><div style="font-size:10px;font-weight:700;color:#E4EEE8">${r.lesson || "حصة"}</div>
+        <div style="font-size:8.5px;color:#8CA69C;margin-top:2px">${new Date(r.date).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" })}</div></div>
+        <span style="font-size:8px;padding:3px 8px;border-radius:20px;background:rgba(226,96,63,.16);border:1px solid rgba(226,96,63,.4);color:#F0A08B">غياب</span>
+      </div>`).join("") : `<div style="padding:12px;text-align:center;font-size:9.5px;color:#7FD3A8">منتظم — مفيش غياب</div>`}
+    </div>
+
     <div class="sect" style="margin:14px 20px 9px 20px"><h3>شهور الكارت</h3><span class="more">${paid.length} مدفوع</span></div>
     <div class="months" style="margin:0 16px">
       ${MONTHS.map(m => {
@@ -144,6 +181,14 @@
   });
 
   $("#share") && ($("#share").onclick = () => toast("لينك الكارت اتنسخ"));
+  const gs = $("#gsend");
+  if (gs) gs.onclick = () => {
+    const v = ($("#gmsg").value || "").trim();
+    if (!v) return toast("اكتب رسالة");
+    const r = Store.sendGroupMessage({ from: ME.name, role: "student", text: v });
+    if (r.error) return toast(r.error);
+    toast("اتبعتت"); location.reload();
+  };
 
   let t;
   function toast(msg) {

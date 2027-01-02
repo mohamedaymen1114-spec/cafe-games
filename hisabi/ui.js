@@ -106,6 +106,10 @@
           <div style="font-size:14px;color:#BFD6CB">★</div>
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">التقييمات</div>
         </a>
+        <a href="attendance.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:14px;color:#BFD6CB">◷</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الغياب</div>
+        </a>
         <a href="students.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
           <div style="font-size:14px;color:#BFD6CB">☰</div>
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الطلاب</div>

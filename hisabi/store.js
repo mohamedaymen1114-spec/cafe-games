@@ -34,7 +34,8 @@ const Store = (() => {
       id, grade, subject, teacher, fee, seats: 10, cost: Math.round(fee * 0.76),
       name: grade + " — " + subject,
       students, payments, posts: [], requests: [],
-      absent: [], ratings: {}
+      absent: [], ratings: {}, attendance: [],
+      groupChat: { open: true, studentsCanTalk: true, messages: [] }, quizzes: []
     };
   }
 
@@ -56,6 +57,19 @@ const Store = (() => {
       { id: "P-200", kind: "واجب", title: "واجب الأسبوع", body: "٢٠ مسألة على قانون أوم، التسليم قبل الحصة الجاية.", audience: "all", at: "2026-12-30T18:00:00", pinned: false }
     ];
     c1.absent = ["1001S3", "1001S10"];
+    c1.attendance = [
+      { id: "A-1", date: "2027-01-02", lesson: "المتابعات — 4:00 م", absent: ["1001S3", "1001S10"] },
+      { id: "A-2", date: "2026-12-26", lesson: "المتتابعات — 4:00 م", absent: ["1001S5"] },
+      { id: "A-3", date: "2026-12-19", lesson: "المعادلات — 4:00 م", absent: ["1001S3", "1001S9"] }
+    ];
+    c1.groupChat = { open: true, studentsCanTalk: true, messages: [
+      { id: "G-1", at: "2027-01-01T19:30:00", from: "أ. محمود الشريف", role: "teacher", text: "مراجعة بكرة ٨ م — الحضور بالكارت." },
+      { id: "G-2", at: "2027-01-01T19:44:00", from: "سارة مدحت", role: "student", text: "هي المراجعة في القاعة الكبيرة؟" }
+    ]};
+    c1.quizzes = [
+      { id: "Q-1", title: "اختبار الوحدة 3", date: "2026-12-18", total: 20 },
+      { id: "Q-2", title: "اختبار سريع — المتتابعات", date: "2026-12-24", total: 10 }
+    ];
     c1.students[7].avatar = { type: "boy" };
     c1.students[1].avatar = { type: "girl" };
     c1.ratings = { "1001S1": { stars: 5, note: "ممتاز ومنظم" }, "1001S8": { stars: 3, note: "محتاج متابعة في الواجب" } };
@@ -77,6 +91,11 @@ const Store = (() => {
       { id: "P-101", kind: "اعلان", title: "مراجعة ليلة الامتحان", body: "المراجعة النهائية يوم الخميس ٨ م في القاعة الكبيرة. الحضور بالكارت.", audience: "all", at: "2027-01-01T19:00:00", pinned: true }
     ];
     c2.absent = ["1002S2"];
+    c2.attendance = [{ id: "A-9", date: "2027-01-02", lesson: "مراجعة ليلة الامتحان", absent: ["1002S2"] }];
+    c2.groupChat = { open: true, studentsCanTalk: false, messages: [
+      { id: "G-9", at: "2027-01-01T19:00:00", from: "أ. محمود الشريف", role: "teacher", text: "المراجعة الخميس ٨ م — ممنوع الكلام في الجروب." }
+    ]};
+    c2.quizzes = [{ id: "Q-9", title: "اختبار الكهربية", date: "2026-12-20", total: 15 }];
     c2.ratings = { "1002S1": { stars: 5, note: "أقوى طالب في المجموعة" } };
     c2.requests = [
       { id: "RQ-1042", at: "2027-01-02T00:30:00", sender: "010 2222 1111", receiver: CFG.payments.vodafone, amount: 1500, method: "vodafone", student: "مالك عادل", studentId: "1002S1", status: "pending", proof: "receipt2.png" }
@@ -208,6 +227,60 @@ const Store = (() => {
       save();
     },
     topStudents() { return active().students.filter(s => api.paidCount(s.id) >= 4); },
+
+    // سجل الغياب: كل حصة بتاريخها
+    attendanceLog() {
+      const c = active();
+      return (c.attendance || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    },
+    logAttendance({ date, lesson, absent }) {
+      const c = active();
+      c.attendance = c.attendance || [];
+      const id = "A-" + (100 + c.attendance.length);
+      const rec = { id, date, lesson: lesson || "", absent: (absent || []).slice() };
+      c.attendance.unshift(rec);
+      c.absent = rec.absent.slice();     // النهارده = آخر تسجيل
+      save(); return rec;
+    },
+    attendanceOf(studentId) {
+      const c = active();
+      return (c.attendance || []).filter(r => (r.absent || []).indexOf(studentId) >= 0);
+    },
+
+    // حظر / فك حظر طالب (المدرس بس)
+    setBlocked(studentId, blocked) {
+      const c = active();
+      const st = c.students.find(x => x.id === studentId);
+      if (!st) return null;
+      st.blocked = !!blocked; save(); return st;
+    },
+    isBlocked(studentId) {
+      const st = active().students.find(x => x.id === studentId);
+      return !!(st && st.blocked);
+    },
+
+    // الجروب العام — المدرس بيتحكم فيه
+    groupChat() {
+      const c = active();
+      c.groupChat = c.groupChat || { open: true, studentsCanTalk: true, messages: [] };
+      return JSON.parse(JSON.stringify(c.groupChat));
+    },
+    setChatSettings(patch) {
+      const c = active();
+      c.groupChat = Object.assign({ open: true, studentsCanTalk: true, messages: [] }, c.groupChat, patch);
+      save(); return c.groupChat;
+    },
+    sendGroupMessage({ from, role, text }) {
+      const c = active();
+      c.groupChat = c.groupChat || { open: true, studentsCanTalk: true, messages: [] };
+      if (!c.groupChat.open) return { error: "الجروب مقفول" };
+      if (role === "student" && !c.groupChat.studentsCanTalk) return { error: "المدرس قافل الكلام للطلاب" };
+      const msg = { id: "G-" + (Date.now() % 100000), at: new Date().toISOString(), from, role, text };
+      c.groupChat.messages.push(msg); save(); return { message: msg };
+    },
+
+    // الاختبارات
+    quizzes() { return (active().quizzes || []).slice(); },
 
     // التقييمات (نجوم + ملاحظة) — بضغطة المدرس
     ratings() { return Object.assign({}, active().ratings || {}); },
