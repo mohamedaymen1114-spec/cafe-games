@@ -266,6 +266,13 @@ const Store = (() => {
     setInterval(() => { refreshSub().then(() => { paintSubBar(); lockBanner(); }).catch(() => {}); }, 10 * 60 * 1000);
   });
 
+  // بوابة الكتابة: لما الكارت متوقف، القراءة شغالة والكتابة بتتقفل برسالة فيها طريق الحل
+  function blockedWrite() {
+    if (!subSuspended) return false;
+    subToast("الكارت متوقف — اشحن رصيدك");
+    return true;
+  }
+
   const subs = [];
   function save() { saveJSON(DKEY, db); subs.forEach(fn => fn()); }
 
@@ -302,9 +309,10 @@ const Store = (() => {
     palette() { return PALETTE.slice(); },
     colorOf(id) { const i = db.cards.findIndex(c => c.id === id); return colorAt(i < 0 ? 0 : i); },
     updateCard(patch) {
+      if (blockedWrite()) return null;
       const c = active();
       Object.keys(patch || {}).forEach(k => {
-        if (["subject", "grade", "teacher", "groupLink"].indexOf(k) >= 0) c[k] = String(patch[k] || "").trim();
+        if (["subject", "grade", "teacher", "groupLink", "color", "logo"].indexOf(k) >= 0) c[k] = String(patch[k] || "").trim();
       });
       if (patch && patch.fee !== undefined) c.fee = Math.max(0, Number(patch.fee) || 0);
       c.name = (c.grade || "") + " — " + (c.subject || "");
@@ -392,6 +400,7 @@ const Store = (() => {
 
     // ⚠️ الوحيد اللي بيغيّر حالة الدفع — لازم يتنادى من ضغطة مدرس
     toggle(studentId, month) {
+      if (blockedWrite()) return null;
       const c = active();
       c.payments[studentId] = c.payments[studentId] || {};
       c.payments[studentId][month] = !c.payments[studentId][month];
@@ -400,6 +409,7 @@ const Store = (() => {
       return c.payments[studentId][month];
     },
     collectAll(month) {
+      if (blockedWrite()) return 0;
       const c = active(); let n = 0;
       c.students.forEach(s => {
         c.payments[s.id] = c.payments[s.id] || {};
@@ -408,6 +418,7 @@ const Store = (() => {
       save(); return n;
     },
     removeStudent(id) {
+      if (blockedWrite()) return null;
       const c = active();
       syncRec({ t: "slot_delete", slot: id });
       c.students = c.students.filter(s => s.id !== id);
@@ -426,6 +437,7 @@ const Store = (() => {
       return active().students.find(s => String(s.phone).replace(/\D/g, "") === d) || null;
     },
     addStudent(name, phone) {
+      if (blockedWrite()) return null;
       const c = active();
       const seat = c.students.length + 1;
       const id = (window.Hisabi ? Hisabi.newSlotCode(c.id, seat) : slotCode(c.id, seat, seat - 1));
@@ -475,6 +487,7 @@ const Store = (() => {
     // ---------- مصاريف الكارت ----------
     expenses() { return (active().expenses || []).slice().sort((a, b) => (b.at || "").localeCompare(a.at || "")); },
     addExpense(title, amount) {
+      if (blockedWrite()) return null;
       const c = active();
       c.expenses = c.expenses || [];
       const row = { id: "EX-" + Date.now(), title: String(title || "").trim(), amount: Number(amount) || 0, at: new Date().toISOString() };
@@ -498,6 +511,7 @@ const Store = (() => {
     // ---------- كتب PDF جوه الكارت ----------
     books() { return (active().books || []).slice(); },
     addBook(title, note, data, size) {
+      if (blockedWrite()) return null;
       const c = active();
       c.books = c.books || [];
       const row = { id: "BK-" + Date.now(), title: String(title || "").trim() || "كتاب", note: String(note || "").trim(), data, size: size || 0, at: new Date().toISOString() };
@@ -510,6 +524,7 @@ const Store = (() => {
     // ---------- كلام خاص مع كل طالب ----------
     privateOf(studentId) { return ((active().private || {})[studentId] || []).slice(); },
     sendPrivate(studentId, from, text) {
+      if (blockedWrite()) return null;
       const c = active();
       c.private = c.private || {};
       c.private[studentId] = c.private[studentId] || [];
@@ -529,6 +544,7 @@ const Store = (() => {
     // ---------- تقييمات وتعليقات ----------
     comments() { return (active().comments || []).slice().sort((a, b) => (b.at || "").localeCompare(a.at || "")); },
     addComment(by, stars, text) {
+      if (blockedWrite()) return null;
       const c = active();
       c.comments = c.comments || [];
       const row = { id: "CM-" + Date.now(), by: String(by || "طالب"), stars: Number(stars) || 0, text: String(text || "").trim(), at: new Date().toISOString() };
@@ -595,6 +611,7 @@ const Store = (() => {
       return (c.absent || []).map(id => c.students.find(s => s.id === id)).filter(Boolean);
     },
     setAbsent(studentId, isAbsent) {
+      if (blockedWrite()) return null;
       const c = active();
       c.absent = (c.absent || []).filter(x => x !== studentId);
       if (isAbsent) c.absent.push(studentId);
@@ -608,6 +625,7 @@ const Store = (() => {
       return (c.attendance || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
     },
     logAttendance({ date, lesson, absent }) {
+      if (blockedWrite()) return null;
       const c = active();
       c.attendance = c.attendance || [];
       const id = "A-" + (100 + c.attendance.length);
@@ -647,6 +665,7 @@ const Store = (() => {
       save(); return c.groupChat;
     },
     sendGroupMessage({ from, role, text }) {
+      if (blockedWrite()) return ({ error: "الكارت متوقف — اشحن رصيدك" });
       const c = active();
       c.groupChat = c.groupChat || { open: true, studentsCanTalk: true, messages: [] };
       if (!c.groupChat.open) return { error: "الجروب مقفول" };
@@ -658,6 +677,7 @@ const Store = (() => {
     // ---------- الدرجات (امتحانات بدرجة لكل طالب) ----------
     grades() { return (active().grades || []).slice().sort((a, b) => String(a.at || "").localeCompare(String(b.at || ""))); },
     addGrade(title, max, at) {
+      if (blockedWrite()) return null;
       const c = active();
       c.grades = c.grades || [];
       const g = {
@@ -671,6 +691,7 @@ const Store = (() => {
     },
     removeGrade(id) { const c = active(); c.grades = (c.grades || []).filter(g => g.id !== id); save(); },
     setScore(gradeId, studentId, score) {
+      if (blockedWrite()) return null;
       const c = active();
       const g = (c.grades || []).find(x => x.id === gradeId);
       if (!g) return null;
@@ -749,6 +770,7 @@ const Store = (() => {
     // التقييمات (نجوم + ملاحظة) — بضغطة المدرس
     ratings() { return Object.assign({}, active().ratings || {}); },
     setRating(studentId, stars, note) {
+      if (blockedWrite()) return null;
       const c = active(); c.ratings = c.ratings || {};
       c.ratings[studentId] = { stars, note: note || "" };
       save();

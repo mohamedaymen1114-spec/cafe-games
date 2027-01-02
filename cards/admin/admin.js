@@ -17,6 +17,8 @@
   let cache = {};          // نتائج آخر نداءات
   let openCard = null;     // كارت مفتوح في التفاصيل
   let cardFilter = "";     // فلتر حالة الكروت
+  let found = null;        // نتيجة البحث بالـID
+  let findTerm = "";
 
   const money = p => (Number(p || 0) / 100).toLocaleString("en-US") + " ج.م";
   const key = () => { try { return localStorage.getItem(KKEY) || ""; } catch (e) { return ""; } };
@@ -212,6 +214,14 @@
         <button class="btn btn-gold" id="save-card">حفظ تعديلات الكارت</button>
       </div>
 
+      <div class="sect"><h3>استرجاع المفتاح</h3><span class="more">لو غيّر تليفونه</span></div>
+      <div class="panel">
+        <div style="font-size:9px;color:#8CA69C;line-height:1.9">بيعمل مفتاح جديد للكارت، والمفتاح القديم بيموت. المفتاح بيظهر مرة واحدة — ابعته للمدرس.</div>
+        <div id="rk-wrap" style="margin-top:10px">
+          <button class="btn btn-gold" id="rk-card"><span>اعمل مفتاح جديد</span></button>
+        </div>
+      </div>
+
       <div class="sect"><h3>مسح الكارت</h3><span class="more">مفيش رجوع</span></div>
       <div class="panel">
         <div style="font-size:9px;color:#8CA69C;line-height:1.9">المسح بيشيل طلاب الكارت وطلباته ورسايله. الكارت نفسه بيتمسح. مفيش رجوع بعد التأكيد.</div>
@@ -250,7 +260,7 @@
     return `<div class="panel">
       <div style="display:flex;align-items:center;gap:9px">
         <div style="flex:1">
-          <div style="font-size:11px;font-weight:800;color:#FFF6DE">${o.kind === "monthly" ? "شهر اشتراك" : "كارت"} · <span class="num">${money(o.amount_piasters)}</span></div>
+          <div style="font-size:11px;font-weight:800;color:#FFF6DE">${o.kind === "monthly" ? "شهر اشتراك" : o.kind === "topup" ? "شحن رصيد" : "كارت"} · <span class="num">${money(o.amount_piasters)}</span></div>
           <div class="num" dir="ltr" style="font-size:8.5px;color:#8CA69C;margin-top:2px">${o.card_code || o.code || ""}</div>
           ${o.note ? `<div style="font-size:8.5px;color:#CFE0D8;margin-top:5px">مرجع: ${o.note}</div>` : ""}
         </div>
@@ -258,7 +268,9 @@
       </div>
       <div id="proof-${o.id}" style="margin-top:9px"></div>
       ${o.status === "pending" ? `<div style="display:flex;gap:7px;margin-top:10px">
-        <div class="mini green" data-ok="${o.id}" style="flex:1;text-align:center;padding:8px">موافقة</div>
+        ${o.proof_url
+          ? `<div class="mini green" data-ok="${o.id}" style="flex:1;text-align:center;padding:8px">موافقة</div>`
+          : `<div class="mini" style="flex:1;text-align:center;padding:8px;opacity:.55;border-color:rgba(240,167,167,.4);color:#F0A7A7">مفيش صورة تحويل</div>`}
         <div class="mini red" data-no="${o.id}" style="flex:1;text-align:center;padding:8px">رفض</div>
         ${o.proof_url ? `<div class="mini" data-proof="${o.id}" data-path="${o.proof_url}" style="flex:0 0 auto;padding:8px">صورة</div>` : ""}
       </div>` : (o.proof_url ? `<div style="margin-top:9px"><div class="mini" data-proof="${o.id}" data-path="${o.proof_url}" style="display:inline-block;padding:7px 10px">صورة التحويل</div></div>` : "")}
@@ -373,6 +385,71 @@
       </div>`;
   }
 
+  // ---------- البحث بالـID ----------
+  function findTab() {
+    const f = found;
+    let body = "";
+    if (f && f.type === "teacher") {
+      const sub = f.subscription || {};
+      body = `
+        <div class="panel">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div style="flex:1">
+              <div class="num" dir="ltr" style="font-size:10px;color:#F4E2AE">${f.id || ""}</div>
+              <div style="font-size:12px;font-weight:900;color:#FFF6DE;margin-top:3px">${(f.card && (f.card.subject || "")) || ""} ${(f.card && (f.card.stage || "")) || ""}</div>
+              <div class="num" dir="ltr" style="font-size:8.5px;color:#8CA69C;margin-top:2px">${(f.card && f.card.code) || ""}</div>
+            </div>
+            <div style="text-align:left">
+              <div style="font-size:8px;color:#8CA69C">الرصيد</div>
+              <div class="num" style="font-size:14px;font-weight:900;color:#9FE7C0">${money(f.balance_piasters)}</div>
+            </div>
+          </div>
+          <div style="margin-top:9px;font-size:9px;color:#8CA69C">الاشتراك: <b style="color:${sub.active ? "#9FE7C0" : "#F0A7A7"}">${sub.active ? "شغال" : "متوقف"}</b> · مدفوع لحد <span class="num">${sub.paid_until || "—"}</span> · ${f.students || 0} طالب · داخل <span class="num">${money(f.money_in_piasters)}</span></div>
+        </div>
+        <div class="sect"><h3>الحالة</h3><span class="more">تحكم فوري</span></div>
+        <div class="panel" style="display:flex;gap:7px">
+          <div class="mini green" data-st="active" style="flex:1;text-align:center;padding:9px">تشغيل</div>
+          <div class="mini gold" data-st="stopped" style="flex:1;text-align:center;padding:9px">إيقاف</div>
+          <div class="mini red" data-st="blocked" style="flex:1;text-align:center;padding:9px">حظر</div>
+        </div>
+        <div class="sect"><h3>ابعت رصيد</h3><span class="more">بالجنيه</span></div>
+        <div class="panel">
+          <div class="in"><input id="gb-amount" dir="ltr" inputmode="numeric" placeholder="50"></div>
+          <div class="in" style="margin-top:7px"><input id="gb-note" placeholder="ملاحظة (اختياري)"></div>
+          <div class="btn btn-gold" id="gb-go" style="margin-top:9px"><span>ابعت الرصيد</span></div>
+        </div>
+        <div class="sect"><h3>تعديل الكارت</h3><span class="more">أي خانة</span></div>
+        <div class="panel">
+          <div class="in"><input id="ed-subject" value="${(f.card && f.card.subject) || ""}" placeholder="المادة"></div>
+          <div class="in" style="margin-top:7px"><input id="ed-stage" value="${(f.card && f.card.stage) || ""}" placeholder="الصف"></div>
+          <div class="in" style="margin-top:7px"><input id="ed-color" dir="ltr" value="${(f.card && f.card.color) || ""}" placeholder="#E7C97E"></div>
+          <div class="in" style="margin-top:7px"><input id="ed-until" dir="ltr" value="${(sub.paid_until || "").slice(0,10)}" placeholder="مدفوع لحد YYYY-MM-DD"></div>
+          <div class="btn btn-gold" id="ed-go" style="margin-top:9px"><span>حفظ التعديل</span></div>
+        </div>`;
+    } else if (f && f.type === "student") {
+      const sl = f.slot || {};
+      body = `
+        <div class="panel">
+          <div class="num" dir="ltr" style="font-size:10px;color:#F4E2AE">${f.id || ""}</div>
+          <div style="font-size:12px;font-weight:900;color:#FFF6DE;margin-top:3px">${sl.name || "طالب"}</div>
+          <div class="num" dir="ltr" style="font-size:9px;color:#8CA69C;margin-top:2px">${sl.phone || ""}</div>
+          <div style="margin-top:8px;font-size:9px;color:#8CA69C">الكارت: <span class="num">${(f.card && f.card.code) || ""}</span> · مقعد ${sl.seat_no || "—"} · ${sl.active ? "نشط" : "موقوف"}</div>
+          <div style="margin-top:5px;font-size:9px;color:#8CA69C">مدفوعات: ${(f.payments || []).filter(p => p.paid || p.is_paid).length} · غياب: ${(f.attendance || []).filter(a => a.status === "absent").length} · درجات: ${(f.grades || []).length} · رسايل: ${f.chat_count || 0}</div>
+        </div>`;
+    } else if (f && f.type === "admin") {
+      body = `<div class="panel" style="text-align:center;font-size:10px;color:#CFE0D8">ده حساب الأدمن نفسه.</div>`;
+    } else if (findTerm) {
+      body = `<div class="panel" style="text-align:center;font-size:10px;color:#F0A7A7">مفيش حاجة بالكود ده</div>`;
+    }
+    return `
+      <div class="sect"><h3>بحث بالـID</h3><span class="more">T: أو S: أو الكود</span></div>
+      <div class="panel">
+        <div class="in"><input id="find-q" dir="ltr" value="${findTerm}" placeholder="T:EDU-4821 أو S:1001S1-K7QX"></div>
+        <div class="btn btn-gold" id="find-go" style="margin-top:9px"><span>دوّر</span></div>
+      </div>
+      ${body}`;
+  }
+
   // ---------- الحساب ----------
   function accountTab() {
     return `
@@ -393,12 +470,13 @@
   // ---------- الرسم ----------
   function render() {
     if (!key() || sessionDead) return;
-    const tabs = [["overview", "نظرة"], ["cards", "الكروت"], ["orders", "الطلبات"], ["revenue", "التقارير"], ["broadcast", "رسالة"], ["audit", "السجل"], ["prices", "الأسعار"], ["account", "الحساب"]];
+    const tabs = [["overview", "نظرة"], ["find", "بحث"], ["cards", "الكروت"], ["orders", "الطلبات"], ["revenue", "التقارير"], ["broadcast", "رسالة"], ["audit", "السجل"], ["prices", "الأسعار"], ["account", "الحساب"]];
     let body;
     if (openCard) body = detailTab();
     else body = tab === "overview" ? overviewTab() : tab === "cards" ? cardsTab() : tab === "orders" ? ordersTab()
       : tab === "revenue" ? revenueTab() : tab === "broadcast" ? broadcastTab()
-      : tab === "audit" ? auditTab() : tab === "account" ? accountTab() : pricesTab();
+      : tab === "audit" ? auditTab() : tab === "account" ? accountTab()
+      : tab === "find" ? findTab() : pricesTab();
 
     screen.innerHTML = (openCard ? "" : `<div class="tabs">${tabs.map(([id, l]) => `<div class="t ${tab === id ? "on" : ""}" data-tab="${id}">${l}</div>`).join("")}</div>`) + body;
 
@@ -418,6 +496,57 @@
       openCard = el.dataset.card; cache.detail = null; render();
       await load("detail"); render();
     });
+    const fgo = $("#find-go");
+    if (fgo) fgo.onclick = async () => {
+      findTerm = ($("#find-q").value || "").trim();
+      if (!findTerm) return toast("اكتب كود");
+      fgo.classList.add("is-busy");
+      try {
+        found = await rpc("admin_search", { p_term: findTerm });
+      } catch (e) {
+        found = null;
+        if (e.expired) return;
+        if (String(e.code || "").indexOf("NOT_FOUND") < 0) toast("مش قادر أدوّر: " + (e.code || e.message));
+      }
+      fgo.classList.remove("is-busy");
+      render();
+    };
+    screen.querySelectorAll("[data-st]").forEach(el => el.onclick = async () => {
+      const code = found && found.card && found.card.code;
+      if (!code) return;
+      try { await rpc("admin_set_card_status", { p_code: code, p_status: el.dataset.st }); toast("اتغيّرت الحالة: " + el.dataset.st); }
+      catch (e) { if (!e.expired) toast("مش قادر: " + (e.code || e.message)); }
+    });
+    const gb = $("#gb-go");
+    if (gb) gb.onclick = async () => {
+      const code = found && found.card && found.card.code;
+      const egp = Number(($("#gb-amount").value || "").replace(/[^\d]/g, ""));
+      if (!code) return;
+      if (!egp) return toast("اكتب المبلغ");
+      if (egp > 10000) return toast("أقصى مبلغ ١٠٠٠٠ جنيه في المرة");
+      gb.classList.add("is-busy");
+      try { await rpc("admin_grant_balance", { p_code: code, p_amount_piasters: egp * 100, p_note: ($("#gb-note").value || "").trim() || null }); toast("اتبعت " + egp + " جنيه"); }
+      catch (e) { if (!e.expired) toast("مش قادر: " + (e.code || e.message)); }
+      gb.classList.remove("is-busy");
+    };
+    const edg = $("#ed-go");
+    if (edg) edg.onclick = async () => {
+      const code = found && found.card && found.card.code;
+      if (!code) return;
+      edg.classList.add("is-busy");
+      try {
+        const args = { p_code: code };
+        const sub = $("#ed-subject").value.trim(); if (sub) args.p_subject = sub;
+        const stg = $("#ed-stage").value.trim(); if (stg) args.p_stage = stg;
+        const col = $("#ed-color").value.trim(); if (col) args.p_color = col;
+        const un = $("#ed-until").value.trim(); if (un) args.p_paid_until = un;
+        const r = await rpc("admin_update_card", args);
+        toast("اتحفظ التعديل");
+        if (r && r.code) found.card = r;
+      } catch (e) { if (!e.expired) toast("مش قادر: " + (e.code || e.message)); }
+      edg.classList.remove("is-busy");
+    };
+
     const back = $("#back-cards");
     if (back) back.onclick = () => { openCard = null; render(); };
 
@@ -436,6 +565,39 @@
                             : `<div style="font-size:9px;color:#F0A7A7">الصورة مش متاحة</div>`;
       } catch (e) { box.innerHTML = `<div style="font-size:9px;color:#F0A7A7">الصورة مش متاحة</div>`; }
     });
+
+    // استرجاع المفتاح
+    const rkb = $("#rk-card");
+    if (rkb) rkb.onclick = async () => {
+      const code = openCard;
+      rkb.classList.add("is-busy");
+      try {
+        const r = await rpc("admin_reset_card_key", { p_code: code });
+        const key = (r && (r.key || r.admin_key)) || "";
+        const wrap = $("#rk-wrap");
+        if (!key) { rkb.classList.remove("is-busy"); return toast("مش قادر أطلع مفتاح"); }
+        wrap.innerHTML = `
+          <div style="font-size:9px;color:#F0DCA6;line-height:1.9">المفتاح الجديد — هيظهر مرة واحدة بس:</div>
+          <div class="num" dir="ltr" style="margin-top:7px;padding:10px;border-radius:11px;background:rgba(0,0,0,.35);border:1px solid rgba(231,201,126,.35);font-size:10px;word-break:break-all;color:#FFF3D2">${key}</div>
+          <div style="display:flex;gap:7px;margin-top:9px">
+            <div class="mini gold" id="rk-copy" style="flex:1;text-align:center;padding:8px">انسخ المفتاح</div>
+            <div class="mini" id="rk-wa" style="flex:1;text-align:center;padding:8px">ابعته واتساب</div>
+          </div>`;
+        const cp = $("#rk-copy");
+        if (cp) cp.onclick = () => {
+          try { navigator.clipboard.writeText(key); toast("اتنسخ"); } catch (e) { toast("انسخه بإيدك"); }
+        };
+        const wa = $("#rk-wa");
+        if (wa) wa.onclick = () => {
+          const t = "مفتاح كارت " + code + "\n" + key + "\n(احتفظ بالرسالة دي. من غيرها مش هتقدر تعدّل الكارت من تليفون جديد.)";
+          location.href = "https://wa.me/?text=" + encodeURIComponent(t);
+        };
+      } catch (e) {
+        rkb.classList.remove("is-busy");
+        if (e.expired) return;
+        toast("مش قادر: " + (e.code || e.message));
+      }
+    };
 
     // مسح الكارت — تأكيد مكتوب بكود الكارت
     const delBtn = $("#del-card");

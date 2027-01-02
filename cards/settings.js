@@ -47,6 +47,39 @@
         <div id="grp-btn" class="btn ${grp ? "btn-gold" : "btn-ghost"}" style="margin-top:10px;height:40px;border-radius:12px"><span>${grp ? "افتح الجروب" : "اللينك قريب — هيتحدد هنا"}</span></div>
       </div>
 
+      <div class="sect" style="margin:6px 20px 8px 20px"><h3>حذف الحساب</h3><span class="more">مش بيرجع</span></div>
+      <div class="panel" style="margin:0 16px 10px;padding:12px 13px;border-color:rgba(240,167,167,.3)">
+        <div style="font-size:8.5px;color:#F0A7A7;line-height:1.9">بيتمسح الكارت وطلابه ومدفوعاته ورسايله. سطر دفع واحد بيفضل مجهول الهوية عند الإدارة للحسابات. مفيش رجوع.</div>
+        <div class="in" style="margin-top:9px"><input id="del-code" dir="ltr" placeholder="اكتب كود كارتك للتأكيد"></div>
+        <div class="btn btn-danger" id="del-acc" style="margin-top:9px;height:42px;border-radius:12px"><span>امسح حسابي</span></div>
+      </div>
+
+      <div id="logo" class="sect" style="margin:6px 20px 8px 20px"><h3>لوجو الكارت</h3><span class="more">${card && card.logo ? "محدد" : "مفيش"}</span></div>
+      <div class="panel" style="margin:0 16px 10px;padding:12px 13px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(231,201,126,.3);display:grid;place-items:center;overflow:hidden;flex:0 0 auto">
+            ${card && card.logo ? `<img src="${card.logo}" style="width:100%;height:100%;object-fit:cover">` : `<span style="display:block;width:20px;height:20px">${ICO.svg("award", 20)}</span>`}
+          </div>
+          <div style="flex:1;font-size:8.5px;color:#8CA69C;line-height:1.9">ده لوجو مدرستك اللي الطالب بيشوفه على كارته (مش لوجو التطبيق).</div>
+        </div>
+        <input type="file" id="logo-file" accept="image/jpeg,image/png,image/webp" style="display:none">
+        <div class="btn btn-gold" id="logo-pick" style="margin-top:10px;height:40px;border-radius:12px"><span>${card && card.logo ? "غيّر اللوجو" : "ارفع لوجو"}</span></div>
+      </div>
+
+      <div class="sect" style="margin:6px 20px 8px 20px"><h3>لون الكارت</h3><span class="more">شكله عند الطالب</span></div>
+      <div class="panel" style="margin:0 16px 10px;padding:12px 13px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${Store.palette().map(p => `<div data-color="${p.main}" style="width:38px;height:38px;border-radius:12px;cursor:pointer;background:linear-gradient(150deg,${p.main},${p.deep});border:${card && card.color === p.main ? "2px solid #FFF6DE" : "1px solid rgba(255,255,255,.2)"}"></div>`).join("")}
+        </div>
+      </div>
+
+      <div class="sect" style="margin:6px 20px 8px 20px"><h3>استرجاع الكارت</h3><span class="more">لو غيّرت التليفون</span></div>
+      <div class="panel" style="margin:0 16px 10px;padding:12px 13px">
+        <div style="font-size:8.5px;color:#8CA69C;line-height:1.9">كلّم الأدمن وقوله كود كارتك ورقمك، وهو هيديك مفتاح جديد. اكتبه هنا وهيرجع كل حاجة.</div>
+        <div class="in" style="margin-top:9px"><input id="rk" dir="ltr" placeholder="المفتاح الجديد"></div>
+        <div class="btn btn-ghost" id="rk-go" style="margin-top:9px;height:40px;border-radius:12px"><span>استرجع الكارت</span></div>
+      </div>
+
       <div id="app" class="sect" style="margin:14px 20px 8px 20px"><h3>الشكل</h3><span class="more">${p.theme === "light" ? "نهاري" : "ليلي"}</span></div>
       <div class="panel" style="margin:0 16px 10px;padding:13px">
         <div style="display:flex;gap:8px">
@@ -99,6 +132,61 @@
         <div class="btn btn-ghost" id="logout" style="height:44px;border-radius:13px"><span>تسجيل الخروج</span></div>
       </div>`;
 
+    const lp = $("#logo-pick"), lf = $("#logo-file");
+    if (lp && lf) {
+      lp.onclick = () => lf.click();
+      lf.onchange = async () => {
+        const f = lf.files && lf.files[0];
+        if (!f) return;
+        lp.classList.add("is-busy");
+        try {
+          if (typeof Hisabi !== "undefined" && Hisabi.uploadCardLogo) {
+            const up = await Hisabi.uploadCardLogo(f);
+            if (up && up.ok) {
+              const r = await Hisabi.setCardLogo(up.path);
+              const url = (r && (r.logo_url || r.logo)) || "";
+              if (url) Store.updateCard({ logo: url });
+              toast("اتحفظ اللوجو"); render(); return;
+            }
+            toast(up && up.error === "TOO_LARGE" ? "الصورة كبيرة — ٢ ميجا بحد أقصى" : "مش قادر أرفع الصورة");
+          } else toast("الرفع محتاج نت");
+        } catch (e) { toast("مش قادر أرفع الصورة"); }
+        lp.classList.remove("is-busy");
+      };
+    }
+    screen.querySelectorAll("[data-color]").forEach(el => el.onclick = () => {
+      Store.updateCard({ color: el.dataset.color });
+      toast("اتغيّر لون الكارت"); render();
+    });
+    const da = $("#del-acc");
+    if (da) da.onclick = async () => {
+      const typed = ($("#del-code").value || "").trim().toUpperCase();
+      const code = String(Store.card().id || "").toUpperCase();
+      if (!typed) return toast("اكتب كود الكارت");
+      if (typed !== code) return toast("الكود مش مطابق");
+      if (!confirm("متأكد؟ الحساب والكارت هيتمسحوا خلاص.")) return;
+      da.classList.add("is-busy");
+      try {
+        const r = (typeof Hisabi !== "undefined" && Hisabi.deleteMyCard) ? await Hisabi.deleteMyCard(true) : { error: "no-server" };
+        const c = String((r && (r.error || r.code)) || "");
+        da.classList.remove("is-busy");
+        if (c.indexOf("BALANCE_REMAINING") >= 0) return toast("عندك رصيد متبقي — كلّم الأدمن الأول");
+        if (c.indexOf("CONFIRM_REQUIRED") >= 0) return toast("محتاج تأكيد — جرّب تاني");
+        if (c && c.indexOf("no-server") < 0) return toast("مش قادر أمسح دلوقتي");
+        try { localStorage.clear(); } catch (e) {}
+        location.replace("start.html");
+      } catch (e) { da.classList.remove("is-busy"); toast("مش قادر أمسح دلوقتي"); }
+    };
+    const rk = $("#rk-go");
+    if (rk) rk.onclick = () => {
+      const k = ($("#rk").value || "").trim();
+      if (k.length < 20) return toast("المفتاح مش كامل");
+      const c = Store.card();
+      if (typeof Hisabi !== "undefined" && Hisabi.restoreCard) Hisabi.restoreCard({ code: c.id, key: k, subject: c.subject, stage: c.grade, color: c.color });
+      if (Store.enableSync) Store.enableSync();
+      toast("اتحفظ المفتاح — بسحب البيانات دلوقتي");
+      setTimeout(() => { if (Store.syncNow) Store.syncNow(); }, 300);
+    };
     const gb = $("#grp-btn");
     if (gb) gb.onclick = () => {
       const g = (window.appGroupLink ? window.appGroupLink() : "");
