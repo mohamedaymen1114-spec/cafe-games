@@ -174,7 +174,16 @@ const Store = (() => {
       price: (Number(st.price_piasters) || 5000) / 100,
       grace_days: (typeof st.grace_days === "number") ? st.grace_days : 3,
       orders: st.orders || [],
-      known: !!c.subState
+      known: !!c.subState,
+      balance: (Number(st.balance_piasters) || 0) / 100,
+      next_due_date: st.next_due_date || null,
+      days_to_due: (typeof st.days_to_due === "number") ? st.days_to_due : null,
+      lock_on: st.lock_on || null,
+      can_renew: !!st.can_renew,
+      shortfall: (Number(st.shortfall_piasters) || 0) / 100,
+      topup_packages: st.topup_packages || null,
+      logo_url: st.logo_url || null,
+      status: st.status || null
     };
   }
   async function refreshSub() {
@@ -429,6 +438,14 @@ const Store = (() => {
     },
 
     sub() { return subOf(); },
+    payFromBalance() {
+      if (!SY || !SY.payFromBalance) return Promise.resolve({ error: "no-server" });
+      return SY.payFromBalance().then(r => { refreshSub(); return r; }).catch(e => ({ error: e.message }));
+    },
+    requestTopup(amount, note, proof) {
+      if (!SY || !SY.requestTopup) return Promise.resolve({ error: "no-server" });
+      return SY.requestTopup(amount, note, proof).catch(e => ({ error: e.message }));
+    },
     subDate(d) { return dstr(d); },
     refreshSub() { return refreshSub(); },
     async requestMonth(note, proofPath) {

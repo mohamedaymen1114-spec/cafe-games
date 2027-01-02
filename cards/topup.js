@@ -27,6 +27,34 @@
     const cur = methods.find(m => m.k === method) || methods[0];
 
     screen.innerHTML = `
+      ${(() => {
+        const sb = Store.sub ? Store.sub() : {};
+        const bal = Number(sb.balance) || 0;
+        const days = sb.days_left;
+        const short = Number(sb.shortfall) || 0;
+        const can = !!sb.can_renew;
+        const due = sb.next_due_date ? String(sb.next_due_date).slice(0, 10) : "";
+        const state = !sb.known ? { t: "الكارت لسه مش متفعّل", c: "#F0DCA6" }
+          : (sb.active && (days === null || days > (sb.grace_days || 3))) ? { t: "الكارت شغال — فاضل " + days + " يوم", c: "#9FE7C0" }
+          : sb.active ? { t: "مهلة — فاضل " + Math.max(0, days) + " يوم", c: "#F0DCA6" }
+          : { t: "الكارت متوقف — محتاج تجديد", c: "#F0A7A7" };
+        return `<div class="panel" style="margin:0 16px 12px;padding:13px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1">
+              <div style="font-size:8.5px;color:#8CA69C">رصيدك</div>
+              <div class="num" style="font-size:22px;font-weight:900;color:#FFF3D2;margin-top:2px">${money(bal)}</div>
+            </div>
+            <div style="text-align:left">
+              <div style="font-size:8.5px;color:#8CA69C">حالة الكارت</div>
+              <div style="font-size:10px;font-weight:800;color:${state.c};margin-top:3px">${state.t}</div>
+            </div>
+          </div>
+          ${due ? `<div style="font-size:8.5px;color:#8CA69C;margin-top:7px">الاستحقاق: <span class="num">${due}</span>${short > 0 ? ` · ناقصك <b style="color:#F0A7A7">${money(short)}</b>` : ""}</div>` : ""}
+          ${can ? `<div class="btn btn-gold" id="renew" style="margin-top:10px;height:40px;border-radius:12px"><span>جدّد الشهر من رصيدك — ${money(sb.price || 50)}</span></div>`
+            : short > 0 ? `<div style="margin-top:8px;font-size:9px;color:#F0A7A7">ناقصك ${money(short)} — اشحن من تحت وهيتجدد على طول.</div>` : ""}
+        </div>`;
+      })()}
+
       <div class="sect" style="margin:4px 20px 8px 20px"><h3>حوّل على</h3><span class="more">${methods.length === 2 ? "طريقتين" : methods.length + " طرق"}</span></div>
       <div style="margin:0 16px;display:flex;flex-direction:column;gap:9px">
         ${methods.map(m => `<div class="pm ${m.k === method ? "on" : ""}" data-m="${m.k}">
@@ -79,6 +107,17 @@
       const r = new FileReader();
       r.onload = () => { proof = r.result; render(); };
       r.readAsDataURL(f);
+    };
+    const ren = $("#renew");
+    if (ren) ren.onclick = async () => {
+      ren.classList.add("is-busy");
+      const r = await (Store.payFromBalance ? Store.payFromBalance() : Promise.resolve({ error: "no-server" }));
+      ren.classList.remove("is-busy");
+      const code = String((r && (r.error || r.code)) || "");
+      if (code.indexOf("ALREADY_PAID") >= 0) return toast("الشهر متجدد خلاص");
+      if (code.indexOf("INSUFFICIENT_BALANCE") >= 0) return toast("الرصيد مش كفاية — اشحن الأول");
+      if (code) return toast("مش قادر أجدد دلوقتي");
+      toast("اتجدد الشهر من رصيدك"); render();
     };
     bindPkgs();
     $("#send").onclick = () => {

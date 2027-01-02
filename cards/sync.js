@@ -183,6 +183,18 @@ const Hisabi = (() => {
     return rpc('teacher_status', { p_code: c.code, p_key: c.key });
   };
 
+  // ---------- الرصيد ----------
+  const payFromBalance = () => {
+    const c = card();
+    if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
+    return rpc('pay_from_balance', { p_code: c.code, p_key: c.key });
+  };
+  const requestTopup = (amount, note, proof) => {
+    const c = card();
+    if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
+    return rpc('request_topup', { p_code: c.code, p_key: c.key, p_amount: Number(amount) || 0, p_note: note || null, p_proof: proof || null });
+  };
+
   // ---------- إعدادات السيرفر (السعر من السيرفر، مش من الكود) ----------
   const APP_CFG_KEY = 'hisabi.appcfg.v2';
   const appConfig = async (force) => {
@@ -455,6 +467,7 @@ const Hisabi = (() => {
     setCard, card, cardKeyForSharing, restoreCard,
     record, queue, pending, sync, push,
     fetchSlot, fetchCard, appConfig, cardPrice, uploadCardLogo, setCardLogo, deleteMyCard,
+    payFromBalance, requestTopup,
     status, requestMonthly, uploadProof, proofBlobUrl, admin,
     lastPushAt: () => read(LAST_KEY, 0)
   };
