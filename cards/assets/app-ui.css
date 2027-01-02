@@ -53,3 +53,13 @@
   100%{background:transparent}
 }
 .st.flash .nm::after{content:" · تم";color:#7FD3A8;font-size:9px;font-weight:800}
+
+/* حقول الإدخال المشتركة — كل الصفحات */
+.fld{margin-bottom:9px}
+.fld label{display:block;font-size:9px;color:#8CA69C;margin:0 2px 5px}
+.in{min-height:42px;border-radius:12px;padding:0 12px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.in input{flex:1;background:none;border:0;outline:0;color:#EAF3EE;font-family:"IBM Plex Sans Arabic",Cairo,sans-serif;font-size:11px;text-align:right;min-width:0}
+.in input::placeholder{color:#6E8379}
+.mini{border-radius:9px;padding:5px 10px;font-size:9px;font-weight:700;border:1px solid rgba(255,255,255,.14);color:#CFE0D8;background:rgba(255,255,255,.05);cursor:pointer}
+.mini.del{border-color:rgba(240,167,167,.4);color:#F0A7A7}
+.panel{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px}

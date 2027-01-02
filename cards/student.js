@@ -175,6 +175,19 @@
       <div style="font-size:9.5px;color:#9DB3A9;line-height:1.7;margin-top:6px">ممتاز في المعادلات، محتاج مراجعة المتتابعات. حل 10 مسائل قبل الحصة الجاية.</div>
     </div>
 
+    <div class="sect" style="margin:14px 20px 9px 20px"><h3>تقييم الكارت</h3><span class="more">${S.ratingAvg ? S.ratingAvg().count + " تقييم" : ""}</span></div>
+    <div class="panel" style="margin:0 16px 14px;padding:12px 13px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="num" style="font-size:20px;font-weight:900;color:#F4E2AE">${S.ratingAvg ? (S.ratingAvg().avg || "—") : "—"}</div>
+        <div style="flex:1"><div class="stars">${[1,2,3,4,5].map(i => `<span class="star ${S.ratingAvg && i <= Math.round(S.ratingAvg().avg) ? "on" : ""}">★</span>`).join("")}</div>
+        <div style="font-size:8.5px;color:#8CA69C;margin-top:3px">${card.teacher || "المدرس"} · ${card.subject || ""}</div></div>
+      </div>
+      ${(S.comments && S.comments().length) ? S.comments().slice(0, 4).map(c => `<div style="margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)">
+        <div style="font-size:9.5px;font-weight:700;color:#E4EEE8">${c.by} <span style="color:#E7C97E">${"★".repeat(Number(c.stars) || 0)}</span></div>
+        <div style="font-size:9px;color:#9DB3A9;line-height:1.8;margin-top:2px">${c.text}</div>
+      </div>`).join("") : `<div style="font-size:9px;color:#8CA69C;margin-top:8px">مفيش تعليقات لسه</div>`}
+    </div>
+
     <div style="display:flex;gap:9px;margin:13px 16px 18px">
       <a class="btn btn-ghost" style="flex:1;text-decoration:none" target="_blank" rel="noopener"
          href="https://wa.me/2${String((S.settings().branding && S.settings().branding.teacherPhone) || "01112494998").replace(/\D/g, "")}?text=${encodeURIComponent("أنا " + ME.name + " — محتاج أعرف حاجة في المتتابعات.")}">

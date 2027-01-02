@@ -140,7 +140,12 @@ const CardShare = (() => {
       sendGroupMessage() { return { error: "التعديل بيجي من ملف جديد من المدرس" }; },
       isBlocked() { return false; },
       settings() { return Store.settings(); },
-      paidMonthsMap() { return paidMonths; }
+      paidMonthsMap() { return paidMonths; },
+      comments() { return (d.comments || []).slice(); },
+      ratingAvg() {
+        const a = (d.comments || []).filter(c => Number(c.stars) > 0).map(c => Number(c.stars));
+        return { avg: a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : 0, count: a.length };
+      }
     };
   }
 
