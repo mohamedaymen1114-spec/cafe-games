@@ -26,6 +26,7 @@
         <div style="font-size:8px;color:#7E948B;margin:5px 2px 0">لو فاضي، زرار «جروب» مش هيبان للطالب.</div>
         <div style="font-size:8.5px;color:#8CA69C;line-height:1.9;margin-top:9px">الملف ده بيتبعت للطلاب — فيه المنشورات والاختبارات والغياب وحالة الدفع <b style="color:#F0DCA6">بالكود بس</b>، مفيش أسماء ولا أرقام.</div>
         <div class="btn btn-gold" id="exp-share" style="margin-top:9px;height:40px;border-radius:12px"><span class="i i-share"></span><span>صدّر كارت للطلاب</span></div>
+        <div class="btn btn-ghost" id="exp-share-wa" style="margin-top:8px;height:38px;border-radius:12px"><span class="i i-whats"></span><span>ابعته على واتساب</span></div>
         <div style="display:flex;gap:8px;margin-top:8px">
           <div class="btn btn-ghost" id="exp-backup" style="flex:1;height:38px;border-radius:12px"><span>نسخة كاملة</span></div>
           <div class="btn btn-ghost" id="imp-backup" style="flex:1;height:38px;border-radius:12px"><span>استيراد نسخة</span></div>
@@ -63,6 +64,11 @@
       const f = CardShare.studentFile();
       CardShare.download(f, "hisabi-" + f.card.id + ".hisabi");
       toast("اتصدّر — ابعته للطلاب");
+    };
+    $("#exp-share-wa").onclick = async () => {
+      const f = CardShare.studentFile();
+      const r = await CardShare.share(f, "hisabi-" + f.card.id + ".hisabi");
+      toast(r.shared ? "اتفتحت المشاركة — اختار واتساب" : "الملف اتحمّل — ابعته من واتساب");
     };
     $("#exp-backup").onclick = () => {
       CardShare.download(CardShare.teacherBackup(), "hisabi-backup-" + Date.now() + ".json");

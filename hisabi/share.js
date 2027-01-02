@@ -57,6 +57,20 @@ const CardShare = (() => {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
+  // مشاركة الملف نفسه (لو الجهاز بيدعم) — وإلا بينزل ويتفتح واتساب
+  async function share(obj, filename) {
+    try {
+      const blob = new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" });
+      const file = new File([blob], filename, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "كارت حسابي", text: "كارتك على حسابي" });
+        return { shared: true };
+      }
+    } catch (e) { /* المستخدم قفل المشاركة */ }
+    download(obj, filename);
+    return { shared: false };
+  }
+
   function readFile(file, cb) {
     const r = new FileReader();
     r.onload = () => {
@@ -104,5 +118,5 @@ const CardShare = (() => {
     };
   }
 
-  return { studentFile, teacherBackup, download, readFile, openShared, current, api, dstr };
+  return { studentFile, teacherBackup, download, share, readFile, openShared, current, api, dstr };
 })();
