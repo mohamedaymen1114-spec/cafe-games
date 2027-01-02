@@ -22,7 +22,7 @@
     <div style="margin:0 16px">
       <div style="border-radius:20px;padding:1.5px;background:linear-gradient(150deg,#FFF8E2,#E7C97E 30%,#8C6320 62%,#E7C97E 100%);box-shadow:0 24px 46px -22px rgba(0,0,0,.95)">
         <div style="border-radius:19px;padding:14px;position:relative;overflow:hidden;background:linear-gradient(150deg,#143A2C,#0B2119 55%,#071510)">
-          <div style="position:absolute;inset:0;background:url(../assets/img/px-18325786.jpg) center/cover;opacity:.12;mix-blend-mode:overlay"></div>
+          <div style="position:absolute;inset:0;background:url(assets/img/px-18325786.jpg) center/cover;opacity:.12;mix-blend-mode:overlay"></div>
           <div class="between" style="position:relative">
             <div>
               <div class="num" style="font-size:9.5px;font-weight:800;color:#E7C97E;letter-spacing:1px">${card.id}</div>
@@ -30,7 +30,7 @@
               <div style="font-size:9.5px;color:#8CA69C;margin-top:3px">${card.name} · ${card.teacher}</div>
             </div>
             <div style="width:54px;height:54px;border-radius:11px;background:#F7F1E1;padding:3px;flex:0 0 auto">
-              <img src="../assets/img/qr-student.png" style="width:100%;height:100%;display:block">
+              <img src="assets/img/qr-student.png" style="width:100%;height:100%;display:block">
             </div>
           </div>
           <div class="gold-line" style="margin:12px 0 11px;position:relative"></div>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<title>محادثات الكارت</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.search{height:40px;border-radius:13px;padding:0 12px;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.search input{flex:1;background:none;border:0;outline:0;color:#E8F1EC;font-family:"IBM Plex Sans Arabic",Cairo;font-size:11px}
+.search input::placeholder{color:#63796F}
+.cv{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.055);cursor:pointer}
+.cv:last-child{border-bottom:0}
+.cv .av{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  font-family:Cairo;font-weight:900;font-size:15px;color:#1A2A22;background:linear-gradient(150deg,#FFF3CF,#E7C97E 45%,#B98F3E)}
+.cv .bd{flex:1;min-width:0}
+.cv .nm{font-size:11.5px;font-weight:700;color:#E4EEE8;display:flex;justify-content:space-between;align-items:center}
+.cv .ms{font-size:9.5px;color:#8CA69C;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv .badge{min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;font-size:9px;font-weight:800;
+  color:#12281F;background:linear-gradient(150deg,#FFF3CF,#E7C97E)}
+.bub{max-width:80%;padding:9px 12px;border-radius:14px;font-size:11px;line-height:1.7;margin-bottom:8px;position:relative}
+.bub.me{margin-right:auto;background:linear-gradient(150deg,#17513C,#123B2C);border:1px solid rgba(231,201,126,.28);color:#EAF3EE;border-bottom-left-radius:5px}
+.bub.them{margin-left:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#DCE9E2;border-bottom-right-radius:5px}
+.bub .tm{display:block;font-size:8px;color:#7E948B;margin-top:4px}
+.quick{display:flex;gap:6px;overflow:auto;padding:8px 0 2px}
+.quick b{font-size:9.5px;font-weight:700;padding:6px 10px;border-radius:20px;white-space:nowrap;
+  background:rgba(231,201,126,.12);border:1px solid rgba(231,201,126,.28);color:#F0DCA6;cursor:pointer}
+.composer{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid rgba(255,255,255,.08);
+  background:rgba(6,18,14,.85);backdrop-filter:blur(8px);position:absolute;left:0;right:0;bottom:0}
+.composer input{flex:1;height:38px;border-radius:19px;padding:0 14px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);color:#EAF3EE;font-family:"IBM Plex Sans Arabic",Cairo;font-size:11px;outline:0}
+.send{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(150deg,#FFF3CF,#E7C97E 45%,#B98F3E);color:#12281F}
+</style>
+</head><body>
+<div class="phone">
+  <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
+
+  <div class="sb">
+    <div class="right"><span class="num">9:41</span></div>
+    <div class="left">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><rect y="7.4" width="3" height="3.6" rx="1" fill="#F1F6F2"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="#F1F6F2"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="#F1F6F2"/><rect x="13.8" width="3" height="11" rx="1" fill="#F1F6F2" opacity=".4"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 10.6l2.3-2.5a3.2 3.2 0 0 0-4.6 0z" fill="#F1F6F2"/><path d="M8 1.8c1.9 0 3.7.75 5 1.95" stroke="#F1F6F2" stroke-width="1.3" stroke-linecap="round"/><path d="M8 4.9c1.05 0 2.05.4 2.8 1.05" stroke="#F1F6F2" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <div class="batt"></div>
+    </div>
+  </div>
+
+  <div class="hd" id="hd">
+    <div class="ibtn" id="back"><span class="i i-chev"></span></div>
+    <div class="grow">
+      <div class="ttl" style="font-size:18px" id="hd-title">محادثات الكارت</div>
+      <div class="sub" id="hd-sub">10 طلاب · كل واحد له محادثة لوحده</div>
+    </div>
+    <div class="ibtn" id="hd-action"><span class="i i-users"></span></div>
+  </div>
+
+  <div id="screen"></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="chat.js"></script>
+</body></html>

@@ -9,6 +9,9 @@
   const $ = s => document.querySelector(s);
   const screen = $("#screen");
   const money = n => n.toLocaleString("en-US") + " " + CFG.currency;
+  // صيغة العدد بالعربي: 1 طالب، 2 طالبين، 3-10 طلاب، 11+ طالب
+  const nP = n => n === 1 ? "طالب واحد" : n === 2 ? "طالبين" : (n >= 3 && n <= 10) ? n + " طلاب" : n + " طالب";
+
 
   $("#app-name").textContent = CFG.APP_NAME_AR;
   document.title = CFG.APP_NAME_AR;
@@ -37,7 +40,7 @@
       <div style="margin:0 16px">
         <div style="border-radius:20px;padding:1.5px;background:linear-gradient(150deg,#FFF8E2,#E7C97E 30%,#8C6320 62%,#E7C97E 100%);box-shadow:0 24px 46px -22px rgba(0,0,0,.95)">
           <div style="border-radius:19px;padding:13px 14px;position:relative;overflow:hidden;background:linear-gradient(150deg,#143A2C,#0B2119 55%,#071510)">
-            <div style="position:absolute;inset:0;background:url(../assets/img/px-18325786.jpg) center/cover;opacity:.12;mix-blend-mode:overlay"></div>
+            <div style="position:absolute;inset:0;background:url(assets/img/px-18325786.jpg) center/cover;opacity:.12;mix-blend-mode:overlay"></div>
             <div class="between" style="position:relative">
               <div>
                 <div class="num" style="font-size:9.5px;font-weight:800;color:#E7C97E;letter-spacing:1px">${card.id}</div>
@@ -45,7 +48,7 @@
                 <div style="font-size:9.5px;color:#8CA69C;margin-top:3px">${students.length} طلاب · ${money(card.fee)} الشهر</div>
               </div>
               <div style="width:52px;height:52px;border-radius:10px;background:#F7F1E1;padding:3px;flex:0 0 auto">
-                <img src="../assets/img/qr-card.png" style="width:100%;height:100%;display:block">
+                <img src="assets/img/qr-card.png" style="width:100%;height:100%;display:block">
               </div>
             </div>
             <div class="gold-line" style="margin:11px 0 10px;position:relative"></div>
@@ -89,7 +92,7 @@
           </div>
         </div>
         <div class="btn btn-gold" id="collect-all" style="margin-top:11px;height:42px;border-radius:13px;${unpaid === 0 ? "opacity:.45;pointer-events:none" : ""}">
-          <span class="i i-check"></span><span>${unpaid === 0 ? "الشهر متحصّل بالكامل" : `تحصيل الكل — ${unpaid} طالب`}</span>
+          <span class="i i-check"></span><span>${unpaid === 0 ? "الشهر متحصّل بالكامل" : `تحصيل الكل — ${nP(unpaid)}`}</span>
         </div>
       </div>
 
