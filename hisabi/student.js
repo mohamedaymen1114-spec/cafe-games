@@ -26,7 +26,10 @@
           <div class="between" style="position:relative">
             <div>
               <div class="num" style="font-size:9.5px;font-weight:800;color:#E7C97E;letter-spacing:1px">${card.id}</div>
-              <div style="font-size:14px;font-weight:800;color:#FFF6DE;margin-top:5px">${ME.name}</div>
+              <div style="display:flex;align-items:center;gap:9px;margin-top:5px">
+                ${avatarHTML(ME, 34)}
+                <div style="font-size:14px;font-weight:800;color:#FFF6DE">${ME.name}</div>
+              </div>
               <div style="font-size:9.5px;color:#8CA69C;margin-top:3px">${card.name} · ${card.teacher}</div>
             </div>
             <div style="width:54px;height:54px;border-radius:11px;background:#F7F1E1;padding:3px;flex:0 0 auto">

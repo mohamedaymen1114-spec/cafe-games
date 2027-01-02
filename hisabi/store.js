@@ -56,6 +56,8 @@ const Store = (() => {
       { id: "P-200", kind: "واجب", title: "واجب الأسبوع", body: "٢٠ مسألة على قانون أوم، التسليم قبل الحصة الجاية.", audience: "all", at: "2026-12-30T18:00:00", pinned: false }
     ];
     c1.absent = ["1001S3", "1001S10"];
+    c1.students[7].avatar = { type: "boy" };
+    c1.students[1].avatar = { type: "girl" };
     c1.ratings = { "1001S1": { stars: 5, note: "ممتاز ومنظم" }, "1001S8": { stars: 3, note: "محتاج متابعة في الواجب" } };
     c1.requests = [
       { id: "RQ-1041", at: "2027-01-02T01:40:00", sender: "010 5555 1234", receiver: CFG.payments.vodafone, amount: 1200, method: "vodafone", student: "كريم مصطفى", studentId: "1001S8", status: "pending", proof: "receipt1.png" },
@@ -168,6 +170,16 @@ const Store = (() => {
       delete c.payments[id]; delete (c.ratings || {})[id];
       c.absent = (c.absent || []).filter(x => x !== id);
       save();
+    },
+    setStudentAvatar(studentId, avatar) {
+      const c = active();
+      const st = c.students.find(x => x.id === studentId);
+      if (!st) return null;
+      st.avatar = avatar; save(); return st;
+    },
+    studentByPhone(phone) {
+      const d = String(phone || "").replace(/\D/g, "");
+      return active().students.find(s => String(s.phone).replace(/\D/g, "") === d) || null;
     },
     addStudent(name, phone) {
       const c = active();

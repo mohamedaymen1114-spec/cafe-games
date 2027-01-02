@@ -110,6 +110,13 @@ const Auth = (() => {
       acc.salt = rnd(16); acc.hash = hashPass(pass, acc.salt); save(AKEY, accounts);
       return { account: acc };
     },
+    // الصورة الشخصية: صورة من التليفون أو أيقونة — بتتخزن على الجهاز بس
+    setAvatar(avatar) {
+      const acc = api.current(); if (!acc) return null;
+      acc.avatar = avatar; save(AKEY, accounts); return acc;
+    },
+    avatarOf(acc) { return (acc && acc.avatar) || null; },
+
     // جوجل: مكانه محفوظ، والربط من شل الأندرويد
     linkGoogle(email) {
       const acc = api.current(); if (!acc) return null;

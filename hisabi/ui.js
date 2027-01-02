@@ -154,7 +154,7 @@
           const pc = Store.paidCount(s.id);
           const paidThis = Store.isPaid(s.id, selected);
           return `<div class="st" data-student="${s.id}">
-            <div class="mono">${s.name.trim()[0]}</div>
+            ${avatarHTML(s, 34)}
             <div style="flex:1">
               <div class="nm">${s.name}</div>
               <div class="mt">مدفوع ${pc}/12 · ${paidThis ? "دفع " + selected : "مستني " + selected}</div>

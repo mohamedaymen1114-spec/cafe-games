@@ -11,6 +11,25 @@
     const el = $("#toast"); el.textContent = t; el.classList.add("on");
     setTimeout(() => el.classList.remove("on"), 1800);
   }
+  function avatarHTMLLocal(acc, size) {
+    const a = (acc && acc.avatar) || {};
+    const px = size || 40;
+    if (a.type === "photo" && a.data) return `<img src="${a.data}" style="width:${px}px;height:${px}px;border-radius:${Math.round(px/3)}px;object-fit:cover;display:block">`;
+    if (a.type === "boy" || a.type === "girl") {
+      const hair = a.type === "girl"
+        ? `<path d="M6 12c0-4 2.7-6.5 6-6.5S18 8 18 12v3c0 1-1 1.6-1.6.8-.6-.8-.4-2-.4-3 0-2.6-1.8-3.4-4-3.4S8 10.2 8 12.8c0 1 .2 2.2-.4 3C7 16.6 6 16 6 15z" fill="#E7C97E"/>`
+        : `<path d="M7 9.5C7 6.4 9.2 4.5 12 4.5s5 1.9 5 5c0 .8-.2 1.5-.5 2.1-.4-.9-.6-1.6-1.6-2.1-1.2-.6-4.4-.6-5.6 0-1 .5-1.2 1.2-1.6 2.1-.3-.6-.7-1.3-.7-2.1z" fill="#E7C97E"/>`;
+      return `<div style="width:${px}px;height:${px}px;border-radius:${Math.round(px/3)}px;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:0 0 auto">
+        <svg width="${Math.round(px*0.72)}" height="${Math.round(px*0.72)}" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="10" r="4.2" fill="#F4E2AE"/>
+          <path d="M4.5 21c.6-3.6 3.7-5.6 7.5-5.6s6.9 2 7.5 5.6z" fill="#F4E2AE"/>
+          ${hair}
+        </svg></div>`;
+    }
+    const icon = (acc && acc.name ? acc.name.trim()[0] : "؟");
+    return `<div class="mono" style="width:${px}px;height:${px}px;font-size:${Math.round(px/2.6)}px">${icon}</div>`;
+  }
+
   const masterCode = () => (Store.settings().security && Store.settings().security.resetCode) || "1234";
 
   function render() {
@@ -36,7 +55,7 @@
         <div class="sect" style="margin:4px 20px 8px 20px"><h3>حسابك</h3><span class="more">${acc.role === "teacher" ? "مدرس" : "طالب"}</span></div>
         <div class="panel" style="margin:0 16px;padding:14px">
           <div style="display:flex;align-items:center;gap:11px">
-            <div class="mono" style="width:40px;height:40px;font-size:15px">${acc.name.trim()[0] || "؟"}</div>
+            <div id="av">${avatarHTML(acc, 44)}</div>
             <div style="flex:1">
               <div style="font-size:13px;font-weight:800;color:#FFF6DE">${acc.name}</div>
               <div class="num" dir="ltr" style="font-size:10px;color:#8CA69C;margin-top:2px">${fmtPhone(acc.phone)}</div>
@@ -47,6 +66,14 @@
             <span>الباسورد محفوظ مشفّر (hash + salt)</span>
             <span class="num">${acc.id}</span>
           </div>
+          <div style="margin-top:12px;font-size:9.5px;color:#8CA69C">صورتك</div>
+          <div style="display:flex;gap:7px;margin-top:7px;align-items:center">
+            <div class="tab" data-av="photo" style="flex:0 0 auto;padding:8px 11px">صورة من التليفون</div>
+            <div class="tab ${acc.avatar && acc.avatar.type === "boy" ? "on" : ""}" data-av="boy" style="flex:0 0 auto;padding:8px 11px">ولد</div>
+            <div class="tab ${acc.avatar && acc.avatar.type === "girl" ? "on" : ""}" data-av="girl" style="flex:0 0 auto;padding:8px 11px">بنت</div>
+            <div class="tab" data-av="initial" style="flex:0 0 auto;padding:8px 11px">الحرف</div>
+          </div>
+          <input type="file" id="avfile" accept="image/*" style="display:none">
           <div class="gbtn" id="g" style="margin-top:12px">
             <span style="font-weight:900;color:#4285F4">G</span><span>${acc.google && acc.google.pending ? "جوجل: مربوط من التطبيق (لسه)" : "اربط حساب جوجل"}</span>
           </div>
@@ -56,6 +83,33 @@
           </div>
           <div class="note">الدخول شغال من غير نت خالص. جوجل بيفتح بس لما يكون في نت، وبيتربط من التطبيق نفسه (جوجل بيمنع تسجيل الدخول جوه WebView).</div>
         </div>`;
+      screen.querySelectorAll("[data-av]").forEach(el => el.onclick = () => {
+        const t = el.dataset.av;
+        if (t === "photo") return $("#avfile").click();
+        Auth.setAvatar({ type: t }); toast("اتحفظت الصورة"); render();
+      });
+      $("#avfile").onchange = e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            const s2 = 200 / Math.max(img.width, img.height);
+            c.width = Math.round(img.width * s2); c.height = Math.round(img.height * s2);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            Auth.setAvatar({ type: "photo", data: c.toDataURL("image/jpeg", 0.8) });
+            toast("اتحفظت صورتك على الجهاز"); render();
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      };
+      const syncAvatar = av => {
+        const st = Store.studentByPhone(acc.phone);
+        if (st) Store.setStudentAvatar(st.id, av);
+      };
+      if (acc.avatar) syncAvatar(acc.avatar);
       $("#g").onclick = () => { Auth.linkGoogle(""); toast("مكان جوجل محفوظ — الربط من التطبيق بعدين"); render(); };
       $("#role").onclick = () => { Auth.setRole(null); render(); };
       $("#out").onclick = () => { Auth.logout(); toast("خرجت"); render(); };
