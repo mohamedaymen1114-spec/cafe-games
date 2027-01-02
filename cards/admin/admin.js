@@ -19,6 +19,8 @@
   let cardFilter = "";     // فلتر حالة الكروت
   let found = null;        // نتيجة البحث بالـID
   let findTerm = "";
+  let aiLog = [];          // محادثة المساعد الإداري
+  let aiBusy = false;
 
   const money = p => (Number(p || 0) / 100).toLocaleString("en-US") + " ج.م";
   const key = () => { try { return localStorage.getItem(KKEY) || ""; } catch (e) { return ""; } };
@@ -488,19 +490,195 @@
   }
 
   // ---------- الرسم ----------
+  // ---------- المساعد الإداري ----------
+  // قواعد على بيانات اللوحة نفسها (نفس اللي في الكاش). مفيش أي API مدفوع،
+  // ومفيش أي إجراء بيتنفّذ من هنا — المساعد بيقول، وانت اللي بتضغط.
+  const AI_N = s => String(s || "")
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/\s+/g, " ").trim().toLowerCase();
+  const aiHas = (t, arr) => arr.some(w => t.indexOf(AI_N(w)) >= 0);
+  const cardName = c => (c.subject || "كارت") + (c.stage ? " · " + c.stage : "");
+  const daysTxt = d => d === null || d === undefined ? "—" : (Number(d) < 0 ? "متأخر " + Math.abs(Number(d)) + " يوم" : "فاضل " + d + " يوم");
+
+  // الأرقام في الردود بتتحط في span.num — عشان تطلع أرقام غربية زي باقي التطبيق
+  function aiNum(html) {
+    return String(html).split(/(<[^>]*>)/).map(part => {
+      if (part.charAt(0) === "<") return part;
+      return part.replace(/(\d[\d,.]*)/g, '<span class="num">$1</span>');
+    }).join("");
+  }
+  function aiPush(who, html) {
+    aiLog.push({ who, html: who === "bot" ? aiNum(html) : html });
+    if (aiLog.length > 40) aiLog = aiLog.slice(-40);
+  }
+
+  function aiTab() {
+    const quick = ["الوضع دلوقتي", "الإيراد", "مين قرب يخلص", "الطلبات المستنية", "أكبر الكروت", "مين موقوف"];
+    return `
+      <div class="sect"><h3>المساعد الإداري</h3><span class="more">من بيانات اللوحة بس</span></div>
+      <div class="panel" style="padding:11px 12px">
+        <div style="font-size:8.5px;color:#8CA69C;line-height:1.9">
+          بيسألني عن أرقام اللوحة وأنا أجاوب من الداتا اللي محمّلة. مفيش أي إجراء بيتنفّذ من هنا —
+          الموافقة والقفل والتعديل بضغطة منك في تابّاتهم.
+        </div>
+      </div>
+      <div id="ailog" style="margin:10px 0 0">
+        ${aiLog.length ? aiLog.map(m => `<div class="panel" style="margin:0 0 7px;padding:10px 12px;${m.who === "user" ? "background:rgba(231,201,126,.1);border-color:rgba(231,201,126,.28)" : ""}">
+          <div style="font-size:8px;color:#8CA69C;margin-bottom:4px">${m.who === "user" ? "انت" : "المساعد"}</div>
+          <div style="font-size:10px;color:${m.who === "user" ? "#FFF3D2" : "#CFE0D8"};line-height:1.95">${m.html}</div>
+        </div>`).join("") : `<div class="panel" style="margin:0;padding:16px;text-align:center;font-size:10px;color:#8CA69C">اسألني أي حاجة عن اللوحة — أو دوس على واحد من الاقتراحات تحت.</div>`}
+      </div>
+      <div class="tabs" style="margin-top:10px">${quick.map(q => `<div class="t" data-ai="${q}">${q}</div>`).join("")}</div>
+      <div class="panel" style="display:flex;gap:7px;padding:9px;align-items:center">
+        <input id="aiin" placeholder="اكتب سؤالك…" style="flex:1;height:38px;border-radius:11px;padding:0 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#EAF3EE;font-family:'IBM Plex Sans Arabic',Cairo;font-size:10.5px">
+        <div class="mini" id="aigo" style="padding:9px 14px">اسأل</div>
+      </div>
+      ${aiBusy ? `<div style="text-align:center;font-size:9px;color:#8CA69C;margin-top:6px">بجيب الداتا…</div>` : ""}`;
+  }
+
+  async function aiAsk(q) {
+    const raw = String(q || "").trim();
+    if (!raw || aiBusy) return;
+    aiPush("user", raw);
+    aiBusy = true; render();
+    let out = "";
+    try { out = await aiAnswer(raw); } catch (e) { out = "مش قادر أجيب الداتا دلوقتي: " + (e.code || e.message || "خطأ"); }
+    aiPush("bot", out);
+    aiBusy = false; render();
+  }
+
+  async function aiAnswer(raw) {
+    const t = AI_N(raw);
+    const needOverview = async () => { if (!cache.overview) { await load("overview"); render(); } return cache.overview || {}; };
+    const ov = await needOverview();
+    const totals = ov.totals || {};
+    const cards = (ov.cards || []).slice();
+    const orders = (ov.orders || []).slice();
+    const pending = orders.filter(o => o.status === "pending");
+
+    // الإيراد
+    if (aiHas(t, ["ايراد", "دخل", "فلوس", "كسب", "مدفوعات", "تحصيل"])) {
+      if (!cache.revenue) { await load("revenue"); }
+      const r = cache.revenue || {};
+      const months = (r.by_month || []).slice();
+      const last = months.length ? months[months.length - 1] : null;
+      const prev = months.length > 1 ? months[months.length - 2] : null;
+      const totalIn = r.total_in_piasters !== undefined ? r.total_in_piasters : r.total_approved_piasters;
+      return `دخل فعلي على اللوحة: <b>${money(totalIn)}</b><br>
+        ${last ? `آخر شهر (${last.month || last.label || ""}): <b>${money(last.approved_piasters)}</b><br>` : ""}
+        ${prev ? `الشهر اللي قبله: ${money(prev.approved_piasters)}<br>` : ""}
+        تحويلات قديمة: ${money(r.legacy_piasters !== undefined ? r.legacy_piasters : r.total_legacy_piasters)}<br>
+        رصيد من الإدارة (مش دخل): ${money(r.admin_grants_piasters)}`;
+    }
+
+    // قرب يخلص / متأخر — من غير ما يقول «كارت»
+    if (aiHas(t, ["قرب يخلص", "قربت تخلص", "هيخلص", "ينتهي", "هتنتهي", "متأخرين", "متاخرين"])) {
+      const soon0 = cards.filter(c => c.days_left !== null && c.days_left !== undefined && Number(c.days_left) <= 7)
+        .sort((a, b) => Number(a.days_left) - Number(b.days_left));
+      if (!soon0.length) return "مفيش كارت قرب يخلص خلال 7 أيام.";
+      return `<b>${soon0.length} كارت</b> قرب يخلص أو عدّى:<br>` + soon0.slice(0, 8).map(c =>
+        `· ${cardName(c)} <span style="color:#8CA69C">(${c.code})</span> — ${daysTxt(c.days_left)}`).join("<br>");
+    }
+
+    // الكروت
+    if (aiHas(t, ["كام كارت", "كروت", "الكروت", "مدرسين", "المدرسين"])) {
+      if (aiHas(t, ["قرب", "هيخلص", "ينتهي", "فاضل", "متأخر"])) {
+        const soon = cards.filter(c => c.days_left !== null && c.days_left !== undefined && Number(c.days_left) <= 7)
+          .sort((a, b) => Number(a.days_left) - Number(b.days_left));
+        if (!soon.length) return "مفيش كارت قرب يخلص خلال ٧ أيام.";
+        return `<b>${soon.length} كارت</b> قرب يخلص أو عدّى:<br>` + soon.slice(0, 8).map(c =>
+          `· ${cardName(c)} <span style="color:#8CA69C">(${c.code})</span> — ${daysTxt(c.days_left)}`).join("<br>");
+      }
+      if (aiHas(t, ["موقوف", "متوقف", "واقف"])) {
+        const sus = cards.filter(c => c.status === "suspended" || c.status === "unpaid");
+        if (!sus.length) return "مفيش كروت موقوفة دلوقتي.";
+        return `<b>${sus.length} كارت موقوف</b>:<br>` + sus.slice(0, 8).map(c =>
+          `· ${cardName(c)} <span style="color:#8CA69C">(${c.code})</span> — ${STATUS_AR[c.status] || c.status}`).join("<br>");
+      }
+      if (aiHas(t, ["اكبر", "اكتر", "أعلى", "كبير"])) {
+        const top = cards.slice().sort((a, b) => (Number(b.students) || 0) - (Number(a.students) || 0)).slice(0, 5);
+        return `أكبر الكروت بعدد الطلاب:<br>` + top.map((c, i) =>
+          `${i + 1}. ${cardName(c)} — <b>${c.students || 0}</b> طالب${c.paid_students ? ` · ${c.paid_students} دافع` : ""}`).join("<br>");
+      }
+      return `الكروت: <b>${cards.length}</b><br>
+        شغال: <b style="color:#9FE7C0">${totals.active_cards || 0}</b><br>
+        موقوف: <b style="color:#F0A7A7">${totals.suspended_cards || 0}</b><br>
+        قرب يخلص: <b style="color:#F0DCA6">${totals.expiring_soon || 0}</b><br>
+        طلبات بانتظار: <b>${pending.length}</b>`;
+    }
+
+    // الطلبات
+    if (aiHas(t, ["طلبات", "طلب", "بانتظار", "مستني", "موافقة"])) {
+      if (!pending.length) return "مفيش طلبات بانتظار موافقة دلوقتي.";
+      const sum = pending.reduce((a, o) => a + (Number(o.amount_piasters) || 0), 0);
+      return `<b>${pending.length} طلب</b> بانتظار موافقتك (${money(sum)}):<br>` + pending.slice(0, 6).map(o =>
+        `· ${o.kind === "topup" ? "شحن رصيد" : "شهر اشتراك"} — ${money(o.amount_piasters)} <span style="color:#8CA69C">${o.code || ""}</span>`).join("<br>") +
+        `<br><span style="color:#8CA69C;font-size:9px">الموافقة من تاب «الطلبات».</span>`;
+    }
+
+    // كارت معيّن
+    const codeMatch = raw.match(/EDU-[A-Z0-9]{4,}/i);
+    if (codeMatch) {
+      const code = codeMatch[0].toUpperCase();
+      const c = cards.find(x => String(x.code).toUpperCase() === code);
+      if (c) return `<b>${cardName(c)}</b> — <span class="num">${c.code}</span><br>
+        الحالة: ${STATUS_AR[c.status] || c.status || "—"}<br>
+        الطلاب: ${c.students || 0}${c.paid_students ? ` · دافع الشهر: ${c.paid_students}` : ""}<br>
+        مدفوع لحد: <span class="num">${c.paid_until || "—"}</span> (${daysTxt(c.days_left)})`;
+      try {
+        const r = await rpc("admin_search", { p_term: code });
+        const hit = Array.isArray(r) ? r[0] : (r && r.card) || null;
+        if (hit) return `لقيت كارت <b>${cardName(hit)}</b> — <span class="num">${hit.code}</span>`;
+      } catch (e) {}
+      return "مفيش كارت بالكود " + code + " في اللوحة.";
+    }
+
+    // ملخص/وضع
+    if (aiHas(t, ["الوضع", "ملخص", "النهارده", "دلوقتي", "اخبار", "أخبار"])) {
+      const soon = cards.filter(c => c.days_left !== null && c.days_left !== undefined && Number(c.days_left) <= 7).length;
+      return `الوضع دلوقتي:<br>
+        · كروت: <b>${cards.length}</b> (شغال ${totals.active_cards || 0} · موقوف ${totals.suspended_cards || 0})<br>
+        · قرب يخلص: <b>${soon}</b><br>
+        · طلبات بانتظار: <b>${pending.length}</b>${pending.length ? ` بقيمة ${money(pending.reduce((a, o) => a + (Number(o.amount_piasters) || 0), 0))}` : ""}<br>
+        · ${soon ? "محتاج تبص على الكروت اللي قربت تخلص." : "مفيش كارت قرب يخلص خلال أسبوع."}`;
+    }
+
+    // محتاج متابعة
+    if (aiHas(t, ["متابعة", "محتاج", "اولوية", "أولوية", "اهتم"])) {
+      const soon = cards.filter(c => c.days_left !== null && c.days_left !== undefined && Number(c.days_left) <= 7);
+      const out = [];
+      if (pending.length) out.push(`راجع <b>${pending.length}</b> طلب بانتظار (${money(pending.reduce((a, o) => a + (Number(o.amount_piasters) || 0), 0))})`);
+      if (soon.length) out.push(`<b>${soon.length}</b> كارت قرب يخلص — أولهم ${cardName(soon[0])} (${daysTxt(soon[0].days_left)})`);
+      if (totals.suspended_cards) out.push(`<b>${totals.suspended_cards}</b> كارت موقوف`);
+      return out.length ? "الأولوية دلوقتي:<br>· " + out.join("<br>· ") : "مفيش حاجة مستعجلة — كل حاجة ماشية.";
+    }
+
+    return `مش فاهم السؤال ده. أقدر أجاوب على:<br>
+      · الإيراد / الدخل<br>· كام كارت · مين قرب يخلص · مين موقوف · أكبر الكروت<br>
+      · الطلبات المستنية<br>· كارت EDU-XXXX<br>· الوضع دلوقتي · مين محتاج متابعة`;
+  }
+
   function render() {
     if (!key() || sessionDead) return;
-    const tabs = [["overview", "نظرة"], ["find", "بحث"], ["cards", "الكروت"], ["orders", "الطلبات"], ["revenue", "التقارير"], ["broadcast", "رسالة"], ["audit", "السجل"], ["prices", "الأسعار"], ["account", "الحساب"]];
+    const tabs = [["overview", "نظرة"], ["ai", "المساعد"], ["find", "بحث"], ["cards", "الكروت"], ["orders", "الطلبات"], ["revenue", "التقارير"], ["broadcast", "رسالة"], ["audit", "السجل"], ["prices", "الأسعار"], ["account", "الحساب"]];
     let body;
     if (openCard) body = detailTab();
-    else body = tab === "overview" ? overviewTab() : tab === "cards" ? cardsTab() : tab === "orders" ? ordersTab()
+    else body = tab === "overview" ? overviewTab() : tab === "ai" ? aiTab() : tab === "cards" ? cardsTab() : tab === "orders" ? ordersTab()
       : tab === "revenue" ? revenueTab() : tab === "broadcast" ? broadcastTab()
       : tab === "audit" ? auditTab() : tab === "account" ? accountTab()
       : tab === "find" ? findTab() : pricesTab();
 
     screen.innerHTML = (openCard ? "" : `<div class="tabs">${tabs.map(([id, l]) => `<div class="t ${tab === id ? "on" : ""}" data-tab="${id}">${l}</div>`).join("")}</div>`) + body;
 
-    screen.querySelectorAll("[data-tab]").forEach(el => el.onclick = async () => {
+    screen.querySelectorAll("[data-ai]").forEach(el => el.onclick = () => aiAsk(el.dataset.ai));
+  const aiIn = $("#aiin"), aiGo = $("#aigo");
+  if (aiGo && aiIn) {
+    aiGo.onclick = () => { const v = aiIn.value; aiIn.value = ""; aiAsk(v); };
+    aiIn.onkeydown = e => { if (e.key === "Enter") { const v = aiIn.value; aiIn.value = ""; aiAsk(v); } };
+  }
+  screen.querySelectorAll("[data-tab]").forEach(el => el.onclick = async () => {
       tab = el.dataset.tab; openCard = null; render();
       if (tab === "cards" && !cache.cards) { await load("cards"); render(); }
       if (tab === "revenue") { await load("revenue"); render(); }

@@ -77,7 +77,18 @@
           try { localStorage.setItem(UPD_KEY, up.latest); } catch (err) {}
           b.remove(); return;
         }
-        try { window.open(up.url, "_blank"); } catch (err) {}
+        // APK لازم يتفتح في المتصفح/المتجر مش جوه الـWebView
+        try {
+          if (window.HsbShell && typeof window.HsbShell.openExternal === "function") {
+            window.HsbShell.openExternal(up.url);
+          } else if (typeof window.openExternal === "function") {
+            window.openExternal(up.url);
+          } else if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+            window.Capacitor.Plugins.Browser.open({ url: up.url });
+          } else {
+            window.open(up.url, "_blank", "noopener");   // متصفح عادي
+          }
+        } catch (err) {}
       };
       document.body.appendChild(b);
     } catch (e) {}
