@@ -205,10 +205,31 @@ const Hisabi = (() => {
   };
 
   // ---------- الرصيد ----------
-  const payFromBalance = () => {
+  const payFromBalance = (planId) => {
     const c = card();
     if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
-    return rpc('pay_from_balance', { p_code: c.code, p_key: c.key });
+    const args = { p_code: c.code, p_key: c.key };
+    if (planId) args.p_plan_id = planId;   // من غيرها السيرفر بيستخدم الخطة الافتراضية
+    return rpc('pay_from_balance', args);
+  };
+  // التورنمنت — قراءة بس (الترتيب من الدرجات، مفيش أكواد ولا أرقام في الرد)
+  const tournaments = async () => {
+    try { const r = await rpc('tournaments', {}); return Array.isArray(r) ? r : []; }
+    catch (e) { return []; }
+  };
+  const tournamentRanking = async (id) => {
+    try { const r = await rpc('tournament_ranking', { p_tournament_id: id }); return Array.isArray(r) ? r : []; }
+    catch (e) { return []; }
+  };
+  const tournamentMyRank = async (id, slotCode) => {
+    try { return await rpc('tournament_my_rank', { p_tournament_id: id, p_slot_code: slotCode }); }
+    catch (e) { return null; }
+  };
+
+  // الخطط الشغالة (شهري/٣ شهور/سنة...) — قراءة بس
+  const plans = async () => {
+    try { const r = await rpc('plans', {}); return Array.isArray(r) ? r : []; }
+    catch (e) { return []; }
   };
   const requestTopup = (amount, note, proof) => {
     const c = card();
@@ -483,12 +504,70 @@ const Hisabi = (() => {
     return { stop, refresh: () => run('manual'), lastAt: () => liveCfg().last };
   };
 
+  // ---------- قناة الإعدادات app:config ----------
+  // الأدمن لما يغيّر الاسم أو اللون أو السعر، القناة بتبعت 'changed'،
+  // والتطبيق بيسحب app_config() تاني ويحدّث نفسه من غير ما يقفل.
+  const CFG_CHANNEL = 'app:config';
+  let cfgWs = null, cfgRetryAt = 0, cfgSubs = [], cfgRef = 0, cfgTimer = null;
+  const cfgFire = () => {
+    clearTimeout(cfgTimer);
+    cfgTimer = setTimeout(() => { cfgSubs.forEach(fn => { try { fn('rt'); } catch (e) {} }); }, 400);
+  };
+  const cfgConnect = () => {
+    const c = cfg();
+    if (!c.url || !c.key) return null;
+    if (Date.now() < cfgRetryAt) return null;
+    if (cfgWs && (cfgWs.readyState === 0 || cfgWs.readyState === 1)) return cfgWs;
+    let ws;
+    try {
+      ws = new WebSocket(c.url.replace(/^https/, 'wss').replace(/^http/, 'ws') +
+        '/realtime/v1/websocket?apikey=' + encodeURIComponent(c.key) + '&vsn=1.0.0');
+    } catch (e) { cfgRetryAt = Date.now() + 600000; return null; }
+    cfgWs = ws;
+    ws.onopen = () => {
+      try {
+        ws.send(JSON.stringify({
+          topic: 'realtime:' + CFG_CHANNEL, event: 'phx_join', ref: String(++cfgRef),
+          payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [] } }
+        }));
+      } catch (e) {}
+    };
+    ws.onmessage = (ev) => {
+      let m = null; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!m) return;
+      if (m.event === 'phx_reply' && m.payload && m.payload.status === 'error') {
+        cfgRetryAt = Date.now() + 600000; try { ws.close(); } catch (e) {} cfgWs = null; return;
+      }
+      const inner = m.payload && m.payload.event ? m.payload.event : m.event;
+      if (inner === 'changed' || m.event === 'broadcast') cfgFire();
+    };
+    ws.onclose = () => { cfgWs = null; };
+    ws.onerror = () => { cfgRetryAt = Date.now() + 600000; try { ws.close(); } catch (e) {} cfgWs = null; };
+    return ws;
+  };
+  const liveConfig = (cb) => {
+    cfgSubs.push(cb);
+    cfgConnect();
+    const onVis = () => {
+      if (document.visibilityState === 'visible') cfgConnect();
+      else { try { cfgWs && cfgWs.close(); } catch (e) {} cfgWs = null; }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return {
+      stop: () => {
+        cfgSubs = cfgSubs.filter(f => f !== cb);
+        document.removeEventListener('visibilitychange', onVis);
+        if (!cfgSubs.length) { clearTimeout(cfgTimer); try { cfgWs && cfgWs.close(); } catch (e) {} cfgWs = null; }
+      }
+    };
+  };
+
   return {
-    config, newCardKey, newSlotCode, live, liveFetchAll,
+    config, newCardKey, newSlotCode, live, liveFetchAll, liveConfig,
     setCard, card, cardKeyForSharing, restoreCard,
     record, queue, pending, sync, push,
     fetchSlot, fetchCard, appConfig, cardPrice, uploadCardLogo, setCardLogo, deleteMyCard,
-    payFromBalance, requestTopup, exportCard, importCard, requestJoin, joinStatus, searchCards,
+    payFromBalance, plans, tournaments, tournamentRanking, tournamentMyRank, requestTopup, exportCard, importCard, requestJoin, joinStatus, searchCards,
     status, requestMonthly, uploadProof, proofBlobUrl, admin,
     lastPushAt: () => read(LAST_KEY, 0)
   };

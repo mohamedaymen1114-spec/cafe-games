@@ -1,0 +1,50 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/logo-192.png">
+<title>Teacher Assistant</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.tr{border-radius:16px;padding:12px 13px;margin:0 16px 9px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);cursor:pointer}
+.tr .n{font-size:12px;font-weight:800;color:#FFF6DE}
+.tr .s{font-size:9px;color:#8CA69C;margin-top:3px}
+.rank{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;margin:0 16px 7px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.rank .p{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:900;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#CFE0D8;flex:0 0 auto}
+.rank.g1 .p{background:linear-gradient(150deg,#FFF3CF,#E7C97E);color:#12281F;border-color:#E7C97E}
+.rank.g2 .p{background:linear-gradient(150deg,#EEF3F0,#C3D3CB);color:#12281F;border-color:#C3D3CB}
+.rank.g3 .p{background:linear-gradient(150deg,#F6DCC4,#C9945F);color:#12281F;border-color:#C9945F}
+.rank.me{border-color:rgba(231,201,126,.55);background:rgba(231,201,126,.1)}
+.podium{display:flex;align-items:flex-end;gap:8px;margin:0}
+.podium .col{flex:1;text-align:center}
+.podium .bar{border-radius:12px 12px 0 0;background:linear-gradient(180deg,rgba(231,201,126,.35),rgba(231,201,126,.08));
+  border:1px solid rgba(231,201,126,.35);border-bottom:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+</style>
+</head><body data-role="teacher">
+<div class="phone">
+  <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
+
+  <div class="hd">
+    <div class="ibtn" id="back"><span class="i i-chev"></span></div>
+    <div class="grow"><div class="ttl" style="font-size:18px">التورنمنت</div><div class="sub">ترتيب من الدرجات — من غير أسماء كاملة</div></div>
+    <div class="ibtn"><span class="i i-trophy"></span></div>
+  </div>
+
+  <div id="screen"></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="sync.js"></script>
+<script src="store.js"></script>
+<script src="guard.js"></script>
+<script src="icons.js"></script>
+<script src="tournament.js"></script>
+<script src="nav.js"></script>
+</body></html>

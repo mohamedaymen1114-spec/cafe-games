@@ -70,6 +70,9 @@ window.EDU_CONFIG = {
   // جروب التطبيق على واتساب — اللينك بيتحط هنا أول ما يتبعت (فاضي = اللوحة بتقول «قريب»)
   appGroup: "",
 
+  // نسخة التطبيق — بتتقارن بـ latest_version اللي الأدمن بيحطها في app_config
+  VERSION: "1.0.0",
+
   currentMonth: "يناير",
   locale: "ar-EG"
 };

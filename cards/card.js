@@ -50,6 +50,7 @@
       ["private.html", "كلام خاص", "user", Store.unreadPrivate ? Store.unreadPrivate() : 0],
       ["ratings.html", "التقييمات", "star", Object.keys(Store.ratings()).length],
       ["finance.html", "المصاريف", "coin", Store.expenses().length],
+      ["tournament.html", "التورنمنت", "trophy", ""],
       ["reminders.html", "التذكيرات", "bell", ""],
       ["scan.html", "كارت QR", "qr", ""],
       ["settings.html", "الإعدادات", "gear", ""]

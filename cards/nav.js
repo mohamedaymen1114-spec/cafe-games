@@ -18,6 +18,7 @@
     { href: "certificates.html", label: "الشهادات", icon: "award" },
     { href: "ratings.html", label: "التقييمات", icon: "star" },
     { href: "posts.html", label: "اكتب وانشر", icon: "pen" },
+    { href: "tournament.html", label: "التورنمنت", icon: "trophy" },
     { href: "reminders.html", label: "التذكيرات", icon: "bell" },
     { href: "topup.html", label: "شحن الرصيد", icon: "plus" },
     { href: "settings.html", label: "الإعدادات", icon: "gear" },
@@ -41,6 +42,48 @@
       <div style="font-size:7.5px;font-weight:700;margin-top:2px;color:${inMore ? "#F4E2AE" : "#9DB3A9"}">المزيد</div></div>`;
   document.body.appendChild(bar);
   document.body.style.paddingBottom = "68px";
+
+  // ---------- بار «فيه نسخة جديدة» ----------
+  // بيظهر بس لو الأدمن حط latest_version أحدث من نسخة التطبيق اللي معاك.
+  // مايظهرش خالص لو مفيش تحديث، ومش بيقفل الشاشة ولا بيمنع أي حاجة.
+  const UPD_KEY = "educards.update.dismissed.v1";
+  const newer = (a, b) => {
+    const pa = String(a || "0").split(".").map(n => parseInt(n, 10) || 0);
+    const pb = String(b || "0").split(".").map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const x = pa[i] || 0, y = pb[i] || 0;
+      if (x !== y) return x > y;
+    }
+    return false;
+  };
+  function drawUpdateBar() {
+    try {
+      const old = document.getElementById("updatebar");
+      if (old) old.remove();
+      const up = (typeof Store !== "undefined" && Store.settings().appUpdate) || null;
+      const cur = (window.EDU_CONFIG && window.EDU_CONFIG.VERSION) || (typeof EDU_CONFIG !== "undefined" && EDU_CONFIG.VERSION) || "0";
+      if (!up || !up.latest || !up.url) return;
+      if (!newer(up.latest, cur)) return;
+      let dismissed = "";
+      try { dismissed = localStorage.getItem(UPD_KEY) || ""; } catch (e) {}
+      if (dismissed === up.latest) return;
+      const b = document.createElement("div");
+      b.id = "updatebar";
+      b.style.cssText = "position:fixed;left:10px;right:10px;bottom:74px;z-index:65;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:linear-gradient(150deg,#FFF3CF,#E7C97E);box-shadow:0 14px 28px -14px rgba(0,0,0,.9)";
+      b.innerHTML = '<div style="flex:1;font-size:10px;font-weight:800;color:#12281F">فيه نسخة جديدة (' + up.latest + ') — نزّلها</div>' +
+        '<span id="upx" style="font-size:15px;font-weight:900;color:#12281F;padding:0 5px;cursor:pointer">×</span>';
+      b.onclick = (e) => {
+        if (e.target && e.target.id === "upx") {
+          try { localStorage.setItem(UPD_KEY, up.latest); } catch (err) {}
+          b.remove(); return;
+        }
+        try { window.open(up.url, "_blank"); } catch (err) {}
+      };
+      document.body.appendChild(b);
+    } catch (e) {}
+  }
+  drawUpdateBar();
+  try { if (typeof Store !== "undefined" && Store.subscribe) Store.subscribe(drawUpdateBar); } catch (e) {}
 
   // شيت «المزيد»
   const sheet = document.createElement("div");

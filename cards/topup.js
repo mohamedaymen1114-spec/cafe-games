@@ -15,11 +15,27 @@
   let proof = null;      // dataURL
   let proofName = "";
   let step = "form";     // form | done
+  let plans = [];        // الخطط الشغالة من السيرفر
+  let planId = null;     // الخطة المختارة
 
   const methods = [
     { k: "vodafone", name: "فودافون كاش", num: S.payments.vodafone, color: "#E60000", ltr: "V" },
     { k: "etisalat", name: "اتصالات كاش", num: S.payments.etisalat, color: "#8CC63F", ltr: "E" }
   ].filter(m => S.methods[m.k] !== false);
+
+  let plansAsked = false;
+  function loadPlans() {
+    if (plansAsked || !Store.plans) return;
+    plansAsked = true;
+    Store.plans().then(list => {
+      plans = Array.isArray(list) ? list : [];
+      if (!planId) {
+        const def = plans.find(p => p.is_default) || plans[0];
+        planId = def ? def.id : null;
+      }
+      render();
+    }).catch(() => {});
+  }
 
   function render() {
     if (step === "done") return renderDone();
@@ -50,7 +66,26 @@
             </div>
           </div>
           ${due ? `<div style="font-size:8.5px;color:#8CA69C;margin-top:7px">الاستحقاق: <span class="num">${due}</span>${short > 0 ? ` · ناقصك <b style="color:#F0A7A7">${money(short)}</b>` : ""}</div>` : ""}
-          ${can ? `<div class="btn btn-gold" id="renew" style="margin-top:10px;height:40px;border-radius:12px"><span>جدّد الشهر من رصيدك — ${money(sb.price || 50)}</span></div>`
+          ${can ? (() => {
+            const chosen = plans.find(p => p.id === planId) || plans[0] || null;
+            const price = chosen ? (Number(chosen.price_piasters) || 0) / 100 : (Number(sb.price) || 50);
+            const enough = bal >= price;
+            const picker = plans.length > 1 ? `<div style="display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px">
+              ${plans.map(p => {
+                const on = chosen && p.id === chosen.id;
+                return `<div data-plan="${p.id}" style="flex:0 0 auto;cursor:pointer;padding:8px 12px;border-radius:12px;text-align:center;
+                  background:${on ? "rgba(231,201,126,.14)" : "rgba(255,255,255,.045)"};
+                  border:1px solid ${on ? "rgba(231,201,126,.55)" : "rgba(255,255,255,.1)"}">
+                  <div style="font-size:10px;font-weight:800;color:${on ? "#F4E2AE" : "#CFE0D8"}">${p.name || "خطة"}</div>
+                  <div class="num" style="font-size:9px;color:${on ? "#FFF3D2" : "#9DB3A9"};margin-top:2px">${money((Number(p.price_piasters) || 0) / 100)}</div>
+                  <div style="font-size:7.5px;color:#8CA69C;margin-top:1px">${Number(p.duration_days) || 30} يوم</div>
+                </div>`;
+              }).join("")}</div>` : "";
+            const label = chosen ? `جدّد «${chosen.name || "الخطة"}» من رصيدك — ${money(price)}` : `جدّد الشهر من رصيدك — ${money(price)}`;
+            return picker + (enough
+              ? `<div class="btn btn-gold" id="renew" style="margin-top:10px;height:40px;border-radius:12px"><span>${label}</span></div>`
+              : `<div style="margin-top:8px;font-size:9px;color:#F0A7A7">ناقصك ${money(price - bal)} في الرصيد — اشحن من تحت وهيتجدد على طول.</div>`);
+          })()
             : short > 0 ? `<div style="margin-top:8px;font-size:9px;color:#F0A7A7">ناقصك ${money(short)} — اشحن من تحت وهيتجدد على طول.</div>` : ""}
         </div>`;
       })()}
@@ -108,10 +143,11 @@
       r.onload = () => { proof = r.result; render(); };
       r.readAsDataURL(f);
     };
+    screen.querySelectorAll("[data-plan]").forEach(el => el.onclick = () => { planId = el.dataset.plan; render(); });
     const ren = $("#renew");
     if (ren) ren.onclick = async () => {
       ren.classList.add("is-busy");
-      const r = await (Store.payFromBalance ? Store.payFromBalance() : Promise.resolve({ error: "no-server" }));
+      const r = await (Store.payFromBalance ? Store.payFromBalance(planId) : Promise.resolve({ error: "no-server" }));
       ren.classList.remove("is-busy");
       const code = String((r && (r.error || r.code)) || "");
       if (code.indexOf("ALREADY_PAID") >= 0) return toast("الشهر متجدد خلاص");
@@ -119,6 +155,7 @@
       if (code) return toast("مش قادر أجدد دلوقتي");
       toast("اتجدد الشهر من رصيدك"); render();
     };
+    loadPlans();
     bindPkgs();
     $("#send").onclick = () => {
       const sender = ($("#sender").value || "").replace(/[^\d]/g, "");

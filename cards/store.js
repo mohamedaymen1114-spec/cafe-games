@@ -455,9 +455,18 @@ const Store = (() => {
     },
 
     sub() { return subOf(); },
-    payFromBalance() {
+    payFromBalance(planId) {
       if (!SY || !SY.payFromBalance) return Promise.resolve({ error: "no-server" });
-      return SY.payFromBalance().then(r => { refreshSub(); return r; }).catch(e => ({ error: e.message }));
+      return SY.payFromBalance(planId).then(r => { refreshSub(); return r; }).catch(e => ({ error: e.message }));
+    },
+    async tournaments() { return (SY && SY.tournaments) ? await SY.tournaments() : []; },
+    async tournamentRanking(id) { return (SY && SY.tournamentRanking) ? await SY.tournamentRanking(id) : []; },
+    async tournamentMyRank(id, slotCode) { return (SY && SY.tournamentMyRank) ? await SY.tournamentMyRank(id, slotCode) : null; },
+    async plans() {
+      if (!SY || !SY.plans) return [];
+      const list = await SY.plans();
+      // نفس ترتيب السيرفر، بس نضمن إن الافتراضية الأول
+      return (list || []).slice().sort((a, b) => (b.is_default ? 1 : 0) - (a.is_default ? 1 : 0));
     },
     requestTopup(amount, note, proof) {
       if (!SY || !SY.requestTopup) return Promise.resolve({ error: "no-server" });
@@ -865,10 +874,14 @@ const Store = (() => {
   // السعر والحقوق بتيجي من app_config، مش من الكود.
   (function pullAppConfig() {
     if (!SY || !SY.appConfig) return;
-    Promise.resolve().then(async () => {
+    let lastSig = "";
+    async function pull(force) {
       try {
-        const c = await SY.appConfig();
+        const c = await SY.appConfig(!!force);
         if (!c) return;
+        const sig = JSON.stringify(c);
+        if (sig === lastSig) return;      // نفس الحاجة — مفيش داعي نلمس حاجة
+        lastSig = sig;
         let touched = false;
         const piasters = Number(c.card_price_piasters);
         if (piasters > 0) {
@@ -881,13 +894,26 @@ const Store = (() => {
         if (c.app_name && settings.branding.appName !== c.app_name) { settings.branding.appName = c.app_name; touched = true; }
         if (c.primary_color && settings.branding.primary !== c.primary_color) { settings.branding.primary = c.primary_color; touched = true; }
         if (c.app_logo_url) settings.branding.logoUrl = c.app_logo_url;
+        // نسخة أحدث؟ (اختياري — بيظهر بار بس لما الأدمن يحطها)
+        const latest = c.latest_version || c.app_version || "";
+        const relUrl = c.release_url || c.app_url || "";
+        if (latest && relUrl) {
+          const prev = settings.appUpdate || {};
+          if (prev.latest !== latest || prev.url !== relUrl) {
+            settings.appUpdate = { latest: String(latest), url: String(relUrl), notes: c.release_notes || "" };
+            touched = true;
+          }
+        }
         if (touched) {
           saveJSON(SKEY, settings);
           try { document.documentElement.style.setProperty("--primary", settings.branding.primary); } catch (e) {}
           subs.forEach(fn => fn());
         }
       } catch (e) {}
-    });
+    }
+    Promise.resolve().then(() => pull(false));
+    // قناة app:config: أي تغيير من الأدمن بيوصل هنا ويُسحب الإعداد تاني — من غير ما التطبيق يتقفل
+    try { if (SY.liveConfig) SY.liveConfig(() => { pull(true); }); } catch (e) {}
   })();
 
   // الثيم والاسم من إعدادات الأدمن (بتتغيّر من غير تحديث التطبيق)
