@@ -6,8 +6,34 @@
 const CardShare = (() => {
   const SKEY = "educards.shared.v1";
 
+  const LKEY = "educards.student.cards.v1";
   const load = () => { try { const r = localStorage.getItem(SKEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
   const save = v => { try { localStorage.setItem(SKEY, JSON.stringify(v)); } catch (e) {} };
+  const list = () => { try { const r = localStorage.getItem(LKEY); const a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const saveList = v => { try { localStorage.setItem(LKEY, JSON.stringify(v)); } catch (e) {} };
+  // كارت الطالب: ضيفه للقائمة وخليه هو المفتوح
+  function addEntry(code, data) {
+    const l = list();
+    const entry = { code, data, at: new Date().toISOString() };
+    const i = l.findIndex(x => x.code === code);
+    if (i >= 0) l[i] = entry; else l.push(entry);
+    saveList(l); save(entry);
+    return { ok: true, code };
+  }
+  function setActive(code) {
+    const e = list().find(x => x.code === code);
+    if (!e) return { error: "الكارت مش موجود" };
+    save(e); return { ok: true };
+  }
+  function removeEntry(code) {
+    saveList(list().filter(x => x.code !== code));
+    const cur = load();
+    if (cur && cur.code === code) {
+      const rest = list();
+      if (rest.length) save(rest[0]); else localStorage.removeItem(SKEY);
+    }
+    return { ok: true };
+  }
   const dstr = d => new Date(d).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" });
 
   // ---------- بناء الملفات ----------
@@ -84,7 +110,7 @@ const CardShare = (() => {
     if (!json || json.kind !== "card-share") return { error: "الملف ده مش ملف كارت" };
     const c = String(code || "").trim();
     if (json.codes && json.codes.indexOf(c) < 0) return { error: "الكود مش موجود في الملف — راجع المدرس" };
-    save({ data: json, code: c, at: new Date().toISOString() });
+    addEntry(c, json);
     return { ok: true, code: c };
   }
 
@@ -118,5 +144,5 @@ const CardShare = (() => {
     };
   }
 
-  return { studentFile, teacherBackup, download, share, readFile, openShared, current, api, dstr };
+  return { studentFile, teacherBackup, download, share, readFile, openShared, current, api, dstr, list, addEntry, setActive, removeEntry };
 })();

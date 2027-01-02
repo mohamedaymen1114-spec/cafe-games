@@ -183,11 +183,42 @@ const Hisabi = (() => {
     return rpc('teacher_status', { p_code: c.code, p_key: c.key });
   };
 
-  // طلب مساحة إضافية: كل بلوك = ١٠ طلاب. بيرجع {order_id, amount_piasters}
-  const requestSeats = (blocks) => {
+  // ---------- صور التحويل ----------
+  // ارفع الصورة الأول، وخد المسار اللي بترجع، وحطه في requestMonthly.
+  const uploadProof = async (file) => {
+    const c = cfg();
+    const ext = (file.name || 'x.jpg').split('.').pop().toLowerCase().replace('jpeg', 'jpg');
+    const ok = ['jpg', 'png', 'webp'];
+    if (ok.indexOf(ext) === -1) return { error: 'BAD_TYPE' };
+    if (file.size > 2 * 1024 * 1024) return { error: 'TOO_LARGE' };
+
+    const uuid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2));
+    const path = uuid + '.' + ext;
+
+    const res = await fetch(c.url + '/storage/v1/object/payment-proofs/' + path, {
+      method: 'POST',
+      headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': file.type || 'image/jpeg' },
+      body: file
+    });
+    if (!res.ok) return { error: 'UPLOAD_FAILED', status: res.status };
+    return { ok: true, path };
+  };
+
+  // طلب دفع الشهر (٥٠ جنيه). note = مرجع التحويل، proof = مسار الصورة من uploadProof.
+  const requestMonthly = (note, proof) => {
     const c = card();
     if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
-    return rpc('request_seats', { p_code: c.code, p_key: c.key, p_blocks: blocks });
+    return rpc('request_monthly', { p_code: c.code, p_key: c.key, p_note: note || null, p_proof: proof || null });
+  };
+
+  // لوحة الأدمن: بترجع blob URL للصورة. الصورة مش بتتقرا من غير مفتاح الأدمن.
+  const proofBlobUrl = async (adminKey, path) => {
+    const c = cfg();
+    const res = await fetch(c.url + '/storage/v1/object/payment-proofs/' + path, {
+      headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'x-admin-key': adminKey }
+    });
+    if (!res.ok) return null;
+    return URL.createObjectURL(await res.blob());
   };
 
   // ---------- الأدمن (شاشة لوحة التحكم بس) ----------
@@ -204,7 +235,7 @@ const Hisabi = (() => {
     setCard, card, cardKeyForSharing, restoreCard,
     record, queue, pending, sync, push,
     fetchSlot, fetchCard,
-    status, requestSeats, admin,
+    status, requestMonthly, uploadProof, proofBlobUrl, admin,
     lastPushAt: () => read(LAST_KEY, 0)
   };
 })();

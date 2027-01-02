@@ -182,6 +182,82 @@ const Store = (() => {
     }
   } catch (e) {}
 
+  // ---------- الاشتراك الشهري ----------
+  // السيرفر هو الحكم: paid_until · grace_until · active · days_left
+  function subOf() {
+    const c = active();
+    const st = c.subState || {};
+    return {
+      paid_until: st.paid_until || null,
+      grace_until: st.grace_until || null,
+      active: st.active === undefined ? null : !!st.active,
+      days_left: (typeof st.days_left === "number") ? st.days_left : null,
+      price: (Number(st.price_piasters) || 5000) / 100,
+      grace_days: (typeof st.grace_days === "number") ? st.grace_days : 3,
+      orders: st.orders || [],
+      known: !!c.subState
+    };
+  }
+  async function refreshSub() {
+    if (!SY) return null;
+    await ensureCardOnServer();
+    const st = await SY.status();
+    if (st && !st.error) { const c = active(); c.subState = st; save(); }
+    return st;
+  }
+  const dstr = d => d ? new Date(d).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }) : "";
+
+  // ---------- شريط الاشتراك فوق كل شاشات المدرس ----------
+  // الكارت مش بيقف: الطالب بيفضل شايف كل حاجة. المدرس بس هو اللي بيتقفل.
+  let subSuspended = false;
+  function subToast(msg) {
+    const el = document.querySelector("#toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("on"); el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove("on"); el.classList.remove("show"); }, 2200);
+  }
+  function paintSubBar() {
+    if (document.body.getAttribute("data-role") !== "teacher") return;
+    const s = subOf();
+    const phone = document.querySelector(".phone");
+    if (!phone) return;
+    let bar = document.querySelector("#subbar");
+    const days = s.days_left;
+    let text, bg, fg, clickable = true;
+    if (!s.known || s.active === null) { text = "الكارت لسه مش مفعّل — ادفع أول شهر"; bg = "rgba(231,201,126,.16)"; fg = "#F0DCA6"; }
+    else if (s.active && (days === null || days > s.grace_days)) { text = "الكارت شغال — فاضل " + days + " يوم"; bg = "rgba(127,211,168,.14)"; fg = "#9FE7C0"; }
+    else if (s.active) { text = "فاضل " + Math.max(0, days) + " يوم مهلة — ادفع " + s.price + " ج.م"; bg = "rgba(231,201,126,.2)"; fg = "#F0DCA6"; }
+    else { text = "الاشتراك خلص — ادفع " + s.price + " ج.م عشان ترجع تشتغل"; bg = "rgba(240,167,167,.16)"; fg = "#F0A7A7"; }
+    subSuspended = (s.known && s.active === false);
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "subbar";
+      bar.style.cssText = "position:sticky;top:0;z-index:40;margin:0 12px 8px;border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:9.5px;font-weight:800;cursor:pointer;backdrop-filter:blur(8px)";
+      bar.onclick = () => { location.href = "sub.html"; };
+      const sb = phone.querySelector(".sb");
+      if (sb && sb.nextSibling) phone.insertBefore(bar, sb.nextSibling); else phone.insertBefore(bar, phone.firstChild);
+    }
+    bar.style.background = bg;
+    bar.style.border = "1px solid " + fg + "55";
+    bar.style.color = fg;
+    bar.innerHTML = `<span style="flex:1;text-align:right">${text}</span><span style="font-size:8px;opacity:.8">التفاصيل ›</span>`;
+  }
+  // قفل المدرس لو الاشتراك خلص: أي دوسة تقول «تأكد من الاشتراك»
+  document.addEventListener("click", (e) => {
+    if (!subSuspended) return;
+    if (e.target.closest("#subbar")) return;
+    e.preventDefault(); e.stopPropagation();
+    subToast("تأكد من الاشتراك — ادفع ٥٠ جنيه");
+  }, true);
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!SY) return;
+    if (document.body.getAttribute("data-role") !== "teacher") return;
+    paintSubBar();
+    refreshSub().then(paintSubBar).catch(() => {});
+    setInterval(() => { refreshSub().then(paintSubBar).catch(() => {}); }, 10 * 60 * 1000);
+  });
+
   const subs = [];
   function save() { saveJSON(DKEY, db); subs.forEach(fn => fn()); }
 
@@ -224,6 +300,10 @@ const Store = (() => {
         await ensureCardOnServer();
         let r = await SY.sync();
         if (r && r.error === "BAD_KEY") { await ensureCardOnServer(); r = await SY.sync(); }
+        // لو السيرفر قال الكارت موقوف، حدّث الحالة عشان البانر يظهر
+        if (r && ((r.errors || []).some(e => e && e.code === "CARD_SUSPENDED") || r.error === "CARD_SUSPENDED")) {
+          refreshSub();
+        }
         return r;
       })().catch(e => ({ error: e.message }));
     },
@@ -317,6 +397,17 @@ const Store = (() => {
       save();
       syncRec({ t: "slot", slot: id, seat_no: seat, active: true });
       return id;
+    },
+
+    sub() { return subOf(); },
+    subDate(d) { return dstr(d); },
+    refreshSub() { return refreshSub(); },
+    async requestMonth(note, proofPath) {
+      if (!SY) return { error: "المزامنة مش متاحة" };
+      await ensureCardOnServer();
+      const r = await SY.requestMonthly(note || "", proofPath || null);
+      if (r && !r.error) await refreshSub();
+      return r;
     },
 
     // باسورد الكارت (المدرس بيحدده) — hash + salt، مش نص صريح

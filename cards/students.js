@@ -48,7 +48,7 @@
         <input type="file" id="bkp-file" accept=".json,application/json" style="display:none">
       </div>
 
-      <div class="sect" style="margin:4px 20px 8px 20px"><h3>طالب جديد</h3><span class="more">${students.length} طالب</span></div>
+            <div class="sect" style="margin:4px 20px 8px 20px"><h3>طالب جديد</h3><span class="more">${students.length} طالب</span></div>
       <div class="panel" style="margin:0 16px;padding:13px">
         <div class="fld"><label>الاسم</label><div class="in"><input id="nm" placeholder="اسم الطالب"></div></div>
         <div class="fld"><label>رقم الواتساب</label><div class="in"><input id="ph" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx"></div></div>
@@ -152,15 +152,20 @@
       });
     };
 
-    $("#add").onclick = () => {
+    $("#add") && ($("#add").onclick = async () => {
       const nm = ($("#nm").value || "").trim();
       const ph = ($("#ph").value || "").replace(/\D/g, "");
       if (nm.length < 3) return toast("اكتب اسم الطالب");
       if (ph.length < 10) return toast("اكتب رقم واتساب صحيح");
-      Store.addStudent(nm, fmtPhone(ph));
+      const r = Store.addStudent(nm, fmtPhone(ph));
       toast("اتضاف " + nm);
       render();
-    };
+      const up = await Store.syncNow();
+      if (up && up.errors && up.errors.length) {
+        const first = up.errors[0] || {};
+        toast((first.code === "SUBSCRIPTION_REQUIRED" || first.code === "CARD_SUSPENDED") ? "تأكد من الاشتراك — ادفع ٥٠ جنيه" : "السيرفر رفض العملية: " + (first.code || "خطأ"));
+      }
+    });
     screen.querySelectorAll("[data-open]").forEach(el => el.onclick = (e) => {
       if (e.target.closest("[data-block]") || e.target.closest("[data-del]")) return;
       openMonths = openMonths === el.dataset.open ? null : el.dataset.open; render();

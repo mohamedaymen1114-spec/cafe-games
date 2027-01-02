@@ -19,7 +19,10 @@
   const due = Math.max(ytd.length - paidYtd, 0);
   const dueAmount = due * card.fee;
 
-  screen.innerHTML = `
+  const cardList = (typeof CardShare !== "undefined" && CardShare.list) ? CardShare.list() : [];
+  const activeCode = (S && S.code) || "";
+  const switcher = cardList.length > 1 ? `<div style="display:flex;gap:7px;overflow-x:auto;padding:8px 16px 0">${cardList.map(e => `<div class="mini ${e.code === activeCode ? "on" : ""}" data-sw="${e.code}" style="${e.code === activeCode ? "border-color:rgba(231,201,126,.6);color:#F4E2AE" : ""}">${e.data.card.grade || e.data.card.name || e.code}</div>`).join("")}</div>` : "";
+  screen.innerHTML = switcher + `
     ${!S.isShared ? `<div class="panel" style="margin:0 16px 12px;padding:12px 13px">
       <div style="font-size:10.5px;font-weight:800;color:#FFF6DE">عندك ملف كارت من المدرس؟</div>
       <div style="font-size:8.5px;color:#8CA69C;margin-top:3px;line-height:1.8">افتح الملف اللي بعتهولك على واتساب، واكتب الكود اللي قالك عليه.</div>
@@ -173,6 +176,12 @@
         <span class="i i-whats"></span><span>كلّم المدرس</span></a>
       <div class="btn btn-ghost" style="flex:1" id="share"><span class="i i-share"></span><span>شارك الكارت</span></div>
     </div>`;
+
+  screen.querySelectorAll("[data-sw]").forEach(el => el.onclick = () => {
+    if (el.dataset.sw === activeCode) return;
+    CardShare.setActive(el.dataset.sw);
+    location.reload();
+  });
 
   // ---------- دفع ----------
   $("#pay") && ($("#pay").onclick = () => {
