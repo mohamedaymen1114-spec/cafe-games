@@ -5,7 +5,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const screen = $("#screen");
-  let found = null, month = window.EDU_CONFIG.currentMonth;
+  let found = null;
 
   function toast(t) {
     const el = $("#toast"); el.textContent = t; el.classList.add("on");
@@ -40,12 +40,7 @@
           <div style="text-align:left"><div class="num" style="font-size:10px;color:#F0DCA6">${Store.paidCount(found.id)}/12</div>
           <div style="font-size:7.5px;color:#7E948B">مدفوع</div></div>
         </div>
-        <div style="font-size:9px;color:#8CA69C;margin-top:10px">تعلّم أنهي شهر مدفوع؟</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">
-          ${months.map(m => `<div class="mini" data-m="${m}" style="${m === month ? "border-color:rgba(231,201,126,.6);color:#F2D796" : ""}">${m}</div>`).join("")}
-        </div>
-        <div class="btn btn-gold" id="mark" style="margin-top:10px;height:40px;border-radius:12px"><span>علّم ${month} مدفوع</span></div>
-        <div style="font-size:8px;color:#7E948B;margin-top:6px">ده بضغطتك إنت — التطبيق مش بيعلّم حد دفع لوحده.</div>
+        <div style="font-size:9px;color:#8CA69C;margin-top:10px">الدفع بيتسجّل من قايمة الطلاب — اضغط على اسم الطالب وحدد الشهر. الشاشة دي للكود بس.</div>
       </div>` : ""}
 
       <div class="sect" style="margin:14px 20px 9px 20px"><h3>الطلاب</h3><span class="more">اضغط الكود</span></div>
@@ -63,15 +58,6 @@
       found = s; render(); toast("اتفتح كارت " + s.name);
     };
     screen.querySelectorAll("[data-pick]").forEach(el => el.onclick = () => { found = find(el.dataset.pick); render(); });
-    screen.querySelectorAll("[data-m]").forEach(el => el.onclick = () => { month = el.dataset.m; render(); });
-    const mk = $("#mark");
-    if (mk) mk.onclick = () => {
-      if (!found) return;
-      const was = Store.isPaid(found.id, month);
-      Store.toggle(found.id, month);
-      toast(was ? "اتشال " + month : "اتعلّم " + month + " مدفوع");
-      render();
-    };
     $("#cam").onclick = startCam;
   }
 
