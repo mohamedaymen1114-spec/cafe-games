@@ -18,7 +18,7 @@
     qr.make();
     var n = qr.getModuleCount();
     var size = cv.width;
-    var cell = Math.floor(size / (n + 2));
+    var cell = Math.floor(size / (n + 8));   /* 4 modules quiet zone each side */
     var pad = Math.floor((size - cell * n) / 2);
     var ctx = cv.getContext('2d');
     ctx.fillStyle = '#ffffff';
