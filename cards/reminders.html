@@ -1,0 +1,47 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/logo-192.png">
+<title>Teacher Assistant</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.rem{border-radius:16px;padding:12px 13px;margin:0 16px 9px;display:flex;gap:10px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.rem .ic{width:34px;height:34px;border-radius:11px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:rgba(231,201,126,.12);border:1px solid rgba(231,201,126,.28)}
+.rem .tt{font-size:11.5px;font-weight:800;color:#FFF6DE}
+.rem .ss{font-size:9.5px;color:#9DB3A9;line-height:1.85;margin-top:4px}
+.rem.hot{border-color:rgba(226,96,63,.42);background:rgba(226,96,63,.07)}
+.rem.hot .ic{background:rgba(226,96,63,.14);border-color:rgba(226,96,63,.36)}
+.rem .go{margin-top:8px;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:10px;font-size:9px;font-weight:800;
+  color:#12281F;background:linear-gradient(150deg,#FFF3CF,#E7C97E);text-decoration:none;cursor:pointer}
+.rem .done{margin-top:8px;display:inline-block;padding:6px 12px;border-radius:10px;font-size:9px;font-weight:700;
+  color:#CFE0D8;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);cursor:pointer}
+</style>
+</head><body data-role="teacher">
+<div class="phone">
+  <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
+
+  <div class="hd">
+    <div class="ibtn" id="back"><span class="i i-chev"></span></div>
+    <div class="grow"><div class="ttl" style="font-size:18px">التذكيرات</div><div class="sub">حاجات محتاجة منك — جوه التطبيق</div></div>
+    <div class="ibtn"><span class="i i-bell"></span></div>
+  </div>
+
+  <div id="screen"></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="sync.js"></script>
+<script src="store.js"></script>
+<script src="guard.js"></script>
+<script src="icons.js"></script>
+<script src="reminders.js"></script>
+<script src="nav.js"></script>
+</body></html>

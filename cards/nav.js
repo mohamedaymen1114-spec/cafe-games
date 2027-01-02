@@ -18,6 +18,7 @@
     { href: "certificates.html", label: "الشهادات", icon: "award" },
     { href: "ratings.html", label: "التقييمات", icon: "star" },
     { href: "posts.html", label: "اكتب وانشر", icon: "pen" },
+    { href: "reminders.html", label: "التذكيرات", icon: "bell" },
     { href: "topup.html", label: "شحن الرصيد", icon: "plus" },
     { href: "settings.html", label: "الإعدادات", icon: "gear" },
     { href: "settings.html#group", label: "جروب التطبيق", icon: "whats" }

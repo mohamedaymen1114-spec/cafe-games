@@ -23,8 +23,8 @@
 
     const grp = (window.appGroupLink ? window.appGroupLink() : "");
     screen.innerHTML = `
-      <div class="sect" style="margin:4px 20px 8px 20px"><h3>الإعدادات السريعة</h3><span class="more">٣ خيارات</span></div>
-      <div style="margin:0 16px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <div class="sect" style="margin:4px 20px 8px 20px"><h3>الإعدادات السريعة</h3><span class="more">٤ خيارات</span></div>
+      <div style="margin:0 16px 6px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
         <a class="opt" href="settings.html#logo" data-jump="logo">
           <span style="display:block;width:22px;height:22px;margin:0 auto 6px">${ICO.svg("award", 22)}</span>
           <span class="l">إعدادات اللوجو</span></a>
@@ -34,6 +34,9 @@
         <a class="opt" href="${grp || "#group"}" id="grp-tile" ${grp ? 'target="_blank" rel="noopener"' : ""}>
           <span style="display:block;width:22px;height:22px;margin:0 auto 6px">${ICO.svg("whats", 22)}</span>
           <span class="l">جروب وحل المشكلة</span></a>
+        <a class="opt" href="templates.html">
+          <span style="display:block;width:22px;height:22px;margin:0 auto 6px">${ICO.svg("chat", 22)}</span>
+          <span class="l">قوالب الرسايل</span></a>
       </div>
 
       <div id="group" class="panel" style="margin:6px 16px 10px;padding:12px 13px">

@@ -1,0 +1,56 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/logo-192.png">
+<title>Teacher Assistant</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.chips2{display:flex;gap:6px;overflow-x:auto;padding:2px 16px 0;scrollbar-width:none}
+.chips2::-webkit-scrollbar{display:none}
+.chip2{flex:0 0 auto;padding:7px 13px;border-radius:999px;font-size:10px;font-weight:700;color:#A9C0B6;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);cursor:pointer;white-space:nowrap}
+.chip2.on{color:#12281F;background:linear-gradient(150deg,#FFF3CF,#E7C97E);border-color:#E7C97E}
+.tpl{border-radius:16px;padding:12px 13px;margin:0 16px 9px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.tpl .h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tpl .n{font-size:11.5px;font-weight:800;color:#FFF6DE}
+.tpl .b{font-size:10px;color:#B9CCC3;line-height:1.95;margin-top:7px;white-space:pre-wrap}
+.tpl textarea{width:100%;min-height:96px;border-radius:12px;padding:10px;margin-top:8px;background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.12);color:#EAF3EE;font-family:"IBM Plex Sans Arabic",Cairo;font-size:10.5px;line-height:1.9;resize:vertical}
+.acts{display:flex;gap:6px;margin-top:9px}
+.acts .mini{flex:1;text-align:center;padding:7px 4px;border-radius:10px;font-size:9px;font-weight:700;
+  border:1px solid rgba(255,255,255,.14);color:#CFE0D8;background:rgba(255,255,255,.05);cursor:pointer}
+.acts .mini.gold{border-color:rgba(231,201,126,.5);color:#12281F;background:linear-gradient(150deg,#FFF3CF,#E7C97E)}
+.acts .mini.del{border-color:rgba(226,96,63,.4);color:#F0A48C}
+.sheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(3,10,7,.72);backdrop-filter:blur(3px)}
+.sheet.on{display:flex}
+.sheet .box{width:100%;max-height:74%;overflow:auto;border-radius:22px 22px 0 0;padding:14px 14px 20px;
+  background:linear-gradient(180deg,#123326,#0A1D16);border-top:1px solid rgba(231,201,126,.3)}
+</style>
+</head><body data-role="teacher">
+<div class="phone">
+  <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
+
+  <div class="hd">
+    <div class="ibtn" id="back"><span class="i i-chev"></span></div>
+    <div class="grow"><div class="ttl" style="font-size:18px">قوالب الرسايل</div><div class="sub">اكتب مرة — ابعت في ثانية</div></div>
+    <div class="ibtn"><span class="i i-chat"></span></div>
+  </div>
+
+  <div id="screen"></div>
+  <div id="sheet" class="sheet"><div class="box" id="sheetbox"></div></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="sync.js"></script>
+<script src="store.js"></script>
+<script src="guard.js"></script>
+<script src="icons.js"></script>
+<script src="templates.js"></script>
+<script src="nav.js"></script>
+</body></html>
