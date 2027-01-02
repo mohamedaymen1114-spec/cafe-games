@@ -4,8 +4,9 @@
 // ============================================================
 (() => {
   const pageRole = document.body.getAttribute("data-role") || "teacher";
-  const acc = (window.Auth && Auth.current && Auth.current()) || null;
-  if (!acc) return;                       // لسه ما سجّلش دخول — الشاشة زي ما هي
+  const A = (typeof Auth !== "undefined") ? Auth : null;   // Auth معرّف بـconst مش على window
+  const acc = (A && A.current()) || null;
+  if (!acc) { location.replace("login.html"); return; }   // مش مسجّل دخول → شاشة الدخول
   if (pageRole === "teacher" && acc.role === "student") { location.replace("student.html"); return; }
   if (pageRole === "student" && acc.role === "teacher") { location.replace("index.html"); }
 })();

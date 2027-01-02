@@ -62,6 +62,7 @@ const Store = (() => {
       { id: "A-2", date: "2026-12-26", lesson: "المتتابعات — 4:00 م", absent: ["1001S5"] },
       { id: "A-3", date: "2026-12-19", lesson: "المعادلات — 4:00 م", absent: ["1001S3", "1001S9"] }
     ];
+    c1.groupLink = "https://chat.whatsapp.com/DEMO-GROUP-1001";
     c1.groupChat = { open: true, studentsCanTalk: true, messages: [
       { id: "G-1", at: "2027-01-01T19:30:00", from: "أ. محمود الشريف", role: "teacher", text: "مراجعة بكرة ٨ م — الحضور بالكارت." },
       { id: "G-2", at: "2027-01-01T19:44:00", from: "سارة مدحت", role: "student", text: "هي المراجعة في القاعة الكبيرة؟" }
@@ -134,6 +135,7 @@ const Store = (() => {
     addCard({ grade, subject, teacher, fee }) {
       const n = db.cards.length + 1;
       const card = mkCard("EDU-" + (1000 + n), grade, subject, teacher, Number(fee) || settings.prices.cardMonthly, []);
+      card.groupLink = arguments[0] && arguments[0].groupLink ? arguments[0].groupLink : "";
       db.cards.push(card); db.activeId = card.id; save();
       return card;
     },
@@ -207,6 +209,14 @@ const Store = (() => {
       c.payments[id] = {};
       MONTHS.forEach(m => c.payments[id][m] = false);
       save(); return id;
+    },
+
+    // لينك جروب الواتس بتاع الكارت
+    groupLink() { return active().groupLink || ""; },
+    setGroupLink(url) {
+      const c = active();
+      c.groupLink = String(url || "").trim();
+      save(); return c.groupLink;
     },
 
     // سعر الكارت (بيتغيّر من الأدمن أو المساعد)
@@ -343,6 +353,11 @@ const Store = (() => {
       return active().posts.filter(p => !student || p.audience === "all" || p.audience === student.id || p.audience === (student.month || ""));
     },
 
+    exportCards() { return JSON.parse(JSON.stringify(db.cards)); },
+    importCards(cards) {
+      if (!Array.isArray(cards) || !cards.length) return false;
+      db.cards = cards; db.activeId = cards[0].id; save(); return true;
+    },
     reset() { db = seed(); save(); }
   };
 

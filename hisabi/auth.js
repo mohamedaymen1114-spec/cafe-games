@@ -126,3 +126,6 @@ const Auth = (() => {
   };
   return api;
 })();
+
+// متاح للشل وللحماية (guard) برضه
+window.Auth = Auth;

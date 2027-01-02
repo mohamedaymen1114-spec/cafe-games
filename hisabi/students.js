@@ -15,6 +15,25 @@
     const card = Store.card();
     const students = Store.students();
     screen.innerHTML = `
+      <div class="sect" style="margin:4px 20px 8px 20px"><h3>الكارت على واتساب</h3><span class="more">من غير سيرفر</span></div>
+      <div class="panel" style="margin:0 16px 10px;padding:12px 13px">
+        <label style="display:block;font-size:9px;color:#8CA69C;margin:0 2px 5px">لينك جروب الواتس للكارت ده</label>
+        <div style="display:flex;gap:7px">
+          <input id="grp-link" dir="ltr" value="${Store.groupLink()}" placeholder="https://chat.whatsapp.com/..."
+            style="flex:1;height:38px;border-radius:11px;padding:0 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#EAF3EE;font-size:10px">
+          <div class="mini" id="grp-save">حفظ</div>
+        </div>
+        <div style="font-size:8px;color:#7E948B;margin:5px 2px 0">لو فاضي، زرار «جروب» مش هيبان للطالب.</div>
+        <div style="font-size:8.5px;color:#8CA69C;line-height:1.9;margin-top:9px">الملف ده بيتبعت للطلاب — فيه المنشورات والاختبارات والغياب وحالة الدفع <b style="color:#F0DCA6">بالكود بس</b>، مفيش أسماء ولا أرقام.</div>
+        <div class="btn btn-gold" id="exp-share" style="margin-top:9px;height:40px;border-radius:12px"><span class="i i-share"></span><span>صدّر كارت للطلاب</span></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <div class="btn btn-ghost" id="exp-backup" style="flex:1;height:38px;border-radius:12px"><span>نسخة كاملة</span></div>
+          <div class="btn btn-ghost" id="imp-backup" style="flex:1;height:38px;border-radius:12px"><span>استيراد نسخة</span></div>
+        </div>
+        <div style="font-size:8px;color:#7E948B;margin-top:7px">النسخة الكاملة فيها الأسماء والأرقام — للباك أب أو نقل الجهاز، ومتتبعتش لحد.</div>
+        <input type="file" id="bkp-file" accept=".json,application/json" style="display:none">
+      </div>
+
       <div class="sect" style="margin:4px 20px 8px 20px"><h3>طالب جديد</h3><span class="more">${students.length} طالب</span></div>
       <div class="panel" style="margin:0 16px;padding:13px">
         <div class="fld"><label>الاسم</label><div class="in"><input id="nm" placeholder="اسم الطالب"></div></div>
@@ -35,6 +54,31 @@
           <div class="mini del" data-del="${s.id}">حذف</div>
         </div>`).join("") || `<div style="padding:14px;text-align:center;font-size:10px;color:#8CA69C">مفيش طلاب في الكارت ده</div>`}
       </div>`;
+
+    $("#grp-save").onclick = () => {
+      Store.setGroupLink($("#grp-link").value);
+      toast("اتحفظ لينك الجروب"); render();
+    };
+    $("#exp-share").onclick = () => {
+      const f = CardShare.studentFile();
+      CardShare.download(f, "hisabi-" + f.card.id + ".hisabi");
+      toast("اتصدّر — ابعته للطلاب");
+    };
+    $("#exp-backup").onclick = () => {
+      CardShare.download(CardShare.teacherBackup(), "hisabi-backup-" + Date.now() + ".json");
+      toast("اتعملت نسخة كاملة");
+    };
+    $("#imp-backup").onclick = () => $("#bkp-file").click();
+    $("#bkp-file").onchange = e => {
+      const file = e.target.files[0]; if (!file) return;
+      CardShare.readFile(file, (err, json) => {
+        if (err) return toast(err);
+        if (!json || json.kind !== "teacher-backup") return toast("الملف ده مش نسخة كاملة");
+        if (!confirm("النسخة دي هتستبدل الكروت اللي على الجهاز. تكمل؟")) return;
+        Store.importCards(json.cards);
+        toast("اترجعت النسخة"); render();
+      });
+    };
 
     $("#add").onclick = () => {
       const nm = ($("#nm").value || "").trim();

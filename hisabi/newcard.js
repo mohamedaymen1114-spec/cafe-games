@@ -31,6 +31,8 @@
           <div class="in"><input id="sub" placeholder="مثال: رياضيات"></div></div>
         <div class="fld"><label>اسم المدرس</label>
           <div class="in"><input id="tch" value="${S.branding && S.branding.teacher ? S.branding.teacher : "أ. محمود الشريف"}"></div></div>
+        <div class="fld"><label>لينك جروب الواتس (اختياري)</label>
+          <div class="in"><input id="grp" dir="ltr" placeholder="https://chat.whatsapp.com/..."></div></div>
         <div class="fld"><label>سعر الشهر للطالب (${cur})</label>
           <div class="in"><input id="fee" dir="ltr" inputmode="numeric" value="${fee}"></div></div>
 
@@ -62,7 +64,8 @@
       if (sub.length < 3) return toast("اكتب اسم المادة");
       if (tch.length < 3) return toast("اكتب اسم المدرس");
       if (!f) return toast("اكتب سعر الشهر");
-      const card = Store.addCard({ grade, subject: sub, teacher: tch, fee: f });
+      const grp = ($("#grp").value || "").trim();
+      const card = Store.addCard({ grade, subject: sub, teacher: tch, fee: f, groupLink: grp });
       toast("اتعمل كارت " + card.id + " — بقى مفتوح");
       setTimeout(() => { location.href = "index.html"; }, 900);
     };
