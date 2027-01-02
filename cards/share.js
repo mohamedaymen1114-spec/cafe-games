@@ -89,7 +89,7 @@ const CardShare = (() => {
       const blob = new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" });
       const file = new File([blob], filename, { type: "application/json" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "كارت حسابي", text: "كارتك على حسابي" });
+        await navigator.share({ files: [file], title: "Teacher Assistant", text: "كارتك على Teacher Assistant" });
         return { shared: true };
       }
     } catch (e) { /* المستخدم قفل المشاركة */ }

@@ -127,7 +127,7 @@
     x.fillStyle = "#7E948B"; x.font = "26px Cairo, Arial";
     { const dd = new Date(); x.fillText(dd.getDate() + "/" + (dd.getMonth() + 1) + "/" + dd.getFullYear(), W / 2, 1150); }
     x.fillStyle = "#E7C97E"; x.font = "28px Cairo, Arial";
-    x.fillText("حسابي", W / 2, 1230);
+    x.fillText("Teacher Assistant", W / 2, 1230);
     return cv;
   }
 

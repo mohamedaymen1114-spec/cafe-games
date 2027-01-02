@@ -30,8 +30,8 @@ window.avatarHTML = function (obj, size) {
 };
 
 window.EDU_CONFIG = {
-  APP_NAME_AR: "كارت",
-  APP_NAME_EN: "HESABY",
+  APP_NAME_AR: "Teacher Assistant",
+  APP_NAME_EN: "TEACHER ASSISTANT",
   TAGLINE: "كل حاجة للكارت ده لوحده",
 
   // اللون الأساسي — بيتغيّر في مكان واحد

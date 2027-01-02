@@ -46,7 +46,7 @@
         </div>
         <div style="padding:10px 14px;background:rgba(0,0,0,.35);display:flex;justify-content:space-between;align-items:center">
           <span class="num" dir="ltr" style="font-size:9px;color:#8CA69C">${myCode}</span>
-          <span style="font-size:8px;color:#7E948B">كارت حسابي</span>
+          <span style="font-size:8px;color:#7E948B">Teacher Assistant</span>
         </div>
       </div>
 
