@@ -1,7 +1,8 @@
 /* الكود السريع: مولّد QR محلي + ماسح بالكاميرا (الإذن اختياري) */
 (function () {
   var PREFIX = 'hisabi:card:';
-  var acc = (window.Auth && Auth.current) ? Auth.current() : null;
+  var A = null; try { if (typeof Auth !== 'undefined' && Auth && Auth.current) A = Auth; } catch (e) {} if (!A && window.Auth && window.Auth.current) A = window.Auth;
+  var acc = A ? A.current() : null;
   var $ = function (id) { return document.getElementById(id); };
   var msg = $('msg');
 
