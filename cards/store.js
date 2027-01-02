@@ -149,8 +149,30 @@ const Store = (() => {
   function syncRec(op) { try { if (SY) SY.record(op); } catch (e) {} }
   function monthDate(m) {
     const i = MONTHS.indexOf(m);
+    if (i < 0) return null;
     const year = i <= 3 ? 2026 : 2027;      // سبتمبر..ديسمبر 2026 · يناير..أغسطس 2027
-    return year + "-" + String((i + 9) % 12 + 1).padStart(2, "0") + "-01";
+    const mm = ((i + 8) % 12) + 1;          // سبتمبر=9 ... ديسمبر=12 · يناير=1
+    return year + "-" + String(mm).padStart(2, "0") + "-01";
+  }
+  // العكس: 2027-01-01 → يناير (عشان الطالب يقرا اللي جاي من السيرفر)
+  function dateMonth(iso) {
+    const mm = Number(String(iso || "").slice(5, 7));
+    if (!mm) return null;
+    return MONTHS[(mm + 3) % 12];
+  }
+
+  // تسجيل الكارت على السيرفر — لازم قبل أول رفع، وإلا bulk_sync بيرجع BAD_KEY
+  async function ensureCardOnServer() {
+    const c = active();
+    if (!SY || !CFG.sync || !c || !c.syncKey) return false;
+    try {
+      const res = await fetch(CFG.sync.url + "/rest/v1/rpc/create_card", {
+        method: "POST",
+        headers: { apikey: CFG.sync.key, Authorization: "Bearer " + CFG.sync.key, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_code: c.id, p_key: c.syncKey, p_subject: c.subject || "", p_stage: c.grade || "", p_color: CFG.primary })
+      });
+      return res.ok || res.status === 409;   // 204 = اتسجل · 409 = موجود
+    } catch (e) { return false; }
   }
   try {
     if (SY && CFG.sync) {
@@ -169,7 +191,7 @@ const Store = (() => {
 
   // ---------- API ----------
   const api = {
-    MONTHS, remote,
+    MONTHS, remote, monthDate, dateMonth, ensureCardOnServer,
     subscribe(fn) { subs.push(fn); return () => subs.splice(subs.indexOf(fn), 1); },
 
     // الكروت
@@ -192,10 +214,19 @@ const Store = (() => {
       save();
       SY.setCard({ code: c.id, key: c.syncKey, subject: c.subject, stage: c.grade, color: CFG.primary });
       syncRec({ t: "card", code: c.id, subject: c.subject, stage: c.grade, color: CFG.primary });
+      ensureCardOnServer().then(() => SY.sync()).catch(() => {});
       return { key: c.syncKey, text: SY.cardKeyForSharing() };
     },
     syncPending() { try { return SY ? SY.pending() : 0; } catch (e) { return 0; } },
-    syncNow() { try { return SY ? SY.sync() : null; } catch (e) { return null; } },
+    syncNow() {
+      if (!SY) return null;
+      return (async () => {
+        await ensureCardOnServer();
+        let r = await SY.sync();
+        if (r && r.error === "BAD_KEY") { await ensureCardOnServer(); r = await SY.sync(); }
+        return r;
+      })().catch(e => ({ error: e.message }));
+    },
     syncCard() { try { return SY ? SY.card() : null; } catch (e) { return null; } },
     addCard({ grade, subject, teacher, fee }) {
       const n = db.cards.length + 1;
@@ -208,6 +239,7 @@ const Store = (() => {
       }
       db.cards.push(card); db.activeId = card.id; save();
       syncRec({ t: "card", code: card.id, subject: card.subject, stage: card.grade, color: CFG.primary });
+      ensureCardOnServer().then(() => SY && SY.sync()).catch(() => {});
       return card;
     },
     card() {
@@ -286,6 +318,37 @@ const Store = (() => {
       syncRec({ t: "slot", slot: id, seat_no: seat, active: true });
       return id;
     },
+
+    // باسورد الكارت (المدرس بيحدده) — hash + salt، مش نص صريح
+    setCardPass(pass) {
+      const c = active();
+      const salt = Auth.rnd(16);
+      c.pass = { salt, hash: Auth.hashPass(pass, salt) };
+      save(); return true;
+    },
+    hasCardPass() { return !!active().pass; },
+    checkCardPass(pass) {
+      const c = active();
+      if (!c.pass) return true;
+      return Auth.hashPass(pass, c.pass.salt) === c.pass.hash;
+    },
+    clearCardPass() { const c = active(); delete c.pass; save(); },
+
+    // طلبات الانضمام (الطالب بيبعت، المدرس بيقبل/يرفض)
+    joinRequests() { return (active().joinRequests || []).slice().sort((a, b) => (a.at < b.at ? 1 : -1)); },
+    addJoinRequest({ code, name }) {
+      const c = active();
+      c.joinRequests = c.joinRequests || [];
+      if (c.joinRequests.some(r => r.code === code && r.status === "pending")) return { error: "الطلب موجود بالفعل" };
+      const row = { id: "J-" + (100 + c.joinRequests.length), code, name: name || "", at: new Date().toISOString(), status: "pending" };
+      c.joinRequests.push(row); save(); return { request: row };
+    },
+    setJoinRequest(id, status) {
+      const c = active();
+      c.joinRequests = (c.joinRequests || []).map(r => r.id === id ? Object.assign({}, r, { status }) : r);
+      save();
+    },
+    approvedCodes() { return (active().joinRequests || []).filter(r => r.status === "approved").map(r => r.code); },
 
     // لينك جروب الواتس بتاع الكارت
     groupLink() { return active().groupLink || ""; },

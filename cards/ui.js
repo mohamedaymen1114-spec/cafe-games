@@ -75,7 +75,7 @@
           <div style="font-size:11px;font-weight:800;color:${c.id === card.id ? "#FFF6DE" : "#CFE0D8"};margin-top:2px">${c.subject}</div>
           <div style="font-size:8px;color:#7E948B;margin-top:3px">${c.students} طالب · ${money(c.fee)}</div>
         </div>`).join("")}
-        <a href="newcard.html" style="flex:0 0 auto;min-width:78px;border-radius:14px;padding:9px 11px;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.03);border:1px dashed rgba(231,201,126,.4)">
+        <a href="mycards.html" style="flex:0 0 auto;min-width:78px;border-radius:14px;padding:9px 11px;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.03);border:1px dashed rgba(231,201,126,.4)">
           <div style="font-size:16px;color:#E7C97E">＋</div>
           <div style="font-size:8.5px;color:#CFE0D8;margin-top:2px">كارت جديد</div>
         </a>

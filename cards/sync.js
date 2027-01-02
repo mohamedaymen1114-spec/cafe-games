@@ -175,11 +175,36 @@ const Hisabi = (() => {
     return inflight;
   };
 
+  // ---------- المساحة والطلبات ----------
+  // حالة الكارت: paid_seats / used_seats / max_seats / الطلبات
+  const status = () => {
+    const c = card();
+    if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
+    return rpc('teacher_status', { p_code: c.code, p_key: c.key });
+  };
+
+  // طلب مساحة إضافية: كل بلوك = ١٠ طلاب. بيرجع {order_id, amount_piasters}
+  const requestSeats = (blocks) => {
+    const c = card();
+    if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
+    return rpc('request_seats', { p_code: c.code, p_key: c.key, p_blocks: blocks });
+  };
+
+  // ---------- الأدمن (شاشة لوحة التحكم بس) ----------
+  const admin = {
+    claim: (adminKey) => rpc('admin_claim', { p_key: adminKey }),
+    overview: (adminKey) => rpc('admin_overview', { p_key: adminKey }),
+    setPrices: (adminKey, prices) => rpc('admin_set_prices', Object.assign({ p_key: adminKey }, prices || {})),
+    decideOrder: (adminKey, orderId, approve) =>
+      rpc('admin_decide_order', { p_key: adminKey, p_order_id: orderId, p_approve: approve })
+  };
+
   return {
     config, newCardKey, newSlotCode,
     setCard, card, cardKeyForSharing, restoreCard,
     record, queue, pending, sync, push,
     fetchSlot, fetchCard,
+    status, requestSeats, admin,
     lastPushAt: () => read(LAST_KEY, 0)
   };
 })();

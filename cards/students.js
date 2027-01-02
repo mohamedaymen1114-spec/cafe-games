@@ -99,7 +99,15 @@
     const sNow = $("#sync-now");
     if (sNow) sNow.onclick = async () => {
       const r = await Store.syncNow();
-      toast(r && r.offline ? "مفيش نت — الطابور مستني" : "اترفع");
+      let msg;
+      if (!r) msg = "المزامنة مش متاحة";
+      else if (r.offline) msg = "مفيش نت — الطابور مستني";
+      else if (r.error === "BAD_KEY") msg = "الكارت مش متسجل على السيرفر — دوس «فعّل المزامنة» تاني";
+      else if (r.error) msg = "فشل: " + r.error;
+      else if (r.failed) msg = "اترفع " + (r.ok || 0) + " — وفشل " + r.failed;
+      else if (r.skipped) msg = "مفيش كارت مفعّل";
+      else msg = "اترفع " + (r.ok || 0) + " عملية";
+      toast(msg);
       render();
     };
     const sKey = $("#sync-key");

@@ -124,6 +124,8 @@ const Auth = (() => {
       save(AKEY, accounts); return acc;
     }
   };
+  api.hashPass = hashPass;
+  api.rnd = rnd;
   return api;
 })();
 

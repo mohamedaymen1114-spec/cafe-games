@@ -245,18 +245,28 @@
         const sh = (typeof CardShare !== "undefined") ? CardShare.current() : null;
         if (sh && sh.data) {
           const pay = {};
-          (d.payments || []).forEach(x => { if (x.is_paid) pay[x.month] = true; });
+          (d.payments || []).forEach(x => {
+            if (!(x.paid || x.is_paid)) return;
+            const m = (typeof Store !== "undefined" && Store.dateMonth) ? Store.dateMonth(x.month) : null;
+            if (m) pay[m] = true;
+          });
           sh.data.payments = sh.data.payments || {};
-          sh.data.payments[code] = Object.assign({}, sh.data.payments[code] || {}, pay);
+          const before = sh.data.payments[code] || {};
+          let changed = false;
+          Object.keys(pay).forEach(k => { if (!before[k]) changed = true; });
+          sh.data.payments[code] = Object.assign({}, before, pay);
           if (d.messages && d.messages.length) {
             sh.data.groupChat = sh.data.groupChat || { open: true, studentsCanTalk: false, messages: [] };
             const known = (sh.data.groupChat.messages || []).map(m => m.text);
             d.messages.forEach(m => {
-              if (known.indexOf(m.body) < 0) sh.data.groupChat.messages.push({ id: "S" + (m.id || Math.random()), at: m.created_at || new Date().toISOString(), from: "المدرس", role: "teacher", text: m.body });
+              if (known.indexOf(m.body) < 0) { changed = true; sh.data.groupChat.messages.push({ id: "S" + (m.id || Math.random()), at: m.at || m.created_at || new Date().toISOString(), from: "المدرس", role: "teacher", text: m.body }); }
             });
           }
-          try { localStorage.setItem("educards.shared.v1", JSON.stringify(sh)); } catch (e) {}
-          location.reload();
+          // مفيش إعادة تحميل إلا لو في جديد فعلًا (من غير لوب)
+          if (changed) {
+            try { localStorage.setItem("educards.shared.v1", JSON.stringify(sh)); } catch (e) {}
+            location.reload();
+          }
         }
       }
     } catch (e) {}
