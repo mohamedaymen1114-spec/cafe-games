@@ -410,6 +410,78 @@ const Store = (() => {
       return r;
     },
 
+    // ---------- مصاريف الكارت ----------
+    expenses() { return (active().expenses || []).slice().sort((a, b) => (b.at || "").localeCompare(a.at || "")); },
+    addExpense(title, amount) {
+      const c = active();
+      c.expenses = c.expenses || [];
+      const row = { id: "EX-" + Date.now(), title: String(title || "").trim(), amount: Number(amount) || 0, at: new Date().toISOString() };
+      c.expenses.push(row); save(); return row;
+    },
+    removeExpense(id) {
+      const c = active(); c.expenses = (c.expenses || []).filter(x => x.id !== id); save();
+    },
+    finance() {
+      const c = active();
+      const collected = MONTHS.reduce((n, m) => n + api.collectedInMonth(m), 0);
+      const expected = (c.students || []).length * (Number(c.fee) || 0) * MONTHS.length;
+      const spent = (c.expenses || []).reduce((n, x) => n + (Number(x.amount) || 0), 0);
+      return {
+        collected, expected, spent, net: collected - spent,
+        rate: expected ? Math.round(collected / expected * 100) : 0,
+        students: (c.students || []).length, fee: Number(c.fee) || 0
+      };
+    },
+
+    // ---------- كتب PDF جوه الكارت ----------
+    books() { return (active().books || []).slice(); },
+    addBook(title, note, data, size) {
+      const c = active();
+      c.books = c.books || [];
+      const row = { id: "BK-" + Date.now(), title: String(title || "").trim() || "كتاب", note: String(note || "").trim(), data, size: size || 0, at: new Date().toISOString() };
+      c.books.push(row);
+      try { save(); } catch (e) { c.books.pop(); return { error: "المساحة على الجهاز خلصت — امسح كتاب قديم" }; }
+      return row;
+    },
+    removeBook(id) { const c = active(); c.books = (c.books || []).filter(x => x.id !== id); save(); },
+
+    // ---------- كلام خاص مع كل طالب ----------
+    privateOf(studentId) { return ((active().private || {})[studentId] || []).slice(); },
+    sendPrivate(studentId, from, text) {
+      const c = active();
+      c.private = c.private || {};
+      c.private[studentId] = c.private[studentId] || [];
+      const row = { at: new Date().toISOString(), from: from || "teacher", text: String(text || "").trim() };
+      if (!row.text) return { error: "اكتب رسالة" };
+      c.private[studentId].push(row); save(); return row;
+    },
+    unreadPrivate() {
+      const c = active(); const out = {};
+      Object.keys(c.private || {}).forEach(k => {
+        const last = (c.private[k] || []).slice(-1)[0];
+        if (last && last.from === "student") out[k] = true;
+      });
+      return out;
+    },
+
+    // ---------- تقييمات وتعليقات ----------
+    comments() { return (active().comments || []).slice().sort((a, b) => (b.at || "").localeCompare(a.at || "")); },
+    addComment(by, stars, text) {
+      const c = active();
+      c.comments = c.comments || [];
+      const row = { id: "CM-" + Date.now(), by: String(by || "طالب"), stars: Number(stars) || 0, text: String(text || "").trim(), at: new Date().toISOString() };
+      if (!row.text) return { error: "اكتب تعليق" };
+      c.comments.push(row); save(); return row;
+    },
+    removeComment(id) { const c = active(); c.comments = (c.comments || []).filter(x => x.id !== id); save(); },
+    ratingAvg() {
+      const r = active().ratings || {};
+      const vals = Object.values(r).filter(v => Number(v) > 0).map(Number);
+      const cm = (active().comments || []).filter(x => Number(x.stars) > 0).map(x => Number(x.stars));
+      const all = vals.concat(cm);
+      return { avg: all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length * 10) / 10 : 0, count: all.length };
+    },
+
     // باسورد الكارت (المدرس بيحدده) — hash + salt، مش نص صريح
     setCardPass(pass) {
       const c = active();

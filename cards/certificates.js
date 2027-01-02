@@ -73,9 +73,31 @@
             <span style="font-size:8px;font-weight:800;padding:3px 8px;border-radius:20px;${okc ? "background:rgba(127,211,168,.14);border:1px solid rgba(127,211,168,.35);color:#9FE7C0" : "background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#8CA69C"}">${okc ? "جاهزة" : "لسه"}</span>
           </div>`;
         }).join("")}
+      </div>
+
+      <div class="sect" style="margin:14px 20px 9px 20px"><h3>شهادات جماعية</h3><span class="more">${all.length} طالب</span></div>
+      <div class="panel" style="margin:0 16px 18px;padding:2px 13px">
+        <div style="font-size:8.5px;color:#8CA69C;line-height:1.9;padding:9px 0">كل طالب ليه زرار لوحده — مفيش إرسال تلقائي. اضغط على اللي جاهز.</div>
+        ${all.map(st => {
+          const p2 = Store.paidCount(st.id);
+          const ready = p2 >= ytd;
+          const msg = "مبروك " + st.name.split(" ")[0] + "! شهادة إتمام " + card.subject + " جاهزة عند " + card.teacher + (ready ? "" : " — فاضل " + Math.max(ytd - p2, 0) + " شهر");
+          return `<div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+            <div class="mono">${st.name.trim()[0]}</div>
+            <div style="flex:1"><div style="font-size:10.5px;font-weight:700;color:#E4EEE8">${st.name}</div>
+              <div style="font-size:8px;color:${ready ? "#9FE7C0" : "#8CA69C"};margin-top:2px">${ready ? "مستحق الشهادة" : "فاضل " + Math.max(ytd - p2, 0) + " شهر"}</div></div>
+            <a href="https://wa.me/2${String(st.phone).replace(/\D/g, "")}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="text-decoration:none">
+              <div class="mini" style="border-color:rgba(37,211,102,.4);color:#9BE8BC">ابعت</div></a>
+            <div class="mini" data-cert="${st.id}">صورة</div>
+          </div>`;
+        }).join("")}
       </div>`;
 
     screen.querySelectorAll("[data-s]").forEach(el => el.onclick = () => { sel = el.dataset.s; render(); });
+    screen.querySelectorAll("[data-cert]").forEach(el => el.onclick = () => {
+      const st2 = Store.students().find(x => x.id === el.dataset.cert);
+      if (st2) shareImage(st2);
+    });
     const sh = $("#shareimg");
     if (sh) sh.onclick = () => { const s2 = Store.students().find(x => x.id === sel); if (s2) shareImage(s2); };
   }

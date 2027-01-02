@@ -120,6 +120,25 @@
         </a>
       </div>
 
+      <div style="margin:8px 16px 0;display:flex;gap:8px">
+        <a href="sub.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:linear-gradient(160deg,rgba(231,201,126,.16),rgba(9,24,18,.92));border:1px solid rgba(231,201,126,.45)">
+          <div style="font-size:14px;color:#F0DCA6">◎</div>
+          <div style="font-size:9.5px;font-weight:700;color:#F4E2AE;margin-top:3px">الاشتراك</div>
+        </a>
+        <a href="finance.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:14px;color:#BFD6CB">₪</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">المصاريف</div>
+        </a>
+        <a href="books.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:14px;color:#BFD6CB">▤</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الكتب</div>
+        </a>
+        <a href="private.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:14px;color:#BFD6CB">✉</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">كلام خاص</div>
+        </a>
+      </div>
+
       <!-- الشهور -->
       <div class="sect" style="margin:14px 20px 9px 20px"><h3>الشهور</h3><span class="more">12 شهر</span></div>
       <div class="months" style="margin:0 16px">

@@ -22,7 +22,12 @@
   const cardList = (typeof CardShare !== "undefined" && CardShare.list) ? CardShare.list() : [];
   const activeCode = (S && S.code) || "";
   const switcher = cardList.length > 1 ? `<div style="display:flex;gap:7px;overflow-x:auto;padding:8px 16px 0">${cardList.map(e => `<div class="mini ${e.code === activeCode ? "on" : ""}" data-sw="${e.code}" style="${e.code === activeCode ? "border-color:rgba(231,201,126,.6);color:#F4E2AE" : ""}">${e.data.card.grade || e.data.card.name || e.code}</div>`).join("")}</div>` : "";
-  screen.innerHTML = switcher + `
+  const navRow = `<div style="display:flex;gap:7px;padding:9px 16px 0">
+    <a href="books.html" style="flex:1;text-decoration:none;border-radius:12px;padding:8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)"><div style="font-size:9.5px;font-weight:700;color:#CFE0D8">الكتب</div></a>
+    <a href="studentfile.html" style="flex:1;text-decoration:none;border-radius:12px;padding:8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)"><div style="font-size:9.5px;font-weight:700;color:#CFE0D8">ملفي</div></a>
+    <a href="addcard.html" style="flex:1;text-decoration:none;border-radius:12px;padding:8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)"><div style="font-size:9.5px;font-weight:700;color:#CFE0D8">كارت تاني</div></a>
+  </div>`;
+  screen.innerHTML = switcher + navRow + `
     ${!S.isShared ? `<div class="panel" style="margin:0 16px 12px;padding:12px 13px">
       <div style="font-size:10.5px;font-weight:800;color:#FFF6DE">عندك ملف كارت من المدرس؟</div>
       <div style="font-size:8.5px;color:#8CA69C;margin-top:3px;line-height:1.8">افتح الملف اللي بعتهولك على واتساب، واكتب الكود اللي قالك عليه.</div>

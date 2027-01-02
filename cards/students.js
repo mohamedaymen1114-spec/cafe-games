@@ -56,6 +56,14 @@
         <div style="font-size:8.5px;color:#7E948B;margin-top:7px;text-align:center">الطالب الجديد بيبدأ من غير أي شهور مدفوعة — إنت اللي بتعلّم الدفع</div>
       </div>
 
+      <div class="sect" style="margin:14px 20px 9px 20px"><h3>تحصيل الشهر بضغطة</h3><span class="more">لكل الطلاب</span></div>
+      <div class="panel" style="margin:0 16px 10px;padding:12px 13px">
+        <div style="font-size:8.5px;color:#8CA69C;line-height:1.9">دوس على الشهر يعلم <b style="color:#F0DCA6">كل الطلاب</b> إنهم دفعوه. مفيش أي تسجيل تلقائي — إنت اللي بتضغط.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">
+          ${Store.MONTHS.map(m => `<div class="mini" data-collect="${m}">${m}</div>`).join("")}
+        </div>
+      </div>
+
       <div class="sect" style="margin:14px 20px 9px 20px"><h3>طلاب ${card.name}</h3><span class="more">اضغط على الطالب</span></div>
       <div class="panel" style="margin:0 16px 18px;padding:2px 13px">
         ${students.map(s => `<div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer" data-open="${s.id}">
@@ -165,6 +173,13 @@
         const first = up.errors[0] || {};
         toast((first.code === "SUBSCRIPTION_REQUIRED" || first.code === "CARD_SUSPENDED") ? "تأكد من الاشتراك — ادفع ٥٠ جنيه" : "السيرفر رفض العملية: " + (first.code || "خطأ"));
       }
+    });
+    screen.querySelectorAll("[data-collect]").forEach(el => el.onclick = async () => {
+      const m = el.dataset.collect;
+      const n = Store.collectAll(m);
+      toast(n ? ("اتحصّل " + n + " طالب في " + m) : ("كل الطلاب مدفوعين في " + m));
+      render();
+      if (n) await Store.syncNow();
     });
     screen.querySelectorAll("[data-open]").forEach(el => el.onclick = (e) => {
       if (e.target.closest("[data-block]") || e.target.closest("[data-del]")) return;
