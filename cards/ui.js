@@ -298,13 +298,15 @@
     t = setTimeout(() => el.classList.remove("show"), 1900);
   }
 
-  const rmDemo = $("#rm-demo");
-  if (rmDemo) rmDemo.onclick = () => {
+  // تفويض: البانر بيترسم من جديد مع كل render
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#rm-demo");
+    if (!b) return;
     if (!confirm("تمسح الكارت التجريبي وكل بيانات المثال؟")) return;
     Store.removeDemo();
     toast("اتشال الكارت التجريبي");
     location.href = "index.html";
-  };
+  });
 
   const _br = $("#btn-reset");
   if (_br) _br.onclick = () => {
