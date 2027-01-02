@@ -183,6 +183,27 @@ const Hisabi = (() => {
     return rpc('teacher_status', { p_code: c.code, p_key: c.key });
   };
 
+  // ---------- طلب الانضمام ----------
+  const requestJoin = (cardCode, name, phone) => {
+    const c = cfg();
+    if (!c.url || !c.key) return Promise.resolve({ error: 'no-server' });
+    return rpc('request_join', { card_code: cardCode, name: name, phone: phone });
+  };
+  const joinStatus = (requestId) => rpc('join_status', { request_id: requestId });
+  const searchCards = (term) => rpc('search_cards', { p_term: term });
+
+  // ---------- تصدير/استيراد من السيرفر ----------
+  const exportCard = () => {
+    const c = card();
+    if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
+    return rpc('export_card', { p_code: c.code, p_key: c.key });
+  };
+  const importCard = (payload) => {
+    const c = card();
+    if (!c || !c.key) return Promise.resolve({ error: 'no-card' });
+    return rpc('import_card', { p_code: c.code, p_key: c.key, p_payload: payload });
+  };
+
   // ---------- الرصيد ----------
   const payFromBalance = () => {
     const c = card();
@@ -467,7 +488,7 @@ const Hisabi = (() => {
     setCard, card, cardKeyForSharing, restoreCard,
     record, queue, pending, sync, push,
     fetchSlot, fetchCard, appConfig, cardPrice, uploadCardLogo, setCardLogo, deleteMyCard,
-    payFromBalance, requestTopup,
+    payFromBalance, requestTopup, exportCard, importCard, requestJoin, joinStatus, searchCards,
     status, requestMonthly, uploadProof, proofBlobUrl, admin,
     lastPushAt: () => read(LAST_KEY, 0)
   };

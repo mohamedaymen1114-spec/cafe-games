@@ -79,13 +79,13 @@
           <div class="in"><input id="receiver" dir="ltr" inputmode="numeric" value="${fmtPhone(cur.num)}"></div></div>
         <div class="fld"><label>اختار الباقة</label>
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="pkgs">
-            ${[50, 100, 200, 500].map(v => `<div class="mini" data-pkg="${v}" style="padding:12px 8px;text-align:center;border-radius:13px;${v === 50 ? "border-color:rgba(231,201,126,.7);background:rgba(231,201,126,.16);color:#FBE6B4" : ""}">
+            ${(() => { const p0 = Number((Store.sub() || {}).price) || 50; const list = (Store.sub().topup_packages && Store.sub().topup_packages.length ? Store.sub().topup_packages.map(x => Number(x) / 100) : [50, 100, 200, 500]).filter(v => v >= p0); return list.length ? list : [p0]; })().map(v => `<div class="mini" data-pkg="${v}" style="padding:12px 8px;text-align:center;border-radius:13px;${v === 50 ? "border-color:rgba(231,201,126,.7);background:rgba(231,201,126,.16);color:#FBE6B4" : ""}">
               <div class="num" style="font-size:15px;font-weight:900">${v}</div>
-              <div style="font-size:8px;opacity:.85;margin-top:2px">${v === 50 ? "شهر واحد للكارت" : v === 100 ? "شهرين للكارت" : v === 200 ? "٤ شهور للكارت" : "١٠ شهور للكارت"}</div>
+              <div style="font-size:8px;opacity:.85;margin-top:2px">${(() => { const p = Number((Store.sub() || {}).price) || 50; const n = Math.max(1, Math.round(v / p)); return n === 1 ? "شهر للكارت" : n === 2 ? "شهرين للكارت" : n <= 10 ? n + " شهور للكارت" : n + " شهر للكارت"; })()}</div>
             </div>`).join("")}
           </div>
           <input type="hidden" id="amount" value="50">
-          <div style="font-size:8.5px;color:#8CA69C;margin-top:8px;line-height:1.8">الباقة بتتحوّل لرصيد في حسابك، والـ٥٠ جنيه بتتخصم كل شهر للكارت.</div>
+          <div style="font-size:8.5px;color:#8CA69C;margin-top:8px;line-height:1.8">الباقة بتتحوّل لرصيد في حسابك، وسعر الشهر بيتخصم من الرصيد.</div>
         </div>
         <div class="fld"><label>صورة التحويل</label>
           <div class="up" id="up">
@@ -126,7 +126,9 @@
       const amount = Number(($("#amount").value || "").replace(/[^\d]/g, ""));
       if (!sender || sender.length < 10) return toast("اكتب الرقم اللي حوّلت منه");
       if (!receiver) return toast("اكتب الرقم اللي حوّلت ليه");
-      if ([50, 100, 200, 500].indexOf(amount) < 0) return toast("اختار باقة من اللي فوق");
+      const p0 = Number((Store.sub() || {}).price) || 50;
+      const packs = (Store.sub().topup_packages && Store.sub().topup_packages.length ? Store.sub().topup_packages.map(x => Number(x) / 100) : [50, 100, 200, 500]).filter(v => v >= p0);
+      if ((packs.length ? packs : [p0]).indexOf(amount) < 0) return toast("اختار باقة من اللي فوق");
       if (!proof) return toast("ارفع صورة التحويل");
 
       const dup = Store.duplicateProof(proofName);
@@ -187,4 +189,5 @@
   }
 
   render();
+  if (Store.subscribe) Store.subscribe(render);
 })();

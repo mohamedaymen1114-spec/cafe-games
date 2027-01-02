@@ -54,9 +54,9 @@
               </div>
               <div style="font-size:9.5px;color:#8CA69C;margin-top:3px">${card.name} · ${card.teacher}</div>
             </div>
-            <div style="width:54px;height:54px;border-radius:11px;background:#F7F1E1;padding:3px;flex:0 0 auto">
-              <img src="assets/img/qr-student.png" style="width:100%;height:100%;display:block">
-            </div>
+            <a href="qr.html?id=${encodeURIComponent(ME.id)}" style="width:54px;height:54px;border-radius:11px;background:#FFFDF6;padding:3px;flex:0 0 auto;display:block;text-decoration:none">
+              <div id="miniQR" style="width:100%;height:100%"></div>
+            </a>
           </div>
           <div class="gold-line" style="margin:12px 0 11px;position:relative"></div>
           <div style="display:flex;justify-content:space-between;position:relative;text-align:center">
@@ -325,6 +325,19 @@
       } catch (e) {}
     } catch (e) {}
   })();
+
+  // كود QR حقيقي على كارت الطالب (qrcodejs — MIT) بدل الصورة الثابتة
+  try {
+    const qbox = document.getElementById("miniQR");
+    if (qbox && typeof QRCode !== "undefined") {
+      new QRCode(qbox, {
+        text: "card:" + card.id + ":" + ME.id,
+        width: 108, height: 108,
+        colorDark: "#12281F", colorLight: "#FFFDF6",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  } catch (e) {}
 
   let t;
   function toast(msg) {

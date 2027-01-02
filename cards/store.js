@@ -171,7 +171,7 @@ const Store = (() => {
       grace_until: st.grace_until || null,
       active: st.active === undefined ? null : !!st.active,
       days_left: (typeof st.days_left === "number") ? st.days_left : null,
-      price: (Number(st.price_piasters) || 5000) / 100,
+      price: Number(st.price_piasters) ? Number(st.price_piasters) / 100 : (Number(settings.prices.cardMonthly) || 50),
       grace_days: (typeof st.grace_days === "number") ? st.grace_days : 3,
       orders: st.orders || [],
       known: !!c.subState,
@@ -316,7 +316,12 @@ const Store = (() => {
       });
       if (patch && patch.fee !== undefined) c.fee = Math.max(0, Number(patch.fee) || 0);
       c.name = (c.grade || "") + " — " + (c.subject || "");
-      save(); return api.card();
+      save();
+      syncRec({
+        t: "card", code: c.id, subject: c.subject, stage: c.grade, color: c.color,
+        teacher_name: c.teacher || "", teacher_phone: (settings.branding && settings.branding.teacherPhone) || ""
+      });
+      return api.card();
     },
     activeId() { return active().id; },
     switchCard(id) {
@@ -445,7 +450,7 @@ const Store = (() => {
       c.payments[id] = {};
       MONTHS.forEach(m => c.payments[id][m] = false);
       save();
-      syncRec({ t: "slot", slot: id, seat_no: seat, active: true });
+      syncRec({ t: "slot", slot: id, seat: seat, name: String(name || "").trim(), phone: String(phone || "").trim() });
       return id;
     },
 
@@ -491,10 +496,13 @@ const Store = (() => {
       const c = active();
       c.expenses = c.expenses || [];
       const row = { id: "EX-" + Date.now(), title: String(title || "").trim(), amount: Number(amount) || 0, at: new Date().toISOString() };
-      c.expenses.push(row); save(); return row;
+      c.expenses.push(row); save();
+      syncRec({ t: "expense", title: row.title, amount: row.amount, spent_at: row.at });
+      return row;
     },
     removeExpense(id) {
       const c = active(); c.expenses = (c.expenses || []).filter(x => x.id !== id); save();
+      syncRec({ t: "expense_delete", id: id });
     },
     finance() {
       const c = active();
@@ -517,9 +525,10 @@ const Store = (() => {
       const row = { id: "BK-" + Date.now(), title: String(title || "").trim() || "كتاب", note: String(note || "").trim(), data, size: size || 0, at: new Date().toISOString() };
       c.books.push(row);
       try { save(); } catch (e) { c.books.pop(); return { error: "المساحة على الجهاز خلصت — امسح كتاب قديم" }; }
+      if (row.path) syncRec({ t: "book", title: row.title, path: row.path, size: row.size });
       return row;
     },
-    removeBook(id) { const c = active(); c.books = (c.books || []).filter(x => x.id !== id); save(); },
+    removeBook(id) { const c = active(); c.books = (c.books || []).filter(x => x.id !== id); save(); syncRec({ t: "book_delete", id: id }); },
 
     // ---------- كلام خاص مع كل طالب ----------
     privateOf(studentId) { return ((active().private || {})[studentId] || []).slice(); },
@@ -530,7 +539,9 @@ const Store = (() => {
       c.private[studentId] = c.private[studentId] || [];
       const row = { at: new Date().toISOString(), from: from || "teacher", text: String(text || "").trim() };
       if (!row.text) return { error: "اكتب رسالة" };
-      c.private[studentId].push(row); save(); return row;
+      c.private[studentId].push(row); save();
+      syncRec({ t: "chat", slot: studentId, body: row.text });
+      return row;
     },
     unreadPrivate() {
       const c = active(); const out = {};
@@ -585,9 +596,15 @@ const Store = (() => {
       c.joinRequests.push(row); save(); return { request: row };
     },
     setJoinRequest(id, status) {
+      if (blockedWrite()) return null;
       const c = active();
       c.joinRequests = (c.joinRequests || []).map(r => r.id === id ? Object.assign({}, r, { status }) : r);
       save();
+      const row = (c.joinRequests || []).find(r => r.id === id) || {};
+      syncRec(status === "approved"
+        ? { t: "join_approve", request: id }
+        : { t: "join_reject", request: id });
+      return row;
     },
     approvedCodes() { return (active().joinRequests || []).filter(r => r.status === "approved").map(r => r.code); },
 
@@ -826,10 +843,11 @@ const Store = (() => {
       const id = "P-" + (300 + c.posts.length);
       const row = Object.assign({ id, at: new Date().toISOString(), pinned: false, kind: "اعلان", audience: "all" }, p);
       c.posts = [row].concat(c.posts); save();
-      syncRec({ t: "message", body: row.title + ": " + row.body });
+      const kind = /واجب|homework/i.test(String(row.kind || "")) ? "homework" : "announcement";
+      syncRec({ t: "post", kind: kind, title: row.title || "", body: row.body || "", due_at: row.due_at || null });
       return row;
     },
-    removePost(id) { const c = active(); c.posts = c.posts.filter(p => p.id !== id); save(); },
+    removePost(id) { const c = active(); c.posts = c.posts.filter(p => p.id !== id); save(); syncRec({ t: "post_delete", id: id }); },
     pinPost(id) { const c = active(); c.posts = c.posts.map(p => p.id === id ? Object.assign({}, p, { pinned: !p.pinned }) : p); save(); },
     postsFor(student) {
       return active().posts.filter(p => !student || p.audience === "all" || p.audience === student.id || p.audience === (student.month || ""));
@@ -842,6 +860,35 @@ const Store = (() => {
     },
     reset() { db = seed(); save(); }
   };
+
+  // ---------- إعدادات السيرفر: السعر والاسم واللون واللوجو ----------
+  // السعر والحقوق بتيجي من app_config، مش من الكود.
+  (function pullAppConfig() {
+    if (!SY || !SY.appConfig) return;
+    Promise.resolve().then(async () => {
+      try {
+        const c = await SY.appConfig();
+        if (!c) return;
+        let touched = false;
+        const piasters = Number(c.card_price_piasters);
+        if (piasters > 0) {
+          const egp = piasters / 100;
+          if (Number(settings.prices.cardMonthly) !== egp) { settings.prices.cardMonthly = egp; touched = true; }
+        }
+        if (c.grace_days !== undefined && Number(c.grace_days) !== Number(settings.prices.graceDays)) {
+          settings.prices.graceDays = Number(c.grace_days); touched = true;
+        }
+        if (c.app_name && settings.branding.appName !== c.app_name) { settings.branding.appName = c.app_name; touched = true; }
+        if (c.primary_color && settings.branding.primary !== c.primary_color) { settings.branding.primary = c.primary_color; touched = true; }
+        if (c.app_logo_url) settings.branding.logoUrl = c.app_logo_url;
+        if (touched) {
+          saveJSON(SKEY, settings);
+          try { document.documentElement.style.setProperty("--primary", settings.branding.primary); } catch (e) {}
+          subs.forEach(fn => fn());
+        }
+      } catch (e) {}
+    });
+  })();
 
   // الثيم والاسم من إعدادات الأدمن (بتتغيّر من غير تحديث التطبيق)
   try {

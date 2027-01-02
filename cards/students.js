@@ -44,6 +44,8 @@
           <div class="btn btn-ghost" id="exp-backup" style="flex:1;height:38px;border-radius:12px"><span>نسخة كاملة</span></div>
           <div class="btn btn-ghost" id="imp-backup" style="flex:1;height:38px;border-radius:12px"><span>استيراد نسخة</span></div>
         </div>
+        <div style="font-size:8px;color:#F0DCA6;line-height:1.9;margin-top:8px">الملفات (الكتب واللوجو والشهادات) مش جوّه النسخة — ارفعهم تاني بعد الاستيراد.
+        </div>
         <div style="font-size:8px;color:#7E948B;margin-top:7px">النسخة الكاملة فيها الأسماء والأرقام — للباك أب أو نقل الجهاز، ومتتبعتش لحد.</div>
         <input type="file" id="bkp-file" accept=".json,application/json" style="display:none">
       </div>
@@ -144,15 +146,41 @@
       const r = await CardShare.share(f, "hisabi-" + f.card.id + ".hisabi");
       toast(r.shared ? "اتفتحت المشاركة — اختار واتساب" : "الملف اتحمّل — ابعته من واتساب");
     };
-    $("#exp-backup").onclick = () => {
+    $("#exp-backup").onclick = async () => {
+      // السيرفر الأول (نسخة كاملة من عندهم)، ولو مش متاح بنعمل نسخة من الجهاز
+      if (typeof Hisabi !== "undefined" && Hisabi.exportCard && Store.card().id) {
+        try {
+          const r = await Hisabi.exportCard();
+          if (r && !r.error) {
+            const out = Object.assign({ kind: "server-export", at: new Date().toISOString() }, r);
+            CardShare.download(out, "hisabi-backup-" + Date.now() + ".json");
+            toast("اتعملت نسخة كاملة من السيرفر");
+            return;
+          }
+        } catch (e) {}
+      }
       CardShare.download(CardShare.teacherBackup(), "hisabi-backup-" + Date.now() + ".json");
-      toast("اتعملت نسخة كاملة");
+      toast("اتعملت نسخة كاملة من الجهاز");
     };
     $("#imp-backup").onclick = () => $("#bkp-file").click();
     $("#bkp-file").onchange = e => {
       const file = e.target.files[0]; if (!file) return;
       CardShare.readFile(file, (err, json) => {
         if (err) return toast(err);
+        if (json && json.kind === "server-export") {
+          if (typeof Hisabi === "undefined" || !Hisabi.importCard) return toast("الاستيراد محتاج نت");
+          if (!confirm("النسخة دي هتعمل كارت جديد على حسابك. تكمل؟")) return;
+          Hisabi.importCard(json).then(r => {
+            const code = String((r && (r.error || r.code)) || "");
+            if (code.indexOf("CARD_EXISTS") >= 0) return toast("الكارت موجود بالفعل");
+            if (code) return toast("مش قادر أستورد: " + code);
+            const ren = (r && r.renamed_slots) || [];
+            const books = (r && r.books_needing_upload) || [];
+            toast("اتعمل كارت جديد" + (ren.length ? " · " + ren.length + " كود اتغيّر" : "") + (books.length ? " · ارفع " + books.length + " كتاب" : ""));
+            setTimeout(() => { if (Store.syncNow) Store.syncNow(); render(); }, 400);
+          });
+          return;
+        }
         if (!json || json.kind !== "teacher-backup") return toast("الملف ده مش نسخة كاملة");
         if (!confirm("النسخة دي هتستبدل الكروت اللي على الجهاز. تكمل؟")) return;
         Store.importCards(json.cards);

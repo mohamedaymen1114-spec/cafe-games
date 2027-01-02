@@ -260,16 +260,19 @@
     return `<div class="panel">
       <div style="display:flex;align-items:center;gap:9px">
         <div style="flex:1">
-          <div style="font-size:11px;font-weight:800;color:#FFF6DE">${o.kind === "monthly" ? "شهر اشتراك" : o.kind === "topup" ? "شحن رصيد" : "كارت"} · <span class="num">${money(o.amount_piasters)}</span></div>
+          <div style="font-size:11px;font-weight:800;color:#FFF6DE">${o.kind === "monthly" ? "طلب قديم — تحويل مباشر" : o.kind === "topup" ? "شحن رصيد" : o.kind === "plan" ? "خطة" : "كارت"} · <span class="num">${money(o.amount_piasters)}</span></div>
           <div class="num" dir="ltr" style="font-size:8.5px;color:#8CA69C;margin-top:2px">${o.card_code || o.code || ""}</div>
           ${o.note ? `<div style="font-size:8.5px;color:#CFE0D8;margin-top:5px">مرجع: ${o.note}</div>` : ""}
         </div>
         <span class="mini ${o.status === "approved" ? "green" : o.status === "rejected" ? "red" : "gold"}">${ORDER_AR[o.status] || o.status}</span>
       </div>
+      ${o.kind === "monthly" ? `<div style="margin-top:7px;font-size:8px;color:#F0DCA6;line-height:1.8">طلب قديم من أيام التحويل المباشر — التطبيق مبقاش بيعمل طلبات زي دي.</div>` : ""}
       <div id="proof-${o.id}" style="margin-top:9px"></div>
       ${o.status === "pending" ? `<div style="display:flex;gap:7px;margin-top:10px">
         ${o.proof_url
-          ? `<div class="mini green" data-ok="${o.id}" style="flex:1;text-align:center;padding:8px">موافقة</div>`
+          ? (o.kind === "monthly"
+              ? `<div class="mini" data-ok="${o.id}" style="flex:1;text-align:center;padding:8px;border-color:rgba(231,178,76,.6);color:#F0DCA6">موافقة (طلب قديم)</div>`
+              : `<div class="mini green" data-ok="${o.id}" style="flex:1;text-align:center;padding:8px">موافقة</div>`)
           : `<div class="mini" style="flex:1;text-align:center;padding:8px;opacity:.55;border-color:rgba(240,167,167,.4);color:#F0A7A7">مفيش صورة تحويل</div>`}
         <div class="mini red" data-no="${o.id}" style="flex:1;text-align:center;padding:8px">رفض</div>
         ${o.proof_url ? `<div class="mini" data-proof="${o.id}" data-path="${o.proof_url}" style="flex:0 0 auto;padding:8px">صورة</div>` : ""}
@@ -287,7 +290,7 @@
       <div class="sect"><h3>السجل</h3><span class="more">${decided.length}</span></div>
       <div class="panel" style="padding:2px 12px">
         ${decided.slice(0, 40).map(o => `<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">
-          <div style="flex:1;font-size:10px;color:#E4EEE8">${o.kind === "monthly" ? "شهر" : "كارت"} · <span class="num">${money(o.amount_piasters)}</span></div>
+          <div style="flex:1;font-size:10px;color:#E4EEE8">${o.kind === "monthly" ? "طلب قديم — تحويل مباشر" : o.kind === "topup" ? "شحن رصيد" : o.kind === "plan" ? "خطة" : "كارت"} · <span class="num">${money(o.amount_piasters)}</span></div>
           <span class="num" style="font-size:8px;color:#8CA69C">${(o.created_at || "").slice(0, 10)}</span>
           <span class="mini ${o.status === "approved" ? "green" : "red"}">${ORDER_AR[o.status] || o.status}</span>
         </div>`).join("") || `<div style="padding:14px;text-align:center;font-size:10px;color:#8CA69C">مفيش سجل</div>`}
@@ -302,9 +305,23 @@
     const col = r.collection || {};
     return `
       <div class="sect"><h3>المدفوعات</h3><span class="more">آخر ${months.length} شهر</span></div>
-      <div class="panel" style="display:flex;gap:8px;text-align:center">
-        <div style="flex:1"><div class="num" style="font-size:14px;font-weight:900;color:#9FE7C0">${money(r.total_approved_piasters)}</div><div style="font-size:8px;color:#8CA69C">اتحصّل</div></div>
-        <div style="flex:1"><div class="num" style="font-size:14px;font-weight:900;color:#F0DCA6">${money(r.total_pending_piasters)}</div><div style="font-size:8px;color:#8CA69C">بانتظار</div></div>
+      <div class="panel" style="padding:12px">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0">
+          <div style="flex:1;font-size:9.5px;color:#CFE0D8">فلوس دخلت فعلاً</div>
+          <div class="num" style="font-size:13px;font-weight:900;color:#9FE7C0">${money(r.total_in_piasters !== undefined ? r.total_in_piasters : r.total_approved_piasters)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07)">
+          <div style="flex:1;font-size:9.5px;color:#CFE0D8">تحويلات قديمة (مباشرة)</div>
+          <div class="num" style="font-size:13px;font-weight:900;color:#F0DCA6">${money(r.legacy_piasters !== undefined ? r.legacy_piasters : (r.total_legacy_piasters || 0))}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07)">
+          <div style="flex:1;font-size:9.5px;color:#CFE0D8">رصيد من الإدارة (مش دخل)</div>
+          <div class="num" style="font-size:13px;font-weight:900;color:#8FB8F0">${money(r.admin_grants_piasters)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07)">
+          <div style="flex:1;font-size:9.5px;color:#8CA69C">بانتظار الموافقة</div>
+          <div class="num" style="font-size:12px;font-weight:800;color:#B9CCC3">${money(r.total_pending_piasters)}</div>
+        </div>
       </div>
       <div class="sect"><h3>معدل التحصيل</h3><span class="more">${col.cards_paying || 0} من ${col.cards_total || 0} كارت</span></div>
       <div class="panel">
@@ -316,6 +333,8 @@
           <div style="position:absolute;right:0;top:0;bottom:0;width:${Math.min(100, col.rate_percent || 0)}%;background:linear-gradient(90deg,#E7C97E,#C9A25C)"></div>
         </div>
       </div>
+      <div class="btn btn-gold" id="csv" style="margin:12px 0 4px"><span>نزّل CSV (يفتح في Excel)</span></div>
+
       <div class="sect"><h3>شهر بشهر</h3><span class="more">اضغط شهر للتفاصيل</span></div>
       <div class="panel" style="padding:4px 12px">
         ${months.length ? months.map(m => `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)">
@@ -341,6 +360,7 @@
           <option value="">كل الكروت</option>
           ${stages.map(st => `<option value="${st}">${st}</option>`).join("")}
         </select></div>
+        <div class="in" style="margin-top:7px"><input id="bc-code" dir="ltr" placeholder="أو كود كارت واحد (EDU-4821)"></div>
         <button class="btn btn-gold" id="bc-send" style="margin-top:11px">${busy ? "بيتبعت…" : "ابعت الرسالة"}</button>
         <div style="font-size:8px;color:#7E948B;margin-top:8px;line-height:1.9">الرسالة بتتسجل في «رسايل المدرس» جوه كل كارت، فالطلاب يشوفوها من كارتَهم.</div>
       </div>`;
@@ -363,7 +383,7 @@
           ${r.details ? `<div style="font-size:8.5px;color:#9DB3A9;margin-top:3px">${typeof r.details === "string" ? r.details : JSON.stringify(r.details).slice(0, 120)}</div>` : ""}
         </div>`).join("") : `<div style="padding:14px;text-align:center;font-size:10px;color:#8CA69C">مفيش سجل</div>`}
       </div>
-      <div class="sect"><h3>نسخة احتياطية</h3><span class="more">من السيرفر</span></div>
+      <div class="sect"><h3>تصدير سجل</h3><span class="more">من السيرفر</span></div>
       <div class="panel">
         <button class="btn btn-ghost" id="bak">نزّل نسخة كاملة من السيرفر</button>
         <div style="font-size:8px;color:#7E948B;margin-top:8px;text-align:center">الكروت + الطلبات + التقارير + السجل — JSON</div>
@@ -673,8 +693,11 @@
       const stg = $("#bc-stage").value || null;
       busy = true; render();
       try {
-        const r = await rpc("admin_broadcast", stg ? { p_body: body, p_stage: stg } : { p_body: body });
-        toast("اتبعتت لـ" + ((r && r.cards) || 0) + " كارت");
+        const oneCode = ($("#bc-code") && ($("#bc-code").value || "").trim()) || "";
+        const r = oneCode
+          ? await rpc("admin_broadcast_one", { p_code: oneCode, p_body: body })
+          : await rpc("admin_broadcast", stg ? { p_body: body, p_stage: stg } : { p_body: body });
+        toast(oneCode ? "اتبعتت للكارت " + oneCode : "اتبعتت لـ" + ((r && r.cards) || 0) + " كارت");
         cache.audit = null;
       } catch (e) { toast(e.code === "BODY_TOO_SHORT" ? "الرسالة قصيرة" : "مش قادر أبعت: " + (e.code || e.message)); }
       busy = false; render();
@@ -718,10 +741,25 @@
       }
     };
 
-    // نسخة احتياطية من السيرفر
+    const csvBtn = $("#csv");
+    if (csvBtn) csvBtn.onclick = () => {
+      const rows = [["الكود", "المادة", "الصف", "الحالة", "مدفوع لحد", "الطلاب", "دفعوا الشهر"]];
+      ((cache.overview || {}).cards || []).forEach(c => rows.push([
+        c.code || "", c.subject || "", c.stage || "", c.status || (c.active ? "شغال" : "متوقف"),
+        c.paid_until || "", c.students || 0, c.paid_students || 0
+      ]));
+      const csv = "\ufeff" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a2 = document.createElement("a");
+      a2.href = URL.createObjectURL(blob); a2.download = "teacher-assistant-" + Date.now() + ".csv";
+      document.body.appendChild(a2); a2.click(); a2.remove();
+      toast("اتنزّل الملف");
+    };
+
+    // تصدير سجل من السيرفر
     const bak = $("#bak");
     if (bak) bak.onclick = async () => {
-      toast("بيجهّز النسخة…");
+      toast("بيجهّز الملف…");
       try {
         const [ov, cards, rev, aud] = await Promise.all([
           rpc("admin_overview"), rpc("admin_cards", {}), rpc("admin_revenue", { p_months: 12 }), rpc("admin_audit", { p_limit: 500 })
@@ -730,7 +768,7 @@
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = "teacher-assistant-admin-" + Date.now() + ".json";
         document.body.appendChild(a); a.click(); a.remove();
-        toast("اتنزّلت النسخة");
+        toast("اتنزّل الملف");
       } catch (e) { toast("مش قادر أحمّل النسخة: " + (e.code || e.message)); }
     };
   }

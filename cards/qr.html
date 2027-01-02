@@ -1,0 +1,42 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/logo-192.png">
+<title>Teacher Assistant</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+#qbox{display:flex;align-items:center;justify-content:center}
+#qbox canvas,#qbox img{width:212px !important;height:212px !important;display:block;border-radius:8px}
+.qrframe{border-radius:20px;padding:1.5px;background:linear-gradient(150deg,#FFF8E2,#E7C97E 30%,#8C6320 62%,#E7C97E 100%);box-shadow:0 26px 50px -24px rgba(0,0,0,.95)}
+.qrin{border-radius:19px;padding:14px;background:linear-gradient(160deg,#FFFDF6,#F2EAD6)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:9px;font-weight:800;
+  background:rgba(231,201,126,.13);border:1px solid rgba(231,201,126,.32);color:#F0DCA6}
+</style>
+</head><body data-role="teacher">
+<div class="phone">
+  <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
+
+  <div class="hd">
+    <div class="ibtn" id="back"><span class="i i-chev"></span></div>
+    <div class="grow"><div class="ttl" style="font-size:18px">كود الطالب</div><div class="sub">امسحه من شاشة «امسح كود الطالب»</div></div>
+    <div class="ibtn"><span class="i i-qr"></span></div>
+  </div>
+
+  <div id="screen"></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="sync.js"></script>
+<script src="store.js"></script>
+<script src="guard.js"></script>
+<script src="icons.js"></script>
+<script src="qrcode.min.js"></script>
+<script src="qr.js"></script>
+<script src="nav.js"></script>
+</body></html>

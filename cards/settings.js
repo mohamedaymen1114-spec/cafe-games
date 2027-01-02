@@ -98,14 +98,6 @@
         </div>
       </div>
 
-      <div class="sect" style="margin:14px 20px 9px 20px"><h3>اللغة</h3><span class="more">${p.lang === "en" ? "English" : "العربية"}</span></div>
-      <div class="panel" style="margin:0 16px 10px;padding:13px">
-        <div style="display:flex;gap:8px">
-          <div class="btn ${p.lang === "ar" ? "btn-gold" : "btn-ghost"}" data-lang="ar" style="flex:1;height:42px;border-radius:12px"><span>العربية</span></div>
-          <div class="btn ${p.lang === "en" ? "btn-gold" : "btn-ghost"}" data-lang="en" style="flex:1;height:42px;border-radius:12px"><span>English</span></div>
-        </div>
-      </div>
-
       <div class="sect" style="margin:14px 20px 9px 20px"><h3>الكارت</h3><span class="more">${card ? card.id : ""}</span></div>
       <div class="panel" style="margin:0 16px 10px;padding:13px">
         <div class="between"><span style="font-size:9.5px;color:#8CA69C">الرصيد</span><span class="num" style="font-size:12px;font-weight:900;color:#F4E2AE">${(Number(Store.wallet()) || 0).toLocaleString("en-US")} ج.م</span></div>
@@ -199,9 +191,6 @@
     });
     screen.querySelectorAll("[data-theme]").forEach(el => el.onclick = () => {
       Store.setPref("theme", el.dataset.theme); applyTheme(el.dataset.theme); toast("اتحفظ"); render();
-    });
-    screen.querySelectorAll("[data-lang]").forEach(el => el.onclick = () => {
-      Store.setPref("lang", el.dataset.lang); toast("اتحفظ"); render();
     });
     $("#ntoggle").onclick = () => { Store.setPref("notify", !Store.prefs().notify); render(); };
     $("#logout").onclick = () => {
