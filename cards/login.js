@@ -45,14 +45,23 @@
             <div class="tab" id="r-student" style="padding:14px 6px"><div style="font-size:18px">✎</div><div style="margin-top:5px">طالب</div></div>
           </div>
         </div>`;
-      $("#r-teacher").onclick = () => { Auth.setRole("teacher"); toast("اتحفظ: مدرس"); render(); };
-      $("#r-student").onclick = () => { Auth.setRole("student"); toast("اتحفظ: طالب"); render(); };
+      $("#r-teacher").onclick = () => { Auth.setRole("teacher"); toast("اتحفظ: مدرس"); setTimeout(() => location.replace("index.html"), 350); };
+      $("#r-student").onclick = () => { Auth.setRole("student"); toast("اتحفظ: طالب"); setTimeout(() => location.replace("student.html"), 350); };
       return;
     }
 
     if (acc) {
+      setTimeout(() => {
+        const dest = acc.role === "student" ? "student.html" : "index.html";
+        if (location.pathname.indexOf(dest.split(".")[0]) < 0) location.replace(dest);
+      }, 1200);
       screen.innerHTML = `
         <div class="sect" style="margin:4px 20px 8px 20px"><h3>حسابك</h3><span class="more">${acc.role === "teacher" ? "مدرس" : "طالب"}</span></div>
+        <div style="margin:0 16px 10px">
+          <div class="btn btn-gold" id="enter" style="height:46px;border-radius:13px">
+            <span>${acc.role === "student" ? "ادخل على كارتي" : "ادخل التطبيق"}</span>
+          </div>
+        </div>
         <div class="panel" style="margin:0 16px;padding:14px">
           <div style="display:flex;align-items:center;gap:11px">
             <div id="av">${avatarHTML(acc, 44)}</div>
@@ -60,6 +69,20 @@
               <div style="font-size:13px;font-weight:800;color:#FFF6DE">${acc.name}</div>
               <div class="num" dir="ltr" style="font-size:10px;color:#8CA69C;margin-top:2px">${fmtPhone(acc.phone)}</div>
             </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <a href="topup.html" style="flex:1;text-decoration:none">
+              <div style="border-radius:13px;padding:9px;text-align:center;background:rgba(231,201,126,.14);border:1px solid rgba(231,201,126,.45)">
+                <div style="font-size:8px;color:#8CA69C">الرصيد</div>
+                <div class="num" style="font-size:14px;font-weight:900;color:#F4E2AE">${(Number(Store.wallet ? Store.wallet() : 0) || 0).toLocaleString("en-US")} ج.م</div>
+              </div>
+            </a>
+            <a href="newcard.html" style="flex:1;text-decoration:none">
+              <div style="border-radius:13px;padding:9px;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)">
+                <div style="font-size:8px;color:#8CA69C">كارت</div>
+                <div style="font-size:11px;font-weight:900;color:#E4EEE8;margin-top:2px">إنشاء كارت جديد</div>
+              </div>
+            </a>
           </div>
           <div class="gold-line" style="margin:12px 0"></div>
           <div style="display:flex;justify-content:space-between;font-size:9px;color:#8CA69C">
@@ -80,6 +103,11 @@
           <div style="display:flex;gap:8px;margin-top:10px">
             <div class="btn btn-ghost" id="role" style="flex:1;height:40px;border-radius:12px"><span>تغيير الدور</span></div>
             <div class="btn btn-ghost" id="out" style="flex:1;height:40px;border-radius:12px"><span>خروج</span></div>
+          </div>
+          <a href="settings.html" style="display:block;text-decoration:none;margin-top:8px">
+            <div class="btn btn-ghost" style="height:40px;border-radius:12px"><span class="i i-gear"></span><span>الإعدادات</span></div>
+          </a>
+          <div style="display:none">
           </div>
           <div class="note">الدخول شغال من غير نت خالص. جوجل بيفتح بس لما يكون في نت، وبيتربط من التطبيق نفسه (جوجل بيمنع تسجيل الدخول جوه WebView).</div>
         </div>`;
@@ -111,6 +139,7 @@
       };
       if (acc.avatar) syncAvatar(acc.avatar);
       $("#g").onclick = () => { Auth.linkGoogle(""); toast("مكان جوجل محفوظ — الربط من التطبيق بعدين"); render(); };
+      $("#enter").onclick = () => location.replace(acc.role === "student" ? "student.html" : "index.html");
       $("#role").onclick = () => { Auth.setRole(null); render(); };
       $("#out").onclick = () => { Auth.logout(); toast("خرجت"); render(); };
       return;
@@ -144,7 +173,10 @@
       if (tab === "login") {
         const r = Auth.login({ phone, pass: pw });
         if (r.error) return toast(r.error);
-        toast("أهلاً " + r.account.name); render(); return;
+        toast("أهلاً " + r.account.name);
+        if (!r.account.role) { render(); return; }          // لسه بيختار دوره
+        setTimeout(() => location.replace("index.html"), 300);
+        render(); return;
       }
       if (tab === "signup") {
         const r = Auth.signup({ phone, pass: pw, name: $("#nm").value });

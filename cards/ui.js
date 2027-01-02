@@ -15,6 +15,12 @@
 
   $("#app-name").textContent = CFG.APP_NAME_AR;
   document.title = CFG.APP_NAME_AR;
+  const paintBalance = () => {
+    const el = document.querySelector("#hdr-balance");
+    if (el) el.textContent = (Number(Store.wallet ? Store.wallet() : 0) || 0).toLocaleString("en-US") + " ج.م";
+  };
+  paintBalance();
+  if (Store.subscribe) Store.subscribe(paintBalance);
   document.documentElement.style.setProperty("--primary", CFG.primary);
 
   function ring(p, color, label) {
@@ -81,60 +87,74 @@
         </a>
       </div>
 
+      <!-- كارت جديد — واضح من أول الشاشة -->
+      <div style="margin:12px 16px 0">
+        <a href="newcard.html" style="display:block;text-decoration:none">
+          <div style="border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,rgba(231,201,126,.22),rgba(9,24,18,.94));border:1px solid rgba(231,201,126,.55);box-shadow:0 16px 34px -20px rgba(0,0,0,.9)">
+            <img src="assets/img/icons/students.png" width="42" height="42" style="border-radius:12px" alt="">
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:900;color:#FFF6DE">إنشاء كارت جديد</div>
+              <div style="font-size:9px;color:#CFE0D8;margin-top:3px">صف + مادة + اسم المدرس — ويطلع كارت لوحده</div>
+            </div>
+            <div style="font-size:20px;color:#F4E2AE">+</div>
+          </div>
+        </a>
+      </div>
+
       <!-- اختصارات -->
       <div style="margin:12px 16px 0;display:flex;gap:8px">
         <a href="posts.html" style="flex:1;text-decoration:none;border-radius:14px;padding:10px 8px;text-align:center;background:linear-gradient(160deg,rgba(231,201,126,.16),rgba(9,24,18,.92));border:1px solid rgba(231,201,126,.45)">
-          <div style="font-size:15px;color:#F2D796">✎</div>
+          <img src="assets/img/icons/posts.png" width="32" height="32" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#F0DCA6;margin-top:3px">اكتب وانشر</div>
         </a>
         <a href="topup.html" style="flex:1;text-decoration:none;border-radius:14px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:15px;color:#BFD6CB">▤</div>
+          <img src="assets/img/icons/topup.png" width="32" height="32" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">شحن الرصيد</div>
         </a>
         <a href="assistant.html" style="flex:1;text-decoration:none;border-radius:14px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:15px;color:#BFD6CB">◎</div>
+          <img src="assets/img/icons/assistant.png" width="32" height="32" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">المساعد</div>
         </a>
       </div>
 
       <div style="margin:8px 16px 0;display:flex;gap:8px">
         <a href="certificates.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:14px;color:#BFD6CB">❖</div>
+          <img src="assets/img/icons/certificates.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الشهادات</div>
         </a>
         <a href="ratings.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:14px;color:#BFD6CB">★</div>
+          <img src="assets/img/icons/ratings.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">التقييمات</div>
         </a>
         <a href="attendance.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:14px;color:#BFD6CB">◷</div>
+          <img src="assets/img/icons/attendance.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الغياب</div>
         </a>
         <a href="students.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:14px;color:#BFD6CB">☰</div>
+          <img src="assets/img/icons/students.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الطلاب</div>
         </a>
         <a href="admin.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:14px;color:#BFD6CB">⚙</div>
+          <img src="assets/img/icons/admin.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الأدمن</div>
         </a>
       </div>
 
       <div style="margin:8px 16px 0;display:flex;gap:8px">
         <a href="sub.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:linear-gradient(160deg,rgba(231,201,126,.16),rgba(9,24,18,.92));border:1px solid rgba(231,201,126,.45)">
-          <div style="font-size:14px;color:#F0DCA6">◎</div>
+          <img src="assets/img/icons/sub.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#F4E2AE;margin-top:3px">الاشتراك</div>
         </a>
         <a href="finance.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:14px;color:#BFD6CB">₪</div>
+          <img src="assets/img/icons/finance.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">المصاريف</div>
         </a>
         <a href="books.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:14px;color:#BFD6CB">▤</div>
+          <img src="assets/img/icons/books.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الكتب</div>
         </a>
         <a href="private.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
-          <div style="font-size:14px;color:#BFD6CB">✉</div>
+          <img src="assets/img/icons/private.png" width="30" height="30" style="display:block;margin:0 auto;border-radius:9px" alt="">
           <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">كلام خاص</div>
         </a>
       </div>
@@ -267,7 +287,8 @@
     t = setTimeout(() => el.classList.remove("show"), 1900);
   }
 
-  $("#btn-reset").onclick = () => {
+  const _br = $("#btn-reset");
+  if (_br) _br.onclick = () => {
     if (confirm("إرجاع بيانات العرض الأصلية؟")) { Store.reset(); selected = CFG.currentMonth; render(); toast("رجعت بيانات العرض"); }
   };
 

@@ -410,6 +410,22 @@ const Store = (() => {
       return r;
     },
 
+    // ---------- الرصيد (محفظة المدرس) ----------
+    wallet() { return Number(settings.wallet) || 0; },
+    setWallet(n) { settings.wallet = Math.max(0, Number(n) || 0); save(); return settings.wallet; },
+    creditWallet(n) { return api.setWallet(api.wallet() + (Number(n) || 0)); },
+    spendWallet(n) {
+      const v = Number(n) || 0;
+      if (api.wallet() < v) return { error: "الرصيد مش كافي" };
+      api.setWallet(api.wallet() - v); return { ok: true, balance: api.wallet() };
+    },
+    // تفضيلات التطبيق (وضع ليلي · إشعارات · لغة)
+    prefs() {
+      settings.prefs = settings.prefs || { theme: "dark", notify: true, lang: "ar" };
+      return settings.prefs;
+    },
+    setPref(k, v) { const p = api.prefs(); p[k] = v; save(); return p; },
+
     // ---------- مصاريف الكارت ----------
     expenses() { return (active().expenses || []).slice().sort((a, b) => (b.at || "").localeCompare(a.at || "")); },
     addExpense(title, amount) {
@@ -641,6 +657,8 @@ const Store = (() => {
         c.payments[r.studentId] = c.payments[r.studentId] || {};
         c.payments[r.studentId][month] = true;
       }
+      // الفلوس اللي دخلت بتتضاف لرصيد الكارت
+      settings.wallet = (Number(settings.wallet) || 0) + (Number(r.amount) || 0);
       save(); return r;
     },
     duplicateProof(proof) { return active().requests.filter(r => r.proof === proof).length; },
