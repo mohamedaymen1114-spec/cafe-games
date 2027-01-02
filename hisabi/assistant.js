@@ -6,7 +6,7 @@
   const CFG = window.EDU_CONFIG;
   const $ = s => document.querySelector(s);
   const screen = $("#screen");
-  const money = n => n.toLocaleString("en-US") + " " + CFG.currency;
+  const money = n => n.toLocaleString("en-US") + " " + (CFG.prices && CFG.prices.currency ? CFG.prices.currency : "ج.م");
   // صيغة العدد بالعربي: 1 طالب، 2 طالبين، 3-10 طلاب، 11+ طالب
   const nP = n => n === 1 ? "طالب واحد" : n === 2 ? "طالبين" : (n >= 3 && n <= 10) ? n + " طلاب" : n + " طالب";
 

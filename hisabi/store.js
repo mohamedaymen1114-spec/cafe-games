@@ -1,19 +1,45 @@
 // ============================================================
-//  store.js — طبقة البيانات
-//  بتشتغل أوفلاين على localStorage، وبتزامن Supabase لما يبقى متظبط.
-//  كل قراءة/كتابة من الـUI بتعدي من هنا وبس.
+//  store.js — طبقة البيانات (كل كارت مستقل تمامًا)
+//  أوفلاين على localStorage، وبتزامن Supabase لما يبقى متظبط.
+//
+//  قواعد ثابتة في الكود:
+//  · التطبيق عمره ما بيعلّم حد «دفع» من نفسه. الحالة بتتغيّر
+//    بضغطة من المدرس/الأدمن بس (toggle / collectAll / approveRequest).
+//  · مفيش مؤقت ولا استنتاج ولا مزامنة بتغيّر حالة دفع.
+//  · كل كارت: طلابه، مدفوعاتهم، فلوسه، منشوراته، طلباته لوحده.
 // ============================================================
 const Store = (() => {
-  const KEY = "educards.v1";
   const CFG = window.EDU_CONFIG;
   const MONTHS = ["سبتمبر","أكتوبر","نوفمبر","ديسمبر","يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس"];
   const remote = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 
-  // ---------- seed: نفس بيانات الموك اب ----------
+  const DKEY = "educards.cards.v2";      // الكروت + الكارت المفتوح
+  const SKEY = "educards.settings.v2";   // إعدادات عامة (أسعار، أرقام دفع، رسائل)
+
+  function loadJSON(k, def) {
+    try { const r = localStorage.getItem(k); if (r) return JSON.parse(r); } catch (e) {}
+    return def;
+  }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // ---------- seed ----------
+  function mkCard(id, grade, subject, teacher, fee, names) {
+    const students = names.map((n, i) => ({ id: id.slice(-4) + "S" + (i + 1), name: n[0], phone: n[1], paidCount: n[2] }));
+    const payments = {};
+    students.forEach(s => {
+      payments[s.id] = {};
+      MONTHS.forEach((m, i) => { payments[s.id][m] = i < s.paidCount; });
+    });
+    return {
+      id, grade, subject, teacher, fee, seats: 10, cost: Math.round(fee * 0.76),
+      name: grade + " — " + subject,
+      students, payments, posts: [], requests: [],
+      absent: [], ratings: {}
+    };
+  }
+
   function seed() {
-    const card = { id: "EDU-1001", name: "أولى ثانوي — رياضيات", grade: "أولى ثانوي", subject: "رياضيات",
-      fee: 1200, seats: 10, cost: 912, teacher: "أ. محمود الشريف" };
-    const names = [
+    const c1 = mkCard("EDU-1001", "أولى ثانوي", "رياضيات", "أ. محمود الشريف", 1200, [
       ["يوسف محمد", "010 1234 5678", 5],
       ["سارة مدحت", "011 2233 4455", 5],
       ["أحمد فتحي", "012 7788 9900", 4],
@@ -24,110 +50,216 @@ const Store = (() => {
       ["كريم مصطفى", "012 4455 6677", 3],
       ["ياسمين رأفت", "015 1122 3344", 3],
       ["زياد صلاح", "010 6655 4433", 2]
+    ]);
+    c1.posts = [
+      { id: "P-201", kind: "اعلان", title: "امتحان الشهر", body: "امتحان يناير يوم السبت الجاي الساعة ٦ في السنتر. راجعوا الوحدة ٣ و٤.", audience: "all", at: "2027-01-01T20:15:00", pinned: true },
+      { id: "P-200", kind: "واجب", title: "واجب الأسبوع", body: "٢٠ مسألة على قانون أوم، التسليم قبل الحصة الجاية.", audience: "all", at: "2026-12-30T18:00:00", pinned: false }
     ];
-    const students = names.map((n, i) => ({ id: "S" + (101 + i), name: n[0], phone: n[1], paidCount: n[2] }));
-    // كل طالب مدفوع له أول N شهور بالترتيب، والباقي لا
-    const payments = {};
-    students.forEach(s => {
-      payments[s.id] = {};
-      MONTHS.forEach((m, i) => { payments[s.id][m] = i < s.paidCount; });
-    });
-    return { card, students, payments, version: 1 };
+    c1.absent = ["1001S3", "1001S10"];
+    c1.ratings = { "1001S1": { stars: 5, note: "ممتاز ومنظم" }, "1001S8": { stars: 3, note: "محتاج متابعة في الواجب" } };
+    c1.requests = [
+      { id: "RQ-1041", at: "2027-01-02T01:40:00", sender: "010 5555 1234", receiver: CFG.payments.vodafone, amount: 1200, method: "vodafone", student: "كريم مصطفى", studentId: "1001S8", status: "pending", proof: "receipt1.png" },
+      { id: "RQ-1040", at: "2027-01-01T22:10:00", sender: "011 7777 8899", receiver: CFG.payments.etisalat, amount: 1200, method: "etisalat", student: "زياد صلاح", studentId: "1001S10", status: "pending", proof: "receipt2.png" },
+      { id: "RQ-1039", at: "2027-01-01T18:02:00", sender: "012 1111 2222", receiver: CFG.payments.vodafone, amount: 1200, method: "vodafone", student: "ياسمين رأفت", studentId: "1001S9", status: "paid", proof: "receipt1.png", month: "نوفمبر" }
+    ];
+
+    const c2 = mkCard("EDU-1002", "تالتة ثانوي", "فيزياء", "أ. محمود الشريف", 1500, [
+      ["مالك عادل", "010 2222 1111", 6],
+      ["حبيبة طارق", "011 3333 2222", 5],
+      ["أنس شوقي", "012 4444 3333", 4],
+      ["روان سامح", "015 5555 4444", 3],
+      ["طه إبراهيم", "010 6666 5555", 2],
+      ["لمار وليد", "011 7777 6666", 1]
+    ]);
+    c2.posts = [
+      { id: "P-101", kind: "اعلان", title: "مراجعة ليلة الامتحان", body: "المراجعة النهائية يوم الخميس ٨ م في القاعة الكبيرة. الحضور بالكارت.", audience: "all", at: "2027-01-01T19:00:00", pinned: true }
+    ];
+    c2.absent = ["1002S2"];
+    c2.ratings = { "1002S1": { stars: 5, note: "أقوى طالب في المجموعة" } };
+    c2.requests = [
+      { id: "RQ-1042", at: "2027-01-02T00:30:00", sender: "010 2222 1111", receiver: CFG.payments.vodafone, amount: 1500, method: "vodafone", student: "مالك عادل", studentId: "1002S1", status: "pending", proof: "receipt2.png" }
+    ];
+
+    return { cards: [c1, c2], activeId: c1.id, version: 2 };
   }
 
-  let db = load();
+  let db = loadJSON(DKEY, null) || seed();
+
+  const settings = loadJSON(SKEY, JSON.parse(JSON.stringify({
+    prices: CFG.prices,
+    payments: CFG.payments,
+    branding: { appName: CFG.APP_NAME_AR, teacherPhone: "01112494998", primary: CFG.primary, gold: CFG.gold, font: "Cairo", logo: "ح", homeText: "كل كارت لوحده", lang: "ar" },
+    methods: { vodafone: true, etisalat: true, instapay: false },
+    messages: { pending: "تم إرسال الطلب، انتظر من يوم لثلاثة أيام", rejected: "التحويل مش واضح، ابعت صورة تانية" },
+    security: { backupDaily: true }
+  })));
+
   const subs = [];
+  function save() { saveJSON(DKEY, db); subs.forEach(fn => fn()); }
 
-  function load() {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) { /* تجاهل */ }
-    const fresh = seed();
-    try { localStorage.setItem(KEY, JSON.stringify(fresh)); } catch (e) {}
-    return fresh;
-  }
-
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
-    subs.forEach(fn => fn());
-    if (remote) syncPush();
-  }
-
-  // ---------- Supabase (REST) ----------
-  function headers() {
-    return { apikey: CFG.supabaseAnonKey, Authorization: "Bearer " + CFG.supabaseAnonKey,
-      "Content-Type": "application/json", Prefer: "return=representation" };
-  }
-  async function syncPull() {
-    if (!remote) return;
-    try {
-      const r = await fetch(`${CFG.supabaseUrl}/rest/v1/payments?select=*`, { headers: headers() });
-      if (r.ok) { /* دمج بسيط: السيرفر هو الحقيقة */ }
-    } catch (e) { /* أوفلاين: نكمل باللي عندنا */ }
-  }
-  async function syncPush() {
-    if (!remote) return;
-    try {
-      await fetch(`${CFG.supabaseUrl}/rest/v1/payments`, { method: "POST", headers: headers(),
-        body: JSON.stringify([]) });
-    } catch (e) { /* الطلبات بتتخزن وتتبعت لما النت يرجع */ }
+  function active() {
+    return db.cards.find(c => c.id === db.activeId) || db.cards[0];
   }
 
   // ---------- API ----------
   const api = {
     MONTHS, remote,
     subscribe(fn) { subs.push(fn); return () => subs.splice(subs.indexOf(fn), 1); },
-    card() { return db.card; },
-    students() { return db.students.slice(); },
-    isPaid(studentId, month) { return !!(db.payments[studentId] && db.payments[studentId][month]); },
-    paidCount(studentId) { return MONTHS.filter(m => api.isPaid(studentId, m)).length; },
-    paidInMonth(month) { return db.students.filter(s => api.isPaid(s.id, month)).length; },
-    collectedInMonth(month) { return api.paidInMonth(month) * db.card.fee; },
-    totalCollected() { return db.students.reduce((sum, s) => sum + api.paidCount(s.id) * db.card.fee, 0); },
-    // الشهور اللي بدأت فعلاً (من سبتمبر لحد الشهر الحالي)
-    ytdMonths() {
-      const i = MONTHS.indexOf(CFG.currentMonth);
-      return MONTHS.slice(0, i + 1);
+
+    // الكروت
+    cards() { return db.cards.map(c => ({ id: c.id, name: c.name, grade: c.grade, subject: c.subject, teacher: c.teacher, fee: c.fee, students: c.students.length })); },
+    activeId() { return active().id; },
+    switchCard(id) { if (db.cards.some(c => c.id === id)) { db.activeId = id; save(); } },
+    addCard({ grade, subject, teacher, fee }) {
+      const n = db.cards.length + 1;
+      const card = mkCard("EDU-" + (1000 + n), grade, subject, teacher, Number(fee) || settings.prices.cardMonthly, []);
+      db.cards.push(card); db.activeId = card.id; save();
+      return card;
     },
+    card() {
+      const c = active();
+      const fee = Number(c.fee) || settings.prices.cardMonthly;
+      const profit = Number(settings.prices.profitDefault);
+      const cost = profit >= 0 && profit < 100 ? Math.round(fee * (1 - profit / 100)) : c.cost;
+      return { id: c.id, name: c.name, grade: c.grade, subject: c.subject, teacher: c.teacher, seats: c.seats, fee, cost, currency: settings.prices.currency };
+    },
+
+    // الطلاب
+    students() { return active().students.slice(); },
+    isPaid(studentId, month) { const p = active().payments[studentId]; return !!(p && p[month]); },
+    paidCount(studentId) { return MONTHS.filter(m => api.isPaid(studentId, m)).length; },
+    paidInMonth(month) { return active().students.filter(s => api.isPaid(s.id, month)).length; },
+    collectedInMonth(month) { return api.paidInMonth(month) * api.card().fee; },
+    totalCollected() { return active().students.reduce((sum, s) => sum + api.paidCount(s.id) * api.card().fee, 0); },
+    ytdMonths() { return MONTHS.slice(0, MONTHS.indexOf(CFG.currentMonth) + 1); },
     collectedYtd() {
       const y = api.ytdMonths();
-      return db.students.reduce((sum, s) => sum + y.filter(m => api.isPaid(s.id, m)).length * db.card.fee, 0);
+      return active().students.reduce((sum, s) => sum + y.filter(m => api.isPaid(s.id, m)).length * api.card().fee, 0);
     },
-    expectedYtd() { return db.students.length * db.card.fee * api.ytdMonths().length; },
-    totalExpected() { return db.students.length * db.card.fee * MONTHS.length; },
-    collectionRate() { return Math.round(api.collectedYtd() / api.expectedYtd() * 100); },
+    expectedYtd() { return active().students.length * api.card().fee * api.ytdMonths().length; },
+    totalExpected() { return active().students.length * api.card().fee * MONTHS.length; },
+    collectionRate() { const e = api.expectedYtd(); return e ? Math.round(api.collectedYtd() / e * 100) : 0; },
     profitRate() {
-      const rev = api.collectedYtd();
-      const margin = (db.card.fee - db.card.cost) / db.card.fee;   // هامش المدرس على كل جنيه
+      const fee = api.card().fee, cost = api.card().cost;
+      const margin = fee ? (fee - cost) / fee : 0;
       return { profit: Math.round(margin * 100), loss: 100 - api.collectionRate() };
     },
-    debtors(month) { return db.students.filter(s => !api.isPaid(s.id, month)); },
+    debtors(month) { return active().students.filter(s => !api.isPaid(s.id, month)); },
+
+    // ⚠️ الوحيد اللي بيغيّر حالة الدفع — لازم يتنادى من ضغطة مدرس
     toggle(studentId, month) {
-      db.payments[studentId] = db.payments[studentId] || {};
-      db.payments[studentId][month] = !db.payments[studentId][month];
+      const c = active();
+      c.payments[studentId] = c.payments[studentId] || {};
+      c.payments[studentId][month] = !c.payments[studentId][month];
       save();
+      return c.payments[studentId][month];
     },
     collectAll(month) {
-      let n = 0;
-      db.students.forEach(s => {
-        db.payments[s.id] = db.payments[s.id] || {};
-        if (!db.payments[s.id][month]) { db.payments[s.id][month] = true; n++; }
+      const c = active(); let n = 0;
+      c.students.forEach(s => {
+        c.payments[s.id] = c.payments[s.id] || {};
+        if (!c.payments[s.id][month]) { c.payments[s.id][month] = true; n++; }
       });
-      save();
-      return n;
+      save(); return n;
     },
     addStudent(name, phone) {
-      const id = "S" + (100 + db.students.length + 1);
-      db.students.push({ id, name, phone, paidCount: 0 });
-      db.payments[id] = {};
-      MONTHS.forEach(m => db.payments[id][m] = false);
-      save();
-      return id;
+      const c = active();
+      const id = c.id.slice(-4) + "S" + (c.students.length + 1);
+      c.students.push({ id, name, phone, paidCount: 0 });
+      c.payments[id] = {};
+      MONTHS.forEach(m => c.payments[id][m] = false);
+      save(); return id;
     },
+
+    // سعر الكارت (بيتغيّر من الأدمن أو المساعد)
+    setCardFee(fee) {
+      const c = active(); c.fee = Math.max(0, Math.round(Number(fee) || 0));
+      save(); return c.fee;
+    },
+
+    // الغياب النهارده (بيتسجّل بضغطة المدرس — مفيش استنتاج)
+    absentToday() {
+      const c = active();
+      return (c.absent || []).map(id => c.students.find(s => s.id === id)).filter(Boolean);
+    },
+    setAbsent(studentId, isAbsent) {
+      const c = active();
+      c.absent = (c.absent || []).filter(x => x !== studentId);
+      if (isAbsent) c.absent.push(studentId);
+      save();
+    },
+    topStudents() { return active().students.filter(s => api.paidCount(s.id) >= 4); },
+
+    // التقييمات (نجوم + ملاحظة) — بضغطة المدرس
+    ratings() { return Object.assign({}, active().ratings || {}); },
+    setRating(studentId, stars, note) {
+      const c = active(); c.ratings = c.ratings || {};
+      c.ratings[studentId] = { stars, note: note || "" };
+      save(); return c.ratings[studentId];
+    },
+    // الشهادات: اللي خلّص كل شهور السنة لحد الشهر الحالي
+    certificateDue() {
+      const n = api.ytdMonths().length;
+      return active().students.filter(s => api.paidCount(s.id) >= n);
+    },
+
+    // إعدادات عامة
+    settings() { return JSON.parse(JSON.stringify(settings)); },
+    saveSettings(patch) { Object.assign(settings, patch); saveJSON(SKEY, settings); subs.forEach(fn => fn()); return settings; },
+    resetSettings() { try { localStorage.removeItem(SKEY); } catch (e) {} subs.forEach(fn => fn()); },
+
+    // طلبات الشحن — لكل كارت
+    requests() { return active().requests.slice().sort((a, b) => (a.at < b.at ? 1 : -1)); },
+    addRequest(r) {
+      const c = active();
+      const id = "RQ-" + (1043 + c.requests.length);
+      const req = Object.assign({ id, at: new Date().toISOString(), status: "pending", card: c.id }, r);
+      c.requests.push(req); save();
+      return req;
+    },
+    setRequest(id, status, reason) {
+      const r = active().requests.find(x => x.id === id);
+      if (!r) return;
+      r.status = status; if (reason) r.reason = reason;
+      save();
+    },
+    // القبول: بيعلّم الشهر مدفوع — بضغطة المدرس + الشهر اللي هو اختاره
+    approveRequest(id, month) {
+      const r = active().requests.find(x => x.id === id);
+      if (!r) return null;
+      r.status = "paid"; r.month = month; r.approvedAt = new Date().toISOString();
+      if (r.studentId && month) {
+        const c = active();
+        c.payments[r.studentId] = c.payments[r.studentId] || {};
+        c.payments[r.studentId][month] = true;
+      }
+      save(); return r;
+    },
+    duplicateProof(proof) { return active().requests.filter(r => r.proof === proof).length; },
+
+    // المنشورات (الجروب العام للكارت)
+    posts() { return active().posts.slice(); },
+    addPost(p) {
+      const c = active();
+      const id = "P-" + (300 + c.posts.length);
+      const row = Object.assign({ id, at: new Date().toISOString(), pinned: false, kind: "اعلان", audience: "all" }, p);
+      c.posts = [row].concat(c.posts); save(); return row;
+    },
+    removePost(id) { const c = active(); c.posts = c.posts.filter(p => p.id !== id); save(); },
+    pinPost(id) { const c = active(); c.posts = c.posts.map(p => p.id === id ? Object.assign({}, p, { pinned: !p.pinned }) : p); save(); },
+    postsFor(student) {
+      return active().posts.filter(p => !student || p.audience === "all" || p.audience === student.id || p.audience === (student.month || ""));
+    },
+
     reset() { db = seed(); save(); }
   };
 
-  syncPull();
+  // الثيم والاسم من إعدادات الأدمن (بتتغيّر من غير تحديث التطبيق)
+  try {
+    const b = settings.branding || {};
+    if (b.primary) document.documentElement.style.setProperty("--primary", b.primary);
+    if (b.gold) document.documentElement.style.setProperty("--gold", b.gold);
+  } catch (e) {}
+
   return api;
 })();

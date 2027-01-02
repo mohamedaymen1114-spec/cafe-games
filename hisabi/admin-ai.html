@@ -1,0 +1,49 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<title>حسابي</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+#log{display:flex;flex-direction:column;gap:9px;margin:0 16px;padding-bottom:104px}
+.msg{max-width:86%;padding:10px 12px;border-radius:15px;font-size:10.5px;line-height:1.9}
+.msg.bot{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#E4EEE8;border-bottom-right-radius:5px}
+.msg.user{align-self:flex-end;background:linear-gradient(150deg,rgba(231,201,126,.22),rgba(9,24,18,.94));border:1px solid rgba(231,201,126,.45);color:#FFF6DE;border-bottom-left-radius:5px}
+.msg b{color:#F4E2AE}
+.msg .row{display:flex;align-items:center;gap:7px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06);font-size:9.5px;color:#B9CCC3}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:0 16px 9px}
+.chip2{flex:0 0 auto;font-size:9px;padding:7px 10px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#CFE0D8;cursor:pointer}
+.bar{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;padding:9px 16px 14px;background:linear-gradient(to top,rgba(6,18,14,.98),rgba(6,18,14,.6))}
+.bar .in{flex:1;min-height:44px;border-radius:14px;padding:0 13px;display:flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.bar input{flex:1;background:none;border:0;outline:0;color:#EAF3EE;font-family:"IBM Plex Sans Arabic",Cairo;font-size:12px;text-align:right}
+.bar .send{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(150deg,#FFF3CF,#E7C97E 45%,#B98F3E);color:#12281F;font-size:16px;font-weight:900;cursor:pointer}
+</style>
+</head><body>
+<div class="phone">
+  <div class="bg"></div><div class="bg-tint"></div><div class="vig"></div><div class="grain"></div>
+
+  <div class="sb">
+    <div class="right"><span class="num">9:41</span></div>
+    <div class="left">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><rect y="7.4" width="3" height="3.6" rx="1" fill="#F1F6F2"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="#F1F6F2"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="#F1F6F2"/><rect x="13.8" width="3" height="11" rx="1" fill="#F1F6F2" opacity=".4"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 10.6l2.3-2.5a3.2 3.2 0 0 0-4.6 0z" fill="#F1F6F2"/><path d="M8 1.8c1.9 0 3.7.75 5 1.95" stroke="#F1F6F2" stroke-width="1.3" stroke-linecap="round"/><path d="M8 4.9c1.05 0 2.05.4 2.8 1.05" stroke="#F1F6F2" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <div class="batt"></div>
+    </div>
+  </div>
+
+  <div class="hd">
+    <div class="ibtn"><span class="i i-chev"></span></div>
+    <div class="grow"><div class="ttl" style="font-size:18px">المساعد الذكي</div><div class="sub">اكتب الأمر بالعربي وهو ينفّذ</div></div>
+    <div class="ibtn"><span class="i i-bell"></span></div>
+  </div>
+
+  <div class="chips" id="chips" style="padding-top:2px;padding-bottom:11px"></div><div id="log"><div id="spacer" style="height:112px;flex:0 0 auto"></div></div><div class="bar"><div class="in"><input id="cmd" placeholder="اكتب الأمر… مثال: كلم المتأخرين في السداد"></div><div class="send" id="send">➤</div></div><div id="screen" style="display:none"></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="admin-ai.js"></script>
+</body></html>

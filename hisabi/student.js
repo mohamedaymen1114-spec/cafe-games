@@ -9,7 +9,7 @@
   const ME = Store.students()[7] || Store.students()[0];
   const card = Store.card();
   const $ = s => document.querySelector(s);
-  const money = n => n.toLocaleString("en-US") + " " + CFG.currency;
+  const money = n => n.toLocaleString("en-US") + " " + (CFG.prices && CFG.prices.currency ? CFG.prices.currency : "ج.م");
   const screen = $("#screen");
 
   const paid = MONTHS.filter(m => Store.isPaid(ME.id, m));
@@ -61,6 +61,24 @@
       <div style="font-size:10.5px;font-weight:700;color:#9FE7C0">دفعت كل حاجة — شكراً يا ${ME.name.split(" ")[0]}</div>
     </div>`}
 
+    ${(() => {
+      const ps = Store.postsFor(ME).slice(0, 3);
+      if (!ps.length) return "";
+      return `<div class="sect" style="margin:14px 20px 9px 20px"><h3>من المدرس</h3><span class="more">${ps.length}</span></div>
+      <div style="margin:0 16px;display:flex;flex-direction:column;gap:8px">
+        ${ps.map(p => `<div class="panel" style="padding:11px 12px;${p.pinned ? "border-color:rgba(231,201,126,.5)" : ""}">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:8.5px;font-weight:800;color:#12281F;background:linear-gradient(150deg,#FFF3CF,#E7C97E);padding:2px 7px;border-radius:6px">${p.kind}</span>
+            ${p.pinned ? `<span style="font-size:8px;color:#F2D796">مثبّت</span>` : ""}
+            <span style="flex:1"></span>
+            <span style="font-size:8px;color:#7E948B">${new Date(p.at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" })}</span>
+          </div>
+          <div style="font-size:11.5px;font-weight:800;color:#FFF6DE;margin-top:6px">${p.title}</div>
+          <div style="font-size:9.5px;color:#B9CCC3;line-height:1.9;margin-top:3px">${p.body}</div>
+        </div>`).join("")}
+      </div>`;
+    })()}
+
     <div class="sect" style="margin:14px 20px 9px 20px"><h3>شهور الكارت</h3><span class="more">${paid.length} مدفوع</span></div>
     <div class="months" style="margin:0 16px">
       ${MONTHS.map(m => {
@@ -96,7 +114,7 @@
 
     <div style="display:flex;gap:9px;margin:13px 16px 18px">
       <a class="btn btn-ghost" style="flex:1;text-decoration:none" target="_blank" rel="noopener"
-         href="https://wa.me/201000000000?text=${encodeURIComponent("أ. محمود، أنا " + ME.name + " — محتاج أعرف حاجة في المتتابعات.")}">
+         href="https://wa.me/2${String((Store.settings().branding && Store.settings().branding.teacherPhone) || "01112494998").replace(/\D/g, "")}?text=${encodeURIComponent("أنا " + ME.name + " — محتاج أعرف حاجة في المتتابعات.")}">
         <span class="i i-whats"></span><span>كلّم المدرس</span></a>
       <div class="btn btn-ghost" style="flex:1" id="share"><span class="i i-share"></span><span>شارك الكارت</span></div>
     </div>`;
@@ -110,7 +128,7 @@
       <div style="font-size:14px;font-weight:800;color:#FFF6DE">ادفع ${money(dueAmount)}</div>
       <div style="font-size:9.5px;color:#8CA69C;margin-top:3px">${due} شهر × ${money(card.fee)} — التحويل على رقم المدرس</div>
       <div style="margin-top:13px;border-radius:14px;padding:12px;background:rgba(0,0,0,.32);border:1px dashed rgba(231,201,126,.3)">
-        <div class="between"><span style="font-size:10px;color:#8CA69C">فودافون كاش</span><span class="num" dir="ltr" style="font-size:13px;font-weight:800;color:#F4E2AE;letter-spacing:1px">010 1234 5678</span></div>
+        <div class="between"><span style="font-size:10px;color:#8CA69C">فودافون كاش</span><span class="num" dir="ltr" style="font-size:13px;font-weight:800;color:#F4E2AE;letter-spacing:1px">${fmtPhone(Store.settings().payments.vodafone)}</span></div>
         <div class="between" style="margin-top:9px"><span style="font-size:10px;color:#8CA69C">المبلغ</span><span class="num" style="font-size:13px;font-weight:800;color:#FFF3D2">${money(dueAmount)}</span></div>
       </div>
       <div style="font-size:9px;color:#7E948B;line-height:1.8;margin-top:10px">حوّل المبلغ، وبعدها ابعت صورة التحويل هنا — المدرس يأكدها وتتحوّل الشهور لـ«مدفوع».</div>

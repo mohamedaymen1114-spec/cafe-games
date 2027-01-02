@@ -7,7 +7,7 @@
   const $ = s => document.querySelector(s);
   const screen = $("#screen");
   const KEY = "educards.chat.v1";
-  const money = n => n.toLocaleString("en-US") + " " + CFG.currency;
+  const money = n => n.toLocaleString("en-US") + " " + (CFG.prices && CFG.prices.currency ? CFG.prices.currency : "ج.م");
 
   // ---------- بيانات المحادثات ----------
   function loadChats() {

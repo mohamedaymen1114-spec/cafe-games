@@ -8,7 +8,7 @@
 
   const $ = s => document.querySelector(s);
   const screen = $("#screen");
-  const money = n => n.toLocaleString("en-US") + " " + CFG.currency;
+  const money = n => n.toLocaleString("en-US") + " " + (CFG.prices && CFG.prices.currency ? CFG.prices.currency : "ج.م");
   // صيغة العدد بالعربي: 1 طالب، 2 طالبين، 3-10 طلاب، 11+ طالب
   const nP = n => n === 1 ? "طالب واحد" : n === 2 ? "طالبين" : (n >= 3 && n <= 10) ? n + " طلاب" : n + " طالب";
 
@@ -65,6 +65,53 @@
         </div>
       </div>
 
+      <!-- الكروت -->
+      <div class="sect" style="margin:14px 20px 9px 20px"><h3>كروتك</h3><span class="more">${Store.cards().length} كارت</span></div>
+      <div style="margin:0 16px;display:flex;gap:8px;overflow-x:auto;padding-bottom:3px">
+        ${Store.cards().map(c => `<div data-card="${c.id}" style="flex:0 0 auto;min-width:118px;border-radius:14px;padding:9px 11px;cursor:pointer;${c.id === card.id
+          ? "background:linear-gradient(160deg,rgba(231,201,126,.18),rgba(9,24,18,.94));border:1px solid rgba(231,201,126,.55)"
+          : "background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)"}">
+          <div style="font-size:9px;color:${c.id === card.id ? "#F2D796" : "#8CA69C"}">${c.grade}</div>
+          <div style="font-size:11px;font-weight:800;color:${c.id === card.id ? "#FFF6DE" : "#CFE0D8"};margin-top:2px">${c.subject}</div>
+          <div style="font-size:8px;color:#7E948B;margin-top:3px">${c.students} طالب · ${money(c.fee)}</div>
+        </div>`).join("")}
+        <a href="newcard.html" style="flex:0 0 auto;min-width:78px;border-radius:14px;padding:9px 11px;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.03);border:1px dashed rgba(231,201,126,.4)">
+          <div style="font-size:16px;color:#E7C97E">＋</div>
+          <div style="font-size:8.5px;color:#CFE0D8;margin-top:2px">كارت جديد</div>
+        </a>
+      </div>
+
+      <!-- اختصارات -->
+      <div style="margin:12px 16px 0;display:flex;gap:8px">
+        <a href="posts.html" style="flex:1;text-decoration:none;border-radius:14px;padding:10px 8px;text-align:center;background:linear-gradient(160deg,rgba(231,201,126,.16),rgba(9,24,18,.92));border:1px solid rgba(231,201,126,.45)">
+          <div style="font-size:15px;color:#F2D796">✎</div>
+          <div style="font-size:9.5px;font-weight:700;color:#F0DCA6;margin-top:3px">اكتب وانشر</div>
+        </a>
+        <a href="topup.html" style="flex:1;text-decoration:none;border-radius:14px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:15px;color:#BFD6CB">▤</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">شحن الرصيد</div>
+        </a>
+        <a href="assistant.html" style="flex:1;text-decoration:none;border-radius:14px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:15px;color:#BFD6CB">◎</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">المساعد</div>
+        </a>
+      </div>
+
+      <div style="margin:8px 16px 0;display:flex;gap:8px">
+        <a href="certificates.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:14px;color:#BFD6CB">❖</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الشهادات</div>
+        </a>
+        <a href="ratings.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:14px;color:#BFD6CB">★</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">التقييمات</div>
+        </a>
+        <a href="admin.html" style="flex:1;text-decoration:none;border-radius:14px;padding:9px 8px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:14px;color:#BFD6CB">⚙</div>
+          <div style="font-size:9.5px;font-weight:700;color:#CFE0D8;margin-top:3px">الأدمن</div>
+        </a>
+      </div>
+
       <!-- الشهور -->
       <div class="sect" style="margin:14px 20px 9px 20px"><h3>الشهور</h3><span class="more">12 شهر</span></div>
       <div class="months" style="margin:0 16px">
@@ -118,6 +165,9 @@
   }
 
   function wire() {
+    screen.querySelectorAll("[data-card]").forEach(el => el.onclick = () => {
+      Store.switchCard(el.dataset.card); selected = CFG.currentMonth; render();
+    });
     screen.querySelectorAll("[data-month]").forEach(el => {
       el.onclick = () => { selected = el.dataset.month; render(); };
     });

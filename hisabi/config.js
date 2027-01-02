@@ -1,9 +1,17 @@
 // ============================================================
-//  إعدادات التطبيق — الاسم واللون بيتغيّروا من هنا وبس
+//  إعدادات التطبيق — الاسم واللون والأرقام من هنا
 // ============================================================
+// تنسيق الأرقام للعرض: 0111 249 4998
+window.fmtPhone = function (n) {
+  const d = String(n == null ? "" : n).replace(/\D/g, "");
+  if (d.length === 11) return d.slice(0, 4) + " " + d.slice(4, 7) + " " + d.slice(7);
+  if (d.length === 12 && d[0] === "2") return d.slice(1, 5) + " " + d.slice(5, 8) + " " + d.slice(8);
+  return String(n == null ? "" : n);
+};
+
 window.EDU_CONFIG = {
   APP_NAME_AR: "حسابي",
-  APP_NAME_EN: "EDU CARDS",
+  APP_NAME_EN: "HESABY",
   TAGLINE: "كل حاجة للكارت ده لوحده",
 
   // اللون الأساسي — بيتغيّر في مكان واحد
@@ -12,12 +20,29 @@ window.EDU_CONFIG = {
   gold: "#E7C97E",
   goldDeep: "#C9A25C",
 
-  // Supabase — سيبها فاضية واشتغل على localStorage،
-  // واملاها لما المشروع يبقى جاهز (anon key بس، مش service_role)
+  // أرقام الدفع الحقيقية
+  payments: {
+    vodafone: "01112494998",
+    etisalat: "01113610936"
+  },
+
+  // الأسعار الافتراضية (بتتغيّر من لوحة الأدمن)
+  prices: {
+    cardMonthly: 1200,     // سعر الشهر للطالب
+    extra10: 50,           // +10 طلاب
+    monthPrice: 1200,
+    packages: { "3 شهور": 3400, "6 شهور": 6600, "سنة": 12000 },
+    earlyDiscount: 5,      // %
+    lateFee: 2,            // %
+    profitDefault: 24,     // %
+    currency: "ج.م",
+    minTopup: 100
+  },
+
+  // Supabase — سيبها فاضية واشتغل محلي، واملاها لما المشروع يبقى جاهز
   supabaseUrl: "",
   supabaseAnonKey: "",
 
-  currency: "ج.م",
   currentMonth: "يناير",
   locale: "ar-EG"
 };
