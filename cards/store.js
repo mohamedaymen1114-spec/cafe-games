@@ -67,6 +67,7 @@ const Store = (() => {
   }
 
   function seed() {
+    // الكروت اللي بتيجي مع أول تشغيل = تجريبية (بتتشال من زرار واحد)
     const c1 = mkCard("EDU-1001", "أولى ثانوي", "رياضيات", "أ. محمود الشريف", 1200, [
       ["يوسف محمد", "010 1234 5678", 5],
       ["سارة مدحت", "011 2233 4455", 5],
@@ -79,6 +80,7 @@ const Store = (() => {
       ["ياسمين رأفت", "015 1122 3344", 3],
       ["زياد صلاح", "010 6655 4433", 2]
     ]);
+    c1.demo = true;
     c1.posts = [
       { id: "P-201", kind: "اعلان", title: "امتحان الشهر", body: "امتحان يناير يوم السبت الجاي الساعة ٦ في السنتر. راجعوا الوحدة ٣ و٤.", audience: "all", at: "2027-01-01T20:15:00", pinned: true },
       { id: "P-200", kind: "واجب", title: "واجب الأسبوع", body: "٢٠ مسألة على قانون أوم، التسليم قبل الحصة الجاية.", audience: "all", at: "2026-12-30T18:00:00", pinned: false }
@@ -119,6 +121,7 @@ const Store = (() => {
       { id: "P-101", kind: "اعلان", title: "مراجعة ليلة الامتحان", body: "المراجعة النهائية يوم الخميس ٨ م في القاعة الكبيرة. الحضور بالكارت.", audience: "all", at: "2027-01-01T19:00:00", pinned: true }
     ];
     c2.absent = ["1002S2"];
+    c2.demo = true;
     c2.attendance = [{ id: "A-9", date: "2027-01-02", lesson: "مراجعة ليلة الامتحان", absent: ["1002S2"] }];
     c2.groupChat = { open: true, studentsCanTalk: false, messages: [
       { id: "G-9", at: "2027-01-01T19:00:00", from: "أ. محمود الشريف", role: "teacher", text: "المراجعة الخميس ٨ م — ممنوع الكلام في الجروب." }
@@ -408,6 +411,21 @@ const Store = (() => {
       const r = await SY.requestMonthly(note || "", proofPath || null);
       if (r && !r.error) await refreshSub();
       return r;
+    },
+
+    // ---------- الكارت التجريبي ----------
+    isDemo() { return !!active().demo; },
+    demoCount() { return db.cards.filter(c => c.demo).length; },
+    removeDemo() {
+      db.cards = db.cards.filter(c => !c.demo);
+      if (!db.cards.length) {
+        // نسيبه على كارت فاضي حقيقي بدل ما التطبيق يبقى من غير كارت
+        const empty = mkCard("EDU-1001", "أولى ثانوي", "مادة", settings.branding.teacherPhone, settings.prices.cardMonthly, []);
+        db.cards.push(empty);
+      }
+      db.activeId = db.cards[0].id;
+      save();
+      return { cards: db.cards.length };
     },
 
     // ---------- الرصيد (محفظة المدرس) ----------
