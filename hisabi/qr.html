@@ -1,0 +1,44 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0F3B2C">
+<title>حسابي</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+  .qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+  #qrcv{background:#fff;border-radius:16px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  #scanbox{position:relative;width:100%;max-width:340px;border-radius:16px;overflow:hidden;background:#000;display:none}
+  #scanbox video{width:100%;display:block}
+  .hint{font-size:11px;color:#8CA69C;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="sect" style="margin:10px 16px 6px"><h3>الكود السريع</h3><span class="more">امسح · تفتح</span></div>
+
+<div class="panel" style="margin:0 16px;padding:10px">
+  <div class="qr-wrap">
+    <canvas id="qrcv" width="240" height="240"></canvas>
+    <div id="who" style="font-size:13px;font-weight:800;color:#FFF6DE"></div>
+    <div class="hint" id="code" dir="ltr"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin:12px 16px;padding:12px">
+  <div style="display:flex;gap:8px">
+    <div class="btn btn-gold" id="scan" style="flex:1"><span>امسح كود</span></div>
+    <div class="btn btn-ghost" id="stop" style="flex:0 0 auto;padding:0 14px;display:none"><span>قفّل</span></div>
+  </div>
+  <div id="scanbox"><video id="cam" playsinline muted></video></div>
+  <div class="hint" id="msg" style="margin-top:10px">الكاميرا اختيارية — لو مش عايز تسمح بيها، ابحث بالاسم عادي من شاشة الطلاب.</div>
+</div>
+
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="auth.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsqr.js"></script>
+<script src="qr.js"></script>
+</body></html>
